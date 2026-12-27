@@ -7,9 +7,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import gns3_ccnp_lab_generator as generator
-
-APP_DIR = Path(generator.__file__).resolve().parent
+from netops_labs.catalog.loader import load_catalog
+from netops_labs.catalog.scenarios import is_build_lab
+from netops_labs.gns3 import client
+from netops_labs.gns3.interfaces import interface_name_for_topology_endpoint, topology_link_rows
+from netops_labs.labs.builder import build_project
+from netops_labs.labs.config_rendering import make_jinja_env, render_configs
+from netops_labs.paths import APP_DIR
+from netops_labs.workspace.walkthrough import build_guided_steps_data
 
 
 def fake_gns3_api(method, base, path, **kwargs):
@@ -23,17 +28,17 @@ def fake_gns3_api(method, base, path, **kwargs):
 class BuildLabTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = generator.load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
-        cls.env = generator.make_jinja_env([APP_DIR / "config_templates"])
-        cls.build_labs = {sid: s for sid, s in cls.catalog["scenarios"].items() if generator.is_build_lab(s)}
+        cls.catalog = load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
+        cls.env = make_jinja_env([APP_DIR / "config_templates"])
+        cls.build_labs = {sid: s for sid, s in cls.catalog["scenarios"].items() if is_build_lab(s)}
 
     def generate(self, scenario_id, out_dir):
         args = SimpleNamespace(
             server="http://gns3.example:3080", host_type="alpine", name="lab", out=str(out_dir),
             skip_template_port_check=True, start=False, push_config=False, push_endpoints=False, verify=False,
         )
-        with patch.object(generator, "api", side_effect=fake_gns3_api), contextlib.redirect_stdout(io.StringIO()):
-            generator.build_project(args, self.catalog, self.env, scenario_id, self.catalog["scenarios"][scenario_id])
+        with patch.object(client, "api", side_effect=fake_gns3_api), contextlib.redirect_stdout(io.StringIO()):
+            build_project(args, self.catalog, self.env, scenario_id, self.catalog["scenarios"][scenario_id])
         return Path(out_dir) / "lab"
 
     def test_every_build_lab_generates_an_unfinished_lab_with_its_walkthrough(self):
@@ -61,31 +66,31 @@ class BuildLabTests(unittest.TestCase):
             self.assertEqual(nodes[scenario["faults"][0]["device"]]["template"], "rhel9", scenario_id)
 
     def test_plain_text_steps_are_supported(self):
-        steps = generator.build_guided_steps_data("x", {"walkthrough_steps": ["Create the VLANs."]})
+        steps = build_guided_steps_data("x", {"walkthrough_steps": ["Create the VLANs."]})
         self.assertEqual(steps[0]["title"], "Create the VLANs")
         self.assertEqual(steps[0]["instructions"], "Create the VLANs.")
 
     def test_subinterface_encapsulation_comes_before_the_address(self):
         topology = self.catalog["topologies"]["ccna_router_on_a_stick"]
-        config = generator.render_configs(self.env, topology, "alpine")["R1"]
+        config = render_configs(self.env, topology, "alpine")["R1"]
         self.assertLess(config.index("encapsulation dot1Q 10"), config.index("ip address 192.168.10.1"))
         self.assertEqual(config.count("encapsulation dot1Q 10"), 1)
 
     def test_asav_port_names_skip_the_management_port(self):
         template = self.catalog["templates"]["asav"]
-        names = [generator.interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
+        names = [interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
         self.assertEqual(names, ["Management0/0", "Gi0/0", "Gi0/1"])
 
     def test_nxos_port_names_start_at_one(self):
         template = self.catalog["templates"]["nxosv9000"]
-        names = [generator.interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
+        names = [interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
         self.assertEqual(names, ["mgmt0", "Ethernet1/1", "Ethernet1/2"])
 
     def test_every_topology_map_renders(self):
         for topology_id, topology in self.catalog["topologies"].items():
             for host_type in ("alpine", "rhel9", "vpcs"):
                 with self.subTest(topology=topology_id, host_type=host_type):
-                    rows = generator.topology_link_rows(self.catalog, topology, host_type)
+                    rows = topology_link_rows(self.catalog, topology, host_type)
                     self.assertEqual(len(rows), len(topology.get("links", [])))
 
 

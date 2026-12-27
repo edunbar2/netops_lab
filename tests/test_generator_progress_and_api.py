@@ -6,7 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-import gns3_ccnp_lab_generator as generator
+from netops_labs.gns3 import client, projects
+from netops_labs.labs import builder
 
 
 class FakeResponse:
@@ -31,12 +32,12 @@ class FakeSession:
 
 class GeneratorApiTests(unittest.TestCase):
     def tearDown(self):
-        generator._API_SESSION = None
+        client._API_SESSION = None
 
     def test_api_uses_request_session(self):
         session = FakeSession()
 
-        result = generator.api("GET", "http://gns3.example:3080/", "/v2/version", _session=session)
+        result = client.api("GET", "http://gns3.example:3080/", "/v2/version", _session=session)
 
         self.assertEqual(result, {"ok": True})
         self.assertEqual(len(session.calls), 1)
@@ -48,9 +49,9 @@ class GeneratorApiTests(unittest.TestCase):
     def test_shared_gns3_session_is_reused(self):
         fake_session = FakeSession()
 
-        with patch.object(generator.requests, "Session", return_value=fake_session):
-            first = generator.gns3_api_session()
-            second = generator.gns3_api_session()
+        with patch.object(client.requests, "Session", return_value=fake_session):
+            first = client.gns3_api_session()
+            second = client.gns3_api_session()
 
         self.assertIs(first, second)
         self.assertEqual(fake_session.headers["Accept"], "application/json")
@@ -61,8 +62,8 @@ class GeneratorApiTests(unittest.TestCase):
             "R2": {"node_id": "node-2"},
         }
 
-        with patch.object(generator, "read_node", return_value={"node_id": "node-2", "console": 5002}) as read_node:
-            refreshed = generator.refresh_created_nodes("http://gns3", "project-1", created_nodes)
+        with patch.object(projects, "read_node", return_value={"node_id": "node-2", "console": 5002}) as read_node:
+            refreshed = projects.refresh_created_nodes("http://gns3", "project-1", created_nodes)
 
         read_node.assert_called_once_with("http://gns3", "project-1", "node-2")
         self.assertEqual(refreshed["R1"], {"node_id": "node-1", "console": 5001})
@@ -110,13 +111,13 @@ class GeneratorProgressTests(unittest.TestCase):
 
             buffer = io.StringIO()
             with (
-                patch.object(generator, "create_project", return_value={"project_id": "project-1"}) as create_project,
-                patch.object(generator, "create_node", return_value={"node_id": "node-1", "console": 5001}) as create_node,
-                patch.object(generator, "read_node") as read_node,
-                patch.object(generator, "write_lab_files", side_effect=fake_write_lab_files),
+                patch.object(builder, "create_project", return_value={"project_id": "project-1"}) as create_project,
+                patch.object(builder, "create_node", return_value={"node_id": "node-1", "console": 5001}) as create_node,
+                patch.object(projects, "read_node") as read_node,
+                patch.object(builder, "write_lab_files", side_effect=fake_write_lab_files),
                 redirect_stdout(buffer),
             ):
-                generator.build_project(args, catalog, Mock(), "single-router-lab", scenario)
+                builder.build_project(args, catalog, Mock(), "single-router-lab", scenario)
 
         output = buffer.getvalue()
         self.assertIn("[1/8] Preparing lab generation plan", output)

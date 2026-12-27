@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Validate catalog metadata for the GNS3 CCNP Lab Generator."""
 from __future__ import annotations
-import argparse, json, sys
+
+import argparse
+import json
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any

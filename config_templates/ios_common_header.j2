@@ -8,7 +8,10 @@ ip domain name {{ domain_name | default("lab.local") }}
 service timestamps debug datetime msec
 service timestamps log datetime msec
 !
+{# A lab can set username to null to leave the local user out. The console needs no login. #}
+{% if username | default("admin") %}
 username {{ username | default("admin") }} privilege 15 secret {{ password | default("admin") }}
+{% endif %}
 enable secret {{ enable_secret | default("admin") }}
 !
 line con 0

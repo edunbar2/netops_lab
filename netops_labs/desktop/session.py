@@ -38,8 +38,8 @@ class LabSession:
         args += ["--host-type", str(self.settings.get("host_type", "alpine"))]
         if self.settings.get("linux_endpoint_username"):
             args += ["--linux-endpoint-username", str(self.settings.get("linux_endpoint_username"))]
-        if self.settings.get("linux_endpoint_password"):
-            args += ["--linux-endpoint-password", str(self.settings.get("linux_endpoint_password"))]
+        # The generator reads linux_endpoint_password from the settings file. As an argument
+        # it would show in the output pane and in the computer's process list.
         args += ["--endpoint-timeout", str(int(self.settings.get("endpoint_timeout", 180)))]
         args += ["--console-timeout", str(int(self.settings.get("console_timeout", 420)))]
         return args

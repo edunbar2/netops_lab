@@ -1,6 +1,7 @@
 """Open the desktop window and load a generated lab into every tab."""
 
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,7 +10,8 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 try:
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtGui import QTextCursor
+    from PySide6.QtWidgets import QApplication, QMessageBox
 
     from netops_labs.desktop.main_window import MainWindow
     from netops_labs.desktop.theme import theme_names
@@ -21,7 +23,7 @@ else:
 
 from support.app_runner import load_catalog, run_command
 
-from netops_labs import settings
+from netops_labs import cli, settings
 from netops_labs.paths import PUSH_PROBLEMS_FILE
 
 APP_DIR = Path(__file__).resolve().parents[1]
@@ -85,6 +87,80 @@ class DesktopWindowTests(unittest.TestCase):
         self.assertTrue(self.window.workspace_page.guided_tab.guided_steps)
         self.assertTrue(self.window.session.console_nodes())
         self.assertGreater(self.window.workspace_page.topology_tab.topology_table.rowCount(), 0)
+
+    def test_password_reaches_the_generator_without_being_shown(self):
+        saved = {"linux_endpoint_password": "s3cret-value"}
+        with patch.dict(self.window.session.settings, saved):
+            command = self.window.session.generator_arguments()
+        self.assertNotIn("s3cret-value", " ".join(command))
+        args = cli.build_parser().parse_args(command[command.index("netops_labs") + 1 :])
+        cli.apply_settings(args, saved)
+        self.assertEqual(args.linux_endpoint_password, "s3cret-value")
+
+    def make_lab(self, name, notes=None):
+        folder = Path(self.folder.name) / name
+        shutil.copytree(Path(self.folder.name) / "LAB", folder)
+        if notes is not None:
+            (folder / "student_notes.md").write_bytes(notes)
+        self.addCleanup(self.window.workspace_page.load_workspace, Path(self.folder.name) / "LAB")
+        return folder
+
+    def test_saved_practice_session_is_shown_again(self):
+        page = self.window.workspace_page
+        practice = page.practice_tab
+        lab = self.make_lab("SAVED")
+        page.load_workspace(lab)
+        practice.start_practice_session()
+        practice.practice_notes.insertPlainText("OSPF area is wrong on R2")
+        practice.end_practice_session()
+
+        page.load_workspace(self.make_lab("OTHER"))
+        self.assertEqual(practice.practice_notes.toPlainText(), "")
+        self.assertIn("Not Started", practice.practice_status.toPlainText())
+
+        page.load_workspace(lab)
+        self.assertEqual(practice.practice_notes.toPlainText(), "OSPF area is wrong on R2")
+        self.assertIn("Status: Ended", practice.practice_status.toPlainText())
+        self.assertIn("Suggested Follow-up", practice.practice_summary.toPlainText())
+        practice.end_practice_session()
+        self.assertEqual((lab / "student_notes.md").read_text(encoding="utf-8"), "OSPF area is wrong on R2")
+
+    def test_unsaved_notes_survive_refresh_and_opening_another_lab(self):
+        page = self.window.workspace_page
+        practice = page.practice_tab
+        lab = self.make_lab("UNSAVED", b"first line. ")
+        page.load_workspace(lab)
+        practice.practice_notes.moveCursor(QTextCursor.End)
+        practice.practice_notes.insertPlainText("typed")
+        page.refresh_workspace()
+        self.assertEqual(practice.practice_notes.toPlainText(), "first line. typed")
+        practice.practice_notes.moveCursor(QTextCursor.End)
+        practice.practice_notes.insertPlainText(" more")
+        page.load_workspace(Path(self.folder.name) / "LAB")
+        self.assertEqual((lab / "student_notes.md").read_text(encoding="utf-8"), "first line. typed more")
+
+    def test_failed_save_keeps_the_notes_on_screen(self):
+        page = self.window.workspace_page
+        practice = page.practice_tab
+        lab = self.make_lab("GONE")
+        page.load_workspace(lab)
+        practice.practice_notes.insertPlainText("typed")
+        shutil.rmtree(lab)
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.No):
+            page.load_workspace(Path(self.folder.name) / "LAB")
+            self.assertFalse(self.window.close())
+        self.assertEqual(self.window.session.lab_dir, lab.resolve())
+        self.assertEqual(practice.practice_notes.toPlainText(), "typed")
+        practice.practice_notes.document().setModified(False)
+
+    def test_unreadable_notes_are_not_replaced(self):
+        page = self.window.workspace_page
+        lab = self.make_lab("UNREADABLE", b"\xff\xfe not UTF-8")
+        with patch.object(QMessageBox, "warning") as warning:
+            page.load_workspace(lab)
+        warning.assert_called_once()
+        page.practice_tab.save_practice_notes()
+        self.assertEqual((lab / "student_notes.md").read_bytes(), b"\xff\xfe not UTF-8")
 
     def test_scenario_filters_list_labs(self):
         self.assertTrue(self.window.session.catalog_store.filtered_scenarios())

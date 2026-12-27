@@ -176,6 +176,9 @@ class MainWindow(QMainWindow):
                 self._active_threads.append(worker)
 
     def closeEvent(self, event) -> None:
+        if not self.workspace_page.practice_tab.keep_unsaved_notes():
+            event.ignore()
+            return
         self.workspace_page.consoles_tab.close_all_consoles()
         for worker in list(self._active_threads):
             self.stop_thread_safely(worker, timeout_ms=35000)

@@ -101,6 +101,8 @@ class WorkspacePage(Panel):
             self.load_workspace(self.session.lab_dir)
 
     def load_workspace(self, lab_dir: Path) -> None:
+        if not self.practice_tab.keep_unsaved_notes():
+            return
         self.consoles_tab.close_all_consoles()
         self.session.lab_dir = lab_dir.expanduser().resolve()
         metadata_path = self.session.lab_dir / "metadata.json"
@@ -116,6 +118,7 @@ class WorkspacePage(Panel):
         self.guided_tab.render_guided_learning()
         workspace_warnings: List[str] = []
         for label, callback in [
+            ("practice session", self.practice_tab.load_practice_state),
             ("topology table", self.topology_tab.populate_topology_table),
             ("topology visualization", self.topology_tab.populate_topology_visualization),
             ("console endpoints", self.consoles_tab.populate_console_devices),

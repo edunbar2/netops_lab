@@ -13,6 +13,13 @@
 - ASAv nodes are created with a VNC console, because the image shows nothing on telnet.
 - Commands that a Cisco device rejects, and devices that could not be set up, are listed after generation, in `push_problems.md`, and in the desktop window. One unreachable device no longer stops the rest.
 
+## Unreleased - Password display and practice notes
+
+- The Linux endpoint password no longer appears in the command shown in the output pane, or in the computer's process list. Both windows now leave it to the generator to read from the settings file.
+- Opening a lab now shows its saved practice notes, session status and summary.
+- Edited notes are saved when another lab is opened, the workspace is refreshed, or the window is closed.
+- Notes that cannot be read are left unchanged instead of being replaced by an empty page.
+
 ## Unreleased - Code reorganization
 
 What the app does is unchanged. The code moved from three large files into directories by function:

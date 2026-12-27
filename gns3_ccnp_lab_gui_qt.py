@@ -66,7 +66,7 @@ try:
 except Exception as exc:  # pragma: no cover - used only when dependency is absent
     print(
         "PySide6 is required for the Qt GUI.\n"
-        "Install it with: python3 -m pip install -r requirements-pyside6.txt\n"
+        "Install it with: python3 -m pip install -r install/requirements-pyside6.txt\n"
         f"Import error: {exc}",
         file=sys.stderr,
     )
@@ -2197,7 +2197,7 @@ NetOps Labs {APP_VERSION} is a stabilization patch for generation visibility, GN
         self.run_command(args, self.advanced_output, done)
 
     def run_audit(self) -> None:
-        audit_script = APP_DIR / "scripts" / "audit_labs.py"
+        audit_script = APP_DIR / "tools" / "audit_labs.py"
         if audit_script.exists() and not is_frozen_app():
             args = [sys.executable, str(audit_script)]
         else:

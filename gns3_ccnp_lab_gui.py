@@ -1404,7 +1404,7 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
         self.run_command(cmd)
 
     def run_catalog_validator(self) -> None:
-        validator = APP_DIR / "scripts" / "validate_catalog.py"
+        validator = APP_DIR / "tools" / "audit_catalog_filters.py"
         if not validator.exists():
             messagebox.showinfo("Validate Catalog", f"Catalog validator not found:\n{validator}")
             return
@@ -1417,7 +1417,7 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
 
 
     def run_lab_auditor(self) -> None:
-        auditor = APP_DIR / "scripts" / "audit_labs.py"
+        auditor = APP_DIR / "tools" / "audit_labs.py"
         if not auditor.exists():
             messagebox.showinfo("Audit Labs", f"Lab auditor not found:\n{auditor}")
             return

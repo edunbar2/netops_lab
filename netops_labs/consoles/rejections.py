@@ -17,6 +17,7 @@ REMARKS = re.compile(
     r"|Portfast (?:has been|will be) configured"
     r"|Default route without gateway"
     r"|OSPF: Reference bandwidth is changed"
+    r"|OSPF: Reload or use "
     r"|Only classful networks will be redistributed"
     r"|Access VLAN does not exist\. Creating"
     r"|Interface \S+ IPv[46] disabled and address"

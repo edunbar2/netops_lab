@@ -78,13 +78,13 @@ async def read_until_finished(reader: Any, writer: Any, timeout: int = 60) -> st
 
 
 async def push_ios_config_to_console(
-    host: str, port: int, hostname: str, config_text: str, chunk_lines: int = 15
+    host: str, port: int, hostname: str, config_text: str, chunk_lines: int = 15, login_timeout: int = 240
 ) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     log = []
     try:
-        log.append(await prepare_ios_console(reader, writer, hostname))
+        log.append(await prepare_ios_console(reader, writer, hostname, timeout=login_timeout))
         # A wide terminal keeps long commands whole in the log.
         for command in ["terminal length 0", "terminal width 511", "configure terminal"]:
             await write_line(writer, command, 0.3)
@@ -165,7 +165,7 @@ def push_cisco_configs(
         print(f"Pushing config to {device} at {host}:{port}")
         try:
             wait_for_console_port(host, port, timeout)
-            log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device]))
+            log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout))
         except (TelnetPushError, OSError) as exc:
             print(f"Config push to {device} failed: {exc}")
             console_log = getattr(exc, "console_log", "")

@@ -4,6 +4,7 @@ import re
 import unittest
 
 from netops_labs.catalog.loader import load_catalog
+from netops_labs.gns3.interfaces import topology_link_rows
 from netops_labs.paths import APP_DIR
 
 PORT = re.compile(
@@ -73,6 +74,17 @@ class PortNameTests(unittest.TestCase):
         for topology_id, topology in self.catalog["topologies"].items():
             templates = {node["template"] for node in topology["nodes"].values()}
             self.assert_ports_exist([link.get("label") for link in topology["links"]], templates, topology_id)
+
+    def test_cables_are_in_the_ports_that_their_labels_name(self):
+        def short(name):
+            return re.sub(r"^(?:GigabitEthernet|Gi)", "Gi", name)
+
+        for topology_id, topology in self.catalog["topologies"].items():
+            for row in topology_link_rows(self.catalog, topology, "alpine"):
+                for side, text in zip("ab", row["label"].split("<->")):
+                    # Hosts have a single port, which the labels leave out.
+                    for name in port_names(text):
+                        self.assertEqual(short(row[f"{side}_interface"]), short(name), f"{topology_id}: {row['label']}")
 
 
 if __name__ == "__main__":

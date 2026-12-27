@@ -164,6 +164,8 @@ class RejectedCommandTests(unittest.TestCase):
             "% The key modulus size is 2048 bits\r\n% Generating 2048 bit RSA keys...\r\n[OK]\r\n"
             "%LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up\r\n"
             "*Dec 27 10:00:00.000: %SYS-5-CONFIG_I: Configured from console by console\r\n"
+            "R1(config-router)#router-id 1.1.1.1\r\n"
+            '% OSPF: Reload or use "clear ip ospf process" command, for this to take effect\r\n'
             "R1(config)#interface Ethernet0/0\r\nR1(config-if)#vrf forwarding RED\r\n"
             "% VRF RED does not exist or does not have a RD.\r\n"
         )

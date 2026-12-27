@@ -23,6 +23,8 @@ Existing 3.x generated labs and local metadata remain supported.
 
 This patch also adds GitHub branch, pull request, merge, and unit-test guardrails. See [Branching and Release Policy](docs/BRANCHING_AND_RELEASE_POLICY.md).
 
+Planned releases, tracks and features are in the [Roadmap](docs/ROADMAP.md).
+
 Packaging work is tracked in [Packaging NetOps Labs](docs/PACKAGING.md). GitHub Actions can build Windows, macOS, Linux, and source-zip artifacts for release testing.
 
 ## 4.0.0 stable release

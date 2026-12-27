@@ -39,7 +39,7 @@ Scope definition from product owner (Eric):
 ## C) PR readiness gates
 
 - [x] Roadmap and status docs synced to current branch reality
-  - `docs/NEXT_MAJOR_FEATURE_ROADMAP.md`
+  - `docs/ROADMAP.md`
   - `docs/NEXT_MAJOR_FEATURE_STATUS.md`
 
 - [x] Local validation green

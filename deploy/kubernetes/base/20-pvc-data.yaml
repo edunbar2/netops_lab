@@ -1,0 +1,11 @@
+# Progress, notes and running labs. One pod uses it at a time.
+# It has to be a disk (block or local). SQLite can damage its file on NFS or SMB. See docs/STORAGE.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: netops-labs-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi

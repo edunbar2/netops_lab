@@ -20,7 +20,11 @@ python -m netops_labs.web --server http://your-gns3-server
 Then open <http://127.0.0.1:8600>. Without `--server`, the site uses the server from the app's settings.
 
 - `--host 0.0.0.0 --allowed-host labs.example` lets other computers open the site at `http://labs.example:8600`. There are no accounts yet, so anyone who can open it can use its labs. Only do this on a network you trust.
+- `--backup-dir` names a folder for nightly copies of the database. [What the site needs from storage](STORAGE.md) explains backups and restoring.
+- `--instance home` gives the site a short name, which is part of the names of its labs. Use it when two sites share a GNS3 server.
 - `--data-dir` says where progress and notes are kept. The default is `data/` in the app's own folder.
+
+Each option can also come from the environment, such as `NETOPS_BACKUP_DIR`. `--help` shows the names. To run the site in a container, see [Run the learning site on Kubernetes](../deploy/kubernetes/README.md).
 
 To name the servers in the settings, use a list. Each lab remembers the server it was started on. New labs use the first one.
 

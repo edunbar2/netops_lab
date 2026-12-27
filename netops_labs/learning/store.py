@@ -16,6 +16,8 @@ READY = "ready"
 FAILED = "failed"
 REMOVED = "removed"
 
+DATABASE_NAME = "learning.sqlite3"
+
 SCHEMA = """
 CREATE TABLE lab_sessions (
     id TEXT PRIMARY KEY,

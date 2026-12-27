@@ -35,12 +35,15 @@ class LabRunner:
         store: LearningStore,
         settings: Dict[str, Any],
         files_dir: Path,
+        instance: str = "",
     ):
         self.catalog = catalog
         self.servers = servers
         self.store = store
         self.settings = settings
         self.files_dir = files_dir
+        # Sites that share a GNS3 server can tell their labs apart by this.
+        self.project_prefix = f"{PROJECT_PREFIX}_{instance}" if instance else PROJECT_PREFIX
         self._device_states: Dict[str, Dict[str, str]] = {}
         self._start_lock = threading.Lock()
         for session in store.current_sessions():
@@ -98,7 +101,7 @@ class LabRunner:
 
     def _build_on(self, session: Dict[str, Any], server: Gns3Server) -> Any:
         lab_id = session["lab_id"]
-        name = f"{PROJECT_PREFIX}_{lab_id}_{session['id'][:8]}"
+        name = f"{self.project_prefix}_{lab_id}_{session['id'][:8]}"
         args = build_parser().parse_args(
             ["--scenario", lab_id, "--server", server.url, "--name", name, "--out", str(self.files_dir)]
         )

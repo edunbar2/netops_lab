@@ -10,6 +10,8 @@ from typing import Any, Iterable
 from urllib.parse import urlsplit
 
 LOCAL_NAMES = ("localhost", "127.0.0.1", "::1")
+# Kubernetes asks for this by the address of the pod, which nobody types in a browser.
+HEALTH_PATH = "/health"
 
 
 class RequestGuard:
@@ -18,7 +20,7 @@ class RequestGuard:
         self.allowed_hosts = {host.lower() for host in (*LOCAL_NAMES, *allowed_hosts)}
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
-        if scope["type"] == "lifespan" or self._is_from_the_site(scope):
+        if scope["type"] == "lifespan" or scope["path"] == HEALTH_PATH or self._is_from_the_site(scope):
             await self.app(scope, receive, send)
         elif scope["type"] == "websocket":
             await receive()

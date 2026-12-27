@@ -15,12 +15,13 @@ from pydantic import BaseModel, Field
 from netops_labs.consoles.telnet import resolve_console_host
 from netops_labs.gns3.client import explain_request_error, request_json
 from netops_labs.gns3.servers import ServerList
+from netops_labs.learning.backup import BackupSchedule
 from netops_labs.learning.lab_runner import LabError, LabRunner
-from netops_labs.learning.store import READY, LearningStore
+from netops_labs.learning.store import DATABASE_NAME, READY, LearningStore
 from netops_labs.learning.student_view import GUIDED, StudentView
 from netops_labs.web.consoles import Address, ConsoleHub, DeviceConsole
 from netops_labs.web.pages import Pages
-from netops_labs.web.request_guard import RequestGuard
+from netops_labs.web.request_guard import HEALTH_PATH, RequestGuard
 
 Mode = Literal["guided", "challenge"]
 
@@ -49,15 +50,21 @@ def create_app(
     data_dir: Path,
     pages_dir: Path,
     allowed_hosts: Iterable[str] = (),
+    instance: str = "",
+    backups: Optional[BackupSchedule] = None,
 ) -> FastAPI:
-    store = LearningStore(data_dir / "learning.sqlite3")
-    runner = LabRunner(catalog, servers, store, settings, data_dir / "labs")
+    store = LearningStore(data_dir / DATABASE_NAME)
+    runner = LabRunner(catalog, servers, store, settings, data_dir / "labs", instance)
     student_view = StudentView(catalog, store, settings.get("host_type") or "alpine")
     consoles = ConsoleHub()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        if backups:
+            backups.start()
         yield
+        if backups:
+            backups.stop()
         await consoles.close_all()
 
     app = FastAPI(title="NetOps Labs", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -162,6 +169,17 @@ def create_app(
             await socket.close()
             return
         await _share_console(socket, console)
+
+    @app.get(HEALTH_PATH, include_in_schema=False)
+    def report_health() -> Dict[str, str]:
+        """Say that the site and its database work. GNS3 is left out, because a restart would not repair it."""
+        store.current_sessions()
+        return {"status": "ok"}
+
+    @app.get("/api/status")
+    def read_status() -> Dict[str, Any]:
+        """Name this site, and say whether its backups work. Without a backup folder, `backups` is null."""
+        return {"instance": instance, "backups": backups.status() if backups else None}
 
     @app.get("/api/{path:path}", include_in_schema=False)
     def unknown_api_path(path: str) -> None:

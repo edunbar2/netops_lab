@@ -25,13 +25,14 @@ from typing import Any, Dict, List, Optional, Tuple
 APP_VERSION = "4.0.1"
 
 try:
+    import tkinter as tk
+    from tkinter import filedialog, messagebox
+
     import ttkbootstrap as ttk
     from ttkbootstrap.constants import BOTH, END, LEFT, RIGHT, X, Y
-    from tkinter import filedialog, messagebox
-    import tkinter as tk
 except Exception:
     import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox
+    from tkinter import filedialog, messagebox, ttk
     BOTH = "both"
     END = "end"
     LEFT = "left"

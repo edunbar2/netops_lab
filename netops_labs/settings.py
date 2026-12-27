@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from netops_labs.paths import APP_DIR
+from netops_labs.paths import APP_DIR, EXAMPLE_SETTINGS, LOCAL_SETTINGS
 
 DEFAULT_APP_CONFIG_NAMES = ["config/app_config.local.json", "app_config.local.json"]
 
@@ -44,3 +44,25 @@ def load_app_config(path: Optional[str]) -> Dict[str, Any]:
     data = load_json_file(p, "App config")
     data["_config_path"] = str(p)
     return data
+
+
+def read_json(path: Path) -> Dict[str, Any]:
+    """Read a JSON file, treating a missing or broken file as empty."""
+    try:
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return {}
+
+
+def load_settings() -> Dict[str, Any]:
+    """Return the example settings with the saved local settings on top."""
+    settings = read_json(EXAMPLE_SETTINGS)
+    settings.update(read_json(LOCAL_SETTINGS))
+    return settings
+
+
+def save_settings(settings: Dict[str, Any]) -> None:
+    LOCAL_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    LOCAL_SETTINGS.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")

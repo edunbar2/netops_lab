@@ -3,18 +3,18 @@ import unittest
 from pathlib import Path
 
 try:
-    import gns3_ccnp_lab_gui_qt as qt_gui
+    from netops_labs.desktop.workers.process_worker import ProcessWorker
 except Exception as exc:  # pragma: no cover - environment-dependent skip
-    qt_gui = None
+    ProcessWorker = None
     QT_IMPORT_ERROR = exc
 else:
     QT_IMPORT_ERROR = None
 
 
-@unittest.skipIf(qt_gui is None, f"PySide6 GUI import unavailable: {QT_IMPORT_ERROR}")
+@unittest.skipIf(ProcessWorker is None, f"PySide6 GUI import unavailable: {QT_IMPORT_ERROR}")
 class ProcessWorkerTests(unittest.TestCase):
     def test_process_worker_emits_output_and_returns_full_buffer(self):
-        worker = qt_gui.ProcessWorker(
+        worker = ProcessWorker(
             [
                 sys.executable,
                 "-u",

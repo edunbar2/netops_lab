@@ -1,5 +1,5 @@
 {
-  "title": "Redistribution Missing Subnets (IOSv Legacy)",
+  "title": "Branch Networks Missing From OSPF (IOSv Legacy)",
   "topology": "advanced_routing_lab_iosv",
   "legacy_variant": true,
   "progression_rank": [
@@ -7,7 +7,7 @@
     4,
     2,
     "Redistribution",
-    "Redistribution Missing Subnets (IOSv Legacy)",
+    "Branch Networks Missing From OSPF (IOSv Legacy)",
     "adv_route_redistribution_missing_subnets_iosv"
   ]
 }

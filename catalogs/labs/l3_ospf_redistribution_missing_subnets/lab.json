@@ -1,21 +1,22 @@
 {
-  "title": "OSPF Redistribution Missing Subnets",
+  "title": "Static Route Not Learned by Neighbors",
   "topology": "ospf_multi_area_enterprise",
   "domain": "Infrastructure",
   "topic": "Redistribution",
   "difficulty": "medium",
-  "symptom": "The static route on R4_ASBR is not redistributed into OSPF as expected.",
+  "symptom": "R4_ASBR has a static route to 172.16.100.0/24 in its configuration, but no other router learns it.",
   "faults": [
     {
       "device": "R4_ASBR",
-      "fault": "redistribute static is missing subnets.",
-      "fix": "Use redistribute static subnets under OSPF."
+      "fault": "The next hop of the static route is in no network that R4_ASBR knows, so the route never enters the routing table. Redistribution takes only routes that are in the table.",
+      "fix": "On R4_ASBR, remove `ip route 172.16.100.0 255.255.255.0 10.20.30.2` and configure `ip route 172.16.100.0 255.255.255.0 Null0`."
     }
   ],
   "verification": [
     "show ip route 172.16.100.0",
+    "show running-config | include ip route",
     "show ip protocols",
-    "show running-config | section router ospf"
+    "show ip ospf database external"
   ],
   "exam_blueprints": [
     "ENARSI",
@@ -33,21 +34,22 @@
     "Infrastructure"
   ],
   "hints": [
-    "R4_ASBR has a static route that the other routers should learn. Check whether it leaves R4_ASBR.",
-    "Run “show ip route 172.16.100.0” on R4_ASBR and on R2_AREA0. Then run “show running-config | section router ospf” on R4_ASBR and read the “redistribute” line word by word.",
-    "On older versions of IOS, OSPF takes over only networks in the original class sizes. 172.16.0.0 is a /16 by that rule, so a /24 inside it needs one extra word in the command."
+    "R4_ASBR has a static route that the other routers should learn. Check whether R4_ASBR uses that route itself.",
+    "Run “show running-config | include ip route” and then “show ip route 172.16.100.0” on R4_ASBR. Compare what is configured with what is in the table, and look at the next hop.",
+    "A static route is used only while the router can reach its next hop. Redistribution copies routes from the routing table, not from the configuration. This network has no real device behind it, so the route only has to exist."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "show ip route 172.16.100.0 on R4_ASBR shows a static route.",
+    "R2_AREA0 has 172.16.100.0/24 as an O E2 route."
   ],
   "answer_key": {
-    "root_cause": "redistribute static is missing subnets.",
-    "fix_summary": "Use redistribute static subnets under OSPF.",
+    "root_cause": "The next hop of the static route is in no network that R4_ASBR knows, so the route never enters the routing table. Redistribution takes only routes that are in the table.",
+    "fix_summary": "On R4_ASBR, remove `ip route 172.16.100.0 255.255.255.0 10.20.30.2` and configure `ip route 172.16.100.0 255.255.255.0 Null0`.",
     "verification": [
       "show ip route 172.16.100.0",
+      "show running-config | include ip route",
       "show ip protocols",
-      "show running-config | section router ospf"
+      "show ip ospf database external"
     ]
   },
   "qa_status": "reviewed",
@@ -78,7 +80,7 @@
     3,
     2,
     "Redistribution",
-    "OSPF Redistribution Missing Subnets",
+    "Static Route Not Learned by Neighbors",
     "l3_ospf_redistribution_missing_subnets"
   ],
   "study_paths": [

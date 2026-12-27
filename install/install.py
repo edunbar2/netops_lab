@@ -15,9 +15,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP_DIR = Path(__file__).resolve().parent
-REQUIREMENTS = APP_DIR / "requirements.txt"
-SETUP_SCRIPT = APP_DIR / "scripts" / "setup_environment.py"
+INSTALL_DIR = Path(__file__).resolve().parent
+APP_DIR = INSTALL_DIR.parent
+REQUIREMENTS = INSTALL_DIR / "requirements.txt"
+SETUP_SCRIPT = INSTALL_DIR / "setup_environment.py"
 QT_GUI_SCRIPT = APP_DIR / "gns3_ccnp_lab_gui_qt.py"
 TK_GUI_SCRIPT = APP_DIR / "gns3_ccnp_lab_gui.py"
 

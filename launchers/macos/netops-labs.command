@@ -2,7 +2,7 @@
 set -u
 
 SOURCE="${BASH_SOURCE[0]:-$0}"
-APP_DIR="$(cd -- "$(dirname -- "$SOURCE")" && pwd -P)"
+APP_DIR="$(cd -- "$(dirname -- "$SOURCE")/../.." && pwd -P)"
 cd "$APP_DIR" || { read -r -p "Press Enter to close..."; exit 1; }
 
 if [[ -x "$APP_DIR/.venv/bin/python" ]]; then
@@ -13,7 +13,7 @@ elif command -v python >/dev/null 2>&1; then
   PYTHON="$(command -v python)"
 else
   echo "Python was not found. Install Python 3.10+ from python.org or with Homebrew: brew install python"
-  echo "Then run: python3 install.py"
+  echo "Then run: python3 install/install.py"
   read -r -p "Press Enter to close..."
   exit 1
 fi
@@ -33,7 +33,7 @@ try:
 except Exception as exc:
     raise SystemExit(
         "PySide6 is not available for this Python environment.\n"
-        "Run: python3 -m pip install -r requirements.txt\n"
+        "Run: python3 -m pip install -r install/requirements.txt\n"
         f"Details: {exc}"
     )
 PY

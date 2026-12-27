@@ -2,7 +2,7 @@
 set -u
 
 SOURCE="${BASH_SOURCE[0]:-$0}"
-APP_DIR="$(cd -- "$(dirname -- "$SOURCE")" && pwd -P)"
+APP_DIR="$(cd -- "$(dirname -- "$SOURCE")/../.." && pwd -P)"
 cd "$APP_DIR" || { read -r -p "Press Enter to close..."; exit 1; }
 
 if [[ -x "$APP_DIR/.venv/bin/python" ]]; then
@@ -28,7 +28,7 @@ APP_RC=$?
 if [[ $APP_RC -ne 0 ]]; then
   echo
   echo "Legacy Tk GUI exited with an error. Install/update dependencies with:"
-  echo "python3 -m pip install -r requirements-tk-legacy.txt"
+  echo "python3 -m pip install -r install/requirements-tk-legacy.txt"
   read -r -p "Press Enter to close..."
 fi
 exit $APP_RC

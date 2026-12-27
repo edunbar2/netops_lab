@@ -30,13 +30,11 @@ DATA_ITEMS = [
     "config",
     "config_templates",
     "docs",
-    "scripts",
+    "install",
+    "tools",
     "CHANGELOG.md",
     "README.md",
     "VERSION",
-    "requirements.txt",
-    "requirements-pyside6.txt",
-    "requirements-tk-legacy.txt",
 ]
 RESOURCE_JUNK_DIRS = {"__MACOSX"}
 RESOURCE_JUNK_FILES = {".DS_Store"}

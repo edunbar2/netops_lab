@@ -11,7 +11,7 @@ Fully modular design:
   or by applying text patches after rendering as an escape hatch.
 
 Dependency install:
-    /usr/bin/python3 -m pip install -r requirements.txt
+    /usr/bin/python3 -m pip install -r install/requirements.txt
 """
 
 from __future__ import annotations

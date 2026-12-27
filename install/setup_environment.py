@@ -168,7 +168,7 @@ def normalize_template(key: str, template: dict) -> dict:
 def generate_mapping(templates: list[dict]) -> dict:
     output = {
         "schema_version": 1,
-        "generated_by": "scripts/setup_environment.py",
+        "generated_by": "install/setup_environment.py",
         "templates": {}
     }
     for key in CATALOG_KEYS:
@@ -231,7 +231,7 @@ def write_template_files(server: str, overwrite: bool) -> None:
 
 
 def run_readiness(host_type: str) -> None:
-    script = APP_DIR / "scripts" / "check_environment_readiness.py"
+    script = APP_DIR / "install" / "check_environment_readiness.py"
     catalog = APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"
     if not script.exists():
         return

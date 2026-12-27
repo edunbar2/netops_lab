@@ -52,7 +52,7 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
         if re.search(r"[\r\n][A-Za-z0-9_.-]+#\s*$", buffer):
             return buffer
 
-    raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt")
+    raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt", buffer)
 
 
 async def read_until_finished(reader: Any, writer: Any, timeout: int = 60) -> str:
@@ -70,7 +70,7 @@ async def read_until_finished(reader: Any, writer: Any, timeout: int = 60) -> st
         if quiet_reads >= 5 and re.search(r"[\r\n][A-Za-z0-9_.-]+#\s*$", buffer):
             break
         if reader.at_eof():
-            raise TelnetPushError("the console closed the connection")
+            raise TelnetPushError("the console closed the connection", buffer)
         if quiet_reads % 25 == 0:
             # A log message can hide the prompt, so ask for a new one.
             await write_line(writer, "", 0.0)
@@ -106,6 +106,9 @@ async def push_ios_config_to_console(
             await write_line(writer, command, 0.8)
             log.append(await read_some(reader, 3.0))
         log.append(await read_until_finished(reader, writer))
+    except TelnetPushError as exc:
+        exc.console_log = "".join(log) + exc.console_log
+        raise
     finally:
         writer.close()
     return "".join(log)
@@ -165,6 +168,8 @@ def push_cisco_configs(
             log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device]))
         except (TelnetPushError, OSError) as exc:
             print(f"Config push to {device} failed: {exc}")
+            console_log = getattr(exc, "console_log", "")
+            (push_dir / f"{device}_push.log").write_text(console_log, encoding="utf-8", errors="ignore")
             problems.append(f"{device}: the config was not pushed completely. {exc}")
             continue
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")

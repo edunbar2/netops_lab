@@ -20,6 +20,9 @@ from netops_labs.consoles.telnet import (
 )
 from netops_labs.gns3.interfaces import resolve_node_template_key
 
+# A RHEL9 node needs about 85 seconds on its first boot, because it waits for DHCP.
+LINUX_LOGIN_TIMEOUT = 240
+
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 # "Last login:" is a greeting after a successful login.
 LOGIN_PROMPT = re.compile(r"(?<!last )login:$", re.IGNORECASE)
@@ -74,7 +77,7 @@ def clean_shell_lines(script_text: str) -> List[str]:
 
 
 async def log_in_to_linux_console(
-    reader: Any, writer: Any, node_name: str, username: str, password: str, timeout: int = 90
+    reader: Any, writer: Any, node_name: str, username: str, password: str, timeout: int = LINUX_LOGIN_TIMEOUT
 ) -> str:
     """Reach a shell prompt and return what the console showed. Raise TelnetPushError if that fails."""
     deadline = time.time() + timeout
@@ -95,12 +98,12 @@ async def log_in_to_linux_console(
         text = ANSI_ESCAPE.sub("", answer).rstrip()
         if PASSWORD_PROMPT.search(text) and sent_username:
             if sent_password:
-                raise TelnetPushError(f"{node_name}: the console asked {username} for another password")
+                raise TelnetPushError(f"{node_name}: the console asked {username} for another password", log)
             await write_line(writer, password, 0.5)
             sent_password = True
             answer = ""
         elif LOGIN_PROMPT.search(text) and sent_password:
-            raise TelnetPushError(f"{node_name}: login as {username} was refused")
+            raise TelnetPushError(f"{node_name}: login as {username} was refused", log)
         elif LOGIN_PROMPT.search(text) and not sent_username:
             await write_line(writer, username, 0.5)
             sent_username = True
@@ -111,14 +114,14 @@ async def log_in_to_linux_console(
             sent_username = sent_password = False
             answer = ""
         elif reader.at_eof():
-            raise TelnetPushError(f"{node_name}: the console closed the connection")
+            raise TelnetPushError(f"{node_name}: the console closed the connection", log)
         elif not sent_username or sent_password:
             # Booting, or a message hides the prompt. Between the username and the
             # password this must not happen: an empty line would count as the password.
             await write_line(writer, "", 0.8)
 
     waiting_for = "a shell prompt" if sent_username else "a login or shell prompt"
-    raise TelnetPushError(f"{node_name}: the console did not show {waiting_for} within {timeout} seconds")
+    raise TelnetPushError(f"{node_name}: the console did not show {waiting_for} within {timeout} seconds", log)
 
 
 async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, password: str) -> str:
@@ -147,11 +150,17 @@ async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, p
             return log
         elif reader.at_eof():
             break
-    raise TelnetPushError(f"{node_name}: {username} could not use sudo, which the setup script needs")
+    raise TelnetPushError(f"{node_name}: {username} could not use sudo, which the setup script needs", log)
 
 
 async def push_linux_shell_config_to_console(
-    host: str, port: int, node_name: str, config_text: str, username: str, password: str, timeout: int = 90
+    host: str,
+    port: int,
+    node_name: str,
+    config_text: str,
+    username: str,
+    password: str,
+    timeout: int = LINUX_LOGIN_TIMEOUT,
 ) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
@@ -171,6 +180,9 @@ async def push_linux_shell_config_to_console(
         await write_line(writer, "ip route", 0.2)
         log.append(await read_some(reader, 8.0))
         log.append(f"\n===== {node_name}: end linux endpoint setup =====\n")
+    except TelnetPushError as exc:
+        exc.console_log = "".join(log) + exc.console_log
+        raise
     finally:
         writer.close()
     return "".join(log)
@@ -217,7 +229,7 @@ def push_endpoint_configs(
     templates: Dict[str, Dict[str, Any]],
     linux_username: Optional[str] = None,
     linux_password: str = "",
-    linux_login_timeout: int = 90,
+    linux_login_timeout: int = LINUX_LOGIN_TIMEOUT,
 ) -> List[str]:
     """Push each endpoint's setup and return the problems found, as lines to show the user."""
     require_telnetlib3()
@@ -267,6 +279,8 @@ def push_endpoint_configs(
                 )
             except (TelnetPushError, OSError) as exc:
                 print(f"Endpoint setup of {device} failed: {exc}")
+                console_log = getattr(exc, "console_log", "")
+                (push_dir / f"{device}_endpoint_push.log").write_text(console_log, encoding="utf-8", errors="ignore")
                 problems.append(
                     f"{device}: the setup script was not run. {exc}. Run endpoint_setup/{device}.sh on its console."
                 )

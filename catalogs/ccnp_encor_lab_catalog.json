@@ -6742,7 +6742,7 @@
               "aaa new-model\naaa authentication login VTY_AUTH local\naaa authorization exec VTY_AUTH local",
               "ip access-list standard MGMT_ONLY\n permit 10.80.99.0 0.0.0.255",
               "line vty 0 4\n access-class MGMT_ONLY in\n login authentication VTY_AUTH\n authorization exec VTY_AUTH\n transport input ssh",
-              "ip ssh version 2\ncrypto key generate rsa modulus 1024",
+              "ip ssh version 2\ncrypto key generate rsa modulus 2048",
               "access-list 120 permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443\naccess-list 120 permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255\naccess-list 120 deny ip any any log",
               "class-map match-any CONTROL-PLANE-ROUTING\n match access-group name CONTROL-PLANE-OSPF\n!\nip access-list extended CONTROL-PLANE-OSPF\n permit ospf any any\n!\npolicy-map CONTROL-PLANE-POLICY\n class CONTROL-PLANE-ROUTING\n  police 64000 conform-action transmit exceed-action drop\n!\ncontrol-plane\n service-policy input CONTROL-PLANE-POLICY"
             ]
@@ -7192,7 +7192,7 @@
               "aaa new-model\naaa authentication login VTY_AUTH local\naaa authorization exec VTY_AUTH local",
               "ip access-list standard MGMT_ONLY\n permit 10.80.99.0 0.0.0.255",
               "line vty 0 4\n access-class MGMT_ONLY in\n login authentication VTY_AUTH\n authorization exec VTY_AUTH\n transport input ssh",
-              "ip ssh version 2\ncrypto key generate rsa modulus 1024",
+              "ip ssh version 2\ncrypto key generate rsa modulus 2048",
               "access-list 120 permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443\naccess-list 120 permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255\naccess-list 120 deny ip any any log",
               "class-map match-any CONTROL-PLANE-ROUTING\n match access-group name CONTROL-PLANE-OSPF\n!\nip access-list extended CONTROL-PLANE-OSPF\n permit ospf any any\n!\npolicy-map CONTROL-PLANE-POLICY\n class CONTROL-PLANE-ROUTING\n  police 64000 conform-action transmit exceed-action drop\n!\ncontrol-plane\n service-policy input CONTROL-PLANE-POLICY"
             ]
@@ -10498,7 +10498,7 @@
               {
                 "name": "Loopback0",
                 "description": "ISP loopback",
-                "ip": "198.51.100.9/32"
+                "ip": "9.9.9.9/32"
               }
             ],
             "ospf_processes": [
@@ -10822,7 +10822,7 @@
               {
                 "name": "Loopback0",
                 "description": "ISP loopback",
-                "ip": "198.51.100.9/32"
+                "ip": "9.9.9.9/32"
               }
             ],
             "ospf_processes": [
@@ -13980,7 +13980,7 @@
               "ntp server 203.0.113.1",
               "logging host 192.168.50.200\nlogging trap informational",
               "snmp-server community LABRO RO",
-              "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+              "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
             ]
           }
         },
@@ -14972,7 +14972,7 @@
               "ntp server 203.0.113.1",
               "logging host 192.168.50.200\nlogging trap informational",
               "snmp-server community LABRO RO",
-              "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+              "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
             ]
           }
         },
@@ -54013,7 +54013,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain name lab.local\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+          "value": "ip domain name lab.local\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -54111,7 +54111,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain name lab.local\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+          "value": "ip domain name lab.local\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -54210,7 +54210,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input telnet ssh"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input telnet ssh"
         }
       ],
       "verification": [
@@ -54306,7 +54306,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input telnet ssh"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input telnet ssh"
         }
       ],
       "verification": [
@@ -56179,7 +56179,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "username admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+          "value": "username admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -56283,7 +56283,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "username admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+          "value": "username admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -56382,7 +56382,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input none"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input none"
         }
       ],
       "verification": [
@@ -56478,7 +56478,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input none"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input none"
         }
       ],
       "verification": [

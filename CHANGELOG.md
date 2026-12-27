@@ -6,7 +6,10 @@
 - IOL3 routers now start with `ip cef`, which VRFs and next-hop static routes need. A lab can set `ip_cef` to false, and the IPsec VTI lab does.
 - Configs use `ip domain name` and `ip domain lookup`, because IOL3 rejects the older forms with a hyphen. The SSH domain name labs now really start without a domain name.
 - Hosts marked `rhel` in the catalog now get their address, also when they run Alpine or RHEL9.
-- RHEL9 login uses the template's own username and password and no longer sends an empty password first. If login fails, the setup script is not run and the problem is reported.
+- RHEL9 login uses the template's own username and password and no longer sends an empty password first. If login fails, the setup script is not run, the problem is reported, and the console output is kept in `endpoint_push_logs/`.
+- The app waits up to 240 seconds for a Linux login instead of 90, because a RHEL9 node needs about 85 seconds on its first boot.
+- Labs create 2048-bit RSA keys for SSH, because IOL3 rejects 1024.
+- Fixed `advanced_routing_lab`: the ISP loopback overlapped the ISP's own test network, so the router rejected it.
 - ASAv nodes are created with a VNC console, because the image shows nothing on telnet.
 - Commands that a Cisco device rejects, and devices that could not be set up, are listed after generation, in `push_problems.md`, and in the desktop window. One unreachable device no longer stops the rest.
 

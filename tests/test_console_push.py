@@ -88,7 +88,7 @@ class LinuxEndpointTests(unittest.TestCase):
 
     def push(self, console, username="root", password=""):
         with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):
-            return push_endpoint_configs(
+            problems = push_endpoint_configs(
                 "LAB",
                 {"nodes": {"SRV": self.node_def}},
                 {"SRV": console.node},
@@ -102,6 +102,8 @@ class LinuxEndpointTests(unittest.TestCase):
                 linux_password=password,
                 linux_login_timeout=10,
             )
+            self.log = Path(folder, "LAB", "endpoint_push_logs", "SRV_endpoint_push.log").read_text(encoding="utf-8")
+            return problems
 
     def test_logs_in_with_the_templates_own_login(self):
         with linux_login_console("cloud-user", "redhat") as console:
@@ -119,7 +121,8 @@ class LinuxEndpointTests(unittest.TestCase):
             problems = self.push(console)
         self.assertEqual(len(problems), 1)
         self.assertIn("login as cloud-user was refused", problems[0])
-        self.assertNotIn("redhat", problems[0])
+        self.assertIn("Login incorrect", self.log)
+        self.assertNotIn("redhat", problems[0] + self.log)
         self.assertNotIn("sudo nmcli con up LAB", console.typed)
 
     def test_chosen_login_wins_over_the_template(self):
@@ -156,9 +159,9 @@ class RejectedCommandTests(unittest.TestCase):
 
     def test_log_messages_and_remarks_are_not_rejections(self):
         log = (
-            "R1(config)#crypto key generate rsa modulus 1024\r\n"
+            "R1(config)#crypto key generate rsa modulus 2048\r\n"
             "The name for the keys will be: R1.lab.local\r\n\r\n"
-            "% The key modulus size is 1024 bits\r\n% Generating 1024 bit RSA keys...\r\n[OK]\r\n"
+            "% The key modulus size is 2048 bits\r\n% Generating 2048 bit RSA keys...\r\n[OK]\r\n"
             "%LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up\r\n"
             "*Dec 27 10:00:00.000: %SYS-5-CONFIG_I: Configured from console by console\r\n"
             "R1(config)#interface Ethernet0/0\r\nR1(config-if)#vrf forwarding RED\r\n"

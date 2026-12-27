@@ -16,7 +16,11 @@ except ImportError:
 
 
 class TelnetPushError(RuntimeError):
-    pass
+    """A device could not be set up. `console_log` holds what its console showed."""
+
+    def __init__(self, message: str, console_log: str = ""):
+        super().__init__(message)
+        self.console_log = console_log
 
 
 def require_telnetlib3() -> None:

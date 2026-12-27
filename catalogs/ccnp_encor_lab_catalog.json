@@ -32933,11 +32933,18 @@
           "fix": "Restore a privilege-15 local user used by RESTCONF/HTTPS authentication."
         }
       ],
-      "config_patches": [
+      "data_patches": [
         {
           "device": "AUTO_R1",
-          "action": "remove",
-          "find": "username admin privilege 15 secret admin\n"
+          "action": "set",
+          "path": "vars.username",
+          "value": null
+        },
+        {
+          "device": "AUTO_R1",
+          "action": "set",
+          "path": "vars.extra_config.2",
+          "value": "ip ssh version 2\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -33033,11 +33040,18 @@
           "fix": "Restore a privilege-15 local user used by RESTCONF/HTTPS authentication."
         }
       ],
-      "config_patches": [
+      "data_patches": [
         {
           "device": "AUTO_R1",
-          "action": "remove",
-          "find": "username admin privilege 15 secret admin\n"
+          "action": "set",
+          "path": "vars.username",
+          "value": null
+        },
+        {
+          "device": "AUTO_R1",
+          "action": "set",
+          "path": "vars.extra_config.2",
+          "value": "ip ssh version 2\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -55730,6 +55744,12 @@
         {
           "device": "EDGE",
           "action": "set",
+          "path": "vars.username",
+          "value": null
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
           "path": "vars.extra_config.6",
           "value": "ip domain name lab.local\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
         }
@@ -55825,6 +55845,12 @@
         }
       ],
       "data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.username",
+          "value": null
+        },
         {
           "device": "EDGE",
           "action": "set",

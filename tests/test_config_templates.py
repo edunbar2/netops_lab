@@ -52,6 +52,17 @@ class RenderedConfigTests(unittest.TestCase):
                 self.assertEqual("ip domain name" in config, not missing, f"{scenario_id} {device}")
                 self.assertIn("ip domain name", finished[device])
 
+    def test_local_user_is_missing_only_where_that_is_the_fault(self):
+        for scenario_id, (starting, finished) in self.labs.items():
+            for device, config in starting.items():
+                if "\nservice timestamps log" not in config:
+                    continue
+                missing = "local_user_missing" in scenario_id or "missing_local_user" in scenario_id
+                missing = missing and device in {"EDGE", "AUTO_R1"}
+                self.assertEqual("\nusername admin " in config, not missing, f"{scenario_id} {device}")
+                self.assertIn("\nenable secret admin\n", config, f"{scenario_id} {device}")
+                self.assertIn("\nusername admin privilege 15 secret admin\n", finished[device])
+
     def test_a_missing_overload_uses_a_pool(self):
         """IOS adds overload by itself to a NAT rule that names an interface."""
         pat_labs = set()

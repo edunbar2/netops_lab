@@ -19,6 +19,7 @@
 - ASAv access lists now permit the real address of published servers, as the ASA requires. The lab about real and mapped addresses had its fault and answer the wrong way round.
 - `security_policy_depth_lab`: the DMZ to partner NAT rule is now a manual rule, because the ASA rejects it inside an object. The NAT order lab uses a manual rule too, because object NAT always tries static rules first. Its symptom is now the public address of connections that the web server opens.
 - Fixed ISP loopbacks and company core links whose addresses overlapped in the `security_policy_depth_lab` and `enterprise_wan_isp_iosv` topologies. A test checks every device for overlapping addresses.
+- The labs about a missing local user (CCNA device access and RESTCONF) now really start without it. The shared header always created the admin user. A lab can set `username` to null to leave it out.
 - The change window lab says which file name to use for the rollback, and the LACP lab says to wait before the final pings.
 - The static NAT lab explains the router's question about child entries, and the VLAN trunk lab says to wait before the final pings.
 - The symptoms of the GRE labs now describe what the PCs see.

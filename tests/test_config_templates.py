@@ -65,6 +65,15 @@ class RenderedConfigTests(unittest.TestCase):
                         pat_labs.add(scenario_id.removesuffix("_iosv"))
         self.assertEqual(pat_labs, {"svc_pat_missing_overload", "ccna_svc_pat_overload_missing"})
 
+    def test_the_isp_can_reach_the_static_nat_address(self):
+        for scenario_id in ("svc_static_nat_wrong_inside_local", "svc_static_nat_wrong_inside_local_iosv"):
+            starting, finished = self.labs[scenario_id]
+            for configs in (starting, finished):
+                self.assertIn("\nip route 203.0.113.50 255.255.255.255 203.0.113.2\n", configs["ISP"])
+            mapping = "ip nat inside source static 10.50.50.101 203.0.113.50"
+            self.assertNotIn(mapping, starting["EDGE"])
+            self.assertIn(mapping, finished["EDGE"])
+
     def test_isps_do_not_route_to_private_networks(self):
         """Such a route lets the PCs connect without the tunnel or NAT, which hides the fault."""
         checked = 0

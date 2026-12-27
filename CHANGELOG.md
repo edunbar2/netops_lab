@@ -13,6 +13,7 @@
 - The change window lab keeps its archive in `flash0:`, because IOSvL2 has no `unix:` file system.
 - The two PAT overload labs, and their IOSv copies, now start broken. IOS adds `overload` by itself when a NAT rule names an interface, so they used to work from the start. They now use a pool with one address and two inside hosts.
 - The ISP routers in the GRE and NAT labs no longer have routes to the private office networks. With those routes, the PCs could reach each other or the internet without the tunnel or NAT, which hid the fault.
+- In the static NAT lab, the ISP can now reach the public address 203.0.113.50, so the mapping can be tested from outside. The answer configs now contain the correct mapping.
 - The symptoms of the GRE labs now describe what the PCs see.
 - `--console-timeout` now also covers the time a router or switch needs to reach its prompt. That wait was fixed at 240 seconds, which is close to what IOSvL2 needs.
 - The notice that an OSPF router ID applies after a restart is no longer listed as a rejected command.

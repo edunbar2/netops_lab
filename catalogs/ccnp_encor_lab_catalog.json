@@ -22952,12 +22952,12 @@
       "domain": "Infrastructure",
       "topic": "NAT",
       "difficulty": "medium",
-      "symptom": "The static NAT mapping exists but points to the wrong inside host.",
+      "symptom": "The ISP cannot reach INSIDE_PC at its public address 203.0.113.50, although a static NAT mapping exists.",
       "faults": [
         {
           "device": "EDGE",
           "fault": "Static NAT maps 203.0.113.50 to 10.50.50.250 instead of the inside PC.",
-          "fix": "Correct inside local address in static NAT statement."
+          "fix": "Remove the wrong mapping, then add: ip nat inside source static 10.50.50.101 203.0.113.50."
         }
       ],
       "data_patches": [
@@ -22966,6 +22966,12 @@
           "action": "append",
           "path": "vars.extra_config",
           "value": "ip nat inside source static 10.50.50.250 203.0.113.50"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.50 255.255.255.255 203.0.113.2"
         }
       ],
       "verification": [
@@ -22988,17 +22994,17 @@
         "Infrastructure"
       ],
       "hints": [
-        "Start with the symptom and confirm the failure with the listed verification commands.",
+        "Ping 203.0.113.50 from the ISP router, then look at the static entry in show ip nat translations on EDGE.",
         "Compare the intended NAT behavior against the running configuration on the named device.",
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "The ISP router can ping 203.0.113.50.",
+        "show ip nat translations maps 203.0.113.50 to 10.50.50.101."
       ],
       "answer_key": {
         "root_cause": "Static NAT maps 203.0.113.50 to 10.50.50.250 instead of the inside PC.",
-        "fix_summary": "Correct inside local address in static NAT statement.",
+        "fix_summary": "Remove the wrong mapping, then add: ip nat inside source static 10.50.50.101 203.0.113.50.",
         "verification": [
           "show ip nat translations",
           "show running-config | include static",
@@ -23039,6 +23045,20 @@
       ],
       "exam_alignment": [
         "ENCOR"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "EDGE",
+          "action": "append",
+          "path": "vars.extra_config",
+          "value": "ip nat inside source static 10.50.50.101 203.0.113.50"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.50 255.255.255.255 203.0.113.2"
+        }
       ]
     },
     "svc_static_nat_wrong_inside_local_iosv": {
@@ -23047,12 +23067,12 @@
       "domain": "Infrastructure",
       "topic": "NAT",
       "difficulty": "medium",
-      "symptom": "The static NAT mapping exists but points to the wrong inside host.",
+      "symptom": "The ISP cannot reach INSIDE_PC at its public address 203.0.113.50, although a static NAT mapping exists.",
       "faults": [
         {
           "device": "EDGE",
           "fault": "Static NAT maps 203.0.113.50 to 10.50.50.250 instead of the inside PC.",
-          "fix": "Correct inside local address in static NAT statement."
+          "fix": "Remove the wrong mapping, then add: ip nat inside source static 10.50.50.101 203.0.113.50."
         }
       ],
       "data_patches": [
@@ -23061,6 +23081,12 @@
           "action": "append",
           "path": "vars.extra_config",
           "value": "ip nat inside source static 10.50.50.250 203.0.113.50"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.50 255.255.255.255 203.0.113.2"
         }
       ],
       "verification": [
@@ -23084,17 +23110,17 @@
         "Infrastructure"
       ],
       "hints": [
-        "Start with the symptom and confirm the failure with the listed verification commands.",
+        "Ping 203.0.113.50 from the ISP router, then look at the static entry in show ip nat translations on EDGE.",
         "Compare the intended NAT behavior against the running configuration on the named device.",
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "The ISP router can ping 203.0.113.50.",
+        "show ip nat translations maps 203.0.113.50 to 10.50.50.101."
       ],
       "answer_key": {
         "root_cause": "Static NAT maps 203.0.113.50 to 10.50.50.250 instead of the inside PC.",
-        "fix_summary": "Correct inside local address in static NAT statement.",
+        "fix_summary": "Remove the wrong mapping, then add: ip nat inside source static 10.50.50.101 203.0.113.50.",
         "verification": [
           "show ip nat translations",
           "show running-config | include static",
@@ -23135,6 +23161,20 @@
       ],
       "exam_alignment": [
         "ENCOR"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "EDGE",
+          "action": "append",
+          "path": "vars.extra_config",
+          "value": "ip nat inside source static 10.50.50.101 203.0.113.50"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.50 255.255.255.255 203.0.113.2"
+        }
       ]
     },
     "svc_edge_default_route_wrong": {

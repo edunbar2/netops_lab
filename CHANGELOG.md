@@ -1,6 +1,10 @@
 # Changelog
 
 
+## Unreleased - Discard a lab
+
+- A “Discard” button removes a lab from the server and keeps nothing from it: no notes, no result and no place in the steps. Earlier runs of the lab stay as they were.
+
 ## Unreleased - Repairs to shared lab networks
 
 Several networks that many labs share had a mistake of their own, so their labs could not work as described.

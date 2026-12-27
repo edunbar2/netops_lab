@@ -113,6 +113,11 @@ class LabRunner:
             args, self.catalog, template_environment, lab_id, self.catalog["scenarios"][lab_id], progress
         )
 
+    def discard(self, session_id: str) -> None:
+        """Delete the lab from its server and keep nothing about it."""
+        self.remove(session_id)
+        self.store.forget_session(session_id)
+
     def remove(self, session_id: str, **result: Any) -> None:
         """Delete the lab from its server, then close the session with its notes and result."""
         session = self.store.session(session_id)

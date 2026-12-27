@@ -159,6 +159,13 @@ def create_app(
         await consoles.close_session(session_id)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
 
+    @app.post("/api/sessions/{session_id}/discard", status_code=204)
+    async def discard_session(session_id: str) -> None:
+        await asyncio.to_thread(find_session, session_id)
+        activity.note()
+        await asyncio.to_thread(runner.discard, session_id)
+        await consoles.close_session(session_id)
+
     def find_console(session_id: str, device: str) -> Address:
         session = store.session(session_id)
         if session["status"] != READY:

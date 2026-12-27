@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { finishLab, itemAddress, messageOf, type Session } from '#lib/api.ts';
+  import { goto, invalidate } from '$app/navigation';
+  import { discardLab, finishLab, itemAddress, messageOf, type Session } from '#lib/api.ts';
 
   let { session, onfinished }: { session: Session; onfinished: (session: Session) => Promise<void> } = $props();
 
@@ -7,16 +8,35 @@
   let works = $state(false);
   let notes = $state('');
   let removing = $state(false);
+  let discarding = $state(false);
   let problem = $state('');
 
   const deviceCount = $derived(session.lab.diagram.devices.length);
   const next = $derived(session.lab.place?.next);
 
-  export function open() {
+  export function open(discard = false) {
+    discarding = discard;
     works = session.step_count > 0 && session.step >= session.step_count;
     notes = session.notes;
     problem = '';
     dialog.showModal();
+  }
+
+  async function discard() {
+    removing = true;
+    problem = '';
+    try {
+      const after = session.lab.place ? `/tracks/${session.lab.place.track}` : '/';
+      await discardLab(session.id);
+      dialog.close();
+      // The lab's page has nothing to show any more, so Back must not return to it.
+      await goto(after, { replaceState: true });
+      await invalidate('labs:running');
+    } catch (error) {
+      problem = messageOf(error);
+    } finally {
+      removing = false;
+    }
   }
 
   async function finish() {
@@ -55,6 +75,19 @@
       </a>
       <a class="button" href="/labs/{session.lab.id}">Run this lab again</a>
     </div>
+  {:else if discarding}
+    <h2 id="finish-title">Discard this lab?</h2>
+    <p>
+      This removes {deviceCount === 1 ? 'the device' : `all ${deviceCount} devices`} from the server. Your notes, your
+      place in the steps and any changes to the devices are thrown away. You can’t undo this.
+    </p>
+    {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
+    <div class="buttons">
+      <button class="button danger" type="button" disabled={removing} onclick={discard}>
+        {removing ? 'Removing the lab…' : 'Discard lab'}
+      </button>
+      <button class="button" type="button" disabled={removing} onclick={() => dialog.close()}>Keep working</button>
+    </div>
   {:else}
     <h2 id="finish-title">Finish this lab?</h2>
     <label class="works">
@@ -76,6 +109,9 @@
       </button>
       <button class="button" type="button" disabled={removing} onclick={() => dialog.close()}>Keep working</button>
     </div>
+    <button class="quiet" type="button" disabled={removing} onclick={() => (discarding = true)}>
+      Discard without saving
+    </button>
   {/if}
 </dialog>
 
@@ -133,6 +169,13 @@
   }
   .muted {
     font-size: 15px;
+  }
+  .danger {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .quiet {
+    align-self: flex-start;
   }
   .bad {
     color: var(--bad);

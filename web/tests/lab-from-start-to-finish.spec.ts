@@ -132,3 +132,17 @@ test('a lab without written steps says so, and the track shows the labs that hav
   await page.getByRole('link', { name: 'Show all labs' }).click();
   await expect(page.getByRole('link', { name: 'Show only Guided labs' })).toBeVisible();
 });
+
+test('Discard removes the lab and saves nothing', async ({ page }) => {
+  await openLab(page, 'Guided');
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  await page.getByRole('button', { name: 'Keep working' }).click();
+  expect(await projectsOnServer(page)).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  await page.getByRole('button', { name: 'Discard lab' }).click();
+  await expect(page).toHaveURL(/\/tracks\//);
+  await expect(page.getByRole('link', { name: '1 lab running' })).toHaveCount(0);
+  expect(await projectsOnServer(page)).toEqual([]);
+  expect(await (await page.request.get('/api/sessions')).json()).toEqual([]);
+});

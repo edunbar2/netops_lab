@@ -112,6 +112,10 @@ class LearningStore:
             sql, values = f"{sql} AND status = ?", [*values, only_if_status]
         return self._write(sql, *values) == 1
 
+    def forget_session(self, session_id: str) -> None:
+        """Drop a session with everything it saved. Earlier runs of the same lab stay."""
+        self._write("DELETE FROM lab_sessions WHERE id = ?", session_id)
+
     def completed_labs(self) -> Set[str]:
         return {row["lab_id"] for row in self._query("SELECT DISTINCT lab_id FROM lab_sessions WHERE completed")}
 

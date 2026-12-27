@@ -1,5 +1,6 @@
 """Check that labs name only ports that their devices have."""
 
+import json
 import re
 import unittest
 
@@ -69,6 +70,36 @@ class PortNameTests(unittest.TestCase):
             nodes = self.catalog["topologies"][scenario["topology"]]["nodes"].values()
             texts = {key: value for key, value in scenario.items() if not key.endswith("patches")}
             self.assert_ports_exist(texts, {node["template"] for node in nodes}, scenario_id)
+
+    def test_faults_and_steps_match_their_device(self):
+        for scenario_id, scenario in self.catalog["scenarios"].items():
+            nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]
+            if scenario_id in MISSING_PORT_IS_THE_FAULT:
+                continue
+            for fault in scenario.get("faults", []):
+                # A fault can compare its device with the other end of the link.
+                named = {name for name in nodes if re.search(rf"\b{name}\b", fault["fault"] + fault["fix"])}
+                templates = {nodes[name]["template"] for name in named | {fault["device"]} if name in nodes}
+                self.assert_ports_exist(fault, templates, scenario_id)
+            for step in scenario.get("walkthrough_steps", []):
+                templates = {nodes[name]["template"] for name in step.get("devices", []) if name in nodes}
+                self.assert_ports_exist(step, templates, f"{scenario_id}: {step['title']}")
+
+    def test_hsrp_and_port_channel_labs_do_not_use_iol2(self):
+        """The IOL2 image loses HSRP hellos and leaks VLANs out of port-channels."""
+        for scenario_id, scenario in self.catalog["scenarios"].items():
+            nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]
+            for name, node in nodes.items():
+                if node["template"] != "iol2":
+                    continue
+                patches = [
+                    patch
+                    for field in ("data_patches", "solution_data_patches", "config_patches")
+                    for patch in scenario.get(field, [])
+                    if patch["device"] == name
+                ]
+                config = json.dumps([node.get("vars"), patches])
+                self.assertNotRegex(config, r"channel-group|standby \d|\"vip\"", f"{scenario_id} {name}")
 
     def test_link_labels(self):
         for topology_id, topology in self.catalog["topologies"].items():

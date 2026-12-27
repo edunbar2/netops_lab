@@ -14112,6 +14112,165 @@
         }
       ]
     },
+    "ccna_small_switched_lan_iosvl2": {
+      "description": "CCNA starter switched LAN with an IOSvL2 access switch, an IOL3 router gateway, and two endpoints. Use it for port-channel labs, which the IOL2 image gets wrong.",
+      "exam_blueprints": [
+        "CCNA"
+      ],
+      "technology_domains": [
+        "Network Fundamentals",
+        "Network Access"
+      ],
+      "difficulty_band": "intro",
+      "nodes": {
+        "R1": {
+          "template": "iol3",
+          "role": "gateway_router",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 0,
+          "y": -250,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "ipv6_unicast_routing": false,
+            "interfaces": [
+              {
+                "name": "Ethernet0/0",
+                "description": "to SW1 access VLAN 10",
+                "ip": "192.168.10.1/24",
+                "lines": []
+              }
+            ],
+            "static_routes": [],
+            "ipv6_static_routes": [],
+            "ospf_processes": [],
+            "bgp_processes": [],
+            "extra_config": []
+          }
+        },
+        "SW1": {
+          "template": "iosvl2",
+          "role": "switch",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 0,
+          "y": 0,
+          "config_template": "ios_l2_switch_campus.j2",
+          "vars": {
+            "vlans": [
+              {
+                "id": 10,
+                "name": "USERS"
+              },
+              {
+                "id": 20,
+                "name": "VOICE"
+              },
+              {
+                "id": 99,
+                "name": "MGMT"
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "description": "to R1",
+                "lines": [
+                  "switchport mode access",
+                  "switchport access vlan 10"
+                ]
+              },
+              {
+                "name": "Gi0/1",
+                "description": "PC1",
+                "lines": [
+                  "switchport mode access",
+                  "switchport access vlan 10",
+                  "spanning-tree portfast"
+                ]
+              },
+              {
+                "name": "Gi0/2",
+                "description": "PC2",
+                "lines": [
+                  "switchport mode access",
+                  "switchport access vlan 10",
+                  "spanning-tree portfast"
+                ]
+              },
+              {
+                "name": "Gi0/3",
+                "description": "unused",
+                "lines": [
+                  "shutdown"
+                ]
+              }
+            ],
+            "port_channels": [],
+            "extra_config": []
+          }
+        },
+        "PC1": {
+          "template": "host",
+          "role": "endpoint",
+          "device_os": "linux",
+          "push_config": false,
+          "x": -250,
+          "y": 220,
+          "config_template_by_host_type": {
+            "alpine": "alpine_host_setup.j2",
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2"
+          },
+          "vars": {
+            "ip": "192.168.10.101/24",
+            "gateway": "192.168.10.1",
+            "dns": "1.1.1.1"
+          }
+        },
+        "PC2": {
+          "template": "host",
+          "role": "endpoint",
+          "device_os": "linux",
+          "push_config": false,
+          "x": 250,
+          "y": 220,
+          "config_template_by_host_type": {
+            "alpine": "alpine_host_setup.j2",
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2"
+          },
+          "vars": {
+            "ip": "192.168.10.102/24",
+            "gateway": "192.168.10.1",
+            "dns": "1.1.1.1"
+          }
+        }
+      },
+      "links": [
+        {
+          "a": "R1",
+          "a_adapter": 0,
+          "b": "SW1",
+          "b_adapter": 0,
+          "label": "R1 Ethernet0/0 <-> SW1 Gi0/0"
+        },
+        {
+          "a": "SW1",
+          "a_adapter": 1,
+          "b": "PC1",
+          "b_adapter": 0,
+          "label": "SW1 Gi0/1 <-> PC1"
+        },
+        {
+          "a": "SW1",
+          "a_adapter": 2,
+          "b": "PC2",
+          "b_adapter": 0,
+          "label": "SW1 Gi0/2 <-> PC2"
+        }
+      ]
+    },
     "ccna_router_on_a_stick": {
       "description": "CCNA router-on-a-stick topology for access VLANs, trunking, voice VLAN, and inter-VLAN routing basics.",
       "exam_blueprints": [
@@ -16052,7 +16211,7 @@
   "scenarios": {
     "l3_ospf_area_mismatch": {
       "title": "OSPF Area Mismatch",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "OSPF",
       "difficulty": "easy",
@@ -16060,7 +16219,7 @@
       "faults": [
         {
           "device": "DIST1",
-          "fault": "Ethernet0/0 is configured in OSPF area 1 instead of area 0.",
+          "fault": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
           "fix": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0."
         }
       ],
@@ -16088,7 +16247,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "OSPF",
         "Infrastructure"
@@ -16103,7 +16264,7 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Ethernet0/0 is configured in OSPF area 1 instead of area 0.",
+        "root_cause": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
         "fix_summary": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0.",
         "verification": [
           "show ip ospf neighbor",
@@ -16146,7 +16307,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -16261,7 +16423,7 @@
     },
     "l3_ospf_passive_interface": {
       "title": "OSPF Passive Interface",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "OSPF",
       "difficulty": "easy",
@@ -16269,8 +16431,8 @@
       "faults": [
         {
           "device": "DIST2",
-          "fault": "Ethernet0/1 is not removed from passive-interface default.",
-          "fix": "Add no passive-interface Ethernet0/1 under router ospf 10."
+          "fault": "Gi0/1 is not removed from passive-interface default.",
+          "fix": "Add no passive-interface Gi0/1 under router ospf 10."
         }
       ],
       "data_patches": [
@@ -16296,7 +16458,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "OSPF",
         "Infrastructure"
@@ -16311,8 +16475,8 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Ethernet0/1 is not removed from passive-interface default.",
-        "fix_summary": "Add no passive-interface Ethernet0/1 under router ospf 10.",
+        "root_cause": "Gi0/1 is not removed from passive-interface default.",
+        "fix_summary": "Add no passive-interface Gi0/1 under router ospf 10.",
         "verification": [
           "show ip ospf neighbor",
           "show ip protocols",
@@ -16354,7 +16518,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -16468,7 +16633,7 @@
     },
     "l3_ospf_cost_suboptimal": {
       "title": "OSPF Suboptimal Path",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "OSPF",
       "difficulty": "medium",
@@ -16476,8 +16641,8 @@
       "faults": [
         {
           "device": "DIST1",
-          "fault": "Ethernet0/0 has an artificially high OSPF cost.",
-          "fix": "Remove ip ospf cost 500 under Ethernet0/0."
+          "fault": "Gi0/0 has an artificially high OSPF cost.",
+          "fix": "Remove ip ospf cost 500 under Gi0/0."
         }
       ],
       "data_patches": [
@@ -16490,8 +16655,8 @@
       ],
       "verification": [
         "show ip route 10.255.1.1",
-        "show ip ospf interface Ethernet0/0",
-        "show ip ospf interface Ethernet0/1"
+        "show ip ospf interface Gi0/0",
+        "show ip ospf interface Gi0/1"
       ],
       "exam_blueprints": [
         "CCNA",
@@ -16504,7 +16669,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "OSPF",
         "Infrastructure"
@@ -16519,12 +16686,12 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Ethernet0/0 has an artificially high OSPF cost.",
-        "fix_summary": "Remove ip ospf cost 500 under Ethernet0/0.",
+        "root_cause": "Gi0/0 has an artificially high OSPF cost.",
+        "fix_summary": "Remove ip ospf cost 500 under Gi0/0.",
         "verification": [
           "show ip route 10.255.1.1",
-          "show ip ospf interface Ethernet0/0",
-          "show ip ospf interface Ethernet0/1"
+          "show ip ospf interface Gi0/0",
+          "show ip ospf interface Gi0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -16564,7 +16731,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -16681,7 +16849,7 @@
     },
     "fhrp_hsrp_no_preempt": {
       "title": "HSRP Preempt Missing",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Architecture",
       "topic": "HSRP",
       "difficulty": "easy",
@@ -16716,7 +16884,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 10,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "HSRP",
         "Architecture"
@@ -16774,7 +16944,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -16886,7 +17057,7 @@
     },
     "fhrp_hsrp_wrong_virtual_ip": {
       "title": "HSRP Wrong Virtual IP",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "HSRP",
       "difficulty": "easy",
@@ -16921,7 +17092,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "HSRP",
         "Infrastructure"
@@ -16980,7 +17153,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -17093,7 +17267,7 @@
     },
     "l2_native_vlan_mismatch": {
       "title": "Native VLAN Mismatch",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "Layer 2 Trunking",
       "difficulty": "easy",
@@ -17101,8 +17275,8 @@
       "faults": [
         {
           "device": "ACC1",
-          "fault": "Ethernet0/0 uses native VLAN 999 while DIST1 Ethernet0/3 uses 100.",
-          "fix": "Set native VLAN back to 100 on ACC1 Ethernet0/0."
+          "fault": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
+          "fix": "Set native VLAN back to 100 on ACC1 Gi0/0."
         }
       ],
       "data_patches": [
@@ -17128,7 +17302,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "Layer 2 Trunking",
         "Infrastructure"
@@ -17143,8 +17319,8 @@
         "Suggested verification commands show the intended state."
       ],
       "answer_key": {
-        "root_cause": "Ethernet0/0 uses native VLAN 999 while DIST1 Ethernet0/3 uses 100.",
-        "fix_summary": "Set native VLAN back to 100 on ACC1 Ethernet0/0.",
+        "root_cause": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
+        "fix_summary": "Set native VLAN back to 100 on ACC1 Gi0/0.",
         "verification": [
           "show interfaces trunk",
           "show cdp neighbors detail",
@@ -17187,7 +17363,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -17300,7 +17477,7 @@
     },
     "l2_allowed_vlan_missing": {
       "title": "Allowed VLAN Missing on Trunk",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "Layer 2 Trunking",
       "difficulty": "easy",
@@ -17309,7 +17486,7 @@
         {
           "device": "DIST2",
           "fault": "VLAN 20 is missing from allowed VLAN list toward ACC2.",
-          "fix": "Restore allowed vlan 10,20,100 on DIST2 Ethernet0/3."
+          "fix": "Restore allowed vlan 10,20,100 on DIST2 Gi0/3."
         }
       ],
       "data_patches": [
@@ -17335,7 +17512,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "Layer 2 Trunking",
         "Infrastructure"
@@ -17351,7 +17530,7 @@
       ],
       "answer_key": {
         "root_cause": "VLAN 20 is missing from allowed VLAN list toward ACC2.",
-        "fix_summary": "Restore allowed vlan 10,20,100 on DIST2 Ethernet0/3.",
+        "fix_summary": "Restore allowed vlan 10,20,100 on DIST2 Gi0/3.",
         "verification": [
           "show interfaces trunk",
           "show vlan brief",
@@ -17394,7 +17573,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -17507,7 +17687,7 @@
     },
     "l2_access_vlan_wrong": {
       "title": "Access Port in Wrong VLAN",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "VLANs",
       "difficulty": "easy",
@@ -17515,8 +17695,8 @@
       "faults": [
         {
           "device": "ACC1",
-          "fault": "PC1 port Ethernet0/2 is in VLAN 20 instead of 10.",
-          "fix": "Set switchport access vlan 10 on ACC1 Ethernet0/2."
+          "fault": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
+          "fix": "Set switchport access vlan 10 on ACC1 Gi0/2."
         }
       ],
       "data_patches": [
@@ -17530,7 +17710,7 @@
       "verification": [
         "show interfaces status",
         "show vlan brief",
-        "show interfaces Ethernet0/2 switchport"
+        "show interfaces Gi0/2 switchport"
       ],
       "exam_blueprints": [
         "CCNA",
@@ -17542,7 +17722,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "VLANs",
         "Infrastructure"
@@ -17557,12 +17739,12 @@
         "Suggested verification commands show the intended state."
       ],
       "answer_key": {
-        "root_cause": "PC1 port Ethernet0/2 is in VLAN 20 instead of 10.",
-        "fix_summary": "Set switchport access vlan 10 on ACC1 Ethernet0/2.",
+        "root_cause": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
+        "fix_summary": "Set switchport access vlan 10 on ACC1 Gi0/2.",
         "verification": [
           "show interfaces status",
           "show vlan brief",
-          "show interfaces Ethernet0/2 switchport"
+          "show interfaces Gi0/2 switchport"
         ]
       },
       "qa_status": "reviewed",
@@ -17599,7 +17781,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -17710,7 +17893,7 @@
     },
     "l2_etherchannel_lacp_mismatch": {
       "title": "EtherChannel LACP Mismatch",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "EtherChannel",
       "difficulty": "medium",
@@ -17719,7 +17902,7 @@
         {
           "device": "ACC2",
           "fault": "ACC2 uses static mode on while ACC1 uses LACP active.",
-          "fix": "Set channel-group 12 mode active on ACC2 Ethernet0/1."
+          "fix": "Set channel-group 12 mode active on ACC2 Gi0/1."
         }
       ],
       "data_patches": [
@@ -17745,7 +17928,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "EtherChannel",
         "Infrastructure"
@@ -17761,7 +17946,7 @@
       ],
       "answer_key": {
         "root_cause": "ACC2 uses static mode on while ACC1 uses LACP active.",
-        "fix_summary": "Set channel-group 12 mode active on ACC2 Ethernet0/1.",
+        "fix_summary": "Set channel-group 12 mode active on ACC2 Gi0/1.",
         "verification": [
           "show etherchannel summary",
           "show interfaces trunk",
@@ -17801,7 +17986,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -17911,7 +18097,7 @@
     },
     "l2_stp_root_wrong": {
       "title": "STP Root Bridge Wrong",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "STP",
       "difficulty": "medium",
@@ -17945,7 +18131,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "STP",
         "Infrastructure"
@@ -18002,7 +18190,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -18112,7 +18301,7 @@
     },
     "sec_vty_acl_blocks_admin": {
       "title": "VTY Access-Class Blocks Admin",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Security",
       "topic": "Management Plane",
       "difficulty": "medium",
@@ -18146,7 +18335,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 50,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "Management Plane",
         "Security"
@@ -18205,7 +18396,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "ENCOR"
@@ -18315,7 +18507,7 @@
     },
     "sec_acl_wrong_direction": {
       "title": "Extended ACL Applied Wrong Direction",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Security",
       "topic": "ACLs",
       "difficulty": "medium",
@@ -18350,7 +18542,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 50,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "ACLs",
         "Security"
@@ -18407,7 +18601,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -18518,7 +18713,7 @@
     },
     "svc_dhcp_relay_missing": {
       "title": "DHCP Relay Missing",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Infrastructure",
       "topic": "Services",
       "difficulty": "medium",
@@ -18553,7 +18748,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 30,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "Services",
         "Infrastructure"
@@ -18612,7 +18809,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -18725,7 +18923,7 @@
     },
     "auto_eem_interface_event": {
       "title": "EEM Interface Event",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Automation",
       "topic": "EEM",
       "difficulty": "medium",
@@ -18742,7 +18940,7 @@
           "device": "DIST1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface Ethernet1/3, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
+          "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface GigabitEthernet1/3, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
         }
       ],
       "verification": [
@@ -18758,7 +18956,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 60,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "EEM",
         "Automation"
@@ -18812,7 +19012,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "ENCOR"
@@ -23969,7 +24170,7 @@
     },
     "na_syslog_wrong_source_interface": {
       "title": "Syslog Wrong Source Interface",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Network Assurance",
       "topic": "Syslog",
       "difficulty": "easy",
@@ -24002,7 +24203,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 40,
       "difficulty_order": 2,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "Syslog",
         "Network Assurance"
@@ -24056,7 +24259,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "ENCOR"
@@ -24357,7 +24561,7 @@
     },
     "sec_aaa_no_local_fallback": {
       "title": "AAA No Local Fallback",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "domain": "Security",
       "topic": "AAA",
       "difficulty": "medium",
@@ -24391,7 +24595,9 @@
       "curriculum_track": "ENCOR",
       "domain_order": 50,
       "difficulty_order": 3,
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "skills": [
         "AAA",
         "Security"
@@ -24444,7 +24650,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "ENCOR"
@@ -51635,7 +51842,7 @@
     "ccna_na_lacp_basic_mismatch": {
       "concept_id": "ccna_na_lacp_basic_mismatch",
       "title": "CCNA Network Access: Basic LACP Mismatch",
-      "topology": "ccna_small_switched_lan",
+      "topology": "ccna_small_switched_lan_iosvl2",
       "exam_blueprints": [
         "CCNA"
       ],
@@ -51657,12 +51864,12 @@
           "device": "SW1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "interface range Ethernet0/1-2\n channel-group 1 mode on\n!\ninterface Port-channel1\n switchport mode access\n switchport access vlan 10"
+          "value": "interface range Gi0/1-2\n channel-group 1 mode on\n!\ninterface Port-channel1\n switchport mode access\n switchport access vlan 10"
         }
       ],
       "verification": [
         "show etherchannel summary",
-        "show running-config interface Ethernet0/1",
+        "show running-config interface Gi0/1",
         "show running-config interface Port-channel1"
       ],
       "requirements": [],
@@ -51681,7 +51888,7 @@
         "fix_summary": "Use compatible LACP modes such as active/passive or active/active.",
         "verification": [
           "show etherchannel summary",
-          "show running-config interface Ethernet0/1",
+          "show running-config interface Gi0/1",
           "show running-config interface Port-channel1"
         ]
       },
@@ -51701,7 +51908,9 @@
         "EtherChannel",
         "Network Access"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "The switch runs IOSvL2 and takes about 4 minutes to start."
+      ],
       "primary_exam": "CCNA",
       "tags": [
         "ccna",
@@ -51724,7 +51933,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA"
@@ -61052,7 +61262,7 @@
     "ccna_ospf_single_area_baseline": {
       "concept_id": "ccna_ospf_single_area_baseline",
       "title": "CCNA Guided Build: OSPF Single-Area Baseline",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "exam_blueprints": [
         "CCNA"
       ],
@@ -61067,7 +61277,7 @@
         "Set the router IDs to 1.1.1.1 (CORE1), 2.2.2.2 (CORE2), 11.11.11.11 (DIST1) and 22.22.22.22 (DIST2).",
         "Advertise the 10.0.0.0/30 to 10.0.0.16/30 transit links in area 0.",
         "Advertise the CORE loopbacks (10.255.1.1/32 and 10.255.2.2/32) and the DIST user networks (10.10.10.0/24 and 10.10.20.0/24) in area 0.",
-        "On DIST1 and DIST2, make every interface passive except Ethernet0/0 and Ethernet0/1. On the CORE routers, make Loopback0 passive.",
+        "On DIST1 and DIST2, make every interface passive except Gi0/0 and Gi0/1. On the CORE routers, make Loopback0 passive.",
         "Verify full adjacencies and learned OSPF routes on every router."
       ],
       "faults": [
@@ -61163,7 +61373,9 @@
         "Routing Baseline",
         "Verification Discipline"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "hints": [
         "Bring up interfaces and IP addressing first before enabling OSPF.",
         "Use passive-interface default plus selective no passive-interface on peering links.",
@@ -61219,7 +61431,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA"
@@ -61285,7 +61498,7 @@
         },
         {
           "title": "Set the passive interfaces",
-          "instructions": "On the DIST switches, make all interfaces passive by default and then exempt Ethernet0/0 and Ethernet0/1. Their adjacencies drop for a moment. On the CORE routers, make Loopback0 passive.",
+          "instructions": "On the DIST switches, make all interfaces passive by default and then exempt Gi0/0 and Gi0/1. Their adjacencies drop for a moment. On the CORE routers, make Loopback0 passive.",
           "commands": [
             "show ip protocols",
             "show ip ospf neighbor"
@@ -61792,7 +62005,7 @@
     "ccna_standard_extended_acl_placement": {
       "concept_id": "ccna_standard_extended_acl_placement",
       "title": "CCNA Guided Build: Standard vs Extended ACL Placement",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "exam_blueprints": [
         "CCNA"
       ],
@@ -61831,7 +62044,9 @@
         "Policy Placement",
         "Traffic Verification"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "hints": [
         "Place extended ACLs close to source and standard ACLs closer to destination.",
         "Validate direction (in/out) per interface before applying ACL.",
@@ -61888,7 +62103,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA"
@@ -61998,7 +62214,7 @@
     "ccna_fhrp_hsrp_gateway_redundancy": {
       "concept_id": "ccna_fhrp_hsrp_gateway_redundancy",
       "title": "CCNA Guided Build: HSRP Gateway Redundancy Baseline",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "exam_blueprints": [
         "CCNA"
       ],
@@ -62012,7 +62228,7 @@
         "Configure HSRP group 10 on Vlan10 with virtual address 10.10.10.1, and group 20 on Vlan20 with virtual address 10.10.20.1, on DIST1 and DIST2.",
         "Make DIST1 active for VLAN 10 and DIST2 active for VLAN 20. Use priority 110 for the active switch and 90 for the standby switch.",
         "Enable preemption on every group.",
-        "On each switch, create track object 10 for the line protocol of Ethernet0/0, and lower both group priorities by 30 when it goes down.",
+        "On each switch, create track object 10 for the line protocol of Gi0/0, and lower both group priorities by 30 when it goes down.",
         "Prove that the hosts keep their gateway during a failover."
       ],
       "faults": [
@@ -62061,7 +62277,9 @@
         "Gateway Redundancy",
         "Failover Verification"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "hints": [
         "Set deterministic priorities so expected active role is clear.",
         "Enable preempt to restore preferred active device after recovery.",
@@ -62070,12 +62288,12 @@
       "expected_results": [
         "DIST1 is active for group 10 and standby for group 20. DIST2 is the reverse.",
         "PC1 can ping 10.10.10.1 and PC2 can ping 10.10.20.1.",
-        "When Ethernet0/0 on DIST1 is shut down, its group 10 priority drops to 80 and DIST2 takes over.",
+        "When Gi0/0 on DIST1 is shut down, its group 10 priority drops to 80 and DIST2 takes over.",
         "DIST1 becomes active again after the interface returns."
       ],
       "answer_key": {
         "root_cause": "HSRP is missing from both distribution switches.",
-        "fix_summary": "Configure HSRP groups 10 and 20 on both switches with the listed priorities, preemption, and tracking of Ethernet0/0.",
+        "fix_summary": "Configure HSRP groups 10 and 20 on both switches with the listed priorities, preemption, and tracking of Gi0/0.",
         "verification": [
           "show standby brief",
           "show standby vlan 10",
@@ -62118,7 +62336,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA"
@@ -62163,7 +62382,7 @@
         },
         {
           "title": "Track the uplink",
-          "instructions": "On both switches, create track object 10 for the Ethernet0/0 line protocol. Reference it in both groups with a decrement of 30, which moves 110 below the peer's 90.",
+          "instructions": "On both switches, create track object 10 for the Gi0/0 line protocol. Reference it in both groups with a decrement of 30, which moves 110 below the peer's 90.",
           "commands": [
             "show track",
             "show standby vlan 10"
@@ -62176,7 +62395,7 @@
         },
         {
           "title": "Force a failover",
-          "instructions": "Start a continuous ping to 10.10.10.1 on PC1, then shut down Ethernet0/0 on DIST1.",
+          "instructions": "Start a continuous ping to 10.10.10.1 on PC1, then shut down Gi0/0 on DIST1.",
           "commands": [
             "show standby brief",
             "show track"
@@ -62190,7 +62409,7 @@
         },
         {
           "title": "Restore the uplink",
-          "instructions": "Bring Ethernet0/0 back up on DIST1 and watch preemption return the role.",
+          "instructions": "Bring Gi0/0 back up on DIST1 and watch preemption return the role.",
           "commands": [
             "show standby brief"
           ],
@@ -62210,13 +62429,13 @@
           "device": "DIST1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "track 10 interface Ethernet0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
+          "value": "track 10 interface Gi0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
         },
         {
           "device": "DIST2",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "track 10 interface Ethernet0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
+          "value": "track 10 interface Gi0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
         }
       ]
     },
@@ -65296,7 +65515,7 @@
     "nt_config_change_window_checkpoint_rollback": {
       "concept_id": "nt_config_change_window_checkpoint_rollback",
       "title": "NT Guided Build: Change Window Checkpoint and Rollback",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "exam_blueprints": [
         "CCNA",
         "ENCOR"
@@ -65308,10 +65527,10 @@
       "estimated_minutes": 30,
       "symptom": "Prepare a network change checkpoint and rollback workflow so a guided change can be verified, logged, and safely reverted if needed.",
       "requirements": [
-        "On DIST1, configure a configuration archive at path unix:DIST1-archive that keeps five copies.",
+        "On DIST1, configure a configuration archive at path flash0:DIST1-archive that keeps five copies.",
         "Log configuration commands to the change log and to syslog, and keep informational messages in a 64000-byte buffer.",
         "Take a checkpoint before the change.",
-        "Planned change: set the OSPF cost of DIST1 Ethernet0/1 to 100, so that traffic leaves through CORE1.",
+        "Planned change: set the OSPF cost of DIST1 Gi0/1 to 100, so that traffic leaves through CORE1.",
         "Accept the change only if DIST1 still has two FULL OSPF neighbors and its route to 10.255.2.2 points to 10.0.0.5.",
         "Rehearse the rollback to the checkpoint, then apply the change again and save."
       ],
@@ -65336,7 +65555,9 @@
         "Change Management",
         "Configuration"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "hints": [
         "Capture show running-config and archive status before making the change so rollback has a trustworthy baseline.",
         "Use configuration archive or replace/rollback features supported by the lab platform rather than relying on memory.",
@@ -65346,7 +65567,7 @@
         "show archive lists at least one checkpoint.",
         "The change log records the commands you entered.",
         "With the change in place, the route to 10.255.2.2 uses 10.0.0.5 and both neighbors are FULL.",
-        "After the rollback, the OSPF cost of Ethernet0/1 is back to its default."
+        "After the rollback, the OSPF cost of Gi0/1 is back to its default."
       ],
       "answer_key": {
         "root_cause": "DIST1 has no checkpoint, change log or tested rollback procedure.",
@@ -65392,7 +65613,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA",
@@ -65438,7 +65660,7 @@
         },
         {
           "title": "Make the planned change",
-          "instructions": "Set the OSPF cost of Ethernet0/1 to 100. Change nothing else in the window.",
+          "instructions": "Set the OSPF cost of Gi0/1 to 100. Change nothing else in the window.",
           "commands": [
             "show ip ospf interface brief",
             "show archive log config all"
@@ -65464,13 +65686,13 @@
           "title": "Rehearse the rollback",
           "instructions": "Pretend that a check failed. Run configure replace with the checkpoint file name, and confirm that the old cost returns.",
           "commands": [
-            "configure replace unix:<checkpoint-file> list",
+            "configure replace flash0:<checkpoint-file> list",
             "show ip ospf interface brief"
           ],
           "devices": [
             "DIST1"
           ],
-          "done_when": "The cost of Ethernet0/1 matches your notes from before the change."
+          "done_when": "The cost of Gi0/1 matches your notes from before the change."
         },
         {
           "title": "Close the change",
@@ -65496,7 +65718,7 @@
           "device": "DIST1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "logging buffered 64000 informational\narchive\n log config\n  logging enable\n  notify syslog\n path unix:DIST1-archive\n maximum 5\n!\ninterface Ethernet0/1\n ip ospf cost 100"
+          "value": "logging buffered 64000 informational\narchive\n log config\n  logging enable\n  notify syslog\n path flash0:DIST1-archive\n maximum 5\n!\ninterface Gi0/1\n ip ospf cost 100"
         }
       ]
     },

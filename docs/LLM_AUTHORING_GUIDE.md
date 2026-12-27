@@ -451,6 +451,7 @@ Rules:
 - Use correct interface names for each image family.
 - Links must reference valid nodes and adapter numbers.
 - Prefer IOL3 for routers and IOL2 for switches unless the lab requires IOSv, IOS XE, ASAv, or NX-OSv.
+- Use IOSvL2 for switches in labs with HSRP or port-channels, because the IOL2 image gets both wrong. Tell learners in `prerequisites` that it takes about 4 minutes to start.
 - Return valid JSON only.
 ```
 

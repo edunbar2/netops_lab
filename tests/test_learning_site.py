@@ -334,6 +334,30 @@ class SearchTests(SiteTestCase):
         self.assertFalse(any(result["guided"] for result in without_steps))
         self.assertEqual(len(found) + len(without_steps), len(self.labs()))
 
+    def test_guided_takes_the_words_the_address_uses(self):
+        client = self.open_site()
+        with_steps = self.ids(guided="yes")
+        self.assertTrue(with_steps)
+        for word in ("yes", "true", "on", "1", "YES"):
+            with self.subTest(word=word):
+                self.assertEqual(self.ids(guided=word), with_steps)
+        without_steps = self.ids(guided="no")
+        self.assertTrue(without_steps)
+        for word in ("no", "false", "off", "0", "No"):
+            with self.subTest(word=word):
+                self.assertEqual(self.ids(guided=word), without_steps)
+        self.assertEqual(len(with_steps) + len(without_steps), len(self.labs()))
+
+    def test_an_empty_guided_filter_is_the_same_as_leaving_it_out(self):
+        client = self.open_site()
+        everything = client.get("/api/search")
+        self.assertEqual(everything.status_code, 200, everything.text)
+        for address in ("/api/search?guided=", "/api/search?q=&difficulty=&type=&guided="):
+            with self.subTest(address):
+                answer = client.get(address)
+                self.assertEqual(answer.status_code, 200, answer.text)
+                self.assertEqual(answer.json(), everything.json())
+
     def test_every_word_of_a_query_must_match(self):
         vlan_and_gateway = self.ids(q="vlan gateway")
         self.assertIn(LAB, vlan_and_gateway)
@@ -382,7 +406,7 @@ class SearchTests(SiteTestCase):
 
     def test_unknown_filters_are_refused(self):
         client = self.open_site()
-        for params in ({"difficulty": "expert"}, {"type": "nonsense"}):
+        for params in ({"difficulty": "expert"}, {"type": "nonsense"}, {"guided": "maybe"}):
             with self.subTest(params):
                 self.assertEqual(client.get("/api/search", params=params).status_code, 422)
 

@@ -129,7 +129,7 @@ def create_app(
         q: str = "",
         difficulty: Optional[str] = None,
         type: Optional[str] = None,
-        guided: Optional[bool] = None,
+        guided: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """Search the labs a learner may see.
 
@@ -140,9 +140,10 @@ def create_app(
         `track` is the track id from /api/tracks and `module` is its module title; both are null
         when the lab is not on a track path. Every word of `q` must match the start of a word in
         the title, situation, topic or tags. A result never holds the topic, tags, situation,
-        hints, steps or verification commands. Unknown `difficulty` or `type` values are refused
-        with 422, as unknown values elsewhere in this file are; a `guided` that is left out
-        keeps both.
+        hints, steps or verification commands. Unknown `difficulty`, `type` or `guided` values
+        are refused with 422, as unknown values elsewhere in this file are. `guided` is a yes or
+        no answer: `yes`, `true`, `on` or `1` keeps only labs with written steps; `no`, `false`,
+        `off` or `0` keeps the rest; a `guided` that is empty or left out keeps both.
         """
         try:
             return student_view.search_labs(q=q, difficulty=difficulty, type=type, guided=guided)

@@ -77,7 +77,7 @@
         id="lab-difficulty"
         name="difficulty"
         bind:value={difficulty}
-        onchange={(event) => go({ ...filters, difficulty: event.currentTarget.value as Difficulty | '' })}
+        onchange={(event) => go({ ...filters, q: words, difficulty: event.currentTarget.value as Difficulty | '' })}
       >
         <option value="">Any difficulty</option>
         {#each DIFFICULTY_CHOICES as choice (choice.value)}
@@ -91,7 +91,7 @@
         id="lab-type"
         name="type"
         bind:value={type}
-        onchange={(event) => go({ ...filters, type: event.currentTarget.value as LabType | '' })}
+        onchange={(event) => go({ ...filters, q: words, type: event.currentTarget.value as LabType | '' })}
       >
         <option value="">Any kind</option>
         {#each TYPE_CHOICES as choice (choice.value)}
@@ -106,7 +106,7 @@
         type="checkbox"
         value="yes"
         bind:checked={guided}
-        onchange={(event) => go({ ...filters, guided: event.currentTarget.checked })}
+        onchange={(event) => go({ ...filters, q: words, guided: event.currentTarget.checked })}
       />
       <label for="lab-guided">Guided steps only</label>
     </p>

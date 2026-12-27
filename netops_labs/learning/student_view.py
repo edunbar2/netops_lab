@@ -22,6 +22,29 @@ DIFFICULTIES = ("intro", "easy", "medium", "hard")
 DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}
 TYPE_ALIASES = {"design-interpretation": "interpretation"}
 
+# How the address says yes or no. The search page's checkbox sends guided=yes, and the other words
+# are the ones a link or a person may write for the same answer.
+YES = ("yes", "true", "on", "1")
+NO = ("no", "false", "off", "0")
+
+
+def _guided(value: Any) -> Optional[bool]:
+    """Read the guided filter: `None`, `True`, `False`, or the word from the address.
+
+    A missing, blank or `None` answer means the reader did not ask, so both kinds of lab stay.
+    Anything that is not one of the words above is refused, as an unknown difficulty or type is.
+    """
+    if value is None or isinstance(value, bool):
+        return value
+    answer = str(value).strip().lower()
+    if not answer:
+        return None
+    if answer in YES:
+        return True
+    if answer in NO:
+        return False
+    raise ValueError(f"There is no yes or no answer for guided called {value}.")
+
 
 def _difficulty(value: Any) -> str:
     name = str(value or "").strip().lower()
@@ -260,16 +283,18 @@ class StudentView:
         q: str = "",
         difficulty: Optional[str] = None,
         type: Optional[str] = None,
-        guided: Optional[bool] = None,
+        guided: Optional[bool | str] = None,
     ) -> List[Dict[str, Any]]:
         """Find the labs a learner may see, by words and by difficulty, type and written steps.
 
         Every word of `q` must match the start of a word in the title, situation, topic or tags.
         A result holds only what the site shows: never the topic, the tags, the situation, the
-        hints, the steps or anything about the fault.
+        hints, the steps or anything about the fault. `guided` is a yes or no answer, given as a
+        bool or as the word the address uses; blank or `None` keeps both kinds of lab.
         """
         words = str(q or "").split()
         wanted_difficulty = _difficulty(difficulty) if difficulty else None
+        wanted_guided = _guided(guided)
         if wanted_difficulty and wanted_difficulty not in DIFFICULTIES:
             raise ValueError(f"There is no difficulty called {difficulty}.")
         wanted_type = _lab_type(type) if type else None
@@ -288,7 +313,7 @@ class StudentView:
                 continue
             if wanted_type and lab_type != wanted_type:
                 continue
-            if guided is not None and guided != has_steps:
+            if wanted_guided is not None and wanted_guided != has_steps:
                 continue
             text = self._search_text(lab)
             if any(not _starts_a_word(word, text) for word in words):

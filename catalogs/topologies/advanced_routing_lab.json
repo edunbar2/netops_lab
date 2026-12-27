@@ -48,9 +48,7 @@
           }
         ],
         "bgp_processes": [],
-        "extra_config": [
-          "ip route 10.140.200.0 255.255.255.0 10.140.12.2"
-        ]
+        "extra_config": []
       }
     },
     "R2_EDGE": {
@@ -93,7 +91,7 @@
         "extra_config": [
           "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
           "router ospf 10\n default-information originate",
-          "router bgp 65010\n bgp log-neighbor-changes\n neighbor 203.0.113.1 remote-as 65000\n network 10.140.2.2 mask 255.255.255.255\n redistribute ospf 10"
+          "router bgp 65010\n bgp log-neighbor-changes\n neighbor 203.0.113.1 remote-as 65000\n network 10.140.2.2 mask 255.255.255.255\n redistribute ospf 10 match internal external 1 external 2"
         ]
       }
     },
@@ -118,7 +116,7 @@
             "ip": "10.140.34.1/30"
           },
           {
-            "name": "Ethernet0/2",
+            "name": "Loopback100",
             "description": "summary LAN A",
             "ip": "10.140.100.1/24"
           },
@@ -133,14 +131,17 @@
             "process_id": 10,
             "router_id": "3.3.3.3",
             "networks": [
-              "10.140.0.0 0.0.255.255 area 0"
+              "10.140.13.0 0.0.0.3 area 0",
+              "10.140.34.0 0.0.0.3 area 0",
+              "10.140.3.3 0.0.0.0 area 0",
+              "10.140.100.0 0.0.3.255 area 10"
             ],
             "lines": []
           }
         ],
         "bgp_processes": [],
         "extra_config": [
-          "router ospf 10\n area 0 range 10.140.100.0 255.255.252.0"
+          "router ospf 10\n area 10 range 10.140.100.0 255.255.252.0"
         ]
       }
     },
@@ -185,7 +186,8 @@
             "process_id": 10,
             "router_id": "4.4.4.4",
             "networks": [
-              "10.140.0.0 0.0.255.255 area 0"
+              "10.140.34.0 0.0.0.3 area 0",
+              "10.140.4.4 0.0.0.0 area 0"
             ],
             "lines": []
           }

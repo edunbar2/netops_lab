@@ -8,14 +8,15 @@
   "faults": [
     {
       "device": "ISP2",
-      "fault": "iBGP neighbor relationship or next-hop behavior leaves a route with unreachable next-hop.",
-      "fix": "Ensure next-hop reachability or use next-hop-self as appropriate."
+      "fault": "ISP2 passes customer routes to ISP1 without changing their next hop, and ISP1 has no route to that next hop.",
+      "fix": "Configure `neighbor 198.51.100.1 next-hop-self` under `router bgp 65000` on ISP2."
     }
   ],
   "verification": [
+    "show ip bgp summary",
     "show ip bgp",
-    "show ip route",
-    "show ip bgp summary"
+    "show ip bgp 10.31.31.0",
+    "show ip route 10.31.31.0"
   ],
   "exam_blueprints": [
     "ENARSI",
@@ -44,12 +45,13 @@
     "Expected prefixes appear in the BGP table/RIB."
   ],
   "answer_key": {
-    "root_cause": "iBGP neighbor relationship or next-hop behavior leaves a route with unreachable next-hop.",
-    "fix_summary": "Ensure next-hop reachability or use next-hop-self as appropriate.",
+    "root_cause": "ISP2 passes customer routes to ISP1 without changing their next hop, and ISP1 has no route to that next hop.",
+    "fix_summary": "Configure `neighbor 198.51.100.1 next-hop-self` under `router bgp 65000` on ISP2.",
     "verification": [
+      "show ip bgp summary",
       "show ip bgp",
-      "show ip route",
-      "show ip bgp summary"
+      "show ip bgp 10.31.31.0",
+      "show ip route 10.31.31.0"
     ]
   },
   "qa_status": "reviewed",

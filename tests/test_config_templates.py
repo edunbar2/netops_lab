@@ -196,6 +196,50 @@ class RenderedConfigTests(unittest.TestCase):
                         self.assertNotRegex(route, r"^(10|192\.168)\.", f"{topology_id} {name}")
         self.assertEqual(checked, 8)
 
+    def test_vrfs_are_complete_before_anything_uses_them(self):
+        for scenario_id, lab in self.labs.items():
+            if not scenario_id.startswith("virt_vrf_"):
+                continue
+            for config in (configs["VRF_RTR"] for configs in lab):
+                self.assertLess(config.rindex("\nip vrf "), config.index("\ninterface "), scenario_id)
+                self.assertNotRegex(config, r"\n ip address .*\n(?: .*\n)* ip vrf forwarding ", scenario_id)
+                self.assertNotRegex(config, r"\nip route vrf ", scenario_id)
+
+    def test_policies_are_attached_after_they_are_defined(self):
+        definitions = {
+            r"^ service-policy (?:input|output) (\S+)": "policy-map {}",
+            r"^ ip flow monitor (\S+)": "flow monitor {}",
+        }
+        checked = 0
+        for scenario_id, lab in self.labs.items():
+            for configs in lab:
+                for device, config in configs.items():
+                    for pattern, definition in definitions.items():
+                        for match in re.finditer(pattern, config, re.MULTILINE):
+                            defined = config.find("\n" + definition.format(match[1]) + "\n")
+                            if defined >= 0:
+                                self.assertLess(defined, match.start(), f"{scenario_id} {device}")
+                                checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_isp_routers_pass_on_usable_next_hops(self):
+        for scenario_id, lab in self.labs.items():
+            if self.catalog["scenarios"][scenario_id]["topology"].startswith("enterprise_wan_isp"):
+                for state, configs in zip(("starting", "finished"), lab):
+                    broken = scenario_id.startswith("bgp_next_hop_unreachable") and state == "starting"
+                    self.assertIn("\n neighbor 198.51.100.2 next-hop-self\n", configs["ISP1"], scenario_id)
+                    self.assertEqual("next-hop-self" not in configs["ISP2"], broken, scenario_id)
+
+    def test_branch_networks_enter_ospf_only_by_redistribution(self):
+        for scenario_id, lab in self.labs.items():
+            if not self.catalog["scenarios"][scenario_id]["topology"].startswith("advanced_routing_lab"):
+                continue
+            finished = lab[1]
+            covered = re.findall(r"^ network (\S+) (\S+) area", finished["R4_BRANCH"], re.MULTILINE)
+            self.assertEqual([address for address, _ in covered], ["10.140.34.0", "10.140.4.4"], scenario_id)
+            self.assertNotRegex(finished["R1_CORE"], r"ip route 10\.140\.200\.0 \S+ \S+\n", scenario_id)
+            self.assertIn("redistribute ospf 10 match internal external", finished["R2_EDGE"], scenario_id)
+
 
 if __name__ == "__main__":
     unittest.main()

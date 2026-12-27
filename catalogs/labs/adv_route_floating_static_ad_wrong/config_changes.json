@@ -6,5 +6,13 @@
       "path": "vars.extra_config",
       "value": "ip route 10.140.200.0 255.255.255.0 10.140.12.2"
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "R1_CORE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip route 10.140.200.0 255.255.255.0 10.140.12.2 250"
+    }
   ]
 }

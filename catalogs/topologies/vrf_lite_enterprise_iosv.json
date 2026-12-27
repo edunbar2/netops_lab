@@ -45,9 +45,39 @@
           }
         ],
         "extra_config": [
-          "ip vrf USERS\n rd 65000:10\nip vrf SERVERS\n rd 65000:20\nip vrf SHARED\n rd 65000:30\n!\nip route vrf USERS 10.30.30.0 255.255.255.0 10.30.30.254 global\nip route vrf SERVERS 10.30.30.0 255.255.255.0 10.30.30.254 global\nip route vrf SHARED 10.10.10.0 255.255.255.0 10.10.10.254 global\nip route vrf SHARED 10.20.20.0 255.255.255.0 10.20.20.254 global"
+          "router bgp 65000\n bgp log-neighbor-changes\n address-family ipv4 vrf USERS\n  redistribute connected\n exit-address-family\n address-family ipv4 vrf SERVERS\n  redistribute connected\n exit-address-family\n address-family ipv4 vrf SHARED\n  redistribute connected\n exit-address-family"
         ],
-        "static_routes": []
+        "static_routes": [],
+        "vrfs": [
+          {
+            "name": "USERS",
+            "rd": "65000:10",
+            "lines": [
+              "route-target export 65000:10",
+              "route-target import 65000:10",
+              "route-target import 65000:30"
+            ]
+          },
+          {
+            "name": "SERVERS",
+            "rd": "65000:20",
+            "lines": [
+              "route-target export 65000:20",
+              "route-target import 65000:20",
+              "route-target import 65000:30"
+            ]
+          },
+          {
+            "name": "SHARED",
+            "rd": "65000:30",
+            "lines": [
+              "route-target export 65000:30",
+              "route-target import 65000:30",
+              "route-target import 65000:10",
+              "route-target import 65000:20"
+            ]
+          }
+        ]
       }
     },
     "USER_PC": {

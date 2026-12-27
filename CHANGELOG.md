@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased - The desktop app is gone
 
-- The Qt and Tk windows, their launchers, installer builds, symbols and tests are removed. Use the learning site, or the command line: `python -m netops_labs`.
-- `install/requirements.txt` no longer installs PySide6 or ttkbootstrap, and `install/install.py` and `install/setup_environment.py` no longer take `--theme`, `--launch-gui` or `--legacy-tk`.
-- Lab folders and settings files from earlier versions still work. Settings that only the windows used are ignored.
+## Unreleased - Repairs to shared lab networks
+
+Several networks that many labs share had a mistake of their own, so their labs could not work as described.
+
+- Advanced routing: the core router no longer has a static route that hides the branch network. The branch networks reach OSPF only by redistribution, so the redistribution labs lose routes as they say. BGP passes the branch networks on to the provider. The summary now stands between two OSPF areas, so its mask has an effect.
+- ISP WAN: the two provider routers now pass on routes that the other one can use, so customers of different providers reach each other. The lab about an unreachable next hop now has that fault, instead of a session that never starts.
+- VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
+- The Challenge hints of three labs match their repaired faults: the unreachable BGP next hop, the missing VRF route leak and the duplicate RD.
+- The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
+\
 
 ## Unreleased - Build labs that can be followed
 
@@ -22,7 +28,6 @@ Found by following the written steps on a real GNS3 server:
 - Challenge mode has new hints for all 238 labs. The first one says where to look, the second names a command and what to notice in its output, and the third explains the idea. Most labs used to share the same three general sentences.
 - `tools/validate_catalog.py` refuses those general sentences, and labs that do not have three hints.
 - The site and the desktop app now read the same hints. Six labs had a second set for the site.
-
 
 ## Unreleased - Five more CCNA walkthroughs
 

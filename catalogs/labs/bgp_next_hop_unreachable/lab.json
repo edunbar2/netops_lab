@@ -8,14 +8,15 @@
   "faults": [
     {
       "device": "ISP2",
-      "fault": "iBGP neighbor relationship or next-hop behavior leaves a route with unreachable next-hop.",
-      "fix": "Ensure next-hop reachability or use next-hop-self as appropriate."
+      "fault": "ISP2 passes customer routes to ISP1 without changing their next hop, and ISP1 has no route to that next hop.",
+      "fix": "Configure `neighbor 198.51.100.1 next-hop-self` under `router bgp 65000` on ISP2."
     }
   ],
   "verification": [
+    "show ip bgp summary",
     "show ip bgp",
-    "show ip route",
-    "show ip bgp summary"
+    "show ip bgp 10.31.31.0",
+    "show ip route 10.31.31.0"
   ],
   "exam_blueprints": [
     "ENARSI",
@@ -35,21 +36,22 @@
     "Infrastructure"
   ],
   "hints": [
-    "Look at the connection between the two provider routers, ISP1 and ISP2. They pass routes to each other, so first check whether they talk at all.",
-    "Run “show ip bgp summary” on both and look at the last column for the other one. A word such as Active or Idle means no session. In “show ip bgp”, a route without the > sign isn’t used. Check whether you can ping its next hop.",
-    "Both routers have to use the addresses that the other one expects. Also remember that routers in the same AS pass on a route without changing its next hop, so the receiver needs a way to reach that address."
+    "ISP1 hears about the network 10.31.31.0/24 but doesn’t use what it hears. Look at how the two provider routers, ISP1 and ISP2, pass customer routes to each other.",
+    "On ISP1, run “show ip bgp”. A route without the > sign isn’t used. Then run “show ip bgp 10.31.31.0” and read what stands next to the next hop. Does “show ip route” have a way to that address?",
+    "Routers in the same AS pass on a route without changing its next hop, so it still points to a customer link that only one provider router knows. The receiver needs a next hop that it can reach."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",
     "Expected prefixes appear in the BGP table/RIB."
   ],
   "answer_key": {
-    "root_cause": "iBGP neighbor relationship or next-hop behavior leaves a route with unreachable next-hop.",
-    "fix_summary": "Ensure next-hop reachability or use next-hop-self as appropriate.",
+    "root_cause": "ISP2 passes customer routes to ISP1 without changing their next hop, and ISP1 has no route to that next hop.",
+    "fix_summary": "Configure `neighbor 198.51.100.1 next-hop-self` under `router bgp 65000` on ISP2.",
     "verification": [
+      "show ip bgp summary",
       "show ip bgp",
-      "show ip route",
-      "show ip bgp summary"
+      "show ip bgp 10.31.31.0",
+      "show ip route 10.31.31.0"
     ]
   },
   "qa_status": "reviewed",

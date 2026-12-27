@@ -8,20 +8,33 @@ ip cef
 ipv6 unicast-routing
 !
 {% endif %}
+{# A VRF has to exist before an interface can join it. #}
+{% for vrf in vrfs | default([]) %}
+ip vrf {{ vrf.name }}
+{% if vrf.rd is defined %} rd {{ vrf.rd }}
+{% endif -%}
+{% for line in vrf.lines | default([]) %} {{ line }}
+{% endfor -%}
+!
+{% endfor %}
+{# IOS refuses these commands until the policy or flow monitor they name exists, so they come last. #}
+{% set needs_policy = ("service-policy ", "ip flow monitor ") %}
+{# These come before the IP address: IOS rejects an address on a subinterface that has no
+   encapsulation yet, and removes the address when an interface joins a VRF. #}
+{% set before_address = ("encapsulation ", "ip vrf forwarding ") %}
 {% for intf in interfaces | default([]) %}
 interface {{ intf.name }}
 {% if intf.description is defined %} description {{ intf.description }}
 {% endif -%}
 {% if intf.switchport is defined and intf.switchport == false %} no switchport
 {% endif -%}
-{# IOS rejects an IP address on a subinterface that has no encapsulation yet. #}
-{% for line in intf.lines | default([]) if line.startswith("encapsulation ") %} {{ line }}
+{% for line in intf.lines | default([]) if line.startswith(before_address) %} {{ line }}
 {% endfor -%}
 {% if intf.ip is defined %} ip address {{ intf.ip | ip_addr }} {{ intf.ip | ip_mask }}
 {% endif -%}
 {% for ipv6_addr in intf.ipv6 | default([]) %} ipv6 address {{ ipv6_addr }}
 {% endfor -%}
-{% for line in intf.lines | default([]) if not line.startswith("encapsulation ") %} {{ line }}
+{% for line in intf.lines | default([]) if not line.startswith(before_address + needs_policy) %} {{ line }}
 {% endfor -%}
 {# A lab or topology can keep a port off with a "shutdown" line. #}
 {% if "shutdown" not in intf.lines | default([]) %}no shutdown
@@ -65,6 +78,8 @@ router bgp {{ bgp.asn }}
 {% for neighbor in bgp.neighbors | default([]) %} neighbor {{ neighbor.ip }} remote-as {{ neighbor.remote_as }}
 {% if neighbor.update_source is defined %} neighbor {{ neighbor.ip }} update-source {{ neighbor.update_source }}
 {% endif -%}
+{% if neighbor.next_hop_self | default(false) %} neighbor {{ neighbor.ip }} next-hop-self
+{% endif -%}
 {% if neighbor.ebgp_multihop is defined %} neighbor {{ neighbor.ip }} ebgp-multihop {{ neighbor.ebgp_multihop }}
 {% endif -%}
 {% endfor -%}
@@ -76,5 +91,12 @@ router bgp {{ bgp.asn }}
 {% endfor %}
 {% for block in extra_config | default([]) %}
 {{ block }}
+{% endfor %}
+{% for intf in interfaces | default([]) %}
+{% for line in intf.lines | default([]) if line.startswith(needs_policy) %}
+interface {{ intf.name }}
+ {{ line }}
+!
+{% endfor %}
 {% endfor %}
 end

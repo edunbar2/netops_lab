@@ -2,9 +2,14 @@
   "data_patches": [
     {
       "device": "VRF_RTR",
+      "action": "delete",
+      "path": "vars.vrfs.1.rd"
+    },
+    {
+      "device": "VRF_RTR",
       "action": "set",
       "path": "vars.extra_config.0",
-      "value": "ip vrf USERS\n rd 65000:10\nip vrf SERVERS\n rd 65000:10\nip vrf SHARED\n rd 65000:30\n!\nip route vrf USERS 10.30.30.0 255.255.255.0 10.30.30.254 global\nip route vrf SERVERS 10.30.30.0 255.255.255.0 10.30.30.254 global\nip route vrf SHARED 10.10.10.0 255.255.255.0 10.10.10.254 global\nip route vrf SHARED 10.20.20.0 255.255.255.0 10.20.20.254 global"
+      "value": "router bgp 65000\n bgp log-neighbor-changes\n address-family ipv4 vrf USERS\n  redistribute connected\n exit-address-family\n address-family ipv4 vrf SHARED\n  redistribute connected\n exit-address-family"
     }
   ]
 }

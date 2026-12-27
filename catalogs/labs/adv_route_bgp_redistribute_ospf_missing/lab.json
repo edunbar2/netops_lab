@@ -16,7 +16,7 @@
     {
       "device": "R2_EDGE",
       "fault": "BGP does not redistribute OSPF into the external BGP process.",
-      "fix": "Restore the intended redistribution or explicit network statements under BGP."
+      "fix": "Restore `redistribute ospf 10 match internal external 1 external 2` under `router bgp 65010`. Without the `match` words, BGP leaves out the branch networks, which are external routes in OSPF."
     }
   ],
   "verification": [
@@ -45,7 +45,7 @@
   ],
   "answer_key": {
     "root_cause": "BGP does not redistribute OSPF into the external BGP process.",
-    "fix_summary": "Restore the intended redistribution or explicit network statements under BGP.",
+    "fix_summary": "Restore `redistribute ospf 10 match internal external 1 external 2` under `router bgp 65010`. Without the `match` words, BGP leaves out the branch networks, which are external routes in OSPF.",
     "verification": [
       "show ip route",
       "show ip protocols",

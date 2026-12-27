@@ -4657,19 +4657,19 @@
           "a": "OUTSIDE_R",
           "a_adapter": 0,
           "b": "ASAV1",
-          "b_adapter": 1,
+          "b_adapter": 2,
           "label": "OUTSIDE_R Ethernet0/0 <-> ASAV1 GigabitEthernet0/1"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 2,
+          "a_adapter": 3,
           "b": "INSIDE_R",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/2 <-> INSIDE_R Ethernet0/0"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 3,
+          "a_adapter": 4,
           "b": "DMZ_R",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_R Ethernet0/0"
@@ -7559,19 +7559,19 @@
           "a": "EDGE1",
           "a_adapter": 1,
           "b": "ASAV1",
-          "b_adapter": 2,
+          "b_adapter": 3,
           "label": "EDGE1 Gi0/1 <-> ASAV1 GigabitEthernet0/2 inside"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 1,
+          "a_adapter": 2,
           "b": "INET_R",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/1 outside <-> INET_R Gi0/0"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 3,
+          "a_adapter": 4,
           "b": "DMZ_WEB",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_WEB"
@@ -11247,12 +11247,12 @@
           "a": "EDGE_R",
           "a_adapter": 0,
           "b": "ASAV1",
-          "b_adapter": 2,
+          "b_adapter": 3,
           "label": "EDGE_R Ethernet0/0 <-> ASAV1 GigabitEthernet0/2 inside"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 1,
+          "a_adapter": 2,
           "b": "ISP_R",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/1 outside <-> ISP_R Ethernet0/0"
@@ -11273,14 +11273,14 @@
         },
         {
           "a": "ASAV1",
-          "a_adapter": 3,
+          "a_adapter": 4,
           "b": "DMZ_WEB",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_WEB"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 4,
+          "a_adapter": 5,
           "b": "PARTNER_APP",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/4 <-> PARTNER_APP"
@@ -11618,12 +11618,12 @@
           "a": "EDGE_R",
           "a_adapter": 0,
           "b": "ASAV1",
-          "b_adapter": 2,
+          "b_adapter": 3,
           "label": "EDGE_R Gi0/0 <-> ASAV1 GigabitEthernet0/2 inside"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 1,
+          "a_adapter": 2,
           "b": "ISP_R",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/1 outside <-> ISP_R Gi0/0"
@@ -11644,14 +11644,14 @@
         },
         {
           "a": "ASAV1",
-          "a_adapter": 3,
+          "a_adapter": 4,
           "b": "DMZ_WEB",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_WEB"
         },
         {
           "a": "ASAV1",
-          "a_adapter": 4,
+          "a_adapter": 5,
           "b": "PARTNER_APP",
           "b_adapter": 0,
           "label": "ASAV1 GigabitEthernet0/4 <-> PARTNER_APP"

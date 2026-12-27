@@ -7,6 +7,7 @@
 - Fixed the ASAv port names in the `security_hardening_lab_iosv` and `security_policy_depth_lab_iosv` topologies.
 - The Catalyst 8000V in `automation_api_lab` now uses `GigabitEthernet1` and `GigabitEthernet2`.
 - A test checks that every lab names ports that its devices have.
+- Fixed the ASAv cables in `firewall_edge_asav`, `security_hardening_lab_iosv` and both `security_policy_depth_lab` topologies. They were one port off, because the first adapter is the management port.
 
 ## Unreleased - Faults found on a real GNS3 server
 

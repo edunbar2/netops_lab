@@ -4,12 +4,17 @@
 
 Before you filter anything, prove what works now. From PC1, test ICMP and TCP ports 22 and 23 to the server. From PC2, open port 23 on DIST1.
 
-On PC1, PC2:
+On PC1:
 
 ```
-ping 10.255.2.2
+ping -c 4 10.255.2.2
 nc -vz 10.255.2.2 22
 nc -vz 10.255.2.2 23
+```
+
+On PC2:
+
+```
 nc -vz 10.10.20.2 23
 ```
 
@@ -67,10 +72,10 @@ Repeat the PC1 tests. Ping and port 22 must work, and port 23 must fail.
 On PC1:
 
 ```
-ping 10.255.2.2
+ping -c 4 10.255.2.2
 nc -vz 10.255.2.2 22
 nc -vz 10.255.2.2 23
-ping 10.255.1.1
+ping -c 4 10.255.1.1
 ```
 
 ### What you should see
@@ -79,9 +84,21 @@ Only the port 23 test fails.
 
 ## Test management access and check counters
 
-Open port 23 on DIST1 from PC1 (10.10.10.2) and from PC2 (10.10.20.2), then read the counters and the log.
+From PC1, open port 23 on DIST1 at 10.10.10.2. From PC2, use 10.10.20.2. Then read the counters and the log on DIST1.
 
-On PC1, PC2, DIST1, DIST2:
+On PC1:
+
+```
+nc -vz 10.10.10.2 23
+```
+
+On PC2:
+
+```
+nc -vz 10.10.20.2 23
+```
+
+On DIST1:
 
 ```
 show access-lists

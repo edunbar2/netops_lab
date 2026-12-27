@@ -4,10 +4,15 @@
 
 Ping COLLECTOR from APP_HOST. The request enters R1 on Ethernet0/0 and the reply enters on Ethernet0/2.
 
-On APP_HOST, R1:
+On APP_HOST:
 
 ```
-ping 10.70.100.50
+ping -c 4 10.70.100.50
+```
+
+On R1:
+
+```
 show flow monitor
 ```
 
@@ -75,10 +80,15 @@ Both interfaces show the monitor in the input direction.
 
 Ping COLLECTOR from APP_HOST again, then read the cache.
 
-On APP_HOST, R1:
+On APP_HOST:
 
 ```
-ping 10.70.100.50
+ping -c 4 10.70.100.50
+```
+
+On R1:
+
+```
 show flow monitor IPV4-MON cache
 ```
 
@@ -90,10 +100,15 @@ Both directions of the ping are in the cache.
 
 Wait for the flows to expire, then check the exporter statistics. On COLLECTOR, tcpdump can show the packets if it is installed.
 
-On R1, COLLECTOR:
+On R1:
 
 ```
 show flow exporter COLLECTOR statistics
+```
+
+On COLLECTOR:
+
+```
 tcpdump -ni eth0 udp port 2055
 ```
 

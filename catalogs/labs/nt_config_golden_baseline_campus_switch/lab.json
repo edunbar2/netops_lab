@@ -15,7 +15,7 @@
   "requirements": [
     "On ACCESS1, add a local administrator named netops with privilege 15 and a lab-only secret, and enable password encryption.",
     "Give interface Vlan99 the address 10.130.99.2/24, and set the default gateway to 10.130.99.1.",
-    "Generate a 2048-bit RSA key, use SSH version 2, and accept only SSH on the VTY lines with a 10 minute timeout. Turn off the HTTP and HTTPS servers.",
+    "Generate a 2048-bit RSA key, use SSH version 2, and accept only SSH on the VTY lines with a 10 minute timeout. Turn off the HTTP server.",
     "Enable PortFast and BPDU Guard on Ethernet0/2, Ethernet0/3 and Ethernet1/0.",
     "Send logs and point NTP to DHCP_SERVER (10.130.99.50), sourced from Vlan99, and keep a 64000-byte log buffer.",
     "Save the verification output as compliance evidence."

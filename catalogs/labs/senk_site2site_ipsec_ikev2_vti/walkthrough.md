@@ -4,12 +4,17 @@
 
 Confirm that the two WAN addresses reach each other and that the two PCs do not.
 
-On COMPB_EDGE1, B_PC1:
+On COMPB_EDGE1:
 
 ```
 ping 198.51.100.14
 show ip route 198.51.100.14
-ping 10.32.32.101
+```
+
+On B_PC1:
+
+```
+ping -c 4 10.32.32.101
 ```
 
 ### What you should see
@@ -51,12 +56,20 @@ Both routers show the same transform set.
 
 Create Tunnel0 on each router with its address, source, destination, IPsec tunnel mode and tunnel protection.
 
-On COMPB_EDGE1, BRANCH2:
+On COMPB_EDGE1:
 
 ```
 show interfaces Tunnel0
 show crypto ikev2 sa
 ping 172.16.0.2
+```
+
+On BRANCH2:
+
+```
+show interfaces Tunnel0
+show crypto ikev2 sa
+ping 172.16.0.1
 ```
 
 ### What you should see
@@ -81,10 +94,21 @@ Each router has the remote LAN through Tunnel0.
 
 Note the IPsec counters, ping BR2_PC from B_PC1, and check the counters again.
 
-On B_PC1, COMPB_EDGE1, BRANCH2:
+On COMPB_EDGE1, BRANCH2:
 
 ```
-ping 10.32.32.101
+show crypto ipsec sa
+```
+
+On B_PC1:
+
+```
+ping -c 4 10.32.32.101
+```
+
+On COMPB_EDGE1, BRANCH2:
+
+```
 show crypto ipsec sa
 ```
 

@@ -13,7 +13,7 @@
   "estimated_minutes": 35,
   "symptom": "Configure IP SLA tracking with conditional routes so traffic fails over to the backup path when the primary probe fails.",
   "requirements": [
-    "On COMPA_EDGE1, create IP SLA 10, an ICMP echo to ISP1 (198.51.100.5) sourced from Ethernet0/0, with a 2000 ms timeout and a 10 second frequency.",
+    "On COMPA_EDGE1, create IP SLA 10, an ICMP echo to ISP1 (198.51.100.5) sourced from Ethernet0/0, with a threshold and timeout of 2000 ms and a 10 second frequency.",
     "Create track object 10 for the reachability of IP SLA 10.",
     "Add a default route through 198.51.100.5 that depends on track 10.",
     "Add a backup default route through COMPA_EDGE2 (10.100.0.2) with administrative distance 250.",
@@ -52,7 +52,7 @@
   ],
   "answer_key": {
     "root_cause": "COMPA_EDGE1 has no probe, track object or default routes.",
-    "fix_summary": "Create and schedule IP SLA 10, track its reachability, tie the primary default route to track 10, and add a backup default route with distance 250.",
+    "fix_summary": "Create IP SLA 10 with a threshold no higher than its timeout, schedule it, track its reachability, tie the primary default route to track 10, and add a backup default route with distance 250.",
     "verification": [
       "show ip sla statistics",
       "show track",

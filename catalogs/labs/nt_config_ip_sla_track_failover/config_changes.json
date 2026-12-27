@@ -58,7 +58,7 @@
       "device": "COMPA_EDGE1",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "ip sla 10\n icmp-echo 198.51.100.5 source-interface Ethernet0/0\n timeout 2000\n frequency 10\nip sla schedule 10 life forever start-time now\n!\ntrack 10 ip sla 10 reachability\n!\nip route 0.0.0.0 0.0.0.0 198.51.100.5 track 10\nip route 0.0.0.0 0.0.0.0 10.100.0.2 250"
+      "value": "ip sla 10\n icmp-echo 198.51.100.5 source-interface Ethernet0/0\n threshold 2000\n timeout 2000\n frequency 10\nip sla schedule 10 life forever start-time now\n!\ntrack 10 ip sla 10 reachability\n!\nip route 0.0.0.0 0.0.0.0 198.51.100.5 track 10\nip route 0.0.0.0 0.0.0.0 10.100.0.2 250"
     }
   ]
 }

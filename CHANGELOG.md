@@ -9,6 +9,16 @@ Several networks that many labs share had a mistake of their own, so their labs 
 - VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
 - The Challenge hints of three labs match their repaired faults: the unreachable BGP next hop, the missing VRF route leak and the duplicate RD.
 - The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
+## Unreleased - Build labs that can be followed
+
+Found by following the written steps on a real GNS3 server:
+
+- The steps of all build labs say which command goes on which device. Pings on the Linux computers stop by themselves.
+- IP SLA lab: the probe has a threshold of 2000 ms. The router refused to start it, because the default threshold is higher than the timeout.
+- OSPF single-area lab: the first step pings only directly connected neighbors.
+- BGP local preference lab: the edges use timers of 10 and 30 seconds with the ISP routers, so a failover no longer takes up to three minutes.
+- ASAv static NAT lab: the test listener on DMZ_WEB keeps running after it goes to the background.
+- Golden baseline lab: it no longer asks to turn off HTTPS, which the switch image does not have.
 
 ## Unreleased - Hints that help
 

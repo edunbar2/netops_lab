@@ -23,7 +23,3 @@ Insufficient adapters
 Non-telnet console warnings
 RHEL9 missing -cpu host warning
 ```
-
-## Future GUI integration
-
-The 1.6.0 helper scripts are the foundation for a future GUI Environment tab and Ready/Warning/Missing indicators in the lab browser.

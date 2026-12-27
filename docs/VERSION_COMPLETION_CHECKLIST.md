@@ -2,7 +2,6 @@
 
 Scope definition from product owner (Eric):
 - "Version complete" = roadmap items completed and PR ready to submit.
-- Packaging handled by GitHub Actions in PR/CI.
 - Bug manual verification can happen during PR review.
 - Scope freezes once roadmap items are complete.
 

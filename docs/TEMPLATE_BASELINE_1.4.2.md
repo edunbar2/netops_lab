@@ -85,4 +85,4 @@ The 8-adapter IOL2 template is preferred for generated switching topologies. Sma
 
 ## Validation guidance
 
-Use the GUI or CLI preflight checks before creating large projects. If a template has too few adapters, the generator should stop before project creation and report the affected template and required adapter count.
+Use the preflight check (`--preflight`) before creating large projects. If a template has too few adapters, the generator should stop before project creation and report the affected template and required adapter count.

@@ -102,7 +102,7 @@
     ]
   },
   "tagging_policy": {
-    "description": "Tags are normalized search/filter labels for GUI lab discovery. Exam tags remain separate and should not be used only to indicate conceptual overlap.",
+    "description": "Tags are normalized search/filter labels for lab discovery. Exam tags remain separate and should not be used only to indicate conceptual overlap.",
     "ccna_prefix_rule": "Scenarios beginning with ccna_ are CCNA-only and should not be included in ENCOR study paths.",
     "study_plan_order": "Study plans should follow exam domain order first, then difficulty/progression, then topic/title.",
     "difficulty_order": {

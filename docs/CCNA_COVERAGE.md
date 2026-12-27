@@ -20,7 +20,7 @@ python3 -m netops_labs --list-study-plan ccna-core
 python3 -m netops_labs --list-study-plan ccna-complete
 ```
 
-Both plans are available in the GUI study-plan selector.
+List either plan with `python3 -m netops_labs --list-study-plan <name>`.
 
 ## CCNA starter topologies
 

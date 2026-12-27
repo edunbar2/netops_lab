@@ -24,7 +24,7 @@ A first version of [the learning site](LEARNING_SITE.md) works: six labs can be 
 | Step | Today on the site | Missing |
 | --- | --- | --- |
 | Pick a track | CCNA Foundations opens as an ordered path of six modules | Paths for the other four existing tracks, and all content for the five new ones |
-| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice | Search across all 238 labs, which only the desktop app has |
+| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice | A way to browse and search all 238 labs. The command line can list them |
 | Read a lesson | One lesson, with quick questions | Seven of the eight planned CCNA lessons, and lessons for the other tracks |
 | Build the lab | One Start button, with progress for each device | Faster starts |
 | Follow the steps | 31 of the 238 labs have their own steps, but only 6 of the 55 on the CCNA path. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
@@ -37,21 +37,20 @@ Topologies can only be viewed, not changed. Editing a topology, snapshots, packe
 
 ## 4.1 Reliable labs
 
-Finish the stabilization work and release it as the last major desktop version. After this, the desktop app gets bug fixes only.
+Finish the stabilization work. The desktop app has been removed, so the lab generator is checked through the command line and the learning site.
 
-**Scope:** merge the open lab fixes, move the affected campus labs to a switch image that works, test the remaining build labs on GNS3, and check the desktop window on Windows and Mac.
+**Scope:** merge the open lab fixes, move the affected campus labs to a switch image that works, and test the remaining build labs on GNS3.
 
 **Done when:**
 
 - All 25 build labs have been completed on a real server by following their written steps.
 - A sample of troubleshooting labs from every track that has them starts with the intended fault and can be solved.
-- 4.1 installs and runs on Windows and Mac.
 
 ## 5.0 The learner's path in the browser
 
 A learner goes from choosing a track to a cleaned-up server in one browser window. This version is for one person on a private network.
 
-- **Interface:** a new design, not a copy of the desktop screens. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. The page designs were approved on December 27, 2026.
+- **Interface:** a new design, built around learning paths. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. The page designs were approved on December 27, 2026.
 - **Front end:** SvelteKit, talking to a Python service that reuses the existing lab-building code.
 - **Servers:** the app keeps a list of GNS3 servers and records where each lab runs. It uses one at first, but never assumes there is only one.
 - **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a mix of lessons and labs, estimated times and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 238 labs, so the other 64 need a place in a path or in an "extra practice" list.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 
 class ProgressReporter:
-    """Emit simple flushed progress lines for CLI and GUI subprocess readers."""
+    """Emit simple flushed progress lines for the command line."""
 
     def __init__(self, total_steps: int):
         self.total_steps = max(1, int(total_steps))

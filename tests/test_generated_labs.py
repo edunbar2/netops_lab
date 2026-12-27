@@ -47,7 +47,7 @@ class GeneratedLabTests(unittest.TestCase):
         self.assertIn("LAB/student_brief.md", self.lab.files)
 
     def test_window_can_find_the_lab_folder_in_the_output(self):
-        # The desktop app reads this line to open the finished lab.
+        # This line tells the user where the finished lab is.
         self.assertIn("Local files: <output>/LAB", self.lab.printed.replace("\\", "/"))
 
     def test_asav_console_is_switched_to_its_screen(self):

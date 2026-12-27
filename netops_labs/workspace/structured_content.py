@@ -1,4 +1,4 @@
-"""Write the content files that the desktop app reads."""
+"""Write the content files that each lab folder holds."""
 
 from __future__ import annotations
 

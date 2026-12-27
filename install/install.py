@@ -18,8 +18,6 @@ INSTALL_DIR = Path(__file__).resolve().parent
 APP_DIR = INSTALL_DIR.parent
 REQUIREMENTS = INSTALL_DIR / "requirements.txt"
 SETUP_SCRIPT = INSTALL_DIR / "setup_environment.py"
-QT_GUI_PACKAGE = APP_DIR / "netops_labs" / "desktop"
-TK_GUI_PACKAGE = APP_DIR / "netops_labs" / "legacy_tk"
 
 
 def yes_no(prompt: str, default: bool = True) -> bool:
@@ -59,8 +57,6 @@ def run_setup(args: argparse.Namespace) -> None:
         cmd.extend(["--host-type", args.host_type])
     if args.output_dir:
         cmd.extend(["--output-dir", args.output_dir])
-    if args.theme:
-        cmd.extend(["--theme", args.theme])
     if args.overwrite:
         cmd.append("--overwrite")
     if args.no_template_discovery:
@@ -71,27 +67,12 @@ def run_setup(args: argparse.Namespace) -> None:
     run(cmd)
 
 
-def launch_gui_if_requested(launch_gui: bool, assume_yes: bool, legacy_tk: bool = False) -> None:
-    package = TK_GUI_PACKAGE if legacy_tk else QT_GUI_PACKAGE
-    label = "legacy Tk GUI" if legacy_tk else "PySide6 Qt GUI"
-    if not package.exists():
-        print(f"Requested {label}, but {package} was not found.")
-        return
-    should_launch = launch_gui or (not assume_yes and yes_no(f"Launch the {label} now?", False))
-    if not should_launch:
-        return
-    print(f"\nLaunching {label}...")
-    subprocess.Popen([sys.executable, "-m", ".".join(package.relative_to(APP_DIR).parts)], cwd=str(APP_DIR))
-
-
 def run_environment_check() -> int:
     """Conservative installer check mode."""
     print("NetOps Labs installer check")
     checks = []
     checks.append(("requirements.txt", REQUIREMENTS.exists()))
     checks.append(("setup_environment.py", SETUP_SCRIPT.exists()))
-    checks.append(("Qt GUI", QT_GUI_PACKAGE.exists()))
-    checks.append(("legacy Tk GUI", TK_GUI_PACKAGE.exists()))
     checks.append(("catalog", (APP_DIR / "catalogs" / "catalog.json").exists()))
     local_cfg = APP_DIR / "config" / "app_config.local.json"
     example_cfg = APP_DIR / "config" / "app_config.example.json"
@@ -125,18 +106,13 @@ def main() -> int:
     parser.add_argument("--server", default=None, help="GNS3 server URL, for example http://localhost:3080")
     parser.add_argument("--host-type", choices=["alpine", "rhel9", "vpcs"], default=None)
     parser.add_argument("--output-dir", default=None, help="Generated lab output directory")
-    parser.add_argument("--theme", default=None, help="GUI theme name")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing local config files")
     parser.add_argument("--skip-pip-install", action="store_true", help="Do not install Python requirements")
     parser.add_argument("--no-template-discovery", action="store_true", help="Skip GNS3 template discovery")
     parser.add_argument("--no-readiness", action="store_true", help="Skip environment readiness check")
-    parser.add_argument("--launch-gui", action="store_true", help="Launch the GUI after setup")
     parser.add_argument("--check", action="store_true", help="Check local install/config state and exit")
     parser.add_argument(
         "--repair", action="store_true", help="Re-run setup and readiness checks without changing bundled files"
-    )
-    parser.add_argument(
-        "--legacy-tk", action="store_true", help="Launch the legacy Tk GUI instead of the PySide6 Qt GUI"
     )
     parser.add_argument("-y", "--yes", action="store_true", help="Accept installer defaults where possible")
     args = parser.parse_args()
@@ -157,13 +133,10 @@ def main() -> int:
 
     install_requirements(args.skip_pip_install, args.yes)
     run_setup(args)
-    launch_gui_if_requested(args.launch_gui, args.yes, args.legacy_tk)
 
     print("\nInstall/setup complete.")
-    print("Default GUI for the 3.0 line is the PySide6 Qt interface: python3 -m netops_labs.desktop")
-    print("Legacy Tk GUI remains available with: python3 -m netops_labs.legacy_tk")
     print("Default generation behavior now starts nodes, pushes Cisco configs, and pushes supported endpoint configs.")
-    print("Disable endpoint push with --no-push-endpoints / --skip-endpoints or by clearing it in the GUI settings.")
+    print("Disable endpoint push with --no-push-endpoints / --skip-endpoints.")
     return 0
 
 

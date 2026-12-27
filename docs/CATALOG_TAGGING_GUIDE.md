@@ -1,6 +1,6 @@
 # Catalog Tagging Guide
 
-1.4.0 adds normalized scenario tags to improve GUI lab discovery.
+1.4.0 adds normalized scenario tags to improve lab discovery.
 
 ## Why tags exist
 

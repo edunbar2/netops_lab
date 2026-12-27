@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from typing import Any, AsyncIterator, Dict, Iterable, List, Literal, Optional
+from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Iterable, List, Literal, Optional
 
+import anyio
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -194,13 +195,15 @@ async def _share_console(socket: WebSocket, console: DeviceConsole) -> None:
             elif isinstance(message.get("run"), list):
                 await console.run([str(command) for command in message["run"]])
 
-    tasks = [asyncio.create_task(show_output()), asyncio.create_task(read_input())]
+    async def until_either_side_closes(share: Callable[[], Awaitable[None]]) -> None:
+        # Both errors only mean that the browser is gone.
+        with suppress(WebSocketDisconnect, RuntimeError):
+            await share()
+        both.cancel_scope.cancel()
+
     try:
-        await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        async with anyio.create_task_group() as both:
+            both.start_soon(until_either_side_closes, show_output)
+            both.start_soon(until_either_side_closes, read_input)
     finally:
         console.close_window(window)
-        for task in tasks:
-            task.cancel()
-        for result in await asyncio.gather(*tasks, return_exceptions=True):
-            if isinstance(result, Exception) and not isinstance(result, (WebSocketDisconnect, RuntimeError)):
-                raise result

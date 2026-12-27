@@ -51,7 +51,7 @@ show interfaces status | include Port|Et0/
 
 USER_PC is on Et0/1. Note the number in its Vlan column.
 
-This virtual switch says “connected” for every port, even the unused ones. On a real switch, that word tells you that the cable and the device at the other end work.
+This virtual switch says “connected” for every port that is turned on, even without a cable. On a real switch, that word tells you that the cable and the device at the other end work.
 
 ### Why this matters
 

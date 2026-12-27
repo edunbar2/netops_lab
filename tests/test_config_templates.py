@@ -159,6 +159,21 @@ class RenderedConfigTests(unittest.TestCase):
             self.assertNotIn("0/0.99", starting["R1"])
             self.assertIn("0/0.99", finished["R1"])
 
+    def test_a_port_that_is_shut_down_stays_down(self):
+        for scenario_id, lab in self.labs.items():
+            for configs in lab:
+                for device, config in configs.items():
+                    for interface in re.findall(r"^interface .*?^!", config, re.MULTILINE | re.DOTALL):
+                        commands = [line.strip() for line in interface.splitlines()]
+                        both = {"shutdown", "no shutdown"}.issubset(commands)
+                        self.assertFalse(both, f"{scenario_id} {device} {commands[0]}")
+
+    def test_the_port_is_off_only_at_the_start_of_the_interface_lab(self):
+        for scenario_id in ("ccna_nf_interface_shutdown", "ccna_nf_interface_shutdown_iosv"):
+            starting, finished = self.labs[scenario_id]
+            self.assertIn("\n shutdown\n", starting["R1"])
+            self.assertNotIn("\n shutdown\n", finished["R1"])
+
     def test_the_isp_can_reach_the_static_nat_address(self):
         for scenario_id in ("svc_static_nat_wrong_inside_local", "svc_static_nat_wrong_inside_local_iosv"):
             starting, finished = self.labs[scenario_id]

@@ -23,7 +23,9 @@ interface {{ intf.name }}
 {% endfor -%}
 {% for line in intf.lines | default([]) if not line.startswith("encapsulation ") %} {{ line }}
 {% endfor -%}
- no shutdown
+{# A lab or topology can keep a port off with a "shutdown" line. #}
+{% if "shutdown" not in intf.lines | default([]) %}no shutdown
+{% endif -%}
 !
 {% endfor %}
 {% for static in static_routes | default([]) %}

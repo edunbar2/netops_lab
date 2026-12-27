@@ -120,7 +120,7 @@ Recommended naming:
 IOL/IOL-L2:      Ethernet0/0, Ethernet0/1, Ethernet0/2
 IOSv:            Gi0/0, Gi0/1
 IOSvL2:          Gi0/0, Gi0/1
-CSR1000v/8000v:  Ethernet0, Ethernet1 or vendor-specific names matching your GNS3 template
+CSR1000v/8000v:  GigabitEthernet1, GigabitEthernet2
 ASAv:            GigabitEthernet0/1, GigabitEthernet0/2
 NX-OSv:          Ethernet1/1, Ethernet1/2
 ```

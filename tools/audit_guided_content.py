@@ -19,9 +19,13 @@ CATALOG = APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"
 sys.path.insert(0, str(APP_DIR))
 
 try:
-    import gns3_ccnp_lab_generator as generator
+    from netops_labs.catalog.scenarios import is_build_lab
+    from netops_labs.workspace.answer_key import build_answer_key_details
+    from netops_labs.workspace.hints import build_hints_data
+    from netops_labs.workspace.symptoms import observed_symptom_text
+    from netops_labs.workspace.walkthrough import build_guided_steps_data
 except Exception as exc:  # pragma: no cover
-    print(f"ERROR: could not import generator: {exc}", file=sys.stderr)
+    print(f"ERROR: could not import netops_labs: {exc}", file=sys.stderr)
     raise SystemExit(2)
 
 REQUIRED_STEP_FIELDS = {"id", "title", "objective", "instructions", "completion_criteria"}
@@ -41,10 +45,10 @@ def load_catalog(path: Path) -> Dict[str, Any]:
 
 def audit_scenario(sid: str, scenario: Dict[str, Any]) -> List[str]:
     issues: List[str] = []
-    steps = generator.build_guided_steps_data(sid, scenario)
-    hints = generator.build_hints_data(sid, scenario, steps)
-    answer = generator.build_answer_key_details(scenario)
-    observed = generator.observed_symptom_text(scenario)
+    steps = build_guided_steps_data(sid, scenario)
+    hints = build_hints_data(sid, scenario, steps)
+    answer = build_answer_key_details(scenario)
+    observed = observed_symptom_text(scenario)
 
     if len(steps) < 6:
         issues.append(f"{sid}: fewer than 6 guided steps generated")
@@ -59,7 +63,7 @@ def audit_scenario(sid: str, scenario: Dict[str, Any]) -> List[str]:
     for section in REQUIRED_ANSWER_SECTIONS:
         if section not in answer:
             issues.append(f"{sid}: answer key missing section {section}")
-    if not generator.is_build_lab(scenario) and not observed.lower().startswith(("users", "operators", "the help desk", "network users")):
+    if not is_build_lab(scenario) and not observed.lower().startswith(("users", "operators", "the help desk", "network users")):
         issues.append(f"{sid}: observed symptom is not framed as a user/operator report")
     return issues
 

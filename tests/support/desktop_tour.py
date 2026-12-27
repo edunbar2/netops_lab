@@ -21,8 +21,21 @@ os.chdir(app_dir)
 
 from PySide6.QtCore import QObject  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
-    QApplication, QCheckBox, QComboBox, QFileDialog, QGraphicsView, QLabel, QLineEdit, QListWidget, QMessageBox,
-    QPlainTextEdit, QPushButton, QSpinBox, QTableWidget, QTabWidget, QTextEdit, QWidget,
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QGraphicsView,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QTabWidget,
+    QTextEdit,
+    QWidget,
 )
 
 try:

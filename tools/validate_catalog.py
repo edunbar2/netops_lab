@@ -15,7 +15,7 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional
 
 REQUIRED_TOP_LEVEL_KEYS = ("templates", "topologies", "scenarios", "study_paths")
 

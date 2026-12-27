@@ -99,6 +99,16 @@ class RenderedConfigTests(unittest.TestCase):
                 if not scenario_id.startswith("sec_asa_acl_real_vs_mapped_ip"):
                     self.assertNotRegex(starting["ASAV1"], rule, scenario_id)
 
+    def test_nat_order_lab_lets_the_web_server_connect_out(self):
+        for scenario_id in ("sec_asa_nat_order_shadowed", "sec_asa_nat_order_shadowed_iosv"):
+            starting, finished = (configs["ASAV1"] for configs in self.labs[scenario_id])
+            for config in (starting, finished):
+                permit = config.index("access-list DMZ_IN extended permit tcp host 10.150.30.100 any eq https\n")
+                self.assertLess(permit, config.index("access-list DMZ_IN extended deny ip any any log\n"))
+            manual_rule = "\nnat (dmz,outside) source dynamic INSIDE_NET interface\n"
+            self.assertIn(manual_rule, starting)
+            self.assertNotIn(manual_rule, finished)
+
     def test_manual_nat_rules_are_outside_objects(self):
         for scenario_id, lab in self.labs.items():
             for configs in lab:

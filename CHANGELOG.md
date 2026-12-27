@@ -17,7 +17,7 @@
 - The basic LACP lab and its IOSv copy now have a second switch. The port-channel used to connect to two PCs, so LACP had no partner. They use the new `ccna_two_switch_lacp` topologies.
 - `firewall_edge_asav`: the ASAv now has routes to the inside PC and DMZ server networks, and its NAT rule covers the inside PC. The outside router no longer has a route to the inside network, which hid a missing NAT rule.
 - ASAv access lists now permit the real address of published servers, as the ASA requires. The lab about real and mapped addresses had its fault and answer the wrong way round.
-- `security_policy_depth_lab`: the DMZ to partner NAT rule is now a manual rule, because the ASA rejects it inside an object. The NAT order lab uses a manual rule too, because object NAT always tries static rules first.
+- `security_policy_depth_lab`: the DMZ to partner NAT rule is now a manual rule, because the ASA rejects it inside an object. The NAT order lab uses a manual rule too, because object NAT always tries static rules first. Its symptom is now the public address of connections that the web server opens.
 - Fixed ISP loopbacks and company core links whose addresses overlapped in the `security_policy_depth_lab` and `enterprise_wan_isp_iosv` topologies. A test checks every device for overlapping addresses.
 - The static NAT lab explains the router's question about child entries, and the VLAN trunk lab says to wait before the final pings.
 - The symptoms of the GRE labs now describe what the PCs see.

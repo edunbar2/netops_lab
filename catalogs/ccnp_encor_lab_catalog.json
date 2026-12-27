@@ -42953,15 +42953,30 @@
       "difficulty": "hard",
       "lab_type": "troubleshooting",
       "estimated_minutes": 25,
-      "symptom": "The DMZ web server should be statically published, but traffic appears to match a broader NAT rule first.",
+      "symptom": "Connections that DMZ_WEB (10.150.30.100) opens to the outside use the firewall address 203.0.113.2 instead of its own public address 203.0.113.100. Outside clients can still reach the web server.",
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
-          "fix": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last."
+          "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so connections from DMZ_WEB use it instead of the static rule.",
+          "fix": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface."
         }
       ],
       "data_patches": [
+        {
+          "device": "ASAV1",
+          "action": "set",
+          "path": "vars.access_lists.3.line",
+          "value": "extended permit tcp host 10.150.30.100 any eq https"
+        },
+        {
+          "device": "ASAV1",
+          "action": "append",
+          "path": "vars.access_lists",
+          "value": {
+            "name": "DMZ_IN",
+            "line": "extended deny ip any any log"
+          }
+        },
         {
           "device": "ASAV1",
           "action": "append",
@@ -42976,7 +42991,7 @@
         "show route",
         "show service-policy",
         "show running-config object",
-        "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+        "packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443"
       ],
       "curriculum_track": "ENCOR",
       "skills": [
@@ -42985,17 +43000,17 @@
       ],
       "prerequisites": [],
       "hints": [
-        "Start with the symptom and confirm the failure with the listed verification commands.",
-        "Compare the intended ASAv behavior against the running configuration on the named device.",
-        "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+        "Trace a connection from DMZ_WEB to 198.51.100.100 on port 443, and note which address it is translated to.",
+        "Compare the sections in show nat detail. The ASA tries manual rules before object rules.",
+        "Among object rules, the ASA tries static rules before dynamic ones."
       ],
       "expected_results": [
-        "The intended security policy matches traffic correctly.",
-        "Unintended broad access or exposure is removed."
+        "Connections from DMZ_WEB to the outside are translated to 203.0.113.100.",
+        "Outside clients still reach DMZ_WEB on 203.0.113.100, port 443."
       ],
       "answer_key": {
-        "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
-        "fix_summary": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last.",
+        "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so connections from DMZ_WEB use it instead of the static rule.",
+        "fix_summary": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43003,7 +43018,7 @@
           "show route",
           "show service-policy",
           "show running-config object",
-          "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+          "packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443"
         ]
       },
       "qa_status": "reviewed",
@@ -43041,6 +43056,23 @@
       ],
       "exam_alignment": [
         "ENCOR"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "ASAV1",
+          "action": "set",
+          "path": "vars.access_lists.3.line",
+          "value": "extended permit tcp host 10.150.30.100 any eq https"
+        },
+        {
+          "device": "ASAV1",
+          "action": "append",
+          "path": "vars.access_lists",
+          "value": {
+            "name": "DMZ_IN",
+            "line": "extended deny ip any any log"
+          }
+        }
       ]
     },
     "sec_asa_nat_order_shadowed_iosv": {
@@ -43055,15 +43087,30 @@
       "difficulty": "hard",
       "lab_type": "troubleshooting",
       "estimated_minutes": 25,
-      "symptom": "The DMZ web server should be statically published, but traffic appears to match a broader NAT rule first.",
+      "symptom": "Connections that DMZ_WEB (10.150.30.100) opens to the outside use the firewall address 203.0.113.2 instead of its own public address 203.0.113.100. Outside clients can still reach the web server.",
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
-          "fix": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last."
+          "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so connections from DMZ_WEB use it instead of the static rule.",
+          "fix": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface."
         }
       ],
       "data_patches": [
+        {
+          "device": "ASAV1",
+          "action": "set",
+          "path": "vars.access_lists.3.line",
+          "value": "extended permit tcp host 10.150.30.100 any eq https"
+        },
+        {
+          "device": "ASAV1",
+          "action": "append",
+          "path": "vars.access_lists",
+          "value": {
+            "name": "DMZ_IN",
+            "line": "extended deny ip any any log"
+          }
+        },
         {
           "device": "ASAV1",
           "action": "append",
@@ -43078,7 +43125,7 @@
         "show route",
         "show service-policy",
         "show running-config object",
-        "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+        "packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443"
       ],
       "legacy_variant": true,
       "curriculum_track": "ENCOR",
@@ -43088,17 +43135,17 @@
       ],
       "prerequisites": [],
       "hints": [
-        "Start with the symptom and confirm the failure with the listed verification commands.",
-        "Compare the intended ASAv behavior against the running configuration on the named device.",
-        "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+        "Trace a connection from DMZ_WEB to 198.51.100.100 on port 443, and note which address it is translated to.",
+        "Compare the sections in show nat detail. The ASA tries manual rules before object rules.",
+        "Among object rules, the ASA tries static rules before dynamic ones."
       ],
       "expected_results": [
-        "The intended security policy matches traffic correctly.",
-        "Unintended broad access or exposure is removed."
+        "Connections from DMZ_WEB to the outside are translated to 203.0.113.100.",
+        "Outside clients still reach DMZ_WEB on 203.0.113.100, port 443."
       ],
       "answer_key": {
-        "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
-        "fix_summary": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last.",
+        "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so connections from DMZ_WEB use it instead of the static rule.",
+        "fix_summary": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43106,7 +43153,7 @@
           "show route",
           "show service-policy",
           "show running-config object",
-          "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+          "packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443"
         ]
       },
       "qa_status": "reviewed",
@@ -43144,6 +43191,23 @@
       ],
       "exam_alignment": [
         "ENCOR"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "ASAV1",
+          "action": "set",
+          "path": "vars.access_lists.3.line",
+          "value": "extended permit tcp host 10.150.30.100 any eq https"
+        },
+        {
+          "device": "ASAV1",
+          "action": "append",
+          "path": "vars.access_lists",
+          "value": {
+            "name": "DMZ_IN",
+            "line": "extended deny ip any any log"
+          }
+        }
       ]
     },
     "sec_asa_twice_nat_destination_wrong": {
@@ -43158,7 +43222,7 @@
       "difficulty": "hard",
       "lab_type": "troubleshooting",
       "estimated_minutes": 25,
-      "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but packet-tracer and show nat detail show that it does not match.",
+      "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but it does not match. The traffic still passes, so the fault shows only in packet-tracer and show nat detail.",
       "faults": [
         {
           "device": "ASAV1",
@@ -43196,8 +43260,7 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The intended security policy matches traffic correctly.",
-        "Unintended broad access or exposure is removed."
+        "packet-tracer shows that traffic from DMZ_WEB to PARTNER_APP on port 8443 matches the no-translation rule."
       ],
       "answer_key": {
         "root_cause": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
@@ -43262,7 +43325,7 @@
       "difficulty": "hard",
       "lab_type": "troubleshooting",
       "estimated_minutes": 25,
-      "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but packet-tracer and show nat detail show that it does not match.",
+      "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but it does not match. The traffic still passes, so the fault shows only in packet-tracer and show nat detail.",
       "faults": [
         {
           "device": "ASAV1",
@@ -43301,8 +43364,7 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The intended security policy matches traffic correctly.",
-        "Unintended broad access or exposure is removed."
+        "packet-tracer shows that traffic from DMZ_WEB to PARTNER_APP on port 8443 matches the no-translation rule."
       ],
       "answer_key": {
         "root_cause": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",

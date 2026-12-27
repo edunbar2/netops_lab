@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from netops_labs.workspace.markdown import md_bullets, safe_list
+from netops_labs.workspace.markdown import as_list, markdown_bullets
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
 from netops_labs.workspace.walkthrough import scenario_commands_for_guidance
 
@@ -13,8 +13,8 @@ def build_progressive_hints(scenario_id: str, scenario: Dict[str, Any]) -> str:
     supplied = [str(h) for h in scenario.get("hints", []) if h]
     title = scenario.get("title", scenario_id)
     commands = scenario_commands_for_guidance(scenario)[:8]
-    command_text = md_bullets(
-        [f"`{cmd}`" for cmd in commands],
+    command_text = markdown_bullets(
+        [f"`{command}`" for command in commands],
         "- Use the verification commands listed for this lab, then inspect the relevant configuration section.",
     )
     if supplied:
@@ -50,7 +50,7 @@ Before opening `answer_key.md`, make sure you can state three things in your own
 
 def build_hints_data(scenario_id: str, scenario: Dict[str, Any], steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     profile = topic_guidance_profile(scenario)
-    supplied = safe_list(scenario.get("hints"))
+    supplied = as_list(scenario.get("hints"))
     defaults = [
         "Start by proving the user-visible symptom. Do not assume the named technology is the root cause yet.",
         "Use the topology map to identify the smallest set of devices and interfaces that could explain the report.",

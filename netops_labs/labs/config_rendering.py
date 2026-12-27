@@ -31,9 +31,9 @@ def resolve_template_dirs(args: argparse.Namespace, catalog: Dict[str, Any]) -> 
     catalog_dir = Path(catalog["_catalog_dir"])
 
     for entry in catalog.get("config_template_dirs", DEFAULT_TEMPLATE_DIRS):
-        ep = Path(entry)
-        dirs.append(ep if ep.is_absolute() else catalog_dir / ep)
-        dirs.append(ep if ep.is_absolute() else APP_DIR / ep)
+        endpoint = Path(entry)
+        dirs.append(endpoint if endpoint.is_absolute() else catalog_dir / endpoint)
+        dirs.append(endpoint if endpoint.is_absolute() else APP_DIR / endpoint)
 
     # Preserve order but dedupe and require existing dirs.
     seen = set()
@@ -53,12 +53,12 @@ def resolve_template_dirs(args: argparse.Namespace, catalog: Dict[str, Any]) -> 
     return final
 
 
-def make_jinja_env(template_dirs: List[Path]) -> Any:
+def create_template_environment(template_dirs: List[Path]) -> Any:
     if Environment is None:
         print("Jinja2 is required. Install with: /usr/bin/python3 -m pip install Jinja2", file=sys.stderr)
         raise SystemExit(2)
 
-    env = Environment(
+    template_environment = Environment(
         loader=FileSystemLoader([str(p) for p in template_dirs]),
         undefined=StrictUndefined,
         trim_blocks=True,
@@ -82,11 +82,11 @@ def make_jinja_env(template_dirs: List[Path]) -> Any:
     def network_addr(cidr: str) -> str:
         return str(ipaddress.ip_network(str(cidr), strict=False).network_address)
 
-    env.filters["ip_addr"] = ip_addr
-    env.filters["ip_mask"] = ip_mask
-    env.filters["wildcard"] = wildcard
-    env.filters["network_addr"] = network_addr
-    return env
+    template_environment.filters["ip_addr"] = ip_addr
+    template_environment.filters["ip_mask"] = ip_mask
+    template_environment.filters["wildcard"] = wildcard
+    template_environment.filters["network_addr"] = network_addr
+    return template_environment
 
 
 def resolve_config_template(node: Dict[str, Any], host_type: str) -> Optional[str]:
@@ -95,7 +95,7 @@ def resolve_config_template(node: Dict[str, Any], host_type: str) -> Optional[st
     return node.get("config_template")
 
 
-def render_configs(env: Any, topology: Dict[str, Any], host_type: str) -> Dict[str, str]:
+def render_configs(template_environment: Any, topology: Dict[str, Any], host_type: str) -> Dict[str, str]:
     configs = {}
     topology_vars = topology.get("vars", {})
 
@@ -104,7 +104,7 @@ def render_configs(env: Any, topology: Dict[str, Any], host_type: str) -> Dict[s
         if not template_name:
             continue
 
-        template = env.get_template(template_name)
+        template = template_environment.get_template(template_name)
         node_vars = copy.deepcopy(node.get("vars", {}))
         node_vars.setdefault("hostname", node_name)
         rendered = template.render(

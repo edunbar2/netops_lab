@@ -30,12 +30,12 @@ def list_table(rows: List[Tuple[str, ...]], headers: Tuple[str, ...]) -> None:
 
 def list_scenarios(catalog: Dict[str, Any], args: argparse.Namespace) -> None:
     rows = []
-    for sid, s in sorted(filter_scenarios(catalog, args).items()):
+    for scenario_id, s in sorted(filter_scenarios(catalog, args).items()):
         rows.append(
             (
-                sid,
-                scenario_concept_id(sid, s),
-                "yes" if is_legacy_scenario(sid, s) else "no",
+                scenario_id,
+                scenario_concept_id(scenario_id, s),
+                "yes" if is_legacy_scenario(scenario_id, s) else "no",
                 ",".join(s.get("exam_blueprints", [])),
                 s.get("topology", ""),
                 s.get("domain", ""),
@@ -50,12 +50,12 @@ def list_scenarios(catalog: Dict[str, Any], args: argparse.Namespace) -> None:
 def list_topologies(catalog: Dict[str, Any], args: argparse.Namespace) -> None:
     rows = []
     topologies = topologies_for_exam(catalog, getattr(args, "exam", None))
-    for tid, t in sorted(topologies.items()):
+    for topology_id, t in sorted(topologies.items()):
         rows.append(
             (
-                tid,
-                topology_exam_summary(catalog, tid),
-                str(topology_scenario_count(catalog, tid, getattr(args, "exam", None))),
+                topology_id,
+                topology_exam_summary(catalog, topology_id),
+                str(topology_scenario_count(catalog, topology_id, getattr(args, "exam", None))),
                 str(len(t.get("nodes", {}))),
                 str(len(t.get("links", []))),
                 t.get("description", ""),
@@ -66,10 +66,10 @@ def list_topologies(catalog: Dict[str, Any], args: argparse.Namespace) -> None:
 
 def list_templates(catalog: Dict[str, Any]) -> None:
     rows = []
-    for tid, t in sorted(catalog["templates"].items()):
+    for topology_id, t in sorted(catalog["templates"].items()):
         rows.append(
             (
-                tid,
+                topology_id,
                 t.get("name", ""),
                 t.get("template_type", ""),
                 t.get("template_id", ""),

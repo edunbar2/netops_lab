@@ -22,7 +22,7 @@ def diagnostic_focus_blocks(scenario: Dict[str, Any]) -> str:
     blocks: List[str] = []
 
     def add(title: str, commands: List[str], purpose: str) -> None:
-        command_text = "\n".join(f"   - `{cmd}`" for cmd in commands)
+        command_text = "\n".join(f"   - `{command}`" for command in commands)
         blocks.append(f"""### {title}
 
 Purpose: {purpose}

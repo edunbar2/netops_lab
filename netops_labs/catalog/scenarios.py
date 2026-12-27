@@ -11,7 +11,7 @@ from typing import Any, Dict, Optional, Tuple
 def filter_scenarios(catalog: Dict[str, Any], args: argparse.Namespace) -> Dict[str, Dict[str, Any]]:
     result = {}
     exam_filter = getattr(args, "exam", None)
-    for sid, s in catalog["scenarios"].items():
+    for scenario_id, s in catalog["scenarios"].items():
         if exam_filter:
             scenario_exams = [str(e).lower() for e in s.get("exam_blueprints", [])]
             if exam_filter.lower() not in scenario_exams:
@@ -24,7 +24,7 @@ def filter_scenarios(catalog: Dict[str, Any], args: argparse.Namespace) -> Dict[
             continue
         if args.topology and s.get("topology", "").lower() != args.topology.lower():
             continue
-        result[sid] = s
+        result[scenario_id] = s
     return result
 
 
@@ -44,7 +44,11 @@ def topologies_for_exam(catalog: Dict[str, Any], exam: Optional[str]) -> Dict[st
         for scenario in catalog["scenarios"].values()
         if exam_lower in [str(e).lower() for e in scenario.get("exam_blueprints", [])]
     }
-    return {tid: topo for tid, topo in catalog["topologies"].items() if tid in matching_topology_ids}
+    return {
+        topology_id: topology
+        for topology_id, topology in catalog["topologies"].items()
+        if topology_id in matching_topology_ids
+    }
 
 
 def topology_exam_summary(catalog: Dict[str, Any], topology_id: str) -> str:
@@ -85,12 +89,12 @@ def unique_scenario_count(catalog: Dict[str, Any], exam: Optional[str] = None, d
     exam_lower = exam.lower() if exam else None
     domain_lower = domain.lower() if domain else None
     concepts = set()
-    for sid, scenario in catalog["scenarios"].items():
+    for scenario_id, scenario in catalog["scenarios"].items():
         if exam_lower and exam_lower not in [str(e).lower() for e in scenario.get("exam_blueprints", [])]:
             continue
         if domain_lower and str(scenario.get("domain", "")).lower() != domain_lower:
             continue
-        concepts.add(scenario_concept_id(sid, scenario))
+        concepts.add(scenario_concept_id(scenario_id, scenario))
     return len(concepts)
 
 
@@ -101,8 +105,8 @@ def choose_scenario(catalog: Dict[str, Any], args: argparse.Namespace) -> Tuple[
         if not filtered:
             print("No scenarios matched the requested filters.", file=sys.stderr)
             raise SystemExit(2)
-        sid = random.choice(list(filtered.keys()))
-        return sid, filtered[sid]
+        scenario_id = random.choice(list(filtered.keys()))
+        return scenario_id, filtered[scenario_id]
 
     if args.scenario not in catalog["scenarios"]:
         print(f"Unknown scenario: {args.scenario}", file=sys.stderr)
@@ -133,17 +137,17 @@ def catalog_unique_concepts(
     domain_lower = domain.lower() if domain else None
     concepts: Dict[str, Dict[str, Any]] = {}
 
-    for sid, scenario in catalog["scenarios"].items():
+    for scenario_id, scenario in catalog["scenarios"].items():
         if exam_lower and exam_lower not in [str(e).lower() for e in scenario.get("exam_blueprints", [])]:
             continue
         if domain_lower and str(scenario.get("domain", "")).lower() != domain_lower:
             continue
 
-        cid = scenario_concept_id(sid, scenario)
+        concept_id = scenario_concept_id(scenario_id, scenario)
         # Prefer non-legacy/non-fallback scenario as the display representative.
-        if cid not in concepts or is_legacy_scenario(sid, scenario):
-            concepts.setdefault(cid, {"id": sid, "scenario": scenario})
-        if cid in concepts and not is_legacy_scenario(sid, scenario):
-            concepts[cid] = {"id": sid, "scenario": scenario}
+        if concept_id not in concepts or is_legacy_scenario(scenario_id, scenario):
+            concepts.setdefault(concept_id, {"id": scenario_id, "scenario": scenario})
+        if concept_id in concepts and not is_legacy_scenario(scenario_id, scenario):
+            concepts[concept_id] = {"id": scenario_id, "scenario": scenario}
 
     return concepts

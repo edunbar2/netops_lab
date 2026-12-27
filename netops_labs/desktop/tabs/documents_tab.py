@@ -37,7 +37,7 @@ class DocumentsTab(WorkspaceTab):
     def populate_documents(self) -> None:
         self.doc_list.clear()
         self.doc_paths: List[Path] = []
-        docs = self.session.workspace_metadata.get("documents", {}) if self.session.workspace_metadata else {}
+        docs = self.session.lab_metadata.get("documents", {}) if self.session.lab_metadata else {}
         labels = [
             ("Project Info", docs.get("project_info") or "project_info.md"),
             ("Scenario Brief", docs.get("student_brief") or "student_brief.md"),
@@ -52,10 +52,10 @@ class DocumentsTab(WorkspaceTab):
             ("Answer Key", docs.get("answer_key") or "answer_key.md"),
             ("Validation", docs.get("validation") or "validation_report.md"),
         ]
-        for label, rel in labels:
-            if not rel:
+        for label, relative_path in labels:
+            if not relative_path:
                 continue
-            path = self.session.last_lab_dir / rel
+            path = self.session.lab_dir / relative_path
             if path.exists():
                 self.doc_list.addItem(label)
                 self.doc_paths.append(path)

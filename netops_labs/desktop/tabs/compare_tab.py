@@ -64,10 +64,10 @@ class CompareTab(WorkspaceTab):
         self.compare_right.setFont(monospace)
 
     def populate_compare_devices(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return
-        initial_dirs = [self.session.last_lab_dir / "startup_configs", self.session.last_lab_dir / "starter_configs"]
-        answer_dir = self.session.last_lab_dir / "answer_key_configs"
+        initial_dirs = [self.session.lab_dir / "startup_configs", self.session.lab_dir / "starter_configs"]
+        answer_dir = self.session.lab_dir / "answer_key_configs"
         names = set()
         for d in initial_dirs + [answer_dir]:
             if d.exists():
@@ -83,7 +83,7 @@ class CompareTab(WorkspaceTab):
         self.load_compare_device()
 
     def load_compare_device(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return
         name = self.compare_device_combo.currentText()
         if not name:
@@ -92,14 +92,14 @@ class CompareTab(WorkspaceTab):
             return
         left_path = None
         for d in [
-            self.session.last_lab_dir / "startup_configs",
-            self.session.last_lab_dir / "starter_configs",
-            self.session.last_lab_dir / "blank_topology_configs",
+            self.session.lab_dir / "startup_configs",
+            self.session.lab_dir / "starter_configs",
+            self.session.lab_dir / "blank_topology_configs",
         ]:
             if (d / name).exists():
                 left_path = d / name
                 break
-        right_path = self.session.last_lab_dir / "answer_key_configs" / name
+        right_path = self.session.lab_dir / "answer_key_configs" / name
 
         def read_or_note(path: Optional[Path], label: str) -> str:
             if path and path.exists():

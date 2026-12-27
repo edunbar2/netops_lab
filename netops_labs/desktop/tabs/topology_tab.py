@@ -22,10 +22,10 @@ from netops_labs.desktop.panel import WorkspaceTab
 from netops_labs.desktop.symbols import topology_icon_path
 from netops_labs.desktop.topology_model import (
     edge_point,
-    normalized_topology_nodes_links,
+    read_topology,
     short_interface_label,
-    topology_json,
     topology_node_kind,
+    topology_nodes_and_links,
 )
 from netops_labs.desktop.widgets import configure_readable_text_edit
 
@@ -70,9 +70,9 @@ class TopologyTab(WorkspaceTab):
         self.topology_table.verticalHeader().setDefaultSectionSize(int(max(24, min(48, 28 * scale))))
 
     def populate_topology_table(self) -> None:
-        topo = topology_json(self.session.last_lab_dir)
-        links = (topo.get("links", []) if topo else []) or (
-            self.session.workspace_metadata.get("links", []) if self.session.workspace_metadata else []
+        topology = read_topology(self.session.lab_dir)
+        links = (topology.get("links", []) if topology else []) or (
+            self.session.lab_metadata.get("links", []) if self.session.lab_metadata else []
         )
         self.topology_table.setRowCount(len(links))
         for row, link in enumerate(links):
@@ -99,12 +99,10 @@ class TopologyTab(WorkspaceTab):
     def populate_topology_visualization(self) -> None:
         scene = self.topology_scene
         scene.clear()
-        nodes, links = normalized_topology_nodes_links(
-            topology_json(self.session.last_lab_dir), self.session.workspace_metadata
-        )
-        bg = "#343434"
-        scene.setBackgroundBrush(QBrush(QColor(bg)))
-        self.topology_graphics.setStyleSheet(f"background-color: {bg}; border: 1px solid #555555;")
+        nodes, links = topology_nodes_and_links(read_topology(self.session.lab_dir), self.session.lab_metadata)
+        canvas_color = "#343434"
+        scene.setBackgroundBrush(QBrush(QColor(canvas_color)))
+        self.topology_graphics.setStyleSheet(f"background-color: {canvas_color}; border: 1px solid #555555;")
         if not nodes:
             self.topology_detail.setMarkdown("# Topology Details\n\nNo topology data is available for this lab yet.")
             text_item = scene.addText("No topology visualization available.")
@@ -179,13 +177,13 @@ class TopologyTab(WorkspaceTab):
                 idx = label_offsets.get(key, 0)
                 label_offsets[key] = idx + 1
                 offset = 22 + (idx * 18)
-                tx = scene.addText(label)
-                tx.setFont(link_font)
-                tx.setDefaultTextColor(QColor("#ffffff"))
-                tx.setZValue(4)
-                tx.setPos(mx + nx * offset - (56 * topo_scale), my + ny * offset - (16 * topo_scale))
-                rect = tx.boundingRect().adjusted(-5, -2, 5, 2)
-                bg_item = scene.addRect(rect.translated(tx.pos()), QPen(QColor("#5f6368")), label_bg)
+                label_item = scene.addText(label)
+                label_item.setFont(link_font)
+                label_item.setDefaultTextColor(QColor("#ffffff"))
+                label_item.setZValue(4)
+                label_item.setPos(mx + nx * offset - (56 * topo_scale), my + ny * offset - (16 * topo_scale))
+                rect = label_item.boundingRect().adjusted(-5, -2, 5, 2)
+                bg_item = scene.addRect(rect.translated(label_item.pos()), QPen(QColor("#5f6368")), label_bg)
                 bg_item.setZValue(3)
 
         for name, entry in node_map.items():
@@ -194,12 +192,12 @@ class TopologyTab(WorkspaceTab):
             kind = entry.get("kind", "device")
             icon = topology_icon_path(kind, self.session.settings)
             if icon:
-                pix = QPixmap(str(icon))
-                if not pix.isNull():
-                    pix = pix.scaled(int(w), int(h), Qt.KeepAspectRatio, Qt.SmoothTransformation)
-                    item = scene.addPixmap(pix)
+                pixmap = QPixmap(str(icon))
+                if not pixmap.isNull():
+                    pixmap = pixmap.scaled(int(w), int(h), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                    item = scene.addPixmap(pixmap)
                     item.setZValue(2)
-                    item.setPos(x + (w - pix.width()) / 2, y)
+                    item.setPos(x + (w - pixmap.width()) / 2, y)
                 else:
                     self.draw_topology_fallback_node(scene, kind, x, y, w, h, node_pen, node_brush)
             else:
@@ -230,29 +228,27 @@ class TopologyTab(WorkspaceTab):
     def update_topology_detail(self, current_row: int, _current_col: int, _prev_row: int, _prev_col: int) -> None:
         if current_row < 0:
             return
-        _nodes, links = normalized_topology_nodes_links(
-            topology_json(self.session.last_lab_dir), self.session.workspace_metadata
-        )
+        _nodes, links = topology_nodes_and_links(read_topology(self.session.lab_dir), self.session.lab_metadata)
         if current_row >= len(links):
             return
         link = links[current_row]
         a_node = link.get("device_a") or link.get("a") or link.get("a_node") or ""
         b_node = link.get("device_b") or link.get("b") or link.get("b_node") or ""
-        a_if = link.get("interface_a") or link.get("a_interface") or ""
-        b_if = link.get("interface_b") or link.get("b_interface") or ""
+        interface_a = link.get("interface_a") or link.get("a_interface") or ""
+        interface_b = link.get("interface_b") or link.get("b_interface") or ""
         purpose = link.get("purpose") or link.get("segment") or "No purpose/segment text provided."
-        a_g = (
+        gns3_port_a = (
             link.get("gns3_a")
             or link.get("a_gns3")
             or f"adapter {link.get('a_gns3_adapter', link.get('a_adapter', ''))} port {link.get('a_gns3_port', link.get('a_port', ''))}"
         )
-        b_g = (
+        gns3_port_b = (
             link.get("gns3_b")
             or link.get("b_gns3")
             or f"adapter {link.get('b_gns3_adapter', link.get('b_adapter', ''))} port {link.get('b_gns3_port', link.get('b_port', ''))}"
         )
         self.topology_detail.setMarkdown(
-            f"# Link Detail\n\n**Endpoint A:** `{a_node}` — `{a_if}`  \n**Endpoint B:** `{b_node}` — `{b_if}`  \n**Purpose:** {purpose}  \n**GNS3 A:** {a_g}  \n**GNS3 B:** {b_g}"
+            f"# Link Detail\n\n**Endpoint A:** `{a_node}` — `{interface_a}`  \n**Endpoint B:** `{b_node}` — `{interface_b}`  \n**Purpose:** {purpose}  \n**GNS3 A:** {gns3_port_a}  \n**GNS3 B:** {gns3_port_b}"
         )
 
     def fit_topology(self) -> None:

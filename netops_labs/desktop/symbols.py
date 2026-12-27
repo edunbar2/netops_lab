@@ -45,18 +45,18 @@ def merged_symbol_mappings(settings: Dict[str, Any]) -> Dict[str, str]:
     mappings = dict(SYMBOL_ROLE_DEFAULTS)
     saved = settings.get("topology_symbol_map") or settings.get("symbol_mappings") or {}
     if isinstance(saved, dict):
-        for role, rel in saved.items():
-            if role in mappings and isinstance(rel, str) and rel.strip():
-                mappings[role] = rel.strip().replace("\\", "/")
+        for role, relative_path in saved.items():
+            if role in mappings and isinstance(relative_path, str) and relative_path.strip():
+                mappings[role] = relative_path.strip().replace("\\", "/")
     return mappings
 
 
 def topology_icon_path(kind: str, settings: Dict[str, Any]) -> Optional[Path]:
     mappings = merged_symbol_mappings(settings)
-    rel = mappings.get(kind) or mappings.get("unknown") or SYMBOL_ROLE_DEFAULTS.get(kind)
+    relative_path = mappings.get(kind) or mappings.get("unknown") or SYMBOL_ROLE_DEFAULTS.get(kind)
     candidates = []
-    if rel:
-        candidates.append(rel)
+    if relative_path:
+        candidates.append(relative_path)
     candidates.extend(
         {
             "router": ["classic/router.svg", "router_red.svg", "vyos.svg", "juniper-vmx.svg"],

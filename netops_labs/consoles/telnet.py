@@ -26,7 +26,7 @@ def require_telnetlib3() -> None:
         raise SystemExit(2)
 
 
-def tcp_wait(host: str, port: int, timeout: int = 420) -> None:
+def wait_for_console_port(host: str, port: int, timeout: int = 420) -> None:
     deadline = time.time() + timeout
     last_error: Optional[BaseException] = None
     while time.time() < deadline:

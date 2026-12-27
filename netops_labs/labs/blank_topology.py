@@ -22,7 +22,7 @@ from netops_labs.workspace.reports import build_generation_summary, build_lab_me
 from netops_labs.workspace.topology_map import build_topology_map
 
 
-def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any) -> None:
+def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, Any], template_environment: Any) -> None:
     if not args.topology:
         raise SystemExit("--blank-topology requires --topology <topology_id>")
     topology_id = args.topology
@@ -42,7 +42,7 @@ def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, An
         progress.step("Skipping live GNS3 template port readiness check")
 
     progress.step("Rendering baseline topology configurations")
-    configs = render_configs(env, topology, args.host_type)
+    configs = render_configs(template_environment, topology, args.host_type)
     project_name = args.name or f"BLANK_{topology_id}_{random.randint(1000, 9999)}"
     out_dir = Path(args.out)
 
@@ -80,10 +80,10 @@ def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, An
 
     progress.step("Writing blank topology workspace files")
     lab_dir = out_dir / project_name
-    cfg_dir = lab_dir / "blank_topology_configs"
-    cfg_dir.mkdir(parents=True, exist_ok=True)
-    for device, cfg in configs.items():
-        (cfg_dir / f"{device}.cfg").write_text(cfg, encoding="utf-8")
+    config_dir = lab_dir / "blank_topology_configs"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    for device, config in configs.items():
+        (config_dir / f"{device}.cfg").write_text(config, encoding="utf-8")
 
     manifest = {
         "project_name": project_name,

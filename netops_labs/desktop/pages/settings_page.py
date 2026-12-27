@@ -25,7 +25,7 @@ from netops_labs.catalog.browsing import CatalogStore
 from netops_labs.desktop.panel import Panel
 from netops_labs.desktop.symbol_dialog import SymbolMappingDialog
 from netops_labs.desktop.symbols import available_symbol_paths, merged_symbol_mappings
-from netops_labs.desktop.theme import normalize_qt_theme, qt_theme_names
+from netops_labs.desktop.theme import normalize_theme_name, theme_names
 from netops_labs.desktop.widgets import configure_readable_text_edit, page_header
 from netops_labs.paths import DEFAULT_OUTPUT_DIR, LOCAL_SETTINGS, SYMBOLS_DIR, is_frozen_app
 from netops_labs.settings import save_settings
@@ -50,8 +50,8 @@ class SettingsPage(Panel):
         box = QGroupBox("Application Settings")
         form = QFormLayout(box)
         self.settings_theme = QComboBox()
-        self.settings_theme.addItems(qt_theme_names())
-        self.settings_theme.setCurrentText(normalize_qt_theme(self.session.settings.get("theme", "darkly")))
+        self.settings_theme.addItems(theme_names())
+        self.settings_theme.setCurrentText(normalize_theme_name(self.session.settings.get("theme", "darkly")))
         self.settings_server = QLineEdit(str(self.session.settings.get("gns3_server", "")))
         default_output = str(DEFAULT_OUTPUT_DIR if is_frozen_app() else "generated_labs")
         self.settings_output = QLineEdit(str(self.session.settings.get("output_dir", default_output)))
@@ -102,7 +102,7 @@ class SettingsPage(Panel):
         apply_theme_btn = QPushButton("Apply Theme")
         reload_btn = QPushButton("Reload Catalog")
         save_btn.clicked.connect(self.save_form)
-        apply_theme_btn.clicked.connect(lambda: self.main_window.apply_qt_theme(self.settings_theme.currentText()))
+        apply_theme_btn.clicked.connect(lambda: self.main_window.apply_theme(self.settings_theme.currentText()))
         reload_btn.clicked.connect(self.reload_catalog)
         actions.addWidget(save_btn)
         actions.addWidget(apply_theme_btn)
@@ -151,7 +151,7 @@ NetOps Labs {APP_VERSION} is a stabilization patch for generation visibility, GN
     def save_form(self) -> None:
         self.session.settings.update(
             {
-                "theme": normalize_qt_theme(self.settings_theme.currentText()),
+                "theme": normalize_theme_name(self.settings_theme.currentText()),
                 "gns3_server": self.settings_server.text().strip(),
                 "output_dir": self.settings_output.text().strip()
                 or str(DEFAULT_OUTPUT_DIR if is_frozen_app() else "generated_labs"),
@@ -166,7 +166,7 @@ NetOps Labs {APP_VERSION} is a stabilization patch for generation visibility, GN
             }
         )
         save_settings(self.session.settings)
-        self.main_window.apply_qt_theme(self.session.settings["theme"])
+        self.main_window.apply_theme(self.session.settings["theme"])
         self.main_window.generate_page.host_type_combo.setCurrentText(
             str(self.session.settings.get("host_type", "alpine"))
         )

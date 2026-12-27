@@ -37,7 +37,7 @@ class GeneratorApiTests(unittest.TestCase):
     def test_api_uses_request_session(self):
         session = FakeSession()
 
-        result = client.api("GET", "http://gns3.example:3080/", "/v2/version", _session=session)
+        result = client.send_gns3_request("GET", "http://gns3.example:3080/", "/v2/version", _session=session)
 
         self.assertEqual(result, {"ok": True})
         self.assertEqual(len(session.calls), 1)
@@ -50,8 +50,8 @@ class GeneratorApiTests(unittest.TestCase):
         fake_session = FakeSession()
 
         with patch.object(client.requests, "Session", return_value=fake_session):
-            first = client.gns3_api_session()
-            second = client.gns3_api_session()
+            first = client.gns3_session()
+            second = client.gns3_session()
 
         self.assertIs(first, second)
         self.assertEqual(fake_session.headers["Accept"], "application/json")

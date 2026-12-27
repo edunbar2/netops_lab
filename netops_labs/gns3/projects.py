@@ -10,7 +10,7 @@ from netops_labs.labs.progress import ProgressReporter
 
 
 def create_catalog_link(
-    base: str,
+    server_url: str,
     project_id: str,
     catalog: Dict[str, Any],
     topology: Dict[str, Any],
@@ -27,7 +27,7 @@ def create_catalog_link(
     a_adapter, a_port = link_endpoint_for_template(a_template, int(link["a_adapter"]))
     b_adapter, b_port = link_endpoint_for_template(b_template, int(link["b_adapter"]))
     return create_link(
-        base,
+        server_url,
         project_id,
         created_nodes[a_name]["node_id"],
         a_adapter,
@@ -43,7 +43,7 @@ def created_node_has_runtime_metadata(node: Dict[str, Any]) -> bool:
 
 
 def refresh_created_nodes(
-    base: str, project_id: str, created_nodes: Dict[str, Any], progress: Optional[ProgressReporter] = None
+    server_url: str, project_id: str, created_nodes: Dict[str, Any], progress: Optional[ProgressReporter] = None
 ) -> Dict[str, Any]:
     """Fetch node details only when create responses did not include console data."""
     refreshed: Dict[str, Any] = {}
@@ -55,7 +55,7 @@ def refresh_created_nodes(
             continue
         if progress:
             progress.detail(f"Refreshing metadata for {name}")
-        refreshed[name] = read_node(base, project_id, node["node_id"])
+        refreshed[name] = read_node(server_url, project_id, node["node_id"])
     if progress and skipped:
         progress.detail(f"Used create responses for {skipped} node(s); skipped redundant node-detail reads")
     return refreshed

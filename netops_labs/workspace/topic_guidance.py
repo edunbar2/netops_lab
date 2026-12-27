@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from netops_labs.catalog.scenarios import is_build_lab
-from netops_labs.workspace.markdown import safe_list
+from netops_labs.workspace.markdown import as_list
 from netops_labs.workspace.symptoms import learner_visible_symptom
 from netops_labs.workspace.topics import content_topic_key
 
@@ -17,8 +17,8 @@ def topic_guidance_profile(scenario: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "concept": learner_visible_symptom(scenario),
             "flow": [str(step.get("title")) if isinstance(step, dict) else str(step) for step in steps],
-            "commands": safe_list(scenario.get("verification")),
-            "wrong": safe_list(scenario.get("coaching_notes")),
+            "commands": as_list(scenario.get("verification")),
+            "wrong": as_list(scenario.get("coaching_notes")),
         }
     key = content_topic_key(scenario)
     profiles = {

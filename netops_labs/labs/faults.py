@@ -6,7 +6,7 @@ import copy
 import re
 from typing import Any, Dict
 
-from netops_labs.labs.nested_data import deep_append, deep_delete, deep_extend, deep_set
+from netops_labs.labs.nested_data import append_nested_value, delete_nested_value, extend_nested_value, set_nested_value
 
 
 def apply_data_patches(
@@ -38,13 +38,13 @@ def apply_data_patches(
 
         try:
             if action == "set":
-                deep_set(target_obj, path, patch["value"])
+                set_nested_value(target_obj, path, patch["value"])
             elif action == "delete":
-                deep_delete(target_obj, path)
+                delete_nested_value(target_obj, path)
             elif action == "append":
-                deep_append(target_obj, path, patch["value"])
+                append_nested_value(target_obj, path, patch["value"])
             elif action == "extend":
-                deep_extend(target_obj, path, patch["values"])
+                extend_nested_value(target_obj, path, patch["values"])
             else:
                 raise ValueError(f"Unsupported data patch action: {action}")
         except Exception as exc:
@@ -63,10 +63,10 @@ def apply_text_patches(configs: Dict[str, str], scenario: Dict[str, Any]) -> Dic
         before = patched[device]
         action = patch["action"]
         if action == "replace":
-            find, repl = patch["find"], patch["replace"]
+            find, replacement = patch["find"], patch["replace"]
             if find not in before:
                 raise SystemExit(f"Text patch {idx}: string not found on {device}: {find!r}")
-            patched[device] = before.replace(find, repl, patch.get("count", 1))
+            patched[device] = before.replace(find, replacement, patch.get("count", 1))
         elif action == "remove":
             find = patch["find"]
             if find not in before:

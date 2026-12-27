@@ -24,7 +24,7 @@ def normalize_token(value: Any) -> str:
     return str(value or "").strip().lower().replace("_", "-").replace(" ", "-")
 
 
-def titleize(value: Any) -> str:
+def format_label(value: Any) -> str:
     text = str(value or "").strip()
     return text.replace("_", " ").replace("-", " ").title() if text else ""
 
@@ -32,7 +32,7 @@ def titleize(value: Any) -> str:
 def scenario_topic_values(scenario: Dict[str, Any]) -> List[str]:
     values: List[str] = []
     if scenario.get("topic"):
-        values.append(titleize(scenario.get("topic")))
+        values.append(format_label(scenario.get("topic")))
     for tag in scenario.get("tags", []) or []:
         tag_token = normalize_token(tag)
         if tag_token in {
@@ -47,7 +47,7 @@ def scenario_topic_values(scenario: Dict[str, Any]) -> List[str]:
             "assurance",
             "management",
         }:
-            values.append(titleize(tag))
+            values.append(format_label(tag))
     seen: set[str] = set()
     result: List[str] = []
     for item in values:
@@ -85,7 +85,7 @@ def normalize_study_path_label(value: Any) -> str:
     if not text:
         return ""
     token = normalize_token(text)
-    return STUDY_PATH_LABELS.get(token, titleize(text))
+    return STUDY_PATH_LABELS.get(token, format_label(text))
 
 
 def scenario_study_path_values(scenario: Dict[str, Any]) -> List[str]:
@@ -176,7 +176,7 @@ class CatalogStore:
     ) -> List[Tuple[str, Dict[str, Any]]]:
         search_l = search.strip().lower()
         rows: List[Tuple[str, Dict[str, Any]]] = []
-        for sid, scenario in self.scenarios.items():
+        for scenario_id, scenario in self.scenarios.items():
             if study_path != "All":
                 study_paths = {normalize_token(v) for v in scenario_study_path_values(scenario)}
                 if normalize_token(study_path) not in study_paths:
@@ -207,7 +207,7 @@ class CatalogStore:
             if search_l:
                 haystack = " ".join(
                     [
-                        sid,
+                        scenario_id,
                         str(scenario.get("title", "")),
                         str(scenario.get("symptom", "")),
                         str(scenario.get("domain", "")),
@@ -220,7 +220,7 @@ class CatalogStore:
                 ).lower()
                 if search_l not in haystack:
                     continue
-            rows.append((sid, scenario))
+            rows.append((scenario_id, scenario))
         return sorted(
             rows,
             key=lambda item: (
@@ -239,35 +239,39 @@ class CatalogStore:
                 study_path="All", domain="All", topic="All", difficulty="All", lab_type="All", tag="All", search=""
             )
             values: set[str] = set()
-            for _sid, scenario in self.filtered_scenarios(**kwargs):
+            for _scenario_id, scenario in self.filtered_scenarios(**kwargs):
                 values.update(scenario_study_path_values(scenario))
             return sorted(values)
         if field == "domain":
             kwargs.update(domain="All", topic="All", difficulty="All", lab_type="All", tag="All", search="")
             return sorted(
-                {str(s.get("domain", "")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("domain")}
+                {str(s.get("domain", "")) for _scenario_id, s in self.filtered_scenarios(**kwargs) if s.get("domain")}
             )
         if field == "topic":
             kwargs.update(topic="All", difficulty="All", lab_type="All", tag="All", search="")
             values: set[str] = set()
-            for _sid, scenario in self.filtered_scenarios(**kwargs):
+            for _scenario_id, scenario in self.filtered_scenarios(**kwargs):
                 values.update(scenario_topic_values(scenario))
             return sorted(values)
         if field == "difficulty":
             kwargs.update(difficulty="All", lab_type="All", tag="All", search="")
             return sorted(
-                {str(s.get("difficulty")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("difficulty")},
+                {
+                    str(s.get("difficulty"))
+                    for _scenario_id, s in self.filtered_scenarios(**kwargs)
+                    if s.get("difficulty")
+                },
                 key=lambda x: DIFFICULTY_ORDER.get(x.lower(), 99),
             )
         if field == "lab_type":
             kwargs.update(lab_type="All", tag="All", search="")
             return sorted(
-                {str(s.get("lab_type")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("lab_type")}
+                {str(s.get("lab_type")) for _scenario_id, s in self.filtered_scenarios(**kwargs) if s.get("lab_type")}
             )
         if field == "tag":
             kwargs.update(tag="All", search="")
             values: set[str] = set()
-            for _sid, scenario in self.filtered_scenarios(**kwargs):
+            for _scenario_id, scenario in self.filtered_scenarios(**kwargs):
                 values.update(str(t) for t in scenario.get("tags", []) or [])
             return sorted(values)
         return []

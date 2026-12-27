@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from netops_labs.gns3.client import api
+from netops_labs.gns3.client import send_gns3_request
 from netops_labs.gns3.interfaces import is_iou_template, resolve_node_template_key
 
 
-def fetch_gns3_templates_by_id(base: str) -> Dict[str, Dict[str, Any]]:
+def fetch_gns3_templates_by_id(server_url: str) -> Dict[str, Dict[str, Any]]:
     """Return live GNS3 templates keyed by template_id."""
-    templates = api("GET", base, "/v2/templates")
+    templates = send_gns3_request("GET", server_url, "/v2/templates")
     return {t.get("template_id"): t for t in templates if t.get("template_id")}
 
 
@@ -57,10 +57,10 @@ def template_ethernet_adapter_count(live_template: Dict[str, Any], catalog_templ
 
 
 def validate_topology_ports_against_live_templates(
-    base: str, catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str
+    server_url: str, catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str
 ) -> None:
     """Fail early if selected topology needs Ethernet ports the live templates lack."""
-    live_templates = fetch_gns3_templates_by_id(base)
+    live_templates = fetch_gns3_templates_by_id(server_url)
     errors: List[str] = []
 
     for node_name, spec in topology.get("nodes", {}).items():
@@ -95,7 +95,7 @@ def validate_topology_ports_against_live_templates(
             )
 
     if errors:
-        msg = [
+        message = [
             "Template port preflight failed before project creation.",
             "",
             "At least one selected topology link needs an Ethernet adapter that the live GNS3 template does not expose.",
@@ -110,4 +110,4 @@ def validate_topology_ports_against_live_templates(
             "Details:",
             *errors,
         ]
-        raise SystemExit("\n".join(msg))
+        raise SystemExit("\n".join(message))

@@ -36,23 +36,23 @@ def write_lab_files(
     catalog: Optional[Dict[str, Any]] = None,
 ) -> None:
     lab_dir = out_dir / project_name
-    cfg_dir = lab_dir / "configs"
+    config_dir = lab_dir / "configs"
     clean_dir = lab_dir / "clean_configs"
     starter_dir = lab_dir / "starter_configs"
     answer_dir = lab_dir / "answer_key_configs"
     endpoint_dir = lab_dir / "endpoint_setup"
-    cfg_dir.mkdir(parents=True, exist_ok=True)
+    config_dir.mkdir(parents=True, exist_ok=True)
     clean_dir.mkdir(parents=True, exist_ok=True)
     starter_dir.mkdir(parents=True, exist_ok=True)
     answer_dir.mkdir(parents=True, exist_ok=True)
     endpoint_dir.mkdir(parents=True, exist_ok=True)
 
-    for device, cfg in faulty_configs.items():
-        (cfg_dir / f"{device}.cfg").write_text(cfg, encoding="utf-8")
-        (starter_dir / f"{device}.cfg").write_text(cfg, encoding="utf-8")
-    for device, cfg in clean_configs.items():
-        (clean_dir / f"{device}.cfg").write_text(cfg, encoding="utf-8")
-        (answer_dir / f"{device}.cfg").write_text(cfg, encoding="utf-8")
+    for device, config in faulty_configs.items():
+        (config_dir / f"{device}.cfg").write_text(config, encoding="utf-8")
+        (starter_dir / f"{device}.cfg").write_text(config, encoding="utf-8")
+    for device, config in clean_configs.items():
+        (clean_dir / f"{device}.cfg").write_text(config, encoding="utf-8")
+        (answer_dir / f"{device}.cfg").write_text(config, encoding="utf-8")
 
     for node_name, node_def in faulty_topology.get("nodes", {}).items():
         if should_push_node(node_def):
@@ -66,7 +66,7 @@ def write_lab_files(
         "- " + l.get("label", f"{l['a']}:{l['a_adapter']} <-> {l['b']}:{l['b_adapter']}")
         for l in clean_topology.get("links", [])
     )
-    verify = "\n".join("- `" + cmd + "`" for cmd in scenario.get("verification", [])) or "- No commands listed."
+    verify = "\n".join("- `" + command + "`" for command in scenario.get("verification", [])) or "- No commands listed."
     fault_text = (
         "\n".join(
             f"- Device: `{f.get('device', 'unknown')}`; Fault: {f.get('fault', 'not specified')}; Fix: {f.get('fix', 'not specified')}"

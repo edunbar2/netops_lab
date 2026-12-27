@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from netops_labs.workspace.markdown import md_bullets, spaced_sections
+from netops_labs.workspace.markdown import markdown_bullets, spaced_sections
 from netops_labs.workspace.symptoms import explain_fault_impact
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
 
@@ -49,18 +49,18 @@ def build_answer_key_details(scenario: Dict[str, Any]) -> str:
         )
 
     verify_items = [
-        f"`{cmd}` — run this after the corrective action and compare the output against the expected behavior."
-        for cmd in verification
+        f"`{command}` — run this after the corrective action and compare the output against the expected behavior."
+        for command in verification
     ]
-    verify_text = md_bullets(verify_items, "- No verification commands documented.")
-    expected_text = md_bullets(scenario.get("expected_results", []) or [], "- No expected results documented.")
-    grading_text = md_bullets(scenario.get("grading_criteria", []) or [], "- No grading criteria documented.")
-    wrong_fix_text = md_bullets(
+    verify_text = markdown_bullets(verify_items, "- No verification commands documented.")
+    expected_text = markdown_bullets(scenario.get("expected_results", []) or [], "- No expected results documented.")
+    grading_text = markdown_bullets(scenario.get("grading_criteria", []) or [], "- No grading criteria documented.")
+    wrong_fix_text = markdown_bullets(
         profile.get("wrong", []),
         "- Do not make broad configuration changes unless you can tie them directly to the observed symptom.",
     )
-    proof_commands = md_bullets(
-        [f"`{cmd}`" for cmd in (profile.get("commands", []) or verification)],
+    proof_commands = markdown_bullets(
+        [f"`{command}`" for command in (profile.get("commands", []) or verification)],
         "- Use the scenario verification commands and focused show commands for this technology area.",
     )
 

@@ -163,15 +163,15 @@ class GeneratePage(Panel):
         self.open_workspace_button = QPushButton("Open Lab Workspace")
         self.open_output_button = QPushButton("Open Output Folder")
         self.clear_output_button = QPushButton("Clear Output")
-        for btn in [
+        for button in [
             self.preflight_button,
             self.generate_button,
             self.open_workspace_button,
             self.open_output_button,
             self.clear_output_button,
         ]:
-            btn.setMinimumHeight(34)
-            btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            button.setMinimumHeight(34)
+            button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.generate_button.setObjectName("PrimaryButton")
         self.preflight_button.clicked.connect(self.run_preflight)
         self.generate_button.clicked.connect(self.run_generate)
@@ -261,7 +261,7 @@ class GeneratePage(Panel):
     def refresh_scenarios(self) -> None:
         rows = self.session.catalog_store.filtered_scenarios(**self.current_filters())
         self.scenario_table.setRowCount(len(rows))
-        for row_idx, (sid, scenario) in enumerate(rows):
+        for row_idx, (scenario_id, scenario) in enumerate(rows):
             values = [
                 str(scenario.get("title", "")),
                 ", ".join(scenario_study_path_values(scenario)),
@@ -269,12 +269,12 @@ class GeneratePage(Panel):
                 str(scenario.get("topic", "")),
                 str(scenario.get("difficulty", "")),
                 str(scenario.get("lab_type", "")),
-                sid,
+                scenario_id,
             ]
             for col, value in enumerate(values):
                 item = QTableWidgetItem(value)
                 if col == 0:
-                    item.setData(Qt.UserRole, sid)
+                    item.setData(Qt.UserRole, scenario_id)
                 self.scenario_table.setItem(row_idx, col, item)
         self.scenario_table.resizeColumnsToContents()
         self.main_window.statusBar().showMessage(f"{len(rows)} scenarios shown")
@@ -288,27 +288,27 @@ class GeneratePage(Panel):
         if row < 0:
             return None
         item = self.scenario_table.item(row, 0)
-        sid = item.data(Qt.UserRole) if item else None
-        return str(sid) if sid else None
+        scenario_id = item.data(Qt.UserRole) if item else None
+        return str(scenario_id) if scenario_id else None
 
     def show_selected_scenario(self) -> None:
-        sid = self.selected_scenario_id()
-        if not sid:
+        scenario_id = self.selected_scenario_id()
+        if not scenario_id:
             self.detail_text.clear()
             return
-        scenario = self.session.catalog_store.scenarios.get(sid, {})
+        scenario = self.session.catalog_store.scenarios.get(scenario_id, {})
         faults = scenario.get("faults", []) or []
         fault_lines = (
             "\n".join(f"- {f.get('device', 'device')}: {f.get('fault', '')}" for f in faults)
             or "- Fault details are not listed."
         )
         verification = (
-            "\n".join(f"- `{cmd}`" for cmd in scenario.get("verification", []) or [])
+            "\n".join(f"- `{command}`" for command in scenario.get("verification", []) or [])
             or "- No verification commands listed."
         )
         hints = "\n".join(f"- {h}" for h in scenario.get("hints", []) or []) or "- No hints listed."
         self.detail_text.setMarkdown(f"""
-# {scenario.get("title", sid)}
+# {scenario.get("title", scenario_id)}
 
 **Study Path:** {", ".join(scenario_study_path_values(scenario))}  
 **Exam Alignment:** {", ".join(scenario_exam_values(scenario)) or "None"}  
@@ -318,7 +318,7 @@ class GeneratePage(Panel):
 **Lab Type:** {scenario.get("lab_type", "")}  
 **Topology:** `{scenario.get("topology", "")}`  
 **Deployment:** {"Legacy" if scenario.get("legacy_variant") else "Default"}  
-**Backend ID:** `{sid}`
+**Backend ID:** `{scenario_id}`
 
 ## Symptom
 
@@ -338,12 +338,12 @@ class GeneratePage(Panel):
 """)
 
     def run_preflight(self) -> None:
-        sid = self.selected_scenario_id()
-        if not sid:
+        scenario_id = self.selected_scenario_id()
+        if not scenario_id:
             return
-        args = self.session.base_generator_args() + [
+        args = self.session.generator_arguments() + [
             "--scenario",
-            sid,
+            scenario_id,
             "--preflight",
             "--no-push-config",
             "--no-push-endpoints",
@@ -351,10 +351,10 @@ class GeneratePage(Panel):
         self.main_window.run_command(args, self.output_text)
 
     def run_generate(self) -> None:
-        sid = self.selected_scenario_id()
-        if not sid:
+        scenario_id = self.selected_scenario_id()
+        if not scenario_id:
             return
-        args = self.session.base_generator_args() + ["--scenario", sid]
+        args = self.session.generator_arguments() + ["--scenario", scenario_id]
         name = self.project_name.text().strip()
         if name:
             args += ["--name", name]
@@ -368,7 +368,7 @@ class GeneratePage(Panel):
 
         def done(code: int, output: str) -> None:
             if code == 0:
-                lab_dir = self.session.extract_lab_dir(output)
+                lab_dir = self.session.find_generated_lab_dir(output)
                 if lab_dir:
                     self.main_window.workspace_page.load_workspace(lab_dir)
                     self.main_window.stack.setCurrentIndex(1)

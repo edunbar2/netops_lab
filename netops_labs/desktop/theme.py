@@ -6,7 +6,7 @@ from typing import Any, List, Tuple
 
 from netops_labs.catalog.browsing import normalize_token
 
-QT_STYLESHEET = """
+DEFAULT_STYLE_SHEET = """
 QMainWindow, QWidget {
     background: #111827;
     color: #e5e7eb;
@@ -90,39 +90,41 @@ QProgressBar {
 QProgressBar::chunk { background: #2563eb; border-radius: 6px; }
 """
 
-QT_THEME_STYLES = {
-    "darkly": QT_STYLESHEET,
-    "cyborg": QT_STYLESHEET.replace("#111827", "#06090f").replace("#0b1220", "#05070c").replace("#2563eb", "#00a3cc"),
-    "superhero": QT_STYLESHEET.replace("#111827", "#1b2433")
+THEME_STYLE_SHEETS = {
+    "darkly": DEFAULT_STYLE_SHEET,
+    "cyborg": DEFAULT_STYLE_SHEET.replace("#111827", "#06090f")
+    .replace("#0b1220", "#05070c")
+    .replace("#2563eb", "#00a3cc"),
+    "superhero": DEFAULT_STYLE_SHEET.replace("#111827", "#1b2433")
     .replace("#0b1220", "#111827")
     .replace("#2563eb", "#df691a"),
-    "solar": QT_STYLESHEET.replace("#111827", "#002b36")
+    "solar": DEFAULT_STYLE_SHEET.replace("#111827", "#002b36")
     .replace("#0b1220", "#073642")
     .replace("#172033", "#073642")
     .replace("#2563eb", "#b58900"),
-    "vapor": QT_STYLESHEET.replace("#111827", "#190b2f")
+    "vapor": DEFAULT_STYLE_SHEET.replace("#111827", "#190b2f")
     .replace("#0b1220", "#110720")
     .replace("#172033", "#261447")
     .replace("#2563eb", "#7c3aed"),
-    "twilight_forest": QT_STYLESHEET.replace("#111827", "#101914")
+    "twilight_forest": DEFAULT_STYLE_SHEET.replace("#111827", "#101914")
     .replace("#0b1220", "#0a100d")
     .replace("#172033", "#17261d")
     .replace("#24324a", "#244331")
     .replace("#2563eb", "#4f7942")
     .replace("#93c5fd", "#a7c957"),
-    "deep_earth": QT_STYLESHEET.replace("#111827", "#18130f")
+    "deep_earth": DEFAULT_STYLE_SHEET.replace("#111827", "#18130f")
     .replace("#0b1220", "#100c09")
     .replace("#172033", "#261c14")
     .replace("#24324a", "#3b2a1d")
     .replace("#2563eb", "#8b5e34")
     .replace("#93c5fd", "#d6b98c"),
-    "evergreen": QT_STYLESHEET.replace("#111827", "#0c1a13")
+    "evergreen": DEFAULT_STYLE_SHEET.replace("#111827", "#0c1a13")
     .replace("#0b1220", "#06100b")
     .replace("#172033", "#10261a")
     .replace("#24324a", "#16402a")
     .replace("#2563eb", "#2f855a")
     .replace("#93c5fd", "#9ae6b4"),
-    "minty": QT_STYLESHEET.replace("#111827", "#eef8f3")
+    "minty": DEFAULT_STYLE_SHEET.replace("#111827", "#eef8f3")
     .replace("#0b1220", "#dbeee6")
     .replace("#172033", "#ffffff")
     .replace("#e5e7eb", "#1f2937")
@@ -131,7 +133,7 @@ QT_THEME_STYLES = {
     .replace("#24324a", "#dff3ea")
     .replace("#2563eb", "#20c997")
     .replace("#93c5fd", "#198754"),
-    "morph": QT_STYLESHEET.replace("#111827", "#eef1f6")
+    "morph": DEFAULT_STYLE_SHEET.replace("#111827", "#eef1f6")
     .replace("#0b1220", "#dde4ef")
     .replace("#172033", "#ffffff")
     .replace("#e5e7eb", "#1f2937")
@@ -140,7 +142,7 @@ QT_THEME_STYLES = {
     .replace("#24324a", "#e3eaf5")
     .replace("#2563eb", "#5b6ee1")
     .replace("#93c5fd", "#5060c9"),
-    "sandstone": QT_STYLESHEET.replace("#111827", "#f3eee7")
+    "sandstone": DEFAULT_STYLE_SHEET.replace("#111827", "#f3eee7")
     .replace("#0b1220", "#e6dacd")
     .replace("#172033", "#fffaf3")
     .replace("#e5e7eb", "#2f2923")
@@ -149,7 +151,7 @@ QT_THEME_STYLES = {
     .replace("#24324a", "#e7d1bb")
     .replace("#2563eb", "#9a6a3a")
     .replace("#93c5fd", "#7b4f26"),
-    "mist": QT_STYLESHEET.replace("#111827", "#edf2f4")
+    "mist": DEFAULT_STYLE_SHEET.replace("#111827", "#edf2f4")
     .replace("#0b1220", "#d8e1e8")
     .replace("#172033", "#f8fafc")
     .replace("#e5e7eb", "#1f2937")
@@ -158,7 +160,7 @@ QT_THEME_STYLES = {
     .replace("#24324a", "#dbeafe")
     .replace("#2563eb", "#3b82f6")
     .replace("#93c5fd", "#2563eb"),
-    "sage": QT_STYLESHEET.replace("#111827", "#eef2e6")
+    "sage": DEFAULT_STYLE_SHEET.replace("#111827", "#eef2e6")
     .replace("#0b1220", "#dce5d1")
     .replace("#172033", "#fbfdf7")
     .replace("#e5e7eb", "#263127")
@@ -167,7 +169,7 @@ QT_THEME_STYLES = {
     .replace("#24324a", "#d7e5c7")
     .replace("#2563eb", "#6b8e4e")
     .replace("#93c5fd", "#56733f"),
-    "parchment": QT_STYLESHEET.replace("#111827", "#f4ecd8")
+    "parchment": DEFAULT_STYLE_SHEET.replace("#111827", "#f4ecd8")
     .replace("#0b1220", "#e8dcc2")
     .replace("#172033", "#fff8e8")
     .replace("#e5e7eb", "#2f271c")
@@ -176,7 +178,7 @@ QT_THEME_STYLES = {
     .replace("#24324a", "#ead8ad")
     .replace("#2563eb", "#b7791f")
     .replace("#93c5fd", "#8a5a14"),
-    "twilight_parchment": QT_STYLESHEET.replace("#111827", "#14110f")
+    "twilight_parchment": DEFAULT_STYLE_SHEET.replace("#111827", "#14110f")
     .replace("#0b1220", "#0d0b0a")
     .replace("#172033", "#211c18")
     .replace("#24324a", "#3e342c")
@@ -185,7 +187,7 @@ QT_THEME_STYLES = {
     .replace("#e5e7eb", "#e5d9bf")
     .replace("#d1d5db", "#bfae92")
     .replace("#f9fafb", "#f4ead7"),
-    "woodland": QT_STYLESHEET.replace("#111827", "#ece7dc")
+    "woodland": DEFAULT_STYLE_SHEET.replace("#111827", "#ece7dc")
     .replace("#0b1220", "#d9ceb8")
     .replace("#172033", "#f8f4eb")
     .replace("#e5e7eb", "#2c261f")
@@ -196,7 +198,7 @@ QT_THEME_STYLES = {
     .replace("#93c5fd", "#4d612f"),
 }
 
-QT_THEME_SELECTIONS = {
+THEME_SELECTION_COLORS = {
     "darkly": ("#334155", "#f8fafc"),
     "cyborg": ("#155e75", "#f0fdfa"),
     "superhero": ("#6b4423", "#fff7ed"),
@@ -217,7 +219,7 @@ QT_THEME_SELECTIONS = {
 
 
 def theme_selection_styles(theme: str) -> str:
-    background, foreground = QT_THEME_SELECTIONS.get(theme, QT_THEME_SELECTIONS["darkly"])
+    background, foreground = THEME_SELECTION_COLORS.get(theme, THEME_SELECTION_COLORS["darkly"])
     return f"""
 QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QListWidget, QTableWidget {{
     selection-background-color: {background};
@@ -349,7 +351,7 @@ def theme_role_styles(theme: str) -> str:
             "field_border": "#bdae91",
         },
     }
-    r = roles.get(theme, roles.get(normalize_qt_theme(theme), roles["darkly"]))
+    r = roles.get(theme, roles.get(normalize_theme_name(theme), roles["darkly"]))
     return f"""
 QHeaderView::section {{
     background: {r["header_bg"]};
@@ -366,14 +368,14 @@ QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QListWidget, QTableWidget {{ bo
 
 
 def theme_selection_colors(theme: str) -> Tuple[str, str]:
-    return QT_THEME_SELECTIONS.get(theme, QT_THEME_SELECTIONS["darkly"])
+    return THEME_SELECTION_COLORS.get(theme, THEME_SELECTION_COLORS["darkly"])
 
 
-def qt_theme_names() -> List[str]:
-    return list(QT_THEME_STYLES.keys())
+def theme_names() -> List[str]:
+    return list(THEME_STYLE_SHEETS.keys())
 
 
-def normalize_qt_theme(value: Any) -> str:
+def normalize_theme_name(value: Any) -> str:
     token = normalize_token(value).replace("-", "_")
     aliases = {
         "default": "darkly",
@@ -392,4 +394,4 @@ def normalize_qt_theme(value: Any) -> str:
         "light": "mist",
     }
     token = aliases.get(token, token)
-    return token if token in QT_THEME_STYLES else "darkly"
+    return token if token in THEME_STYLE_SHEETS else "darkly"

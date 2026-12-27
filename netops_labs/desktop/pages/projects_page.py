@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from netops_labs.desktop.panel import Panel
 from netops_labs.desktop.widgets import configure_readable_text_edit, page_header
-from netops_labs.desktop.workers.project_worker import ProjectManagerWorker
+from netops_labs.desktop.workers.project_worker import ProjectsWorker
 from netops_labs.settings import read_json
 
 if TYPE_CHECKING:
@@ -71,8 +71,8 @@ class ProjectsPage(Panel):
         delete_generated_btn.setObjectName("DangerButton")
         refresh_btn.clicked.connect(self.refresh_server_projects)
         connect_btn.clicked.connect(self.connect_selected_server_project)
-        start_btn.clicked.connect(lambda: self.run_project_manager_action("start"))
-        stop_btn.clicked.connect(lambda: self.run_project_manager_action("stop"))
+        start_btn.clicked.connect(lambda: self.run_project_action("start"))
+        stop_btn.clicked.connect(lambda: self.run_project_action("stop"))
         delete_btn.clicked.connect(self.confirm_delete_selected_projects)
         delete_generated_btn.clicked.connect(self.confirm_delete_generated_projects)
         filter_widget = QWidget()
@@ -147,12 +147,12 @@ class ProjectsPage(Panel):
             )
             return
         self.project_detail.setMarkdown(f"# Server Projects\n\nRefreshing projects from `{server}`...")
-        worker = ProjectManagerWorker("list", server)
+        worker = ProjectsWorker("list", server)
         self.main_window.track_thread(worker)
-        worker.finished.connect(self.on_project_manager_finished)
+        worker.finished.connect(self.on_project_action_finished)
         worker.start()
 
-    def on_project_manager_finished(self, ok: bool, message: str, details: Dict[str, Any]) -> None:
+    def on_project_action_finished(self, ok: bool, message: str, details: Dict[str, Any]) -> None:
         self.main_window.statusBar().showMessage(message)
         if details.get("action") == "list" and ok:
             self.server_project_rows = {
@@ -272,15 +272,15 @@ class ProjectsPage(Panel):
             )
         self.project_detail.setMarkdown("\n".join(lines))
 
-    def run_project_manager_action(self, action: str) -> None:
+    def run_project_action(self, action: str) -> None:
         project_ids = self.selected_project_ids()
         if not project_ids:
             QMessageBox.information(self, "No project selected", "Select one or more GNS3 projects first.")
             return
         server = self.current_project_server()
-        worker = ProjectManagerWorker(action, server, project_ids)
+        worker = ProjectsWorker(action, server, project_ids)
         self.main_window.track_thread(worker)
-        worker.finished.connect(self.on_project_manager_finished)
+        worker.finished.connect(self.on_project_action_finished)
         worker.start()
 
     def confirm_delete_selected_projects(self) -> None:
@@ -308,7 +308,7 @@ class ProjectsPage(Panel):
             QMessageBox.No,
         )
         if response == QMessageBox.Yes:
-            self.run_project_manager_action("delete")
+            self.run_project_action("delete")
 
     def generated_project_ids(self) -> List[str]:
         local_index = self.local_project_index()
@@ -347,9 +347,9 @@ class ProjectsPage(Panel):
             QMessageBox.No,
         )
         if response == QMessageBox.Yes:
-            worker = ProjectManagerWorker("delete", server, project_ids)
+            worker = ProjectsWorker("delete", server, project_ids)
             self.main_window.track_thread(worker)
-            worker.finished.connect(self.on_project_manager_finished)
+            worker.finished.connect(self.on_project_action_finished)
             worker.start()
 
     def connect_selected_server_project(self) -> None:

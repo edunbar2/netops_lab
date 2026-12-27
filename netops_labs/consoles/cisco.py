@@ -13,8 +13,8 @@ from netops_labs.consoles.telnet import (
     read_some,
     require_telnetlib3,
     resolve_console_host,
-    tcp_wait,
     telnetlib3,
+    wait_for_console_port,
     write_line,
 )
 
@@ -26,21 +26,21 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
         await write_line(writer, "", 0.3)
         out = await read_some(reader, 1.0)
         buffer += out
-        low = buffer.lower()
+        lowered = buffer.lower()
 
-        if "would you like to enter the initial configuration dialog" in low:
+        if "would you like to enter the initial configuration dialog" in lowered:
             await write_line(writer, "no", 0.5)
             buffer = ""
             continue
-        if "would you like to terminate autoinstall" in low:
+        if "would you like to terminate autoinstall" in lowered:
             await write_line(writer, "yes", 0.5)
             buffer = ""
             continue
-        if "press return to get started" in low:
+        if "press return to get started" in lowered:
             await write_line(writer, "", 0.5)
             buffer = ""
             continue
-        if "password:" in low:
+        if "password:" in lowered:
             await write_line(writer, "admin", 0.5)
             buffer = ""
             continue
@@ -62,8 +62,8 @@ async def push_ios_config_to_console(
     log = []
     try:
         log.append(await prepare_ios_console(reader, writer, hostname))
-        for cmd in ["terminal length 0", "configure terminal"]:
-            await write_line(writer, cmd, 0.3)
+        for command in ["terminal length 0", "configure terminal"]:
+            await write_line(writer, command, 0.3)
             log.append(await read_some(reader, 0.8))
 
         lines = []
@@ -78,8 +78,8 @@ async def push_ios_config_to_console(
                 await write_line(writer, line, 0.03)
             log.append(await read_some(reader, 0.8))
 
-        for cmd in ["end", "write memory"]:
-            await write_line(writer, cmd, 0.8)
+        for command in ["end", "write memory"]:
+            await write_line(writer, command, 0.8)
             log.append(await read_some(reader, 3.0))
     finally:
         writer.close()
@@ -94,9 +94,9 @@ async def run_ios_commands_on_console(host: str, port: int, hostname: str, comma
         log.append(await prepare_ios_console(reader, writer, hostname))
         await write_line(writer, "terminal length 0", 0.3)
         log.append(await read_some(reader, 0.8))
-        for cmd in commands:
-            await write_line(writer, cmd, 0.5)
-            log.append(f"\n\n===== {hostname}: {cmd} =====\n")
+        for command in commands:
+            await write_line(writer, command, 0.5)
+            log.append(f"\n\n===== {hostname}: {command} =====\n")
             log.append(await read_some(reader, 3.0))
     finally:
         writer.close()
@@ -133,6 +133,6 @@ def push_cisco_configs(
             continue
 
         print(f"Pushing config to {device} at {host}:{port}")
-        tcp_wait(host, port, timeout)
+        wait_for_console_port(host, port, timeout)
         log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device]))
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")

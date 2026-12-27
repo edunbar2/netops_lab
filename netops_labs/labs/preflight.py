@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 from typing import Any, Dict, List
 
-from netops_labs.gns3.client import api
+from netops_labs.gns3.client import send_gns3_request
 from netops_labs.gns3.interfaces import iou_interface_name_for_index, is_iou_template, resolve_node_template_key
 from netops_labs.gns3.templates import fetch_gns3_templates_by_id, validate_topology_ports_against_live_templates
 
@@ -104,7 +104,7 @@ def run_preflight(args: argparse.Namespace, catalog: Dict[str, Any], scenario_id
         print("[PASS] IOL link/interface alignment check passed.")
 
     try:
-        version = api("GET", args.server, "/v2/version")
+        version = send_gns3_request("GET", args.server, "/v2/version")
         print(
             f"[PASS] GNS3 API reachable: {version.get('version', 'unknown version') if isinstance(version, dict) else version}"
         )

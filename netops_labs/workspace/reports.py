@@ -8,7 +8,7 @@ from typing import Any, Dict, List
 
 from netops_labs.consoles.cisco import should_push_node
 from netops_labs.gns3.interfaces import topology_link_rows
-from netops_labs.workspace.markdown import md_bullets, validation_markdown
+from netops_labs.workspace.markdown import markdown_bullets, validation_markdown
 from netops_labs.workspace.walkthrough import scenario_commands_for_guidance
 
 
@@ -211,10 +211,10 @@ def build_generation_summary(
 ## Node Groups
 
 Cisco/config-push nodes:
-{md_bullets(cisco_nodes, "- None identified.")}
+{markdown_bullets(cisco_nodes, "- None identified.")}
 
 Endpoint/manual or endpoint-push nodes:
-{md_bullets(endpoint_nodes, "- None identified.")}
+{markdown_bullets(endpoint_nodes, "- None identified.")}
 
 ## Generation Validation
 
@@ -226,5 +226,5 @@ Endpoint/manual or endpoint-push nodes:
 
 ## Primary Verification Commands
 
-{md_bullets([f"`{cmd}`" for cmd in verification], "- No scenario-specific verification commands were listed.")}
+{markdown_bullets([f"`{command}`" for command in verification], "- No scenario-specific verification commands were listed.")}
 """

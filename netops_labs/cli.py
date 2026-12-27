@@ -19,7 +19,7 @@ from netops_labs.catalog.study_plans import list_study_plan
 from netops_labs.gns3.client import GNS3_DEFAULT
 from netops_labs.labs.blank_topology import build_blank_topology_project
 from netops_labs.labs.builder import build_project
-from netops_labs.labs.config_rendering import make_jinja_env, resolve_template_dirs
+from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs
 from netops_labs.labs.preflight import run_preflight
 from netops_labs.settings import load_app_config
 from netops_labs.version import APP_VERSION
@@ -262,11 +262,11 @@ def main() -> int:
         scenario_id, scenario = choose_scenario(catalog, args)
         return run_preflight(args, catalog, scenario_id, scenario)
 
-    env = make_jinja_env(template_dirs)
+    template_environment = create_template_environment(template_dirs)
     if args.blank_topology:
-        build_blank_topology_project(args, catalog, env)
+        build_blank_topology_project(args, catalog, template_environment)
         return 0
 
     scenario_id, scenario = choose_scenario(catalog, args)
-    build_project(args, catalog, env, scenario_id, scenario)
+    build_project(args, catalog, template_environment, scenario_id, scenario)
     return 0

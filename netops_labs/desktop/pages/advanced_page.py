@@ -54,10 +54,10 @@ class AdvancedPage(Panel):
         layout.addWidget(blank)
 
         tools = QGroupBox("Validation")
-        tv = QVBoxLayout(tools)
+        tools_layout = QVBoxLayout(tools)
         audit_btn = QPushButton("Run Offline Lab Audit")
         audit_btn.clicked.connect(self.run_audit)
-        tv.addWidget(audit_btn)
+        tools_layout.addWidget(audit_btn)
         layout.addWidget(tools)
         self.advanced_output = QPlainTextEdit()
         self.advanced_output.setReadOnly(True)
@@ -68,10 +68,10 @@ class AdvancedPage(Panel):
         self.advanced_output.setFont(regular)
 
     def run_blank_topology(self) -> None:
-        topo = self.blank_topology_combo.currentText()
-        if not topo:
+        topology = self.blank_topology_combo.currentText()
+        if not topology:
             return
-        args = self.session.base_generator_args() + ["--blank-topology", "--topology", topo]
+        args = self.session.generator_arguments() + ["--blank-topology", "--topology", topology]
         name = self.blank_name.text().strip()
         if name:
             args += ["--name", name]
@@ -80,7 +80,7 @@ class AdvancedPage(Panel):
 
         def done(code: int, output: str) -> None:
             if code == 0:
-                lab_dir = self.session.extract_lab_dir(output)
+                lab_dir = self.session.find_generated_lab_dir(output)
                 if lab_dir:
                     self.main_window.workspace_page.load_workspace(lab_dir)
                     self.main_window.stack.setCurrentIndex(1)
@@ -92,5 +92,5 @@ class AdvancedPage(Panel):
         if audit_script.exists() and not is_frozen_app():
             args = [sys.executable, str(audit_script)]
         else:
-            args = self.session.base_generator_args() + ["--qa-report"]
+            args = self.session.generator_arguments() + ["--qa-report"]
         self.main_window.run_command(args, self.advanced_output)

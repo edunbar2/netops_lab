@@ -12,7 +12,7 @@ try:
     from PySide6.QtWidgets import QApplication
 
     from netops_labs.desktop.main_window import MainWindow
-    from netops_labs.desktop.theme import qt_theme_names
+    from netops_labs.desktop.theme import theme_names
 except Exception as exc:  # pragma: no cover - environment-dependent skip
     MainWindow = None
     QT_IMPORT_ERROR = exc
@@ -89,8 +89,8 @@ class DesktopWindowTests(unittest.TestCase):
         self.assertTrue(self.window.session.catalog_store.filtered_scenarios())
 
     def test_themes_apply(self):
-        for theme in qt_theme_names():
-            self.window.apply_qt_theme(theme)
+        for theme in theme_names():
+            self.window.apply_theme(theme)
 
 
 if __name__ == "__main__":

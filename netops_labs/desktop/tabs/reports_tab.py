@@ -25,9 +25,7 @@ class ReportsTab(WorkspaceTab):
         open_validation_btn = QPushButton("Open Validation Report")
         open_validation_btn.clicked.connect(
             lambda: self.main_window.open_path(
-                (self.session.last_lab_dir / "validation_report.md")
-                if self.session.last_lab_dir
-                else self.session.output_dir()
+                (self.session.lab_dir / "validation_report.md") if self.session.lab_dir else self.session.output_dir()
             )
         )
         controls.addWidget(refresh_btn)
@@ -45,7 +43,7 @@ class ReportsTab(WorkspaceTab):
         self.reports_view.setFont(regular)
 
     def populate_reports(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             self.reports_view.setMarkdown("# Reports\n\nNo generated lab is loaded.")
             return
         sections = []
@@ -54,7 +52,7 @@ class ReportsTab(WorkspaceTab):
             ("Generation Summary", "generation_summary.md"),
             ("Metadata", "metadata.json"),
         ]:
-            path = self.session.last_lab_dir / filename
+            path = self.session.lab_dir / filename
             if not path.exists():
                 continue
             try:

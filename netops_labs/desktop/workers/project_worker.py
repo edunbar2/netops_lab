@@ -10,7 +10,7 @@ from PySide6.QtCore import QThread, Signal
 from netops_labs.desktop.workers.server_request import request_json
 
 
-class ProjectManagerWorker(QThread):
+class ProjectsWorker(QThread):
     finished = Signal(bool, str, dict)
 
     def __init__(self, action: str, server: str, project_ids: Optional[List[str]] = None):

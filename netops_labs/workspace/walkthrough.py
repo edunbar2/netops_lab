@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Set
 
 from netops_labs.catalog.scenarios import is_build_lab
-from netops_labs.workspace.markdown import md_bullets, safe_list
+from netops_labs.workspace.markdown import as_list, markdown_bullets
 from netops_labs.workspace.symptoms import learner_visible_symptom
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
 from netops_labs.workspace.topics import diagnostic_focus_blocks
@@ -13,8 +13,8 @@ from netops_labs.workspace.topics import diagnostic_focus_blocks
 
 def build_student_walkthrough(scenario: Dict[str, Any]) -> str:
     verification = scenario.get("verification", []) or []
-    verify_text = md_bullets(
-        [f"`{cmd}`" for cmd in verification],
+    verify_text = markdown_bullets(
+        [f"`{command}`" for command in verification],
         "- Use the commands listed in `verification.md`, then add relevant `show running-config` checks for the affected feature.",
     )
 
@@ -66,30 +66,30 @@ Open `answer_key.md` only after you have isolated the likely fault or completed 
 
 def scenario_commands_for_guidance(scenario: Dict[str, Any]) -> List[str]:
     commands: List[str] = []
-    commands.extend(str(cmd) for cmd in scenario.get("verification", []) if cmd)
+    commands.extend(str(command) for command in scenario.get("verification", []) if command)
     answer_key = scenario.get("answer_key", {}) if isinstance(scenario.get("answer_key", {}), dict) else {}
-    commands.extend(str(cmd) for cmd in answer_key.get("verification", []) if cmd)
+    commands.extend(str(command) for command in answer_key.get("verification", []) if command)
     seen: Set[str] = set()
     result: List[str] = []
-    for cmd in commands:
-        if cmd not in seen:
-            seen.add(cmd)
-            result.append(cmd)
+    for command in commands:
+        if command not in seen:
+            seen.add(command)
+            result.append(command)
     return result
 
 
 def build_scenario_context_notes(scenario_id: str, scenario: Dict[str, Any]) -> str:
     tags = ", ".join(scenario.get("tags", []) or []) or "No detailed tags supplied."
-    requirements = md_bullets(
+    requirements = markdown_bullets(
         scenario.get("requirements", []) or [],
         "- No explicit requirements were listed; work from the symptom, topology, and expected results.",
     )
-    expected = md_bullets(
+    expected = markdown_bullets(
         scenario.get("expected_results", []) or [],
         "- No explicit expected result was listed; use the verification section and answer key after you finish.",
     )
-    commands = md_bullets(
-        [f"`{cmd}`" for cmd in scenario_commands_for_guidance(scenario)],
+    commands = markdown_bullets(
+        [f"`{command}`" for command in scenario_commands_for_guidance(scenario)],
         "- No scenario-specific verification commands were listed.",
     )
     intro = "This lab is meant to be approached like a real troubleshooting ticket. Start by proving the symptom, then narrow the fault domain before changing configuration. Avoid jumping straight into the answer key: the goal is to build a repeatable diagnostic process you can use on an unfamiliar network."
@@ -138,8 +138,8 @@ def build_authored_steps_data(scenario: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "objective": str(step.get("objective") or goal),
                 "instructions": str(step.get("instructions") or ""),
                 "what_to_look_for": done_when,
-                "suggested_commands": safe_list(step.get("commands")),
-                "related_devices": safe_list(step.get("devices")),
+                "suggested_commands": as_list(step.get("commands")),
+                "related_devices": as_list(step.get("devices")),
                 "completion_criteria": done_when,
             }
         )
@@ -154,9 +154,9 @@ def build_guided_steps_data(scenario_id: str, scenario: Dict[str, Any]) -> List[
     profile = topic_guidance_profile(scenario)
     profile_commands = profile.get("commands", [])
     combined_commands: List[str] = []
-    for cmd in list(profile_commands) + list(commands):
-        if cmd and cmd not in combined_commands:
-            combined_commands.append(str(cmd))
+    for command in list(profile_commands) + list(commands):
+        if command and command not in combined_commands:
+            combined_commands.append(str(command))
 
     return [
         {

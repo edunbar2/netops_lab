@@ -12,7 +12,7 @@ GNS3_DEFAULT = os.environ.get("GNS3_SERVER", "")
 _API_SESSION: Optional[requests.Session] = None
 
 
-def gns3_api_session() -> requests.Session:
+def gns3_session() -> requests.Session:
     """Return a shared requests session so GNS3 API calls reuse HTTP connections."""
     global _API_SESSION
     if _API_SESSION is None:
@@ -21,9 +21,9 @@ def gns3_api_session() -> requests.Session:
     return _API_SESSION
 
 
-def api(method: str, base: str, path: str, **kwargs) -> Any:
-    url = f"{base.rstrip('/')}/{path.lstrip('/')}"
-    session = kwargs.pop("_session", None) or gns3_api_session()
+def send_gns3_request(method: str, server_url: str, path: str, **kwargs) -> Any:
+    url = f"{server_url.rstrip('/')}/{path.lstrip('/')}"
+    session = kwargs.pop("_session", None) or gns3_session()
     try:
         response = session.request(method, url, timeout=30, **kwargs)
     except requests.exceptions.ConnectionError as exc:
@@ -45,11 +45,13 @@ def api(method: str, base: str, path: str, **kwargs) -> Any:
     return None
 
 
-def create_project(base: str, name: str) -> Dict[str, Any]:
-    return api("POST", base, "/v2/projects", json={"name": name})
+def create_project(server_url: str, name: str) -> Dict[str, Any]:
+    return send_gns3_request("POST", server_url, "/v2/projects", json={"name": name})
 
 
-def create_node(base: str, project_id: str, name: str, template: Dict[str, Any], x: int, y: int) -> Dict[str, Any]:
+def create_node(
+    server_url: str, project_id: str, name: str, template: Dict[str, Any], x: int, y: int
+) -> Dict[str, Any]:
     if template.get("create_mode") == "direct_vpcs":
         payload = {
             "name": name,
@@ -59,14 +61,16 @@ def create_node(base: str, project_id: str, name: str, template: Dict[str, Any],
             "y": y,
             "properties": {},
         }
-        return api("POST", base, f"/v2/projects/{project_id}/nodes", json=payload)
+        return send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/nodes", json=payload)
 
     payload = {"name": name, "x": x, "y": y}
-    return api("POST", base, f"/v2/projects/{project_id}/templates/{template['template_id']}", json=payload)
+    return send_gns3_request(
+        "POST", server_url, f"/v2/projects/{project_id}/templates/{template['template_id']}", json=payload
+    )
 
 
 def create_link(
-    base: str,
+    server_url: str,
     project_id: str,
     a_id: str,
     a_adapter: int,
@@ -81,12 +85,12 @@ def create_link(
             {"node_id": b_id, "adapter_number": b_adapter, "port_number": b_port},
         ]
     }
-    return api("POST", base, f"/v2/projects/{project_id}/links", json=payload)
+    return send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/links", json=payload)
 
 
-def start_node(base: str, project_id: str, node_id: str) -> None:
-    api("POST", base, f"/v2/projects/{project_id}/nodes/{node_id}/start", json={})
+def start_node(server_url: str, project_id: str, node_id: str) -> None:
+    send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/nodes/{node_id}/start", json={})
 
 
-def read_node(base: str, project_id: str, node_id: str) -> Dict[str, Any]:
-    return api("GET", base, f"/v2/projects/{project_id}/nodes/{node_id}")
+def read_node(server_url: str, project_id: str, node_id: str) -> Dict[str, Any]:
+    return send_gns3_request("GET", server_url, f"/v2/projects/{project_id}/nodes/{node_id}")

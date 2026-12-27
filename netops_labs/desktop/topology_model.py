@@ -9,25 +9,25 @@ from typing import Any, Dict, List, Optional, Tuple
 from netops_labs.settings import read_json
 
 
-def topology_json(lab_dir: Optional[Path]) -> Dict[str, Any]:
+def read_topology(lab_dir: Optional[Path]) -> Dict[str, Any]:
     if not lab_dir:
         return {}
-    for rel in ("content/topology.json", "topology.json"):
-        path = lab_dir / rel
+    for relative_path in ("content/topology.json", "topology.json"):
+        path = lab_dir / relative_path
         if path.exists():
             return read_json(path)
     return {}
 
 
-def normalized_topology_nodes_links(
-    topo: Dict[str, Any], workspace_metadata: Dict[str, Any]
+def topology_nodes_and_links(
+    topology: Dict[str, Any], lab_metadata: Dict[str, Any]
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     raw_links = (
-        (topo.get("links", []) if isinstance(topo, dict) else [])
-        or (workspace_metadata.get("links", []) if workspace_metadata else [])
+        (topology.get("links", []) if isinstance(topology, dict) else [])
+        or (lab_metadata.get("links", []) if lab_metadata else [])
         or []
     )
-    raw_nodes = (topo.get("nodes", []) if isinstance(topo, dict) else []) or []
+    raw_nodes = (topology.get("nodes", []) if isinstance(topology, dict) else []) or []
     links: List[Dict[str, Any]] = []
     for link in raw_links:
         if not isinstance(link, dict):

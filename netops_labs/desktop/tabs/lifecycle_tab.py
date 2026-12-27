@@ -61,9 +61,9 @@ class LifecycleTab(WorkspaceTab):
         self.lifecycle_status.setFont(regular)
 
     def populate_lifecycle_status(self, details: Optional[Dict[str, Any]] = None, message: str = "") -> None:
-        server = self.session.gns3_server_for_lab()
-        project_id = self.session.gns3_project_id_for_lab()
-        node_ids = self.session.gns3_node_ids_for_lab()
+        server = self.session.gns3_server()
+        project_id = self.session.gns3_project_id()
+        node_ids = self.session.gns3_node_ids()
         lines = ["# Deployment Lifecycle"]
         if message:
             lines.append(f"\n**Last action:** {message}")
@@ -93,12 +93,12 @@ class LifecycleTab(WorkspaceTab):
         self.lifecycle_status.setMarkdown("\n".join(lines))
 
     def run_lifecycle_action(self, action: str) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             QMessageBox.information(self, "No lab loaded", "Load or generate a deployed lab first.")
             return
-        server = self.session.gns3_server_for_lab()
-        project_id = self.session.gns3_project_id_for_lab()
-        node_ids = self.session.gns3_node_ids_for_lab()
+        server = self.session.gns3_server()
+        project_id = self.session.gns3_project_id()
+        node_ids = self.session.gns3_node_ids()
         if not server or not project_id:
             QMessageBox.warning(
                 self,
@@ -121,7 +121,7 @@ class LifecycleTab(WorkspaceTab):
             QMessageBox.warning(self, "Lifecycle action failed", message)
 
     def confirm_delete_gns3_project(self) -> None:
-        project_id = self.session.gns3_project_id_for_lab()
+        project_id = self.session.gns3_project_id()
         if not project_id:
             QMessageBox.information(self, "No deployed project", "No GNS3 project ID is available for the loaded lab.")
             return

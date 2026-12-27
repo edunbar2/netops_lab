@@ -26,7 +26,11 @@ from netops_labs.workspace.writer import write_lab_files
 
 
 def build_project(
-    args: argparse.Namespace, catalog: Dict[str, Any], env: Any, scenario_id: str, scenario: Dict[str, Any]
+    args: argparse.Namespace,
+    catalog: Dict[str, Any],
+    template_environment: Any,
+    scenario_id: str,
+    scenario: Dict[str, Any],
 ) -> None:
     topology_id = scenario["topology"]
     if topology_id not in catalog["topologies"]:
@@ -54,8 +58,8 @@ def build_project(
 
     progress.step("Rendering clean and faulty device configurations")
     solution_topology = apply_data_patches(clean_topology, scenario, "solution_data_patches")
-    clean_configs = render_configs(env, solution_topology, args.host_type)
-    faulty_configs = render_configs(env, faulty_topology, args.host_type)
+    clean_configs = render_configs(template_environment, solution_topology, args.host_type)
+    faulty_configs = render_configs(template_environment, faulty_topology, args.host_type)
     faulty_configs = apply_text_patches(faulty_configs, scenario)
 
     project_name = args.name or f"CCNP_{scenario_id}_{random.randint(1000, 9999)}"

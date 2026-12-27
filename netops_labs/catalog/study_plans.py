@@ -13,8 +13,8 @@ def list_study_plan(catalog: Dict[str, Any], plan_id: str) -> None:
         print(f"Study plan not found: {plan_id}")
         if plans:
             print("Available study plans:")
-            for pid, plan in sorted(plans.items()):
-                print(f"  {pid}: {plan.get('title', pid)}")
+            for listed_plan_id, plan in sorted(plans.items()):
+                print(f"  {listed_plan_id}: {plan.get('title', listed_plan_id)}")
         raise SystemExit(1)
 
     plan = plans[plan_id]
@@ -29,11 +29,11 @@ def list_study_plan(catalog: Dict[str, Any], plan_id: str) -> None:
         print(f"   Objective: {step.get('objective', '')}")
         if step.get("scenario_ids"):
             print("   Labs:")
-            for sid in step["scenario_ids"]:
+            for scenario_id in step["scenario_ids"]:
                 marker = ""
-                if sid not in catalog.get("scenarios", {}):
+                if scenario_id not in catalog.get("scenarios", {}):
                     marker = " [missing]"
-                print(f"     - {sid}: {scenario_lookup_title(catalog, sid)}{marker}")
+                print(f"     - {scenario_id}: {scenario_lookup_title(catalog, scenario_id)}{marker}")
         if step.get("notes"):
             print(f"   Notes: {step['notes']}")
         print()

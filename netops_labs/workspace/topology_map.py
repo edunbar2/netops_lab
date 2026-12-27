@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
-from netops_labs.workspace.markdown import md_bullets
+from netops_labs.workspace.markdown import markdown_bullets
 
 
 def build_topology_map(
@@ -35,7 +35,7 @@ This map is the reference point for comparing generated GNS3 links against the i
 
 ## Nodes
 
-{md_bullets(node_lines, "- No nodes documented.")}
+{markdown_bullets(node_lines, "- No nodes documented.")}
 
 ## Links
 
@@ -49,7 +49,7 @@ This map is the reference point for comparing generated GNS3 links against the i
 """
 
 
-def topology_json_data(catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> Dict[str, Any]:
+def build_topology_data(catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> Dict[str, Any]:
     """Return the machine-readable topology used by the 3.0 workspace.
 
     `topology_link_rows()` returns normalized rows for the markdown map with

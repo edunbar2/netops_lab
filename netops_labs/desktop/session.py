@@ -19,16 +19,16 @@ class LabSession:
     def __init__(self) -> None:
         self.settings = load_settings()
         self.catalog_store = CatalogStore()
-        self.last_lab_dir: Optional[Path] = None
-        self.workspace_metadata: Dict[str, Any] = {}
+        self.lab_dir: Optional[Path] = None
+        self.lab_metadata: Dict[str, Any] = {}
 
     def output_dir(self) -> Path:
         value = self.settings.get("output_dir") or DEFAULT_OUTPUT_DIR
         path = Path(str(value)).expanduser()
-        base = USER_APP_DIR if is_frozen_app() else APP_DIR
-        return path if path.is_absolute() else (base / path).resolve()
+        server_url = USER_APP_DIR if is_frozen_app() else APP_DIR
+        return path if path.is_absolute() else (server_url / path).resolve()
 
-    def base_generator_args(self) -> List[str]:
+    def generator_arguments(self) -> List[str]:
         args = generator_command()
         if self.settings.get("gns3_server"):
             args += ["--server", str(self.settings["gns3_server"])]
@@ -44,7 +44,7 @@ class LabSession:
         args += ["--console-timeout", str(int(self.settings.get("console_timeout", 420)))]
         return args
 
-    def extract_lab_dir(self, output: str) -> Optional[Path]:
+    def find_generated_lab_dir(self, output: str) -> Optional[Path]:
         match = re.search(r"Local files:\s*(.+)", output)
         if match:
             path = Path(match.group(1).strip()).expanduser()
@@ -57,20 +57,20 @@ class LabSession:
         return candidates[0] if candidates else None
 
     def deployment_metadata(self) -> Dict[str, Any]:
-        return self.workspace_metadata.get("deployment", {}) if self.workspace_metadata else {}
+        return self.lab_metadata.get("deployment", {}) if self.lab_metadata else {}
 
-    def gns3_server_for_lab(self) -> str:
+    def gns3_server(self) -> str:
         deployment = self.deployment_metadata()
-        project = self.workspace_metadata.get("project", {}) if self.workspace_metadata else {}
+        project = self.lab_metadata.get("project", {}) if self.lab_metadata else {}
         return str(
             deployment.get("gns3_server") or project.get("gns3_server") or self.settings.get("gns3_server") or ""
         ).strip()
 
-    def gns3_project_id_for_lab(self) -> str:
+    def gns3_project_id(self) -> str:
         deployment = self.deployment_metadata()
         return str(deployment.get("gns3_project_id") or deployment.get("project_id") or "").strip()
 
-    def gns3_node_ids_for_lab(self) -> List[str]:
+    def gns3_node_ids(self) -> List[str]:
         deployment = self.deployment_metadata()
         nodes = deployment.get("nodes", {}) if isinstance(deployment, dict) else {}
         result: List[str] = []
@@ -85,7 +85,7 @@ class LabSession:
         return result
 
     def console_nodes(self) -> Dict[str, Dict[str, Any]]:
-        deployment = self.workspace_metadata.get("deployment", {}) if self.workspace_metadata else {}
+        deployment = self.lab_metadata.get("deployment", {}) if self.lab_metadata else {}
         nodes = deployment.get("nodes", {}) if isinstance(deployment, dict) else {}
         server = str(deployment.get("gns3_server") or self.settings.get("gns3_server") or "").strip()
         fallback_host = "127.0.0.1"

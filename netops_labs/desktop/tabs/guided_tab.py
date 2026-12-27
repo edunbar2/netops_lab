@@ -128,9 +128,9 @@ class GuidedTab(WorkspaceTab):
         self.guided_hint_view.setFont(regular)
 
     def guided_progress_path(self) -> Optional[Path]:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return None
-        return self.session.last_lab_dir / ".guided_progress.json"
+        return self.session.lab_dir / ".guided_progress.json"
 
     def load_guided_progress(self) -> None:
         path = self.guided_progress_path()
@@ -190,9 +190,9 @@ class GuidedTab(WorkspaceTab):
         """Load explicit 3.0 guided steps/hints when available, falling back to generated defaults."""
         self.guided_step_records = []
         self.hint_records = []
-        if self.session.last_lab_dir:
-            steps_path = self.session.last_lab_dir / "content" / "guided_steps.json"
-            hints_path = self.session.last_lab_dir / "content" / "hints.json"
+        if self.session.lab_dir:
+            steps_path = self.session.lab_dir / "content" / "guided_steps.json"
+            hints_path = self.session.lab_dir / "content" / "hints.json"
             try:
                 if steps_path.exists():
                     data = json.loads(steps_path.read_text(encoding="utf-8"))
@@ -272,16 +272,16 @@ class GuidedTab(WorkspaceTab):
         return self.guided_step_records[idx]
 
     def hint_matches_step(self, hint: Dict[str, Any], step: Dict[str, Any]) -> bool:
-        sid = str(step.get("id", ""))
-        return str(hint.get("step_id", "")) in {"", sid} or str(hint.get("step", "")) in {"", sid}
+        step_id = str(step.get("id", ""))
+        return str(hint.get("step_id", "")) in {"", step_id} or str(hint.get("step", "")) in {"", step_id}
 
     def populate_guided_step_list(self) -> None:
         self.guided_step_list.blockSignals(True)
         self.guided_step_list.clear()
         completed = self.completed_guided_step_ids
         for idx, step in enumerate(self.guided_step_records, start=1):
-            sid = str(step.get("id", f"step-{idx}"))
-            marker = "✅" if sid in completed else "⬜"
+            step_id = str(step.get("id", f"step-{idx}"))
+            marker = "✅" if step_id in completed else "⬜"
             self.guided_step_list.addItem(f"{marker} {idx}. {step.get('title', f'Step {idx}')}")
         if self.guided_step_records:
             self.guided_step_list.setCurrentRow(self.current_guided_step_index)
@@ -296,9 +296,9 @@ class GuidedTab(WorkspaceTab):
             self.guided_view.setMarkdown("# Guided Practice\n\nLoad or generate a lab to begin.")
             return
         idx = self.current_guided_step_index + 1
-        cmds = step.get("suggested_commands") or []
-        cmd_text = (
-            "\n".join(f"- `{cmd}`" for cmd in cmds if cmd)
+        commands = step.get("suggested_commands") or []
+        command_text = (
+            "\n".join(f"- `{command}`" for command in commands if command)
             or "- No specific commands are attached to this step. Use the scenario context and topology to decide what to inspect."
         )
         devices = step.get("devices") or step.get("related_devices") or []
@@ -335,7 +335,7 @@ class GuidedTab(WorkspaceTab):
 
 ## Suggested commands
 
-{cmd_text}
+{command_text}
 
 
 ## Related devices
@@ -423,11 +423,11 @@ class GuidedTab(WorkspaceTab):
 
     def copy_current_step_commands(self) -> None:
         step = self.current_guided_step()
-        cmds = [str(cmd) for cmd in (step.get("suggested_commands") or []) if cmd]
-        if not cmds:
+        commands = [str(command) for command in (step.get("suggested_commands") or []) if command]
+        if not commands:
             QMessageBox.information(self, "No commands", "This step does not have specific suggested commands.")
             return
-        QApplication.clipboard().setText("\n".join(cmds))
+        QApplication.clipboard().setText("\n".join(commands))
         self.main_window.statusBar().showMessage("Suggested commands copied to clipboard.")
 
     def open_answer_key_from_guided(self) -> None:
@@ -444,12 +444,12 @@ class GuidedTab(WorkspaceTab):
             self.workspace.practice_tab.practice_state["answer_key_revealed"] = True
             self.workspace.practice_tab.save_practice_state()
             self.workspace.practice_tab.populate_practice_workspace()
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return
         self.workspace.practice_tab.practice_state["answer_key_revealed"] = True
         self.workspace.practice_tab.save_practice_state()
         self.workspace.practice_tab.populate_practice_workspace()
-        path = self.session.last_lab_dir / "answer_key.md"
+        path = self.session.lab_dir / "answer_key.md"
         try:
             self.workspace.documents_tab.doc_view.setMarkdown(path.read_text(encoding="utf-8"))
         except Exception as exc:

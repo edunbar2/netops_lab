@@ -7,10 +7,10 @@ from typing import Any, Dict
 
 from netops_labs.catalog.scenarios import is_build_lab
 from netops_labs.workspace.hints import build_hints_data
-from netops_labs.workspace.markdown import copy_text_if_exists, md_bullets, safe_list, write_json
+from netops_labs.workspace.markdown import as_list, copy_text_if_exists, markdown_bullets, write_json
 from netops_labs.workspace.symptoms import explain_fault_impact, observed_symptom_text
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
-from netops_labs.workspace.topology_map import topology_json_data
+from netops_labs.workspace.topology_map import build_topology_data
 from netops_labs.workspace.walkthrough import build_guided_steps_data, scenario_commands_for_guidance
 
 
@@ -47,12 +47,12 @@ def write_structured_workspace_content(
         (lab_dir / "answer_key_configs", lab_dir / "configs" / "answer_key"),
     ]:
         if src_dir.exists():
-            for src in src_dir.iterdir():
-                if src.is_file():
-                    (dst_dir / src.name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            for source in src_dir.iterdir():
+                if source.is_file():
+                    (dst_dir / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
     steps = build_guided_steps_data(scenario_id, scenario)
     hints = build_hints_data(scenario_id, scenario, steps)
-    topo = topology_json_data(catalog, topology, host_type)
+    topology_data = build_topology_data(catalog, topology, host_type)
     answer_obj = scenario.get("answer_key", {}) if isinstance(scenario.get("answer_key", {}), dict) else {}
     project_info = {
         "schema_version": "4.0",
@@ -89,15 +89,15 @@ def write_structured_workspace_content(
     write_json(
         content_dir / "requirements.json",
         {
-            "requirements": safe_list(scenario.get("requirements")),
-            "success_criteria": safe_list(scenario.get("expected_results")),
+            "requirements": as_list(scenario.get("requirements")),
+            "success_criteria": as_list(scenario.get("expected_results")),
         },
     )
     write_json(
         content_dir / "observations.json",
         {
             "observed_symptoms": [observed_symptom],
-            "expected_results": safe_list(scenario.get("expected_results")),
+            "expected_results": as_list(scenario.get("expected_results")),
             "note": "Symptoms are written from the learner's point of view. They describe what users or operators observe, not the exact configuration defect.",
         },
     )
@@ -119,12 +119,12 @@ def write_structured_workspace_content(
             "symptom_chain": explain_fault_impact(scenario, answer_obj.get("root_cause", "")),
             "fix_summary": answer_obj.get("fix_summary", "Not documented."),
             "faults": scenario.get("faults", []),
-            "verification": safe_list(answer_obj.get("verification") or scenario.get("verification")),
+            "verification": as_list(answer_obj.get("verification") or scenario.get("verification")),
             "common_wrong_fixes": profile.get("wrong", []),
         },
     )
-    write_json(content_dir / "topology.json", topo)
-    write_json(lab_dir / "topology.json", topo)
+    write_json(content_dir / "topology.json", topology_data)
+    write_json(lab_dir / "topology.json", topology_data)
     seeing_heading = "What Users Are Seeing"
     approach = """Work like a troubleshooter, not like someone hunting for a magic command. First prove what users are reporting, then identify the affected devices and interfaces, then inspect the smallest configuration area that could explain the observed behavior.
 
@@ -133,9 +133,9 @@ Make one focused change at a time and verify after each change. If you need to u
     if is_build_lab(scenario):
         seeing_heading = "Your Goal"
         approach = "Follow the guided practice steps in order. Run the verification commands once before you change anything, so that you can see what each step adds, and check every step before you start the next one."
-        prerequisites = safe_list(scenario.get("prerequisites"))
+        prerequisites = as_list(scenario.get("prerequisites"))
         if prerequisites:
-            prerequisites_section = f"\n\n## Before You Start\n\n{md_bullets(prerequisites)}\n"
+            prerequisites_section = f"\n\n## Before You Start\n\n{markdown_bullets(prerequisites)}\n"
     slim_brief = f"""# {scenario.get("title", scenario_id)}
 
 ## Scenario Story
@@ -176,12 +176,12 @@ Make one focused change at a time and verify after each change. If you need to u
     )
     guided_md = [f"# Guided Practice - {scenario.get('title', scenario_id)}\n"]
     for idx, step in enumerate(steps, 1):
-        cmds = (
-            "\n".join(f"- `{cmd}`" for cmd in step.get("suggested_commands", []) if cmd)
+        commands = (
+            "\n".join(f"- `{command}`" for command in step.get("suggested_commands", []) if command)
             or "- No specific command required for this step."
         )
         guided_md.append(
-            f"## Step {idx}: {step['title']}\n\n**Objective:** {step['objective']}\n\n{step['instructions']}\n\n### What to Look For\n\n{step.get('what_to_look_for', 'Look for operational evidence that supports or disproves your current theory.')}\n\n### Suggested Commands\n\n{cmds}\n\n### Completion Criteria\n\n{step['completion_criteria']}\n"
+            f"## Step {idx}: {step['title']}\n\n**Objective:** {step['objective']}\n\n{step['instructions']}\n\n### What to Look For\n\n{step.get('what_to_look_for', 'Look for operational evidence that supports or disproves your current theory.')}\n\n### Suggested Commands\n\n{commands}\n\n### Completion Criteria\n\n{step['completion_criteria']}\n"
         )
     (lab_dir / "guided_practice.md").write_text("\n".join(guided_md), encoding="utf-8")
     (lab_dir / "first_time_walkthrough.md").write_text("\n".join(guided_md), encoding="utf-8")

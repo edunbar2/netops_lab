@@ -124,9 +124,6 @@ class CatalogStore:
         self.scenarios: Dict[str, Dict[str, Any]] = self.catalog.get("scenarios", {})
         self.topologies: Dict[str, Dict[str, Any]] = self.catalog.get("topologies", {})
 
-    def all_domains(self) -> List[str]:
-        return sorted({str(s.get("domain", "")) for s in self.scenarios.values() if s.get("domain")})
-
     def all_study_paths(self) -> List[str]:
         values: set[str] = set()
         for scenario in self.scenarios.values():
@@ -139,13 +136,6 @@ class CatalogStore:
             "Network Troubleshooting": 5,
             "Automation / NetDevOps": 6,
         }
-        return sorted(values, key=lambda item: (preferred.get(item, 99), item))
-
-    def all_exams(self) -> List[str]:
-        values: set[str] = set()
-        for scenario in self.scenarios.values():
-            values.update(scenario_exam_values(scenario))
-        preferred = {"ENCOR": 1, "ENARSI": 2, "CCNA": 3}
         return sorted(values, key=lambda item: (preferred.get(item, 99), item))
 
     def topologies_list(self) -> List[str]:

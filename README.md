@@ -6,6 +6,18 @@ NetOps Labs is the 4.0 successor to GNS3 CCNP Labs. It keeps the existing GNS3-d
 
 Existing 3.x generated labs and local metadata remain supported.
 
+## Where things are
+
+| Directory | What it holds |
+| --- | --- |
+| `netops_labs/` | The app. `catalog`, `gns3`, `consoles`, `labs` and `workspace` make up the generator; `desktop` is the window. |
+| `legacy_tk/` | The older Tk window, kept as a fallback. |
+| `launchers/` | Start files for macOS, Linux and Windows. |
+| `install/` | First-run setup and the requirements files. |
+| `tools/` | Catalog checks and package builds. |
+| `catalogs/`, `config_templates/`, `assets/`, `config/` | Lab definitions, device templates, pictures and settings. |
+| `tests/` | Tests, and two scripts that compare the app with an earlier copy. |
+
 ## 4.0.1 patch release
 
 4.0.1 improves generation visibility and GNS3 API efficiency. The Qt GUI now streams generator output while a lab is being created, and the generator reports clear progress stages before and during GNS3 project creation.

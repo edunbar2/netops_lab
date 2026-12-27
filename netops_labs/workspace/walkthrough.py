@@ -8,60 +8,6 @@ from netops_labs.catalog.scenarios import is_build_lab
 from netops_labs.workspace.markdown import as_list, markdown_bullets
 from netops_labs.workspace.symptoms import learner_visible_symptom
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
-from netops_labs.workspace.topics import diagnostic_focus_blocks
-
-
-def build_student_walkthrough(scenario: Dict[str, Any]) -> str:
-    verification = scenario.get("verification", []) or []
-    verify_text = markdown_bullets(
-        [f"`{command}`" for command in verification],
-        "- Use the commands listed in `verification.md`, then add relevant `show running-config` checks for the affected feature.",
-    )
-
-    return f"""This walkthrough is meant to teach the troubleshooting process without giving away the answer.
-
-## 1. Establish the expected behavior
-
-Read the symptom, requirements, expected results, and topology links. Write down what should be true when the lab is fixed: which neighbors should form, which routes or VLANs should exist, which services should work, and which traffic should pass.
-
-## 2. Confirm the failure before changing anything
-
-Run the listed verification commands first and save the output in your notes:
-
-{verify_text}
-
-Do not start by pasting configuration. First prove what is currently broken.
-
-## 3. Scope the problem
-
-Classify the issue as one or more of the following:
-
-- Physical or interface state
-- Layer 2/VLAN/trunking
-- Layer 3 addressing or routing
-- Control-plane adjacency or protocol configuration
-- Policy, filtering, security, or QoS
-- Management-plane or automation prerequisites
-
-Use the scope to decide which devices and interfaces deserve attention.
-
-## 4. Inspect configuration only after observing state
-
-After the operational commands show where the behavior diverges from the requirement, inspect the relevant running configuration. Prefer focused commands such as `show running-config interface ...`, `show running-config | section ...`, or protocol-specific show commands instead of reading the whole config from top to bottom.
-
-{diagnostic_focus_blocks(scenario)}
-
-## 5. Make the smallest defensible change
-
-Change only the configuration needed to satisfy the requirement. After each change, re-run the same verification command that proved the failure. If the output improves, continue. If it does not, revert or re-check your assumption.
-
-## 6. Prove the fix
-
-A lab is not complete when the command is entered; it is complete when the expected operational state is visible. Confirm the expected results, then optionally compare your finished configuration with `answer_key_configs/`.
-
-## 7. Use the answer key correctly
-
-Open `answer_key.md` only after you have isolated the likely fault or completed the skill check. Use it to compare reasoning, not just to copy commands."""
 
 
 def scenario_commands_for_guidance(scenario: Dict[str, Any]) -> List[str]:

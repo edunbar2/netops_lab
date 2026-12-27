@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
@@ -28,6 +29,47 @@ from netops_labs.settings import read_json
 
 if TYPE_CHECKING:
     from netops_labs.desktop.pages.workspace_page import WorkspacePage
+
+
+# Shown when a lab folder has no guided steps of its own.
+DEFAULT_STEPS = [
+    {
+        "id": "understand-scenario",
+        "title": "Understand the scenario",
+        "objective": "Read the scenario brief and identify the intended behavior.",
+        "instructions": "Start by reviewing the scenario, requirements, and topology before changing configuration.",
+        "suggested_commands": [],
+        "completion_criteria": "You can summarize the reported issue and success criteria.",
+    },
+    {
+        "id": "confirm-symptom",
+        "title": "Confirm the symptom",
+        "objective": "Prove the failure from the device CLI.",
+        "instructions": "Use show and ping commands to confirm what is broken before editing config.",
+        "suggested_commands": ["show ip interface brief", "show ip route", "ping <destination>"],
+        "completion_criteria": "You have confirmed the failure from at least one relevant device.",
+    },
+    {
+        "id": "inspect-state",
+        "title": "Inspect relevant state",
+        "objective": "Narrow the fault domain.",
+        "instructions": "Use the topology map and configuration viewer to decide which device, link, or protocol relationship deserves attention.",
+        "suggested_commands": ["show running-config", "show protocols"],
+        "completion_criteria": "You can name the likely fault area and explain why.",
+    },
+    {
+        "id": "fix-and-verify",
+        "title": "Apply and verify the fix",
+        "objective": "Make the smallest defensible change and prove recovery.",
+        "instructions": "Apply a minimal correction, then run verification commands from more than one point of view.",
+        "suggested_commands": [
+            "show ip route",
+            "ping <destination>",
+            "show running-config | section <feature>",
+        ],
+        "completion_criteria": "The required reachability or control-plane behavior is restored.",
+    },
+]
 
 
 class GuidedTab(WorkspaceTab):
@@ -208,45 +250,7 @@ class GuidedTab(WorkspaceTab):
                 self.main_window.statusBar().showMessage(f"Could not parse structured guided content: {exc}")
 
         if not self.guided_step_records:
-            fallback = [
-                {
-                    "id": "understand-scenario",
-                    "title": "Understand the scenario",
-                    "objective": "Read the scenario brief and identify the intended behavior.",
-                    "instructions": "Start by reviewing the scenario, requirements, and topology before changing configuration.",
-                    "suggested_commands": [],
-                    "completion_criteria": "You can summarize the reported issue and success criteria.",
-                },
-                {
-                    "id": "confirm-symptom",
-                    "title": "Confirm the symptom",
-                    "objective": "Prove the failure from the device CLI.",
-                    "instructions": "Use show and ping commands to confirm what is broken before editing config.",
-                    "suggested_commands": ["show ip interface brief", "show ip route", "ping <destination>"],
-                    "completion_criteria": "You have confirmed the failure from at least one relevant device.",
-                },
-                {
-                    "id": "inspect-state",
-                    "title": "Inspect relevant state",
-                    "objective": "Narrow the fault domain.",
-                    "instructions": "Use the topology map and configuration viewer to decide which device, link, or protocol relationship deserves attention.",
-                    "suggested_commands": ["show running-config", "show protocols"],
-                    "completion_criteria": "You can name the likely fault area and explain why.",
-                },
-                {
-                    "id": "fix-and-verify",
-                    "title": "Apply and verify the fix",
-                    "objective": "Make the smallest defensible change and prove recovery.",
-                    "instructions": "Apply a minimal correction, then run verification commands from more than one point of view.",
-                    "suggested_commands": [
-                        "show ip route",
-                        "ping <destination>",
-                        "show running-config | section <feature>",
-                    ],
-                    "completion_criteria": "The required reachability or control-plane behavior is restored.",
-                },
-            ]
-            self.guided_step_records = fallback
+            self.guided_step_records = copy.deepcopy(DEFAULT_STEPS)
         # Normalize IDs/titles and legacy tuple list.
         for idx, step in enumerate(self.guided_step_records, start=1):
             step.setdefault("id", f"step-{idx}")

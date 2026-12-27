@@ -3,58 +3,27 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
-from netops_labs.catalog.scenarios import is_build_lab
 from netops_labs.workspace.hints import build_hints_data
-from netops_labs.workspace.markdown import as_list, copy_text_if_exists, markdown_bullets, write_json
+from netops_labs.workspace.markdown import as_list, copy_text_if_exists, write_json
+from netops_labs.workspace.student_brief import build_student_brief
 from netops_labs.workspace.symptoms import explain_fault_impact, observed_symptom_text
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
 from netops_labs.workspace.topology_map import build_topology_data
 from netops_labs.workspace.walkthrough import build_guided_steps_data, scenario_commands_for_guidance
 
 
-def write_structured_workspace_content(
-    lab_dir: Path,
+def build_project_info(
     project_name: str,
     project: Dict[str, Any],
     scenario_id: str,
     scenario: Dict[str, Any],
     topology_id: str,
-    topology: Dict[str, Any],
-    catalog: Dict[str, Any],
     host_type: str,
     catalog_path: str,
-    node_map: Dict[str, Any],
-    requirements_text: str,
-    expected_text: str,
-    story: str,
-    context_notes: str,
-) -> None:
-    content_dir = lab_dir / "content"
-    exports_dir = lab_dir / "exports"
-    reports_dir = lab_dir / "reports"
-    for d in [
-        content_dir,
-        exports_dir,
-        reports_dir,
-        lab_dir / "configs" / "initial",
-        lab_dir / "configs" / "answer_key",
-    ]:
-        d.mkdir(parents=True, exist_ok=True)
-    for src_dir, dst_dir in [
-        (lab_dir / "starter_configs", lab_dir / "configs" / "initial"),
-        (lab_dir / "answer_key_configs", lab_dir / "configs" / "answer_key"),
-    ]:
-        if src_dir.exists():
-            for source in src_dir.iterdir():
-                if source.is_file():
-                    (dst_dir / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
-    steps = build_guided_steps_data(scenario_id, scenario)
-    hints = build_hints_data(scenario_id, scenario, steps)
-    topology_data = build_topology_data(catalog, topology, host_type)
-    answer_obj = scenario.get("answer_key", {}) if isinstance(scenario.get("answer_key", {}), dict) else {}
-    project_info = {
+) -> Dict[str, Any]:
+    return {
         "schema_version": "4.0",
         "project_name": project_name,
         "project_id": project.get("project_id"),
@@ -74,7 +43,19 @@ def write_structured_workspace_content(
         "host_type": host_type,
         "catalog_path": catalog_path,
     }
-    write_json(content_dir / "project_info.json", project_info)
+
+
+def write_content_files(
+    content_dir: Path,
+    scenario_id: str,
+    scenario: Dict[str, Any],
+    story: str,
+    context_notes: str,
+    steps: List[Dict[str, Any]],
+    hints: List[Dict[str, Any]],
+) -> None:
+    """Write the scenario's own texts, each section in its own JSON file."""
+    answer_obj = scenario.get("answer_key", {}) if isinstance(scenario.get("answer_key", {}), dict) else {}
     observed_symptom = observed_symptom_text(scenario)
     profile = topic_guidance_profile(scenario)
     write_json(
@@ -123,57 +104,9 @@ def write_structured_workspace_content(
             "common_wrong_fixes": profile.get("wrong", []),
         },
     )
-    write_json(content_dir / "topology.json", topology_data)
-    write_json(lab_dir / "topology.json", topology_data)
-    seeing_heading = "What Users Are Seeing"
-    approach = """Work like a troubleshooter, not like someone hunting for a magic command. First prove what users are reporting, then identify the affected devices and interfaces, then inspect the smallest configuration area that could explain the observed behavior.
-
-Make one focused change at a time and verify after each change. If you need to use hints, use them to improve your investigation path rather than to skip directly to the solution."""
-    prerequisites_section = ""
-    if is_build_lab(scenario):
-        seeing_heading = "Your Goal"
-        approach = "Follow the guided practice steps in order. Run the verification commands once before you change anything, so that you can see what each step adds, and check every step before you start the next one."
-        prerequisites = as_list(scenario.get("prerequisites"))
-        if prerequisites:
-            prerequisites_section = f"\n\n## Before You Start\n\n{markdown_bullets(prerequisites)}\n"
-    slim_brief = f"""# {scenario.get("title", scenario_id)}
-
-## Scenario Story
-
-{story}
-{prerequisites_section}
-
-## {seeing_heading}
-
-{observed_symptom}
 
 
-## Lab Context
-
-{context_notes}
-
-
-## Requirements
-
-{requirements_text}
-
-
-## Expected Outcome
-
-{expected_text}
-
-
-## How to Approach This Lab
-
-{approach}
-"""
-    (lab_dir / "student_brief.md").write_text(slim_brief, encoding="utf-8")
-    (lab_dir / "project_info.md").write_text(
-        "# Project Info\n\n"
-        + "\n".join(f"- **{k.replace('_', ' ').title()}**: `{v}`" for k, v in project_info.items() if v is not None)
-        + "\n",
-        encoding="utf-8",
-    )
+def build_guided_practice(scenario_id: str, scenario: Dict[str, Any], steps: List[Dict[str, Any]]) -> str:
     guided_md = [f"# Guided Practice - {scenario.get('title', scenario_id)}\n"]
     for idx, step in enumerate(steps, 1):
         commands = (
@@ -183,11 +116,24 @@ Make one focused change at a time and verify after each change. If you need to u
         guided_md.append(
             f"## Step {idx}: {step['title']}\n\n**Objective:** {step['objective']}\n\n{step['instructions']}\n\n### What to Look For\n\n{step.get('what_to_look_for', 'Look for operational evidence that supports or disproves your current theory.')}\n\n### Suggested Commands\n\n{commands}\n\n### Completion Criteria\n\n{step['completion_criteria']}\n"
         )
-    (lab_dir / "guided_practice.md").write_text("\n".join(guided_md), encoding="utf-8")
-    (lab_dir / "first_time_walkthrough.md").write_text("\n".join(guided_md), encoding="utf-8")
-    (lab_dir / "hints.md").write_text(
-        "# Hints\n\n" + "\n".join(f"## {h['title']}\n\n{h['body']}\n" for h in hints), encoding="utf-8"
-    )
+    return "\n".join(guided_md)
+
+
+def copy_configs(lab_dir: Path) -> None:
+    for source_name, target_name in (("starter_configs", "initial"), ("answer_key_configs", "answer_key")):
+        source_dir, target_dir = lab_dir / source_name, lab_dir / "configs" / target_name
+        target_dir.mkdir(parents=True, exist_ok=True)
+        for source in source_dir.iterdir() if source_dir.exists() else []:
+            if source.is_file():
+                (target_dir / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def copy_exports(lab_dir: Path) -> None:
+    """Keep copies of the documents for people who open the folder without the app."""
+    exports_dir = lab_dir / "exports"
+    reports_dir = lab_dir / "reports"
+    exports_dir.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
     for name in [
         "student_brief.md",
         "project_info.md",
@@ -205,7 +151,12 @@ Make one focused change at a time and verify after each change. If you need to u
         copy_text_if_exists(lab_dir / name, exports_dir / name)
     for name in ["generation_summary.md", "validation_report.md"]:
         copy_text_if_exists(lab_dir / name, reports_dir / name)
-    manifest = {
+
+
+def build_lab_manifest(
+    project_info: Dict[str, Any], project: Dict[str, Any], node_map: Dict[str, Any]
+) -> Dict[str, Any]:
+    return {
         "schema_version": "4.0",
         "lab_mode": "scenario",
         "project": project_info,
@@ -251,5 +202,58 @@ Make one focused change at a time and verify after each change. If you need to u
             },
         },
     }
+
+
+def write_structured_workspace_content(
+    lab_dir: Path,
+    project_name: str,
+    project: Dict[str, Any],
+    scenario_id: str,
+    scenario: Dict[str, Any],
+    topology_id: str,
+    topology: Dict[str, Any],
+    catalog: Dict[str, Any],
+    host_type: str,
+    catalog_path: str,
+    node_map: Dict[str, Any],
+    requirements_text: str,
+    expected_text: str,
+    story: str,
+    context_notes: str,
+) -> None:
+    content_dir = lab_dir / "content"
+    content_dir.mkdir(parents=True, exist_ok=True)
+    copy_configs(lab_dir)
+
+    project_info = build_project_info(
+        project_name, project, scenario_id, scenario, topology_id, host_type, catalog_path
+    )
+    steps = build_guided_steps_data(scenario_id, scenario)
+    hints = build_hints_data(scenario_id, scenario, steps)
+    topology_data = build_topology_data(catalog, topology, host_type)
+    write_json(content_dir / "project_info.json", project_info)
+    write_content_files(content_dir, scenario_id, scenario, story, context_notes, steps, hints)
+    write_json(content_dir / "topology.json", topology_data)
+    write_json(lab_dir / "topology.json", topology_data)
+
+    (lab_dir / "student_brief.md").write_text(
+        build_student_brief(scenario_id, scenario, story, context_notes, requirements_text, expected_text),
+        encoding="utf-8",
+    )
+    (lab_dir / "project_info.md").write_text(
+        "# Project Info\n\n"
+        + "\n".join(f"- **{k.replace('_', ' ').title()}**: `{v}`" for k, v in project_info.items() if v is not None)
+        + "\n",
+        encoding="utf-8",
+    )
+    guided_practice = build_guided_practice(scenario_id, scenario, steps)
+    (lab_dir / "guided_practice.md").write_text(guided_practice, encoding="utf-8")
+    (lab_dir / "first_time_walkthrough.md").write_text(guided_practice, encoding="utf-8")
+    (lab_dir / "hints.md").write_text(
+        "# Hints\n\n" + "\n".join(f"## {h['title']}\n\n{h['body']}\n" for h in hints), encoding="utf-8"
+    )
+    copy_exports(lab_dir)
+
+    manifest = build_lab_manifest(project_info, project, node_map)
     write_json(lab_dir / "lab_manifest.json", manifest)
     write_json(lab_dir / "metadata.json", manifest)

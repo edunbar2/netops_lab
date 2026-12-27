@@ -10,12 +10,11 @@ from typing import Any, Dict, Optional
 from netops_labs.consoles.cisco import should_push_node
 from netops_labs.consoles.endpoints import endpoint_push_driver
 from netops_labs.workspace.answer_key import build_answer_key_details
-from netops_labs.workspace.hints import build_progressive_hints
-from netops_labs.workspace.reports import build_generation_summary, build_lab_metadata, build_validation_report
+from netops_labs.workspace.reports import build_generation_summary, build_validation_report
 from netops_labs.workspace.structured_content import write_structured_workspace_content
-from netops_labs.workspace.student_brief import build_lab_story, build_student_brief
+from netops_labs.workspace.student_brief import build_lab_story
 from netops_labs.workspace.topology_map import build_topology_map
-from netops_labs.workspace.walkthrough import build_scenario_context_notes, build_student_walkthrough
+from netops_labs.workspace.walkthrough import build_scenario_context_notes
 
 
 def write_config_files(
@@ -109,43 +108,13 @@ def write_lab_files(
         or "No explicit requirements listed."
     )
 
-    hints = scenario.get("hints", [])
-    hints_text = (
-        "\n".join(f"{idx}. {item}" for idx, item in enumerate(hints, start=1))
-        or "No hints are documented for this scenario yet."
-    )
-
     expected = scenario.get("expected_results", [])
     expected_text = (
         "\n".join(f"- {item}" for item in expected)
         or "Use the verification commands and answer key to confirm success."
     )
 
-    guided_steps = build_student_walkthrough(scenario)
-
     context_notes = build_scenario_context_notes(scenario_id, scenario)
-
-    (lab_dir / "student_brief.md").write_text(
-        build_student_brief(
-            project_name,
-            scenario_id,
-            scenario,
-            topology_id,
-            clean_topology,
-            catalog_path,
-            requirements_text,
-            hints_text,
-            expected_text,
-            verification_text,
-            context_notes,
-        ),
-        encoding="utf-8",
-    )
-
-    (lab_dir / "first_time_walkthrough.md").write_text(
-        f"# First-Time Walkthrough - {scenario.get('title', scenario_id)}\n\n{guided_steps}\n",
-        encoding="utf-8",
-    )
 
     (lab_dir / "answer_key.md").write_text(build_answer_key(scenario_id, scenario, project, node_map), encoding="utf-8")
 
@@ -161,11 +130,6 @@ def write_lab_files(
 
     (lab_dir / "requirements.md").write_text(
         f"# Requirements - {scenario.get('title', scenario_id)}\n\n{requirements_text}\n",
-        encoding="utf-8",
-    )
-
-    (lab_dir / "hints.md").write_text(
-        build_progressive_hints(scenario_id, scenario),
         encoding="utf-8",
     )
 
@@ -191,27 +155,6 @@ def write_lab_files(
         build_validation_report(project_name, scenario_id, scenario, faulty_topology, lab_dir, faulty_configs),
         encoding="utf-8",
     )
-    (lab_dir / "metadata.json").write_text(
-        json.dumps(
-            build_lab_metadata(
-                project_name,
-                project,
-                scenario_id,
-                scenario,
-                topology_id,
-                faulty_topology,
-                active_catalog,
-                host_type,
-                node_map,
-            ),
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
-
-    # 3.0 alpha1 structured workspace model. This runs after the legacy
-    # markdown files are generated, then reorganizes and slims workspace content
-    # while preserving export copies for users who open the folder directly.
     write_structured_workspace_content(
         lab_dir=lab_dir,
         project_name=project_name,

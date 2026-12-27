@@ -12,11 +12,6 @@ def markdown_bullets(items: List[str], fallback: str = "- Not documented.") -> s
     return "\n".join(f"- {item}" for item in clean) if clean else fallback
 
 
-def markdown_numbered_list(items: List[str], fallback: str = "No items documented.") -> str:
-    clean = [str(item).strip() for item in items if str(item).strip()]
-    return "\n".join(f"{idx}. {item}" for idx, item in enumerate(clean, start=1)) if clean else fallback
-
-
 def validation_markdown(results: List[Dict[str, str]]) -> str:
     return (
         "\n".join(f"- **{r['status']}**: {r['message']}" for r in results) or "- No validation results were produced."

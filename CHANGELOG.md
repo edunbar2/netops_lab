@@ -6,6 +6,7 @@
 - `tools/validate_catalog.py` refuses those general sentences, and labs that do not have three hints.
 - The site and the desktop app now read the same hints. Six labs had a second set for the site.
 
+
 ## Unreleased - Five more CCNA walkthroughs
 
 - Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that cuts off the first (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).

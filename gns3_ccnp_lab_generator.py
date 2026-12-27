@@ -1488,7 +1488,10 @@ def interface_name_from_port_format(template: Dict[str, Any], logical_index: int
         return None
     if logical_index == 0:
         return str(first_port_name)
-    return str(port_name_format).format(logical_index - 1)
+    # GNS3 formats accept {0}, or {port0} to {port8} to start counting at that number.
+    interface_number = logical_index - 1
+    offsets = {f"port{offset}": interface_number + offset for offset in range(9)}
+    return str(port_name_format).format(interface_number, **offsets)
 
 
 def interface_name_for_template(template: Dict[str, Any], logical_index: int) -> str:

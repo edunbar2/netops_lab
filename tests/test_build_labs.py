@@ -76,6 +76,18 @@ class BuildLabTests(unittest.TestCase):
         names = [generator.interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
         self.assertEqual(names, ["Management0/0", "Gi0/0", "Gi0/1"])
 
+    def test_nxos_port_names_start_at_one(self):
+        template = self.catalog["templates"]["nxosv9000"]
+        names = [generator.interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
+        self.assertEqual(names, ["mgmt0", "Ethernet1/1", "Ethernet1/2"])
+
+    def test_every_topology_map_renders(self):
+        for topology_id, topology in self.catalog["topologies"].items():
+            for host_type in ("alpine", "rhel9", "vpcs"):
+                with self.subTest(topology=topology_id, host_type=host_type):
+                    rows = generator.topology_link_rows(self.catalog, topology, host_type)
+                    self.assertEqual(len(rows), len(topology.get("links", [])))
+
 
 if __name__ == "__main__":
     unittest.main()

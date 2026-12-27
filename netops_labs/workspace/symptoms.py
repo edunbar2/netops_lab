@@ -11,7 +11,9 @@ from netops_labs.workspace.topics import scenario_terms
 
 def explain_fault_impact(scenario: Dict[str, Any], fault_text: str) -> str:
     if is_build_lab(scenario):
-        return "The lab leaves this out of the starting state on purpose. The requirements cannot be met until you add it."
+        return (
+            "The lab leaves this out of the starting state on purpose. The requirements cannot be met until you add it."
+        )
 
     terms = scenario_terms(scenario)
     combined = " ".join([fault_text, scenario.get("symptom", ""), scenario.get("topic", "")]).lower()
@@ -86,7 +88,9 @@ def learner_visible_symptom(scenario: Dict[str, Any]) -> str:
         cleaned = re.sub(pattern, "", cleaned, flags=re.IGNORECASE).strip()
 
     # Remove parenthetical causal notes, for example "(... caused by X)".
-    cleaned = re.sub(r"\s*\((?:because|due to|caused by|as a result of)\b[^)]*\)", "", cleaned, flags=re.IGNORECASE).strip()
+    cleaned = re.sub(
+        r"\s*\((?:because|due to|caused by|as a result of)\b[^)]*\)", "", cleaned, flags=re.IGNORECASE
+    ).strip()
     cleaned = cleaned.rstrip(" ,;:-")
     if cleaned and cleaned[-1] not in ".!?":
         cleaned += "."
@@ -96,7 +100,9 @@ def learner_visible_symptom(scenario: Dict[str, Any]) -> str:
 def observed_symptom_text(scenario: Dict[str, Any]) -> str:
     symptom = learner_visible_symptom(scenario)
     if is_build_lab(scenario):
-        return f"This is a build lab. It starts without the finished configuration, and you add what is missing. {symptom}"
+        return (
+            f"This is a build lab. It starts without the finished configuration, and you add what is missing. {symptom}"
+        )
     lower = symptom.lower()
     if lower.startswith(("users report", "operators report", "the help desk reports", "network users report")):
         return symptom

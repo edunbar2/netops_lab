@@ -42,7 +42,9 @@ def created_node_has_runtime_metadata(node: Dict[str, Any]) -> bool:
     return bool(node.get("node_id")) and node.get("console") is not None
 
 
-def refresh_created_nodes(base: str, project_id: str, created_nodes: Dict[str, Any], progress: Optional[ProgressReporter] = None) -> Dict[str, Any]:
+def refresh_created_nodes(
+    base: str, project_id: str, created_nodes: Dict[str, Any], progress: Optional[ProgressReporter] = None
+) -> Dict[str, Any]:
     """Fetch node details only when create responses did not include console data."""
     refreshed: Dict[str, Any] = {}
     skipped = 0

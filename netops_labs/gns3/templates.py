@@ -56,7 +56,9 @@ def template_ethernet_adapter_count(live_template: Dict[str, Any], catalog_templ
     return None
 
 
-def validate_topology_ports_against_live_templates(base: str, catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> None:
+def validate_topology_ports_against_live_templates(
+    base: str, catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str
+) -> None:
     """Fail early if selected topology needs Ethernet ports the live templates lack."""
     live_templates = fetch_gns3_templates_by_id(base)
     errors: List[str] = []

@@ -93,20 +93,107 @@ QProgressBar::chunk { background: #2563eb; border-radius: 6px; }
 QT_THEME_STYLES = {
     "darkly": QT_STYLESHEET,
     "cyborg": QT_STYLESHEET.replace("#111827", "#06090f").replace("#0b1220", "#05070c").replace("#2563eb", "#00a3cc"),
-    "superhero": QT_STYLESHEET.replace("#111827", "#1b2433").replace("#0b1220", "#111827").replace("#2563eb", "#df691a"),
-    "solar": QT_STYLESHEET.replace("#111827", "#002b36").replace("#0b1220", "#073642").replace("#172033", "#073642").replace("#2563eb", "#b58900"),
-    "vapor": QT_STYLESHEET.replace("#111827", "#190b2f").replace("#0b1220", "#110720").replace("#172033", "#261447").replace("#2563eb", "#7c3aed"),
-    "twilight_forest": QT_STYLESHEET.replace("#111827", "#101914").replace("#0b1220", "#0a100d").replace("#172033", "#17261d").replace("#24324a", "#244331").replace("#2563eb", "#4f7942").replace("#93c5fd", "#a7c957"),
-    "deep_earth": QT_STYLESHEET.replace("#111827", "#18130f").replace("#0b1220", "#100c09").replace("#172033", "#261c14").replace("#24324a", "#3b2a1d").replace("#2563eb", "#8b5e34").replace("#93c5fd", "#d6b98c"),
-    "evergreen": QT_STYLESHEET.replace("#111827", "#0c1a13").replace("#0b1220", "#06100b").replace("#172033", "#10261a").replace("#24324a", "#16402a").replace("#2563eb", "#2f855a").replace("#93c5fd", "#9ae6b4"),
-    "minty": QT_STYLESHEET.replace("#111827", "#eef8f3").replace("#0b1220", "#dbeee6").replace("#172033", "#ffffff").replace("#e5e7eb", "#1f2937").replace("#d1d5db", "#374151").replace("#f9fafb", "#111827").replace("#24324a", "#dff3ea").replace("#2563eb", "#20c997").replace("#93c5fd", "#198754"),
-    "morph": QT_STYLESHEET.replace("#111827", "#eef1f6").replace("#0b1220", "#dde4ef").replace("#172033", "#ffffff").replace("#e5e7eb", "#1f2937").replace("#d1d5db", "#374151").replace("#f9fafb", "#111827").replace("#24324a", "#e3eaf5").replace("#2563eb", "#5b6ee1").replace("#93c5fd", "#5060c9"),
-    "sandstone": QT_STYLESHEET.replace("#111827", "#f3eee7").replace("#0b1220", "#e6dacd").replace("#172033", "#fffaf3").replace("#e5e7eb", "#2f2923").replace("#d1d5db", "#4a4038").replace("#f9fafb", "#1f1a16").replace("#24324a", "#e7d1bb").replace("#2563eb", "#9a6a3a").replace("#93c5fd", "#7b4f26"),
-    "mist": QT_STYLESHEET.replace("#111827", "#edf2f4").replace("#0b1220", "#d8e1e8").replace("#172033", "#f8fafc").replace("#e5e7eb", "#1f2937").replace("#d1d5db", "#334155").replace("#f9fafb", "#111827").replace("#24324a", "#dbeafe").replace("#2563eb", "#3b82f6").replace("#93c5fd", "#2563eb"),
-    "sage": QT_STYLESHEET.replace("#111827", "#eef2e6").replace("#0b1220", "#dce5d1").replace("#172033", "#fbfdf7").replace("#e5e7eb", "#263127").replace("#d1d5db", "#3f4b3f").replace("#f9fafb", "#182018").replace("#24324a", "#d7e5c7").replace("#2563eb", "#6b8e4e").replace("#93c5fd", "#56733f"),
-    "parchment": QT_STYLESHEET.replace("#111827", "#f4ecd8").replace("#0b1220", "#e8dcc2").replace("#172033", "#fff8e8").replace("#e5e7eb", "#2f271c").replace("#d1d5db", "#4f432f").replace("#f9fafb", "#211a12").replace("#24324a", "#ead8ad").replace("#2563eb", "#b7791f").replace("#93c5fd", "#8a5a14"),
-    "twilight_parchment": QT_STYLESHEET.replace("#111827", "#14110f").replace("#0b1220", "#0d0b0a").replace("#172033", "#211c18").replace("#24324a", "#3e342c").replace("#2563eb", "#8c6a43").replace("#93c5fd", "#d8c7a0").replace("#e5e7eb", "#e5d9bf").replace("#d1d5db", "#bfae92").replace("#f9fafb", "#f4ead7"),
-    "woodland": QT_STYLESHEET.replace("#111827", "#ece7dc").replace("#0b1220", "#d9ceb8").replace("#172033", "#f8f4eb").replace("#e5e7eb", "#2c261f").replace("#d1d5db", "#4a4035").replace("#f9fafb", "#1f1a14").replace("#24324a", "#d9c5a6").replace("#2563eb", "#5f7a3a").replace("#93c5fd", "#4d612f"),
+    "superhero": QT_STYLESHEET.replace("#111827", "#1b2433")
+    .replace("#0b1220", "#111827")
+    .replace("#2563eb", "#df691a"),
+    "solar": QT_STYLESHEET.replace("#111827", "#002b36")
+    .replace("#0b1220", "#073642")
+    .replace("#172033", "#073642")
+    .replace("#2563eb", "#b58900"),
+    "vapor": QT_STYLESHEET.replace("#111827", "#190b2f")
+    .replace("#0b1220", "#110720")
+    .replace("#172033", "#261447")
+    .replace("#2563eb", "#7c3aed"),
+    "twilight_forest": QT_STYLESHEET.replace("#111827", "#101914")
+    .replace("#0b1220", "#0a100d")
+    .replace("#172033", "#17261d")
+    .replace("#24324a", "#244331")
+    .replace("#2563eb", "#4f7942")
+    .replace("#93c5fd", "#a7c957"),
+    "deep_earth": QT_STYLESHEET.replace("#111827", "#18130f")
+    .replace("#0b1220", "#100c09")
+    .replace("#172033", "#261c14")
+    .replace("#24324a", "#3b2a1d")
+    .replace("#2563eb", "#8b5e34")
+    .replace("#93c5fd", "#d6b98c"),
+    "evergreen": QT_STYLESHEET.replace("#111827", "#0c1a13")
+    .replace("#0b1220", "#06100b")
+    .replace("#172033", "#10261a")
+    .replace("#24324a", "#16402a")
+    .replace("#2563eb", "#2f855a")
+    .replace("#93c5fd", "#9ae6b4"),
+    "minty": QT_STYLESHEET.replace("#111827", "#eef8f3")
+    .replace("#0b1220", "#dbeee6")
+    .replace("#172033", "#ffffff")
+    .replace("#e5e7eb", "#1f2937")
+    .replace("#d1d5db", "#374151")
+    .replace("#f9fafb", "#111827")
+    .replace("#24324a", "#dff3ea")
+    .replace("#2563eb", "#20c997")
+    .replace("#93c5fd", "#198754"),
+    "morph": QT_STYLESHEET.replace("#111827", "#eef1f6")
+    .replace("#0b1220", "#dde4ef")
+    .replace("#172033", "#ffffff")
+    .replace("#e5e7eb", "#1f2937")
+    .replace("#d1d5db", "#374151")
+    .replace("#f9fafb", "#111827")
+    .replace("#24324a", "#e3eaf5")
+    .replace("#2563eb", "#5b6ee1")
+    .replace("#93c5fd", "#5060c9"),
+    "sandstone": QT_STYLESHEET.replace("#111827", "#f3eee7")
+    .replace("#0b1220", "#e6dacd")
+    .replace("#172033", "#fffaf3")
+    .replace("#e5e7eb", "#2f2923")
+    .replace("#d1d5db", "#4a4038")
+    .replace("#f9fafb", "#1f1a16")
+    .replace("#24324a", "#e7d1bb")
+    .replace("#2563eb", "#9a6a3a")
+    .replace("#93c5fd", "#7b4f26"),
+    "mist": QT_STYLESHEET.replace("#111827", "#edf2f4")
+    .replace("#0b1220", "#d8e1e8")
+    .replace("#172033", "#f8fafc")
+    .replace("#e5e7eb", "#1f2937")
+    .replace("#d1d5db", "#334155")
+    .replace("#f9fafb", "#111827")
+    .replace("#24324a", "#dbeafe")
+    .replace("#2563eb", "#3b82f6")
+    .replace("#93c5fd", "#2563eb"),
+    "sage": QT_STYLESHEET.replace("#111827", "#eef2e6")
+    .replace("#0b1220", "#dce5d1")
+    .replace("#172033", "#fbfdf7")
+    .replace("#e5e7eb", "#263127")
+    .replace("#d1d5db", "#3f4b3f")
+    .replace("#f9fafb", "#182018")
+    .replace("#24324a", "#d7e5c7")
+    .replace("#2563eb", "#6b8e4e")
+    .replace("#93c5fd", "#56733f"),
+    "parchment": QT_STYLESHEET.replace("#111827", "#f4ecd8")
+    .replace("#0b1220", "#e8dcc2")
+    .replace("#172033", "#fff8e8")
+    .replace("#e5e7eb", "#2f271c")
+    .replace("#d1d5db", "#4f432f")
+    .replace("#f9fafb", "#211a12")
+    .replace("#24324a", "#ead8ad")
+    .replace("#2563eb", "#b7791f")
+    .replace("#93c5fd", "#8a5a14"),
+    "twilight_parchment": QT_STYLESHEET.replace("#111827", "#14110f")
+    .replace("#0b1220", "#0d0b0a")
+    .replace("#172033", "#211c18")
+    .replace("#24324a", "#3e342c")
+    .replace("#2563eb", "#8c6a43")
+    .replace("#93c5fd", "#d8c7a0")
+    .replace("#e5e7eb", "#e5d9bf")
+    .replace("#d1d5db", "#bfae92")
+    .replace("#f9fafb", "#f4ead7"),
+    "woodland": QT_STYLESHEET.replace("#111827", "#ece7dc")
+    .replace("#0b1220", "#d9ceb8")
+    .replace("#172033", "#f8f4eb")
+    .replace("#e5e7eb", "#2c261f")
+    .replace("#d1d5db", "#4a4035")
+    .replace("#f9fafb", "#1f1a14")
+    .replace("#24324a", "#d9c5a6")
+    .replace("#2563eb", "#5f7a3a")
+    .replace("#93c5fd", "#4d612f"),
 }
 
 QT_THEME_SELECTIONS = {
@@ -165,32 +252,116 @@ QProgressBar::chunk {{ background: {background}; }}
 
 def theme_role_styles(theme: str) -> str:
     roles = {
-        "darkly": {"header_bg": "#1f2937", "header_fg": "#d1d5db", "border": "#334155", "title": "#cbd5e1", "tab_bg": "#263246", "field_border": "#334155"},
-        "twilight_forest": {"header_bg": "#17261d", "header_fg": "#dce8d6", "border": "#344b37", "title": "#c8d6b3", "tab_bg": "#203129", "field_border": "#344b37"},
-        "deep_earth": {"header_bg": "#261c14", "header_fg": "#e3d5c1", "border": "#57412b", "title": "#c9ae84", "tab_bg": "#302419", "field_border": "#57412b"},
-        "evergreen": {"header_bg": "#10261a", "header_fg": "#dce8d9", "border": "#24543a", "title": "#a7c8a7", "tab_bg": "#1b3527", "field_border": "#24543a"},
-        "twilight_parchment": {"header_bg": "#2b241f", "header_fg": "#e5d9bf", "border": "#4a3b2c", "title": "#d8c7a0", "tab_bg": "#2b241f", "field_border": "#4a3b2c"},
-        "minty": {"header_bg": "#d8f1e8", "header_fg": "#12312a", "border": "#b5d8cb", "title": "#198754", "tab_bg": "#e8f7f2", "field_border": "#b5d8cb"},
-        "morph": {"header_bg": "#dbe2ee", "header_fg": "#172033", "border": "#c4cad8", "title": "#4b5563", "tab_bg": "#e6ebf5", "field_border": "#c4cad8"},
-        "sandstone": {"header_bg": "#e6dacd", "header_fg": "#2f2923", "border": "#cdb79f", "title": "#7b4f26", "tab_bg": "#f2e7dc", "field_border": "#cdb79f"},
-        "mist": {"header_bg": "#dde6ee", "header_fg": "#172033", "border": "#c3ced8", "title": "#506070", "tab_bg": "#edf2f6", "field_border": "#c3ced8"},
-        "sage": {"header_bg": "#dce5d1", "header_fg": "#182018", "border": "#bdcdae", "title": "#56733f", "tab_bg": "#eef2e6", "field_border": "#bdcdae"},
-        "parchment": {"header_bg": "#e8dcc2", "header_fg": "#211a12", "border": "#cdbb95", "title": "#8a5a14", "tab_bg": "#f4ecd8", "field_border": "#cdbb95"},
-        "woodland": {"header_bg": "#d9ceb8", "header_fg": "#1f1a14", "border": "#bdae91", "title": "#4d612f", "tab_bg": "#e9e1d2", "field_border": "#bdae91"},
+        "darkly": {
+            "header_bg": "#1f2937",
+            "header_fg": "#d1d5db",
+            "border": "#334155",
+            "title": "#cbd5e1",
+            "tab_bg": "#263246",
+            "field_border": "#334155",
+        },
+        "twilight_forest": {
+            "header_bg": "#17261d",
+            "header_fg": "#dce8d6",
+            "border": "#344b37",
+            "title": "#c8d6b3",
+            "tab_bg": "#203129",
+            "field_border": "#344b37",
+        },
+        "deep_earth": {
+            "header_bg": "#261c14",
+            "header_fg": "#e3d5c1",
+            "border": "#57412b",
+            "title": "#c9ae84",
+            "tab_bg": "#302419",
+            "field_border": "#57412b",
+        },
+        "evergreen": {
+            "header_bg": "#10261a",
+            "header_fg": "#dce8d9",
+            "border": "#24543a",
+            "title": "#a7c8a7",
+            "tab_bg": "#1b3527",
+            "field_border": "#24543a",
+        },
+        "twilight_parchment": {
+            "header_bg": "#2b241f",
+            "header_fg": "#e5d9bf",
+            "border": "#4a3b2c",
+            "title": "#d8c7a0",
+            "tab_bg": "#2b241f",
+            "field_border": "#4a3b2c",
+        },
+        "minty": {
+            "header_bg": "#d8f1e8",
+            "header_fg": "#12312a",
+            "border": "#b5d8cb",
+            "title": "#198754",
+            "tab_bg": "#e8f7f2",
+            "field_border": "#b5d8cb",
+        },
+        "morph": {
+            "header_bg": "#dbe2ee",
+            "header_fg": "#172033",
+            "border": "#c4cad8",
+            "title": "#4b5563",
+            "tab_bg": "#e6ebf5",
+            "field_border": "#c4cad8",
+        },
+        "sandstone": {
+            "header_bg": "#e6dacd",
+            "header_fg": "#2f2923",
+            "border": "#cdb79f",
+            "title": "#7b4f26",
+            "tab_bg": "#f2e7dc",
+            "field_border": "#cdb79f",
+        },
+        "mist": {
+            "header_bg": "#dde6ee",
+            "header_fg": "#172033",
+            "border": "#c3ced8",
+            "title": "#506070",
+            "tab_bg": "#edf2f6",
+            "field_border": "#c3ced8",
+        },
+        "sage": {
+            "header_bg": "#dce5d1",
+            "header_fg": "#182018",
+            "border": "#bdcdae",
+            "title": "#56733f",
+            "tab_bg": "#eef2e6",
+            "field_border": "#bdcdae",
+        },
+        "parchment": {
+            "header_bg": "#e8dcc2",
+            "header_fg": "#211a12",
+            "border": "#cdbb95",
+            "title": "#8a5a14",
+            "tab_bg": "#f4ecd8",
+            "field_border": "#cdbb95",
+        },
+        "woodland": {
+            "header_bg": "#d9ceb8",
+            "header_fg": "#1f1a14",
+            "border": "#bdae91",
+            "title": "#4d612f",
+            "tab_bg": "#e9e1d2",
+            "field_border": "#bdae91",
+        },
     }
     r = roles.get(theme, roles.get(normalize_qt_theme(theme), roles["darkly"]))
     return f"""
 QHeaderView::section {{
-    background: {r['header_bg']};
-    color: {r['header_fg']};
+    background: {r["header_bg"]};
+    color: {r["header_fg"]};
     border: 0;
-    border-right: 1px solid {r['border']};
-    border-bottom: 1px solid {r['border']};
+    border-right: 1px solid {r["border"]};
+    border-bottom: 1px solid {r["border"]};
 }}
-QGroupBox, QTabWidget::pane {{ border: 1px solid {r['border']}; }}
-QGroupBox::title {{ color: {r['title']}; }}
-QTabBar::tab:selected {{ background: {r['tab_bg']}; color: {r['header_fg']}; border-color: {r['border']}; }}
-QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QListWidget, QTableWidget {{ border: 1px solid {r['field_border']}; }}
+QGroupBox, QTabWidget::pane {{ border: 1px solid {r["border"]}; }}
+QGroupBox::title {{ color: {r["title"]}; }}
+QTabBar::tab:selected {{ background: {r["tab_bg"]}; color: {r["header_fg"]}; border-color: {r["border"]}; }}
+QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QListWidget, QTableWidget {{ border: 1px solid {r["field_border"]}; }}
 """
 
 

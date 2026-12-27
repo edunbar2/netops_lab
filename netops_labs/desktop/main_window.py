@@ -63,7 +63,9 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._build_menus()
         self.apply_dynamic_ui_scale()
-        self.statusBar().showMessage(f"{APP_VERSION} ready. NetOps Labs now organizes practice by study path and lab type.")
+        self.statusBar().showMessage(
+            f"{APP_VERSION} ready. NetOps Labs now organizes practice by study path and lab type."
+        )
         self.generate_page.refresh_filters()
         self.generate_page.refresh_scenarios()
 
@@ -105,7 +107,13 @@ class MainWindow(QMainWindow):
         self.advanced_page = AdvancedPage(self)
         self.settings_page = SettingsPage(self)
         self.stack = QStackedWidget()
-        for page in (self.generate_page, self.workspace_page, self.projects_page, self.advanced_page, self.settings_page):
+        for page in (
+            self.generate_page,
+            self.workspace_page,
+            self.projects_page,
+            self.advanced_page,
+            self.settings_page,
+        ):
             self.stack.addWidget(page)
 
         main_layout.addWidget(sidebar)
@@ -204,7 +212,9 @@ class MainWindow(QMainWindow):
         self.workspace_page.topology_tab.populate_topology_visualization()
 
     def _apply_theme_colors(self, theme: str) -> None:
-        self.setStyleSheet(QT_THEME_STYLES.get(theme, QT_STYLESHEET) + theme_selection_styles(theme) + theme_role_styles(theme))
+        self.setStyleSheet(
+            QT_THEME_STYLES.get(theme, QT_STYLESHEET) + theme_selection_styles(theme) + theme_role_styles(theme)
+        )
         highlight, highlighted_text = theme_selection_colors(theme)
         palette = self.palette()
         palette.setColor(QPalette.Highlight, QColor(highlight))
@@ -227,13 +237,16 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Running command...")
         worker = ProcessWorker(args, APP_DIR)
         self.track_thread(worker)
+
         def output_ready(text: str) -> None:
             target.appendPlainText(text.rstrip("\n"))
+
         def finished(code: int, output: str) -> None:
             target.appendPlainText(f"\nExit code: {code}")
             self.statusBar().showMessage("Command completed" if code == 0 else f"Command failed with exit code {code}")
             if on_done:
                 on_done(code, output)
+
         worker.output.connect(output_ready)
         worker.finished.connect(finished)
         worker.start()
@@ -242,6 +255,5 @@ class MainWindow(QMainWindow):
         QMessageBox.information(
             self,
             "About NetOps Labs",
-            f"NetOps Labs {APP_VERSION} Qt GUI. "
-            "The legacy Tk GUI remains packaged as a fallback.",
+            f"NetOps Labs {APP_VERSION} Qt GUI. The legacy Tk GUI remains packaged as a fallback.",
         )

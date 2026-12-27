@@ -9,7 +9,9 @@ from typing import Any, Dict
 from netops_labs.labs.nested_data import deep_append, deep_delete, deep_extend, deep_set
 
 
-def apply_data_patches(topology: Dict[str, Any], scenario: Dict[str, Any], patch_field: str = "data_patches") -> Dict[str, Any]:
+def apply_data_patches(
+    topology: Dict[str, Any], scenario: Dict[str, Any], patch_field: str = "data_patches"
+) -> Dict[str, Any]:
     """Return a copy of topology changed by the patches in scenario[patch_field].
 
     `data_patches` produce the state the learner starts from. The optional
@@ -29,7 +31,7 @@ def apply_data_patches(topology: Dict[str, Any], scenario: Dict[str, Any], patch
         # Paths are relative to the node object unless they explicitly start with "topology."
         if patch["path"].startswith("topology."):
             target_obj = modified
-            path = patch["path"][len("topology."):]
+            path = patch["path"][len("topology.") :]
         else:
             target_obj = node
             path = patch["path"]
@@ -79,7 +81,9 @@ def apply_text_patches(configs: Dict[str, str], scenario: Dict[str, Any]) -> Dic
             else:
                 patched[device] = before.rstrip() + f"\n{text}\nend\n"
         elif action == "regex_replace":
-            patched_text, n = re.subn(patch["pattern"], patch["replace"], before, count=patch.get("count", 1), flags=re.MULTILINE)
+            patched_text, n = re.subn(
+                patch["pattern"], patch["replace"], before, count=patch.get("count", 1), flags=re.MULTILINE
+            )
             if n == 0:
                 raise SystemExit(f"Text patch {idx}: regex matched nothing on {device}: {patch['pattern']!r}")
             patched[device] = patched_text

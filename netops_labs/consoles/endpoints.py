@@ -90,8 +90,9 @@ async def prepare_linux_console(reader: Any, writer: Any, username: str, passwor
     return buffer
 
 
-async def push_linux_shell_config_to_console(host: str, port: int, node_name: str, config_text: str,
-                                             username: str, password: str, timeout: int = 90) -> str:
+async def push_linux_shell_config_to_console(
+    host: str, port: int, node_name: str, config_text: str, username: str, password: str, timeout: int = 90
+) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     log: List[str] = []
@@ -142,10 +143,19 @@ async def push_vpcs_config_to_console(host: str, port: int, node_name: str, node
     return "".join(log)
 
 
-def push_endpoint_configs(project_name: str, topology: Dict[str, Any], node_map: Dict[str, Dict[str, Any]],
-                          configs: Dict[str, str], out_dir: Path, timeout: int, server_url: str,
-                          host_type: str, linux_username: Optional[str] = None,
-                          linux_password: str = "", linux_login_timeout: int = 90) -> None:
+def push_endpoint_configs(
+    project_name: str,
+    topology: Dict[str, Any],
+    node_map: Dict[str, Dict[str, Any]],
+    configs: Dict[str, str],
+    out_dir: Path,
+    timeout: int,
+    server_url: str,
+    host_type: str,
+    linux_username: Optional[str] = None,
+    linux_password: str = "",
+    linux_login_timeout: int = 90,
+) -> None:
     require_telnetlib3()
     push_dir = out_dir / project_name / "endpoint_push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
@@ -178,9 +188,11 @@ def push_endpoint_configs(project_name: str, topology: Dict[str, Any], node_map:
             username = linux_username or default_linux_endpoint_username(host_type)
             print(f"Pushing Linux endpoint setup to {device} at {host}:{port} as {username}")
             tcp_wait(host, port, timeout)
-            log = asyncio.run(push_linux_shell_config_to_console(
-                host, port, device, configs[device], username, linux_password, timeout=linux_login_timeout
-            ))
+            log = asyncio.run(
+                push_linux_shell_config_to_console(
+                    host, port, device, configs[device], username, linux_password, timeout=linux_login_timeout
+                )
+            )
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
         elif driver == "linux-generated-only":
             msg = (

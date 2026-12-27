@@ -105,7 +105,9 @@ def run_preflight(args: argparse.Namespace, catalog: Dict[str, Any], scenario_id
 
     try:
         version = api("GET", args.server, "/v2/version")
-        print(f"[PASS] GNS3 API reachable: {version.get('version', 'unknown version') if isinstance(version, dict) else version}")
+        print(
+            f"[PASS] GNS3 API reachable: {version.get('version', 'unknown version') if isinstance(version, dict) else version}"
+        )
     except SystemExit:
         failures.append("GNS3 API is not reachable. Confirm the server URL and that GNS3 is running.")
     except Exception as exc:

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate catalog metadata for the GNS3 CCNP Lab Generator."""
+
 from __future__ import annotations
 
 import argparse
@@ -10,9 +11,21 @@ from pathlib import Path
 from typing import Any
 
 VALID_DIFFICULTIES = {"intro", "easy", "medium", "hard", "capstone"}
-VALID_LAB_TYPES = {"troubleshooting", "configure", "configuration", "verification", "skill-check", "blank", "design", "interpretation", "hardening", "design-interpretation"}
+VALID_LAB_TYPES = {
+    "troubleshooting",
+    "configure",
+    "configuration",
+    "verification",
+    "skill-check",
+    "blank",
+    "design",
+    "interpretation",
+    "hardening",
+    "design-interpretation",
+}
 REQUIRED_SCENARIO_FIELDS = ["title", "primary_exam", "domain", "topic", "difficulty", "lab_type", "topology"]
 REQUIRED_TOPOLOGY_FIELDS = ["nodes"]
+
 
 def norm(value: Any) -> str:
     return str(value or "").strip().lower().replace("_", "-").replace(" ", "-")
@@ -59,6 +72,7 @@ def validate_iol_interface_alignment(catalog: dict[str, Any], topology_id: str, 
                     f"which maps to {expected_name}, but the catalog appears to configure a different physical interface."
                 )
     return errors
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate GNS3 CCNP lab catalog metadata.")
@@ -117,7 +131,10 @@ def main() -> int:
 
     one_off_tags = sorted(tag for tag, count in tag_counter.items() if count == 1 and tag)
     if one_off_tags:
-        warnings.append(f"One-off tags present ({len(one_off_tags)}): {', '.join(one_off_tags[:20])}" + (" ..." if len(one_off_tags) > 20 else ""))
+        warnings.append(
+            f"One-off tags present ({len(one_off_tags)}): {', '.join(one_off_tags[:20])}"
+            + (" ..." if len(one_off_tags) > 20 else "")
+        )
 
     print(f"Catalog: {catalog_path}")
     print(f"Scenarios checked: {len(scenarios)}")
@@ -135,6 +152,7 @@ def main() -> int:
         return 1
     print("\nPASS: catalog metadata validation completed without blocking errors.")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

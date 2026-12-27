@@ -221,25 +221,32 @@ class CatalogStore:
                 if search_l not in haystack:
                     continue
             rows.append((sid, scenario))
-        return sorted(rows, key=lambda item: (
-            str(item[1].get("domain", "")),
-            DIFFICULTY_ORDER.get(str(item[1].get("difficulty", "")).lower(), 99),
-            str(item[1].get("topic", "")),
-            str(item[1].get("title", item[0])),
-        ))
+        return sorted(
+            rows,
+            key=lambda item: (
+                str(item[1].get("domain", "")),
+                DIFFICULTY_ORDER.get(str(item[1].get("difficulty", "")).lower(), 99),
+                str(item[1].get("topic", "")),
+                str(item[1].get("title", item[0])),
+            ),
+        )
 
     def option_values(self, field: str, current_filters: Dict[str, str]) -> List[str]:
         # Cascading options based on higher-level filters only.
         kwargs = dict(current_filters)
         if field == "study_path":
-            kwargs.update(study_path="All", domain="All", topic="All", difficulty="All", lab_type="All", tag="All", search="")
+            kwargs.update(
+                study_path="All", domain="All", topic="All", difficulty="All", lab_type="All", tag="All", search=""
+            )
             values: set[str] = set()
             for _sid, scenario in self.filtered_scenarios(**kwargs):
                 values.update(scenario_study_path_values(scenario))
             return sorted(values)
         if field == "domain":
             kwargs.update(domain="All", topic="All", difficulty="All", lab_type="All", tag="All", search="")
-            return sorted({str(s.get("domain", "")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("domain")})
+            return sorted(
+                {str(s.get("domain", "")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("domain")}
+            )
         if field == "topic":
             kwargs.update(topic="All", difficulty="All", lab_type="All", tag="All", search="")
             values: set[str] = set()
@@ -248,10 +255,15 @@ class CatalogStore:
             return sorted(values)
         if field == "difficulty":
             kwargs.update(difficulty="All", lab_type="All", tag="All", search="")
-            return sorted({str(s.get("difficulty")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("difficulty")}, key=lambda x: DIFFICULTY_ORDER.get(x.lower(), 99))
+            return sorted(
+                {str(s.get("difficulty")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("difficulty")},
+                key=lambda x: DIFFICULTY_ORDER.get(x.lower(), 99),
+            )
         if field == "lab_type":
             kwargs.update(lab_type="All", tag="All", search="")
-            return sorted({str(s.get("lab_type")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("lab_type")})
+            return sorted(
+                {str(s.get("lab_type")) for _sid, s in self.filtered_scenarios(**kwargs) if s.get("lab_type")}
+            )
         if field == "tag":
             kwargs.update(tag="All", search="")
             values: set[str] = set()

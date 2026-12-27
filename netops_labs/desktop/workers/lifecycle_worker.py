@@ -25,14 +25,18 @@ class LifecycleWorker(QThread):
         try:
             details: Dict[str, Any] = {"action": self.action, "project_id": self.project_id, "nodes": {}}
             if not self.server or not self.project_id:
-                self.finished.emit(False, "Missing GNS3 server or project ID in the loaded lab metadata/settings.", details)
+                self.finished.emit(
+                    False, "Missing GNS3 server or project ID in the loaded lab metadata/settings.", details
+                )
                 return
             if self.action == "status":
                 project = request_json(self.server, "GET", f"/v2/projects/{self.project_id}")
                 details["project"] = project
                 for node_id in self.node_ids:
                     try:
-                        details["nodes"][node_id] = request_json(self.server, "GET", f"/v2/projects/{self.project_id}/nodes/{node_id}")
+                        details["nodes"][node_id] = request_json(
+                            self.server, "GET", f"/v2/projects/{self.project_id}/nodes/{node_id}"
+                        )
                     except Exception as exc:
                         details["nodes"][node_id] = {"error": str(exc)}
                 self.finished.emit(True, "Deployment status refreshed.", details)
@@ -45,7 +49,9 @@ class LifecycleWorker(QThread):
                 endpoint = "start" if self.action == "start" else "stop"
                 for node_id in self.node_ids:
                     try:
-                        details["nodes"][node_id] = request_json(self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/{endpoint}")
+                        details["nodes"][node_id] = request_json(
+                            self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/{endpoint}"
+                        )
                     except Exception as exc:
                         details["nodes"][node_id] = {"error": str(exc)}
                 self.finished.emit(True, f"Requested node {endpoint} for {len(self.node_ids)} node(s).", details)
@@ -59,7 +65,9 @@ class LifecycleWorker(QThread):
                 time.sleep(1.0)
                 for node_id in self.node_ids:
                     try:
-                        details["nodes"][node_id] = request_json(self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/start")
+                        details["nodes"][node_id] = request_json(
+                            self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/start"
+                        )
                     except Exception as exc:
                         details["nodes"][node_id] = {"error": str(exc)}
                 self.finished.emit(True, f"Requested reset for {len(self.node_ids)} node(s).", details)

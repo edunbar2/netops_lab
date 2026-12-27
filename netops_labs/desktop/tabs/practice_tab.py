@@ -49,7 +49,14 @@ class PracticeTab(WorkspaceTab):
         self.open_topology_button.clicked.connect(lambda: self.workspace.select_workspace_tab("Topology"))
         self.open_console_button.clicked.connect(lambda: self.workspace.select_workspace_tab("Consoles"))
         self.open_lifecycle_button.clicked.connect(lambda: self.workspace.select_workspace_tab("Lifecycle"))
-        for button in (self.start_practice_button, self.end_practice_button, self.open_guided_button, self.open_topology_button, self.open_console_button, self.open_lifecycle_button):
+        for button in (
+            self.start_practice_button,
+            self.end_practice_button,
+            self.open_guided_button,
+            self.open_topology_button,
+            self.open_console_button,
+            self.open_lifecycle_button,
+        ):
             button.setMinimumHeight(34)
             top.addWidget(button)
         top.addStretch(1)
@@ -80,7 +87,9 @@ class PracticeTab(WorkspaceTab):
         notes_row.addWidget(save_notes_btn)
         right_layout.addLayout(notes_row)
         self.practice_notes = QPlainTextEdit()
-        self.practice_notes.setPlaceholderText("Record observations, commands tried, likely causes, and verification notes here.")
+        self.practice_notes.setPlaceholderText(
+            "Record observations, commands tried, likely causes, and verification notes here."
+        )
         right_layout.addWidget(self.practice_notes, 1)
         splitter.addWidget(right)
         splitter.setSizes([700, 700])
@@ -108,7 +117,9 @@ class PracticeTab(WorkspaceTab):
 
     def load_practice_state(self) -> None:
         path = self.practice_state_path()
-        self.practice_state = read_json(path) if path and path.exists() else {"schema_version": "3.0-beta2", "status": "not_started"}
+        self.practice_state = (
+            read_json(path) if path and path.exists() else {"schema_version": "3.0-beta2", "status": "not_started"}
+        )
         notes_path = self.practice_notes_path()
         if notes_path and notes_path.exists():
             try:
@@ -182,9 +193,15 @@ class PracticeTab(WorkspaceTab):
 
     def build_practice_summary(self) -> str:
         project = self.session.workspace_metadata.get("project", {}) if self.session.workspace_metadata else {}
-        title = project.get("title") or project.get("scenario_id") or (self.session.last_lab_dir.name if self.session.last_lab_dir else "Generated lab")
+        title = (
+            project.get("title")
+            or project.get("scenario_id")
+            or (self.session.last_lab_dir.name if self.session.last_lab_dir else "Generated lab")
+        )
         total_steps = len(self.workspace.guided_tab.guided_step_records) or len(self.workspace.guided_tab.guided_steps)
-        completed = len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        completed = (
+            len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        )
         hints_used = self.workspace.guided_tab.current_hint_index
         answer_key = "yes" if self.practice_state.get("answer_key_revealed") else "no"
         return (
@@ -211,7 +228,9 @@ class PracticeTab(WorkspaceTab):
         started = self.practice_state.get("started_at") or self.practice_state.get("last_started_at") or "not started"
         ended = self.practice_state.get("ended_at") or "not ended"
         total_steps = len(self.workspace.guided_tab.guided_step_records) or len(self.workspace.guided_tab.guided_steps)
-        completed = len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        completed = (
+            len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        )
         server = self.session.gns3_server_for_lab()
         project_id = self.session.gns3_project_id_for_lab()
         self.practice_status.setMarkdown(

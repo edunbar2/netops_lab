@@ -23,8 +23,10 @@ class DocumentsTab(WorkspaceTab):
         self.doc_paths: List[Path] = []
 
         layout = QHBoxLayout(self)
-        self.doc_list = QListWidget(); self.doc_list.setMaximumWidth(300)
-        self.doc_view = configure_readable_text_edit(QTextEdit()); self.doc_view.setReadOnly(True)
+        self.doc_list = QListWidget()
+        self.doc_list.setMaximumWidth(300)
+        self.doc_view = configure_readable_text_edit(QTextEdit())
+        self.doc_view.setReadOnly(True)
         self.doc_list.currentRowChanged.connect(self.load_selected_document)
         layout.addWidget(self.doc_list)
         layout.addWidget(self.doc_view, 1)

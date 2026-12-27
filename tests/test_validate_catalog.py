@@ -55,12 +55,14 @@ class ValidateCatalogTests(unittest.TestCase):
 
     def build_lab_catalog(self):
         data = self.minimal_catalog()
-        data["scenarios"]["good"].update({
-            "lab_type": "build",
-            "faults": [{"device": "SW1"}],
-            "data_patches": [{"device": "SW1", "action": "set", "path": "vars.vlans", "value": []}],
-            "walkthrough_steps": [{"title": "Create the VLANs", "devices": ["SW1"]}],
-        })
+        data["scenarios"]["good"].update(
+            {
+                "lab_type": "build",
+                "faults": [{"device": "SW1"}],
+                "data_patches": [{"device": "SW1", "action": "set", "path": "vars.vlans", "value": []}],
+                "walkthrough_steps": [{"title": "Create the VLANs", "devices": ["SW1"]}],
+            }
+        )
         return data
 
     def test_complete_build_lab_has_no_errors(self):

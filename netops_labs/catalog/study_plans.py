@@ -19,7 +19,7 @@ def list_study_plan(catalog: Dict[str, Any], plan_id: str) -> None:
 
     plan = plans[plan_id]
     print(f"{plan.get('title', plan_id)}")
-    print("=" * len(plan.get('title', plan_id)))
+    print("=" * len(plan.get("title", plan_id)))
     if plan.get("description"):
         print(plan["description"])
         print()

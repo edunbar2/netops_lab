@@ -112,7 +112,9 @@ class GeneratorProgressTests(unittest.TestCase):
             buffer = io.StringIO()
             with (
                 patch.object(builder, "create_project", return_value={"project_id": "project-1"}) as create_project,
-                patch.object(builder, "create_node", return_value={"node_id": "node-1", "console": 5001}) as create_node,
+                patch.object(
+                    builder, "create_node", return_value={"node_id": "node-1", "console": 5001}
+                ) as create_node,
                 patch.object(projects, "read_node") as read_node,
                 patch.object(builder, "write_lab_files", side_effect=fake_write_lab_files),
                 redirect_stdout(buffer),

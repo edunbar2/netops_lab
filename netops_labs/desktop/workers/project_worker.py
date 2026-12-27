@@ -47,7 +47,16 @@ class ProjectManagerWorker(QThread):
                         except Exception as exc:
                             node_error = str(exc)
                     running = sum(1 for node in nodes if str(node.get("status", "")).lower() == "started")
-                    enriched.append({**project, "project_id": project_id, "nodes": nodes, "node_count": len(nodes), "running_node_count": running, "node_error": node_error})
+                    enriched.append(
+                        {
+                            **project,
+                            "project_id": project_id,
+                            "nodes": nodes,
+                            "node_count": len(nodes),
+                            "running_node_count": running,
+                            "node_error": node_error,
+                        }
+                    )
                 details["projects"] = enriched
                 self.finished.emit(True, f"Loaded {len(enriched)} project(s) from the GNS3 server.", details)
                 return
@@ -63,7 +72,9 @@ class ProjectManagerWorker(QThread):
                             if not node_id:
                                 continue
                             try:
-                                result["nodes"][name] = request_json(self.server, "POST", f"/v2/projects/{project_id}/nodes/{node_id}/{endpoint}")
+                                result["nodes"][name] = request_json(
+                                    self.server, "POST", f"/v2/projects/{project_id}/nodes/{node_id}/{endpoint}"
+                                )
                             except Exception as exc:
                                 result["ok"] = False
                                 result["nodes"][name] = {"error": str(exc)}
@@ -77,7 +88,9 @@ class ProjectManagerWorker(QThread):
             if self.action == "delete":
                 for project_id in self.project_ids:
                     try:
-                        details["results"][project_id] = request_json(self.server, "DELETE", f"/v2/projects/{project_id}")
+                        details["results"][project_id] = request_json(
+                            self.server, "DELETE", f"/v2/projects/{project_id}"
+                        )
                     except Exception as exc:
                         details["results"][project_id] = {"error": str(exc)}
                 self.finished.emit(True, f"Requested delete for {len(self.project_ids)} project(s).", details)

@@ -35,24 +35,58 @@ def require_server_url(args: argparse.Namespace) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="netops-lab-generator", description="Generate fully modular CCNP ENCOR troubleshooting GNS3 labs.")
+    parser = argparse.ArgumentParser(
+        prog="netops-lab-generator", description="Generate fully modular CCNP ENCOR troubleshooting GNS3 labs."
+    )
     parser.add_argument("--version", action="store_true", help="Print application version and exit.")
-    parser.add_argument("--server", default=None, help="GNS3 server URL. Can also be set in config/app_config.local.json or GNS3_SERVER.")
-    parser.add_argument("--config", default=None, help="Path to app config JSON. Default search: config/app_config.local.json.")
-    parser.add_argument("--template-overrides", default=None, help="Path to template override JSON. Default search: config/template_overrides.local.json.")
+    parser.add_argument(
+        "--server",
+        default=None,
+        help="GNS3 server URL. Can also be set in config/app_config.local.json or GNS3_SERVER.",
+    )
+    parser.add_argument(
+        "--config", default=None, help="Path to app config JSON. Default search: config/app_config.local.json."
+    )
+    parser.add_argument(
+        "--template-overrides",
+        default=None,
+        help="Path to template override JSON. Default search: config/template_overrides.local.json.",
+    )
     parser.add_argument("--catalog", default=None, help="Path to ccnp_encor_lab_catalog.json.")
     parser.add_argument("--template-dir", default=None, help="Path to config_templates directory.")
     parser.add_argument("--scenario", default="random", help="Scenario ID, or 'random'.")
-    parser.add_argument("--blank-topology", action="store_true", help="Generate a topology-only project using --topology without applying a scenario.")
+    parser.add_argument(
+        "--blank-topology",
+        action="store_true",
+        help="Generate a topology-only project using --topology without applying a scenario.",
+    )
     parser.add_argument("--list-scenarios", action="store_true", help="List scenarios and exit.")
     parser.add_argument("--list-topologies", action="store_true", help="List topologies and exit.")
-    parser.add_argument("--list-templates", action="store_true", help="List GNS3 template mappings from the catalog and exit.")
+    parser.add_argument(
+        "--list-templates", action="store_true", help="List GNS3 template mappings from the catalog and exit."
+    )
     parser.add_argument("--list-config-templates", action="store_true", help="List Jinja config templates and exit.")
     parser.add_argument("--coverage", action="store_true", help="Show ENCOR curriculum coverage summary and exit.")
-    parser.add_argument("--preflight", action="store_true", help="Run readiness checks for the selected scenario without creating a project.")
-    parser.add_argument("--qa-report", action="store_true", help="Run catalog QA checks for scenario metadata, answer keys, hints, expected results, and references.")
-    parser.add_argument("--list-study-plan", default=None, help="List guided study plan steps by name, such as encor-core or encor-complete.")
-    parser.add_argument("--stats", action="store_true", help="Show catalog counts, including unique lab concepts excluding legacy duplicates, and exit.")
+    parser.add_argument(
+        "--preflight",
+        action="store_true",
+        help="Run readiness checks for the selected scenario without creating a project.",
+    )
+    parser.add_argument(
+        "--qa-report",
+        action="store_true",
+        help="Run catalog QA checks for scenario metadata, answer keys, hints, expected results, and references.",
+    )
+    parser.add_argument(
+        "--list-study-plan",
+        default=None,
+        help="List guided study plan steps by name, such as encor-core or encor-complete.",
+    )
+    parser.add_argument(
+        "--stats",
+        action="store_true",
+        help="Show catalog counts, including unique lab concepts excluding legacy duplicates, and exit.",
+    )
     parser.add_argument("--exam", default=None, help="Filter by exam blueprint tag, such as CCNA, ENCOR, or ENARSI.")
     parser.add_argument("--domain", default=None, help="Filter by scenario domain.")
     parser.add_argument("--topic", default=None, help="Filter by scenario topic.")
@@ -60,7 +94,12 @@ def main() -> int:
     parser.add_argument("--topology", default=None, help="Filter by topology ID.")
     parser.add_argument("--name", default=None, help="Project name. Default uses scenario name.")
     parser.add_argument("--out", default="generated_labs", help="Local output directory.")
-    parser.add_argument("--host-type", choices=["rhel9", "alpine", "vpcs"], default="alpine", help="End-host type for nodes whose template is 'host'. Default: alpine.")
+    parser.add_argument(
+        "--host-type",
+        choices=["rhel9", "alpine", "vpcs"],
+        default="alpine",
+        help="End-host type for nodes whose template is 'host'. Default: alpine.",
+    )
     parser.add_argument(
         "--auto-config",
         dest="auto_config",
@@ -117,10 +156,23 @@ def main() -> int:
         action="store_true",
         help="Do not push endpoint configs; only generate endpoint_setup files.",
     )
-    parser.add_argument("--endpoint-timeout", type=int, default=180, help="Endpoint console wait timeout in seconds. Default: 180.")
-    parser.add_argument("--linux-endpoint-username", default=None, help="Linux endpoint console username. Default: root for Alpine/RHEL9.")
-    parser.add_argument("--linux-endpoint-password", default="", help="Linux endpoint console password. Default: blank.")
-    parser.add_argument("--linux-endpoint-login-timeout", type=int, default=90, help="Linux endpoint login/shell wait timeout in seconds. Default: 90.")
+    parser.add_argument(
+        "--endpoint-timeout", type=int, default=180, help="Endpoint console wait timeout in seconds. Default: 180."
+    )
+    parser.add_argument(
+        "--linux-endpoint-username",
+        default=None,
+        help="Linux endpoint console username. Default: root for Alpine/RHEL9.",
+    )
+    parser.add_argument(
+        "--linux-endpoint-password", default="", help="Linux endpoint console password. Default: blank."
+    )
+    parser.add_argument(
+        "--linux-endpoint-login-timeout",
+        type=int,
+        default=90,
+        help="Linux endpoint login/shell wait timeout in seconds. Default: 90.",
+    )
     parser.add_argument("--console-timeout", type=int, default=420, help="Seconds to wait for each console.")
 
     args = parser.parse_args()

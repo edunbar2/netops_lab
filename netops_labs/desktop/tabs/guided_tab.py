@@ -150,7 +150,9 @@ class GuidedTab(WorkspaceTab):
         except Exception:
             self.current_guided_step_index = 0
         completed_ids = data.get("completed_step_ids", [])
-        self.completed_guided_step_ids = set(str(item) for item in completed_ids if item) if isinstance(completed_ids, list) else set()
+        self.completed_guided_step_ids = (
+            set(str(item) for item in completed_ids if item) if isinstance(completed_ids, list) else set()
+        )
         try:
             self.completed_guided_steps = int(data.get("completed_guided_steps", len(self.completed_guided_step_ids)))
         except Exception:
@@ -205,10 +207,42 @@ class GuidedTab(WorkspaceTab):
 
         if not self.guided_step_records:
             fallback = [
-                {"id": "understand-scenario", "title": "Understand the scenario", "objective": "Read the scenario brief and identify the intended behavior.", "instructions": "Start by reviewing the scenario, requirements, and topology before changing configuration.", "suggested_commands": [], "completion_criteria": "You can summarize the reported issue and success criteria."},
-                {"id": "confirm-symptom", "title": "Confirm the symptom", "objective": "Prove the failure from the device CLI.", "instructions": "Use show and ping commands to confirm what is broken before editing config.", "suggested_commands": ["show ip interface brief", "show ip route", "ping <destination>"], "completion_criteria": "You have confirmed the failure from at least one relevant device."},
-                {"id": "inspect-state", "title": "Inspect relevant state", "objective": "Narrow the fault domain.", "instructions": "Use the topology map and configuration viewer to decide which device, link, or protocol relationship deserves attention.", "suggested_commands": ["show running-config", "show protocols"], "completion_criteria": "You can name the likely fault area and explain why."},
-                {"id": "fix-and-verify", "title": "Apply and verify the fix", "objective": "Make the smallest defensible change and prove recovery.", "instructions": "Apply a minimal correction, then run verification commands from more than one point of view.", "suggested_commands": ["show ip route", "ping <destination>", "show running-config | section <feature>"], "completion_criteria": "The required reachability or control-plane behavior is restored."},
+                {
+                    "id": "understand-scenario",
+                    "title": "Understand the scenario",
+                    "objective": "Read the scenario brief and identify the intended behavior.",
+                    "instructions": "Start by reviewing the scenario, requirements, and topology before changing configuration.",
+                    "suggested_commands": [],
+                    "completion_criteria": "You can summarize the reported issue and success criteria.",
+                },
+                {
+                    "id": "confirm-symptom",
+                    "title": "Confirm the symptom",
+                    "objective": "Prove the failure from the device CLI.",
+                    "instructions": "Use show and ping commands to confirm what is broken before editing config.",
+                    "suggested_commands": ["show ip interface brief", "show ip route", "ping <destination>"],
+                    "completion_criteria": "You have confirmed the failure from at least one relevant device.",
+                },
+                {
+                    "id": "inspect-state",
+                    "title": "Inspect relevant state",
+                    "objective": "Narrow the fault domain.",
+                    "instructions": "Use the topology map and configuration viewer to decide which device, link, or protocol relationship deserves attention.",
+                    "suggested_commands": ["show running-config", "show protocols"],
+                    "completion_criteria": "You can name the likely fault area and explain why.",
+                },
+                {
+                    "id": "fix-and-verify",
+                    "title": "Apply and verify the fix",
+                    "objective": "Make the smallest defensible change and prove recovery.",
+                    "instructions": "Apply a minimal correction, then run verification commands from more than one point of view.",
+                    "suggested_commands": [
+                        "show ip route",
+                        "ping <destination>",
+                        "show running-config | section <feature>",
+                    ],
+                    "completion_criteria": "The required reachability or control-plane behavior is restored.",
+                },
             ]
             self.guided_step_records = fallback
         # Normalize IDs/titles and legacy tuple list.
@@ -220,17 +254,21 @@ class GuidedTab(WorkspaceTab):
             step.setdefault("suggested_commands", [])
             step.setdefault("completion_criteria", "")
         self.guided_steps = [(str(s.get("title")), str(s.get("instructions"))) for s in self.guided_step_records]
-        self.current_guided_step_index = max(0, min(self.current_guided_step_index, max(0, len(self.guided_step_records)-1)))
+        self.current_guided_step_index = max(
+            0, min(self.current_guided_step_index, max(0, len(self.guided_step_records) - 1))
+        )
         if self.learning_mode != "Student":
             self.current_hint_index = len(self.hint_records) or len(self.guided_step_records)
         else:
-            self.current_hint_index = max(0, min(self.current_hint_index, len(self.hint_records) or len(self.guided_step_records)))
+            self.current_hint_index = max(
+                0, min(self.current_hint_index, len(self.hint_records) or len(self.guided_step_records))
+            )
         self.completed_guided_steps = len(self.completed_guided_step_ids)
 
     def current_guided_step(self) -> Dict[str, Any]:
         if not self.guided_step_records:
             return {}
-        idx = max(0, min(self.current_guided_step_index, len(self.guided_step_records)-1))
+        idx = max(0, min(self.current_guided_step_index, len(self.guided_step_records) - 1))
         return self.guided_step_records[idx]
 
     def hint_matches_step(self, hint: Dict[str, Any], step: Dict[str, Any]) -> bool:
@@ -259,16 +297,25 @@ class GuidedTab(WorkspaceTab):
             return
         idx = self.current_guided_step_index + 1
         cmds = step.get("suggested_commands") or []
-        cmd_text = "\n".join(f"- `{cmd}`" for cmd in cmds if cmd) or "- No specific commands are attached to this step. Use the scenario context and topology to decide what to inspect."
+        cmd_text = (
+            "\n".join(f"- `{cmd}`" for cmd in cmds if cmd)
+            or "- No specific commands are attached to this step. Use the scenario context and topology to decide what to inspect."
+        )
         devices = step.get("devices") or step.get("related_devices") or []
-        device_text = ", ".join(str(d) for d in devices) if devices else "Use the topology and configs to choose the relevant device(s)."
-        criteria = step.get("completion_criteria") or "You can explain what you checked and why you are ready to move on."
+        device_text = (
+            ", ".join(str(d) for d in devices)
+            if devices
+            else "Use the topology and configs to choose the relevant device(s)."
+        )
+        criteria = (
+            step.get("completion_criteria") or "You can explain what you checked and why you are ready to move on."
+        )
         mode_note = {
             "Student": "Student mode reveals hints progressively and guards full solutions.",
             "Explorer": "Explorer mode keeps the workspace open while still tracking progress.",
             "Instructor": "Instructor mode exposes solution material more directly.",
         }.get(self.learning_mode, "")
-        self.guided_view.setMarkdown(f"""# Guided Practice Step {idx} of {total}: {step.get('title', 'Untitled step')}
+        self.guided_view.setMarkdown(f"""# Guided Practice Step {idx} of {total}: {step.get("title", "Untitled step")}
 
 
 **Mode:** {self.learning_mode} — {mode_note}
@@ -278,12 +325,12 @@ class GuidedTab(WorkspaceTab):
 
 ## Objective
 
-{step.get('objective', '')}
+{step.get("objective", "")}
 
 
 ## What to do
 
-{step.get('instructions', '')}
+{step.get("instructions", "")}
 
 
 ## Suggested commands
@@ -319,7 +366,9 @@ class GuidedTab(WorkspaceTab):
         visible_count = len(hints) if self.learning_mode != "Student" else min(self.current_hint_index, len(hints))
         parts = [f"# Hints for: {step.get('title', 'Current Step')}"]
         if visible_count <= 0:
-            parts.append("No hints revealed yet. Use **Reveal Hint** when you want a nudge without opening the answer key.")
+            parts.append(
+                "No hints revealed yet. Use **Reveal Hint** when you want a nudge without opening the answer key."
+            )
         else:
             for hint in hints[:visible_count]:
                 parts.append(f"## {hint.get('title', 'Hint')}\n\n{hint.get('body') or hint.get('text') or ''}")
@@ -362,7 +411,7 @@ class GuidedTab(WorkspaceTab):
     def mark_guided_step_complete(self) -> None:
         step = self.current_guided_step()
         if step:
-            self.completed_guided_step_ids.add(str(step.get("id", f"step-{self.current_guided_step_index+1}")))
+            self.completed_guided_step_ids.add(str(step.get("id", f"step-{self.current_guided_step_index + 1}")))
         self.completed_guided_steps = len(self.completed_guided_step_ids)
         self.main_window.statusBar().showMessage("Guided practice step marked complete for this generated lab.")
         if self.current_guided_step_index < len(self.guided_step_records) - 1:
@@ -383,7 +432,13 @@ class GuidedTab(WorkspaceTab):
 
     def open_answer_key_from_guided(self) -> None:
         if self.learning_mode != "Instructor":
-            response = QMessageBox.question(self, "Reveal answer key?", "This opens the full solution. Continue?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            response = QMessageBox.question(
+                self,
+                "Reveal answer key?",
+                "This opens the full solution. Continue?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
             if response != QMessageBox.Yes:
                 return
             self.workspace.practice_tab.practice_state["answer_key_revealed"] = True

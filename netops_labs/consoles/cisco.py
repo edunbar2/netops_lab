@@ -54,8 +54,9 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
     raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt")
 
 
-async def push_ios_config_to_console(host: str, port: int, hostname: str, config_text: str,
-                                     chunk_lines: int = 15) -> str:
+async def push_ios_config_to_console(
+    host: str, port: int, hostname: str, config_text: str, chunk_lines: int = 15
+) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     log = []
@@ -73,7 +74,7 @@ async def push_ios_config_to_console(host: str, port: int, hostname: str, config
             lines.append(line)
 
         for i in range(0, len(lines), chunk_lines):
-            for line in lines[i:i + chunk_lines]:
+            for line in lines[i : i + chunk_lines]:
                 await write_line(writer, line, 0.03)
             log.append(await read_some(reader, 0.8))
 
@@ -106,8 +107,15 @@ def should_push_node(node: Dict[str, Any]) -> bool:
     return bool(node.get("push_config", node.get("device_os") == "ios"))
 
 
-def push_cisco_configs(project_name: str, topology: Dict[str, Any], node_map: Dict[str, Dict[str, Any]],
-                       configs: Dict[str, str], out_dir: Path, timeout: int, server_url: str) -> None:
+def push_cisco_configs(
+    project_name: str,
+    topology: Dict[str, Any],
+    node_map: Dict[str, Dict[str, Any]],
+    configs: Dict[str, str],
+    out_dir: Path,
+    timeout: int,
+    server_url: str,
+) -> None:
     require_telnetlib3()
     push_dir = out_dir / project_name / "push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)

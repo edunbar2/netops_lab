@@ -54,7 +54,8 @@ class ConsolesTab(WorkspaceTab):
         left_btn_row.addWidget(self.console_reconnect_btn)
         left_btn_row.addWidget(self.console_close_btn)
         left.addLayout(left_btn_row)
-        left_widget = QWidget(); left_widget.setLayout(left)
+        left_widget = QWidget()
+        left_widget.setLayout(left)
 
         right_split = QSplitter(Qt.Vertical)
         self.console_tab_widget = QTabWidget()
@@ -98,14 +99,16 @@ class ConsolesTab(WorkspaceTab):
         if self.console_device_list.count():
             self.console_device_list.setCurrentRow(0)
         else:
-            self.console_status.setText("No console endpoints are available in this lab metadata yet. Generate/deploy with node start enabled, then reload the workspace if needed.")
+            self.console_status.setText(
+                "No console endpoints are available in this lab metadata yet. Generate/deploy with node start enabled, then reload the workspace if needed."
+            )
 
     def console_device_selected(self, current: Optional[QListWidgetItem], _previous: Optional[QListWidgetItem]) -> None:
         if not current:
             return
         name = current.data(Qt.UserRole)
         info = self.session.console_nodes().get(name, {})
-        self.console_status.setText(f"Selected {name} — {info.get('host','?')}:{info.get('port','?')}")
+        self.console_status.setText(f"Selected {name} — {info.get('host', '?')}:{info.get('port', '?')}")
 
     def active_console_name(self) -> Optional[str]:
         widget = self.console_tab_widget.currentWidget()
@@ -128,10 +131,13 @@ class ConsolesTab(WorkspaceTab):
         if device_name in self.console_tabs:
             self.console_tab_widget.setCurrentWidget(self.console_tabs[device_name]["widget"])
             return
-        widget = QWidget(); layout = QVBoxLayout(widget)
+        widget = QWidget()
+        layout = QVBoxLayout(widget)
         header = QLabel(f"{device_name} — {info['host']}:{info['port']}")
         header.setObjectName("Muted")
-        output = QPlainTextEdit(); output.setReadOnly(True); output.setWordWrapMode(QTextOption.NoWrap)
+        output = QPlainTextEdit()
+        output.setReadOnly(True)
+        output.setWordWrapMode(QTextOption.NoWrap)
         output.setFont(QFont("Courier New"))
         layout.addWidget(header)
         layout.addWidget(output, 1)
@@ -139,7 +145,7 @@ class ConsolesTab(WorkspaceTab):
         idx = self.console_tab_widget.addTab(widget, device_name)
         self.console_tab_widget.setCurrentIndex(idx)
         self.console_tabs[device_name] = {"widget": widget, "output": output, "header": header, "info": info}
-        self.start_console_worker(device_name, info['host'], info['port'])
+        self.start_console_worker(device_name, info["host"], info["port"])
 
     def start_console_worker(self, device_name: str, host: str, port: int) -> None:
         if device_name in self.console_workers:
@@ -209,7 +215,7 @@ class ConsolesTab(WorkspaceTab):
         info = self.session.console_nodes().get(name)
         if not info:
             return
-        self.start_console_worker(name, info['host'], info['port'])
+        self.start_console_worker(name, info["host"], info["port"])
 
     def close_selected_console(self) -> None:
         name = self.active_console_name()

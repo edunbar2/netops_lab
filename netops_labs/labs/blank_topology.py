@@ -117,7 +117,21 @@ def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, An
         encoding="utf-8",
     )
     (lab_dir / "metadata.json").write_text(
-        json.dumps(build_lab_metadata(project_name, {"project_id": project_id}, "blank-topology", blank_scenario, topology_id, topology, catalog, args.host_type, created_nodes, lab_mode="blank-topology"), indent=2),
+        json.dumps(
+            build_lab_metadata(
+                project_name,
+                {"project_id": project_id},
+                "blank-topology",
+                blank_scenario,
+                topology_id,
+                topology,
+                catalog,
+                args.host_type,
+                created_nodes,
+                lab_mode="blank-topology",
+            ),
+            indent=2,
+        ),
         encoding="utf-8",
     )
 

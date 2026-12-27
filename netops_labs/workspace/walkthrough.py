@@ -13,7 +13,10 @@ from netops_labs.workspace.topics import diagnostic_focus_blocks
 
 def build_student_walkthrough(scenario: Dict[str, Any]) -> str:
     verification = scenario.get("verification", []) or []
-    verify_text = md_bullets([f"`{cmd}`" for cmd in verification], "- Use the commands listed in `verification.md`, then add relevant `show running-config` checks for the affected feature.")
+    verify_text = md_bullets(
+        [f"`{cmd}`" for cmd in verification],
+        "- Use the commands listed in `verification.md`, then add relevant `show running-config` checks for the affected feature.",
+    )
 
     return f"""This walkthrough is meant to teach the troubleshooting process without giving away the answer.
 
@@ -77,9 +80,18 @@ def scenario_commands_for_guidance(scenario: Dict[str, Any]) -> List[str]:
 
 def build_scenario_context_notes(scenario_id: str, scenario: Dict[str, Any]) -> str:
     tags = ", ".join(scenario.get("tags", []) or []) or "No detailed tags supplied."
-    requirements = md_bullets(scenario.get("requirements", []) or [], "- No explicit requirements were listed; work from the symptom, topology, and expected results.")
-    expected = md_bullets(scenario.get("expected_results", []) or [], "- No explicit expected result was listed; use the verification section and answer key after you finish.")
-    commands = md_bullets([f"`{cmd}`" for cmd in scenario_commands_for_guidance(scenario)], "- No scenario-specific verification commands were listed.")
+    requirements = md_bullets(
+        scenario.get("requirements", []) or [],
+        "- No explicit requirements were listed; work from the symptom, topology, and expected results.",
+    )
+    expected = md_bullets(
+        scenario.get("expected_results", []) or [],
+        "- No explicit expected result was listed; use the verification section and answer key after you finish.",
+    )
+    commands = md_bullets(
+        [f"`{cmd}`" for cmd in scenario_commands_for_guidance(scenario)],
+        "- No scenario-specific verification commands were listed.",
+    )
     intro = "This lab is meant to be approached like a real troubleshooting ticket. Start by proving the symptom, then narrow the fault domain before changing configuration. Avoid jumping straight into the answer key: the goal is to build a repeatable diagnostic process you can use on an unfamiliar network."
     if is_build_lab(scenario):
         intro = "This is a configuration lab. Work through the guided steps in order, and check the result of each step before starting the next one. Use the answer key to compare your finished configuration, not as a starting point."
@@ -88,10 +100,10 @@ def build_scenario_context_notes(scenario_id: str, scenario: Dict[str, Any]) -> 
 {intro}
 
 - Scenario ID: `{scenario_id}`
-- Domain: {scenario.get('domain', 'Unknown')}
-- Topic: {scenario.get('topic', 'Unknown')}
-- Difficulty: {scenario.get('difficulty', 'Unknown')}
-- Lab type: {scenario.get('lab_type', 'Unknown')}
+- Domain: {scenario.get("domain", "Unknown")}
+- Topic: {scenario.get("topic", "Unknown")}
+- Difficulty: {scenario.get("difficulty", "Unknown")}
+- Lab type: {scenario.get("lab_type", "Unknown")}
 - Tags: {tags}
 
 ## Requirements or Success Criteria
@@ -119,16 +131,18 @@ def build_authored_steps_data(scenario: Dict[str, Any]) -> List[Dict[str, Any]]:
     for idx, raw in enumerate(scenario.get("walkthrough_steps") or [], start=1):
         step = raw if isinstance(raw, dict) else {"title": str(raw).rstrip("."), "instructions": str(raw)}
         done_when = str(step.get("done_when") or "The result of this step matches the lab requirements.")
-        steps.append({
-            "id": f"build-step-{idx}",
-            "title": str(step.get("title") or f"Step {idx}"),
-            "objective": str(step.get("objective") or goal),
-            "instructions": str(step.get("instructions") or ""),
-            "what_to_look_for": done_when,
-            "suggested_commands": safe_list(step.get("commands")),
-            "related_devices": safe_list(step.get("devices")),
-            "completion_criteria": done_when,
-        })
+        steps.append(
+            {
+                "id": f"build-step-{idx}",
+                "title": str(step.get("title") or f"Step {idx}"),
+                "objective": str(step.get("objective") or goal),
+                "instructions": str(step.get("instructions") or ""),
+                "what_to_look_for": done_when,
+                "suggested_commands": safe_list(step.get("commands")),
+                "related_devices": safe_list(step.get("devices")),
+                "completion_criteria": done_when,
+            }
+        )
     return steps
 
 
@@ -191,7 +205,11 @@ def build_guided_steps_data(scenario_id: str, scenario: Dict[str, Any]) -> List[
             "objective": "Find the smallest configuration mismatch that explains the observed symptom.",
             "instructions": "Inspect focused configuration sections only after operational state points you there. Do not rewrite broad sections of config just because they look unfamiliar.",
             "what_to_look_for": "Compare the requirement, topology, interface role, protocol relationship, and policy attachment against the actual running configuration.",
-            "suggested_commands": ["show running-config interface", "show running-config | section router", "show running-config | include access-list|route-map|neighbor|network|standby|channel-group"],
+            "suggested_commands": [
+                "show running-config interface",
+                "show running-config | section router",
+                "show running-config | include access-list|route-map|neighbor|network|standby|channel-group",
+            ],
             "related_devices": [],
             "completion_criteria": "You have a specific theory for what is wrong and why it explains the symptom.",
         },

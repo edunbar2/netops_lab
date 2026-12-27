@@ -151,10 +151,22 @@ def template_score(key: str, template: dict) -> int:
 
 def normalize_template(key: str, template: dict) -> dict:
     fields = {
-        "name", "template_id", "template_type", "category", "compute_id",
-        "adapters", "ethernet_adapters", "serial_adapters", "console_type",
-        "port_name_format", "first_port_name", "adapter_type",
-        "hda_disk_interface", "ram", "cpus", "options"
+        "name",
+        "template_id",
+        "template_type",
+        "category",
+        "compute_id",
+        "adapters",
+        "ethernet_adapters",
+        "serial_adapters",
+        "console_type",
+        "port_name_format",
+        "first_port_name",
+        "adapter_type",
+        "hda_disk_interface",
+        "ram",
+        "cpus",
+        "options",
     }
     result = {k: v for k, v in template.items() if k in fields and v is not None}
     if key == "rhel9":
@@ -165,17 +177,15 @@ def normalize_template(key: str, template: dict) -> dict:
 
 
 def generate_mapping(templates: list[dict]) -> dict:
-    output = {
-        "schema_version": 1,
-        "generated_by": "install/setup_environment.py",
-        "templates": {}
-    }
+    output = {"schema_version": 1, "generated_by": "install/setup_environment.py", "templates": {}}
     for key in CATALOG_KEYS:
         scored = sorted(((template_score(key, t), t) for t in templates), key=lambda x: x[0], reverse=True)
         best_score, best = scored[0] if scored else (0, None)
         if best and best_score > 0:
             output["templates"][key] = normalize_template(key, best)
-            output["templates"][key]["mapping_status"] = "matched" if best_score >= 10 else "matched_with_low_confidence"
+            output["templates"][key]["mapping_status"] = (
+                "matched" if best_score >= 10 else "matched_with_low_confidence"
+            )
         else:
             output["templates"][key] = {"mapping_status": "missing"}
     return output
@@ -192,19 +202,21 @@ def write_app_config(server: str, host_type: str, output_dir: str, theme: str, o
     else:
         config = {"schema_version": 1}
 
-    config.update({
-        "gns3_server": server,
-        "catalog_path": "catalogs/ccnp_encor_lab_catalog.json",
-        "generator_path": "netops_labs",
-        "output_dir": output_dir,
-        "host_type": host_type,
-        "theme": theme,
-        "auto_config": True,
-        "push_config": True,
-        "push_endpoints": True,
-        "verify": False,
-        "template_overrides_path": "config/template_overrides.local.json",
-    })
+    config.update(
+        {
+            "gns3_server": server,
+            "catalog_path": "catalogs/ccnp_encor_lab_catalog.json",
+            "generator_path": "netops_labs",
+            "output_dir": output_dir,
+            "host_type": host_type,
+            "theme": theme,
+            "auto_config": True,
+            "push_config": True,
+            "push_endpoints": True,
+            "verify": False,
+            "template_overrides_path": "config/template_overrides.local.json",
+        }
+    )
     APP_CONFIG_LOCAL.write_text(json.dumps(config, indent=2), encoding="utf-8")
     print(f"Wrote {APP_CONFIG_LOCAL}")
 
@@ -218,7 +230,9 @@ def write_template_files(server: str, overwrite: bool) -> None:
     templates = fetch_templates(server)
 
     LOCAL_TEMPLATES_RAW.write_text(json.dumps(templates, indent=2), encoding="utf-8")
-    LOCAL_TEMPLATES_SUMMARY.write_text(json.dumps([summarize_template(t) for t in templates], indent=2), encoding="utf-8")
+    LOCAL_TEMPLATES_SUMMARY.write_text(
+        json.dumps([summarize_template(t) for t in templates], indent=2), encoding="utf-8"
+    )
     print(f"Wrote {LOCAL_TEMPLATES_RAW}")
     print(f"Wrote {LOCAL_TEMPLATES_SUMMARY}")
 
@@ -235,13 +249,19 @@ def run_readiness(host_type: str) -> None:
     if not script.exists():
         return
     print("\nRunning readiness check...")
-    subprocess.call([
-        sys.executable,
-        str(script),
-        "--catalog", str(catalog),
-        "--template-overrides", str(TEMPLATE_OVERRIDES_LOCAL),
-        "--host-type", host_type,
-    ], cwd=str(APP_DIR))
+    subprocess.call(
+        [
+            sys.executable,
+            str(script),
+            "--catalog",
+            str(catalog),
+            "--template-overrides",
+            str(TEMPLATE_OVERRIDES_LOCAL),
+            "--host-type",
+            host_type,
+        ],
+        cwd=str(APP_DIR),
+    )
 
 
 def main() -> None:
@@ -250,7 +270,9 @@ def main() -> None:
     parser.add_argument("--host-type", default=None, choices=["alpine", "rhel9", "vpcs"])
     parser.add_argument("--output-dir", default=None)
     parser.add_argument("--theme", default=None)
-    parser.add_argument("--overwrite", action="store_true", help="Overwrite existing local config/template override files.")
+    parser.add_argument(
+        "--overwrite", action="store_true", help="Overwrite existing local config/template override files."
+    )
     parser.add_argument("--no-template-discovery", action="store_true", help="Only create app_config.local.json.")
     parser.add_argument("--no-readiness", action="store_true", help="Do not run readiness check at the end.")
     args = parser.parse_args()

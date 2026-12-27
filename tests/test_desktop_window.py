@@ -33,7 +33,8 @@ class DesktopWindowTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
         cls.folder = tempfile.TemporaryDirectory()
         lab = run_command(
-            APP_DIR, load_catalog(APP_DIR),
+            APP_DIR,
+            load_catalog(APP_DIR),
             ["--scenario", "l3_ospf_area_mismatch", "--name", "LAB", "--no-auto-config", "--no-push-endpoints"],
         )
         for name, content in lab.files.items():
@@ -63,8 +64,17 @@ class DesktopWindowTests(unittest.TestCase):
             self.app.processEvents()
         self.assertEqual(
             [tabs.tabText(index) for index in range(tabs.count())],
-            ["Practice", "Guided Learning", "Documents", "Configs", "Config Compare",
-             "Topology", "Consoles", "Lifecycle", "Reports"],
+            [
+                "Practice",
+                "Guided Learning",
+                "Documents",
+                "Configs",
+                "Config Compare",
+                "Topology",
+                "Consoles",
+                "Lifecycle",
+                "Reports",
+            ],
         )
 
     def test_lab_loads_without_warnings(self):

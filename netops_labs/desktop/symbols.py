@@ -57,14 +57,16 @@ def topology_icon_path(kind: str, settings: Dict[str, Any]) -> Optional[Path]:
     candidates = []
     if rel:
         candidates.append(rel)
-    candidates.extend({
-        "router": ["classic/router.svg", "router_red.svg", "vyos.svg", "juniper-vmx.svg"],
-        "switch": ["classic/ethernet_switch.svg", "classic/multilayer_switch.svg", "juniper-vqfx.svg"],
-        "endpoint": ["classic/computer.svg", "classic/vpcs_guest.svg", "mgmt_station.svg", "linux_guest.svg"],
-        "firewall": ["classic/firewall.svg", "classic/asa.svg", "fortinet.svg", "pan-vm-fw.svg"],
-        "cloud": ["classic/cloud.svg", "vRIN.svg", "loadbalancer.svg"],
-        "unknown": ["classic/qemu_guest.svg", "router_red.svg"],
-    }.get(kind, ["classic/qemu_guest.svg", "router_red.svg"]))
+    candidates.extend(
+        {
+            "router": ["classic/router.svg", "router_red.svg", "vyos.svg", "juniper-vmx.svg"],
+            "switch": ["classic/ethernet_switch.svg", "classic/multilayer_switch.svg", "juniper-vqfx.svg"],
+            "endpoint": ["classic/computer.svg", "classic/vpcs_guest.svg", "mgmt_station.svg", "linux_guest.svg"],
+            "firewall": ["classic/firewall.svg", "classic/asa.svg", "fortinet.svg", "pan-vm-fw.svg"],
+            "cloud": ["classic/cloud.svg", "vRIN.svg", "loadbalancer.svg"],
+            "unknown": ["classic/qemu_guest.svg", "router_red.svg"],
+        }.get(kind, ["classic/qemu_guest.svg", "router_red.svg"])
+    )
     seen: set[str] = set()
     for name in candidates:
         if not name or name in seen:

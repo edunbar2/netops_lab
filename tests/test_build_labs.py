@@ -34,8 +34,15 @@ class BuildLabTests(unittest.TestCase):
 
     def generate(self, scenario_id, out_dir):
         args = SimpleNamespace(
-            server="http://gns3.example:3080", host_type="alpine", name="lab", out=str(out_dir),
-            skip_template_port_check=True, start=False, push_config=False, push_endpoints=False, verify=False,
+            server="http://gns3.example:3080",
+            host_type="alpine",
+            name="lab",
+            out=str(out_dir),
+            skip_template_port_check=True,
+            start=False,
+            push_config=False,
+            push_endpoints=False,
+            verify=False,
         )
         with patch.object(client, "api", side_effect=fake_gns3_api), contextlib.redirect_stdout(io.StringIO()):
             build_project(args, self.catalog, self.env, scenario_id, self.catalog["scenarios"][scenario_id])
@@ -56,7 +63,9 @@ class BuildLabTests(unittest.TestCase):
                 step_ids = {step["id"] for step in steps}
                 hints = json.loads((lab_dir / "content" / "hints.json").read_text(encoding="utf-8"))
                 self.assertTrue(all(hint["step_id"] in step_ids for hint in hints))
-                self.assertNotIn("Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8"))
+                self.assertNotIn(
+                    "Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8")
+                )
 
     def test_rhel9_labs_run_on_a_rhel9_server(self):
         rhel9_labs = {sid: s for sid, s in self.build_labs.items() if sid.startswith("rhel9_")}

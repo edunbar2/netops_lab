@@ -25,8 +25,9 @@ from netops_labs.workspace.reports import build_generation_summary
 from netops_labs.workspace.writer import write_lab_files
 
 
-def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
-                  scenario_id: str, scenario: Dict[str, Any]) -> None:
+def build_project(
+    args: argparse.Namespace, catalog: Dict[str, Any], env: Any, scenario_id: str, scenario: Dict[str, Any]
+) -> None:
     topology_id = scenario["topology"]
     if topology_id not in catalog["topologies"]:
         raise SystemExit(f"Scenario {scenario_id} references unknown topology: {topology_id}")
@@ -110,7 +111,9 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
     )
 
     (out_dir / project_name / "generation_summary.md").write_text(
-        build_generation_summary(project_name, scenario_id, scenario, topology_id, out_dir / project_name, faulty_topology, args),
+        build_generation_summary(
+            project_name, scenario_id, scenario, topology_id, out_dir / project_name, faulty_topology, args
+        ),
         encoding="utf-8",
     )
 
@@ -125,13 +128,21 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
 
     if args.push_config:
         progress.step("Waiting for Cisco consoles and pushing faulty configs")
-        push_cisco_configs(project_name, faulty_topology, created_nodes, faulty_configs, out_dir, args.console_timeout, args.server)
+        push_cisco_configs(
+            project_name, faulty_topology, created_nodes, faulty_configs, out_dir, args.console_timeout, args.server
+        )
 
     if args.push_endpoints:
         progress.step("Waiting for supported endpoint consoles and pushing endpoint configs")
         push_endpoint_configs(
-            project_name, faulty_topology, created_nodes, faulty_configs, out_dir,
-            args.endpoint_timeout, args.server, args.host_type,
+            project_name,
+            faulty_topology,
+            created_nodes,
+            faulty_configs,
+            out_dir,
+            args.endpoint_timeout,
+            args.server,
+            args.host_type,
             linux_username=args.linux_endpoint_username,
             linux_password=args.linux_endpoint_password or "",
             linux_login_timeout=args.linux_endpoint_login_timeout,
@@ -139,7 +150,9 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
 
     if args.verify:
         progress.step("Collecting verification output")
-        collect_verification(project_name, faulty_topology, scenario, created_nodes, out_dir, args.console_timeout, args.server)
+        collect_verification(
+            project_name, faulty_topology, scenario, created_nodes, out_dir, args.console_timeout, args.server
+        )
 
     print(flush=True)
     print("Done.", flush=True)

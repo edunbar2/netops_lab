@@ -19,10 +19,22 @@ from netops_labs.workspace.topology_map import build_topology_map
 from netops_labs.workspace.walkthrough import build_scenario_context_notes, build_student_walkthrough
 
 
-def write_lab_files(out_dir: Path, project_name: str, scenario_id: str, scenario: Dict[str, Any],
-                    topology_id: str, clean_topology: Dict[str, Any], faulty_topology: Dict[str, Any],
-                    project: Dict[str, Any], node_map: Dict[str, Any], clean_configs: Dict[str, str],
-                    faulty_configs: Dict[str, str], host_type: str, catalog_path: str, catalog: Optional[Dict[str, Any]] = None) -> None:
+def write_lab_files(
+    out_dir: Path,
+    project_name: str,
+    scenario_id: str,
+    scenario: Dict[str, Any],
+    topology_id: str,
+    clean_topology: Dict[str, Any],
+    faulty_topology: Dict[str, Any],
+    project: Dict[str, Any],
+    node_map: Dict[str, Any],
+    clean_configs: Dict[str, str],
+    faulty_configs: Dict[str, str],
+    host_type: str,
+    catalog_path: str,
+    catalog: Optional[Dict[str, Any]] = None,
+) -> None:
     lab_dir = out_dir / project_name
     cfg_dir = lab_dir / "configs"
     clean_dir = lab_dir / "clean_configs"
@@ -50,35 +62,50 @@ def write_lab_files(out_dir: Path, project_name: str, scenario_id: str, scenario
             suffix = ".vpcs" if driver == "vpcs" else ".sh"
             (endpoint_dir / f"{node_name}{suffix}").write_text(faulty_configs[node_name], encoding="utf-8")
 
-    links = "\n".join("- " + l.get("label", f"{l['a']}:{l['a_adapter']} <-> {l['b']}:{l['b_adapter']}") for l in clean_topology.get("links", []))
+    links = "\n".join(
+        "- " + l.get("label", f"{l['a']}:{l['a_adapter']} <-> {l['b']}:{l['b_adapter']}")
+        for l in clean_topology.get("links", [])
+    )
     verify = "\n".join("- `" + cmd + "`" for cmd in scenario.get("verification", [])) or "- No commands listed."
-    fault_text = "\n".join(
-        f"- Device: `{f.get('device', 'unknown')}`; Fault: {f.get('fault', 'not specified')}; Fix: {f.get('fix', 'not specified')}"
-        for f in scenario.get("faults", [])
-    ) or "- No faults documented."
+    fault_text = (
+        "\n".join(
+            f"- Device: `{f.get('device', 'unknown')}`; Fault: {f.get('fault', 'not specified')}; Fix: {f.get('fix', 'not specified')}"
+            for f in scenario.get("faults", [])
+        )
+        or "- No faults documented."
+    )
 
     answer_key_obj = scenario.get("answer_key", {})
     answer_key_summary = ""
     if isinstance(answer_key_obj, dict):
         answer_key_summary = f"""## Root Cause
 
-{answer_key_obj.get('root_cause', 'Not documented.')}
+{answer_key_obj.get("root_cause", "Not documented.")}
 
 ## Fix Summary
 
-{answer_key_obj.get('fix_summary', 'Not documented.')}
+{answer_key_obj.get("fix_summary", "Not documented.")}
 """
     grading = scenario.get("grading_criteria", [])
     grading_text = "\n".join(f"- {item}" for item in grading) or "- No grading criteria documented."
 
     requirements = scenario.get("requirements", [])
-    requirements_text = "\n".join(f"{idx}. {item}" for idx, item in enumerate(requirements, start=1)) or "No explicit requirements listed."
+    requirements_text = (
+        "\n".join(f"{idx}. {item}" for idx, item in enumerate(requirements, start=1))
+        or "No explicit requirements listed."
+    )
 
     hints = scenario.get("hints", [])
-    hints_text = "\n".join(f"{idx}. {item}" for idx, item in enumerate(hints, start=1)) or "No hints are documented for this scenario yet."
+    hints_text = (
+        "\n".join(f"{idx}. {item}" for idx, item in enumerate(hints, start=1))
+        or "No hints are documented for this scenario yet."
+    )
 
     expected = scenario.get("expected_results", [])
-    expected_text = "\n".join(f"- {item}" for item in expected) or "Use the verification commands and answer key to confirm success."
+    expected_text = (
+        "\n".join(f"- {item}" for item in expected)
+        or "Use the verification commands and answer key to confirm success."
+    )
 
     lab_type = scenario.get("lab_type", "lab")
     story_action = "configuration requirements" if lab_type in {"skill-check", "build"} else "reported symptoms"
@@ -114,7 +141,7 @@ def write_lab_files(out_dir: Path, project_name: str, scenario_id: str, scenario
 7. Open `answer_key.md` only after you can explain what is wrong and why your fix should work.
 8. Compare against `answer_key_configs/` as the final reference. Treat those files as a grading reference, not as the starting point."""
 
-    brief = f"""# {scenario.get('title', scenario_id)}
+    brief = f"""# {scenario.get("title", scenario_id)}
 
 ## Scenario ID
 
@@ -139,10 +166,10 @@ Treat the symptom as a clue, not as the answer. First prove what is broken, then
 ## Metadata
 
 - Topology: `{topology_id}`
-- Domain: {scenario.get('domain', 'Unknown')}
-- Topic: {scenario.get('topic', 'Unknown')}
-- Difficulty: {scenario.get('difficulty', 'Unknown')}
-- Lab type: {scenario.get('lab_type', 'Unknown')}
+- Domain: {scenario.get("domain", "Unknown")}
+- Topic: {scenario.get("topic", "Unknown")}
+- Difficulty: {scenario.get("difficulty", "Unknown")}
+- Lab type: {scenario.get("lab_type", "Unknown")}
 - Catalog: `{catalog_path}`
 
 ## Requirements
@@ -202,7 +229,7 @@ Treat the symptom as a clue, not as the answer. First prove what is broken, then
 
     answer_details = build_answer_key_details(scenario)
 
-    answer = f"""# Answer Key - {scenario.get('title', scenario_id)}
+    answer = f"""# Answer Key - {scenario.get("title", scenario_id)}
 
 ## Scenario ID
 
@@ -219,14 +246,18 @@ Treat the symptom as a clue, not as the answer. First prove what is broken, then
 ## Node Metadata
 
 ```json
-{json.dumps({k: {'node_id': v.get('node_id'), 'console': v.get('console'), 'console_host': v.get('console_host')} for k, v in node_map.items()}, indent=2)}
+{json.dumps({k: {"node_id": v.get("node_id"), "console": v.get("console"), "console_host": v.get("console_host")} for k, v in node_map.items()}, indent=2)}
 ```
 """
     (lab_dir / "answer_key.md").write_text(answer, encoding="utf-8")
 
-    summary_args = argparse.Namespace(start=False, push_config=False, push_endpoints=False, verify=False, host_type=host_type)
+    summary_args = argparse.Namespace(
+        start=False, push_config=False, push_endpoints=False, verify=False, host_type=host_type
+    )
     (lab_dir / "generation_summary.md").write_text(
-        build_generation_summary(project_name, scenario_id, scenario, topology_id, lab_dir, faulty_topology, summary_args),
+        build_generation_summary(
+            project_name, scenario_id, scenario, topology_id, lab_dir, faulty_topology, summary_args
+        ),
         encoding="utf-8",
     )
 
@@ -263,7 +294,20 @@ Treat the symptom as a clue, not as the answer. First prove what is broken, then
         encoding="utf-8",
     )
     (lab_dir / "metadata.json").write_text(
-        json.dumps(build_lab_metadata(project_name, project, scenario_id, scenario, topology_id, faulty_topology, active_catalog, host_type, node_map), indent=2),
+        json.dumps(
+            build_lab_metadata(
+                project_name,
+                project,
+                scenario_id,
+                scenario,
+                topology_id,
+                faulty_topology,
+                active_catalog,
+                host_type,
+                node_map,
+            ),
+            indent=2,
+        ),
         encoding="utf-8",
     )
 

@@ -18,7 +18,9 @@ def md_numbered(items: List[str], fallback: str = "No items documented.") -> str
 
 
 def validation_markdown(results: List[Dict[str, str]]) -> str:
-    return "\n".join(f"- **{r['status']}**: {r['message']}" for r in results) or "- No validation results were produced."
+    return (
+        "\n".join(f"- **{r['status']}**: {r['message']}" for r in results) or "- No validation results were produced."
+    )
 
 
 def safe_list(value: Any) -> List[str]:

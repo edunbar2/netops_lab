@@ -127,6 +127,8 @@ class WorkspacePage(Panel):
             except Exception as exc:
                 workspace_warnings.append(f"{label}: {exc}")
         if workspace_warnings:
-            self.main_window.statusBar().showMessage("Loaded workspace with warnings: " + "; ".join(workspace_warnings[:2]))
+            self.main_window.statusBar().showMessage(
+                "Loaded workspace with warnings: " + "; ".join(workspace_warnings[:2])
+            )
         else:
             self.main_window.statusBar().showMessage(f"Loaded workspace: {self.session.last_lab_dir.name}")

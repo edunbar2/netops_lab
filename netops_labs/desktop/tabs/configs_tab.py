@@ -20,15 +20,21 @@ class ConfigsTab(WorkspaceTab):
 
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
-        self.config_set_combo = QComboBox(); self.device_combo = QComboBox()
-        controls.addWidget(QLabel("Config Set:")); controls.addWidget(self.config_set_combo)
-        controls.addWidget(QLabel("Device:")); controls.addWidget(self.device_combo)
+        self.config_set_combo = QComboBox()
+        self.device_combo = QComboBox()
+        controls.addWidget(QLabel("Config Set:"))
+        controls.addWidget(self.config_set_combo)
+        controls.addWidget(QLabel("Device:"))
+        controls.addWidget(self.device_combo)
         controls.addStretch(1)
         self.config_set_combo.currentTextChanged.connect(self.populate_devices)
         self.device_combo.currentTextChanged.connect(self.load_selected_config)
         layout.addLayout(controls)
-        self.config_view = QPlainTextEdit(); self.config_view.setReadOnly(True)
-        font = QFont("Courier New"); font.setStyleHint(QFont.Monospace); self.config_view.setFont(font)
+        self.config_view = QPlainTextEdit()
+        self.config_view.setReadOnly(True)
+        font = QFont("Courier New")
+        font.setStyleHint(QFont.Monospace)
+        self.config_view.setFont(font)
         layout.addWidget(self.config_view, 1)
 
     def apply_fonts(self, regular: QFont, monospace: QFont, scale: float) -> None:
@@ -60,7 +66,9 @@ class ConfigsTab(WorkspaceTab):
         cfg_dir = self.session.last_lab_dir / rel if self.session.last_lab_dir and rel else None
         names = []
         if cfg_dir and cfg_dir.exists():
-            files = sorted([p for p in cfg_dir.iterdir() if p.is_file() and p.suffix.lower() in {".cfg", ".txt", ".sh"}])
+            files = sorted(
+                [p for p in cfg_dir.iterdir() if p.is_file() and p.suffix.lower() in {".cfg", ".txt", ".sh"}]
+            )
             for path in files:
                 names.append(path.name)
                 self.device_combo.addItem(path.name, str(path))

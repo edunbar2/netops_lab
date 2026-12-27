@@ -10,8 +10,15 @@ from netops_labs.consoles.cisco import run_ios_commands_on_console, should_push_
 from netops_labs.consoles.telnet import require_telnetlib3, resolve_console_host, tcp_wait
 
 
-def collect_verification(project_name: str, topology: Dict[str, Any], scenario: Dict[str, Any],
-                         node_map: Dict[str, Dict[str, Any]], out_dir: Path, timeout: int, server_url: str) -> None:
+def collect_verification(
+    project_name: str,
+    topology: Dict[str, Any],
+    scenario: Dict[str, Any],
+    node_map: Dict[str, Dict[str, Any]],
+    out_dir: Path,
+    timeout: int,
+    server_url: str,
+) -> None:
     require_telnetlib3()
     verify_dir = out_dir / project_name / "verification_output"
     verify_dir.mkdir(parents=True, exist_ok=True)

@@ -9,11 +9,25 @@ from netops_labs.catalog.scenarios import is_legacy_scenario, scenario_concept_i
 
 def validate_catalog_qa(catalog: Dict[str, Any]) -> Dict[str, Any]:
     policy = catalog.get("qa_policy", {})
-    required = policy.get("required_fields", [
-        "title", "topology", "exam_blueprints", "domain", "topic", "difficulty",
-        "lab_type", "symptom", "faults", "verification", "hints",
-        "expected_results", "answer_key", "concept_id",
-    ])
+    required = policy.get(
+        "required_fields",
+        [
+            "title",
+            "topology",
+            "exam_blueprints",
+            "domain",
+            "topic",
+            "difficulty",
+            "lab_type",
+            "symptom",
+            "faults",
+            "verification",
+            "hints",
+            "expected_results",
+            "answer_key",
+            "concept_id",
+        ],
+    )
     skill_required = policy.get("skill_check_required_fields", ["requirements", "grading_criteria"])
 
     issues: List[Dict[str, str]] = []
@@ -27,26 +41,51 @@ def validate_catalog_qa(catalog: Dict[str, Any]) -> Dict[str, Any]:
         for field in required:
             value = scenario.get(field)
             if value is None or value == "" or value == [] or value == {}:
-                issues.append({"severity": "error", "scenario": sid, "field": field, "message": "Missing or empty required QA field"})
+                issues.append(
+                    {
+                        "severity": "error",
+                        "scenario": sid,
+                        "field": field,
+                        "message": "Missing or empty required QA field",
+                    }
+                )
 
         topology = scenario.get("topology")
         if topology and topology not in topology_ids:
-            issues.append({"severity": "error", "scenario": sid, "field": "topology", "message": f"Unknown topology {topology}"})
+            issues.append(
+                {"severity": "error", "scenario": sid, "field": "topology", "message": f"Unknown topology {topology}"}
+            )
 
         if scenario.get("lab_type") == "skill-check":
             for field in skill_required:
                 value = scenario.get(field)
                 if value is None or value == "" or value == [] or value == {}:
-                    issues.append({"severity": "error", "scenario": sid, "field": field, "message": "Missing skill-check QA field"})
+                    issues.append(
+                        {
+                            "severity": "error",
+                            "scenario": sid,
+                            "field": field,
+                            "message": "Missing skill-check QA field",
+                        }
+                    )
 
         answer_key = scenario.get("answer_key", {})
         if not isinstance(answer_key, dict):
-            issues.append({"severity": "error", "scenario": sid, "field": "answer_key", "message": "answer_key must be an object"})
+            issues.append(
+                {"severity": "error", "scenario": sid, "field": "answer_key", "message": "answer_key must be an object"}
+            )
         else:
             for field in ["root_cause", "fix_summary", "verification"]:
                 value = answer_key.get(field)
                 if value is None or value == "" or value == []:
-                    issues.append({"severity": "warning", "scenario": sid, "field": f"answer_key.{field}", "message": "Answer key field is missing or empty"})
+                    issues.append(
+                        {
+                            "severity": "warning",
+                            "scenario": sid,
+                            "field": f"answer_key.{field}",
+                            "message": "Answer key field is missing or empty",
+                        }
+                    )
 
     duplicate_concepts = {cid: ids for cid, ids in concept_ids.items() if len(ids) > 1}
     expected_variant_duplicates = 0
@@ -57,7 +96,14 @@ def validate_catalog_qa(catalog: Dict[str, Any]) -> Dict[str, Any]:
             expected_variant_duplicates += 1
         else:
             unexpected_duplicate_groups[cid] = ids
-            issues.append({"severity": "warning", "scenario": ",".join(ids), "field": "concept_id", "message": f"Multiple non-variant scenarios share concept_id {cid}"})
+            issues.append(
+                {
+                    "severity": "warning",
+                    "scenario": ",".join(ids),
+                    "field": "concept_id",
+                    "message": f"Multiple non-variant scenarios share concept_id {cid}",
+                }
+            )
 
     return {
         "scenario_entries": len(catalog.get("scenarios", {})),

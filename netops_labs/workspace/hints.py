@@ -13,7 +13,10 @@ def build_progressive_hints(scenario_id: str, scenario: Dict[str, Any]) -> str:
     supplied = [str(h) for h in scenario.get("hints", []) if h]
     title = scenario.get("title", scenario_id)
     commands = scenario_commands_for_guidance(scenario)[:8]
-    command_text = md_bullets([f"`{cmd}`" for cmd in commands], "- Use the verification commands listed for this lab, then inspect the relevant configuration section.")
+    command_text = md_bullets(
+        [f"`{cmd}`" for cmd in commands],
+        "- Use the verification commands listed for this lab, then inspect the relevant configuration section.",
+    )
     if supplied:
         specific = "\n\n".join(f"### Hint {idx}\n\n{hint}" for idx, hint in enumerate(supplied, start=1))
     else:
@@ -60,14 +63,29 @@ def build_hints_data(scenario_id: str, scenario: Dict[str, Any], steps: List[Dic
         # Spread the hints over the authored steps, in order.
         step_cycle = [steps[idx * len(steps) // len(hint_bodies)]["id"] for idx in range(len(hint_bodies))]
     else:
-        step_cycle = ["confirm-symptom", "map-topology", "inspect-topic-state", "compare-intended-actual", "apply-minimal-fix"]
+        step_cycle = [
+            "confirm-symptom",
+            "map-topology",
+            "inspect-topic-state",
+            "compare-intended-actual",
+            "apply-minimal-fix",
+        ]
     result = []
     for idx, body in enumerate(hint_bodies, 1):
-        result.append({
-            "id": f"hint-{idx}",
-            "step_id": step_cycle[min(idx - 1, len(step_cycle) - 1)],
-            "level": idx,
-            "title": f"Hint {idx}: " + ["Start with evidence", "Narrow the scope", "Use the topic model", "Compare intended vs actual", "Strong nudge"][min(idx - 1, 4)],
-            "body": str(body),
-        })
+        result.append(
+            {
+                "id": f"hint-{idx}",
+                "step_id": step_cycle[min(idx - 1, len(step_cycle) - 1)],
+                "level": idx,
+                "title": f"Hint {idx}: "
+                + [
+                    "Start with evidence",
+                    "Narrow the scope",
+                    "Use the topic model",
+                    "Compare intended vs actual",
+                    "Strong nudge",
+                ][min(idx - 1, 4)],
+                "body": str(body),
+            }
+        )
     return result

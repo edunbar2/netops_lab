@@ -35,17 +35,25 @@ class CompareTab(WorkspaceTab):
         self.compare_device_combo = QComboBox()
         refresh_btn = QPushButton("Refresh Devices")
         refresh_btn.clicked.connect(self.populate_compare_devices)
-        controls.addWidget(QLabel("Device:")); controls.addWidget(self.compare_device_combo)
-        controls.addWidget(refresh_btn); controls.addStretch(1)
+        controls.addWidget(QLabel("Device:"))
+        controls.addWidget(self.compare_device_combo)
+        controls.addWidget(refresh_btn)
+        controls.addStretch(1)
         layout.addLayout(controls)
         splitter = QSplitter(Qt.Horizontal)
-        self.compare_left = QPlainTextEdit(); self.compare_left.setReadOnly(True)
-        self.compare_right = QPlainTextEdit(); self.compare_right.setReadOnly(True)
-        self.compare_diff = configure_readable_text_edit(QTextEdit()); self.compare_diff.setReadOnly(True)
-        font = QFont("Courier New"); font.setStyleHint(QFont.Monospace)
-        self.compare_left.setFont(font); self.compare_right.setFont(font)
-        splitter.addWidget(self.compare_left); splitter.addWidget(self.compare_right)
-        splitter.setSizes([800,800])
+        self.compare_left = QPlainTextEdit()
+        self.compare_left.setReadOnly(True)
+        self.compare_right = QPlainTextEdit()
+        self.compare_right.setReadOnly(True)
+        self.compare_diff = configure_readable_text_edit(QTextEdit())
+        self.compare_diff.setReadOnly(True)
+        font = QFont("Courier New")
+        font.setStyleHint(QFont.Monospace)
+        self.compare_left.setFont(font)
+        self.compare_right.setFont(font)
+        splitter.addWidget(self.compare_left)
+        splitter.addWidget(self.compare_right)
+        splitter.setSizes([800, 800])
         layout.addWidget(splitter, 1)
         layout.addWidget(QLabel("Highlighted Diff"))
         layout.addWidget(self.compare_diff, 1)
@@ -83,10 +91,16 @@ class CompareTab(WorkspaceTab):
             self.compare_right.setPlainText("No comparable configs found.")
             return
         left_path = None
-        for d in [self.session.last_lab_dir / "startup_configs", self.session.last_lab_dir / "starter_configs", self.session.last_lab_dir / "blank_topology_configs"]:
+        for d in [
+            self.session.last_lab_dir / "startup_configs",
+            self.session.last_lab_dir / "starter_configs",
+            self.session.last_lab_dir / "blank_topology_configs",
+        ]:
             if (d / name).exists():
-                left_path = d / name; break
+                left_path = d / name
+                break
         right_path = self.session.last_lab_dir / "answer_key_configs" / name
+
         def read_or_note(path: Optional[Path], label: str) -> str:
             if path and path.exists():
                 try:
@@ -94,11 +108,20 @@ class CompareTab(WorkspaceTab):
                 except Exception as exc:
                     return f"Could not read {path}: {exc}"
             return f"No {label} config found for {name}."
+
         left_text = read_or_note(left_path, "starter")
         right_text = read_or_note(right_path if right_path.exists() else None, "answer-key")
         self.compare_left.setPlainText(left_text)
         self.compare_right.setPlainText(right_text)
         diff = difflib.HtmlDiff(wrapcolumn=120).make_table(
-            left_text.splitlines(), right_text.splitlines(), fromdesc="Starter", todesc="Answer Key", context=True, numlines=3
+            left_text.splitlines(),
+            right_text.splitlines(),
+            fromdesc="Starter",
+            todesc="Answer Key",
+            context=True,
+            numlines=3,
         )
-        self.compare_diff.setHtml("<style>table.diff{font-family:monospace;font-size:12px;} .diff_add{background:#14532d;} .diff_chg{background:#854d0e;} .diff_sub{background:#7f1d1d;}</style>" + diff)
+        self.compare_diff.setHtml(
+            "<style>table.diff{font-family:monospace;font-size:12px;} .diff_add{background:#14532d;} .diff_chg{background:#854d0e;} .diff_sub{background:#7f1d1d;}</style>"
+            + diff
+        )

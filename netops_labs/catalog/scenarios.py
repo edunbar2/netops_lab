@@ -44,20 +44,18 @@ def topologies_for_exam(catalog: Dict[str, Any], exam: Optional[str]) -> Dict[st
         for scenario in catalog["scenarios"].values()
         if exam_lower in [str(e).lower() for e in scenario.get("exam_blueprints", [])]
     }
-    return {
-        tid: topo
-        for tid, topo in catalog["topologies"].items()
-        if tid in matching_topology_ids
-    }
+    return {tid: topo for tid, topo in catalog["topologies"].items() if tid in matching_topology_ids}
 
 
 def topology_exam_summary(catalog: Dict[str, Any], topology_id: str) -> str:
-    exams = sorted({
-        exam
-        for scenario in catalog["scenarios"].values()
-        if scenario.get("topology") == topology_id
-        for exam in scenario.get("exam_blueprints", [])
-    })
+    exams = sorted(
+        {
+            exam
+            for scenario in catalog["scenarios"].values()
+            if scenario.get("topology") == topology_id
+            for exam in scenario.get("exam_blueprints", [])
+        }
+    )
     return ",".join(exams)
 
 
@@ -128,7 +126,9 @@ def scenario_lookup_title(catalog: Dict[str, Any], scenario_id: str) -> str:
     return scenario.get("title", scenario_id)
 
 
-def catalog_unique_concepts(catalog: Dict[str, Any], exam: Optional[str] = None, domain: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+def catalog_unique_concepts(
+    catalog: Dict[str, Any], exam: Optional[str] = None, domain: Optional[str] = None
+) -> Dict[str, Dict[str, Any]]:
     exam_lower = exam.lower() if exam else None
     domain_lower = domain.lower() if domain else None
     concepts: Dict[str, Dict[str, Any]] = {}

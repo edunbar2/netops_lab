@@ -83,6 +83,7 @@ def launch_gui_if_requested(launch_gui: bool, assume_yes: bool, legacy_tk: bool 
     print(f"\nLaunching {label}...")
     subprocess.Popen([sys.executable, "-m", ".".join(package.relative_to(APP_DIR).parts)], cwd=str(APP_DIR))
 
+
 def run_environment_check() -> int:
     """Conservative installer check mode."""
     print("NetOps Labs installer check")
@@ -120,9 +121,7 @@ def run_repair(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Install and configure NetOps Labs for first use."
-    )
+    parser = argparse.ArgumentParser(description="Install and configure NetOps Labs for first use.")
     parser.add_argument("--server", default=None, help="GNS3 server URL, for example http://localhost:3080")
     parser.add_argument("--host-type", choices=["alpine", "rhel9", "vpcs"], default=None)
     parser.add_argument("--output-dir", default=None, help="Generated lab output directory")
@@ -133,8 +132,12 @@ def main() -> int:
     parser.add_argument("--no-readiness", action="store_true", help="Skip environment readiness check")
     parser.add_argument("--launch-gui", action="store_true", help="Launch the GUI after setup")
     parser.add_argument("--check", action="store_true", help="Check local install/config state and exit")
-    parser.add_argument("--repair", action="store_true", help="Re-run setup and readiness checks without changing bundled files")
-    parser.add_argument("--legacy-tk", action="store_true", help="Launch the legacy Tk GUI instead of the PySide6 Qt GUI")
+    parser.add_argument(
+        "--repair", action="store_true", help="Re-run setup and readiness checks without changing bundled files"
+    )
+    parser.add_argument(
+        "--legacy-tk", action="store_true", help="Launch the legacy Tk GUI instead of the PySide6 Qt GUI"
+    )
     parser.add_argument("-y", "--yes", action="store_true", help="Accept installer defaults where possible")
     args = parser.parse_args()
 

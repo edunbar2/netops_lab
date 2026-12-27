@@ -4,6 +4,7 @@
 This tool does not contact GNS3. It checks catalog/topology consistency and catches
 interface/link mismatches before labs are generated.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -76,27 +77,39 @@ def audit_scenario(sid: str, scenario: Dict[str, Any], catalog: Dict[str, Any], 
         for side in ("a", "b"):
             node_name = link.get(side)
             if node_name not in nodes:
-                issues.append({"severity": "error", "scenario": sid, "message": f"link references unknown node {node_name!r}"})
+                issues.append(
+                    {"severity": "error", "scenario": sid, "message": f"link references unknown node {node_name!r}"}
+                )
                 continue
             node = nodes[node_name]
             if not should_review_node(node):
                 continue
             logical_raw = link.get(f"{side}_adapter")
             if logical_raw is None:
-                issues.append({"severity": "error", "scenario": sid, "message": f"link endpoint {node_name} is missing logical adapter index"})
+                issues.append(
+                    {
+                        "severity": "error",
+                        "scenario": sid,
+                        "message": f"link endpoint {node_name} is missing logical adapter index",
+                    }
+                )
                 continue
             template_key = resolve_node_template_key(node, host_type)
             template = templates.get(template_key, {})
-            expected_interface = interface_name_from_node_vars(node, int(logical_raw)) or interface_name_for_template(template, int(logical_raw))
+            expected_interface = interface_name_from_node_vars(node, int(logical_raw)) or interface_name_for_template(
+                template, int(logical_raw)
+            )
             configured = configured_interface_names(node)
             # If a device has explicit interface metadata, linked interfaces should appear in it.
             # Empty metadata is allowed for devices/templates that configure interfaces elsewhere.
             if configured and expected_interface not in configured:
-                issues.append({
-                    "severity": "warning",
-                    "scenario": sid,
-                    "message": f"{node_name} link uses {expected_interface}, but topology vars list {', '.join(sorted(configured))}",
-                })
+                issues.append(
+                    {
+                        "severity": "warning",
+                        "scenario": sid,
+                        "message": f"{node_name} link uses {expected_interface}, but topology vars list {', '.join(sorted(configured))}",
+                    }
+                )
     return issues
 
 
@@ -135,7 +148,9 @@ def main() -> int:
             for item in issues[:200]:
                 print(f"- {item['severity'].upper()} {item['scenario']}: {item['message']}")
             if len(issues) > 200:
-                print(f"... {len(issues) - 200} additional findings omitted from text output; use --json for full results.")
+                print(
+                    f"... {len(issues) - 200} additional findings omitted from text output; use --json for full results."
+                )
         else:
             print("PASS: no blocking lab consistency issues found.")
     return 1 if errors else 0

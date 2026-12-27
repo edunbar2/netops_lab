@@ -31,12 +31,18 @@ class AdvancedPage(Panel):
         super().__init__(main_window)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(page_header("Advanced Tools", "Power-user workflows that should remain available outside the guided lab path."))
+        layout.addWidget(
+            page_header(
+                "Advanced Tools", "Power-user workflows that should remain available outside the guided lab path."
+            )
+        )
 
         blank = QGroupBox("Generate Blank Topology")
         form = QFormLayout(blank)
-        self.blank_topology_combo = QComboBox(); self.blank_topology_combo.addItems(self.session.catalog_store.topologies_list())
-        self.blank_name = QLineEdit(); self.blank_name.setPlaceholderText("Optional project name")
+        self.blank_topology_combo = QComboBox()
+        self.blank_topology_combo.addItems(self.session.catalog_store.topologies_list())
+        self.blank_name = QLineEdit()
+        self.blank_name.setPlaceholderText("Optional project name")
         self.blank_no_auto = QCheckBox("Generate local/project scaffold only; do not start or push configs")
         self.blank_no_auto.setChecked(True)
         form.addRow("Topology", self.blank_topology_combo)
@@ -53,7 +59,8 @@ class AdvancedPage(Panel):
         audit_btn.clicked.connect(self.run_audit)
         tv.addWidget(audit_btn)
         layout.addWidget(tools)
-        self.advanced_output = QPlainTextEdit(); self.advanced_output.setReadOnly(True)
+        self.advanced_output = QPlainTextEdit()
+        self.advanced_output.setReadOnly(True)
         layout.addWidget(QLabel("Tool Output"))
         layout.addWidget(self.advanced_output, 1)
 
@@ -70,12 +77,14 @@ class AdvancedPage(Panel):
             args += ["--name", name]
         if self.blank_no_auto.isChecked():
             args += ["--no-auto-config", "--no-start", "--no-push-config", "--no-push-endpoints"]
+
         def done(code: int, output: str) -> None:
             if code == 0:
                 lab_dir = self.session.extract_lab_dir(output)
                 if lab_dir:
                     self.main_window.workspace_page.load_workspace(lab_dir)
                     self.main_window.stack.setCurrentIndex(1)
+
         self.main_window.run_command(args, self.advanced_output, done)
 
     def run_audit(self) -> None:

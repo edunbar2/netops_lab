@@ -51,7 +51,9 @@ class LabSession:
             if not path.is_absolute():
                 path = (APP_DIR / path).resolve()
             return path
-        candidates = sorted(self.output_dir().glob("*"), key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True)
+        candidates = sorted(
+            self.output_dir().glob("*"), key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True
+        )
         return candidates[0] if candidates else None
 
     def deployment_metadata(self) -> Dict[str, Any]:
@@ -60,7 +62,9 @@ class LabSession:
     def gns3_server_for_lab(self) -> str:
         deployment = self.deployment_metadata()
         project = self.workspace_metadata.get("project", {}) if self.workspace_metadata else {}
-        return str(deployment.get("gns3_server") or project.get("gns3_server") or self.settings.get("gns3_server") or "").strip()
+        return str(
+            deployment.get("gns3_server") or project.get("gns3_server") or self.settings.get("gns3_server") or ""
+        ).strip()
 
     def gns3_project_id_for_lab(self) -> str:
         deployment = self.deployment_metadata()

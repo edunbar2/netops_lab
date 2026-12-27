@@ -50,6 +50,19 @@ class GeneratedLabTests(unittest.TestCase):
         # The desktop app reads this line to open the finished lab.
         self.assertIn("Local files: <output>/LAB", self.lab.printed.replace("\\", "/"))
 
+    def test_asav_console_is_switched_to_its_screen(self):
+        lab = run_command(
+            APP_DIR,
+            self.catalog,
+            ["--scenario", "senk_asav_inside_outside_nat", "--name", "LAB", "--no-auto-config", "--no-push-endpoints"],
+        )
+        changes = [request["body"] for request in lab.requests if request["method"] == "PUT"]
+        self.assertEqual(changes, [{"console_type": "vnc"}])
+        nodes = json.loads(lab.files["LAB/metadata.json"])["deployment"]["nodes"]
+        self.assertEqual(nodes["ASAV1"]["console_type"], "vnc")
+        self.assertGreater(nodes["ASAV1"]["console"], 5900)
+        self.assertEqual(nodes["EDGE1"]["console_type"], "telnet")
+
 
 if __name__ == "__main__":
     unittest.main()

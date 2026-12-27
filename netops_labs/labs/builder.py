@@ -6,7 +6,7 @@ import argparse
 import copy
 import random
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
@@ -17,6 +17,7 @@ from netops_labs.gns3.templates import validate_topology_ports_against_live_temp
 from netops_labs.labs.config_rendering import render_configs
 from netops_labs.labs.faults import apply_data_patches, apply_text_patches
 from netops_labs.labs.progress import ProgressReporter
+from netops_labs.paths import PUSH_PROBLEMS_FILE
 from netops_labs.workspace.reports import build_generation_summary
 from netops_labs.workspace.writer import write_lab_files
 
@@ -99,15 +100,16 @@ def build_project(
     if args.start or args.push_config or args.push_endpoints or args.verify:
         start_nodes(args.server, project_id, created_nodes, progress)
 
+    problems: List[str] = []
     if args.push_config:
         progress.step("Waiting for Cisco consoles and pushing faulty configs")
-        push_cisco_configs(
+        problems += push_cisco_configs(
             project_name, faulty_topology, created_nodes, faulty_configs, out_dir, args.console_timeout, args.server
         )
 
     if args.push_endpoints:
         progress.step("Waiting for supported endpoint consoles and pushing endpoint configs")
-        push_endpoint_configs(
+        problems += push_endpoint_configs(
             project_name,
             faulty_topology,
             created_nodes,
@@ -116,6 +118,7 @@ def build_project(
             args.endpoint_timeout,
             args.server,
             args.host_type,
+            catalog["templates"],
             linux_username=args.linux_endpoint_username,
             linux_password=args.linux_endpoint_password or "",
             linux_login_timeout=args.linux_endpoint_login_timeout,
@@ -127,16 +130,27 @@ def build_project(
             project_name, faulty_topology, scenario, created_nodes, out_dir, args.console_timeout, args.server
         )
 
-    print_result(args, project_name, project_id, out_dir / project_name)
+    if problems:
+        (out_dir / project_name / PUSH_PROBLEMS_FILE).write_text(
+            "# Push problems\n\n" + "".join(f"- {problem}\n" for problem in problems), encoding="utf-8"
+        )
+    print_result(args, project_name, project_id, out_dir / project_name, problems)
 
 
-def print_result(args: argparse.Namespace, project_name: str, project_id: str, lab_dir: Path) -> None:
+def print_result(
+    args: argparse.Namespace, project_name: str, project_id: str, lab_dir: Path, problems: List[str]
+) -> None:
     print(flush=True)
-    print("Done.", flush=True)
+    print("Done, but with problems." if problems else "Done.", flush=True)
     print(f"GNS3 project: {project_name}", flush=True)
     print(f"Project ID: {project_id}", flush=True)
     print(f"Local files: {lab_dir}", flush=True)
     print(f"Generation summary: {lab_dir / 'generation_summary.md'}", flush=True)
+    if problems:
+        print(f"Some device setup did not work. This list is also in {lab_dir / PUSH_PROBLEMS_FILE}:", flush=True)
+        for problem in problems:
+            print(f"- {problem}", flush=True)
+        return
     if args.push_config:
         print("Cisco configs were pushed automatically where supported.", flush=True)
     else:

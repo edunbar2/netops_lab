@@ -1,7 +1,10 @@
 !
 hostname {{ hostname }}
-no ip domain-lookup
-ip domain-name {{ domain_name | default("lab.local") }}
+no ip domain lookup
+{# A lab can set domain_name to null to leave the domain name out. #}
+{% if domain_name | default("lab.local") %}
+ip domain name {{ domain_name | default("lab.local") }}
+{% endif %}
 service timestamps debug datetime msec
 service timestamps log datetime msec
 !

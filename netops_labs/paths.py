@@ -46,3 +46,6 @@ EXAMPLE_SETTINGS = APP_DIR / "config" / "app_config.example.json"
 LOCAL_SETTINGS = USER_APP_DIR / "config" / "app_config.local.json"
 SYMBOLS_DIR = APP_DIR / "assets" / "symbols"
 DEFAULT_OUTPUT_DIR = USER_APP_DIR / "generated_labs"
+
+# Written to a lab folder when some device setup did not work.
+PUSH_PROBLEMS_FILE = "push_problems.md"

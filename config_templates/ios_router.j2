@@ -1,4 +1,9 @@
 {% include "ios_common_header.j2" %}
+{# CEF is off by default on IOL3, and VRFs and next-hop static routes need it. A lab can set ip_cef to false. #}
+{% if ip_cef | default(node.template == "iol3") %}
+ip cef
+!
+{% endif %}
 {% if ipv6_unicast_routing | default(false) %}
 ipv6 unicast-routing
 !
@@ -24,11 +29,15 @@ interface {{ intf.name }}
 {% for static in static_routes | default([]) %}
 ip route {{ static }}
 {% endfor %}
-{% if static_routes is defined and static_routes|length > 0 %}!{% endif %}
+{% if static_routes | default([]) %}
+!
+{% endif %}
 {% for static in ipv6_static_routes | default([]) %}
 ipv6 route {{ static }}
 {% endfor %}
-{% if ipv6_static_routes is defined and ipv6_static_routes|length > 0 %}!{% endif %}
+{% if ipv6_static_routes | default([]) %}
+!
+{% endif %}
 {% for ospf in ospf_processes | default([]) %}
 router ospf {{ ospf.process_id }}
 {% if ospf.router_id is defined %} router-id {{ ospf.router_id }}

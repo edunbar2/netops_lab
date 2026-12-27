@@ -19,6 +19,7 @@ from netops_labs.catalog.loader import apply_template_overrides, load_catalog
 from netops_labs.catalog.quality_report import print_qa_report
 from netops_labs.catalog.scenarios import choose_scenario
 from netops_labs.catalog.study_plans import list_study_plan
+from netops_labs.consoles.endpoints import LINUX_LOGIN_TIMEOUT
 from netops_labs.gns3.client import GNS3_DEFAULT
 from netops_labs.labs.blank_topology import build_blank_topology_project
 from netops_labs.labs.builder import build_project
@@ -165,16 +166,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--linux-endpoint-username",
         default=None,
-        help="Linux endpoint console username. Default: root for Alpine/RHEL9.",
+        help="Linux endpoint console username. Default: the login of the node's template, else root.",
     )
     parser.add_argument(
-        "--linux-endpoint-password", default="", help="Linux endpoint console password. Default: blank."
+        "--linux-endpoint-password",
+        default="",
+        help="Linux endpoint console password. Default: the login of the node's template, else blank.",
     )
     parser.add_argument(
         "--linux-endpoint-login-timeout",
         type=int,
-        default=90,
-        help="Linux endpoint login/shell wait timeout in seconds. Default: 90.",
+        default=LINUX_LOGIN_TIMEOUT,
+        help=f"Linux endpoint login/shell wait timeout in seconds. Default: {LINUX_LOGIN_TIMEOUT}.",
     )
     parser.add_argument("--console-timeout", type=int, default=420, help="Seconds to wait for each console.")
     return parser

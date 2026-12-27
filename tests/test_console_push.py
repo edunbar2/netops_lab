@@ -1,0 +1,176 @@
+"""Push configs to scripted consoles that answer like real devices."""
+
+import socketserver
+import tempfile
+import threading
+import time
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+
+from support.fake_gns3 import HOST, TELNET_NEGOTIATION
+
+from netops_labs.consoles.cisco import push_cisco_configs
+from netops_labs.consoles.endpoints import choose_linux_login, endpoint_push_driver, push_endpoint_configs
+from netops_labs.consoles.rejections import find_rejected_commands
+
+RHEL9 = {"default_username": "cloud-user", "default_password": "redhat"}
+REJECTION = "               ^\r\n% Invalid input detected at '^' marker.\r\n\r\n"
+
+
+class ScriptedConsole(socketserver.ThreadingTCPServer):
+    """Passes each line typed to `answer`, which returns the text to show."""
+
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(self, greeting, answer):
+        super().__init__((HOST, 0), _ScriptedHandler)
+        self.greeting = greeting
+        self.answer = answer
+        self.typed = []
+        threading.Thread(target=self.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
+
+    def __exit__(self, *args):
+        self.shutdown()
+        super().__exit__(*args)
+
+    @property
+    def node(self):
+        return {"console": self.server_address[1], "console_host": HOST}
+
+
+class _ScriptedHandler(socketserver.StreamRequestHandler):
+    def handle(self):
+        try:
+            self.wfile.write(self.server.greeting.encode())
+            for raw in self.rfile:
+                line = TELNET_NEGOTIATION.sub(b"", raw).strip(b"\r\n\x00").decode()
+                self.server.typed.append(line)
+                self.wfile.write(self.server.answer(line).encode())
+        except OSError:
+            pass
+
+
+def linux_login_console(username, password, sudo_password=None):
+    """A getty: an empty line at the password prompt is a failed login, as on a real server."""
+    state = {"at": "login", "user": ""}
+    login = "\r\nlocalhost login: "
+    shell = "\x1b[?2004h[user@localhost ~]$ "
+
+    def answer(line):
+        if state["at"] == "login":
+            if not line:
+                return login
+            state.update(at="password", user=line)
+            return f"{line}\r\nPassword: "
+        if state["at"] == "password":
+            if (state["user"], line) != (username, password):
+                state["at"] = "login"
+                return f"\r\nLogin incorrect\r\n{login}"
+            state["at"] = "shell"
+            return f"\r\nLast login: Sat Dec 26 10:00:00 on ttyS0\r\n{shell}"
+        if state["at"] == "sudo":
+            time.sleep(1.5)  # Checking a password takes a moment.
+            state["at"] = "shell"
+            return f"\r\n{shell}"
+        if line == "sudo true" and sudo_password:
+            state["at"] = "sudo"
+            return f"{line}\r\n[sudo] password for {username}: "
+        return f"{line}\r\n{shell}"
+
+    return ScriptedConsole(login, answer)
+
+
+class LinuxEndpointTests(unittest.TestCase):
+    node_def = {"template": "rhel9", "device_os": "linux", "push_config": False}
+
+    def push(self, console, username="root", password=""):
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            problems = push_endpoint_configs(
+                "LAB",
+                {"nodes": {"SRV": self.node_def}},
+                {"SRV": console.node},
+                {"SRV": "sudo nmcli con up LAB\n"},
+                Path(folder),
+                5,
+                "http://gns3.example",
+                "alpine",
+                {"rhel9": RHEL9},
+                linux_username=username,
+                linux_password=password,
+                linux_login_timeout=10,
+            )
+            self.log = Path(folder, "LAB", "endpoint_push_logs", "SRV_endpoint_push.log").read_text(encoding="utf-8")
+            return problems
+
+    def test_logs_in_with_the_templates_own_login(self):
+        with linux_login_console("cloud-user", "redhat") as console:
+            self.assertEqual(self.push(console), [])
+        self.assertIn("sudo nmcli con up LAB", console.typed)
+
+    def test_answers_the_sudo_password_before_the_script(self):
+        with linux_login_console("cloud-user", "redhat", sudo_password="redhat") as console:
+            self.assertEqual(self.push(console), [])
+        start = console.typed.index("sudo true")
+        self.assertEqual(console.typed[start : start + 3], ["sudo true", "redhat", "sudo nmcli con up LAB"])
+
+    def test_refused_login_is_reported_and_nothing_is_typed(self):
+        with linux_login_console("cloud-user", "changed") as console:
+            problems = self.push(console)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("login as cloud-user was refused", problems[0])
+        self.assertIn("Login incorrect", self.log)
+        self.assertNotIn("redhat", problems[0] + self.log)
+        self.assertNotIn("sudo nmcli con up LAB", console.typed)
+
+    def test_chosen_login_wins_over_the_template(self):
+        self.assertEqual(choose_linux_login(RHEL9, "root", ""), ("cloud-user", "redhat"))
+        self.assertEqual(choose_linux_login(RHEL9, None, ""), ("cloud-user", "redhat"))
+        self.assertEqual(choose_linux_login(RHEL9, "root", "secret"), ("root", "secret"))
+        self.assertEqual(choose_linux_login(RHEL9, "eric", ""), ("eric", ""))
+        self.assertEqual(choose_linux_login({}, None, ""), ("root", ""))
+
+    def test_hosts_marked_rhel_are_set_up(self):
+        node = {"template": "host", "device_os": "rhel"}
+        self.assertEqual(endpoint_push_driver(node, "alpine"), "linux-shell")
+        self.assertEqual(endpoint_push_driver(node, "rhel9"), "linux-shell")
+        self.assertEqual(endpoint_push_driver(node, "vpcs"), "vpcs")
+
+
+class RejectedCommandTests(unittest.TestCase):
+    def test_push_reports_what_the_router_refused(self):
+        def answer(line):
+            return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
+
+        with ScriptedConsole("\r\nR1#", answer) as console, tempfile.TemporaryDirectory() as folder:
+            with redirect_stdout(StringIO()):
+                problems = push_cisco_configs(
+                    "LAB",
+                    {"nodes": {"R1": {"device_os": "ios"}}},
+                    {"R1": console.node},
+                    {"R1": "hostname R1\nbad command\nend\n"},
+                    Path(folder),
+                    5,
+                    "http://gns3.example",
+                )
+        self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
+
+    def test_log_messages_and_remarks_are_not_rejections(self):
+        log = (
+            "R1(config)#crypto key generate rsa modulus 2048\r\n"
+            "The name for the keys will be: R1.lab.local\r\n\r\n"
+            "% The key modulus size is 2048 bits\r\n% Generating 2048 bit RSA keys...\r\n[OK]\r\n"
+            "%LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up\r\n"
+            "*Dec 27 10:00:00.000: %SYS-5-CONFIG_I: Configured from console by console\r\n"
+            "R1(config)#interface Ethernet0/0\r\nR1(config-if)#vrf forwarding RED\r\n"
+            "% VRF RED does not exist or does not have a RD.\r\n"
+        )
+        self.assertEqual(
+            find_rejected_commands(log), [("vrf forwarding RED", "% VRF RED does not exist or does not have a RD.")]
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

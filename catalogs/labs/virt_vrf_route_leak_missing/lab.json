@@ -38,8 +38,9 @@
     "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "show ip route vrf USERS has a BGP route to 10.30.30.0/24. It can take a minute to appear.",
+    "USER_PC reaches 10.30.30.101.",
+    "USER_PC still does not reach 10.20.20.101."
   ],
   "answer_key": {
     "root_cause": "The USERS VRF does not import the routes that SHARED exports, so it has no route to 10.30.30.0/24.",

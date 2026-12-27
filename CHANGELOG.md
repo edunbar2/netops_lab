@@ -6,7 +6,7 @@ Several networks that many labs share had a mistake of their own, so their labs 
 
 - Advanced routing: the core router no longer has a static route that hides the branch network. The branch networks reach OSPF only by redistribution, so the redistribution labs lose routes as they say. BGP passes the branch networks on to the provider. The summary now stands between two OSPF areas, so its mask has an effect.
 - ISP WAN: the two provider routers now pass on routes that the other one can use, so customers of different providers reach each other. The lab about an unreachable next hop now has that fault, instead of a session that never starts.
-- VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had.
+- VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
 - The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
 
 ## Unreleased - Five more CCNA walkthroughs

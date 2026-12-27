@@ -11,7 +11,8 @@ ipv6 unicast-routing
 {# A VRF has to exist before an interface can join it. #}
 {% for vrf in vrfs | default([]) %}
 ip vrf {{ vrf.name }}
- rd {{ vrf.rd }}
+{% if vrf.rd is defined %} rd {{ vrf.rd }}
+{% endif -%}
 {% for line in vrf.lines | default([]) %} {{ line }}
 {% endfor -%}
 !

@@ -205,6 +205,20 @@ class RenderedConfigTests(unittest.TestCase):
                 self.assertNotRegex(config, r"\n ip address .*\n(?: .*\n)* ip vrf forwarding ", scenario_id)
                 self.assertNotRegex(config, r"\nip route vrf ", scenario_id)
 
+    def test_no_vrf_gets_a_route_distinguisher_twice(self):
+        """IOS refuses the second one, and then also refuses the address family of that VRF."""
+        for scenario_id, lab in self.labs.items():
+            for configs in lab:
+                for device, config in configs.items():
+                    values = re.findall(r"^ rd (\S+)$", config, re.MULTILINE)
+                    self.assertEqual(len(values), len(set(values)), f"{scenario_id} {device}")
+        for scenario_id in ("virt_vrf_rd_duplicate", "virt_vrf_rd_duplicate_iosv"):
+            starting, finished = (configs["VRF_RTR"] for configs in self.labs[scenario_id])
+            self.assertIn("\nip vrf SERVERS\n route-target ", starting)
+            self.assertNotIn("address-family ipv4 vrf SERVERS", starting)
+            self.assertIn("\nip vrf SERVERS\n rd 65000:20\n", finished)
+            self.assertIn("address-family ipv4 vrf SERVERS", finished)
+
     def test_policies_are_attached_after_they_are_defined(self):
         definitions = {
             r"^ service-policy (?:input|output) (\S+)": "policy-map {}",

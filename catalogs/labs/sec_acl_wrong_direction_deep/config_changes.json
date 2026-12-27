@@ -8,5 +8,15 @@
         "ip access-group USER_TO_SERVER in"
       ]
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "CORE1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "ip access-group USER_TO_SERVER in"
+      ]
+    }
   ]
 }

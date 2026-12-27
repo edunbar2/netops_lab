@@ -19,7 +19,7 @@ APP_DIR = INSTALL_DIR.parent
 REQUIREMENTS = INSTALL_DIR / "requirements.txt"
 SETUP_SCRIPT = INSTALL_DIR / "setup_environment.py"
 QT_GUI_PACKAGE = APP_DIR / "netops_labs" / "desktop"
-TK_GUI_PACKAGE = APP_DIR / "legacy_tk"
+TK_GUI_PACKAGE = APP_DIR / "netops_labs" / "legacy_tk"
 
 
 def yes_no(prompt: str, default: bool = True) -> bool:
@@ -161,7 +161,7 @@ def main() -> int:
 
     print("\nInstall/setup complete.")
     print("Default GUI for the 3.0 line is the PySide6 Qt interface: python3 -m netops_labs.desktop")
-    print("Legacy Tk GUI remains available with: python3 -m legacy_tk")
+    print("Legacy Tk GUI remains available with: python3 -m netops_labs.legacy_tk")
     print("Default generation behavior now starts nodes, pushes Cisco configs, and pushes supported endpoint configs.")
     print("Disable endpoint push with --no-push-endpoints / --skip-endpoints or by clearing it in the GUI settings.")
     return 0

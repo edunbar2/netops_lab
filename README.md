@@ -10,8 +10,7 @@ Existing 3.x generated labs and local metadata remain supported.
 
 | Directory | What it holds |
 | --- | --- |
-| `netops_labs/` | The app. `catalog`, `gns3`, `consoles`, `labs` and `workspace` make up the generator; `desktop` is the window. |
-| `legacy_tk/` | The older Tk window, kept as a fallback. |
+| `netops_labs/` | The app. `catalog`, `gns3`, `consoles`, `labs` and `workspace` make up the generator; `desktop` is the window, and `legacy_tk` the older Tk window kept as a fallback. |
 | `launchers/` | Start files for macOS, Linux and Windows. |
 | `install/` | First-run setup and the requirements files. |
 | `tools/` | Catalog checks and package builds. |
@@ -39,7 +38,7 @@ python3 -m netops_labs.desktop
 Launch the legacy Tk GUI if needed:
 
 ```bash
-python3 -m legacy_tk
+python3 -m netops_labs.legacy_tk
 ```
 
 Install and launch the default Qt GUI:

@@ -21,7 +21,7 @@ This installs the normal project requirements plus PySide6.
 Stable GUI:
 
 ```bash
-python3 -m legacy_tk
+python3 -m netops_labs.legacy_tk
 ```
 
 Experimental Qt GUI:

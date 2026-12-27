@@ -10,7 +10,7 @@ python3 -m netops_labs.desktop
 The legacy Tk GUI remains available during the transition:
 
 ```bash
-python3 -m legacy_tk
+python3 -m netops_labs.legacy_tk
 ```
 
 The Qt GUI is intended to become the foundation for guided learning, richer Lab Workspace views, topology-map tables, config inspection, validation reporting, and future side-by-side config comparison.

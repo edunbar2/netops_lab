@@ -1,0 +1,368 @@
+<script lang="ts">
+  import { itemAddress, type Item, type Module, type PathItem } from '#lib/api.ts';
+
+  let { data } = $props();
+
+  const track = $derived(data.track);
+  const items = $derived(track.modules.flatMap((module) => module.items));
+  const next = $derived(items.find((item) => !item.done));
+  const running = $derived(data.sessions.find((session) => session.lab.place?.track === track.id));
+  const timeLeft = $derived.by(() => {
+    const minutes = items.reduce((total, item) => total + (item.done ? 0 : item.minutes), 0);
+    if (!minutes) return 'all done';
+    return minutes < 90 ? `about ${minutes} minutes left` : `about ${Math.round(minutes / 60)} hours left`;
+  });
+
+  const labsIn = (module: Module) => module.items.filter((item) => item.kind === 'lab');
+  const isDone = (module: Module) => module.items.every((item) => item.done);
+  const isCurrent = (module: Module) => next !== undefined && module.items.includes(next);
+  function progressOf(module: Module) {
+    if (isDone(module)) return 'Done';
+    const labs = labsIn(module);
+    const done = labs.filter((lab) => lab.done).length;
+    return done ? `${done} of ${labs.length} labs` : `${labs.length} labs`;
+  }
+  const percentOf = (module: Module) =>
+    (100 * module.items.filter((item) => item.done).length) / Math.max(module.items.length, 1);
+
+  // The module that holds the next item starts open.
+  let chosen = $state<Record<string, string>>({});
+  const open = $derived(chosen[track.id] ?? (track.modules.find(isCurrent) ?? track.modules[0])?.title);
+</script>
+
+<svelte:head><title>{track.name} | NetOps Labs</title></svelte:head>
+
+{#snippet row(item: PathItem)}
+  <a class={['item', { next: item === next, done: item.done }]} href={itemAddress(item)}>
+    <span class="mark {item.kind}">
+      {#if item.kind === 'lesson'}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M3 4h8M3 7h8M3 10h5" /></svg>
+      {:else if item.done}✓{/if}
+    </span>
+    <span>{item.title}{#if item.done}<span class="for-readers">, done</span>{/if}</span>
+    <span class="small topic">{item.kind === 'lesson' ? 'Lesson' : item.topic}</span>
+    <span class="small minutes">{item.minutes} min</span>
+  </a>
+{/snippet}
+
+<div class="banner">
+  <div>
+    <a href="/">All tracks</a>
+    <h1>{track.name}</h1>
+    <p class="introduction">{track.introduction || track.summary}</p>
+    {#if track.modules.length}
+      <div
+        class="progress"
+        role="img"
+        aria-label="{track.labs_done} of {track.lab_count} labs done"
+        style:grid-template-columns={track.modules.map((module) => `${module.items.length}fr`).join(' ')}
+      >
+        {#each track.modules as module}<span style:--done="{percentOf(module)}%"></span>{/each}
+      </div>
+      <p>{track.labs_done} of {track.lab_count} labs done, {timeLeft}</p>
+    {/if}
+  </div>
+</div>
+
+<main class="page">
+  <ol class="plain-list">
+    {#each track.modules as module, index (module.title)}
+      {const isOpen = $derived(module.title === open)}
+      <li class={{ done: isDone(module), current: isCurrent(module) }}>
+        <h2>
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            onclick={() => (chosen[track.id] = isOpen ? '' : module.title)}
+          >
+            <span class="number">{isDone(module) ? '✓' : index + 1}</span>
+            <span class="name">{module.title}</span>
+            <span class="count">{progressOf(module)}</span>
+          </button>
+        </h2>
+        <div class="inside">
+          <p class="muted">{module.goal}</p>
+          {#if isOpen}
+            <div class="items">{#each module.items as item (item.id)}{@render row(item)}{/each}</div>
+          {/if}
+        </div>
+      </li>
+    {:else}
+      <li class="muted">The path for this track is still being written.</li>
+    {/each}
+  </ol>
+
+  <aside>
+    {#if running}
+      <section class="up-next">
+        <h2>Up next</h2>
+        <p class="title">{running.lab.title}</p>
+        <p>
+          {#if running.status !== 'ready'}
+            Starting up
+          {:else if running.mode === 'guided' && running.step < running.step_count}
+            Step {running.step + 1} of {running.step_count}, still running
+          {:else}
+            Still running
+          {/if}
+        </p>
+        <a class="button primary" href={running.status === 'ready' ? `/sessions/${running.id}` : `/labs/${running.lab.id}`}>
+          Resume lab
+        </a>
+      </section>
+    {:else if next}
+      <section class="up-next">
+        <h2>Up next</h2>
+        <p class="title">{next.title}</p>
+        <p>A {next.kind}, about {next.minutes} minutes</p>
+        <a class="button primary" href={itemAddress(next)}>{next.kind === 'lab' ? 'Go to the lab' : 'Read the lesson'}</a>
+      </section>
+    {/if}
+    {#if track.extra_practice.length}
+      <section>
+        <h2>Extra practice</h2>
+        <p class="muted">Build these from scratch when you want more.</p>
+        <ul class="plain-list">
+          {#each track.extra_practice as item (item.id)}<li><a href={itemAddress(item)}>{item.title}</a></li>{/each}
+        </ul>
+      </section>
+    {/if}
+  </aside>
+</main>
+
+<style>
+  .banner {
+    background: var(--banner);
+    color: var(--banner-text);
+  }
+  .banner > div {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px 24px 44px;
+  }
+  .banner a {
+    color: var(--banner-link);
+  }
+  .banner a:hover,
+  h1 {
+    color: #fff;
+  }
+  h1 {
+    margin-top: 8px;
+    font-size: clamp(36px, 4.6vw, 58px);
+  }
+  .introduction {
+    max-width: 60ch;
+    margin-top: 12px;
+    font-size: 18px;
+  }
+  .progress {
+    display: grid;
+    gap: 5px;
+    margin: 28px 0 10px;
+  }
+  .progress span {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #2fc6d3 var(--done), #2b585d var(--done));
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 56px;
+    align-items: start;
+  }
+  ol > li {
+    position: relative;
+    padding-bottom: 18px;
+  }
+  /* The cable between the module numbers. */
+  ol > li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 44px;
+    bottom: -14px;
+    width: 6px;
+    background: var(--line);
+  }
+  ol > li.done:not(:last-child)::before {
+    background: var(--cable);
+  }
+  h2 button {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .number {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 3px solid var(--line);
+    border-radius: 50%;
+    background: var(--background);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .current .number {
+    border-color: var(--button);
+    background: var(--button);
+    color: var(--button-text);
+  }
+  .done .number {
+    border-color: var(--cable);
+    background: var(--cable);
+    color: var(--on-cable);
+  }
+  .name {
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .count {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .inside {
+    padding-left: 62px;
+  }
+  .items {
+    margin: 14px 0 10px -12px;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 150px 60px;
+    gap: 14px;
+    align-items: center;
+    min-height: 50px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 9px;
+    color: var(--ink);
+    font-weight: 450;
+    text-decoration: none;
+  }
+  .item:hover {
+    background: var(--surface);
+  }
+  .item.next {
+    background: var(--accent-soft);
+    font-weight: 650;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .mark.lesson {
+    border-radius: 5px;
+  }
+  .mark path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .next .mark {
+    border-color: var(--accent);
+  }
+  .item.done .mark {
+    border-color: var(--cable);
+    background: var(--cable);
+    color: var(--on-cable);
+  }
+  .small {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .minutes {
+    text-align: right;
+  }
+  .for-readers {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  aside {
+    display: grid;
+    gap: 30px;
+  }
+  aside h2 {
+    margin-bottom: 6px;
+    font-size: 19px;
+  }
+  .up-next {
+    padding: 22px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+  }
+  .up-next h2 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .up-next .title {
+    margin-bottom: 6px;
+    font-size: 22px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .up-next .button {
+    width: 100%;
+    margin-top: 16px;
+  }
+  aside li a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (max-width: 860px) {
+    main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    aside {
+      order: -1;
+    }
+    h2 button {
+      gap: 12px;
+    }
+    .inside {
+      position: relative;
+      padding: 8px 0;
+      background: var(--background);
+    }
+    .items {
+      margin-inline: -12px;
+    }
+    .item {
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+    .topic {
+      display: none;
+    }
+  }
+</style>

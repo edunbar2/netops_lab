@@ -1,0 +1,198 @@
+/* Colors and shared pieces of the approved 5.0 design. */
+:root {
+  --background: #fff;
+  --surface: #f3f6f6;
+  --line: #d9e0e1;
+  --ink: #13181b;
+  --muted: #566067;
+  --accent: #00747f;
+  --accent-soft: #d8f2f4;
+  --cable: #00a7b5;
+  --on-cable: #062a2e;
+  --button: #13181b;
+  --button-text: #fff;
+  --good: #1b6e3c;
+  --bad: #b3361b;
+  --banner: #0d2f33;
+  --banner-text: #d3e6e8;
+  --banner-link: #9fdfe5;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --background: #0f1315;
+  --surface: #171d20;
+  --line: #2c353a;
+  --ink: #eef3f4;
+  --muted: #a3afb5;
+  --accent: #53d3de;
+  --accent-soft: #10383d;
+  --cable: #19b9c7;
+  --button: #eef3f4;
+  --button-text: #0f1315;
+  --good: #7bd49b;
+  --bad: #ff9d85;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font:
+    16px/1.5 'Schibsted Grotesk Variable',
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+pre,
+figure,
+fieldset {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  text-wrap: balance;
+}
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--ink);
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--cable);
+  outline-offset: 2px;
+}
+code,
+pre {
+  font-family: var(--mono);
+}
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 24px 64px;
+}
+.muted {
+  color: var(--muted);
+}
+.plain-list {
+  list-style: none;
+  padding: 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.button.primary {
+  background: var(--button);
+  border-color: var(--button);
+  color: var(--button-text);
+}
+.button.primary:hover {
+  opacity: 0.88;
+}
+.button:disabled {
+  opacity: 0.55;
+}
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-weight: 550;
+  text-decoration: none;
+}
+.quiet:hover,
+.quiet[aria-current='page'] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+}
+.problem {
+  border: 1px solid var(--bad);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.problem h3 {
+  font-size: 16px;
+  color: var(--bad);
+}
+/* An article or path with a panel beside it. */
+.with-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 64px;
+  align-items: start;
+}
+.with-panel > article {
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.with-panel > article h1 {
+  font-size: clamp(32px, 3.8vw, 46px);
+  margin: 8px 0 16px;
+}
+.with-panel > article h2 {
+  font-size: 23px;
+  margin: 30px 0 8px;
+}
+@media (max-width: 900px) {
+  .with-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

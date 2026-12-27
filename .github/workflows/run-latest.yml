@@ -1,0 +1,47 @@
+# The command from docs/LEARNING_SITE.md, on a real Mac. GitHub sometimes has none free and then
+# cancels the job, so it only runs when the command, or what it installs, changes.
+name: Run the newest site on a Mac
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - tools/run_latest.sh
+      - install/requirements-web.txt
+      - web/package.json
+      - web/package-lock.json
+      - .github/workflows/run-latest.yml
+  push:
+    branches:
+      - main
+    paths:
+      - tools/run_latest.sh
+      - install/requirements-web.txt
+      - web/package.json
+      - web/package-lock.json
+      - .github/workflows/run-latest.yml
+
+jobs:
+  run-latest-on-a-mac:
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Get, build and open the site
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          # macOS comes with an old version of bash, which is the one that people use there.
+          /bin/bash tools/run_latest.sh --server http://127.0.0.1:38000 $PULL_REQUEST &
+          curl --silent --fail --retry 60 --retry-delay 5 --retry-connrefused http://127.0.0.1:8600/api/status
+          curl --silent --fail http://127.0.0.1:8600/ | grep "<!doctype html>"
+          git diff --exit-code
+          test -z "$(git status --porcelain)"

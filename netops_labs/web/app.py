@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Dict, Iterable, List, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from netops_labs.consoles.telnet import resolve_console_host
@@ -18,6 +18,7 @@ from netops_labs.learning.lab_runner import LabError, LabRunner
 from netops_labs.learning.store import READY, LearningStore
 from netops_labs.learning.student_view import GUIDED, StudentView
 from netops_labs.web.consoles import Address, ConsoleHub, DeviceConsole
+from netops_labs.web.pages import Pages
 from netops_labs.web.request_guard import RequestGuard
 
 Mode = Literal["guided", "challenge"]
@@ -165,29 +166,7 @@ def create_app(
     def unknown_api_path(path: str) -> None:
         raise HTTPException(404, f"There is nothing at /api/{path}.")
 
-    # Requests only choose from this list. A path that someone sends never reaches the disk.
-    pages = {
-        file.relative_to(pages_dir).as_posix(): file
-        for file in pages_dir.rglob("*")
-        if file.is_file() and not file.is_symlink()
-    }
-
-    @app.get("/{path:path}", include_in_schema=False)
-    def read_page(path: str) -> Response:
-        """Serve the built site. Its pages are all drawn by index.html."""
-        file = pages.get(path) or pages.get("index.html")
-        if file is None:
-            return PlainTextResponse(
-                "The site has not been built yet. Run 'npm ci' and 'npm run build' in web/, then start it again.", 503
-            )
-        # Files under _app/immutable have their version in their name.
-        keep = (
-            "public, max-age=31536000, immutable"
-            if path.startswith("_app/immutable/") and path in pages
-            else "no-cache"
-        )
-        return FileResponse(file, headers={"cache-control": keep})
-
+    app.mount("/", Pages(pages_dir))
     return app
 
 

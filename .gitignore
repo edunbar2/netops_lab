@@ -14,3 +14,9 @@ __MACOSX/
 # Local pi agent state; never include in this project.
 .pi/
 .pi/**
+
+# Local tools
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage

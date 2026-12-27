@@ -21,20 +21,21 @@ from netops_labs.consoles.telnet import (
 from netops_labs.gns3.interfaces import resolve_node_template_key
 from netops_labs.labs.progress import ProgressReporter
 
-# A RHEL9 node needs about 85 seconds on its first boot, because it waits for DHCP.
+# A Linux image that runs cloud-init can need two minutes on its first boot, because it waits for DHCP.
 LINUX_LOGIN_TIMEOUT = 240
-# Some setup scripts restart services.
-LINUX_SETUP_TIMEOUT = 60
-# The console repeats a typed command. The quotes make the command differ from what it prints.
-SETUP_FINISHED = "Setup finished"
-PRINT_SETUP_FINISHED = 'echo "Setup"" finished"'
+SHELL_LINE_TIMEOUT = 120
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 # "Last login:" is a greeting after a successful login.
 LOGIN_PROMPT = re.compile(r"(?<!last )login:$", re.IGNORECASE)
 PASSWORD_PROMPT = re.compile(r"password:$", re.IGNORECASE)
+# A kernel message can follow the prompt on the same line.
+PASSWORD_PROMPT_ANYWHERE = re.compile(r"^password:", re.IGNORECASE | re.MULTILINE)
 SUDO_PASSWORD_PROMPT = re.compile(r"password[^\r\n]*:$", re.IGNORECASE)
 SHELL_PROMPT = re.compile(r"[#$]$")
+# What the shell shows while a here-document or another command is not complete yet.
+# A kernel message, such as "[   64.226835] block vda: ...", can follow it on the same line.
+CONTINUATION_PROMPT = re.compile(r"\n> ?(?:$|\[ *\d+\.\d+\] )")
 
 
 # The catalog marks some hosts by the image they were first written for.
@@ -50,7 +51,7 @@ def endpoint_push_driver(node_def: Dict[str, Any], host_type: str) -> Optional[s
     if template_key == "vpcs" or host_type == "vpcs":
         return "vpcs"
 
-    if node_def.get("device_os") in LINUX_SYSTEMS and template_key in {"alpine", "rhel9"}:
+    if node_def.get("device_os") in LINUX_SYSTEMS and template_key in {"alpine", "rhel9", "rocky9"}:
         return "linux-shell"
 
     if node_def.get("device_os") in LINUX_SYSTEMS:
@@ -82,6 +83,47 @@ def clean_shell_lines(script_text: str) -> List[str]:
     return lines
 
 
+async def type_line(writer: Any, line: str, delay: float = 0.1) -> None:
+    """Type a line on a Linux console and press Enter.
+
+    Enter is a carriage return only. Linux takes the "\\r\\n" of `write_line` as pressing Enter
+    twice, which puts an empty line after every line of a here-document.
+    """
+    writer.write(line + "\r")
+    await writer.drain()
+    await asyncio.sleep(delay)
+
+
+def shell_is_ready(console_text: str, prompt: str) -> bool:
+    """Tell whether the shell shows its prompt again after a typed line, also if a message follows it."""
+    text = ANSI_ESCAPE.sub("", console_text).replace("\r", "")
+    return f"\n{prompt}" in text or bool(CONTINUATION_PROMPT.search(text))
+
+
+async def run_shell_line(
+    reader: Any, writer: Any, node_name: str, line: str, prompt: str, timeout: int = SHELL_LINE_TIMEOUT
+) -> str:
+    """Type one line, wait until the shell is ready for the next one, and return what the console showed.
+
+    Typing ahead is not safe: sudo 1.9.14 and later throw away what is typed while a command runs.
+    """
+    await type_line(writer, line, 0)
+    answer = ""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        out = await read_some(reader, 0.1)
+        answer += out
+        if shell_is_ready(answer, prompt):
+            return answer
+        # A `cd` changes the prompt, so any prompt counts once the console is quiet.
+        text = ANSI_ESCAPE.sub("", answer).rstrip()
+        if not out and "\n" in text and SHELL_PROMPT.search(text):
+            return answer
+        if reader.at_eof():
+            raise TelnetPushError(f"{node_name}: the console closed the connection", answer)
+    raise TelnetPushError(f"{node_name}: `{line}` did not finish within {timeout} seconds", answer)
+
+
 async def log_in_to_linux_console(
     reader: Any, writer: Any, node_name: str, username: str, password: str, timeout: int = LINUX_LOGIN_TIMEOUT
 ) -> str:
@@ -92,7 +134,7 @@ async def log_in_to_linux_console(
     sent_username = False
     sent_password = False
 
-    await write_line(writer, "", 0.3)
+    await type_line(writer, "", 0.3)
     while time.time() < deadline:
         out = await read_some(reader, 1.0)
         if out:
@@ -102,16 +144,16 @@ async def log_in_to_linux_console(
 
         # The console is quiet, so the last line is a prompt if there is one.
         text = ANSI_ESCAPE.sub("", answer).rstrip()
-        if PASSWORD_PROMPT.search(text) and sent_username:
-            if sent_password:
-                raise TelnetPushError(f"{node_name}: the console asked {username} for another password", log)
-            await write_line(writer, password, 0.5)
+        if PASSWORD_PROMPT.search(text) and sent_password:
+            raise TelnetPushError(f"{node_name}: the console asked {username} for another password", log)
+        if sent_username and not sent_password and PASSWORD_PROMPT_ANYWHERE.search(text.replace("\r", "")):
+            await type_line(writer, password, 0.5)
             sent_password = True
             answer = ""
         elif LOGIN_PROMPT.search(text) and sent_password:
             raise TelnetPushError(f"{node_name}: login as {username} was refused", log)
         elif LOGIN_PROMPT.search(text) and not sent_username:
-            await write_line(writer, username, 0.5)
+            await type_line(writer, username, 0.5)
             sent_username = True
             answer = ""
         elif SHELL_PROMPT.search(text):
@@ -124,7 +166,7 @@ async def log_in_to_linux_console(
         elif not sent_username or sent_password:
             # Booting, or a message hides the prompt. Between the username and the
             # password this must not happen: an empty line would count as the password.
-            await write_line(writer, "", 0.8)
+            await type_line(writer, "", 0.8)
 
     waiting_for = "a shell prompt" if sent_username else "a login or shell prompt"
     raise TelnetPushError(f"{node_name}: the console did not show {waiting_for} within {timeout} seconds", log)
@@ -132,7 +174,7 @@ async def log_in_to_linux_console(
 
 async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, password: str) -> str:
     """Enter the sudo password once, so that it does not interrupt the setup script."""
-    await write_line(writer, "sudo true", 0.5)
+    await type_line(writer, "sudo true", 0.5)
     log = ""
     answer = ""  # What the console showed since the last thing typed.
     sent_password = False
@@ -149,7 +191,7 @@ async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, p
         if SUDO_PASSWORD_PROMPT.search(text):
             if sent_password:
                 break
-            await write_line(writer, password, 0.5)
+            await type_line(writer, password, 0.5)
             sent_password = True
             answer = ""
         elif SHELL_PROMPT.search(text):
@@ -157,20 +199,6 @@ async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, p
         elif reader.at_eof():
             break
     raise TelnetPushError(f"{node_name}: {username} could not use sudo, which the setup script needs", log)
-
-
-async def finish_linux_setup(reader: Any, writer: Any, timeout: int = LINUX_SETUP_TIMEOUT) -> str:
-    """Wait until every command has run. After that, a learner's commands do not mix with them."""
-    await write_line(writer, PRINT_SETUP_FINISHED, 0.2)
-    deadline = time.time() + timeout
-    log = ""
-    while time.time() < deadline and not reader.at_eof():
-        out = await read_some(reader, 1.0)
-        log += out
-        text = ANSI_ESCAPE.sub("", log).rstrip()
-        if not out and SETUP_FINISHED in text and SHELL_PROMPT.search(text):
-            break
-    return log
 
 
 async def push_linux_shell_config_to_console(
@@ -189,16 +217,13 @@ async def push_linux_shell_config_to_console(
         log.append(await log_in_to_linux_console(reader, writer, node_name, username, password, timeout=timeout))
         if username != "root" and "sudo " in config_text:
             log.append(await unlock_sudo(reader, writer, node_name, username, password))
+        prompt = ANSI_ESCAPE.sub("", log[-1]).rstrip().splitlines()[-1]
         log.append(f"\n\n===== {node_name}: begin linux endpoint setup =====\n")
-        for line in clean_shell_lines(config_text):
-            await write_line(writer, line, 0.08)
-            if line.startswith("cat > ") or line == "EOF":
-                # Here-doc payloads benefit from slightly more time.
-                await asyncio.sleep(0.08)
-        await write_line(writer, "sync", 0.2)
-        await write_line(writer, "ip addr show eth0", 0.2)
-        await write_line(writer, "ip route", 0.2)
-        log.append(await finish_linux_setup(reader, writer))
+        for line in [*clean_shell_lines(config_text), "sync", "ip addr show eth0", "ip route"]:
+            try:
+                log.append(await run_shell_line(reader, writer, node_name, line, prompt))
+            except TelnetPushError as exc:
+                raise TelnetPushError(f"{exc}, so the rest of the setup script was not run", exc.console_log) from exc
         log.append(f"\n===== {node_name}: end linux endpoint setup =====\n")
     except TelnetPushError as exc:
         exc.console_log = "".join(log) + exc.console_log

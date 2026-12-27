@@ -43,6 +43,24 @@
     "default_username": "cloud-user",
     "default_password": "redhat"
   },
+  "rocky9": {
+    "name": "Rocky9",
+    "template_id": "6750e670-233a-4a93-b14e-bc3b466c6e0e",
+    "template_type": "qemu",
+    "category": "guest",
+    "compute_id": "local",
+    "role": "linux_host",
+    "adapters": 1,
+    "console_type": "telnet",
+    "port_name_format": "Ethernet{0}",
+    "adapter_type": "virtio-net-pci",
+    "hda_disk_interface": "virtio",
+    "ram": 2048,
+    "cpus": 2,
+    "options": "-cpu host",
+    "default_username": "cloud-user",
+    "default_password": "redhat"
+  },
   "vpcs": {
     "name": "VPCS",
     "template_id": "19021f99-e36f-394d-b4a1-8aaa902ab9cc",

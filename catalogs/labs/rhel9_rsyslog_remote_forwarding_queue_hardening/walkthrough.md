@@ -2,12 +2,12 @@
 
 ## Start the collector
 
-On COLLECTOR, start a TCP listener on port 514 that writes to a file.
+On COLLECTOR, start a TCP listener on port 514 that writes to a file. With `-e`, it hands each connection to a small command, so it keeps listening when a connection ends.
 
 On COLLECTOR:
 
 ```
-nc -lk -p 514 >> /tmp/lab-syslog.log &
+nc -lk -p 514 -e sh -c 'cat >> /tmp/lab-syslog.log' &
 netstat -ltn
 ```
 
@@ -63,7 +63,7 @@ The check is clean and the message arrives on COLLECTOR.
 
 ## Simulate an outage
 
-Stop the listener on COLLECTOR and send ten numbered messages from the server. The first one can be lost, because plain TCP syslog notices a closed connection only on the next write.
+Stop the listener on COLLECTOR and send ten numbered messages from the server. The first one or two can be lost, because plain TCP syslog notices a closed connection only on a later write.
 
 On COLLECTOR, RHEL9_SRV:
 
@@ -98,10 +98,10 @@ Start the listener again and wait for the retry.
 On COLLECTOR:
 
 ```
-nc -lk -p 514 >> /tmp/lab-syslog.log &
+nc -lk -p 514 -e sh -c 'cat >> /tmp/lab-syslog.log' &
 grep outage /tmp/lab-syslog.log
 ```
 
 ### What you should see
 
-The queued messages arrive.
+The queued messages arrive, except the first one or two.

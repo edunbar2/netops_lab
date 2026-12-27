@@ -464,6 +464,8 @@ def derive_platforms(topology: Any) -> List[str]:
             platforms.add("cisco-iosv")
         elif "rhel" in template:
             platforms.add("rhel9")
+        elif "rocky" in template:
+            platforms.add("rocky9")
         elif "alpine" in template:
             platforms.add("alpine")
     return sorted(platforms)

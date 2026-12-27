@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - Linux labs on Rocky 9
+
+- The server in the eight RHEL9 Operations labs now runs Rocky Linux 9, with the new `rocky9` template. `docs/ROCKY9_LAB_IMAGE.md` describes how to make the image. A RHEL 9 image still works: enter its template ID under `rocky9` in `config/template_overrides.local.json`.
+- Fixed the setup of Linux nodes, which got an extra empty line after every line. This broke the files that the setup writes, such as the start script in the systemd lab.
+- The app now waits for each Linux command to finish before it types the next one. Newer versions of sudo discard what is typed while a command runs, so commands got lost. A command that does not finish within two minutes is reported.
+- A kernel message right after the password prompt no longer stops the login.
+- chrony lab: GW1 now offers its time as soon as it starts. It used to need about 15 minutes, and chrony refused it until then.
+- rsyslog lab: the listener on COLLECTOR used to stop as soon as a message arrived. It now keeps running in the background and takes new connections after the simulated outage.
+
 ## Unreleased - No more automatic installers
 
 - GitHub Actions no longer builds the Windows and Linux installers or the source zip, and no longer attaches them to releases, because the app is moving to a website that runs in a container. `tools/build_packages.py` can still build them by hand.

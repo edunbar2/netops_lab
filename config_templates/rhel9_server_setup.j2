@@ -1,4 +1,4 @@
-# {{ hostname }} RHEL9 server setup
+# {{ hostname }} Linux server setup
 # username: cloud-user
 # password: redhat
 
@@ -13,7 +13,7 @@ sudo nmcli con mod LAB-{{ hostname }} ipv4.method auto
 sudo nmcli --wait 5 con up LAB-{{ hostname }} || true
 {% endif %}
 {% for package in required_packages | default([]) %}
-rpm -q {{ package }} >/dev/null || echo "LAB PREREQUISITE MISSING: install the {{ package }} package in the RHEL9 image"
+rpm -q {{ package }} >/dev/null || echo "LAB PREREQUISITE MISSING: install the {{ package }} package in the image of this server"
 {% endfor %}
 {% if setup_commands is defined %}
 # Lab starting state

@@ -1,5 +1,7 @@
 """Push configs to scripted consoles that answer like real devices."""
 
+import asyncio
+import re
 import socketserver
 import tempfile
 import threading
@@ -8,18 +10,20 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import AsyncMock, Mock
 
 from support.fake_gns3 import HOST, TELNET_NEGOTIATION
 
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import (
-    PRINT_SETUP_FINISHED,
-    SETUP_FINISHED,
     choose_linux_login,
     endpoint_push_driver,
     push_endpoint_configs,
+    run_shell_line,
+    shell_is_ready,
 )
 from netops_labs.consoles.rejections import find_rejected_commands
+from netops_labs.consoles.telnet import TelnetPushError
 
 RHEL9 = {"default_username": "cloud-user", "default_password": "redhat"}
 REJECTION = "               ^\r\n% Invalid input detected at '^' marker.\r\n\r\n"
@@ -36,6 +40,7 @@ class ScriptedConsole(socketserver.ThreadingTCPServer):
         self.greeting = greeting
         self.answer = answer
         self.typed = []
+        self.sudo_discards_input = False
         threading.Thread(target=self.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
 
     def __exit__(self, *args):
@@ -51,15 +56,34 @@ class _ScriptedHandler(socketserver.StreamRequestHandler):
     def handle(self):
         try:
             self.wfile.write(self.server.greeting.encode())
-            for raw in self.rfile:
-                line = TELNET_NEGOTIATION.sub(b"", raw).strip(b"\r\n\x00").decode()
-                self.server.typed.append(line)
-                self.wfile.write(self.server.answer(line).encode())
+            unfinished = b""
+            while data := self.request.recv(4096):
+                # Linux presses Enter for a carriage return and for a line feed, so "\r\n" is Enter twice.
+                *lines, unfinished = re.split(rb"[\r\n]", TELNET_NEGOTIATION.sub(b"", unfinished + data))
+                for raw in lines:
+                    line = raw.strip(b"\x00").decode()
+                    self.server.typed.append(line)
+                    ran_sudo = line.startswith("sudo ") and self.server.sudo_discards_input
+                    if ran_sudo:
+                        time.sleep(0.3)
+                        self._discard_input()
+                    self.wfile.write(self.server.answer(line).encode())
+                    if ran_sudo:
+                        break
         except OSError:
             pass
 
+    def _discard_input(self):
+        self.request.setblocking(False)
+        try:
+            self.request.recv(4096)
+        except BlockingIOError:
+            pass
+        finally:
+            self.request.setblocking(True)
 
-def linux_login_console(username, password, sudo_password=None):
+
+def linux_login_console(username, password, sudo_password=None, message=""):
     """A getty: an empty line at the password prompt is a failed login, as on a real server."""
     state = {"at": "login", "user": ""}
     login = "\r\nlocalhost login: "
@@ -70,7 +94,7 @@ def linux_login_console(username, password, sudo_password=None):
             if not line:
                 return login
             state.update(at="password", user=line)
-            return f"{line}\r\nPassword: "
+            return f"{line}\r\nPassword: {message}"
         if state["at"] == "password":
             if (state["user"], line) != (username, password):
                 state["at"] = "login"
@@ -84,8 +108,7 @@ def linux_login_console(username, password, sudo_password=None):
         if line == "sudo true" and sudo_password:
             state["at"] = "sudo"
             return f"{line}\r\n[sudo] password for {username}: "
-        output = f"{SETUP_FINISHED}\r\n" if line == PRINT_SETUP_FINISHED else ""
-        return f"{line}\r\n{output}{shell}"
+        return f"{line}\r\n{shell}"
 
     return ScriptedConsole(login, answer)
 
@@ -93,13 +116,13 @@ def linux_login_console(username, password, sudo_password=None):
 class LinuxEndpointTests(unittest.TestCase):
     node_def = {"template": "rhel9", "device_os": "linux", "push_config": False}
 
-    def push(self, console, username="root", password=""):
+    def push(self, console, username="root", password="", script="sudo nmcli con up LAB\n"):
         with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):
             problems = push_endpoint_configs(
                 "LAB",
                 {"nodes": {"SRV": self.node_def}},
                 {"SRV": console.node},
-                {"SRV": "sudo nmcli con up LAB\n"},
+                {"SRV": script},
                 Path(folder),
                 5,
                 "http://gns3.example",
@@ -123,13 +146,48 @@ class LinuxEndpointTests(unittest.TestCase):
         start = console.typed.index("sudo true")
         self.assertEqual(console.typed[start : start + 3], ["sudo true", "redhat", "sudo nmcli con up LAB"])
 
+    def test_here_documents_get_no_extra_lines(self):
+        script = "cat > /tmp/app.sh <<'EOF'\n#!/bin/bash\necho hello\nEOF\nchmod +x /tmp/app.sh\n"
+        with linux_login_console("cloud-user", "redhat") as console:
+            self.assertEqual(self.push(console, script=script), [])
+        start = console.typed.index("cat > /tmp/app.sh <<'EOF'")
+        self.assertEqual(console.typed[start : start + 5], script.splitlines())
+
+    def test_waits_for_each_command_before_typing_the_next(self):
+        script = "".join(f"sudo step {number}\n" for number in range(5))
+        with linux_login_console("cloud-user", "redhat") as console:
+            console.sudo_discards_input = True
+            self.assertEqual(self.push(console, script=script), [])
+        self.assertEqual([line for line in console.typed if line.startswith("sudo step")], script.splitlines())
+
+    def test_a_kernel_message_after_the_password_prompt_does_not_stop_the_login(self):
+        with linux_login_console("cloud-user", "redhat", message="[   94.45] block vda: deprecated.\r\n") as console:
+            self.assertEqual(self.push(console), [])
+        self.assertIn("sudo nmcli con up LAB", console.typed)
+
+    def test_kernel_messages_do_not_hide_the_prompt(self):
+        message = "[   64.226835] block vda: deprecated.\r\n"
+        for prompt in ("> ", "\x1b[?2004h[user@localhost ~]$ "):
+            with self.subTest(prompt=prompt):
+                self.assertTrue(shell_is_ready(f"[Service]\r\n{prompt}{message}", "[user@localhost ~]$"))
+        self.assertFalse(shell_is_ready(f"[Service]\r\n{message}", "[user@localhost ~]$"))
+
+    def test_a_command_that_never_finishes_is_reported(self):
+        async def silence(_size):
+            await asyncio.sleep(10)
+
+        async def push():
+            reader = Mock(read=silence, at_eof=lambda: False)
+            await run_shell_line(reader, Mock(drain=AsyncMock()), "SRV", "sleep 999", "$", timeout=0.5)
+
+        with self.assertRaisesRegex(TelnetPushError, "`sleep 999` did not finish"):
+            asyncio.run(push())
+
     def test_is_ready_only_after_the_last_command_has_finished(self):
         def answer(line):
             if line == "ip route":
                 time.sleep(2)  # Output pauses while a command runs.
                 return f"{line}\r\nlast line\r\n/ # "
-            if line == PRINT_SETUP_FINISHED:
-                return f"{line}\r\n{SETUP_FINISHED}\r\n/ # "
             return f"{line}\r\n/ # "
 
         with ScriptedConsole("/ # ", answer) as console:

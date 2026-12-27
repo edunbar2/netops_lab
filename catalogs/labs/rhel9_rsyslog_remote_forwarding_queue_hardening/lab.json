@@ -40,8 +40,8 @@
     "operations"
   ],
   "prerequisites": [
-    "The RHEL9 template must have a working console login with sudo rights.",
-    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: rsyslog."
+    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
+    "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: rsyslog."
   ],
   "hints": [
     "Validate syntax with rsyslogd -N1 before restart.",
@@ -52,7 +52,7 @@
     "The configuration check reports no errors.",
     "A test message appears on COLLECTOR.",
     "After an rsyslog restart during an outage, lab_forward files exist in /var/lib/rsyslog.",
-    "All messages from the outage arrive after the listener returns."
+    "The messages from the outage arrive after the listener returns, except the first one or two."
   ],
   "answer_key": {
     "root_cause": "There is no forwarding action and no queue.",
@@ -67,7 +67,7 @@
   "qa_status": "draft",
   "qa_notes": [
     "Step 3 RHEL9 Operations expansion lab.",
-    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+    "Starting state, finished state and walkthrough rewritten 2026-12; run on GNS3 with Rocky 9.9 on 2026-12-27."
   ],
   "learner_artifacts": [
     "student_brief.md",
@@ -99,7 +99,7 @@
   ],
   "platforms": [
     "gns3",
-    "rhel9",
+    "rocky9",
     "cisco-iol"
   ],
   "exam_alignment": [

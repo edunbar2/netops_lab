@@ -13,7 +13,7 @@
       "action": "set",
       "path": "vars.setup_commands",
       "value": [
-        "sudo podman image exists registry.access.redhat.com/ubi9/httpd-24 || echo 'LAB PREREQUISITE MISSING: pull registry.access.redhat.com/ubi9/httpd-24 as root in the RHEL9 image'",
+        "sudo podman image exists registry.access.redhat.com/ubi9/httpd-24 || echo 'LAB PREREQUISITE MISSING: pull registry.access.redhat.com/ubi9/httpd-24 as root in the Rocky 9 image'",
         "sudo systemctl disable --now container-LABAPP.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/container-LABAPP.service\nsudo systemctl daemon-reload",
         "sudo mkdir -p /srv/labapp\necho 'container lab page' | sudo tee /srv/labapp/index.html >/dev/null",
         "sudo podman rm -f LABAPP 2>/dev/null || true\nsudo podman run -d --name LABAPP -p 8080:8080 --memory 256m -v /srv/labapp:/var/www/html:Z registry.access.redhat.com/ubi9/httpd-24"
@@ -34,7 +34,7 @@
       "action": "set",
       "path": "vars.setup_commands",
       "value": [
-        "sudo podman image exists registry.access.redhat.com/ubi9/httpd-24 || echo 'LAB PREREQUISITE MISSING: pull registry.access.redhat.com/ubi9/httpd-24 as root in the RHEL9 image'",
+        "sudo podman image exists registry.access.redhat.com/ubi9/httpd-24 || echo 'LAB PREREQUISITE MISSING: pull registry.access.redhat.com/ubi9/httpd-24 as root in the Rocky 9 image'",
         "sudo systemctl disable --now container-LABAPP.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/container-LABAPP.service\nsudo systemctl daemon-reload",
         "sudo mkdir -p /srv/labapp\necho 'container lab page' | sudo tee /srv/labapp/index.html >/dev/null",
         "sudo podman rm -f LABAPP 2>/dev/null || true\nsudo podman run -d --name LABAPP -p 8080:8080 --memory 256m -v /srv/labapp:/var/www/html:Z registry.access.redhat.com/ubi9/httpd-24"

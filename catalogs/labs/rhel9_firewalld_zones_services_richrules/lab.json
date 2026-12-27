@@ -40,8 +40,8 @@
     "Configuration"
   ],
   "prerequisites": [
-    "The RHEL9 template must have a working console login with sudo rights.",
-    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: firewalld, python3."
+    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
+    "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: firewalld, python3."
   ],
   "hints": [
     "Check firewall-cmd --get-active-zones before adding rules so you edit the zone that actually handles traffic.",
@@ -67,7 +67,7 @@
   "qa_status": "draft",
   "qa_notes": [
     "Wave 1 guided build lab.",
-    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+    "Starting state, finished state and walkthrough rewritten 2026-12; run on GNS3 with Rocky 9.9 on 2026-12-27."
   ],
   "learner_artifacts": [
     "student_brief.md",
@@ -98,7 +98,7 @@
   ],
   "platforms": [
     "gns3",
-    "rhel9",
+    "rocky9",
     "cisco-iol"
   ],
   "exam_alignment": [

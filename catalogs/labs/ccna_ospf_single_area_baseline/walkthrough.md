@@ -2,13 +2,31 @@
 
 ## Check the addressing
 
-OSPF needs working links first. Confirm that every transit interface is up and ping the directly connected neighbors.
+OSPF needs working links first. Confirm that every transit interface is up, and ping across each link. The pings from the two CORE routers cover all five links. The first ping on a link can lose a packet or two.
 
-On CORE1, CORE2, DIST1, DIST2:
+On CORE1:
 
 ```
 show ip interface brief
 ping 10.0.0.2
+ping 10.0.0.6
+ping 10.0.0.10
+show ip ospf neighbor
+```
+
+On CORE2:
+
+```
+show ip interface brief
+ping 10.0.0.14
+ping 10.0.0.18
+show ip ospf neighbor
+```
+
+On DIST1, DIST2:
+
+```
+show ip interface brief
 show ip ospf neighbor
 ```
 
@@ -95,8 +113,8 @@ Ping both CORE loopbacks from PC1.
 On PC1:
 
 ```
-ping 10.255.1.1
-ping 10.255.2.2
+ping -c 4 10.255.1.1
+ping -c 4 10.255.2.2
 ```
 
 ### What you should see

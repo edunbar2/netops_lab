@@ -91,11 +91,21 @@ Each host port is listed under the right VLAN.
 
 Wait about a minute after the last change, so that HSRP can settle. Ping the gateway from each PC, then review the trunk output once more on all four switches.
 
-On PC1, PC2, DIST1, DIST2, ACC1, ACC2:
+On PC1:
 
 ```
-ping 10.10.10.1
-ping 10.10.20.1
+ping -c 4 10.10.10.1
+```
+
+On PC2:
+
+```
+ping -c 4 10.10.20.1
+```
+
+On DIST1, DIST2, ACC1, ACC2:
+
+```
 show interfaces trunk
 ```
 

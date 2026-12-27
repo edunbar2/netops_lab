@@ -2,12 +2,12 @@
 
 ## Start a test service
 
-On DMZ_WEB, start a listener on port 443. Confirm that it runs before you test the firewall.
+On DMZ_WEB, start a listener on port 443. With -e, it hands each connection to a small command, so it keeps running in the background and accepts more than one test. Confirm that it runs before you test the firewall.
 
 On DMZ_WEB:
 
 ```
-nc -lk -p 443 &
+nc -lk -p 443 -e cat &
 netstat -ltn
 ```
 
@@ -19,10 +19,15 @@ DMZ_WEB listens on port 443.
 
 Try the published address from OUTSIDE_CLIENT, and check which rules exist on ASAV1.
 
-On OUTSIDE_CLIENT, ASAV1:
+On OUTSIDE_CLIENT:
 
 ```
 nc -vz -w 3 203.0.113.100 443
+```
+
+On ASAV1:
+
+```
 show run nat
 show access-list OUTSIDE_IN
 ```
@@ -78,11 +83,16 @@ The list shows the HTTPS rule for host 10.80.30.100.
 
 From OUTSIDE_CLIENT, test port 443 and then port 22. Check the hit counts.
 
-On OUTSIDE_CLIENT, ASAV1:
+On OUTSIDE_CLIENT:
 
 ```
 nc -vz -w 3 203.0.113.100 443
 nc -vz -w 3 203.0.113.100 22
+```
+
+On ASAV1:
+
+```
 show access-list OUTSIDE_IN
 ```
 

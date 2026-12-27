@@ -4,17 +4,28 @@
 
 The PCs use 10.10.10.1 and 10.10.20.1 as gateways. Check that no device owns those addresses yet.
 
-On DIST1, DIST2, PC1:
+On DIST1, DIST2:
 
 ```
 show standby brief
 show ip interface brief
-ping 10.10.10.1
+```
+
+On PC1:
+
+```
+ping -c 4 10.10.10.1
+```
+
+On PC2:
+
+```
+ping -c 4 10.10.20.1
 ```
 
 ### What you should see
 
-No HSRP groups are listed and the gateway ping fails.
+No HSRP groups are listed and both gateway pings fail.
 
 ## Configure DIST1
 
@@ -52,7 +63,7 @@ On DIST1, DIST2:
 
 ```
 show track
-show standby vlan 10
+show standby
 ```
 
 ### What you should see
@@ -61,9 +72,15 @@ Track 10 is up and both groups list it.
 
 ## Force a failover
 
-Start a continuous ping to 10.10.10.1 on PC1, then shut down Gi0/0 on DIST1.
+Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done.
 
-On PC1, DIST1, DIST2:
+On PC1:
+
+```
+ping 10.10.10.1
+```
+
+On DIST1, DIST2:
 
 ```
 show standby brief

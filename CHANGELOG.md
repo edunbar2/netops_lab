@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased - Build labs that can be followed
+
+Found by following the written steps on a real GNS3 server:
+
+- The steps of all build labs say which command goes on which device. Pings on the Linux computers stop by themselves.
+- IP SLA lab: the probe has a threshold of 2000 ms. The router refused to start it, because the default threshold is higher than the timeout.
+- OSPF single-area lab: the first step pings only directly connected neighbors.
+- BGP local preference lab: the edges use timers of 10 and 30 seconds with the ISP routers, so a failover no longer takes up to three minutes.
+- ASAv static NAT lab: the test listener on DMZ_WEB keeps running after it goes to the background.
+- Golden baseline lab: it no longer asks to turn off HTTPS, which the switch image does not have.
+
 ## Unreleased - Hints that help
 
 - Challenge mode has new hints for all 238 labs. The first one says where to look, the second names a command and what to notice in its output, and the third explains the idea. Most labs used to share the same three general sentences.

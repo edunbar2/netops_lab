@@ -13,7 +13,7 @@
   "estimated_minutes": 55,
   "symptom": "Configure eBGP/iBGP reachability with local preference and MED policy so the lab AS selects and advertises the intended BGP paths.",
   "requirements": [
-    "Company A is AS 65100. Peer COMPA_EDGE1 with ISP1 (198.51.100.5) and COMPA_EDGE2 with ISP2 (198.51.100.17). Both ISP routers are in AS 65000.",
+    "Company A is AS 65100. Peer COMPA_EDGE1 with ISP1 (198.51.100.5) and COMPA_EDGE2 with ISP2 (198.51.100.17). Both ISP routers are in AS 65000. Use a keepalive of 10 seconds and a hold time of 30 seconds with them, so that a failure is noticed quickly.",
     "Peer COMPA_EDGE1 and COMPA_EDGE2 with iBGP between their Loopback0 addresses (10.255.10.1 and 10.255.10.2), and use next-hop-self.",
     "Advertise 10.10.10.0/24 from both edges.",
     "Set local preference 200 on routes from ISP1 and 100 on routes from ISP2, so that COMPA_EDGE1 is the primary exit.",

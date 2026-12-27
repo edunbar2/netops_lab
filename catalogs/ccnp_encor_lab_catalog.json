@@ -52655,7 +52655,7 @@
         {
           "device": "SW2",
           "fault": "SW2 uses channel-group mode on for Gi0/1 and Gi0/2, while SW1 uses LACP mode active.",
-          "fix": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up."
+          "fix": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up. Wait about 30 seconds before the final pings."
         }
       ],
       "data_patches": [
@@ -52690,7 +52690,7 @@
       ],
       "answer_key": {
         "root_cause": "SW2 uses channel-group mode on for Gi0/1 and Gi0/2, while SW1 uses LACP mode active.",
-        "fix_summary": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up.",
+        "fix_summary": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up. Wait about 30 seconds before the final pings.",
         "verification": [
           "show etherchannel summary",
           "show lacp neighbor",
@@ -52763,7 +52763,7 @@
         {
           "device": "SW2",
           "fault": "SW2 uses channel-group mode on for Gi0/1 and Gi0/2, while SW1 uses LACP mode active.",
-          "fix": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up."
+          "fix": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up. Wait about 30 seconds before the final pings."
         }
       ],
       "data_patches": [
@@ -52798,7 +52798,7 @@
       ],
       "answer_key": {
         "root_cause": "SW2 uses channel-group mode on for Gi0/1 and Gi0/2, while SW1 uses LACP mode active.",
-        "fix_summary": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up.",
+        "fix_summary": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up. Wait about 30 seconds before the final pings.",
         "verification": [
           "show etherchannel summary",
           "show lacp neighbor",
@@ -66555,7 +66555,7 @@
         },
         {
           "title": "Take the checkpoint",
-          "instructions": "Run archive config, then note the file name that show archive reports as the most recent one.",
+          "instructions": "Run archive config, then note the file name that show archive reports as the most recent one. Use the name from the numbered list. The \"next archive file\" name contains the literal text <timestamp> and does not exist yet.",
           "commands": [
             "archive config",
             "show archive"
@@ -66591,7 +66591,7 @@
         },
         {
           "title": "Rehearse the rollback",
-          "instructions": "Pretend that a check failed. Run configure replace with the checkpoint file name, and confirm that the old cost returns.",
+          "instructions": "Pretend that a check failed. Run configure replace with the checkpoint file name, and confirm that the old cost returns. This takes about a minute.",
           "commands": [
             "configure replace flash0:<checkpoint-file> list",
             "show ip ospf interface brief"

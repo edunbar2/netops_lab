@@ -4,7 +4,7 @@ kind: Kustomization
 resources:
   - ../../../deploy/kubernetes/example-site
 images:
-  - name: ghcr.io/edunbar2/netops-labs
+  - name: netops-labs
     newTag: test
 patches:
   - patch: |-

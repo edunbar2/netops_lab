@@ -31,8 +31,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: site
-          # The site's own kustomization.yaml says which version.
-          image: ghcr.io/edunbar2/netops-labs
+          # You build this image yourself. The site's own kustomization.yaml says which version, and where it is.
+          image: netops-labs
           env:
             - {name: NETOPS_BACKUP_DIR, value: /backup}
           ports:

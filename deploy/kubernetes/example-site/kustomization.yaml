@@ -16,9 +16,11 @@ configMapGenerator:
     envs: [site.env]
 
 images:
-  - name: ghcr.io/edunbar2/netops-labs
-    # A release, or the commit of a build, such as sha-1a2b3c4.
+  - name: netops-labs
+    # The tag that you gave the image when you built it.
     newTag: "5.0.0"
+    # Where the cluster finds it. Leave this out for an image that is loaded onto the nodes by hand.
+    # newName: registry.example.com/netops-labs
 
 patches:
   # A storage class with block or local disks. Without this patch, the cluster's default is used.

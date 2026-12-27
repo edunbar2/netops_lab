@@ -3,15 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import call, patch
 
+from netops_labs.desktop import generator_command
 from tools import build_packages
-
-try:
-    import gns3_ccnp_lab_gui_qt as qt_gui
-except Exception as exc:  # pragma: no cover - environment-dependent skip
-    qt_gui = None
-    QT_IMPORT_ERROR = exc
-else:
-    QT_IMPORT_ERROR = None
 
 
 class BuildPackageTests(unittest.TestCase):
@@ -220,7 +213,6 @@ class BuildPackageTests(unittest.TestCase):
             )
 
 
-@unittest.skipIf(qt_gui is None, f"PySide6 GUI import unavailable: {QT_IMPORT_ERROR}")
 class PackagedGuiPathTests(unittest.TestCase):
     def test_packaged_generator_path_uses_bundled_executable(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -231,11 +223,11 @@ class PackagedGuiPathTests(unittest.TestCase):
             generator.write_text("", encoding="utf-8")
 
             with (
-                patch.object(qt_gui, "is_frozen_app", return_value=True),
-                patch.object(qt_gui.sys, "executable", str(executable)),
-                patch.object(qt_gui, "APP_DIR", root),
+                patch.object(generator_command, "is_frozen_app", return_value=True),
+                patch.object(generator_command.sys, "executable", str(executable)),
+                patch.object(generator_command, "APP_DIR", root),
             ):
-                self.assertEqual(qt_gui.packaged_generator_path(), generator.resolve())
+                self.assertEqual(generator_command.packaged_generator_path(), generator.resolve())
 
 
 if __name__ == "__main__":

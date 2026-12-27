@@ -15,7 +15,7 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional
 
 REQUIRED_TOP_LEVEL_KEYS = ("templates", "topologies", "scenarios", "study_paths")
 
@@ -208,18 +208,38 @@ class CatalogValidator:
             lab_type = str(scenario.get("lab_type", "")).strip()
             normalized_lab_type = normalize_lab_type(lab_type)
             if not lab_type:
-                self.report.add("warning", f"{path}.lab_type", "Missing lab_type metadata.", "Use build, troubleshoot, verify, mixed, hardening, or explore.")
+                self.report.add(
+                    "warning",
+                    f"{path}.lab_type",
+                    "Missing lab_type metadata.",
+                    "Use build, troubleshoot, verify, mixed, hardening, or explore.",
+                )
             elif normalized_lab_type is None:
-                self.report.add("warning", f"{path}.lab_type", f"Unrecognized lab_type '{lab_type}'.", "Normalize to a supported 4.x lab type.")
+                self.report.add(
+                    "warning",
+                    f"{path}.lab_type",
+                    f"Unrecognized lab_type '{lab_type}'.",
+                    "Normalize to a supported 4.x lab type.",
+                )
             elif lab_type != normalized_lab_type:
                 normalized_lab_type_count += 1
 
             difficulty = str(scenario.get("difficulty", "")).strip()
             normalized_difficulty = normalize_difficulty(difficulty)
             if not difficulty:
-                self.report.add("warning", f"{path}.difficulty", "Missing difficulty metadata.", "Use beginner, intermediate, or advanced.")
+                self.report.add(
+                    "warning",
+                    f"{path}.difficulty",
+                    "Missing difficulty metadata.",
+                    "Use beginner, intermediate, or advanced.",
+                )
             elif normalized_difficulty is None:
-                self.report.add("warning", f"{path}.difficulty", f"Unrecognized difficulty '{difficulty}'.", "Normalize to beginner, intermediate, or advanced.")
+                self.report.add(
+                    "warning",
+                    f"{path}.difficulty",
+                    f"Unrecognized difficulty '{difficulty}'.",
+                    "Normalize to beginner, intermediate, or advanced.",
+                )
             elif difficulty != normalized_difficulty:
                 normalized_difficulty_count += 1
 
@@ -241,21 +261,42 @@ class CatalogValidator:
                 if platforms:
                     derived_platform_count += 1
                 else:
-                    self.report.add("warning", f"{path}.platforms", "Missing platforms metadata and unable to derive it from topology.")
+                    self.report.add(
+                        "warning",
+                        f"{path}.platforms",
+                        "Missing platforms metadata and unable to derive it from topology.",
+                    )
             for platform in platforms:
                 if not isinstance(platform, str) or not PLATFORM_TOKEN_RE.match(platform):
-                    self.report.add("warning", f"{path}.platforms", f"Platform value '{platform}' should be a lower-case token.")
+                    self.report.add(
+                        "warning", f"{path}.platforms", f"Platform value '{platform}' should be a lower-case token."
+                    )
 
             if "estimated_minutes" not in scenario:
-                self.report.add("warning", f"{path}.estimated_minutes", "Missing estimated_minutes metadata.", "Add a reasonable integer estimate when touching this scenario.")
+                self.report.add(
+                    "warning",
+                    f"{path}.estimated_minutes",
+                    "Missing estimated_minutes metadata.",
+                    "Add a reasonable integer estimate when touching this scenario.",
+                )
             elif not is_reasonable_minutes(scenario.get("estimated_minutes")):
-                self.report.add("warning", f"{path}.estimated_minutes", "estimated_minutes should be a reasonable integer between 1 and 480.")
+                self.report.add(
+                    "warning",
+                    f"{path}.estimated_minutes",
+                    "estimated_minutes should be a reasonable integer between 1 and 480.",
+                )
 
             exam_alignment = as_list(scenario.get("exam_alignment")) or as_list(scenario.get("exam_blueprints"))
             if not exam_alignment:
-                self.report.add("warning", f"{path}.exam_alignment", "Missing exam_alignment/exam_blueprints compatibility metadata.")
+                self.report.add(
+                    "warning",
+                    f"{path}.exam_alignment",
+                    "Missing exam_alignment/exam_blueprints compatibility metadata.",
+                )
 
             self.check_student_facing_leakage(scenario_id, scenario)
+            if lab_type == "build" and isinstance(topology, dict):
+                self.validate_build_lab(path, scenario, topology)
 
         self.report.stats.update(
             {
@@ -265,6 +306,33 @@ class CatalogValidator:
                 "derived_platform_values": derived_platform_count,
             }
         )
+
+    def validate_build_lab(self, path: str, scenario: Dict[str, Any], topology: Dict[str, Any]) -> None:
+        """Check that a build lab leaves something to build, on devices that exist."""
+        starting_patches = as_list(scenario.get("data_patches")) + as_list(scenario.get("config_patches"))
+        solution_patches = as_list(scenario.get("solution_data_patches"))
+        if starting_patches == solution_patches:
+            self.report.add(
+                "error",
+                path,
+                "Build lab starts in its finished state.",
+                "Use data_patches to remove the feature from the starting state, or solution_data_patches to add it to the finished state.",
+            )
+        steps = as_list(scenario.get("walkthrough_steps"))
+        if not steps:
+            self.report.add("error", f"{path}.walkthrough_steps", "Build lab has no walkthrough_steps.")
+
+        nodes = topology.get("nodes", {})
+        named_devices = [
+            item.get("device")
+            for item in as_list(scenario.get("faults")) + starting_patches + solution_patches
+            if isinstance(item, dict)
+        ]
+        for step in steps:
+            if isinstance(step, dict):
+                named_devices.extend(as_list(step.get("devices")))
+        for device in sorted({str(name) for name in named_devices if name not in nodes}):
+            self.report.add("error", path, f"Build lab names device '{device}', which is not in its topology.")
 
     def validate_topology_templates(self, topology_id: str, topology: Any, path: str) -> None:
         if not isinstance(topology, dict):

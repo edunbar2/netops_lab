@@ -11,7 +11,7 @@ The PySide6 prototype is intended to validate whether Qt is a better foundation 
 ## Install prototype dependencies
 
 ```bash
-python3 -m pip install -r requirements-pyside6.txt
+python3 -m pip install -r install/requirements-pyside6.txt
 ```
 
 This installs the normal project requirements plus PySide6.
@@ -21,21 +21,21 @@ This installs the normal project requirements plus PySide6.
 Stable GUI:
 
 ```bash
-python3 gns3_ccnp_lab_gui.py
+python3 -m netops_labs.legacy_tk
 ```
 
 Experimental Qt GUI:
 
 ```bash
-python3 gns3_ccnp_lab_gui_qt.py
+python3 -m netops_labs.desktop
 ```
 
 Convenience launchers are also included:
 
 ```bash
-./launch_qt_gui_linux.sh
-./launch_qt_gui_macos.command
-launch_qt_gui_windows.bat
+launchers/linux/netops-labs.sh
+launchers/macos/netops-labs.command
+launchers\windows\netops-labs.bat
 ```
 
 ## Prototype scope

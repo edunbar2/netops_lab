@@ -56,7 +56,7 @@ Password:            redhat
 CLI example for RHEL9 endpoint push:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.dunbar.home \
   --scenario skill_encor_eigrp_advanced \
   --host-type rhel9 \

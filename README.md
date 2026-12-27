@@ -6,6 +6,17 @@ NetOps Labs is the 4.0 successor to GNS3 CCNP Labs. It keeps the existing GNS3-d
 
 Existing 3.x generated labs and local metadata remain supported.
 
+## Where things are
+
+| Directory | What it holds |
+| --- | --- |
+| `netops_labs/` | The app. `catalog`, `gns3`, `consoles`, `labs` and `workspace` make up the generator; `desktop` is the window, and `legacy_tk` the older Tk window kept as a fallback. |
+| `launchers/` | Start files for macOS, Linux and Windows. |
+| `install/` | First-run setup and the requirements files. |
+| `tools/` | Catalog checks and package builds. |
+| `catalogs/`, `config_templates/`, `assets/`, `config/` | Lab definitions, device templates, pictures and settings. |
+| `tests/` | Tests, and two scripts that compare the app with an earlier copy. |
+
 ## 4.0.1 patch release
 
 4.0.1 improves generation visibility and GNS3 API efficiency. The Qt GUI now streams generator output while a lab is being created, and the generator reports clear progress stages before and during GNS3 project creation.
@@ -21,25 +32,25 @@ Packaging work is tracked in [Packaging NetOps Labs](docs/PACKAGING.md). GitHub 
 Launch the default Qt GUI:
 
 ```bash
-python3 gns3_ccnp_lab_gui_qt.py
+python3 -m netops_labs.desktop
 ```
 
 Launch the legacy Tk GUI if needed:
 
 ```bash
-python3 gns3_ccnp_lab_gui.py
+python3 -m netops_labs.legacy_tk
 ```
 
 Install and launch the default Qt GUI:
 
 ```bash
-python3 install.py --launch-gui
+python3 install/install.py --launch-gui
 ```
 
 Install and launch the legacy Tk GUI:
 
 ```bash
-python3 install.py --launch-gui --legacy-tk
+python3 install/install.py --launch-gui --legacy-tk
 ```
 
 The 4.0.0 release establishes the NetOps Labs identity and moves the primary catalog model to Study Path, Domain, Lab Type, Difficulty, and Platform-style metadata. Exam alignment is still retained for certification-oriented learners, but it is no longer the primary catalog concept.
@@ -74,23 +85,23 @@ Key additions:
 
 ## 1.7.3 GUI startup theme persistence fix
 
-1.7.3 fixes GUI startup theme application. Themes selected through `install.py` or `scripts/setup_environment.py` are now applied during initial GUI startup instead of appearing selected in Settings while the window still launches visually as `darkly` until manually toggled.
+1.7.3 fixes GUI startup theme application. Themes selected through `install/install.py` or `install/setup_environment.py` are now applied during initial GUI startup instead of appearing selected in Settings while the window still launches visually as `darkly` until manually toggled.
 
 ## 1.7.2 installer and endpoint push default release
 
-1.7.2 adds a root-level `install.py` first-run installer and changes the default behavior so supported endpoint configs are pushed automatically, matching the existing default for Cisco device config push.
+1.7.2 adds a root-level `install/install.py` first-run installer and changes the default behavior so supported endpoint configs are pushed automatically, matching the existing default for Cisco device config push.
 
 Highlights:
 
-- Adds root-level `install.py` for dependency installation, local config creation, template discovery, readiness checks, and optional GUI launch.
+- Adds root-level `install/install.py` for dependency installation, local config creation, template discovery, readiness checks, and optional GUI launch.
 - Defaults supported endpoint config push to enabled in the GUI, CLI, and generated local app config.
 - Adds `--no-push-endpoints` as a clearer alias for `--skip-endpoints`.
 - Adds `first_time_walkthrough.md` to each generated lab.
 - Expands `student_brief.md` with procedural, non-answer-giving troubleshooting guidance.
 - Expands `answer_key.md` with root-cause explanation, why the fault breaks the lab, detailed fault analysis, corrective action, verification steps, expected outcomes, and grading criteria.
-- Keeps `scripts/setup_environment.py` as the lower-level setup helper behind the installer.
+- Keeps `install/setup_environment.py` as the lower-level setup helper behind the installer.
 
-- Adds `scripts/validate_catalog.py` for catalog metadata validation.
+- Adds `tools/audit_catalog_filters.py` for catalog metadata validation.
 - Adds a **Validate Catalog** button in the GUI Settings tab.
 - Replaces duplicate generated-folder buttons with a single output-area artifact group: **Open Generated Lab Folder**, **Open Lab README**, and **Open Lab Configs**.
 - Audits themes: keeps distinct dark themes, reduces built-in light themes to `minty`, `sandstone`, and `morph`, adds custom softer light themes, and adds custom dark green/brown themes.
@@ -148,13 +159,13 @@ The **unique lab concepts** count is the curriculum count. Scenario entries incl
 Python 3 is required. For first-run setup, use the installer:
 
 ```bash
-python3 install.py
+python3 install/install.py
 ```
 
 For manual dependency installation only:
 
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m pip install -r install/requirements.txt
 ```
 
 On Ubuntu or Linux systems where Python 3 is located at `/usr/bin/python3`, the included Linux CLI launcher uses that path directly.
@@ -190,7 +201,7 @@ Catalog review found no IOSv scenarios marked as non-legacy, so IOSv remains a c
 1.6.1 adds a master setup helper and improves access to generated lab content.
 
 ```bash
-python3 scripts/setup_environment.py
+python3 install/setup_environment.py
 ```
 
 The GUI now includes generated-lab artifact shortcuts so users can open the latest lab folder, README, or config directory after generation.
@@ -222,10 +233,10 @@ Set your GNS3 server in `config/app_config.local.json`:
 Deployment helper scripts:
 
 ```text
-scripts/discover_gns3_templates.py
-scripts/generate_template_mapping.py
-scripts/print_lab_requirements.py
-scripts/check_environment_readiness.py
+install/discover_gns3_templates.py
+install/generate_template_mapping.py
+tools/print_lab_requirements.py
+install/check_environment_readiness.py
 ```
 
 See:
@@ -276,19 +287,19 @@ See `docs/GUI_USER_GUIDE.md` for details.
 Linux:
 
 ```bash
-./launch_gui_linux.sh
+launchers/linux/netops-labs.sh
 ```
 
 macOS:
 
 ```bash
-./launch_gui_macos.command
+launchers/macos/netops-labs.command
 ```
 
 Windows:
 
 ```text
-launch_gui_windows.bat
+launchers\windows\netops-labs.bat
 ```
 
 From the GUI, select the GNS3 server URL, catalog, study plan or scenario filters, run options, and output directory. Then select **Generate**.
@@ -302,9 +313,9 @@ Run CLI commands through Python or through the included CLI launchers. Do not pa
 Linux:
 
 ```bash
-./run_cli_linux.sh --qa-report
-./run_cli_linux.sh --coverage
-./run_cli_linux.sh --list-study-plan encor-skill-checks
+launchers/linux/netops-labs-cli.sh --qa-report
+launchers/linux/netops-labs-cli.sh --coverage
+launchers/linux/netops-labs-cli.sh --list-study-plan encor-skill-checks
 ccna-core
 ccna-complete
 ```
@@ -312,9 +323,9 @@ ccna-complete
 macOS:
 
 ```bash
-./run_cli_macos.command --qa-report
-./run_cli_macos.command --coverage
-./run_cli_macos.command --list-study-plan encor-skill-checks
+launchers/macos/netops-labs-cli.command --qa-report
+launchers/macos/netops-labs-cli.command --coverage
+launchers/macos/netops-labs-cli.command --list-study-plan encor-skill-checks
 ccna-core
 ccna-complete
 ```
@@ -322,9 +333,9 @@ ccna-complete
 Windows:
 
 ```text
-run_cli_windows.bat --qa-report
-run_cli_windows.bat --coverage
-run_cli_windows.bat --list-study-plan encor-skill-checks
+launchers\windows\netops-labs-cli.bat --qa-report
+launchers\windows\netops-labs-cli.bat --coverage
+launchers\windows\netops-labs-cli.bat --list-study-plan encor-skill-checks
 ccna-core
 ccna-complete
 ```
@@ -332,9 +343,9 @@ ccna-complete
 Direct Python invocation also works:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --qa-report
-python3 ./gns3_ccnp_lab_generator.py --coverage
-python3 ./gns3_ccnp_lab_generator.py --list-study-plan encor-skill-checks
+python3 -m netops_labs --qa-report
+python3 -m netops_labs --coverage
+python3 -m netops_labs --list-study-plan encor-skill-checks
 ccna-core
 ccna-complete
 ```
@@ -344,19 +355,19 @@ ccna-complete
 Generate a lab:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --server http://gns3.example.local --scenario l3_ospf_area_mismatch
+python3 -m netops_labs --server http://gns3.example.local --scenario l3_ospf_area_mismatch
 ```
 
 Generate and push Cisco configs:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --server http://gns3.example.local --scenario l3_ospf_area_mismatch --push-config
+python3 -m netops_labs --server http://gns3.example.local --scenario l3_ospf_area_mismatch --push-config
 ```
 
 Generate with VPCS endpoint push:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type vpcs \
@@ -367,7 +378,7 @@ python3 ./gns3_ccnp_lab_generator.py \
 Generate with Alpine endpoint push:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type alpine \
@@ -380,7 +391,7 @@ python3 ./gns3_ccnp_lab_generator.py \
 Generate with RHEL9 endpoint push:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type rhel9 \
@@ -466,8 +477,8 @@ Use the answer key only after you have completed the lab or made a good-faith tr
 Study plans:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --list-study-plan ccna-core
-python3 ./gns3_ccnp_lab_generator.py --list-study-plan ccna-complete
+python3 -m netops_labs --list-study-plan ccna-core
+python3 -m netops_labs --list-study-plan ccna-complete
 ```
 
 The CCNA starter topologies are intentionally smaller than the ENCOR topologies so learners can practice one concept at a time.
@@ -494,7 +505,7 @@ Enterprise WAN capstone
 Run:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --list-study-plan encor-skill-checks
+python3 -m netops_labs --list-study-plan encor-skill-checks
 ccna-core
 ccna-complete
 ```
@@ -525,10 +536,10 @@ You can apply the generated setup manually from `endpoint_setup/` if console log
 Run the generator through Python:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --qa-report
+python3 -m netops_labs --qa-report
 ```
 
-or use the included CLI launcher scripts. CLI flags belong to `gns3_ccnp_lab_generator.py`, not the GUI launcher.
+or use the included CLI launcher scripts. CLI flags belong to `python3 -m netops_labs`, not the GUI launcher.
 
 ### Template adapter errors
 
@@ -567,8 +578,8 @@ The Qt GUI now includes a Guided Learning workspace with Student, Explorer, and 
 Installer maintenance commands:
 
 ```bash
-python3 install.py --check
-python3 install.py --repair
+python3 install/install.py --check
+python3 install/install.py --repair
 ```
 
 

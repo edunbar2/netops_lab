@@ -25,8 +25,8 @@ Roadmap-aligned immediate target:
 ## Prompt 1 - Validator design
 
 Review the project shape conceptually:
-- Root generator: `gns3_ccnp_lab_generator.py`
-- Qt GUI: `gns3_ccnp_lab_gui_qt.py`
+- Root generator: `python3 -m netops_labs`
+- Qt GUI: `python3 -m netops_labs.desktop`
 - Catalog: `catalogs/ccnp_encor_lab_catalog.json`
 - Existing tests: `tests/`
 - Packaging helper: `tools/build_packages.py`

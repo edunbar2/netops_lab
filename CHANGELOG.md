@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased - Code reorganization
+
+What the app does is unchanged. The code moved from three large files into directories by function:
+
+- `netops_labs/`: the generator (`catalog`, `gns3`, `consoles`, `labs`, `workspace`) and the desktop window (`desktop`).
+- `netops_labs/legacy_tk/`: the older Tk window.
+- `launchers/`: one set of start files each for macOS, Linux and Windows.
+- `install/`: first-run setup and the requirements files.
+- `tools/`: catalog checks and package builds. The former `scripts/` directory is gone, and its `validate_catalog.py` is now `tools/audit_catalog_filters.py`.
+- Start the generator with `python3 -m netops_labs`, the desktop window with `python3 -m netops_labs.desktop`, and the Tk window with `python3 -m netops_labs.legacy_tk`. The old `gns3_ccnp_lab_*.py` files are gone. Existing settings files keep working.
+
+## Unreleased - Guided build labs
+
+- Gave all 25 guided build labs a starting state without the feature, a separate finished state for the answer key, and a specific walkthrough.
+- Added `solution_data_patches`, so a build lab's answer key can differ from the shared topology.
+- Guided Practice now shows a scenario's written `walkthrough_steps`. Build labs also show their prerequisites and coaching notes.
+- Added the `rhel9_operations_lab` topology with a dedicated RHEL9 server, and moved the eight RHEL9 build labs to it.
+- Moved the router-on-a-stick, BGP policy and IPsec VTI build labs to topologies that contain the devices they need.
+- Fixed `campus_dual_core`: the DIST switches used Gi interface names, so OSPF stayed passive on their uplinks.
+- Fixed `enterprise_wan_isp`: the COMPA edge-to-core links were in mismatched and overlapping subnets.
+- Fixed `security_hardening_lab`: ASAv links were cabled one port off, and the DMZ access rule matched the translated address.
+- Fixed `ios_router.j2`: subinterfaces now set their encapsulation before their IP address.
+- Topology maps now name ports correctly on templates with a management port, such as ASAv.
+- Catalog validation now rejects build labs that start finished, have no walkthrough, or name unknown devices.
+
 ## Unreleased - Packaging automation
 
 - Added `tools/validate_catalog.py` for standalone catalog metadata/reference validation with JSON output, strict mode, legacy normalization, study-path coverage checks, CI integration, and tests.

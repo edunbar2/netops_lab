@@ -5,7 +5,7 @@
 ## Study plan
 
 ```bash
-./gns3_ccnp_lab_generator.py --list-study-plan encor-skill-checks
+python3 -m netops_labs --list-study-plan encor-skill-checks
 ```
 
 The plan is also visible in the GUI study-plan selector.

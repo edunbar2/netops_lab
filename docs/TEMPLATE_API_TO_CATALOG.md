@@ -248,13 +248,13 @@ Rules:
 After updating `templates`, run:
 
 ```bash
-./gns3_ccnp_lab_generator.py --list-templates
+python3 -m netops_labs --list-templates
 ```
 
 Then create a small project with no auto-config:
 
 ```bash
-./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --scenario l3_ospf_area_mismatch \
   --no-auto-config
 ```

@@ -44,5 +44,5 @@ verification.md
 ## QA command
 
 ```bash
-./gns3_ccnp_lab_generator.py --qa-report
+python3 -m netops_labs --qa-report
 ```

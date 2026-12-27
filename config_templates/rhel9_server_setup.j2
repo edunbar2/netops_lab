@@ -1,0 +1,31 @@
+# {{ hostname }} RHEL9 server setup
+# username: cloud-user
+# password: redhat
+
+IFACE=$(nmcli -t -f DEVICE,TYPE dev status | awk -F: '$2=="ethernet" {print $1; exit}')
+sudo nmcli con delete LAB-{{ hostname }} 2>/dev/null || true
+sudo nmcli con add type ethernet ifname "$IFACE" con-name LAB-{{ hostname }}
+{% if ip is defined %}
+sudo nmcli con mod LAB-{{ hostname }} ipv4.method manual ipv4.addresses {{ ip }} ipv4.gateway {{ gateway }} ipv4.dns {{ dns }} ipv4.dns-search lab.local ipv4.ignore-auto-dns yes
+sudo nmcli con up LAB-{{ hostname }}
+{% else %}
+sudo nmcli con mod LAB-{{ hostname }} ipv4.method auto
+sudo nmcli --wait 5 con up LAB-{{ hostname }} || true
+{% endif %}
+{% for package in required_packages | default([]) %}
+rpm -q {{ package }} >/dev/null || echo "LAB PREREQUISITE MISSING: install the {{ package }} package in the RHEL9 image"
+{% endfor %}
+{% if setup_commands is defined %}
+# Lab starting state
+{% for block in setup_commands %}
+{{ block }}
+{% endfor %}
+{% endif %}
+{% if solution_commands is defined %}
+# Completed build
+{% for block in solution_commands %}
+{{ block }}
+{% endfor %}
+{% endif %}
+ip addr show "$IFACE"
+ip route

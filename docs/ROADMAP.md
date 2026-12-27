@@ -45,12 +45,14 @@ Finish the stabilization work and release it as the last major desktop version. 
 
 A learner goes from choosing a track to a cleaned-up server in one browser window. This version is for one person on a private network.
 
-- **Interface:** a new design, not a copy of the desktop screens. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. Mockups of the home, track and lab pages are approved before any code is written.
+- **Interface:** a new design, not a copy of the desktop screens. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. The page designs were approved on December 27, 2026.
 - **Front end:** SvelteKit, talking to a Python service that reuses the existing lab-building code.
 - **Servers:** the app keeps a list of GNS3 servers and records where each lab runs. It uses one at first, but never assumes there is only one.
-- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a short lesson before each lab, an estimated time and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 238 labs, so the other 64 need a place in a path or in an "extra practice" list.
+- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a mix of lessons and labs, estimated times and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 238 labs, so the other 64 need a place in a path or in an "extra practice" list.
+- **Lessons without a lab:** introductory ideas such as IP addressing and VLANs get a lesson page of their own. Each sits just before the first lab that needs it and ends with a few quick questions. Labs link back to the lesson instead of repeating it. Lessons need no devices on the server, and they get the same writing review as walkthroughs.
 - **Lab page:** one Start button, steps beside a real terminal, the ASAv screen in the page, reset, and a Finish button that saves notes and removes the lab from GNS3.
 - **Two ways to take a lab:** Guided explains every step. Challenge gives hints that open one at a time, with the full walkthrough at the end.
+- **Lab titles:** troubleshooting labs are titled the way a user would report the problem, such as "My PC is plugged in, but nothing loads". Beginner paths and Guided mode also name the topic the lab teaches. Challenge mode and the Network Troubleshooting track hide the topic until the lab is finished. Longer build labs are titled as the job to do, because that gives nothing away.
 - **Resume:** return to a lab exactly where it was left.
 - **Clickable diagram:** select a device to open its console.
 - **Copy or send a command:** straight from a step to the right device.
@@ -141,7 +143,7 @@ The five existing tracks stay: CCNA Foundations, CCNP Enterprise, Secure Enclave
 | 3. Troubleshooting Foundations (new) | A repeatable method, practiced on small broken setups that mix Linux and networking, including packet captures | Network Troubleshooting |
 | 4. Security Foundations (new) | SSH keys, firewalls, least privilege, patching, spotting suspicious activity in logs and captures | Secure Enclave Networking |
 
-These labs are framed as tasks from a real job, such as "a user can't reach the intranet". The first two tracks are finished before 5.2, and the other two before 6.0. RHEL9 Operations (8 labs) and Secure Enclave Networking (14) also need more labs.
+Each track opens with lessons, and labs begin once there is something to practice. Troubleshooting labs read like a real ticket, such as "I can't open the intranet". The first two tracks are finished before 5.2, and the other two before 6.0. RHEL9 Operations (8 labs) and Secure Enclave Networking (14) also need more labs.
 
 **Network Automation (new):** the first labs use Ansible to configure RHEL servers and Cisco switches. Later labs add configuration backup, checks before and after a change, Python and device APIs. The catalog has 29 automation labs, but nearly all ask the student to find a fault or read output, so this track needs new guided builds.
 

@@ -4229,9 +4229,7 @@
                 "lines": []
               }
             ],
-            "static_routes": [
-              "10.50.50.0 255.255.255.0 203.0.113.2"
-            ],
+            "static_routes": [],
             "extra_config": []
           }
         },
@@ -4270,6 +4268,154 @@
           "b": "INSIDE_PC",
           "b_adapter": 0,
           "label": "EDGE Gi0/1 <-> INSIDE_PC"
+        }
+      ],
+      "exam_blueprints": [
+        "ENCOR"
+      ]
+    },
+    "nat_edge_two_lans_iosv": {
+      "description": "Enterprise edge NAT/PAT topology with two inside LANs, edge router, ISP router, and public test loopback. Legacy IOSv variant.",
+      "vars": {
+        "purpose": "NAT/PAT"
+      },
+      "nodes": {
+        "EDGE": {
+          "template": "iosv",
+          "role": "edge_router",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 0,
+          "y": 0,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "ip": "203.0.113.2/30",
+                "description": "outside to ISP",
+                "lines": [
+                  "ip nat outside"
+                ]
+              },
+              {
+                "name": "Gi0/1",
+                "ip": "10.50.50.1/24",
+                "description": "inside LAN",
+                "lines": [
+                  "ip nat inside"
+                ]
+              },
+              {
+                "name": "Gi0/2",
+                "ip": "10.50.60.1/24",
+                "description": "second inside LAN",
+                "lines": [
+                  "ip nat inside"
+                ]
+              },
+              {
+                "name": "Lo0",
+                "ip": "10.255.50.1/32",
+                "lines": []
+              }
+            ],
+            "static_routes": [
+              "0.0.0.0 0.0.0.0 203.0.113.1"
+            ],
+            "extra_config": [
+              "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat inside source list 100 interface Gi0/0 overload"
+            ]
+          }
+        },
+        "ISP": {
+          "template": "iosv",
+          "role": "isp_router",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 300,
+          "y": 0,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "ip": "203.0.113.1/30",
+                "description": "to EDGE",
+                "lines": []
+              },
+              {
+                "name": "Lo0",
+                "ip": "198.51.100.100/32",
+                "lines": []
+              }
+            ],
+            "static_routes": [],
+            "extra_config": []
+          }
+        },
+        "INSIDE_PC": {
+          "template": "host",
+          "role": "host",
+          "device_os": "rhel",
+          "push_config": false,
+          "x": -300,
+          "y": 180,
+          "config_template_by_host_type": {
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2",
+            "alpine": "alpine_host_setup.j2"
+          },
+          "vars": {
+            "ip": "10.50.50.101/24",
+            "gateway": "10.50.50.1",
+            "dns": "1.1.1.1",
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "INSIDE_PC2": {
+          "template": "host",
+          "role": "host",
+          "device_os": "rhel",
+          "push_config": false,
+          "x": -300,
+          "y": -180,
+          "config_template_by_host_type": {
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2",
+            "alpine": "alpine_host_setup.j2"
+          },
+          "vars": {
+            "ip": "10.50.60.101/24",
+            "gateway": "10.50.60.1",
+            "dns": "1.1.1.1",
+            "extra_config": [],
+            "static_routes": []
+          }
+        }
+      },
+      "links": [
+        {
+          "a": "EDGE",
+          "a_adapter": 0,
+          "b": "ISP",
+          "b_adapter": 0,
+          "label": "EDGE Gi0/0 <-> ISP Gi0/0"
+        },
+        {
+          "a": "EDGE",
+          "a_adapter": 1,
+          "b": "INSIDE_PC",
+          "b_adapter": 0,
+          "label": "EDGE Gi0/1 <-> INSIDE_PC"
+        },
+        {
+          "a": "EDGE",
+          "a_adapter": 2,
+          "b": "INSIDE_PC2",
+          "b_adapter": 0,
+          "label": "EDGE Gi0/2 <-> INSIDE_PC2"
         }
       ],
       "exam_blueprints": [
@@ -4344,9 +4490,7 @@
                 "lines": []
               }
             ],
-            "static_routes": [
-              "10.50.50.0 255.255.255.0 203.0.113.2"
-            ],
+            "static_routes": [],
             "extra_config": []
           }
         },
@@ -4385,6 +4529,154 @@
           "b": "INSIDE_PC",
           "b_adapter": 0,
           "label": "EDGE Ethernet0/1 <-> INSIDE_PC"
+        }
+      ],
+      "exam_blueprints": [
+        "ENCOR"
+      ]
+    },
+    "nat_edge_two_lans": {
+      "description": "Enterprise edge NAT/PAT topology with two inside LANs, edge router, ISP router, and public test loopback. IOL-default variant using IOL3 routers.",
+      "vars": {
+        "purpose": "NAT/PAT"
+      },
+      "nodes": {
+        "EDGE": {
+          "template": "iol3",
+          "role": "edge_router",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 0,
+          "y": 0,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "interfaces": [
+              {
+                "name": "Ethernet0/0",
+                "ip": "203.0.113.2/30",
+                "description": "outside to ISP",
+                "lines": [
+                  "ip nat outside"
+                ]
+              },
+              {
+                "name": "Ethernet0/1",
+                "ip": "10.50.50.1/24",
+                "description": "inside LAN",
+                "lines": [
+                  "ip nat inside"
+                ]
+              },
+              {
+                "name": "Ethernet0/2",
+                "ip": "10.50.60.1/24",
+                "description": "second inside LAN",
+                "lines": [
+                  "ip nat inside"
+                ]
+              },
+              {
+                "name": "Lo0",
+                "ip": "10.255.50.1/32",
+                "lines": []
+              }
+            ],
+            "static_routes": [
+              "0.0.0.0 0.0.0.0 203.0.113.1"
+            ],
+            "extra_config": [
+              "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat inside source list 100 interface Ethernet0/0 overload"
+            ]
+          }
+        },
+        "ISP": {
+          "template": "iol3",
+          "role": "isp_router",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 300,
+          "y": 0,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "interfaces": [
+              {
+                "name": "Ethernet0/0",
+                "ip": "203.0.113.1/30",
+                "description": "to EDGE",
+                "lines": []
+              },
+              {
+                "name": "Lo0",
+                "ip": "198.51.100.100/32",
+                "lines": []
+              }
+            ],
+            "static_routes": [],
+            "extra_config": []
+          }
+        },
+        "INSIDE_PC": {
+          "template": "host",
+          "role": "host",
+          "device_os": "rhel",
+          "push_config": false,
+          "x": -300,
+          "y": 180,
+          "config_template_by_host_type": {
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2",
+            "alpine": "alpine_host_setup.j2"
+          },
+          "vars": {
+            "ip": "10.50.50.101/24",
+            "gateway": "10.50.50.1",
+            "dns": "1.1.1.1",
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "INSIDE_PC2": {
+          "template": "host",
+          "role": "host",
+          "device_os": "rhel",
+          "push_config": false,
+          "x": -300,
+          "y": -180,
+          "config_template_by_host_type": {
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2",
+            "alpine": "alpine_host_setup.j2"
+          },
+          "vars": {
+            "ip": "10.50.60.101/24",
+            "gateway": "10.50.60.1",
+            "dns": "1.1.1.1",
+            "extra_config": [],
+            "static_routes": []
+          }
+        }
+      },
+      "links": [
+        {
+          "a": "EDGE",
+          "a_adapter": 0,
+          "b": "ISP",
+          "b_adapter": 0,
+          "label": "EDGE Ethernet0/0 <-> ISP Ethernet0/0"
+        },
+        {
+          "a": "EDGE",
+          "a_adapter": 1,
+          "b": "INSIDE_PC",
+          "b_adapter": 0,
+          "label": "EDGE Ethernet0/1 <-> INSIDE_PC"
+        },
+        {
+          "a": "EDGE",
+          "a_adapter": 2,
+          "b": "INSIDE_PC2",
+          "b_adapter": 0,
+          "label": "EDGE Ethernet0/2 <-> INSIDE_PC2"
         }
       ],
       "exam_blueprints": [
@@ -4474,10 +4766,7 @@
                 "lines": []
               }
             ],
-            "static_routes": [
-              "10.1.1.0 255.255.255.0 100.64.0.2",
-              "10.2.2.0 255.255.255.0 100.64.0.6"
-            ],
+            "static_routes": [],
             "extra_config": []
           }
         },
@@ -4689,10 +4978,7 @@
                 "lines": []
               }
             ],
-            "static_routes": [
-              "10.1.1.0 255.255.255.0 100.64.0.2",
-              "10.2.2.0 255.255.255.0 100.64.0.6"
-            ],
+            "static_routes": [],
             "extra_config": []
           }
         },
@@ -14768,9 +15054,7 @@
                 "lines": []
               }
             ],
-            "static_routes": [
-              "192.168.50.0 255.255.255.0 203.0.113.2"
-            ],
+            "static_routes": [],
             "ipv6_static_routes": [],
             "ospf_processes": [],
             "bgp_processes": [],
@@ -15760,9 +16044,7 @@
                 "lines": []
               }
             ],
-            "static_routes": [
-              "192.168.50.0 255.255.255.0 203.0.113.2"
-            ],
+            "static_routes": [],
             "ipv6_static_routes": [],
             "ospf_processes": [],
             "bgp_processes": [],
@@ -22236,16 +22518,16 @@
     },
     "svc_pat_missing_overload": {
       "title": "PAT Missing Overload",
-      "topology": "nat_edge_enterprise",
+      "topology": "nat_edge_two_lans",
       "domain": "Infrastructure",
       "topic": "NAT",
       "difficulty": "easy",
-      "symptom": "Only one inside translation works or PAT fails because overload is missing.",
+      "symptom": "INSIDE_PC and INSIDE_PC2 should share one public address, but only the one that connects first can reach 198.51.100.100.",
       "faults": [
         {
           "device": "EDGE",
-          "fault": "NAT statement is missing overload.",
-          "fix": "Add overload to the interface NAT statement."
+          "fault": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+          "fix": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list 100 pool OFFICE overload."
         }
       ],
       "data_patches": [
@@ -22253,7 +22535,13 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.0",
-          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\nip nat inside source list 100 interface Ethernet0/0"
+          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list 100 pool OFFICE"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
         }
       ],
       "verification": [
@@ -22276,17 +22564,17 @@
         "Infrastructure"
       ],
       "hints": [
-        "Start with the symptom and confirm the failure with the listed verification commands.",
-        "Compare the intended NAT behavior against the running configuration on the named device.",
-        "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+        "Ping 198.51.100.100 from INSIDE_PC, then from INSIDE_PC2. Clear the translations on EDGE and try again in the other order.",
+        "Compare the number of addresses in the pool with the number of inside hosts.",
+        "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "INSIDE_PC and INSIDE_PC2 can both reach 198.51.100.100 at the same time.",
+        "show ip nat translations lists both hosts behind 203.0.113.9."
       ],
       "answer_key": {
-        "root_cause": "NAT statement is missing overload.",
-        "fix_summary": "Add overload to the interface NAT statement.",
+        "root_cause": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+        "fix_summary": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list 100 pool OFFICE overload.",
         "verification": [
           "show ip nat translations",
           "show ip nat statistics",
@@ -22327,20 +22615,34 @@
       ],
       "exam_alignment": [
         "ENCOR"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.0",
+          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list 100 pool OFFICE overload"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
+        }
       ]
     },
     "svc_pat_missing_overload_iosv": {
       "title": "PAT Missing Overload (IOSv/IOSvL2 Legacy)",
-      "topology": "nat_edge_enterprise_iosv",
+      "topology": "nat_edge_two_lans_iosv",
       "domain": "Infrastructure",
       "topic": "NAT",
       "difficulty": "easy",
-      "symptom": "Only one inside translation works or PAT fails because overload is missing.",
+      "symptom": "INSIDE_PC and INSIDE_PC2 should share one public address, but only the one that connects first can reach 198.51.100.100.",
       "faults": [
         {
           "device": "EDGE",
-          "fault": "NAT statement is missing overload.",
-          "fix": "Add overload to the interface NAT statement."
+          "fault": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+          "fix": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list 100 pool OFFICE overload."
         }
       ],
       "data_patches": [
@@ -22348,7 +22650,13 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.0",
-          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\nip nat inside source list 100 interface Gi0/0"
+          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list 100 pool OFFICE"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
         }
       ],
       "verification": [
@@ -22372,17 +22680,17 @@
         "Infrastructure"
       ],
       "hints": [
-        "Start with the symptom and confirm the failure with the listed verification commands.",
-        "Compare the intended NAT behavior against the running configuration on the named device.",
-        "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+        "Ping 198.51.100.100 from INSIDE_PC, then from INSIDE_PC2. Clear the translations on EDGE and try again in the other order.",
+        "Compare the number of addresses in the pool with the number of inside hosts.",
+        "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "INSIDE_PC and INSIDE_PC2 can both reach 198.51.100.100 at the same time.",
+        "show ip nat translations lists both hosts behind 203.0.113.9."
       ],
       "answer_key": {
-        "root_cause": "NAT statement is missing overload.",
-        "fix_summary": "Add overload to the interface NAT statement.",
+        "root_cause": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+        "fix_summary": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list 100 pool OFFICE overload.",
         "verification": [
           "show ip nat translations",
           "show ip nat statistics",
@@ -22423,6 +22731,20 @@
       ],
       "exam_alignment": [
         "ENCOR"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.0",
+          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list 100 pool OFFICE overload"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
+        }
       ]
     },
     "svc_nat_acl_wrong_source": {
@@ -23595,7 +23917,7 @@
       "domain": "Virtualization",
       "topic": "GRE",
       "difficulty": "easy",
-      "symptom": "Tunnel0 is down/down or line protocol down between HQ and BRANCH.",
+      "symptom": "HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other, and HQ and BRANCH have no OSPF neighbor over Tunnel0.",
       "faults": [
         {
           "device": "HQ",
@@ -23613,6 +23935,7 @@
       ],
       "verification": [
         "show interface tunnel0",
+        "show ip ospf neighbor",
         "show ip route 100.64.0.6",
         "show running-config interface tunnel0"
       ],
@@ -23636,14 +23959,15 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "HQ_PC and BRANCH_PC can ping each other.",
+        "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
       ],
       "answer_key": {
         "root_cause": "Tunnel destination points to the wrong remote underlay IP.",
         "fix_summary": "Set tunnel destination to 100.64.0.6.",
         "verification": [
           "show interface tunnel0",
+          "show ip ospf neighbor",
           "show ip route 100.64.0.6",
           "show running-config interface tunnel0"
         ]
@@ -23691,7 +24015,7 @@
       "domain": "Virtualization",
       "topic": "GRE",
       "difficulty": "easy",
-      "symptom": "Tunnel0 is down/down or line protocol down between HQ and BRANCH.",
+      "symptom": "HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other, and HQ and BRANCH have no OSPF neighbor over Tunnel0.",
       "faults": [
         {
           "device": "HQ",
@@ -23709,6 +24033,7 @@
       ],
       "verification": [
         "show interface tunnel0",
+        "show ip ospf neighbor",
         "show ip route 100.64.0.6",
         "show running-config interface tunnel0"
       ],
@@ -23733,14 +24058,15 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "HQ_PC and BRANCH_PC can ping each other.",
+        "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
       ],
       "answer_key": {
         "root_cause": "Tunnel destination points to the wrong remote underlay IP.",
         "fix_summary": "Set tunnel destination to 100.64.0.6.",
         "verification": [
           "show interface tunnel0",
+          "show ip ospf neighbor",
           "show ip route 100.64.0.6",
           "show running-config interface tunnel0"
         ]
@@ -23788,7 +24114,7 @@
       "domain": "Virtualization",
       "topic": "GRE",
       "difficulty": "easy",
-      "symptom": "Tunnel is configured but does not come up due to the wrong source interface.",
+      "symptom": "HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other, and HQ and BRANCH have no OSPF neighbor over Tunnel0.",
       "faults": [
         {
           "device": "BRANCH",
@@ -23806,6 +24132,7 @@
       ],
       "verification": [
         "show interface tunnel0",
+        "show ip ospf neighbor",
         "show running-config interface tunnel0",
         "show ip route"
       ],
@@ -23829,14 +24156,15 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "HQ_PC and BRANCH_PC can ping each other.",
+        "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
       ],
       "answer_key": {
         "root_cause": "Tunnel source is set to Ethernet0/1 instead of Ethernet0/0.",
         "fix_summary": "Set tunnel source Ethernet0/0.",
         "verification": [
           "show interface tunnel0",
+          "show ip ospf neighbor",
           "show running-config interface tunnel0",
           "show ip route"
         ]
@@ -23883,7 +24211,7 @@
       "domain": "Virtualization",
       "topic": "GRE",
       "difficulty": "easy",
-      "symptom": "Tunnel is configured but does not come up due to the wrong source interface.",
+      "symptom": "HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other, and HQ and BRANCH have no OSPF neighbor over Tunnel0.",
       "faults": [
         {
           "device": "BRANCH",
@@ -23901,6 +24229,7 @@
       ],
       "verification": [
         "show interface tunnel0",
+        "show ip ospf neighbor",
         "show running-config interface tunnel0",
         "show ip route"
       ],
@@ -23925,14 +24254,15 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "HQ_PC and BRANCH_PC can ping each other.",
+        "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
       ],
       "answer_key": {
         "root_cause": "Tunnel source is set to Gi0/1 instead of Gi0/0.",
         "fix_summary": "Set tunnel source Gi0/0.",
         "verification": [
           "show interface tunnel0",
+          "show ip ospf neighbor",
           "show running-config interface tunnel0",
           "show ip route"
         ]
@@ -23979,7 +24309,7 @@
       "domain": "Virtualization",
       "topic": "GRE",
       "difficulty": "hard",
-      "symptom": "Tunnel flaps because the tunnel destination is learned through the tunnel.",
+      "symptom": "Tunnel0 on HQ goes up and down, so HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other reliably.",
       "faults": [
         {
           "device": "HQ",
@@ -23997,6 +24327,7 @@
       ],
       "verification": [
         "show interface tunnel0",
+        "show ip ospf neighbor",
         "show ip route 100.64.0.6",
         "show logging | include TUN|recursive"
       ],
@@ -24020,14 +24351,15 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "HQ_PC and BRANCH_PC can ping each other.",
+        "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
       ],
       "answer_key": {
         "root_cause": "A static route to the tunnel destination points through Tunnel0.",
         "fix_summary": "Ensure tunnel destination is reachable through the underlay, not the tunnel.",
         "verification": [
           "show interface tunnel0",
+          "show ip ospf neighbor",
           "show ip route 100.64.0.6",
           "show logging | include TUN|recursive"
         ]
@@ -24076,7 +24408,7 @@
       "domain": "Virtualization",
       "topic": "GRE",
       "difficulty": "hard",
-      "symptom": "Tunnel flaps because the tunnel destination is learned through the tunnel.",
+      "symptom": "Tunnel0 on HQ goes up and down, so HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other reliably.",
       "faults": [
         {
           "device": "HQ",
@@ -24094,6 +24426,7 @@
       ],
       "verification": [
         "show interface tunnel0",
+        "show ip ospf neighbor",
         "show ip route 100.64.0.6",
         "show logging | include TUN|recursive"
       ],
@@ -24118,14 +24451,15 @@
         "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
       ],
       "expected_results": [
-        "The symptom is resolved.",
-        "Suggested verification commands show the intended state."
+        "HQ_PC and BRANCH_PC can ping each other.",
+        "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
       ],
       "answer_key": {
         "root_cause": "A static route to the tunnel destination points through Tunnel0.",
         "fix_summary": "Ensure tunnel destination is reachable through the underlay, not the tunnel.",
         "verification": [
           "show interface tunnel0",
+          "show ip ospf neighbor",
           "show ip route 100.64.0.6",
           "show logging | include TUN|recursive"
         ]
@@ -54037,20 +54371,40 @@
       "difficulty": "easy",
       "lab_type": "troubleshooting",
       "estimated_minutes": 15,
-      "symptom": "NAT is configured, but multiple inside hosts cannot share the outside interface address.",
+      "symptom": "USER and COLLECTOR should share one public address, but only the one that connects first can reach 198.51.100.100.",
       "faults": [
         {
           "device": "EDGE",
-          "fault": "The NAT overload keyword is missing.",
-          "fix": "Add `overload` to the interface PAT statement."
+          "fault": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+          "fix": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list NAT_INSIDE pool OFFICE overload."
         }
       ],
       "data_patches": [
         {
           "device": "EDGE",
           "action": "set",
+          "path": "vars.interfaces.1.lines",
+          "value": [
+            "ip nat inside"
+          ]
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.0",
+          "value": "ip access-list standard NAT_INSIDE\n permit 192.168.50.0 0.0.0.255\n permit 192.168.51.0 0.0.0.255"
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
           "path": "vars.extra_config.1",
-          "value": "ip nat inside source list NAT_INSIDE interface Ethernet0/1"
+          "value": "ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list NAT_INSIDE pool OFFICE"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
         }
       ],
       "verification": [
@@ -54060,18 +54414,17 @@
       ],
       "requirements": [],
       "hints": [
-        "Start by confirming the symptom with a simple verification command.",
-        "Check physical/logical interface state before changing protocol configuration.",
-        "Make one targeted change, then re-run verification."
+        "Ping 198.51.100.100 from USER, then from COLLECTOR. Clear the translations on EDGE and try again in the other order.",
+        "Compare the number of addresses in the pool with the number of inside hosts.",
+        "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
       ],
       "expected_results": [
-        "The stated symptom is resolved.",
-        "The relevant show commands match the intended state.",
-        "Endpoint reachability works where required."
+        "USER and COLLECTOR can both reach 198.51.100.100 at the same time.",
+        "show ip nat translations lists both hosts behind 203.0.113.9."
       ],
       "answer_key": {
-        "root_cause": "The NAT overload keyword is missing.",
-        "fix_summary": "Add `overload` to the interface PAT statement.",
+        "root_cause": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+        "fix_summary": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list NAT_INSIDE pool OFFICE overload.",
         "verification": [
           "show ip nat translations",
           "show ip nat statistics",
@@ -54119,6 +54472,34 @@
       ],
       "exam_alignment": [
         "CCNA"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.interfaces.1.lines",
+          "value": [
+            "ip nat inside"
+          ]
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.0",
+          "value": "ip access-list standard NAT_INSIDE\n permit 192.168.50.0 0.0.0.255\n permit 192.168.51.0 0.0.0.255"
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.1",
+          "value": "ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list NAT_INSIDE pool OFFICE overload"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
+        }
       ]
     },
     "ccna_svc_pat_overload_missing_iosv": {
@@ -54133,20 +54514,40 @@
       "difficulty": "easy",
       "lab_type": "troubleshooting",
       "estimated_minutes": 15,
-      "symptom": "NAT is configured, but multiple inside hosts cannot share the outside interface address.",
+      "symptom": "USER and COLLECTOR should share one public address, but only the one that connects first can reach 198.51.100.100.",
       "faults": [
         {
           "device": "EDGE",
-          "fault": "The NAT overload keyword is missing.",
-          "fix": "Add `overload` to the interface PAT statement."
+          "fault": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+          "fix": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list NAT_INSIDE pool OFFICE overload."
         }
       ],
       "data_patches": [
         {
           "device": "EDGE",
           "action": "set",
+          "path": "vars.interfaces.1.lines",
+          "value": [
+            "ip nat inside"
+          ]
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.0",
+          "value": "ip access-list standard NAT_INSIDE\n permit 192.168.50.0 0.0.0.255\n permit 192.168.51.0 0.0.0.255"
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
           "path": "vars.extra_config.1",
-          "value": "ip nat inside source list NAT_INSIDE interface Gi0/1"
+          "value": "ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list NAT_INSIDE pool OFFICE"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
         }
       ],
       "verification": [
@@ -54156,18 +54557,17 @@
       ],
       "requirements": [],
       "hints": [
-        "Start by confirming the symptom with a simple verification command.",
-        "Check physical/logical interface state before changing protocol configuration.",
-        "Make one targeted change, then re-run verification."
+        "Ping 198.51.100.100 from USER, then from COLLECTOR. Clear the translations on EDGE and try again in the other order.",
+        "Compare the number of addresses in the pool with the number of inside hosts.",
+        "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
       ],
       "expected_results": [
-        "The stated symptom is resolved.",
-        "The relevant show commands match the intended state.",
-        "Endpoint reachability works where required."
+        "USER and COLLECTOR can both reach 198.51.100.100 at the same time.",
+        "show ip nat translations lists both hosts behind 203.0.113.9."
       ],
       "answer_key": {
-        "root_cause": "The NAT overload keyword is missing.",
-        "fix_summary": "Add `overload` to the interface PAT statement.",
+        "root_cause": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+        "fix_summary": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list NAT_INSIDE pool OFFICE overload.",
         "verification": [
           "show ip nat translations",
           "show ip nat statistics",
@@ -54216,6 +54616,34 @@
       ],
       "exam_alignment": [
         "CCNA"
+      ],
+      "solution_data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.interfaces.1.lines",
+          "value": [
+            "ip nat inside"
+          ]
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.0",
+          "value": "ip access-list standard NAT_INSIDE\n permit 192.168.50.0 0.0.0.255\n permit 192.168.51.0 0.0.0.255"
+        },
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.extra_config.1",
+          "value": "ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252\nip nat inside source list NAT_INSIDE pool OFFICE overload"
+        },
+        {
+          "device": "ISP",
+          "action": "append",
+          "path": "vars.static_routes",
+          "value": "203.0.113.8 255.255.255.252 203.0.113.2"
+        }
       ]
     },
     "ccna_svc_ntp_wrong_server": {

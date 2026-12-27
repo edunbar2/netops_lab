@@ -51,6 +51,33 @@ class RenderedConfigTests(unittest.TestCase):
                 self.assertEqual("ip domain name" in config, not missing, f"{scenario_id} {device}")
                 self.assertIn("ip domain name", finished[device])
 
+    def test_a_missing_overload_uses_a_pool(self):
+        """IOS adds overload by itself to a NAT rule that names an interface."""
+        pat_labs = set()
+        for scenario_id, (starting, finished) in self.labs.items():
+            for device, config in starting.items():
+                rules = re.findall(r"^ip nat inside source list .*$", config, re.MULTILINE)
+                for rule in rules:
+                    if not rule.endswith(" overload"):
+                        self.assertIn(" pool ", rule, f"{scenario_id} {device}")
+                        self.assertIn(rule + " overload", finished[device], f"{scenario_id} {device}")
+                        self.assertGreaterEqual(config.count("\n ip nat inside\n"), 2, f"{scenario_id} {device}")
+                        pat_labs.add(scenario_id.removesuffix("_iosv"))
+        self.assertEqual(pat_labs, {"svc_pat_missing_overload", "ccna_svc_pat_overload_missing"})
+
+    def test_isps_do_not_route_to_private_networks(self):
+        """Such a route lets the PCs connect without the tunnel or NAT, which hides the fault."""
+        checked = 0
+        for topology_id, topology in self.catalog["topologies"].items():
+            if not re.match(r"gre_branch_wan|nat_edge|ccna_services_edge", topology_id):
+                continue
+            for name, node in topology["nodes"].items():
+                if name.startswith("ISP"):
+                    checked += 1
+                    for route in node["vars"].get("static_routes", []):
+                        self.assertNotRegex(route, r"^(10|192\.168)\.", f"{topology_id} {name}")
+        self.assertEqual(checked, 8)
+
 
 if __name__ == "__main__":
     unittest.main()

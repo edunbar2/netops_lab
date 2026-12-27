@@ -21,11 +21,23 @@ def gns3_session() -> requests.Session:
     return _API_SESSION
 
 
-def send_gns3_request(method: str, server_url: str, path: str, **kwargs) -> Any:
-    url = f"{server_url.rstrip('/')}/{path.lstrip('/')}"
+def request_json(method: str, server_url: str, path: str, **kwargs) -> Any:
+    """Send one request and return the decoded answer. Problems are raised as requests exceptions."""
     session = kwargs.pop("_session", None) or gns3_session()
+    response = session.request(method, request_url(server_url, path), timeout=30, **kwargs)
+    response.raise_for_status()
+    return response.json() if response.text else None
+
+
+def request_url(server_url: str, path: str) -> str:
+    return f"{server_url.rstrip('/')}/{path.lstrip('/')}"
+
+
+def send_gns3_request(method: str, server_url: str, path: str, **kwargs) -> Any:
+    """Send one request for the command line, which explains problems and stops if the server is unreachable."""
+    url = request_url(server_url, path)
     try:
-        response = session.request(method, url, timeout=30, **kwargs)
+        return request_json(method, server_url, path, **kwargs)
     except requests.exceptions.ConnectionError as exc:
         print(f"Could not connect to the GNS3 API at {url}", file=sys.stderr)
         print(f"Test from this machine: curl {GNS3_DEFAULT}/v2/version", file=sys.stderr)
@@ -33,16 +45,10 @@ def send_gns3_request(method: str, server_url: str, path: str, **kwargs) -> Any:
     except requests.exceptions.Timeout as exc:
         print(f"Timed out connecting to the GNS3 API at {url}", file=sys.stderr)
         raise SystemExit(2) from exc
-
-    try:
-        response.raise_for_status()
-    except requests.HTTPError:
+    except requests.HTTPError as exc:
         print(f"API call failed: {method} {url}", file=sys.stderr)
-        print(response.text, file=sys.stderr)
+        print(exc.response.text, file=sys.stderr)
         raise
-    if response.text:
-        return response.json()
-    return None
 
 
 def create_project(server_url: str, name: str) -> Dict[str, Any]:

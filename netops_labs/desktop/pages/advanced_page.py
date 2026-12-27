@@ -78,14 +78,7 @@ class AdvancedPage(Panel):
         if self.blank_no_auto.isChecked():
             args += ["--no-auto-config", "--no-start", "--no-push-config", "--no-push-endpoints"]
 
-        def done(code: int, output: str) -> None:
-            if code == 0:
-                lab_dir = self.session.find_generated_lab_dir(output)
-                if lab_dir:
-                    self.main_window.workspace_page.load_workspace(lab_dir)
-                    self.main_window.stack.setCurrentIndex(1)
-
-        self.main_window.run_command(args, self.advanced_output, done)
+        self.main_window.run_command(args, self.advanced_output, self.main_window.open_generated_lab)
 
     def run_audit(self) -> None:
         audit_script = APP_DIR / "tools" / "audit_labs.py"

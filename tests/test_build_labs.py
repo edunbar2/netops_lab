@@ -44,7 +44,10 @@ class BuildLabTests(unittest.TestCase):
             push_endpoints=False,
             verify=False,
         )
-        with patch.object(client, "send_gns3_request", side_effect=fake_gns3_api), contextlib.redirect_stdout(io.StringIO()):
+        with (
+            patch.object(client, "send_gns3_request", side_effect=fake_gns3_api),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             build_project(args, self.catalog, self.env, scenario_id, self.catalog["scenarios"][scenario_id])
         return Path(out_dir) / "lab"
 

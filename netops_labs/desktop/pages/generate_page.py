@@ -39,10 +39,52 @@ class GeneratePage(Panel):
         layout = QVBoxLayout(self)
         layout.addWidget(page_header("Generate Lab"))
 
+        layout.addWidget(self._build_filters())
+
+        splitter = QSplitter(Qt.Horizontal)
+        left = QWidget()
+        left_layout = QVBoxLayout(left)
+        self.scenario_table = QTableWidget(0, 7)
+        self.scenario_table.setHorizontalHeaderLabels(
+            ["Title", "Study Path", "Domain", "Topic", "Difficulty", "Type", "Backend ID"]
+        )
+        self.scenario_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.scenario_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.scenario_table.itemSelectionChanged.connect(self.show_selected_scenario)
+        left_layout.addWidget(self.scenario_table)
+        splitter.addWidget(left)
+
+        right = QWidget()
+        right.setMinimumWidth(560)
+        right.setMaximumWidth(760)
+        right_layout = QVBoxLayout(right)
+        right_layout.setSpacing(6)
+        right_layout.setContentsMargins(6, 0, 6, 0)
+
+        right_layout.addWidget(self._build_details(), 5)
+        right_layout.addWidget(self._build_options(), 0)
+        right_layout.addLayout(self._build_actions(), 0)
+
+        self.output_text = QPlainTextEdit()
+        self.output_text.setReadOnly(True)
+        self.output_text.setWordWrapMode(QTextOption.NoWrap)
+        self.clear_output_button.clicked.connect(self.output_text.clear)
+        output_label = QLabel("Command Output")
+        right_layout.addWidget(output_label)
+        self.output_text.setMinimumHeight(100)
+        right_layout.addWidget(self.output_text, 1)
+
+        splitter.addWidget(right)
+        splitter.setSizes([1120, 600])
+        splitter.setStretchFactor(0, 5)
+        splitter.setStretchFactor(1, 2)
+        layout.addWidget(splitter, 1)
+
+    def _build_filters(self) -> QGroupBox:
         filters = QGroupBox("Scenario Filters")
-        f_layout = QGridLayout(filters)
-        f_layout.setHorizontalSpacing(10)
-        f_layout.setVerticalSpacing(6)
+        filter_layout = QGridLayout(filters)
+        filter_layout.setHorizontalSpacing(10)
+        filter_layout.setVerticalSpacing(6)
         self.study_path_combo = QComboBox()
         self.deployment_combo = QComboBox()
         self.deployment_combo.addItems(["Default", "Legacy", "All"])
@@ -66,15 +108,13 @@ class GeneratePage(Panel):
             row = 0 if idx < 4 else 1
             col = idx if idx < 4 else idx - 4
             widget.setMinimumWidth(190 if label == "Study Path" else (150 if label == "Deployment" else 135))
-            f_layout.addWidget(QLabel(label), row * 2, col)
-            f_layout.addWidget(widget, row * 2 + 1, col)
+            filter_layout.addWidget(QLabel(label), row * 2, col)
+            filter_layout.addWidget(widget, row * 2 + 1, col)
         self.search_box.setMinimumWidth(280)
-        f_layout.addWidget(QLabel("Search"), 2, 2)
-        f_layout.addWidget(self.search_box, 3, 2, 1, 2)
-        f_layout.setColumnStretch(2, 1)
-        f_layout.setColumnStretch(3, 1)
-        layout.addWidget(filters)
-
+        filter_layout.addWidget(QLabel("Search"), 2, 2)
+        filter_layout.addWidget(self.search_box, 3, 2, 1, 2)
+        filter_layout.setColumnStretch(2, 1)
+        filter_layout.setColumnStretch(3, 1)
         for combo in [
             self.study_path_combo,
             self.deployment_combo,
@@ -85,27 +125,9 @@ class GeneratePage(Panel):
         ]:
             combo.currentTextChanged.connect(self.on_filter_changed)
         self.search_box.textChanged.connect(self.refresh_scenarios)
+        return filters
 
-        splitter = QSplitter(Qt.Horizontal)
-        left = QWidget()
-        left_layout = QVBoxLayout(left)
-        self.scenario_table = QTableWidget(0, 7)
-        self.scenario_table.setHorizontalHeaderLabels(
-            ["Title", "Study Path", "Domain", "Topic", "Difficulty", "Type", "Backend ID"]
-        )
-        self.scenario_table.setSelectionBehavior(QTableWidget.SelectRows)
-        self.scenario_table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.scenario_table.itemSelectionChanged.connect(self.show_selected_scenario)
-        left_layout.addWidget(self.scenario_table)
-        splitter.addWidget(left)
-
-        right = QWidget()
-        right.setMinimumWidth(560)
-        right.setMaximumWidth(760)
-        right_layout = QVBoxLayout(right)
-        right_layout.setSpacing(6)
-        right_layout.setContentsMargins(6, 0, 6, 0)
-
+    def _build_details(self) -> QGroupBox:
         details_box = QGroupBox("Scenario Details")
         details_layout = QVBoxLayout(details_box)
         details_layout.setContentsMargins(8, 8, 8, 8)
@@ -116,13 +138,14 @@ class GeneratePage(Panel):
         self.detail_text.document().setDocumentMargin(10)
         self.detail_text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         details_layout.addWidget(self.detail_text, 1)
-        right_layout.addWidget(details_box, 5)
+        return details_box
 
-        gen_opts = QGroupBox("Generation Options")
-        gen_form = QGridLayout(gen_opts)
-        gen_form.setContentsMargins(8, 6, 8, 6)
-        gen_form.setHorizontalSpacing(8)
-        gen_form.setVerticalSpacing(4)
+    def _build_options(self) -> QGroupBox:
+        options_box = QGroupBox("Generation Options")
+        options_layout = QGridLayout(options_box)
+        options_layout.setContentsMargins(8, 6, 8, 6)
+        options_layout.setHorizontalSpacing(8)
+        options_layout.setVerticalSpacing(4)
         self.project_name = QLineEdit()
         self.project_name.setPlaceholderText("Optional project name")
         self.project_name.setMinimumHeight(32)
@@ -141,20 +164,21 @@ class GeneratePage(Panel):
         self.host_type_combo.setMinimumHeight(32)
         self.host_type_combo.setMinimumWidth(150)
         self.host_type_combo.setSizeAdjustPolicy(QComboBox.AdjustToContents)
-        gen_form.addWidget(QLabel("Project"), 0, 0)
-        gen_form.addWidget(self.project_name, 0, 1, 1, 2)
-        gen_form.addWidget(QLabel("Host Type"), 0, 3)
-        gen_form.addWidget(self.host_type_combo, 0, 4)
-        gen_form.addWidget(self.start_nodes_check, 1, 0, 1, 2)
-        gen_form.addWidget(self.push_config_check, 1, 2, 1, 2)
-        gen_form.addWidget(self.push_endpoints_check, 2, 0, 1, 2)
-        gen_form.addWidget(self.verify_check, 2, 2, 1, 2)
-        gen_form.setColumnStretch(1, 1)
-        gen_form.setColumnStretch(2, 1)
-        gen_form.setColumnStretch(4, 0)
-        gen_opts.setMaximumHeight(125)
-        right_layout.addWidget(gen_opts, 0)
+        options_layout.addWidget(QLabel("Project"), 0, 0)
+        options_layout.addWidget(self.project_name, 0, 1, 1, 2)
+        options_layout.addWidget(QLabel("Host Type"), 0, 3)
+        options_layout.addWidget(self.host_type_combo, 0, 4)
+        options_layout.addWidget(self.start_nodes_check, 1, 0, 1, 2)
+        options_layout.addWidget(self.push_config_check, 1, 2, 1, 2)
+        options_layout.addWidget(self.push_endpoints_check, 2, 0, 1, 2)
+        options_layout.addWidget(self.verify_check, 2, 2, 1, 2)
+        options_layout.setColumnStretch(1, 1)
+        options_layout.setColumnStretch(2, 1)
+        options_layout.setColumnStretch(4, 0)
+        options_box.setMaximumHeight(125)
+        return options_box
 
+    def _build_actions(self) -> QGridLayout:
         action_grid = QGridLayout()
         action_grid.setHorizontalSpacing(8)
         action_grid.setVerticalSpacing(6)
@@ -182,22 +206,7 @@ class GeneratePage(Panel):
         action_grid.addWidget(self.open_workspace_button, 1, 0)
         action_grid.addWidget(self.open_output_button, 1, 1)
         action_grid.addWidget(self.clear_output_button, 2, 0, 1, 2)
-        right_layout.addLayout(action_grid, 0)
-
-        self.output_text = QPlainTextEdit()
-        self.output_text.setReadOnly(True)
-        self.output_text.setWordWrapMode(QTextOption.NoWrap)
-        self.clear_output_button.clicked.connect(self.output_text.clear)
-        output_label = QLabel("Command Output")
-        right_layout.addWidget(output_label)
-        self.output_text.setMinimumHeight(100)
-        right_layout.addWidget(self.output_text, 1)
-
-        splitter.addWidget(right)
-        splitter.setSizes([1120, 600])
-        splitter.setStretchFactor(0, 5)
-        splitter.setStretchFactor(1, 2)
-        layout.addWidget(splitter, 1)
+        return action_grid
 
     def apply_fonts(self, regular: QFont, monospace: QFont, scale: float) -> None:
         self.detail_text.setFont(regular)
@@ -366,11 +375,4 @@ class GeneratePage(Panel):
         if self.verify_check.isChecked():
             args += ["--verify"]
 
-        def done(code: int, output: str) -> None:
-            if code == 0:
-                lab_dir = self.session.find_generated_lab_dir(output)
-                if lab_dir:
-                    self.main_window.workspace_page.load_workspace(lab_dir)
-                    self.main_window.stack.setCurrentIndex(1)
-
-        self.main_window.run_command(args, self.output_text, done)
+        self.main_window.run_command(args, self.output_text, self.main_window.open_generated_lab)

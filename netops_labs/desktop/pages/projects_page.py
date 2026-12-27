@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from netops_labs.desktop.panel import Panel
 from netops_labs.desktop.widgets import configure_readable_text_edit, page_header
-from netops_labs.desktop.workers.project_worker import ProjectsWorker
+from netops_labs.desktop.workers.projects_worker import ProjectsWorker
 from netops_labs.settings import read_json
 
 if TYPE_CHECKING:
@@ -47,7 +47,30 @@ class ProjectsPage(Panel):
                 "Discover, connect to, stop, and delete projects already present on the configured GNS3 server.",
             )
         )
+        layout.addLayout(self._build_controls())
 
+        splitter = QSplitter(Qt.Vertical)
+        self.projects_table = QTableWidget(0, 7)
+        self.projects_table.setHorizontalHeaderLabels(
+            ["Project Name", "Status", "Nodes", "Running", "Generated", "Project ID", "Last Updated"]
+        )
+        self.projects_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.projects_table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.projects_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.projects_table.currentCellChanged.connect(self.update_project_detail)
+        splitter.addWidget(self.projects_table)
+
+        self.project_detail = configure_readable_text_edit(QTextEdit())
+        self.project_detail.setReadOnly(True)
+        self.project_detail.setMaximumHeight(280)
+        self.project_detail.setMarkdown(
+            "# Server Projects\n\nClick **Refresh Server Projects** to load projects from the configured GNS3 server."
+        )
+        splitter.addWidget(self.project_detail)
+        splitter.setSizes([680, 220])
+        layout.addWidget(splitter, 1)
+
+    def _build_controls(self) -> QGridLayout:
         controls = QGridLayout()
         controls.setHorizontalSpacing(8)
         controls.setVerticalSpacing(6)
@@ -94,28 +117,7 @@ class ProjectsPage(Panel):
         controls.addWidget(delete_generated_btn, 1, 5)
         controls.setColumnStretch(1, 2)
         controls.setColumnStretch(5, 1)
-        layout.addLayout(controls)
-
-        splitter = QSplitter(Qt.Vertical)
-        self.projects_table = QTableWidget(0, 7)
-        self.projects_table.setHorizontalHeaderLabels(
-            ["Project Name", "Status", "Nodes", "Running", "Generated", "Project ID", "Last Updated"]
-        )
-        self.projects_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.projects_table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.projects_table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.projects_table.currentCellChanged.connect(self.update_project_detail)
-        splitter.addWidget(self.projects_table)
-
-        self.project_detail = configure_readable_text_edit(QTextEdit())
-        self.project_detail.setReadOnly(True)
-        self.project_detail.setMaximumHeight(280)
-        self.project_detail.setMarkdown(
-            "# Server Projects\n\nClick **Refresh Server Projects** to load projects from the configured GNS3 server."
-        )
-        splitter.addWidget(self.project_detail)
-        splitter.setSizes([680, 220])
-        layout.addWidget(splitter, 1)
+        return controls
 
     def apply_fonts(self, regular: QFont, monospace: QFont, scale: float) -> None:
         self.project_detail.setFont(regular)

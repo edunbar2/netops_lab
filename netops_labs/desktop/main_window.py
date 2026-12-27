@@ -253,6 +253,15 @@ class MainWindow(QMainWindow):
         worker.finished.connect(finished)
         worker.start()
 
+    def open_generated_lab(self, exit_code: int, output: str) -> None:
+        """Show the lab that a finished generator command created."""
+        if exit_code != 0:
+            return
+        lab_dir = self.session.find_generated_lab_dir(output)
+        if lab_dir:
+            self.workspace_page.load_workspace(lab_dir)
+            self.stack.setCurrentIndex(1)
+
     def show_about(self) -> None:
         QMessageBox.information(
             self,

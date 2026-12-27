@@ -14,6 +14,7 @@ from netops_labs.catalog.scenarios import (
     topologies_for_exam,
     topology_exam_summary,
     topology_scenario_count,
+    unique_scenario_count,
 )
 
 
@@ -126,3 +127,18 @@ def show_coverage_summary(catalog: Dict[str, Any]) -> None:
         print("Study plans:")
         for plan_id, plan in sorted(plans.items()):
             print(f"  {plan_id}: {plan.get('title', plan_id)} ({len(plan.get('steps', []))} steps)")
+
+
+def show_catalog_statistics(catalog: Dict[str, Any]) -> None:
+    total_entries = len(catalog["scenarios"])
+    unique_concepts = unique_scenario_count(catalog)
+    print(f"Templates: {len(catalog['templates'])}")
+    print(f"Topologies: {len(catalog['topologies'])}")
+    print(f"Scenario entries: {total_entries}")
+    print(f"Unique lab concepts: {unique_concepts}")
+    print(f"Legacy duplicate entries: {total_entries - unique_concepts}")
+    exams = sorted({e for s in catalog["scenarios"].values() for e in s.get("exam_blueprints", [])})
+    for exam in exams:
+        entries = sum(1 for s in catalog["scenarios"].values() if exam in s.get("exam_blueprints", []))
+        print(f"{exam} scenario entries: {entries}")
+        print(f"{exam} unique lab concepts: {unique_scenario_count(catalog, exam=exam)}")

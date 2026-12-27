@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import time
 from typing import Any, Dict, List
-from urllib.error import HTTPError, URLError
 
 from PySide6.QtCore import QThread, Signal
 
-from netops_labs.desktop.workers.server_request import request_json
+from netops_labs.desktop.workers.server_answers import answer_or_error, explain_request_error
+from netops_labs.gns3.client import request_json
 
 
 class LifecycleWorker(QThread):
@@ -17,65 +17,52 @@ class LifecycleWorker(QThread):
     def __init__(self, action: str, server: str, project_id: str, node_ids: List[str]):
         super().__init__()
         self.action = action
-        self.server = server.rstrip("/")
-        self.project_id = project_id
+        self.server = server
+        self.project_path = f"/v2/projects/{project_id}"
         self.node_ids = node_ids
+        self.details: Dict[str, Any] = {"action": action, "project_id": project_id, "nodes": {}}
 
     def run(self) -> None:
+        actions = {
+            "status": self._read_status,
+            "start": self._start_nodes,
+            "stop": self._stop_nodes,
+            "reset": self._reset_nodes,
+            "delete": self._delete_project,
+        }
         try:
-            details: Dict[str, Any] = {"action": self.action, "project_id": self.project_id, "nodes": {}}
-            if not self.server or not self.project_id:
-                self.finished.emit(
-                    False, "Missing GNS3 server or project ID in the loaded lab metadata/settings.", details
-                )
-                return
-            if self.action == "status":
-                project = request_json(self.server, "GET", f"/v2/projects/{self.project_id}")
-                details["project"] = project
-                for node_id in self.node_ids:
-                    try:
-                        details["nodes"][node_id] = request_json(
-                            self.server, "GET", f"/v2/projects/{self.project_id}/nodes/{node_id}"
-                        )
-                    except Exception as exc:
-                        details["nodes"][node_id] = {"error": str(exc)}
-                self.finished.emit(True, "Deployment status refreshed.", details)
-                return
-            if self.action == "delete":
-                request_json(self.server, "DELETE", f"/v2/projects/{self.project_id}")
-                self.finished.emit(True, "GNS3 project deleted. Local generated lab files were kept.", details)
-                return
-            if self.action in {"start", "stop"}:
-                endpoint = "start" if self.action == "start" else "stop"
-                for node_id in self.node_ids:
-                    try:
-                        details["nodes"][node_id] = request_json(
-                            self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/{endpoint}"
-                        )
-                    except Exception as exc:
-                        details["nodes"][node_id] = {"error": str(exc)}
-                self.finished.emit(True, f"Requested node {endpoint} for {len(self.node_ids)} node(s).", details)
-                return
-            if self.action == "reset":
-                for node_id in self.node_ids:
-                    try:
-                        request_json(self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/stop")
-                    except Exception:
-                        pass
-                time.sleep(1.0)
-                for node_id in self.node_ids:
-                    try:
-                        details["nodes"][node_id] = request_json(
-                            self.server, "POST", f"/v2/projects/{self.project_id}/nodes/{node_id}/start"
-                        )
-                    except Exception as exc:
-                        details["nodes"][node_id] = {"error": str(exc)}
-                self.finished.emit(True, f"Requested reset for {len(self.node_ids)} node(s).", details)
-                return
-            self.finished.emit(False, f"Unsupported lifecycle action: {self.action}", details)
-        except HTTPError as exc:
-            self.finished.emit(False, f"GNS3 API returned HTTP {exc.code}: {exc.reason}", {"action": self.action})
-        except URLError as exc:
-            self.finished.emit(False, f"Could not reach GNS3 server: {exc}", {"action": self.action})
+            message = actions[self.action]()
         except Exception as exc:
-            self.finished.emit(False, f"Lifecycle action failed: {exc}", {"action": self.action})
+            self.finished.emit(False, explain_request_error(exc), {"action": self.action})
+        else:
+            self.finished.emit(True, message, self.details)
+
+    def _read_status(self) -> str:
+        self.details["project"] = request_json("GET", self.server, self.project_path)
+        for node_id in self.node_ids:
+            self.details["nodes"][node_id] = answer_or_error("GET", self.server, f"{self.project_path}/nodes/{node_id}")
+        return "Deployment status refreshed."
+
+    def _send_to_nodes(self, command: str) -> None:
+        for node_id in self.node_ids:
+            self.details["nodes"][node_id] = answer_or_error(
+                "POST", self.server, f"{self.project_path}/nodes/{node_id}/{command}"
+            )
+
+    def _start_nodes(self) -> str:
+        self._send_to_nodes("start")
+        return f"Requested node start for {len(self.node_ids)} node(s)."
+
+    def _stop_nodes(self) -> str:
+        self._send_to_nodes("stop")
+        return f"Requested node stop for {len(self.node_ids)} node(s)."
+
+    def _reset_nodes(self) -> str:
+        self._send_to_nodes("stop")
+        time.sleep(1.0)
+        self._send_to_nodes("start")
+        return f"Requested reset for {len(self.node_ids)} node(s)."
+
+    def _delete_project(self) -> str:
+        request_json("DELETE", self.server, self.project_path)
+        return "GNS3 project deleted. Local generated lab files were kept."

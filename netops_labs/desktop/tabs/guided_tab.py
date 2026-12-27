@@ -43,7 +43,36 @@ class GuidedTab(WorkspaceTab):
         self.completed_guided_steps = 0
 
         layout = QVBoxLayout(self)
+        layout.addLayout(self._build_controls())
 
+        splitter = QSplitter(Qt.Horizontal)
+        self.guided_step_list = QListWidget()
+        self.guided_step_list.setMinimumWidth(280)
+        self.guided_step_list.setMaximumWidth(420)
+        self.guided_step_list.currentRowChanged.connect(self.on_guided_step_selected)
+        splitter.addWidget(self.guided_step_list)
+
+        right = QSplitter(Qt.Vertical)
+        self.guided_view = configure_readable_text_edit(QTextEdit())
+        self.guided_view.setReadOnly(True)
+        self.guided_view.setMarkdown(
+            "# Guided Practice\n\n"
+            "Generate or load a lab to begin. The guided practice view presents explicit steps, "
+            "suggested commands, revealable hints, and visible completion state."
+        )
+        right.addWidget(self.guided_view)
+
+        self.guided_hint_view = configure_readable_text_edit(QTextEdit())
+        self.guided_hint_view.setReadOnly(True)
+        self.guided_hint_view.setMaximumHeight(220)
+        self.guided_hint_view.setMarkdown("# Hints\n\nHints appear here as you reveal them for the current step.")
+        right.addWidget(self.guided_hint_view)
+        right.setSizes([620, 180])
+        splitter.addWidget(right)
+        splitter.setSizes([320, 1000])
+        layout.addWidget(splitter, 1)
+
+    def _build_controls(self) -> QGridLayout:
         controls = QGridLayout()
         controls.setHorizontalSpacing(8)
         controls.setVerticalSpacing(6)
@@ -94,34 +123,7 @@ class GuidedTab(WorkspaceTab):
             col = idx + 2 if idx < 4 else idx - 2
             controls.addWidget(button, row, col)
         controls.setColumnStretch(5, 1)
-        layout.addLayout(controls)
-
-        splitter = QSplitter(Qt.Horizontal)
-        self.guided_step_list = QListWidget()
-        self.guided_step_list.setMinimumWidth(280)
-        self.guided_step_list.setMaximumWidth(420)
-        self.guided_step_list.currentRowChanged.connect(self.on_guided_step_selected)
-        splitter.addWidget(self.guided_step_list)
-
-        right = QSplitter(Qt.Vertical)
-        self.guided_view = configure_readable_text_edit(QTextEdit())
-        self.guided_view.setReadOnly(True)
-        self.guided_view.setMarkdown(
-            "# Guided Practice\n\n"
-            "Generate or load a lab to begin. The guided practice view presents explicit steps, "
-            "suggested commands, revealable hints, and visible completion state."
-        )
-        right.addWidget(self.guided_view)
-
-        self.guided_hint_view = configure_readable_text_edit(QTextEdit())
-        self.guided_hint_view.setReadOnly(True)
-        self.guided_hint_view.setMaximumHeight(220)
-        self.guided_hint_view.setMarkdown("# Hints\n\nHints appear here as you reveal them for the current step.")
-        right.addWidget(self.guided_hint_view)
-        right.setSizes([620, 180])
-        splitter.addWidget(right)
-        splitter.setSizes([320, 1000])
-        layout.addWidget(splitter, 1)
+        return controls
 
     def apply_fonts(self, regular: QFont, monospace: QFont, scale: float) -> None:
         self.guided_view.setFont(regular)

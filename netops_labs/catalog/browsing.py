@@ -24,6 +24,16 @@ def normalize_token(value: Any) -> str:
     return str(value or "").strip().lower().replace("_", "-").replace(" ", "-")
 
 
+def without_duplicates(labels: List[str]) -> List[str]:
+    """Drop empty labels and labels that differ from an earlier one only in case or punctuation."""
+    labels_by_token: Dict[str, str] = {}
+    for label in labels:
+        token = normalize_token(label)
+        if token:
+            labels_by_token.setdefault(token, label)
+    return list(labels_by_token.values())
+
+
 def format_label(value: Any) -> str:
     text = str(value or "").strip()
     return text.replace("_", " ").replace("-", " ").title() if text else ""
@@ -48,14 +58,7 @@ def scenario_topic_values(scenario: Dict[str, Any]) -> List[str]:
             "management",
         }:
             values.append(format_label(tag))
-    seen: set[str] = set()
-    result: List[str] = []
-    for item in values:
-        token = normalize_token(item)
-        if token and token not in seen:
-            seen.add(token)
-            result.append(item)
-    return result
+    return without_duplicates(values)
 
 
 def scenario_exam_values(scenario: Dict[str, Any]) -> List[str]:
@@ -70,14 +73,7 @@ def scenario_exam_values(scenario: Dict[str, Any]) -> List[str]:
     for exam in blueprints:
         if exam:
             values.append(str(exam).strip().upper())
-    seen: set[str] = set()
-    result: List[str] = []
-    for item in values:
-        token = normalize_token(item)
-        if token and token not in seen:
-            seen.add(token)
-            result.append(item)
-    return result
+    return without_duplicates(values)
 
 
 def normalize_study_path_label(value: Any) -> str:
@@ -118,14 +114,7 @@ def scenario_study_path_values(scenario: Dict[str, Any]) -> List[str]:
     if not values:
         values.append("CCNP Enterprise")
 
-    seen: set[str] = set()
-    result: List[str] = []
-    for item in values:
-        token = normalize_token(item)
-        if token and token not in seen:
-            seen.add(token)
-            result.append(item)
-    return result
+    return without_duplicates(values)
 
 
 class CatalogStore:

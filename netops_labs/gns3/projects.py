@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import sys
 from typing import Any, Dict, Optional
 
-from netops_labs.gns3.client import create_link, read_node
+import requests
+
+from netops_labs.gns3.client import create_link, create_node, read_node, start_node
 from netops_labs.gns3.interfaces import link_endpoint_for_template, resolve_node_template_key
 from netops_labs.labs.progress import ProgressReporter
 
@@ -36,6 +39,54 @@ def create_catalog_link(
         a_port,
         b_port,
     )
+
+
+def create_nodes(
+    server_url: str,
+    project_id: str,
+    catalog: Dict[str, Any],
+    topology: Dict[str, Any],
+    host_type: str,
+    progress: ProgressReporter,
+) -> Dict[str, Any]:
+    """Create every node of a topology and return the server's answer for each, by name."""
+    progress.step(f"Creating {len(topology['nodes'])} GNS3 node(s)")
+    created_nodes: Dict[str, Any] = {}
+    for name, node in topology["nodes"].items():
+        template_key = resolve_node_template_key(node, host_type)
+        if template_key not in catalog["templates"]:
+            raise SystemExit(f"Unknown template key {template_key!r} for node {name}")
+        progress.detail(f"Creating node {name} from template {template_key}")
+        template = catalog["templates"][template_key]
+        created_nodes[name] = create_node(server_url, project_id, name, template, int(node["x"]), int(node["y"]))
+    return created_nodes
+
+
+def create_links(
+    server_url: str,
+    project_id: str,
+    catalog: Dict[str, Any],
+    topology: Dict[str, Any],
+    host_type: str,
+    created_nodes: Dict[str, Any],
+    progress: ProgressReporter,
+) -> None:
+    links = topology.get("links", [])
+    progress.step(f"Creating {len(links)} GNS3 link(s)")
+    for link in links:
+        label = link.get("label", f"{link['a']}:{link['a_adapter']} <-> {link['b']}:{link['b_adapter']}")
+        progress.detail(f"Linking {label}")
+        create_catalog_link(server_url, project_id, catalog, topology, host_type, created_nodes, link)
+
+
+def start_nodes(server_url: str, project_id: str, created_nodes: Dict[str, Any], progress: ProgressReporter) -> None:
+    progress.step(f"Starting {len(created_nodes)} GNS3 node(s)")
+    for name, node in created_nodes.items():
+        progress.detail(f"Starting {name}")
+        try:
+            start_node(server_url, project_id, node["node_id"])
+        except requests.HTTPError as exc:
+            print(f"Warning: failed to start {name}: {exc}", file=sys.stderr)
 
 
 def created_node_has_runtime_metadata(node: Dict[str, Any]) -> bool:

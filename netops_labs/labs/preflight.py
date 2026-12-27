@@ -59,6 +59,78 @@ def validate_iol_interface_alignment(catalog: Dict[str, Any], topology: Dict[str
     return errors
 
 
+def check_output_folder(out_path: Path, failures: List[str]) -> None:
+    try:
+        out_path.mkdir(parents=True, exist_ok=True)
+        test_file = out_path / ".gns3_generator_write_test"
+        test_file.write_text("ok", encoding="utf-8")
+        test_file.unlink(missing_ok=True)
+        print(f"[PASS] Output directory is writable: {out_path}")
+    except Exception as exc:
+        failures.append(f"Output directory is not writable: {out_path} ({exc})")
+
+
+def check_template_mappings(
+    catalog: Dict[str, Any], required_keys: List[str], failures: List[str], warnings: List[str]
+) -> None:
+    for key in required_keys:
+        template = catalog.get("templates", {}).get(key)
+        if not template:
+            failures.append(f"Missing catalog template mapping for key: {key}")
+            continue
+        if template.get("create_mode") != "direct_vpcs" and not template.get("template_id"):
+            warnings.append(f"Template key {key} has no template_id. It may require local overrides before generation.")
+
+
+def check_server_reachable(server_url: str, failures: List[str]) -> None:
+    try:
+        version = send_gns3_request("GET", server_url, "/v2/version")
+        print(
+            f"[PASS] GNS3 API reachable: {version.get('version', 'unknown version') if isinstance(version, dict) else version}"
+        )
+    except SystemExit:
+        failures.append("GNS3 API is not reachable. Confirm the server URL and that GNS3 is running.")
+    except Exception as exc:
+        failures.append(f"GNS3 API check failed: {exc}")
+
+
+def check_templates_on_server(
+    server_url: str, catalog: Dict[str, Any], required_keys: List[str], failures: List[str], warnings: List[str]
+) -> None:
+    try:
+        live_templates = fetch_gns3_templates_by_id(server_url)
+        missing_live: List[str] = []
+        for key in required_keys:
+            template = catalog.get("templates", {}).get(key, {})
+            if template.get("create_mode") == "direct_vpcs":
+                continue
+            template_id = template.get("template_id")
+            if template_id and template_id not in live_templates:
+                missing_live.append(f"{key} ({template.get('name', key)} / {template_id})")
+        if missing_live:
+            failures.append("Required GNS3 templates were not found on the server: " + "; ".join(missing_live))
+        else:
+            print("[PASS] Required GNS3 templates were found by template_id where applicable.")
+    except Exception as exc:
+        warnings.append(f"Could not complete live template lookup: {exc}")
+
+
+def check_template_ports(
+    args: argparse.Namespace,
+    catalog: Dict[str, Any],
+    topology: Dict[str, Any],
+    failures: List[str],
+    warnings: List[str],
+) -> None:
+    try:
+        validate_topology_ports_against_live_templates(args.server, catalog, topology, args.host_type)
+        print("[PASS] Template port/adapters check passed.")
+    except SystemExit as exc:
+        failures.append(str(exc))
+    except Exception as exc:
+        warnings.append(f"Template port/adapters check could not be completed: {exc}")
+
+
 def run_preflight(args: argparse.Namespace, catalog: Dict[str, Any], scenario_id: str, scenario: Dict[str, Any]) -> int:
     topology_id = scenario.get("topology")
     print("Preflight Readiness Check")
@@ -77,25 +149,11 @@ def run_preflight(args: argparse.Namespace, catalog: Dict[str, Any], scenario_id
         failures.append(f"Scenario references missing topology: {topology_id}")
         topology = {"nodes": {}, "links": []}
 
-    out_path = Path(args.out)
-    try:
-        out_path.mkdir(parents=True, exist_ok=True)
-        test_file = out_path / ".gns3_generator_write_test"
-        test_file.write_text("ok", encoding="utf-8")
-        test_file.unlink(missing_ok=True)
-        print(f"[PASS] Output directory is writable: {out_path}")
-    except Exception as exc:
-        failures.append(f"Output directory is not writable: {out_path} ({exc})")
+    check_output_folder(Path(args.out), failures)
 
     required_keys = preflight_required_template_keys(topology, args.host_type)
     print(f"[INFO] Required template keys: {', '.join(required_keys) if required_keys else 'none'}")
-    for key in required_keys:
-        template = catalog.get("templates", {}).get(key)
-        if not template:
-            failures.append(f"Missing catalog template mapping for key: {key}")
-            continue
-        if template.get("create_mode") != "direct_vpcs" and not template.get("template_id"):
-            warnings.append(f"Template key {key} has no template_id. It may require local overrides before generation.")
+    check_template_mappings(catalog, required_keys, failures, warnings)
 
     interface_alignment_errors = validate_iol_interface_alignment(catalog, topology, args.host_type)
     if interface_alignment_errors:
@@ -103,42 +161,12 @@ def run_preflight(args: argparse.Namespace, catalog: Dict[str, Any], scenario_id
     else:
         print("[PASS] IOL link/interface alignment check passed.")
 
-    try:
-        version = send_gns3_request("GET", args.server, "/v2/version")
-        print(
-            f"[PASS] GNS3 API reachable: {version.get('version', 'unknown version') if isinstance(version, dict) else version}"
-        )
-    except SystemExit:
-        failures.append("GNS3 API is not reachable. Confirm the server URL and that GNS3 is running.")
-    except Exception as exc:
-        failures.append(f"GNS3 API check failed: {exc}")
+    check_server_reachable(args.server, failures)
+    if not failures:
+        check_templates_on_server(args.server, catalog, required_keys, failures, warnings)
 
     if not failures:
-        try:
-            live_templates = fetch_gns3_templates_by_id(args.server)
-            missing_live: List[str] = []
-            for key in required_keys:
-                template = catalog.get("templates", {}).get(key, {})
-                if template.get("create_mode") == "direct_vpcs":
-                    continue
-                template_id = template.get("template_id")
-                if template_id and template_id not in live_templates:
-                    missing_live.append(f"{key} ({template.get('name', key)} / {template_id})")
-            if missing_live:
-                failures.append("Required GNS3 templates were not found on the server: " + "; ".join(missing_live))
-            else:
-                print("[PASS] Required GNS3 templates were found by template_id where applicable.")
-        except Exception as exc:
-            warnings.append(f"Could not complete live template lookup: {exc}")
-
-    if not failures:
-        try:
-            validate_topology_ports_against_live_templates(args.server, catalog, topology, args.host_type)
-            print("[PASS] Template port/adapters check passed.")
-        except SystemExit as exc:
-            failures.append(str(exc))
-        except Exception as exc:
-            warnings.append(f"Template port/adapters check could not be completed: {exc}")
+        check_template_ports(args, catalog, topology, failures, warnings)
 
     print()
     if warnings:

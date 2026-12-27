@@ -1,15 +1,20 @@
+import asyncio
 import contextlib
 import io
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import requests
 
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.gns3.servers import ServerList
 from netops_labs.learning.store import FAILED, REMOVED, LearningStore
 from netops_labs.paths import DEFAULT_CATALOG
+from netops_labs.web.consoles import DeviceConsole
 from netops_labs.web.telnet_stream import TelnetDecoder, encode
 
 try:
@@ -151,6 +156,26 @@ class LabFromStartToFinishTests(SiteTestCase):
                 self.assertLess(time.time(), deadline)
                 time.sleep(0.02)
         self.assertEqual(self.gns3.respond("GET", "/v2/projects", None), [])
+
+    def test_dropping_a_lab_while_its_devices_are_added_is_not_an_error(self):
+        client = self.open_site()
+
+        def drop_the_lab_first(*_args, **_options):
+            (session,) = client.get("/api/sessions").json()
+            client.post(f"/api/sessions/{session['id']}/finish", json={"completed": False})
+            dropped.set()
+            raise requests.HTTPError("500 Server Error")
+
+        dropped = threading.Event()
+        with (
+            patch("netops_labs.labs.builder.create_nodes", side_effect=drop_the_lab_first),
+            patch("traceback.print_exc") as print_exc,
+        ):
+            started = client.post("/api/sessions", json={"lab_id": LAB}).json()
+            self.assertTrue(dropped.wait(10))
+            time.sleep(0.2)
+        print_exc.assert_not_called()
+        self.assertEqual(client.get(f"/api/sessions/{started['id']}").json()["status"], "removed")
 
     def test_a_lab_that_fails_to_build_can_still_be_removed(self):
         client = self.open_site()
@@ -313,6 +338,17 @@ class StoreTests(unittest.TestCase):
             store.update_session(session["id"], status=REMOVED)
             self.assertEqual(store.current_sessions(), [])
             self.assertIsNotNone(store.session(session["id"])["removed_at"])
+
+
+class DeviceConsoleTests(unittest.IsolatedAsyncioTestCase):
+    async def test_only_new_text_asks_where_the_cursor_is(self):
+        reader = asyncio.StreamReader()
+        console = DeviceConsole(reader, Mock())
+        first = console.open_window()
+        reader.feed_data(b"/ # \x1b[6n")
+        self.assertEqual(await first.get(), b"/ # \x1b[6n")
+        self.assertEqual(await console.open_window().get(), b"/ # ")
+        await console.close()
 
 
 class TelnetDecoderTests(unittest.TestCase):

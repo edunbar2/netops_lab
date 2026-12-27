@@ -66,3 +66,11 @@ jobs:
       - name: Walk through a lab in a browser
         working-directory: web
         run: npm test
+
+      # For trying a pull request on a computer without Node.js.
+      - name: Keep the built pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-site-pages
+          path: web/build
+          retention-days: 14

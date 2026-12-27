@@ -23,6 +23,11 @@ from netops_labs.labs.progress import ProgressReporter
 
 # A RHEL9 node needs about 85 seconds on its first boot, because it waits for DHCP.
 LINUX_LOGIN_TIMEOUT = 240
+# Some setup scripts restart services.
+LINUX_SETUP_TIMEOUT = 60
+# The console repeats a typed command. The quotes make the command differ from what it prints.
+SETUP_FINISHED = "Setup finished"
+PRINT_SETUP_FINISHED = 'echo "Setup"" finished"'
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 # "Last login:" is a greeting after a successful login.
@@ -154,6 +159,20 @@ async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, p
     raise TelnetPushError(f"{node_name}: {username} could not use sudo, which the setup script needs", log)
 
 
+async def finish_linux_setup(reader: Any, writer: Any, timeout: int = LINUX_SETUP_TIMEOUT) -> str:
+    """Wait until every command has run. After that, a learner's commands do not mix with them."""
+    await write_line(writer, PRINT_SETUP_FINISHED, 0.2)
+    deadline = time.time() + timeout
+    log = ""
+    while time.time() < deadline and not reader.at_eof():
+        out = await read_some(reader, 1.0)
+        log += out
+        text = ANSI_ESCAPE.sub("", log).rstrip()
+        if not out and SETUP_FINISHED in text and SHELL_PROMPT.search(text):
+            break
+    return log
+
+
 async def push_linux_shell_config_to_console(
     host: str,
     port: int,
@@ -179,7 +198,7 @@ async def push_linux_shell_config_to_console(
         await write_line(writer, "sync", 0.2)
         await write_line(writer, "ip addr show eth0", 0.2)
         await write_line(writer, "ip route", 0.2)
-        log.append(await read_some(reader, 8.0))
+        log.append(await finish_linux_setup(reader, writer))
         log.append(f"\n===== {node_name}: end linux endpoint setup =====\n")
     except TelnetPushError as exc:
         exc.console_log = "".join(log) + exc.console_log

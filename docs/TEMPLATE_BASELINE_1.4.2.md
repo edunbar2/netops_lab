@@ -29,6 +29,7 @@ The RHEL9 `-cpu host` setting is required because the RHEL 9.7 KVM guest image e
 | `nxosv9000` | Cisco NX-OSv 9000 9300v 10.1.1 | qemu | `e0245847-8bd8-44d3-a284-9dfc701a6c3f` | 10 | NX-OS/vPC labs. |
 | `alpine` | Alpine Linux | docker | `2790a9f9-ec0a-45d8-ac69-5f7fac4b696e` | 1 | Lightweight Linux endpoint. |
 | `rhel9` | RHEL9 | qemu | `379da886-e7bb-4152-96c3-310d0607db8e` | 1 | RHEL endpoint; requires `-cpu host`. |
+| `rocky9` | Rocky9 | qemu | `6750e670-233a-4a93-b14e-bc3b466c6e0e` | 1 | Server of the RHEL9 Operations labs, see [the image guide](ROCKY9_LAB_IMAGE.md). |
 | `vpcs` | VPCS | vpcs | `19021f99-e36f-394d-b4a1-8aaa902ab9cc` | built-in | Lightweight endpoint. |
 | `cloud` | Cloud | cloud | `39e257dc-8412-3174-b6b3-0ee3ed6a43e9` | built-in | Optional. |
 | `nat` | NAT | nat | `df8f4ea9-33b7-3e96-86a2-c39bc9bb649c` | built-in | Optional. |

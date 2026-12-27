@@ -1,5 +1,5 @@
 {
-  "description": "RHEL9 operations topology with one RHEL9 server, a test client, a log collector, and a gateway that provides DNS, NTP and tagged VLANs.",
+  "description": "RHEL9 operations topology with one Rocky Linux 9 server, which behaves like RHEL9, a test client, a log collector, and a gateway that provides DNS, NTP and tagged VLANs.",
   "exam_blueprints": [
     "CCNA",
     "ENCOR"
@@ -60,7 +60,7 @@
         ],
         "extra_config": [
           "ip domain lookup\nip dns server\nip host gw1.lab.local 10.150.50.1\nip host collector.lab.local 10.150.50.50\nip host client.lab.local 10.150.50.100",
-          "ntp master 4"
+          "ntp orphan 4"
         ]
       }
     },
@@ -131,7 +131,7 @@
       }
     },
     "RHEL9_SRV": {
-      "template": "rhel9",
+      "template": "rocky9",
       "role": "linux_server",
       "device_os": "linux",
       "push_config": false,

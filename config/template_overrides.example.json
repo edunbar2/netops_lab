@@ -18,6 +18,13 @@
       "default_username": "cloud-user",
       "default_password": "redhat",
       "notes": "RHEL9 KVM images may require -cpu host to satisfy x86-64-v2."
+    },
+    "rocky9": {
+      "template_id": "",
+      "options": "-cpu host",
+      "default_username": "cloud-user",
+      "default_password": "redhat",
+      "notes": "Used by the RHEL9 Operations labs. See docs/ROCKY9_LAB_IMAGE.md."
     }
   }
 }

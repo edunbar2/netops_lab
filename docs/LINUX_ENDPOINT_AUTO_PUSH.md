@@ -1,6 +1,6 @@
 # Linux Endpoint Auto-Push
 
-1.1.0 adds automatic Linux endpoint setup for supported Alpine and RHEL9 endpoint templates.
+1.1.0 adds automatic Linux endpoint setup for supported Alpine, RHEL9 and Rocky 9 templates. The RHEL9 Operations labs choose Rocky 9 for their server themselves, so it is not a host type.
 
 ## Supported host types
 
@@ -13,7 +13,7 @@ VPCS endpoint auto-push is still supported.
 
 ## How it works
 
-The generator renders the endpoint setup template, opens the node console, attempts to reach a Linux shell, and pastes the generated setup commands.
+The generator renders the endpoint setup template, opens the node console, attempts to reach a Linux shell, and types the generated setup commands. It waits for the prompt after each command before it types the next one. A command that does not finish within two minutes stops the setup of that endpoint and is reported.
 
 The same setup content is always written to:
 
@@ -55,7 +55,7 @@ python3 -m netops_labs \
   --linux-endpoint-password '<password-if-required>'
 ```
 
-Without a password, RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template. The setup script needs `sudo`, so the app enters the same password for it once.
+Without a password, RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template, and Rocky 9 nodes those of `rocky9`. The setup script needs `sudo`, so the app enters the same password for it once.
 
 ## GUI usage
 

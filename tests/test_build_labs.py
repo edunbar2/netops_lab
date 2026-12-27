@@ -70,12 +70,12 @@ class BuildLabTests(unittest.TestCase):
                     "Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8")
                 )
 
-    def test_rhel9_labs_run_on_a_rhel9_server(self):
+    def test_rhel9_labs_run_on_a_rocky_server(self):
         rhel9_labs = {scenario_id: s for scenario_id, s in self.build_labs.items() if scenario_id.startswith("rhel9_")}
         self.assertEqual(len(rhel9_labs), 8)
         for scenario_id, scenario in rhel9_labs.items():
             nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]
-            self.assertEqual(nodes[scenario["faults"][0]["device"]]["template"], "rhel9", scenario_id)
+            self.assertEqual(nodes[scenario["faults"][0]["device"]]["template"], "rocky9", scenario_id)
 
     def test_plain_text_steps_are_supported(self):
         steps = build_guided_steps_data("x", {"walkthrough_steps": ["Create the VLANs."]})

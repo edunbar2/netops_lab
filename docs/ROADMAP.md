@@ -147,7 +147,7 @@ Each track opens with lessons, and labs begin once there is something to practic
 
 **Network Automation (new):** the first labs use Ansible to configure RHEL servers and Cisco switches. Later labs add configuration backup, checks before and after a change, Python and device APIs. The catalog has 29 automation labs, but nearly all ask the student to find a fault or read output, so this track needs new guided builds.
 
-**Linux machines in the labs:** student labs use Rocky Linux 9 as full virtual machines, so that nmcli, systemd, firewalld and SELinux behave as they do on RHEL. Plan for about 2 GB of memory each and one or two per lab. The first step is to measure real memory use and start time, and to run the eight RHEL9 labs on it. Alpine and VPCS only play background hosts.
+**Linux machines in the labs:** student labs use Rocky Linux 9 as full virtual machines, so that nmcli, systemd, firewalld and SELinux behave as they do on RHEL. Plan for about 2 GB of memory each and one or two per lab. Measured on GNS3, a server uses less than 500 MB in the RHEL9 labs and starts in about half a minute. The eight RHEL9 labs already run on it, see [the image guide](ROCKY9_LAB_IMAGE.md). Alpine and VPCS only play background hosts.
 
 ## After 6.0
 

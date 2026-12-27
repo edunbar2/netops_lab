@@ -41,7 +41,7 @@
     "nmcli"
   ],
   "prerequisites": [
-    "The RHEL9 template must have a working console login with sudo rights."
+    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md."
   ],
   "hints": [
     "Use nmcli -p connection show to avoid editing the wrong profile.",
@@ -66,7 +66,7 @@
   "qa_status": "draft",
   "qa_notes": [
     "Wave 1 Batch A guided build lab.",
-    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+    "Starting state, finished state and walkthrough rewritten 2026-12; run on GNS3 with Rocky 9.9 on 2026-12-27."
   ],
   "learner_artifacts": [
     "student_brief.md",
@@ -98,7 +98,7 @@
   ],
   "platforms": [
     "gns3",
-    "rhel9",
+    "rocky9",
     "cisco-iol"
   ],
   "exam_alignment": [

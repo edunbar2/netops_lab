@@ -124,6 +124,7 @@ CATALOG_KEYS = {
     "nxosv9000": ["nx-osv", "nxosv", "9000v", "nx-os"],
     "alpine": ["alpine"],
     "rhel9": ["rhel9", "rhel 9", "red hat enterprise linux 9"],
+    "rocky9": ["rocky9", "rocky 9", "rocky linux 9"],
     "vpcs": ["vpcs"],
     "cloud": ["cloud"],
     "nat": ["nat"],
@@ -140,7 +141,7 @@ def template_score(key: str, template: dict) -> int:
             score += 10
     if key in {"iol2", "iol3"} and ttype == "iou":
         score += 3
-    if key in {"iosv", "iosvl2", "asav", "cat8000v", "csr1000v", "nxosv9000", "rhel9"} and ttype == "qemu":
+    if key in {"iosv", "iosvl2", "asav", "cat8000v", "csr1000v", "nxosv9000", "rhel9", "rocky9"} and ttype == "qemu":
         score += 3
     if key == "alpine" and ttype == "docker":
         score += 3
@@ -169,7 +170,7 @@ def normalize_template(key: str, template: dict) -> dict:
         "options",
     }
     result = {k: v for k, v in template.items() if k in fields and v is not None}
-    if key == "rhel9":
+    if key in {"rhel9", "rocky9"}:
         result.setdefault("options", "-cpu host")
         result.setdefault("default_username", "cloud-user")
         result.setdefault("default_password", "redhat")

@@ -19,8 +19,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Build the image
-        run: docker build -t "$IMAGE:test" .
+      - name: Build the image from files that only their owner can read
+        run: |
+          chmod -R go= .
+          docker build -t "$IMAGE:test" .
 
       - name: Start a small cluster with the same ingress controller
         run: |

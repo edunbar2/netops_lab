@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - The container image starts whatever the build folder's permissions
+
+- An image built from files that only their owner could read did not start, because the site runs as another user. The build now makes the site's files readable. The container check on GitHub builds from such files, so this can't come back unnoticed.
+
 ## Unreleased - Five more CCNA walkthroughs
 
 - Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that cuts off the first (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).

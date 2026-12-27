@@ -47,25 +47,52 @@ def build_cases(catalog: Dict[str, Any], every_lab: bool) -> List[Case]:
     cases: List[Case] = [
         (" ".join(arguments), arguments, False)
         for arguments in (
-            ["--version"], ["--help"], ["--stats"], ["--coverage"], ["--qa-report"],
-            ["--list-scenarios"], ["--list-scenarios", "--exam", "CCNA", "--difficulty", "easy"],
-            ["--list-topologies"], ["--list-templates"], ["--list-config-templates"],
-            ["--list-study-plan", "encor-core"], ["--list-study-plan", "unknown"],
-            ["--scenario", "unknown"], ["--blank-topology"],
+            ["--version"],
+            ["--help"],
+            ["--stats"],
+            ["--coverage"],
+            ["--qa-report"],
+            ["--list-scenarios"],
+            ["--list-scenarios", "--exam", "CCNA", "--difficulty", "easy"],
+            ["--list-topologies"],
+            ["--list-templates"],
+            ["--list-config-templates"],
+            ["--list-study-plan", "encor-core"],
+            ["--list-study-plan", "unknown"],
+            ["--scenario", "unknown"],
+            ["--blank-topology"],
         )
     ]
     for host_type in ("alpine", "rhel9", "vpcs"):
         scenario_id = scenario_ids[1]
-        cases.append((f"{host_type} lab {scenario_id}", ["--scenario", scenario_id, "--name", "LAB", "--host-type", host_type, *FILES_ONLY], False))
+        cases.append(
+            (
+                f"{host_type} lab {scenario_id}",
+                ["--scenario", scenario_id, "--name", "LAB", "--host-type", host_type, *FILES_ONLY],
+                False,
+            )
+        )
     for scenario_id in scenario_ids:
         cases.append((f"lab {scenario_id}", ["--scenario", scenario_id, "--name", "LAB", *FILES_ONLY], False))
     for scenario_id in scenario_ids[::10]:
         cases.append((f"preflight {scenario_id}", ["--scenario", scenario_id, "--preflight"], False))
     for topology_id in topology_ids:
-        cases.append((f"blank {topology_id}", ["--blank-topology", "--topology", topology_id, "--name", "LAB", *FILES_ONLY], False))
+        cases.append(
+            (
+                f"blank {topology_id}",
+                ["--blank-topology", "--topology", topology_id, "--name", "LAB", *FILES_ONLY],
+                False,
+            )
+        )
     for scenario_id in small_labs_with_consoles(catalog):
         for host_type in ("alpine", "vpcs"):
-            cases.append((f"consoles {scenario_id} {host_type}", ["--scenario", scenario_id, "--name", "LAB", "--host-type", host_type, "--verify"], True))
+            cases.append(
+                (
+                    f"consoles {scenario_id} {host_type}",
+                    ["--scenario", scenario_id, "--name", "LAB", "--host-type", host_type, "--verify"],
+                    True,
+                )
+            )
     return cases
 
 
@@ -113,7 +140,9 @@ def main() -> int:
         for label, found, expected in pool.map(check, cases):
             totals["files"] += len(expected.files)
             totals["requests"] += len(expected.requests)
-            totals["console lines"] += sum(len(lines) for sessions in expected.console_input.values() for lines in sessions)
+            totals["console lines"] += sum(
+                len(lines) for sessions in expected.console_input.values() for lines in sessions
+            )
             if found:
                 changed += 1
                 print(f"CHANGED {label}")

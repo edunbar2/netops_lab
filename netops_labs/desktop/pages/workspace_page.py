@@ -84,31 +84,31 @@ class WorkspacePage(Panel):
                 return
 
     def browse_lab_folder(self) -> None:
-        start = str(self.session.last_lab_dir or self.session.output_dir())
+        start = str(self.session.lab_dir or self.session.output_dir())
         path = QFileDialog.getExistingDirectory(self, "Select generated lab folder", start)
         if path:
             self.load_workspace(Path(path))
             self.main_window.stack.setCurrentIndex(1)
 
     def open_lab_folder(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             QMessageBox.information(self, "No lab loaded", "Load or generate a lab first.")
             return
-        self.main_window.open_path(self.session.last_lab_dir)
+        self.main_window.open_path(self.session.lab_dir)
 
     def refresh_workspace(self) -> None:
-        if self.session.last_lab_dir:
-            self.load_workspace(self.session.last_lab_dir)
+        if self.session.lab_dir:
+            self.load_workspace(self.session.lab_dir)
 
     def load_workspace(self, lab_dir: Path) -> None:
         self.consoles_tab.close_all_consoles()
-        self.session.last_lab_dir = lab_dir.expanduser().resolve()
-        metadata_path = self.session.last_lab_dir / "metadata.json"
-        self.session.workspace_metadata = read_json(metadata_path)
-        title = self.session.workspace_metadata.get("title") or self.session.last_lab_dir.name
-        mode = self.session.workspace_metadata.get("lab_mode", "generated lab")
+        self.session.lab_dir = lab_dir.expanduser().resolve()
+        metadata_path = self.session.lab_dir / "metadata.json"
+        self.session.lab_metadata = read_json(metadata_path)
+        title = self.session.lab_metadata.get("title") or self.session.lab_dir.name
+        mode = self.session.lab_metadata.get("lab_mode", "generated lab")
         self.workspace_title.setText(f"Lab: {title}  |  Mode: {mode}")
-        self.workspace_title.setToolTip(str(self.session.last_lab_dir))
+        self.workspace_title.setToolTip(str(self.session.lab_dir))
         self.documents_tab.populate_documents()
         self.configs_tab.populate_config_sets()
         self.guided_tab.parse_guided_steps()
@@ -127,6 +127,8 @@ class WorkspacePage(Panel):
             except Exception as exc:
                 workspace_warnings.append(f"{label}: {exc}")
         if workspace_warnings:
-            self.main_window.statusBar().showMessage("Loaded workspace with warnings: " + "; ".join(workspace_warnings[:2]))
+            self.main_window.statusBar().showMessage(
+                "Loaded workspace with warnings: " + "; ".join(workspace_warnings[:2])
+            )
         else:
-            self.main_window.statusBar().showMessage(f"Loaded workspace: {self.session.last_lab_dir.name}")
+            self.main_window.statusBar().showMessage(f"Loaded workspace: {self.session.lab_dir.name}")

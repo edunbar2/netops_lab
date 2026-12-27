@@ -94,18 +94,20 @@ def topology_link_rows(catalog: Dict[str, Any], topology: Dict[str, Any], host_t
         b_idx = int(link.get("b_adapter", 0))
         a_adapter, a_port = link_endpoint_for_template(a_template, a_idx)
         b_adapter, b_port = link_endpoint_for_template(b_template, b_idx)
-        rows.append({
-            "index": idx,
-            "a": a_name,
-            "a_logical_index": a_idx,
-            "a_interface": interface_name_for_topology_endpoint(a_spec, a_template, a_idx),
-            "a_gns3_adapter": a_adapter,
-            "a_gns3_port": a_port,
-            "b": b_name,
-            "b_logical_index": b_idx,
-            "b_interface": interface_name_for_topology_endpoint(b_spec, b_template, b_idx),
-            "b_gns3_adapter": b_adapter,
-            "b_gns3_port": b_port,
-            "label": link.get("label", ""),
-        })
+        rows.append(
+            {
+                "index": idx,
+                "a": a_name,
+                "a_logical_index": a_idx,
+                "a_interface": interface_name_for_topology_endpoint(a_spec, a_template, a_idx),
+                "a_gns3_adapter": a_adapter,
+                "a_gns3_port": a_port,
+                "b": b_name,
+                "b_logical_index": b_idx,
+                "b_interface": interface_name_for_topology_endpoint(b_spec, b_template, b_idx),
+                "b_gns3_adapter": b_adapter,
+                "b_gns3_port": b_port,
+                "label": link.get("label", ""),
+            }
+        )
     return rows

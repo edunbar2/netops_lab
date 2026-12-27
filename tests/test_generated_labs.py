@@ -16,7 +16,8 @@ class GeneratedLabTests(unittest.TestCase):
         cls.catalog = load_catalog(APP_DIR)
         cls.topology = cls.catalog["topologies"][cls.catalog["scenarios"][SCENARIO_ID]["topology"]]
         cls.lab = run_command(
-            APP_DIR, cls.catalog,
+            APP_DIR,
+            cls.catalog,
             ["--scenario", SCENARIO_ID, "--name", "LAB", "--no-auto-config", "--no-push-endpoints"],
         )
 

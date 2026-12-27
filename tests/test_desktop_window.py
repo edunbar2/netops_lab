@@ -12,7 +12,7 @@ try:
     from PySide6.QtWidgets import QApplication
 
     from netops_labs.desktop.main_window import MainWindow
-    from netops_labs.desktop.theme import qt_theme_names
+    from netops_labs.desktop.theme import theme_names
 except Exception as exc:  # pragma: no cover - environment-dependent skip
     MainWindow = None
     QT_IMPORT_ERROR = exc
@@ -33,7 +33,8 @@ class DesktopWindowTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
         cls.folder = tempfile.TemporaryDirectory()
         lab = run_command(
-            APP_DIR, load_catalog(APP_DIR),
+            APP_DIR,
+            load_catalog(APP_DIR),
             ["--scenario", "l3_ospf_area_mismatch", "--name", "LAB", "--no-auto-config", "--no-push-endpoints"],
         )
         for name, content in lab.files.items():
@@ -63,8 +64,17 @@ class DesktopWindowTests(unittest.TestCase):
             self.app.processEvents()
         self.assertEqual(
             [tabs.tabText(index) for index in range(tabs.count())],
-            ["Practice", "Guided Learning", "Documents", "Configs", "Config Compare",
-             "Topology", "Consoles", "Lifecycle", "Reports"],
+            [
+                "Practice",
+                "Guided Learning",
+                "Documents",
+                "Configs",
+                "Config Compare",
+                "Topology",
+                "Consoles",
+                "Lifecycle",
+                "Reports",
+            ],
         )
 
     def test_lab_loads_without_warnings(self):
@@ -79,8 +89,8 @@ class DesktopWindowTests(unittest.TestCase):
         self.assertTrue(self.window.session.catalog_store.filtered_scenarios())
 
     def test_themes_apply(self):
-        for theme in qt_theme_names():
-            self.window.apply_qt_theme(theme)
+        for theme in theme_names():
+            self.window.apply_theme(theme)
 
 
 if __name__ == "__main__":

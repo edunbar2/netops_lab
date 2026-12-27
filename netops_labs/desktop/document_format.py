@@ -15,12 +15,6 @@ def format_structured_document(label: str, data: Any) -> str:
     title = label or "Document"
     lines: List[str] = [f"# {title}", "", ""]
 
-    def append_blank(count: int = 1) -> None:
-        for _ in range(count):
-            if lines and lines[-1] == "":
-                continue
-            lines.append("")
-
     def add_paragraph(value: Any) -> None:
         if value is None:
             return

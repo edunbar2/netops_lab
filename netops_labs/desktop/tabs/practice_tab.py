@@ -49,7 +49,14 @@ class PracticeTab(WorkspaceTab):
         self.open_topology_button.clicked.connect(lambda: self.workspace.select_workspace_tab("Topology"))
         self.open_console_button.clicked.connect(lambda: self.workspace.select_workspace_tab("Consoles"))
         self.open_lifecycle_button.clicked.connect(lambda: self.workspace.select_workspace_tab("Lifecycle"))
-        for button in (self.start_practice_button, self.end_practice_button, self.open_guided_button, self.open_topology_button, self.open_console_button, self.open_lifecycle_button):
+        for button in (
+            self.start_practice_button,
+            self.end_practice_button,
+            self.open_guided_button,
+            self.open_topology_button,
+            self.open_console_button,
+            self.open_lifecycle_button,
+        ):
             button.setMinimumHeight(34)
             top.addWidget(button)
         top.addStretch(1)
@@ -80,7 +87,9 @@ class PracticeTab(WorkspaceTab):
         notes_row.addWidget(save_notes_btn)
         right_layout.addLayout(notes_row)
         self.practice_notes = QPlainTextEdit()
-        self.practice_notes.setPlaceholderText("Record observations, commands tried, likely causes, and verification notes here.")
+        self.practice_notes.setPlaceholderText(
+            "Record observations, commands tried, likely causes, and verification notes here."
+        )
         right_layout.addWidget(self.practice_notes, 1)
         splitter.addWidget(right)
         splitter.setSizes([700, 700])
@@ -92,23 +101,25 @@ class PracticeTab(WorkspaceTab):
         self.practice_notes.setFont(regular)
 
     def practice_state_path(self) -> Optional[Path]:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return None
-        return self.session.last_lab_dir / "practice_state.json"
+        return self.session.lab_dir / "practice_state.json"
 
     def practice_notes_path(self) -> Optional[Path]:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return None
-        return self.session.last_lab_dir / "student_notes.md"
+        return self.session.lab_dir / "student_notes.md"
 
     def practice_summary_path(self) -> Optional[Path]:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return None
-        return self.session.last_lab_dir / "practice_summary.md"
+        return self.session.lab_dir / "practice_summary.md"
 
     def load_practice_state(self) -> None:
         path = self.practice_state_path()
-        self.practice_state = read_json(path) if path and path.exists() else {"schema_version": "3.0-beta2", "status": "not_started"}
+        self.practice_state = (
+            read_json(path) if path and path.exists() else {"schema_version": "3.0-beta2", "status": "not_started"}
+        )
         notes_path = self.practice_notes_path()
         if notes_path and notes_path.exists():
             try:
@@ -146,7 +157,7 @@ class PracticeTab(WorkspaceTab):
             QMessageBox.warning(self, "Could not save notes", str(exc))
 
     def start_practice_session(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             QMessageBox.information(self, "No lab loaded", "Load or generate a lab before starting practice.")
             return
         now = datetime.now().isoformat(timespec="seconds")
@@ -161,7 +172,7 @@ class PracticeTab(WorkspaceTab):
         self.main_window.statusBar().showMessage("Practice session started.")
 
     def end_practice_session(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             QMessageBox.information(self, "No lab loaded", "Load or generate a lab first.")
             return
         self.save_practice_notes()
@@ -181,10 +192,16 @@ class PracticeTab(WorkspaceTab):
         self.main_window.statusBar().showMessage("Practice session ended and summary saved.")
 
     def build_practice_summary(self) -> str:
-        project = self.session.workspace_metadata.get("project", {}) if self.session.workspace_metadata else {}
-        title = project.get("title") or project.get("scenario_id") or (self.session.last_lab_dir.name if self.session.last_lab_dir else "Generated lab")
+        project = self.session.lab_metadata.get("project", {}) if self.session.lab_metadata else {}
+        title = (
+            project.get("title")
+            or project.get("scenario_id")
+            or (self.session.lab_dir.name if self.session.lab_dir else "Generated lab")
+        )
         total_steps = len(self.workspace.guided_tab.guided_step_records) or len(self.workspace.guided_tab.guided_steps)
-        completed = len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        completed = (
+            len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        )
         hints_used = self.workspace.guided_tab.current_hint_index
         answer_key = "yes" if self.practice_state.get("answer_key_revealed") else "no"
         return (
@@ -202,18 +219,20 @@ class PracticeTab(WorkspaceTab):
         )
 
     def populate_practice_workspace(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             self.practice_status.setMarkdown("# Practice Session\n\nLoad or generate a lab to begin.")
             return
-        project = self.session.workspace_metadata.get("project", {}) if self.session.workspace_metadata else {}
-        title = project.get("title") or project.get("scenario_id") or self.session.last_lab_dir.name
+        project = self.session.lab_metadata.get("project", {}) if self.session.lab_metadata else {}
+        title = project.get("title") or project.get("scenario_id") or self.session.lab_dir.name
         status = self.practice_state.get("status", "not_started") if self.practice_state else "not_started"
         started = self.practice_state.get("started_at") or self.practice_state.get("last_started_at") or "not started"
         ended = self.practice_state.get("ended_at") or "not ended"
         total_steps = len(self.workspace.guided_tab.guided_step_records) or len(self.workspace.guided_tab.guided_steps)
-        completed = len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
-        server = self.session.gns3_server_for_lab()
-        project_id = self.session.gns3_project_id_for_lab()
+        completed = (
+            len(self.workspace.guided_tab.completed_guided_step_ids) or self.workspace.guided_tab.completed_guided_steps
+        )
+        server = self.session.gns3_server()
+        project_id = self.session.gns3_project_id()
         self.practice_status.setMarkdown(
             f"# Practice Session\n\n"
             f"**Lab:** {title}\n\n"

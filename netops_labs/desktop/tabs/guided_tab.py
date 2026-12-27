@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
@@ -30,6 +31,47 @@ if TYPE_CHECKING:
     from netops_labs.desktop.pages.workspace_page import WorkspacePage
 
 
+# Shown when a lab folder has no guided steps of its own.
+DEFAULT_STEPS = [
+    {
+        "id": "understand-scenario",
+        "title": "Understand the scenario",
+        "objective": "Read the scenario brief and identify the intended behavior.",
+        "instructions": "Start by reviewing the scenario, requirements, and topology before changing configuration.",
+        "suggested_commands": [],
+        "completion_criteria": "You can summarize the reported issue and success criteria.",
+    },
+    {
+        "id": "confirm-symptom",
+        "title": "Confirm the symptom",
+        "objective": "Prove the failure from the device CLI.",
+        "instructions": "Use show and ping commands to confirm what is broken before editing config.",
+        "suggested_commands": ["show ip interface brief", "show ip route", "ping <destination>"],
+        "completion_criteria": "You have confirmed the failure from at least one relevant device.",
+    },
+    {
+        "id": "inspect-state",
+        "title": "Inspect relevant state",
+        "objective": "Narrow the fault domain.",
+        "instructions": "Use the topology map and configuration viewer to decide which device, link, or protocol relationship deserves attention.",
+        "suggested_commands": ["show running-config", "show protocols"],
+        "completion_criteria": "You can name the likely fault area and explain why.",
+    },
+    {
+        "id": "fix-and-verify",
+        "title": "Apply and verify the fix",
+        "objective": "Make the smallest defensible change and prove recovery.",
+        "instructions": "Apply a minimal correction, then run verification commands from more than one point of view.",
+        "suggested_commands": [
+            "show ip route",
+            "ping <destination>",
+            "show running-config | section <feature>",
+        ],
+        "completion_criteria": "The required reachability or control-plane behavior is restored.",
+    },
+]
+
+
 class GuidedTab(WorkspaceTab):
     def __init__(self, workspace: WorkspacePage):
         super().__init__(workspace)
@@ -43,7 +85,36 @@ class GuidedTab(WorkspaceTab):
         self.completed_guided_steps = 0
 
         layout = QVBoxLayout(self)
+        layout.addLayout(self._build_controls())
 
+        splitter = QSplitter(Qt.Horizontal)
+        self.guided_step_list = QListWidget()
+        self.guided_step_list.setMinimumWidth(280)
+        self.guided_step_list.setMaximumWidth(420)
+        self.guided_step_list.currentRowChanged.connect(self.on_guided_step_selected)
+        splitter.addWidget(self.guided_step_list)
+
+        right = QSplitter(Qt.Vertical)
+        self.guided_view = configure_readable_text_edit(QTextEdit())
+        self.guided_view.setReadOnly(True)
+        self.guided_view.setMarkdown(
+            "# Guided Practice\n\n"
+            "Generate or load a lab to begin. The guided practice view presents explicit steps, "
+            "suggested commands, revealable hints, and visible completion state."
+        )
+        right.addWidget(self.guided_view)
+
+        self.guided_hint_view = configure_readable_text_edit(QTextEdit())
+        self.guided_hint_view.setReadOnly(True)
+        self.guided_hint_view.setMaximumHeight(220)
+        self.guided_hint_view.setMarkdown("# Hints\n\nHints appear here as you reveal them for the current step.")
+        right.addWidget(self.guided_hint_view)
+        right.setSizes([620, 180])
+        splitter.addWidget(right)
+        splitter.setSizes([320, 1000])
+        layout.addWidget(splitter, 1)
+
+    def _build_controls(self) -> QGridLayout:
         controls = QGridLayout()
         controls.setHorizontalSpacing(8)
         controls.setVerticalSpacing(6)
@@ -94,43 +165,16 @@ class GuidedTab(WorkspaceTab):
             col = idx + 2 if idx < 4 else idx - 2
             controls.addWidget(button, row, col)
         controls.setColumnStretch(5, 1)
-        layout.addLayout(controls)
-
-        splitter = QSplitter(Qt.Horizontal)
-        self.guided_step_list = QListWidget()
-        self.guided_step_list.setMinimumWidth(280)
-        self.guided_step_list.setMaximumWidth(420)
-        self.guided_step_list.currentRowChanged.connect(self.on_guided_step_selected)
-        splitter.addWidget(self.guided_step_list)
-
-        right = QSplitter(Qt.Vertical)
-        self.guided_view = configure_readable_text_edit(QTextEdit())
-        self.guided_view.setReadOnly(True)
-        self.guided_view.setMarkdown(
-            "# Guided Practice\n\n"
-            "Generate or load a lab to begin. The guided practice view presents explicit steps, "
-            "suggested commands, revealable hints, and visible completion state."
-        )
-        right.addWidget(self.guided_view)
-
-        self.guided_hint_view = configure_readable_text_edit(QTextEdit())
-        self.guided_hint_view.setReadOnly(True)
-        self.guided_hint_view.setMaximumHeight(220)
-        self.guided_hint_view.setMarkdown("# Hints\n\nHints appear here as you reveal them for the current step.")
-        right.addWidget(self.guided_hint_view)
-        right.setSizes([620, 180])
-        splitter.addWidget(right)
-        splitter.setSizes([320, 1000])
-        layout.addWidget(splitter, 1)
+        return controls
 
     def apply_fonts(self, regular: QFont, monospace: QFont, scale: float) -> None:
         self.guided_view.setFont(regular)
         self.guided_hint_view.setFont(regular)
 
     def guided_progress_path(self) -> Optional[Path]:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return None
-        return self.session.last_lab_dir / ".guided_progress.json"
+        return self.session.lab_dir / ".guided_progress.json"
 
     def load_guided_progress(self) -> None:
         path = self.guided_progress_path()
@@ -150,7 +194,9 @@ class GuidedTab(WorkspaceTab):
         except Exception:
             self.current_guided_step_index = 0
         completed_ids = data.get("completed_step_ids", [])
-        self.completed_guided_step_ids = set(str(item) for item in completed_ids if item) if isinstance(completed_ids, list) else set()
+        self.completed_guided_step_ids = (
+            set(str(item) for item in completed_ids if item) if isinstance(completed_ids, list) else set()
+        )
         try:
             self.completed_guided_steps = int(data.get("completed_guided_steps", len(self.completed_guided_step_ids)))
         except Exception:
@@ -188,9 +234,9 @@ class GuidedTab(WorkspaceTab):
         """Load explicit 3.0 guided steps/hints when available, falling back to generated defaults."""
         self.guided_step_records = []
         self.hint_records = []
-        if self.session.last_lab_dir:
-            steps_path = self.session.last_lab_dir / "content" / "guided_steps.json"
-            hints_path = self.session.last_lab_dir / "content" / "hints.json"
+        if self.session.lab_dir:
+            steps_path = self.session.lab_dir / "content" / "guided_steps.json"
+            hints_path = self.session.lab_dir / "content" / "hints.json"
             try:
                 if steps_path.exists():
                     data = json.loads(steps_path.read_text(encoding="utf-8"))
@@ -204,13 +250,7 @@ class GuidedTab(WorkspaceTab):
                 self.main_window.statusBar().showMessage(f"Could not parse structured guided content: {exc}")
 
         if not self.guided_step_records:
-            fallback = [
-                {"id": "understand-scenario", "title": "Understand the scenario", "objective": "Read the scenario brief and identify the intended behavior.", "instructions": "Start by reviewing the scenario, requirements, and topology before changing configuration.", "suggested_commands": [], "completion_criteria": "You can summarize the reported issue and success criteria."},
-                {"id": "confirm-symptom", "title": "Confirm the symptom", "objective": "Prove the failure from the device CLI.", "instructions": "Use show and ping commands to confirm what is broken before editing config.", "suggested_commands": ["show ip interface brief", "show ip route", "ping <destination>"], "completion_criteria": "You have confirmed the failure from at least one relevant device."},
-                {"id": "inspect-state", "title": "Inspect relevant state", "objective": "Narrow the fault domain.", "instructions": "Use the topology map and configuration viewer to decide which device, link, or protocol relationship deserves attention.", "suggested_commands": ["show running-config", "show protocols"], "completion_criteria": "You can name the likely fault area and explain why."},
-                {"id": "fix-and-verify", "title": "Apply and verify the fix", "objective": "Make the smallest defensible change and prove recovery.", "instructions": "Apply a minimal correction, then run verification commands from more than one point of view.", "suggested_commands": ["show ip route", "ping <destination>", "show running-config | section <feature>"], "completion_criteria": "The required reachability or control-plane behavior is restored."},
-            ]
-            self.guided_step_records = fallback
+            self.guided_step_records = copy.deepcopy(DEFAULT_STEPS)
         # Normalize IDs/titles and legacy tuple list.
         for idx, step in enumerate(self.guided_step_records, start=1):
             step.setdefault("id", f"step-{idx}")
@@ -220,30 +260,34 @@ class GuidedTab(WorkspaceTab):
             step.setdefault("suggested_commands", [])
             step.setdefault("completion_criteria", "")
         self.guided_steps = [(str(s.get("title")), str(s.get("instructions"))) for s in self.guided_step_records]
-        self.current_guided_step_index = max(0, min(self.current_guided_step_index, max(0, len(self.guided_step_records)-1)))
+        self.current_guided_step_index = max(
+            0, min(self.current_guided_step_index, max(0, len(self.guided_step_records) - 1))
+        )
         if self.learning_mode != "Student":
             self.current_hint_index = len(self.hint_records) or len(self.guided_step_records)
         else:
-            self.current_hint_index = max(0, min(self.current_hint_index, len(self.hint_records) or len(self.guided_step_records)))
+            self.current_hint_index = max(
+                0, min(self.current_hint_index, len(self.hint_records) or len(self.guided_step_records))
+            )
         self.completed_guided_steps = len(self.completed_guided_step_ids)
 
     def current_guided_step(self) -> Dict[str, Any]:
         if not self.guided_step_records:
             return {}
-        idx = max(0, min(self.current_guided_step_index, len(self.guided_step_records)-1))
+        idx = max(0, min(self.current_guided_step_index, len(self.guided_step_records) - 1))
         return self.guided_step_records[idx]
 
     def hint_matches_step(self, hint: Dict[str, Any], step: Dict[str, Any]) -> bool:
-        sid = str(step.get("id", ""))
-        return str(hint.get("step_id", "")) in {"", sid} or str(hint.get("step", "")) in {"", sid}
+        step_id = str(step.get("id", ""))
+        return str(hint.get("step_id", "")) in {"", step_id} or str(hint.get("step", "")) in {"", step_id}
 
     def populate_guided_step_list(self) -> None:
         self.guided_step_list.blockSignals(True)
         self.guided_step_list.clear()
         completed = self.completed_guided_step_ids
         for idx, step in enumerate(self.guided_step_records, start=1):
-            sid = str(step.get("id", f"step-{idx}"))
-            marker = "✅" if sid in completed else "⬜"
+            step_id = str(step.get("id", f"step-{idx}"))
+            marker = "✅" if step_id in completed else "⬜"
             self.guided_step_list.addItem(f"{marker} {idx}. {step.get('title', f'Step {idx}')}")
         if self.guided_step_records:
             self.guided_step_list.setCurrentRow(self.current_guided_step_index)
@@ -258,17 +302,26 @@ class GuidedTab(WorkspaceTab):
             self.guided_view.setMarkdown("# Guided Practice\n\nLoad or generate a lab to begin.")
             return
         idx = self.current_guided_step_index + 1
-        cmds = step.get("suggested_commands") or []
-        cmd_text = "\n".join(f"- `{cmd}`" for cmd in cmds if cmd) or "- No specific commands are attached to this step. Use the scenario context and topology to decide what to inspect."
+        commands = step.get("suggested_commands") or []
+        command_text = (
+            "\n".join(f"- `{command}`" for command in commands if command)
+            or "- No specific commands are attached to this step. Use the scenario context and topology to decide what to inspect."
+        )
         devices = step.get("devices") or step.get("related_devices") or []
-        device_text = ", ".join(str(d) for d in devices) if devices else "Use the topology and configs to choose the relevant device(s)."
-        criteria = step.get("completion_criteria") or "You can explain what you checked and why you are ready to move on."
+        device_text = (
+            ", ".join(str(d) for d in devices)
+            if devices
+            else "Use the topology and configs to choose the relevant device(s)."
+        )
+        criteria = (
+            step.get("completion_criteria") or "You can explain what you checked and why you are ready to move on."
+        )
         mode_note = {
             "Student": "Student mode reveals hints progressively and guards full solutions.",
             "Explorer": "Explorer mode keeps the workspace open while still tracking progress.",
             "Instructor": "Instructor mode exposes solution material more directly.",
         }.get(self.learning_mode, "")
-        self.guided_view.setMarkdown(f"""# Guided Practice Step {idx} of {total}: {step.get('title', 'Untitled step')}
+        self.guided_view.setMarkdown(f"""# Guided Practice Step {idx} of {total}: {step.get("title", "Untitled step")}
 
 
 **Mode:** {self.learning_mode} — {mode_note}
@@ -278,17 +331,17 @@ class GuidedTab(WorkspaceTab):
 
 ## Objective
 
-{step.get('objective', '')}
+{step.get("objective", "")}
 
 
 ## What to do
 
-{step.get('instructions', '')}
+{step.get("instructions", "")}
 
 
 ## Suggested commands
 
-{cmd_text}
+{command_text}
 
 
 ## Related devices
@@ -319,7 +372,9 @@ class GuidedTab(WorkspaceTab):
         visible_count = len(hints) if self.learning_mode != "Student" else min(self.current_hint_index, len(hints))
         parts = [f"# Hints for: {step.get('title', 'Current Step')}"]
         if visible_count <= 0:
-            parts.append("No hints revealed yet. Use **Reveal Hint** when you want a nudge without opening the answer key.")
+            parts.append(
+                "No hints revealed yet. Use **Reveal Hint** when you want a nudge without opening the answer key."
+            )
         else:
             for hint in hints[:visible_count]:
                 parts.append(f"## {hint.get('title', 'Hint')}\n\n{hint.get('body') or hint.get('text') or ''}")
@@ -362,7 +417,7 @@ class GuidedTab(WorkspaceTab):
     def mark_guided_step_complete(self) -> None:
         step = self.current_guided_step()
         if step:
-            self.completed_guided_step_ids.add(str(step.get("id", f"step-{self.current_guided_step_index+1}")))
+            self.completed_guided_step_ids.add(str(step.get("id", f"step-{self.current_guided_step_index + 1}")))
         self.completed_guided_steps = len(self.completed_guided_step_ids)
         self.main_window.statusBar().showMessage("Guided practice step marked complete for this generated lab.")
         if self.current_guided_step_index < len(self.guided_step_records) - 1:
@@ -374,27 +429,33 @@ class GuidedTab(WorkspaceTab):
 
     def copy_current_step_commands(self) -> None:
         step = self.current_guided_step()
-        cmds = [str(cmd) for cmd in (step.get("suggested_commands") or []) if cmd]
-        if not cmds:
+        commands = [str(command) for command in (step.get("suggested_commands") or []) if command]
+        if not commands:
             QMessageBox.information(self, "No commands", "This step does not have specific suggested commands.")
             return
-        QApplication.clipboard().setText("\n".join(cmds))
+        QApplication.clipboard().setText("\n".join(commands))
         self.main_window.statusBar().showMessage("Suggested commands copied to clipboard.")
 
     def open_answer_key_from_guided(self) -> None:
         if self.learning_mode != "Instructor":
-            response = QMessageBox.question(self, "Reveal answer key?", "This opens the full solution. Continue?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            response = QMessageBox.question(
+                self,
+                "Reveal answer key?",
+                "This opens the full solution. Continue?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
             if response != QMessageBox.Yes:
                 return
             self.workspace.practice_tab.practice_state["answer_key_revealed"] = True
             self.workspace.practice_tab.save_practice_state()
             self.workspace.practice_tab.populate_practice_workspace()
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             return
         self.workspace.practice_tab.practice_state["answer_key_revealed"] = True
         self.workspace.practice_tab.save_practice_state()
         self.workspace.practice_tab.populate_practice_workspace()
-        path = self.session.last_lab_dir / "answer_key.md"
+        path = self.session.lab_dir / "answer_key.md"
         try:
             self.workspace.documents_tab.doc_view.setMarkdown(path.read_text(encoding="utf-8"))
         except Exception as exc:

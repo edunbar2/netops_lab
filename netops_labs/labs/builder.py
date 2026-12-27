@@ -5,18 +5,14 @@ from __future__ import annotations
 import argparse
 import copy
 import random
-import sys
 from pathlib import Path
 from typing import Any, Dict
-
-import requests
 
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
 from netops_labs.consoles.verification import collect_verification
-from netops_labs.gns3.client import create_node, create_project, start_node
-from netops_labs.gns3.interfaces import resolve_node_template_key
-from netops_labs.gns3.projects import create_catalog_link, refresh_created_nodes
+from netops_labs.gns3.client import create_project
+from netops_labs.gns3.projects import create_links, create_nodes, refresh_created_nodes, start_nodes
 from netops_labs.gns3.templates import validate_topology_ports_against_live_templates
 from netops_labs.labs.config_rendering import render_configs
 from netops_labs.labs.faults import apply_data_patches, apply_text_patches
@@ -25,8 +21,13 @@ from netops_labs.workspace.reports import build_generation_summary
 from netops_labs.workspace.writer import write_lab_files
 
 
-def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
-                  scenario_id: str, scenario: Dict[str, Any]) -> None:
+def build_project(
+    args: argparse.Namespace,
+    catalog: Dict[str, Any],
+    template_environment: Any,
+    scenario_id: str,
+    scenario: Dict[str, Any],
+) -> None:
     topology_id = scenario["topology"]
     if topology_id not in catalog["topologies"]:
         raise SystemExit(f"Scenario {scenario_id} references unknown topology: {topology_id}")
@@ -53,8 +54,8 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
 
     progress.step("Rendering clean and faulty device configurations")
     solution_topology = apply_data_patches(clean_topology, scenario, "solution_data_patches")
-    clean_configs = render_configs(env, solution_topology, args.host_type)
-    faulty_configs = render_configs(env, faulty_topology, args.host_type)
+    clean_configs = render_configs(template_environment, solution_topology, args.host_type)
+    faulty_configs = render_configs(template_environment, faulty_topology, args.host_type)
     faulty_configs = apply_text_patches(faulty_configs, scenario)
 
     project_name = args.name or f"CCNP_{scenario_id}_{random.randint(1000, 9999)}"
@@ -64,29 +65,8 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
     project = create_project(args.server, project_name)
     project_id = project["project_id"]
 
-    progress.step(f"Creating {len(faulty_topology['nodes'])} GNS3 node(s)")
-    created_nodes: Dict[str, Any] = {}
-    for name, spec in faulty_topology["nodes"].items():
-        template_key = resolve_node_template_key(spec, args.host_type)
-        if template_key not in catalog["templates"]:
-            raise SystemExit(f"Unknown template key {template_key!r} for node {name}")
-        template = catalog["templates"][template_key]
-        progress.detail(f"Creating node {name} from template {template_key}")
-        created_nodes[name] = create_node(args.server, project_id, name, template, int(spec["x"]), int(spec["y"]))
-
-    progress.step(f"Creating {len(faulty_topology.get('links', []))} GNS3 link(s)")
-    for link in faulty_topology.get("links", []):
-        label = link.get("label", f"{link['a']}:{link['a_adapter']} <-> {link['b']}:{link['b_adapter']}")
-        progress.detail(f"Linking {label}")
-        create_catalog_link(
-            args.server,
-            project_id,
-            catalog,
-            faulty_topology,
-            args.host_type,
-            created_nodes,
-            link,
-        )
+    created_nodes = create_nodes(args.server, project_id, catalog, faulty_topology, args.host_type, progress)
+    create_links(args.server, project_id, catalog, faulty_topology, args.host_type, created_nodes, progress)
 
     progress.step("Refreshing node runtime metadata")
     created_nodes = refresh_created_nodes(args.server, project_id, created_nodes, progress)
@@ -110,28 +90,32 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
     )
 
     (out_dir / project_name / "generation_summary.md").write_text(
-        build_generation_summary(project_name, scenario_id, scenario, topology_id, out_dir / project_name, faulty_topology, args),
+        build_generation_summary(
+            project_name, scenario_id, scenario, topology_id, out_dir / project_name, faulty_topology, args
+        ),
         encoding="utf-8",
     )
 
     if args.start or args.push_config or args.push_endpoints or args.verify:
-        progress.step(f"Starting {len(created_nodes)} GNS3 node(s)")
-        for name, node in created_nodes.items():
-            progress.detail(f"Starting {name}")
-            try:
-                start_node(args.server, project_id, node["node_id"])
-            except requests.HTTPError as exc:
-                print(f"Warning: failed to start {name}: {exc}", file=sys.stderr)
+        start_nodes(args.server, project_id, created_nodes, progress)
 
     if args.push_config:
         progress.step("Waiting for Cisco consoles and pushing faulty configs")
-        push_cisco_configs(project_name, faulty_topology, created_nodes, faulty_configs, out_dir, args.console_timeout, args.server)
+        push_cisco_configs(
+            project_name, faulty_topology, created_nodes, faulty_configs, out_dir, args.console_timeout, args.server
+        )
 
     if args.push_endpoints:
         progress.step("Waiting for supported endpoint consoles and pushing endpoint configs")
         push_endpoint_configs(
-            project_name, faulty_topology, created_nodes, faulty_configs, out_dir,
-            args.endpoint_timeout, args.server, args.host_type,
+            project_name,
+            faulty_topology,
+            created_nodes,
+            faulty_configs,
+            out_dir,
+            args.endpoint_timeout,
+            args.server,
+            args.host_type,
             linux_username=args.linux_endpoint_username,
             linux_password=args.linux_endpoint_password or "",
             linux_login_timeout=args.linux_endpoint_login_timeout,
@@ -139,14 +123,20 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
 
     if args.verify:
         progress.step("Collecting verification output")
-        collect_verification(project_name, faulty_topology, scenario, created_nodes, out_dir, args.console_timeout, args.server)
+        collect_verification(
+            project_name, faulty_topology, scenario, created_nodes, out_dir, args.console_timeout, args.server
+        )
 
+    print_result(args, project_name, project_id, out_dir / project_name)
+
+
+def print_result(args: argparse.Namespace, project_name: str, project_id: str, lab_dir: Path) -> None:
     print(flush=True)
     print("Done.", flush=True)
     print(f"GNS3 project: {project_name}", flush=True)
     print(f"Project ID: {project_id}", flush=True)
-    print(f"Local files: {out_dir / project_name}", flush=True)
-    print(f"Generation summary: {out_dir / project_name / 'generation_summary.md'}", flush=True)
+    print(f"Local files: {lab_dir}", flush=True)
+    print(f"Generation summary: {lab_dir / 'generation_summary.md'}", flush=True)
     if args.push_config:
         print("Cisco configs were pushed automatically where supported.", flush=True)
     else:

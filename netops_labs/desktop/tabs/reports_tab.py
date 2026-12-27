@@ -23,21 +23,27 @@ class ReportsTab(WorkspaceTab):
         refresh_btn = QPushButton("Refresh Reports")
         refresh_btn.clicked.connect(self.populate_reports)
         open_validation_btn = QPushButton("Open Validation Report")
-        open_validation_btn.clicked.connect(lambda: self.main_window.open_path((self.session.last_lab_dir / "validation_report.md") if self.session.last_lab_dir else self.session.output_dir()))
+        open_validation_btn.clicked.connect(
+            lambda: self.main_window.open_path(
+                (self.session.lab_dir / "validation_report.md") if self.session.lab_dir else self.session.output_dir()
+            )
+        )
         controls.addWidget(refresh_btn)
         controls.addWidget(open_validation_btn)
         controls.addStretch(1)
         layout.addLayout(controls)
         self.reports_view = configure_readable_text_edit(QTextEdit())
         self.reports_view.setReadOnly(True)
-        self.reports_view.setMarkdown("# Reports\n\nLoad a generated lab to view its generation and validation reports.")
+        self.reports_view.setMarkdown(
+            "# Reports\n\nLoad a generated lab to view its generation and validation reports."
+        )
         layout.addWidget(self.reports_view, 1)
 
     def apply_fonts(self, regular: QFont, monospace: QFont, scale: float) -> None:
         self.reports_view.setFont(regular)
 
     def populate_reports(self) -> None:
-        if not self.session.last_lab_dir:
+        if not self.session.lab_dir:
             self.reports_view.setMarkdown("# Reports\n\nNo generated lab is loaded.")
             return
         sections = []
@@ -46,7 +52,7 @@ class ReportsTab(WorkspaceTab):
             ("Generation Summary", "generation_summary.md"),
             ("Metadata", "metadata.json"),
         ]:
-            path = self.session.last_lab_dir / filename
+            path = self.session.lab_dir / filename
             if not path.exists():
                 continue
             try:
@@ -59,4 +65,6 @@ class ReportsTab(WorkspaceTab):
         if sections:
             self.reports_view.setMarkdown("\n\n---\n\n".join(sections))
         else:
-            self.reports_view.setMarkdown("# Reports\n\nNo validation or generation reports were found in this lab folder.")
+            self.reports_view.setMarkdown(
+                "# Reports\n\nNo validation or generation reports were found in this lab folder."
+            )

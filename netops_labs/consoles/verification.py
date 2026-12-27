@@ -7,11 +7,18 @@ from pathlib import Path
 from typing import Any, Dict
 
 from netops_labs.consoles.cisco import run_ios_commands_on_console, should_push_node
-from netops_labs.consoles.telnet import require_telnetlib3, resolve_console_host, tcp_wait
+from netops_labs.consoles.telnet import require_telnetlib3, resolve_console_host, wait_for_console_port
 
 
-def collect_verification(project_name: str, topology: Dict[str, Any], scenario: Dict[str, Any],
-                         node_map: Dict[str, Dict[str, Any]], out_dir: Path, timeout: int, server_url: str) -> None:
+def collect_verification(
+    project_name: str,
+    topology: Dict[str, Any],
+    scenario: Dict[str, Any],
+    node_map: Dict[str, Dict[str, Any]],
+    out_dir: Path,
+    timeout: int,
+    server_url: str,
+) -> None:
     require_telnetlib3()
     verify_dir = out_dir / project_name / "verification_output"
     verify_dir.mkdir(parents=True, exist_ok=True)
@@ -34,6 +41,6 @@ def collect_verification(project_name: str, topology: Dict[str, Any], scenario: 
             continue
 
         print(f"Collecting verification from {device}")
-        tcp_wait(host, port, timeout)
+        wait_for_console_port(host, port, timeout)
         output = asyncio.run(run_ios_commands_on_console(host, port, device, commands))
         (verify_dir / f"{device}_verification.txt").write_text(output, encoding="utf-8", errors="ignore")

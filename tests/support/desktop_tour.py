@@ -59,6 +59,7 @@ def record_message(kind: str, answer: Any) -> Callable[..., Any]:
     def show(_parent: QObject, title: str, text: str, *_rest: Any) -> Any:
         messages.append(clean(f"{kind}: {title}: {text}"))
         return answer
+
     return show
 
 
@@ -89,8 +90,20 @@ def wait_for(condition: Callable[[], bool], what: str) -> None:
 def describe(widget: QWidget) -> Any:
     """Describe one widget and its children in a way both layouts share."""
     entry: Dict[str, Any] = {"kind": "QWidget"}
-    for kind in (QTextEdit, QPlainTextEdit, QComboBox, QTableWidget, QListWidget, QTabWidget, QGraphicsView, QLineEdit,
-                 QLabel, QPushButton, QCheckBox, QSpinBox):
+    for kind in (
+        QTextEdit,
+        QPlainTextEdit,
+        QComboBox,
+        QTableWidget,
+        QListWidget,
+        QTabWidget,
+        QGraphicsView,
+        QLineEdit,
+        QLabel,
+        QPushButton,
+        QCheckBox,
+        QSpinBox,
+    ):
         if isinstance(widget, kind):
             entry["kind"] = kind.__name__
             break
@@ -105,8 +118,10 @@ def describe(widget: QWidget) -> Any:
     elif isinstance(widget, QComboBox):
         entry["text"] = [widget.currentText(), [widget.itemText(i) for i in range(widget.count())]]
     elif isinstance(widget, QTableWidget):
-        entry["text"] = [[clean(widget.item(r, c).text()) if widget.item(r, c) else None for c in range(widget.columnCount())]
-                         for r in range(widget.rowCount())]
+        entry["text"] = [
+            [clean(widget.item(r, c).text()) if widget.item(r, c) else None for c in range(widget.columnCount())]
+            for r in range(widget.rowCount())
+        ]
         entry["row"] = widget.currentRow()
     elif isinstance(widget, QListWidget):
         entry["text"] = [clean(widget.item(i).text()) for i in range(widget.count())]
@@ -129,15 +144,25 @@ def describe(widget: QWidget) -> Any:
 
 def record(name: str, picture: bool = True) -> None:
     settle()
-    log.append({"step": name, "status": clean(window.statusBar().currentMessage()), "messages": list(messages),
-                "window": describe(window)})
+    log.append(
+        {
+            "step": name,
+            "status": clean(window.statusBar().currentMessage()),
+            "messages": list(messages),
+            "window": describe(window),
+        }
+    )
     messages.clear()
     if picture:
         window.grab().save(str(output_dir / f"{len(log):02d}_{re.sub(r'[^a-z0-9]+', '_', name.lower())}.png"))
 
 
 def find(kind: type, text: str) -> Any:
-    matches = [w for w in window.findChildren(kind) if text in (getattr(w, "text", lambda: "")(), getattr(w, "placeholderText", lambda: "")())]
+    matches = [
+        w
+        for w in window.findChildren(kind)
+        if text in (getattr(w, "text", lambda: "")(), getattr(w, "placeholderText", lambda: "")())
+    ]
     visible = [w for w in matches if w.isVisible()]
     if not matches:
         raise SystemExit(f"No {kind.__name__} with the text {text!r}")
@@ -196,7 +221,17 @@ for box in ("Push Cisco configs", "Push endpoints", "Start nodes"):
     find(QCheckBox, box).setChecked(False)
 click("Generate Lab")
 wait_for(lambda: window.statusBar().currentMessage().startswith("Loaded workspace"), "the generated lab")
-for title in ("Practice", "Guided Learning", "Documents", "Configs", "Config Compare", "Topology", "Consoles", "Lifecycle", "Reports"):
+for title in (
+    "Practice",
+    "Guided Learning",
+    "Documents",
+    "Configs",
+    "Config Compare",
+    "Topology",
+    "Consoles",
+    "Lifecycle",
+    "Reports",
+):
     open_tab(title)
     record(f"tab {title}")
 
@@ -240,7 +275,13 @@ record("console closed")
 open_tab("Lifecycle")
 for button in ("Refresh Deployment Status", "Start Nodes", "Stop Nodes"):
     click(button)
-    wait_for(lambda: "running `" not in visible(QTextEdit)[0].toPlainText().lower() and "Running " not in visible(QTextEdit)[0].toPlainText(), button)
+    wait_for(
+        lambda: (
+            "running `" not in visible(QTextEdit)[0].toPlainText().lower()
+            and "Running " not in visible(QTextEdit)[0].toPlainText()
+        ),
+        button,
+    )
     record(button)
 open_tab("Practice")
 visible(QPlainTextEdit)[0].setPlainText("My notes")

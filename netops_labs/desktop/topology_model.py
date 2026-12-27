@@ -9,30 +9,52 @@ from typing import Any, Dict, List, Optional, Tuple
 from netops_labs.settings import read_json
 
 
-def topology_json(lab_dir: Optional[Path]) -> Dict[str, Any]:
+def read_topology(lab_dir: Optional[Path]) -> Dict[str, Any]:
     if not lab_dir:
         return {}
-    for rel in ("content/topology.json", "topology.json"):
-        path = lab_dir / rel
+    for relative_path in ("content/topology.json", "topology.json"):
+        path = lab_dir / relative_path
         if path.exists():
             return read_json(path)
     return {}
 
 
-def normalized_topology_nodes_links(
-    topo: Dict[str, Any], workspace_metadata: Dict[str, Any]
+def topology_nodes_and_links(
+    topology: Dict[str, Any], lab_metadata: Dict[str, Any]
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    raw_links = (topo.get("links", []) if isinstance(topo, dict) else []) or (workspace_metadata.get("links", []) if workspace_metadata else []) or []
-    raw_nodes = (topo.get("nodes", []) if isinstance(topo, dict) else []) or []
+    raw_links = (
+        (topology.get("links", []) if isinstance(topology, dict) else [])
+        or (lab_metadata.get("links", []) if lab_metadata else [])
+        or []
+    )
+    raw_nodes = (topology.get("nodes", []) if isinstance(topology, dict) else []) or []
     links: List[Dict[str, Any]] = []
     for link in raw_links:
         if not isinstance(link, dict):
             continue
         norm = dict(link)
-        norm["a_node"] = str(link.get("a_node") or link.get("device_a") or link.get("a") or link.get("source") or link.get("source_node") or "")
-        norm["b_node"] = str(link.get("b_node") or link.get("device_b") or link.get("b") or link.get("target") or link.get("target_node") or "")
-        norm["a_interface"] = str(link.get("a_interface") or link.get("interface_a") or link.get("source_interface") or "")
-        norm["b_interface"] = str(link.get("b_interface") or link.get("interface_b") or link.get("target_interface") or "")
+        norm["a_node"] = str(
+            link.get("a_node")
+            or link.get("device_a")
+            or link.get("a")
+            or link.get("source")
+            or link.get("source_node")
+            or ""
+        )
+        norm["b_node"] = str(
+            link.get("b_node")
+            or link.get("device_b")
+            or link.get("b")
+            or link.get("target")
+            or link.get("target_node")
+            or ""
+        )
+        norm["a_interface"] = str(
+            link.get("a_interface") or link.get("interface_a") or link.get("source_interface") or ""
+        )
+        norm["b_interface"] = str(
+            link.get("b_interface") or link.get("interface_b") or link.get("target_interface") or ""
+        )
         if norm["a_node"] and norm["b_node"]:
             links.append(norm)
     nodes: List[Dict[str, Any]] = []
@@ -42,7 +64,7 @@ def normalized_topology_nodes_links(
     elif isinstance(raw_nodes, list):
         for idx, node in enumerate(raw_nodes):
             if isinstance(node, dict):
-                name = node.get("name") or node.get("id") or f"Node{idx+1}"
+                name = node.get("name") or node.get("id") or f"Node{idx + 1}"
                 nodes.append({"name": str(name), **node})
             elif node:
                 nodes.append({"name": str(node), "role": "device"})
@@ -57,10 +79,14 @@ def normalized_topology_nodes_links(
 
 
 def topology_node_kind(node: Dict[str, Any]) -> str:
-    text = " ".join(str(node.get(key, "")) for key in ("name", "role", "type", "platform", "template", "template_name")).lower()
+    text = " ".join(
+        str(node.get(key, "")) for key in ("name", "role", "type", "platform", "template", "template_name")
+    ).lower()
     if any(token in text for token in ("switch", "sw", "l2")):
         return "switch"
-    if any(token in text for token in ("pc", "host", "endpoint", "client", "server", "alpine", "linux", "vpcs", "mgmt")):
+    if any(
+        token in text for token in ("pc", "host", "endpoint", "client", "server", "alpine", "linux", "vpcs", "mgmt")
+    ):
         return "endpoint"
     if any(token in text for token in ("firewall", "fw", "asa", "ftd", "fortinet", "pan")):
         return "firewall"
@@ -105,9 +131,12 @@ def short_interface_label(value: Any) -> str:
 
 
 def edge_point(a: Dict[str, Any], b: Dict[str, Any]) -> Tuple[float, float]:
-    ax = a["x"] + a["w"] / 2; ay = a["y"] + a["h"] / 2
-    bx = b["x"] + b["w"] / 2; by = b["y"] + b["h"] / 2
-    dx = bx - ax; dy = by - ay
+    ax = a["x"] + a["w"] / 2
+    ay = a["y"] + a["h"] / 2
+    bx = b["x"] + b["w"] / 2
+    by = b["y"] + b["h"] / 2
+    dx = bx - ax
+    dy = by - ay
     if abs(dx) < 0.001 and abs(dy) < 0.001:
         return ax, ay
     # Intersect ray with the node bounding rectangle. This keeps link lines

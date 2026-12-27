@@ -33,9 +33,9 @@ from netops_labs.desktop.pages.workspace_page import WorkspacePage
 from netops_labs.desktop.panel import Panel
 from netops_labs.desktop.session import LabSession
 from netops_labs.desktop.theme import (
-    QT_STYLESHEET,
-    QT_THEME_STYLES,
-    normalize_qt_theme,
+    DEFAULT_STYLE_SHEET,
+    THEME_STYLE_SHEETS,
+    normalize_theme_name,
     theme_role_styles,
     theme_selection_colors,
     theme_selection_styles,
@@ -58,12 +58,14 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
         self.resize(1760, 1120)
         self.setMinimumSize(1400, 900)
-        self._apply_theme_colors(normalize_qt_theme(self.session.settings.get("theme", "darkly")))
+        self._apply_theme_colors(normalize_theme_name(self.session.settings.get("theme", "darkly")))
 
         self._build_ui()
         self._build_menus()
-        self.apply_dynamic_ui_scale()
-        self.statusBar().showMessage(f"{APP_VERSION} ready. NetOps Labs now organizes practice by study path and lab type.")
+        self.apply_ui_scale()
+        self.statusBar().showMessage(
+            f"{APP_VERSION} ready. NetOps Labs now organizes practice by study path and lab type."
+        )
         self.generate_page.refresh_filters()
         self.generate_page.refresh_scenarios()
 
@@ -93,10 +95,10 @@ class MainWindow(QMainWindow):
             ("Advanced Tools", 3),
             ("Settings", 4),
         ]:
-            btn = QPushButton(label)
-            btn.clicked.connect(lambda _checked=False, i=index: self.stack.setCurrentIndex(i))
-            side_layout.addWidget(btn)
-            self.nav_buttons.append(btn)
+            button = QPushButton(label)
+            button.clicked.connect(lambda _checked=False, i=index: self.stack.setCurrentIndex(i))
+            side_layout.addWidget(button)
+            self.nav_buttons.append(button)
         side_layout.addStretch(1)
 
         self.generate_page = GeneratePage(self)
@@ -105,7 +107,13 @@ class MainWindow(QMainWindow):
         self.advanced_page = AdvancedPage(self)
         self.settings_page = SettingsPage(self)
         self.stack = QStackedWidget()
-        for page in (self.generate_page, self.workspace_page, self.projects_page, self.advanced_page, self.settings_page):
+        for page in (
+            self.generate_page,
+            self.workspace_page,
+            self.projects_page,
+            self.advanced_page,
+            self.settings_page,
+        ):
             self.stack.addWidget(page)
 
         main_layout.addWidget(sidebar)
@@ -175,7 +183,7 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self.apply_dynamic_ui_scale()
+        self.apply_ui_scale()
         self.workspace_page.topology_tab.fit_topology()
 
     def ui_scale_factor(self) -> float:
@@ -184,7 +192,7 @@ class MainWindow(QMainWindow):
         scale = width_factor * (0.8 + 0.2 * dpi_factor)
         return max(0.95, min(1.9, scale))
 
-    def apply_dynamic_ui_scale(self) -> None:
+    def apply_ui_scale(self) -> None:
         scale = self.ui_scale_factor()
         regular = QFont()
         regular.setPointSizeF(max(11.5, min(22.0, 13.0 * scale)))
@@ -199,12 +207,16 @@ class MainWindow(QMainWindow):
         for panel in self.panels():
             panel.apply_fonts(regular, monospace, scale)
 
-    def apply_qt_theme(self, theme: str) -> None:
-        self._apply_theme_colors(normalize_qt_theme(theme))
+    def apply_theme(self, theme: str) -> None:
+        self._apply_theme_colors(normalize_theme_name(theme))
         self.workspace_page.topology_tab.populate_topology_visualization()
 
     def _apply_theme_colors(self, theme: str) -> None:
-        self.setStyleSheet(QT_THEME_STYLES.get(theme, QT_STYLESHEET) + theme_selection_styles(theme) + theme_role_styles(theme))
+        self.setStyleSheet(
+            THEME_STYLE_SHEETS.get(theme, DEFAULT_STYLE_SHEET)
+            + theme_selection_styles(theme)
+            + theme_role_styles(theme)
+        )
         highlight, highlighted_text = theme_selection_colors(theme)
         palette = self.palette()
         palette.setColor(QPalette.Highlight, QColor(highlight))
@@ -227,21 +239,32 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Running command...")
         worker = ProcessWorker(args, APP_DIR)
         self.track_thread(worker)
+
         def output_ready(text: str) -> None:
             target.appendPlainText(text.rstrip("\n"))
+
         def finished(code: int, output: str) -> None:
             target.appendPlainText(f"\nExit code: {code}")
             self.statusBar().showMessage("Command completed" if code == 0 else f"Command failed with exit code {code}")
             if on_done:
                 on_done(code, output)
+
         worker.output.connect(output_ready)
         worker.finished.connect(finished)
         worker.start()
+
+    def open_generated_lab(self, exit_code: int, output: str) -> None:
+        """Show the lab that a finished generator command created."""
+        if exit_code != 0:
+            return
+        lab_dir = self.session.find_generated_lab_dir(output)
+        if lab_dir:
+            self.workspace_page.load_workspace(lab_dir)
+            self.stack.setCurrentIndex(1)
 
     def show_about(self) -> None:
         QMessageBox.information(
             self,
             "About NetOps Labs",
-            f"NetOps Labs {APP_VERSION} Qt GUI. "
-            "The legacy Tk GUI remains packaged as a fallback.",
+            f"NetOps Labs {APP_VERSION} Qt GUI. The legacy Tk GUI remains packaged as a fallback.",
         )

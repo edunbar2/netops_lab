@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
-from netops_labs.workspace.markdown import md_bullets
+from netops_labs.workspace.markdown import markdown_bullets
 
 
-def build_topology_map(project_name: str, topology_id: str, catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> str:
+def build_topology_map(
+    project_name: str, topology_id: str, catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str
+) -> str:
     rows = topology_link_rows(catalog, topology, host_type)
     table = [
         "| # | Device A | Interface A | GNS3 A/P | Device B | Interface B | GNS3 A/P | Purpose / Label |",
@@ -33,7 +35,7 @@ This map is the reference point for comparing generated GNS3 links against the i
 
 ## Nodes
 
-{md_bullets(node_lines, '- No nodes documented.')}
+{markdown_bullets(node_lines, "- No nodes documented.")}
 
 ## Links
 
@@ -47,7 +49,7 @@ This map is the reference point for comparing generated GNS3 links against the i
 """
 
 
-def topology_json_data(catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> Dict[str, Any]:
+def build_topology_data(catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> Dict[str, Any]:
     """Return the machine-readable topology used by the 3.0 workspace.
 
     `topology_link_rows()` returns normalized rows for the markdown map with
@@ -58,21 +60,31 @@ def topology_json_data(catalog: Dict[str, Any], topology: Dict[str, Any], host_t
     """
     links = []
     for r in topology_link_rows(catalog, topology, host_type):
-        links.append({
-            "a_node": r.get("a"),
-            "a_interface": r.get("a_interface"),
-            "a_adapter": r.get("a_gns3_adapter"),
-            "a_port": r.get("a_gns3_port"),
-            "a_logical_index": r.get("a_logical_index"),
-            "b_node": r.get("b"),
-            "b_interface": r.get("b_interface"),
-            "b_adapter": r.get("b_gns3_adapter"),
-            "b_port": r.get("b_gns3_port"),
-            "b_logical_index": r.get("b_logical_index"),
-            "purpose": r.get("label") or "lab link",
-        })
+        links.append(
+            {
+                "a_node": r.get("a"),
+                "a_interface": r.get("a_interface"),
+                "a_adapter": r.get("a_gns3_adapter"),
+                "a_port": r.get("a_gns3_port"),
+                "a_logical_index": r.get("a_logical_index"),
+                "b_node": r.get("b"),
+                "b_interface": r.get("b_interface"),
+                "b_adapter": r.get("b_gns3_adapter"),
+                "b_port": r.get("b_gns3_port"),
+                "b_logical_index": r.get("b_logical_index"),
+                "purpose": r.get("label") or "lab link",
+            }
+        )
     return {
-        "schema_version":"4.0",
-        "nodes":[{"name":n,"role":d.get("role","node"),"template":d.get("template"),"platform":d.get("platform") or d.get("template")} for n,d in topology.get("nodes",{}).items()],
+        "schema_version": "4.0",
+        "nodes": [
+            {
+                "name": n,
+                "role": d.get("role", "node"),
+                "template": d.get("template"),
+                "platform": d.get("platform") or d.get("template"),
+            }
+            for n, d in topology.get("nodes", {}).items()
+        ],
         "links": links,
     }

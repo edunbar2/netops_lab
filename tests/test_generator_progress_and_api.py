@@ -37,7 +37,7 @@ class GeneratorApiTests(unittest.TestCase):
     def test_api_uses_request_session(self):
         session = FakeSession()
 
-        result = client.api("GET", "http://gns3.example:3080/", "/v2/version", _session=session)
+        result = client.send_gns3_request("GET", "http://gns3.example:3080/", "/v2/version", _session=session)
 
         self.assertEqual(result, {"ok": True})
         self.assertEqual(len(session.calls), 1)
@@ -50,8 +50,8 @@ class GeneratorApiTests(unittest.TestCase):
         fake_session = FakeSession()
 
         with patch.object(client.requests, "Session", return_value=fake_session):
-            first = client.gns3_api_session()
-            second = client.gns3_api_session()
+            first = client.gns3_session()
+            second = client.gns3_session()
 
         self.assertIs(first, second)
         self.assertEqual(fake_session.headers["Accept"], "application/json")
@@ -112,7 +112,9 @@ class GeneratorProgressTests(unittest.TestCase):
             buffer = io.StringIO()
             with (
                 patch.object(builder, "create_project", return_value={"project_id": "project-1"}) as create_project,
-                patch.object(builder, "create_node", return_value={"node_id": "node-1", "console": 5001}) as create_node,
+                patch.object(
+                    projects, "create_node", return_value={"node_id": "node-1", "console": 5001}
+                ) as create_node,
                 patch.object(projects, "read_node") as read_node,
                 patch.object(builder, "write_lab_files", side_effect=fake_write_lab_files),
                 redirect_stdout(buffer),

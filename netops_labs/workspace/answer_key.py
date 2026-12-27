@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from netops_labs.workspace.markdown import md_bullets, spaced_sections
+from netops_labs.workspace.markdown import markdown_bullets, spaced_sections
 from netops_labs.workspace.symptoms import explain_fault_impact
 from netops_labs.workspace.topic_guidance import topic_guidance_profile
 
@@ -15,8 +15,14 @@ def build_answer_key_details(scenario: Dict[str, Any]) -> str:
     verification = answer_key.get("verification") or scenario.get("verification", []) or []
     profile = topic_guidance_profile(scenario)
 
-    root_cause = answer_key.get("root_cause") or "The scenario does not provide a dedicated root-cause summary. Review the documented faults below and connect them to the reported symptom."
-    fix_summary = answer_key.get("fix_summary") or "Apply the documented fault remediation below, then verify the expected results."
+    root_cause = (
+        answer_key.get("root_cause")
+        or "The scenario does not provide a dedicated root-cause summary. Review the documented faults below and connect them to the reported symptom."
+    )
+    fix_summary = (
+        answer_key.get("fix_summary")
+        or "Apply the documented fault remediation below, then verify the expected results."
+    )
 
     fault_sections: List[str] = []
     for idx, fault in enumerate(faults, start=1):
@@ -24,26 +30,39 @@ def build_answer_key_details(scenario: Dict[str, Any]) -> str:
         fault_desc = fault.get("fault", "Not specified.")
         fix = fault.get("fix", "Not specified.")
         impact = explain_fault_impact(scenario, fault_desc)
-        fault_sections.append(spaced_sections(
-            f"### Fault {idx}: {device}",
-            f"**What is wrong:** {fault_desc}",
-            f"**Why it causes the reported symptom:** {impact}",
-            f"**How to fix it:** {fix}",
-            "**Why this fix is correct:** The fix restores the intended design element that the fault broke. It should be limited to the affected device, interface, protocol relationship, or policy attachment unless the lab requirements explicitly call for a broader design change.",
-        ))
+        fault_sections.append(
+            spaced_sections(
+                f"### Fault {idx}: {device}",
+                f"**What is wrong:** {fault_desc}",
+                f"**Why it causes the reported symptom:** {impact}",
+                f"**How to fix it:** {fix}",
+                "**Why this fix is correct:** The fix restores the intended design element that the fault broke. It should be limited to the affected device, interface, protocol relationship, or policy attachment unless the lab requirements explicitly call for a broader design change.",
+            )
+        )
 
     if not fault_sections:
-        fault_sections.append(spaced_sections(
-            "### Documented Faults",
-            "No explicit per-device faults are documented for this scenario. Use the root-cause and fix summary as the authoritative answer for this lab.",
-        ))
+        fault_sections.append(
+            spaced_sections(
+                "### Documented Faults",
+                "No explicit per-device faults are documented for this scenario. Use the root-cause and fix summary as the authoritative answer for this lab.",
+            )
+        )
 
-    verify_items = [f"`{cmd}` — run this after the corrective action and compare the output against the expected behavior." for cmd in verification]
-    verify_text = md_bullets(verify_items, "- No verification commands documented.")
-    expected_text = md_bullets(scenario.get("expected_results", []) or [], "- No expected results documented.")
-    grading_text = md_bullets(scenario.get("grading_criteria", []) or [], "- No grading criteria documented.")
-    wrong_fix_text = md_bullets(profile.get("wrong", []), "- Do not make broad configuration changes unless you can tie them directly to the observed symptom.")
-    proof_commands = md_bullets([f"`{cmd}`" for cmd in (profile.get("commands", []) or verification)], "- Use the scenario verification commands and focused show commands for this technology area.")
+    verify_items = [
+        f"`{command}` — run this after the corrective action and compare the output against the expected behavior."
+        for command in verification
+    ]
+    verify_text = markdown_bullets(verify_items, "- No verification commands documented.")
+    expected_text = markdown_bullets(scenario.get("expected_results", []) or [], "- No expected results documented.")
+    grading_text = markdown_bullets(scenario.get("grading_criteria", []) or [], "- No grading criteria documented.")
+    wrong_fix_text = markdown_bullets(
+        profile.get("wrong", []),
+        "- Do not make broad configuration changes unless you can tie them directly to the observed symptom.",
+    )
+    proof_commands = markdown_bullets(
+        [f"`{command}`" for command in (profile.get("commands", []) or verification)],
+        "- Use the scenario verification commands and focused show commands for this technology area.",
+    )
 
     return spaced_sections(
         "## Root Cause",

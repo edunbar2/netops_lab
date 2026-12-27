@@ -42,7 +42,9 @@ class ProcessWorker(QThread):
         try:
             return_code, output_text = self._run_once()
             if return_code != 0 and "Bad file descriptor" in output_text and "init_sys_streams" in output_text:
-                self.output.emit("\n[warn] Readiness process hit a stale file-descriptor condition; retrying once with a clean subprocess context...\n")
+                self.output.emit(
+                    "\n[warn] Readiness process hit a stale file-descriptor condition; retrying once with a clean subprocess context...\n"
+                )
                 return_code, output_text = self._run_once()
             self.finished.emit(return_code, output_text)
         except Exception as exc:

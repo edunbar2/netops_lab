@@ -6,15 +6,11 @@ import argparse
 import copy
 import json
 import random
-import sys
 from pathlib import Path
 from typing import Any, Dict
 
-import requests
-
-from netops_labs.gns3.client import create_node, create_project, start_node
-from netops_labs.gns3.interfaces import resolve_node_template_key
-from netops_labs.gns3.projects import create_catalog_link, refresh_created_nodes
+from netops_labs.gns3.client import create_project
+from netops_labs.gns3.projects import create_links, create_nodes, refresh_created_nodes, start_nodes
 from netops_labs.gns3.templates import validate_topology_ports_against_live_templates
 from netops_labs.labs.config_rendering import render_configs
 from netops_labs.labs.progress import ProgressReporter
@@ -22,7 +18,7 @@ from netops_labs.workspace.reports import build_generation_summary, build_lab_me
 from netops_labs.workspace.topology_map import build_topology_map
 
 
-def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any) -> None:
+def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, Any], template_environment: Any) -> None:
     if not args.topology:
         raise SystemExit("--blank-topology requires --topology <topology_id>")
     topology_id = args.topology
@@ -42,7 +38,7 @@ def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, An
         progress.step("Skipping live GNS3 template port readiness check")
 
     progress.step("Rendering baseline topology configurations")
-    configs = render_configs(env, topology, args.host_type)
+    configs = render_configs(template_environment, topology, args.host_type)
     project_name = args.name or f"BLANK_{topology_id}_{random.randint(1000, 9999)}"
     out_dir = Path(args.out)
 
@@ -51,39 +47,18 @@ def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, An
     project = create_project(args.server, project_name)
     project_id = project["project_id"]
 
-    progress.step(f"Creating {len(topology['nodes'])} GNS3 node(s)")
-    created_nodes: Dict[str, Any] = {}
-    for name, spec in topology["nodes"].items():
-        template_key = resolve_node_template_key(spec, args.host_type)
-        if template_key not in catalog["templates"]:
-            raise SystemExit(f"Unknown template key {template_key!r} for node {name}")
-        template = catalog["templates"][template_key]
-        progress.detail(f"Creating node {name} from template {template_key}")
-        created_nodes[name] = create_node(args.server, project_id, name, template, int(spec["x"]), int(spec["y"]))
-
-    progress.step(f"Creating {len(topology.get('links', []))} GNS3 link(s)")
-    for link in topology.get("links", []):
-        label = link.get("label", f"{link['a']}:{link['a_adapter']} <-> {link['b']}:{link['b_adapter']}")
-        progress.detail(f"Linking {label}")
-        create_catalog_link(
-            args.server,
-            project_id,
-            catalog,
-            topology,
-            args.host_type,
-            created_nodes,
-            link,
-        )
+    created_nodes = create_nodes(args.server, project_id, catalog, topology, args.host_type, progress)
+    create_links(args.server, project_id, catalog, topology, args.host_type, created_nodes, progress)
 
     progress.step("Refreshing node runtime metadata")
     created_nodes = refresh_created_nodes(args.server, project_id, created_nodes, progress)
 
     progress.step("Writing blank topology workspace files")
     lab_dir = out_dir / project_name
-    cfg_dir = lab_dir / "blank_topology_configs"
-    cfg_dir.mkdir(parents=True, exist_ok=True)
-    for device, cfg in configs.items():
-        (cfg_dir / f"{device}.cfg").write_text(cfg, encoding="utf-8")
+    config_dir = lab_dir / "blank_topology_configs"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    for device, config in configs.items():
+        (config_dir / f"{device}.cfg").write_text(config, encoding="utf-8")
 
     manifest = {
         "project_name": project_name,
@@ -117,18 +92,26 @@ def build_blank_topology_project(args: argparse.Namespace, catalog: Dict[str, An
         encoding="utf-8",
     )
     (lab_dir / "metadata.json").write_text(
-        json.dumps(build_lab_metadata(project_name, {"project_id": project_id}, "blank-topology", blank_scenario, topology_id, topology, catalog, args.host_type, created_nodes, lab_mode="blank-topology"), indent=2),
+        json.dumps(
+            build_lab_metadata(
+                project_name,
+                {"project_id": project_id},
+                "blank-topology",
+                blank_scenario,
+                topology_id,
+                topology,
+                catalog,
+                args.host_type,
+                created_nodes,
+                lab_mode="blank-topology",
+            ),
+            indent=2,
+        ),
         encoding="utf-8",
     )
 
     if args.start:
-        progress.step(f"Starting {len(created_nodes)} GNS3 node(s)")
-        for name, node in created_nodes.items():
-            progress.detail(f"Starting {name}")
-            try:
-                start_node(args.server, project_id, node["node_id"])
-            except requests.HTTPError as exc:
-                print(f"Warning: failed to start {name}: {exc}", file=sys.stderr)
+        start_nodes(args.server, project_id, created_nodes, progress)
 
     print(flush=True)
     print("Done.", flush=True)

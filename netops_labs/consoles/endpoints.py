@@ -12,8 +12,8 @@ from netops_labs.consoles.telnet import (
     read_some,
     require_telnetlib3,
     resolve_console_host,
-    tcp_wait,
     telnetlib3,
+    wait_for_console_port,
     write_line,
 )
 from netops_labs.gns3.interfaces import resolve_node_template_key
@@ -65,15 +65,15 @@ async def prepare_linux_console(reader: Any, writer: Any, username: str, passwor
         await write_line(writer, "", 0.3)
         out = await read_some(reader, 1.0)
         buffer += out
-        low = buffer.lower()
+        lowered = buffer.lower()
 
-        if ("login:" in low or low.endswith("login: ")) and not sent_username:
+        if ("login:" in lowered or lowered.endswith("login: ")) and not sent_username:
             await write_line(writer, username, 0.5)
             sent_username = True
             buffer = ""
             continue
 
-        if "password:" in low and not sent_password:
+        if "password:" in lowered and not sent_password:
             await write_line(writer, password, 0.8)
             sent_password = True
             buffer = ""
@@ -90,8 +90,9 @@ async def prepare_linux_console(reader: Any, writer: Any, username: str, passwor
     return buffer
 
 
-async def push_linux_shell_config_to_console(host: str, port: int, node_name: str, config_text: str,
-                                             username: str, password: str, timeout: int = 90) -> str:
+async def push_linux_shell_config_to_console(
+    host: str, port: int, node_name: str, config_text: str, username: str, password: str, timeout: int = 90
+) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     log: List[str] = []
@@ -131,9 +132,9 @@ async def push_vpcs_config_to_console(host: str, port: int, node_name: str, node
         log.append(await read_some(reader, 1.5))
         ip_cmd = vpcs_ip_command(node_def)
         if ip_cmd:
-            for cmd in [ip_cmd, "save", "show ip"]:
-                await write_line(writer, cmd, 0.5)
-                log.append(f"\n\n===== {node_name}: {cmd} =====\n")
+            for command in [ip_cmd, "save", "show ip"]:
+                await write_line(writer, command, 0.5)
+                log.append(f"\n\n===== {node_name}: {command} =====\n")
                 log.append(await read_some(reader, 2.0))
         else:
             log.append(f"No VPCS IP configuration found for {node_name}\n")
@@ -142,10 +143,19 @@ async def push_vpcs_config_to_console(host: str, port: int, node_name: str, node
     return "".join(log)
 
 
-def push_endpoint_configs(project_name: str, topology: Dict[str, Any], node_map: Dict[str, Dict[str, Any]],
-                          configs: Dict[str, str], out_dir: Path, timeout: int, server_url: str,
-                          host_type: str, linux_username: Optional[str] = None,
-                          linux_password: str = "", linux_login_timeout: int = 90) -> None:
+def push_endpoint_configs(
+    project_name: str,
+    topology: Dict[str, Any],
+    node_map: Dict[str, Dict[str, Any]],
+    configs: Dict[str, str],
+    out_dir: Path,
+    timeout: int,
+    server_url: str,
+    host_type: str,
+    linux_username: Optional[str] = None,
+    linux_password: str = "",
+    linux_login_timeout: int = 90,
+) -> None:
     require_telnetlib3()
     push_dir = out_dir / project_name / "endpoint_push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
@@ -168,7 +178,7 @@ def push_endpoint_configs(project_name: str, topology: Dict[str, Any], node_map:
 
         if driver == "vpcs":
             print(f"Pushing VPCS endpoint config to {device} at {host}:{port}")
-            tcp_wait(host, port, timeout)
+            wait_for_console_port(host, port, timeout)
             log = asyncio.run(push_vpcs_config_to_console(host, port, device, node_def))
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
         elif driver == "linux-shell":
@@ -177,15 +187,17 @@ def push_endpoint_configs(project_name: str, topology: Dict[str, Any], node_map:
                 continue
             username = linux_username or default_linux_endpoint_username(host_type)
             print(f"Pushing Linux endpoint setup to {device} at {host}:{port} as {username}")
-            tcp_wait(host, port, timeout)
-            log = asyncio.run(push_linux_shell_config_to_console(
-                host, port, device, configs[device], username, linux_password, timeout=linux_login_timeout
-            ))
+            wait_for_console_port(host, port, timeout)
+            log = asyncio.run(
+                push_linux_shell_config_to_console(
+                    host, port, device, configs[device], username, linux_password, timeout=linux_login_timeout
+                )
+            )
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
         elif driver == "linux-generated-only":
-            msg = (
+            message = (
                 f"Endpoint {device} is Linux-based. Setup script/config was generated, "
                 "but no automatic console push driver is available for this host type.\n"
             )
-            print(msg.strip())
-            (push_dir / f"{device}_endpoint_push.log").write_text(msg, encoding="utf-8")
+            print(message.strip())
+            (push_dir / f"{device}_endpoint_push.log").write_text(message, encoding="utf-8")

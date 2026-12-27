@@ -208,18 +208,38 @@ class CatalogValidator:
             lab_type = str(scenario.get("lab_type", "")).strip()
             normalized_lab_type = normalize_lab_type(lab_type)
             if not lab_type:
-                self.report.add("warning", f"{path}.lab_type", "Missing lab_type metadata.", "Use build, troubleshoot, verify, mixed, hardening, or explore.")
+                self.report.add(
+                    "warning",
+                    f"{path}.lab_type",
+                    "Missing lab_type metadata.",
+                    "Use build, troubleshoot, verify, mixed, hardening, or explore.",
+                )
             elif normalized_lab_type is None:
-                self.report.add("warning", f"{path}.lab_type", f"Unrecognized lab_type '{lab_type}'.", "Normalize to a supported 4.x lab type.")
+                self.report.add(
+                    "warning",
+                    f"{path}.lab_type",
+                    f"Unrecognized lab_type '{lab_type}'.",
+                    "Normalize to a supported 4.x lab type.",
+                )
             elif lab_type != normalized_lab_type:
                 normalized_lab_type_count += 1
 
             difficulty = str(scenario.get("difficulty", "")).strip()
             normalized_difficulty = normalize_difficulty(difficulty)
             if not difficulty:
-                self.report.add("warning", f"{path}.difficulty", "Missing difficulty metadata.", "Use beginner, intermediate, or advanced.")
+                self.report.add(
+                    "warning",
+                    f"{path}.difficulty",
+                    "Missing difficulty metadata.",
+                    "Use beginner, intermediate, or advanced.",
+                )
             elif normalized_difficulty is None:
-                self.report.add("warning", f"{path}.difficulty", f"Unrecognized difficulty '{difficulty}'.", "Normalize to beginner, intermediate, or advanced.")
+                self.report.add(
+                    "warning",
+                    f"{path}.difficulty",
+                    f"Unrecognized difficulty '{difficulty}'.",
+                    "Normalize to beginner, intermediate, or advanced.",
+                )
             elif difficulty != normalized_difficulty:
                 normalized_difficulty_count += 1
 
@@ -241,19 +261,38 @@ class CatalogValidator:
                 if platforms:
                     derived_platform_count += 1
                 else:
-                    self.report.add("warning", f"{path}.platforms", "Missing platforms metadata and unable to derive it from topology.")
+                    self.report.add(
+                        "warning",
+                        f"{path}.platforms",
+                        "Missing platforms metadata and unable to derive it from topology.",
+                    )
             for platform in platforms:
                 if not isinstance(platform, str) or not PLATFORM_TOKEN_RE.match(platform):
-                    self.report.add("warning", f"{path}.platforms", f"Platform value '{platform}' should be a lower-case token.")
+                    self.report.add(
+                        "warning", f"{path}.platforms", f"Platform value '{platform}' should be a lower-case token."
+                    )
 
             if "estimated_minutes" not in scenario:
-                self.report.add("warning", f"{path}.estimated_minutes", "Missing estimated_minutes metadata.", "Add a reasonable integer estimate when touching this scenario.")
+                self.report.add(
+                    "warning",
+                    f"{path}.estimated_minutes",
+                    "Missing estimated_minutes metadata.",
+                    "Add a reasonable integer estimate when touching this scenario.",
+                )
             elif not is_reasonable_minutes(scenario.get("estimated_minutes")):
-                self.report.add("warning", f"{path}.estimated_minutes", "estimated_minutes should be a reasonable integer between 1 and 480.")
+                self.report.add(
+                    "warning",
+                    f"{path}.estimated_minutes",
+                    "estimated_minutes should be a reasonable integer between 1 and 480.",
+                )
 
             exam_alignment = as_list(scenario.get("exam_alignment")) or as_list(scenario.get("exam_blueprints"))
             if not exam_alignment:
-                self.report.add("warning", f"{path}.exam_alignment", "Missing exam_alignment/exam_blueprints compatibility metadata.")
+                self.report.add(
+                    "warning",
+                    f"{path}.exam_alignment",
+                    "Missing exam_alignment/exam_blueprints compatibility metadata.",
+                )
 
             self.check_student_facing_leakage(scenario_id, scenario)
             if lab_type == "build" and isinstance(topology, dict):
@@ -284,7 +323,11 @@ class CatalogValidator:
             self.report.add("error", f"{path}.walkthrough_steps", "Build lab has no walkthrough_steps.")
 
         nodes = topology.get("nodes", {})
-        named_devices = [item.get("device") for item in as_list(scenario.get("faults")) + starting_patches + solution_patches if isinstance(item, dict)]
+        named_devices = [
+            item.get("device")
+            for item in as_list(scenario.get("faults")) + starting_patches + solution_patches
+            if isinstance(item, dict)
+        ]
         for step in steps:
             if isinstance(step, dict):
                 named_devices.extend(as_list(step.get("devices")))

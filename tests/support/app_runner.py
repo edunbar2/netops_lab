@@ -37,7 +37,9 @@ def command_line(app_dir: Path) -> List[str]:
     return [sys.executable, "gns3_ccnp_lab_generator.py"]
 
 
-def run_command(app_dir: Path, catalog: Dict[str, Any], arguments: List[str], with_consoles: bool = False) -> CommandRecord:
+def run_command(
+    app_dir: Path, catalog: Dict[str, Any], arguments: List[str], with_consoles: bool = False
+) -> CommandRecord:
     app_dir = app_dir.resolve()
     with tempfile.TemporaryDirectory() as temporary, FakeGns3Server(catalog, with_consoles) as server:
         # An explicit empty config keeps a developer's local settings out of the result.
@@ -45,8 +47,22 @@ def run_command(app_dir: Path, catalog: Dict[str, Any], arguments: List[str], wi
         config_path.write_text("{}", encoding="utf-8")
         output_dir = Path(temporary).resolve() / "labs"
         completed = subprocess.run(
-            [*command_line(app_dir), "--server", server.url, "--config", str(config_path), "--out", str(output_dir), *arguments],
-            cwd=app_dir, capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=600,
+            [
+                *command_line(app_dir),
+                "--server",
+                server.url,
+                "--config",
+                str(config_path),
+                "--out",
+                str(output_dir),
+                *arguments,
+            ],
+            cwd=app_dir,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            stdin=subprocess.DEVNULL,
+            timeout=600,
         )
         for console in server.consoles.values():
             console.idle.wait(5)

@@ -36,8 +36,17 @@ def run_tour(app_dir: Path, folder: Path) -> Tuple[List[Dict[str, Any]], List[An
     output.mkdir()
     with FakeGns3Server(load_catalog(copy), with_consoles=True, first_port=FIRST_PORT) as server:
         completed = subprocess.run(
-            [sys.executable, str(APP_DIR / "tests" / "support" / "desktop_tour.py"), str(copy), server.url, str(output)],
-            capture_output=True, text=True, timeout=600, env={**os.environ, "PYTHONHASHSEED": "0"},
+            [
+                sys.executable,
+                str(APP_DIR / "tests" / "support" / "desktop_tour.py"),
+                str(copy),
+                server.url,
+                str(output),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            env={**os.environ, "PYTHONHASHSEED": "0"},
         )
         if completed.returncode:
             raise SystemExit(f"The tour failed in {app_dir}:\n{completed.stdout}{completed.stderr[-3000:]}")
@@ -87,11 +96,15 @@ def main() -> int:
             found = [key for key in ("status", "messages") if first[key] != second[key]]
             found += list(widget_differences(first["window"], second["window"]))
             problems += [f"{first['step']}: {item}" for item in found[:5]]
-        problems += [f"screenshot {name}" for name in before_pictures if before_pictures[name] != after_pictures.get(name)]
+        problems += [
+            f"screenshot {name}" for name in before_pictures if before_pictures[name] != after_pictures.get(name)
+        ]
     for item in problems[:60]:
         print(f"CHANGED {item}")
-    print(f"{len(before)} steps, {len(before_pictures)} screenshots and {len(before_requests)} GNS3 requests compared, "
-          f"{len(problems)} differences.")
+    print(
+        f"{len(before)} steps, {len(before_pictures)} screenshots and {len(before_requests)} GNS3 requests compared, "
+        f"{len(problems)} differences."
+    )
     return 1 if problems else 0
 
 

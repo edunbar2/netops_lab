@@ -6,10 +6,12 @@ import copy
 import re
 from typing import Any, Dict
 
-from netops_labs.labs.nested_data import deep_append, deep_delete, deep_extend, deep_set
+from netops_labs.labs.nested_data import append_nested_value, delete_nested_value, extend_nested_value, set_nested_value
 
 
-def apply_data_patches(topology: Dict[str, Any], scenario: Dict[str, Any], patch_field: str = "data_patches") -> Dict[str, Any]:
+def apply_data_patches(
+    topology: Dict[str, Any], scenario: Dict[str, Any], patch_field: str = "data_patches"
+) -> Dict[str, Any]:
     """Return a copy of topology changed by the patches in scenario[patch_field].
 
     `data_patches` produce the state the learner starts from. The optional
@@ -29,20 +31,20 @@ def apply_data_patches(topology: Dict[str, Any], scenario: Dict[str, Any], patch
         # Paths are relative to the node object unless they explicitly start with "topology."
         if patch["path"].startswith("topology."):
             target_obj = modified
-            path = patch["path"][len("topology."):]
+            path = patch["path"][len("topology.") :]
         else:
             target_obj = node
             path = patch["path"]
 
         try:
             if action == "set":
-                deep_set(target_obj, path, patch["value"])
+                set_nested_value(target_obj, path, patch["value"])
             elif action == "delete":
-                deep_delete(target_obj, path)
+                delete_nested_value(target_obj, path)
             elif action == "append":
-                deep_append(target_obj, path, patch["value"])
+                append_nested_value(target_obj, path, patch["value"])
             elif action == "extend":
-                deep_extend(target_obj, path, patch["values"])
+                extend_nested_value(target_obj, path, patch["values"])
             else:
                 raise ValueError(f"Unsupported data patch action: {action}")
         except Exception as exc:
@@ -61,10 +63,10 @@ def apply_text_patches(configs: Dict[str, str], scenario: Dict[str, Any]) -> Dic
         before = patched[device]
         action = patch["action"]
         if action == "replace":
-            find, repl = patch["find"], patch["replace"]
+            find, replacement = patch["find"], patch["replace"]
             if find not in before:
                 raise SystemExit(f"Text patch {idx}: string not found on {device}: {find!r}")
-            patched[device] = before.replace(find, repl, patch.get("count", 1))
+            patched[device] = before.replace(find, replacement, patch.get("count", 1))
         elif action == "remove":
             find = patch["find"]
             if find not in before:
@@ -79,7 +81,9 @@ def apply_text_patches(configs: Dict[str, str], scenario: Dict[str, Any]) -> Dic
             else:
                 patched[device] = before.rstrip() + f"\n{text}\nend\n"
         elif action == "regex_replace":
-            patched_text, n = re.subn(patch["pattern"], patch["replace"], before, count=patch.get("count", 1), flags=re.MULTILINE)
+            patched_text, n = re.subn(
+                patch["pattern"], patch["replace"], before, count=patch.get("count", 1), flags=re.MULTILINE
+            )
             if n == 0:
                 raise SystemExit(f"Text patch {idx}: regex matched nothing on {device}: {patch['pattern']!r}")
             patched[device] = patched_text

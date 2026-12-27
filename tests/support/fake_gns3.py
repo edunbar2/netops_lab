@@ -138,13 +138,15 @@ class FakeGns3Server:
         if self.with_consoles:
             self.consoles[name] = FakeConsole(self._take_port())
             console_port = self.consoles[name].port
-        self._nodes.append({
-            "node_id": f"node-{number}",
-            "name": name,
-            "console": console_port,
-            "console_host": "0.0.0.0",
-            "status": "stopped",
-        })
+        self._nodes.append(
+            {
+                "node_id": f"node-{number}",
+                "name": name,
+                "console": console_port,
+                "console_host": "0.0.0.0",
+                "status": "stopped",
+            }
+        )
         return self._nodes[-1]
 
     @staticmethod

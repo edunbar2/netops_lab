@@ -10,7 +10,7 @@ from pathlib import Path
 CATALOG_KEYS = {
     "iol2": ["iol2", "iol-l2", "ioll2", "l2"],
     "iol3": ["iol3", "iol-l3", "ioll3", "l3"],
-    "iosv": ["iosv " , "iosv"],
+    "iosv": ["iosv ", "iosv"],
     "iosvl2": ["iosvl2", "iosv-l2"],
     "asav": ["asav", "asa"],
     "cat8000v": ["8000v", "cat8000v", "catalyst 8000"],
@@ -51,12 +51,30 @@ def template_score(key, template):
 
 
 def normalize(key, template):
-    result = {k: v for k, v in template.items() if k in {
-        "name", "template_id", "template_type", "category", "compute_id",
-        "adapters", "ethernet_adapters", "serial_adapters", "console_type",
-        "port_name_format", "first_port_name", "adapter_type",
-        "hda_disk_interface", "ram", "cpus", "options"
-    } and v is not None}
+    result = {
+        k: v
+        for k, v in template.items()
+        if k
+        in {
+            "name",
+            "template_id",
+            "template_type",
+            "category",
+            "compute_id",
+            "adapters",
+            "ethernet_adapters",
+            "serial_adapters",
+            "console_type",
+            "port_name_format",
+            "first_port_name",
+            "adapter_type",
+            "hda_disk_interface",
+            "ram",
+            "cpus",
+            "options",
+        }
+        and v is not None
+    }
     if key == "rhel9":
         result.setdefault("options", "-cpu host")
         result.setdefault("default_username", "cloud-user")
@@ -71,18 +89,16 @@ def main():
     args = parser.parse_args()
 
     templates = load_templates(args.templates)
-    output = {
-        "schema_version": 1,
-        "generated_from": args.templates,
-        "templates": {}
-    }
+    output = {"schema_version": 1, "generated_from": args.templates, "templates": {}}
 
     for key in CATALOG_KEYS:
         scored = sorted(((template_score(key, t), t) for t in templates), key=lambda x: x[0], reverse=True)
         best_score, best = scored[0] if scored else (0, None)
         if best and best_score > 0:
             output["templates"][key] = normalize(key, best)
-            output["templates"][key]["mapping_status"] = "matched" if best_score >= 10 else "matched_with_low_confidence"
+            output["templates"][key]["mapping_status"] = (
+                "matched" if best_score >= 10 else "matched_with_low_confidence"
+            )
         else:
             output["templates"][key] = {"mapping_status": "missing"}
 

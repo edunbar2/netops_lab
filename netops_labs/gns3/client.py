@@ -12,7 +12,7 @@ GNS3_DEFAULT = os.environ.get("GNS3_SERVER", "")
 _API_SESSION: Optional[requests.Session] = None
 
 
-def gns3_api_session() -> requests.Session:
+def gns3_session() -> requests.Session:
     """Return a shared requests session so GNS3 API calls reuse HTTP connections."""
     global _API_SESSION
     if _API_SESSION is None:
@@ -21,11 +21,23 @@ def gns3_api_session() -> requests.Session:
     return _API_SESSION
 
 
-def api(method: str, base: str, path: str, **kwargs) -> Any:
-    url = f"{base.rstrip('/')}/{path.lstrip('/')}"
-    session = kwargs.pop("_session", None) or gns3_api_session()
+def request_json(method: str, server_url: str, path: str, **kwargs) -> Any:
+    """Send one request and return the decoded answer. Problems are raised as requests exceptions."""
+    session = kwargs.pop("_session", None) or gns3_session()
+    response = session.request(method, request_url(server_url, path), timeout=30, **kwargs)
+    response.raise_for_status()
+    return response.json() if response.text else None
+
+
+def request_url(server_url: str, path: str) -> str:
+    return f"{server_url.rstrip('/')}/{path.lstrip('/')}"
+
+
+def send_gns3_request(method: str, server_url: str, path: str, **kwargs) -> Any:
+    """Send one request for the command line, which explains problems and stops if the server is unreachable."""
+    url = request_url(server_url, path)
     try:
-        response = session.request(method, url, timeout=30, **kwargs)
+        return request_json(method, server_url, path, **kwargs)
     except requests.exceptions.ConnectionError as exc:
         print(f"Could not connect to the GNS3 API at {url}", file=sys.stderr)
         print(f"Test from this machine: curl {GNS3_DEFAULT}/v2/version", file=sys.stderr)
@@ -33,23 +45,19 @@ def api(method: str, base: str, path: str, **kwargs) -> Any:
     except requests.exceptions.Timeout as exc:
         print(f"Timed out connecting to the GNS3 API at {url}", file=sys.stderr)
         raise SystemExit(2) from exc
-
-    try:
-        response.raise_for_status()
-    except requests.HTTPError:
+    except requests.HTTPError as exc:
         print(f"API call failed: {method} {url}", file=sys.stderr)
-        print(response.text, file=sys.stderr)
+        print(exc.response.text, file=sys.stderr)
         raise
-    if response.text:
-        return response.json()
-    return None
 
 
-def create_project(base: str, name: str) -> Dict[str, Any]:
-    return api("POST", base, "/v2/projects", json={"name": name})
+def create_project(server_url: str, name: str) -> Dict[str, Any]:
+    return send_gns3_request("POST", server_url, "/v2/projects", json={"name": name})
 
 
-def create_node(base: str, project_id: str, name: str, template: Dict[str, Any], x: int, y: int) -> Dict[str, Any]:
+def create_node(
+    server_url: str, project_id: str, name: str, template: Dict[str, Any], x: int, y: int
+) -> Dict[str, Any]:
     if template.get("create_mode") == "direct_vpcs":
         payload = {
             "name": name,
@@ -59,14 +67,16 @@ def create_node(base: str, project_id: str, name: str, template: Dict[str, Any],
             "y": y,
             "properties": {},
         }
-        return api("POST", base, f"/v2/projects/{project_id}/nodes", json=payload)
+        return send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/nodes", json=payload)
 
     payload = {"name": name, "x": x, "y": y}
-    return api("POST", base, f"/v2/projects/{project_id}/templates/{template['template_id']}", json=payload)
+    return send_gns3_request(
+        "POST", server_url, f"/v2/projects/{project_id}/templates/{template['template_id']}", json=payload
+    )
 
 
 def create_link(
-    base: str,
+    server_url: str,
     project_id: str,
     a_id: str,
     a_adapter: int,
@@ -81,12 +91,12 @@ def create_link(
             {"node_id": b_id, "adapter_number": b_adapter, "port_number": b_port},
         ]
     }
-    return api("POST", base, f"/v2/projects/{project_id}/links", json=payload)
+    return send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/links", json=payload)
 
 
-def start_node(base: str, project_id: str, node_id: str) -> None:
-    api("POST", base, f"/v2/projects/{project_id}/nodes/{node_id}/start", json={})
+def start_node(server_url: str, project_id: str, node_id: str) -> None:
+    send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/nodes/{node_id}/start", json={})
 
 
-def read_node(base: str, project_id: str, node_id: str) -> Dict[str, Any]:
-    return api("GET", base, f"/v2/projects/{project_id}/nodes/{node_id}")
+def read_node(server_url: str, project_id: str, node_id: str) -> Dict[str, Any]:
+    return send_gns3_request("GET", server_url, f"/v2/projects/{project_id}/nodes/{node_id}")

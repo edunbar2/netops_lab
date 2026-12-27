@@ -12,7 +12,7 @@ from netops_labs.catalog.scenarios import is_build_lab
 from netops_labs.gns3 import client
 from netops_labs.gns3.interfaces import interface_name_for_topology_endpoint, topology_link_rows
 from netops_labs.labs.builder import build_project
-from netops_labs.labs.config_rendering import make_jinja_env, render_configs
+from netops_labs.labs.config_rendering import create_template_environment, render_configs
 from netops_labs.paths import APP_DIR
 from netops_labs.workspace.walkthrough import build_guided_steps_data
 
@@ -29,15 +29,25 @@ class BuildLabTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
-        cls.env = make_jinja_env([APP_DIR / "config_templates"])
-        cls.build_labs = {sid: s for sid, s in cls.catalog["scenarios"].items() if is_build_lab(s)}
+        cls.env = create_template_environment([APP_DIR / "config_templates"])
+        cls.build_labs = {scenario_id: s for scenario_id, s in cls.catalog["scenarios"].items() if is_build_lab(s)}
 
     def generate(self, scenario_id, out_dir):
         args = SimpleNamespace(
-            server="http://gns3.example:3080", host_type="alpine", name="lab", out=str(out_dir),
-            skip_template_port_check=True, start=False, push_config=False, push_endpoints=False, verify=False,
+            server="http://gns3.example:3080",
+            host_type="alpine",
+            name="lab",
+            out=str(out_dir),
+            skip_template_port_check=True,
+            start=False,
+            push_config=False,
+            push_endpoints=False,
+            verify=False,
         )
-        with patch.object(client, "api", side_effect=fake_gns3_api), contextlib.redirect_stdout(io.StringIO()):
+        with (
+            patch.object(client, "send_gns3_request", side_effect=fake_gns3_api),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             build_project(args, self.catalog, self.env, scenario_id, self.catalog["scenarios"][scenario_id])
         return Path(out_dir) / "lab"
 
@@ -56,10 +66,12 @@ class BuildLabTests(unittest.TestCase):
                 step_ids = {step["id"] for step in steps}
                 hints = json.loads((lab_dir / "content" / "hints.json").read_text(encoding="utf-8"))
                 self.assertTrue(all(hint["step_id"] in step_ids for hint in hints))
-                self.assertNotIn("Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8"))
+                self.assertNotIn(
+                    "Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8")
+                )
 
     def test_rhel9_labs_run_on_a_rhel9_server(self):
-        rhel9_labs = {sid: s for sid, s in self.build_labs.items() if sid.startswith("rhel9_")}
+        rhel9_labs = {scenario_id: s for scenario_id, s in self.build_labs.items() if scenario_id.startswith("rhel9_")}
         self.assertEqual(len(rhel9_labs), 8)
         for scenario_id, scenario in rhel9_labs.items():
             nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]

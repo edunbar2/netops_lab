@@ -34,6 +34,7 @@ try:
 except Exception:
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
+
     BOTH = "both"
     END = "end"
     LEFT = "left"
@@ -80,14 +81,86 @@ THEME_ALIASES = {
 }
 
 CUSTOM_THEME_OVERRIDES = {
-    "mist": {"background": "#e8edf0", "panel": "#d9e1e5", "field": "#f4f7f8", "heading": "#3f5966", "foreground": "#223039", "muted": "#52646c", "accent": "#4f7485", "button_fg": "#ffffff"},
-    "sage": {"background": "#e7ece2", "panel": "#d7dfcf", "field": "#f6f8f2", "heading": "#4f694d", "foreground": "#253224", "muted": "#5b6756", "accent": "#6f8a66", "button_fg": "#ffffff"},
-    "parchment": {"background": "#eee6d6", "panel": "#dfd1b8", "field": "#fbf6ea", "heading": "#7a5a32", "foreground": "#34291d", "muted": "#6f604e", "accent": "#8a6b3f", "button_fg": "#ffffff"},
-    "twilight_parchment": {"background": "#14110f", "panel": "#1d1917", "field": "#26211d", "heading": "#d8c7a2", "foreground": "#eadfca", "muted": "#baa98f", "accent": "#8c6a43", "button_fg": "#fff7eb"},
-    "woodland": {"background": "#e3e8dc", "panel": "#cfd9c3", "field": "#f4f7ef", "heading": "#3f5d36", "foreground": "#202b1d", "muted": "#52614d", "accent": "#5d7f4e", "button_fg": "#ffffff"},
-    "twilight_forest": {"background": "#111a17", "panel": "#18251f", "field": "#203129", "heading": "#6f8f72", "foreground": "#d7dfd2", "muted": "#9fad97", "accent": "#4f6f52", "button_fg": "#eef4e8"},
-    "deep_earth": {"background": "#17120e", "panel": "#241b14", "field": "#302419", "heading": "#a18055", "foreground": "#e3d5c1", "muted": "#b7a48d", "accent": "#7b5c36", "button_fg": "#f4eadc"},
-    "evergreen": {"background": "#0f1d16", "panel": "#14271d", "field": "#1b3527", "heading": "#7aa17d", "foreground": "#dce8d9", "muted": "#a5b8a4", "accent": "#3f744d", "button_fg": "#eef7ec"},
+    "mist": {
+        "background": "#e8edf0",
+        "panel": "#d9e1e5",
+        "field": "#f4f7f8",
+        "heading": "#3f5966",
+        "foreground": "#223039",
+        "muted": "#52646c",
+        "accent": "#4f7485",
+        "button_fg": "#ffffff",
+    },
+    "sage": {
+        "background": "#e7ece2",
+        "panel": "#d7dfcf",
+        "field": "#f6f8f2",
+        "heading": "#4f694d",
+        "foreground": "#253224",
+        "muted": "#5b6756",
+        "accent": "#6f8a66",
+        "button_fg": "#ffffff",
+    },
+    "parchment": {
+        "background": "#eee6d6",
+        "panel": "#dfd1b8",
+        "field": "#fbf6ea",
+        "heading": "#7a5a32",
+        "foreground": "#34291d",
+        "muted": "#6f604e",
+        "accent": "#8a6b3f",
+        "button_fg": "#ffffff",
+    },
+    "twilight_parchment": {
+        "background": "#14110f",
+        "panel": "#1d1917",
+        "field": "#26211d",
+        "heading": "#d8c7a2",
+        "foreground": "#eadfca",
+        "muted": "#baa98f",
+        "accent": "#8c6a43",
+        "button_fg": "#fff7eb",
+    },
+    "woodland": {
+        "background": "#e3e8dc",
+        "panel": "#cfd9c3",
+        "field": "#f4f7ef",
+        "heading": "#3f5d36",
+        "foreground": "#202b1d",
+        "muted": "#52614d",
+        "accent": "#5d7f4e",
+        "button_fg": "#ffffff",
+    },
+    "twilight_forest": {
+        "background": "#111a17",
+        "panel": "#18251f",
+        "field": "#203129",
+        "heading": "#6f8f72",
+        "foreground": "#d7dfd2",
+        "muted": "#9fad97",
+        "accent": "#4f6f52",
+        "button_fg": "#eef4e8",
+    },
+    "deep_earth": {
+        "background": "#17120e",
+        "panel": "#241b14",
+        "field": "#302419",
+        "heading": "#a18055",
+        "foreground": "#e3d5c1",
+        "muted": "#b7a48d",
+        "accent": "#7b5c36",
+        "button_fg": "#f4eadc",
+    },
+    "evergreen": {
+        "background": "#0f1d16",
+        "panel": "#14271d",
+        "field": "#1b3527",
+        "heading": "#7aa17d",
+        "foreground": "#dce8d9",
+        "muted": "#a5b8a4",
+        "accent": "#3f744d",
+        "button_fg": "#eef7ec",
+    },
 }
 
 
@@ -128,9 +201,15 @@ def custom_theme_settings(theme: str) -> Optional[Dict[str, Dict[str, Dict[str, 
         "TRadiobutton": {"configure": {"background": background, "foreground": foreground}},
         "TEntry": {"configure": {"fieldbackground": field, "background": field, "foreground": foreground}},
         "TCombobox": {"configure": {"fieldbackground": field, "background": field, "foreground": foreground}},
-        "TButton": {"configure": {"background": accent, "foreground": button_fg, "bordercolor": accent, "focuscolor": accent}},
-        "primary.TButton": {"configure": {"background": accent, "foreground": button_fg, "bordercolor": accent, "focuscolor": accent}},
-        "Treeview": {"configure": {"background": field, "fieldbackground": field, "foreground": foreground, "bordercolor": panel}},
+        "TButton": {
+            "configure": {"background": accent, "foreground": button_fg, "bordercolor": accent, "focuscolor": accent}
+        },
+        "primary.TButton": {
+            "configure": {"background": accent, "foreground": button_fg, "bordercolor": accent, "focuscolor": accent}
+        },
+        "Treeview": {
+            "configure": {"background": field, "fieldbackground": field, "foreground": foreground, "bordercolor": panel}
+        },
         "Treeview.Heading": {"configure": {"background": heading, "foreground": button_fg}},
         "TSeparator": {"configure": {"background": muted}},
     }
@@ -251,6 +330,7 @@ def scenario_topic_values(scenario: Dict[str, Any]) -> List[str]:
             deduped.append(value)
             seen.add(key)
     return deduped
+
 
 def is_legacy_deployment(scenario_id: str, scenario: Dict[str, Any]) -> bool:
     """Return True for old/fallback deployment variants hidden by default.
@@ -403,8 +483,12 @@ class LabGeneratorGUI:
         output_controls = ttk.Frame(output_frame)
         output_controls.pack(fill=X, pady=(0, 6))
         ttk.Button(output_controls, text="Open Output Folder", command=self.open_output_folder).pack(side=LEFT)
-        ttk.Button(output_controls, text="Open Lab Workspace", command=self.open_workspace_tab).pack(side=LEFT, padx=(8, 0))
-        ttk.Button(output_controls, text="Clear Output", command=lambda: self.output.delete("1.0", END)).pack(side=LEFT, padx=(8, 0))
+        ttk.Button(output_controls, text="Open Lab Workspace", command=self.open_workspace_tab).pack(
+            side=LEFT, padx=(8, 0)
+        )
+        ttk.Button(output_controls, text="Clear Output", command=lambda: self.output.delete("1.0", END)).pack(
+            side=LEFT, padx=(8, 0)
+        )
 
         output_text_frame = ttk.Frame(output_frame)
         output_text_frame.pack(fill=BOTH, expand=True)
@@ -454,9 +538,18 @@ class LabGeneratorGUI:
             box.bind("<<ComboboxSelected>>", lambda _e: self.apply_lab_filters())
             self.filter_controls[label] = box
 
-        ttk.Checkbutton(left, text="Beginner friendly only", variable=self.beginner_only, command=self.apply_lab_filters).pack(anchor="w", pady=(12, 0))
-        ttk.Checkbutton(left, text="Legacy deployments", variable=self.show_legacy_deployments, command=self.apply_lab_filters).pack(anchor="w", pady=(4, 0))
-        ttk.Label(left, text="Toggle between current default labs and old/fallback deployments.", wraplength=235, justify="left").pack(anchor="w", pady=(2, 0))
+        ttk.Checkbutton(
+            left, text="Beginner friendly only", variable=self.beginner_only, command=self.apply_lab_filters
+        ).pack(anchor="w", pady=(12, 0))
+        ttk.Checkbutton(
+            left, text="Legacy deployments", variable=self.show_legacy_deployments, command=self.apply_lab_filters
+        ).pack(anchor="w", pady=(4, 0))
+        ttk.Label(
+            left,
+            text="Toggle between current default labs and old/fallback deployments.",
+            wraplength=235,
+            justify="left",
+        ).pack(anchor="w", pady=(2, 0))
         ttk.Button(left, text="Reset Filters", command=self.reset_lab_filters).pack(fill=X, pady=(12, 0))
 
         summary_box = ttk.Labelframe(left, text="Active Filters", padding=6)
@@ -488,7 +581,9 @@ class LabGeneratorGUI:
 
         lab_btns = ttk.Frame(details)
         lab_btns.pack(fill=X, pady=(0, 8))
-        ttk.Button(lab_btns, text="Check Readiness", command=self.check_selected_lab_readiness).pack(fill=X, pady=(0, 6))
+        ttk.Button(lab_btns, text="Check Readiness", command=self.check_selected_lab_readiness).pack(
+            fill=X, pady=(0, 6)
+        )
         ttk.Button(lab_btns, text="Generate Selected Lab", command=self.generate_selected_lab).pack(fill=X, pady=(0, 6))
         ttk.Button(lab_btns, text="Copy CLI Command", command=self.copy_selected_cli_command).pack(fill=X, pady=(0, 6))
         ttk.Button(lab_btns, text="Copy Scenario ID", command=self.copy_selected_scenario_id).pack(fill=X, pady=(0, 6))
@@ -508,7 +603,9 @@ class LabGeneratorGUI:
         left = ttk.Frame(tab)
         left.pack(side=LEFT, fill=Y, padx=(0, 10))
         ttk.Label(left, text="Study Plans", font=("", 13, "bold")).pack(anchor="w")
-        ttk.Label(left, text="Plans are ordered by domain and prerequisite progression.", wraplength=240, justify="left").pack(anchor="w", pady=(2, 6))
+        ttk.Label(
+            left, text="Plans are ordered by domain and prerequisite progression.", wraplength=240, justify="left"
+        ).pack(anchor="w", pady=(2, 6))
         self.plan_list = tk.Listbox(left, width=32, height=24)
         self.plan_list.pack(fill=Y, expand=True, pady=(8, 0))
         self.plan_list.bind("<<ListboxSelect>>", self.on_plan_select)
@@ -535,8 +632,12 @@ class LabGeneratorGUI:
 
         btns = ttk.Frame(details)
         btns.pack(fill=X, side="top", pady=(0, 8))
-        ttk.Button(btns, text="Generate Selected Plan Lab", command=self.generate_selected_plan_lab).pack(fill=X, pady=(0, 6))
-        ttk.Button(btns, text="Generate All Labs in Plan", command=self.generate_all_plan_labs).pack(fill=X, pady=(0, 6))
+        ttk.Button(btns, text="Generate Selected Plan Lab", command=self.generate_selected_plan_lab).pack(
+            fill=X, pady=(0, 6)
+        )
+        ttk.Button(btns, text="Generate All Labs in Plan", command=self.generate_all_plan_labs).pack(
+            fill=X, pady=(0, 6)
+        )
         ttk.Button(btns, text="Copy Selected CLI Command", command=self.copy_plan_cli_command).pack(fill=X)
 
         plan_text_frame = ttk.Frame(details)
@@ -546,7 +647,6 @@ class LabGeneratorGUI:
         self.plan_details.configure(yscrollcommand=plan_scroll.set)
         self.plan_details.pack(side=LEFT, fill=BOTH, expand=True)
         plan_scroll.pack(side=RIGHT, fill=Y)
-
 
     def build_workspace_tab(self) -> None:
         tab = ttk.Frame(self.notebook, padding=10)
@@ -579,11 +679,15 @@ class LabGeneratorGUI:
         right = ttk.Labelframe(pane, text="Config Viewer", padding=8)
         pane.add(right, weight=3)
         ttk.Label(right, text="Config set").pack(anchor="w")
-        self.workspace_config_set_box = ttk.Combobox(right, textvariable=self.workspace_config_set, values=[], state="readonly", width=26)
+        self.workspace_config_set_box = ttk.Combobox(
+            right, textvariable=self.workspace_config_set, values=[], state="readonly", width=26
+        )
         self.workspace_config_set_box.pack(fill=X, pady=(0, 8))
         self.workspace_config_set_box.bind("<<ComboboxSelected>>", lambda _e: self.populate_workspace_devices())
         ttk.Label(right, text="Device").pack(anchor="w")
-        self.workspace_device_box = ttk.Combobox(right, textvariable=self.workspace_device, values=[], state="readonly", width=26)
+        self.workspace_device_box = ttk.Combobox(
+            right, textvariable=self.workspace_device, values=[], state="readonly", width=26
+        )
         self.workspace_device_box.pack(fill=X, pady=(0, 8))
         self.workspace_device_box.bind("<<ComboboxSelected>>", lambda _e: self.load_workspace_config())
         ttk.Button(right, text="Open Config Folder", command=self.open_last_lab_configs).pack(fill=X, pady=(0, 8))
@@ -699,7 +803,11 @@ class LabGeneratorGUI:
         metadata = self.workspace_metadata or {}
         config_sets = metadata.get("config_sets", {}) if isinstance(metadata, dict) else {}
         if not config_sets:
-            config_sets = {"initial": "starter_configs", "answer_key": "answer_key_configs", "baseline": "blank_topology_configs"}
+            config_sets = {
+                "initial": "starter_configs",
+                "answer_key": "answer_key_configs",
+                "baseline": "blank_topology_configs",
+            }
         available = [name for name, rel in config_sets.items() if (lab_dir / str(rel)).exists()]
         self.workspace_config_set_box["values"] = available
         if available:
@@ -744,7 +852,9 @@ class LabGeneratorGUI:
         left = ttk.Frame(tab)
         left.pack(side=LEFT, fill=Y, padx=(0, 10))
         ttk.Label(left, text="Blank Topology Mode", font=("", 13, "bold")).pack(anchor="w")
-        ttk.Label(left, text="Use this when you want nodes and links without a lab scenario.", wraplength=250, justify="left").pack(anchor="w", pady=(0, 10))
+        ttk.Label(
+            left, text="Use this when you want nodes and links without a lab scenario.", wraplength=250, justify="left"
+        ).pack(anchor="w", pady=(0, 10))
 
         ttk.Label(left, text="Search").pack(anchor="w")
         ent = ttk.Entry(left, textvariable=self.topology_search_text, width=30)
@@ -752,7 +862,9 @@ class LabGeneratorGUI:
         ent.bind("<KeyRelease>", lambda _e: self.apply_topology_filters())
 
         ttk.Label(left, text="Exam relevance").pack(anchor="w", pady=(8, 0))
-        self.topology_exam_box = ttk.Combobox(left, textvariable=self.topology_exam_filter, values=["All"], state="readonly", width=28)
+        self.topology_exam_box = ttk.Combobox(
+            left, textvariable=self.topology_exam_filter, values=["All"], state="readonly", width=28
+        )
         self.topology_exam_box.pack(fill=X)
         self.topology_exam_box.bind("<<ComboboxSelected>>", lambda _e: self.apply_topology_filters())
 
@@ -778,7 +890,9 @@ class LabGeneratorGUI:
         details.pack(side=RIGHT, fill=BOTH, expand=False, padx=(10, 0))
         self.topology_details = tk.Text(details, width=44, wrap="word")
         self.topology_details.pack(fill=BOTH, expand=True)
-        ttk.Button(details, text="Generate Blank Topology", command=self.generate_blank_topology).pack(fill=X, pady=(8, 0))
+        ttk.Button(details, text="Generate Blank Topology", command=self.generate_blank_topology).pack(
+            fill=X, pady=(8, 0)
+        )
 
     def build_settings_tab(self) -> None:
         tab = ttk.Frame(self.notebook, padding=10)
@@ -801,17 +915,31 @@ class LabGeneratorGUI:
         theme_box.bind("<<ComboboxSelected>>", lambda _e: self.apply_theme())
 
         ttk.Label(opts, text="Host type").grid(row=0, column=2, sticky="w", padx=(20, 0))
-        ttk.Combobox(opts, textvariable=self.host_type, values=["alpine", "rhel9", "vpcs"], state="readonly", width=20).grid(row=0, column=3, sticky="w", padx=(8, 0))
+        ttk.Combobox(
+            opts, textvariable=self.host_type, values=["alpine", "rhel9", "vpcs"], state="readonly", width=20
+        ).grid(row=0, column=3, sticky="w", padx=(8, 0))
 
-        ttk.Checkbutton(opts, text="Auto-config", variable=self.auto_config).grid(row=1, column=0, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(opts, text="Push Cisco configs", variable=self.push_config).grid(row=1, column=1, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(opts, text="Push supported endpoints", variable=self.push_endpoints).grid(row=1, column=2, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(opts, text="Collect verification", variable=self.verify).grid(row=1, column=3, sticky="w", pady=(8, 0))
+        ttk.Checkbutton(opts, text="Auto-config", variable=self.auto_config).grid(
+            row=1, column=0, sticky="w", pady=(8, 0)
+        )
+        ttk.Checkbutton(opts, text="Push Cisco configs", variable=self.push_config).grid(
+            row=1, column=1, sticky="w", pady=(8, 0)
+        )
+        ttk.Checkbutton(opts, text="Push supported endpoints", variable=self.push_endpoints).grid(
+            row=1, column=2, sticky="w", pady=(8, 0)
+        )
+        ttk.Checkbutton(opts, text="Collect verification", variable=self.verify).grid(
+            row=1, column=3, sticky="w", pady=(8, 0)
+        )
 
         ttk.Label(opts, text="Linux endpoint user").grid(row=2, column=0, sticky="w", pady=(10, 0))
-        ttk.Entry(opts, textvariable=self.linux_user, width=22).grid(row=2, column=1, sticky="w", padx=(8, 0), pady=(10, 0))
+        ttk.Entry(opts, textvariable=self.linux_user, width=22).grid(
+            row=2, column=1, sticky="w", padx=(8, 0), pady=(10, 0)
+        )
         ttk.Label(opts, text="Linux endpoint password").grid(row=2, column=2, sticky="w", pady=(10, 0))
-        ttk.Entry(opts, textvariable=self.linux_password, show="*", width=22).grid(row=2, column=3, sticky="w", padx=(8, 0), pady=(10, 0))
+        ttk.Entry(opts, textvariable=self.linux_password, show="*", width=22).grid(
+            row=2, column=3, sticky="w", padx=(8, 0), pady=(10, 0)
+        )
 
         actions = ttk.Frame(tab)
         actions.pack(fill=X, pady=(12, 0))
@@ -820,10 +948,14 @@ class LabGeneratorGUI:
         ttk.Button(actions, text="Run QA Report", command=self.run_qa_report).pack(side=LEFT, padx=(8, 0))
         ttk.Button(actions, text="Validate Catalog", command=self.run_catalog_validator).pack(side=LEFT, padx=(8, 0))
         ttk.Button(actions, text="Audit Labs", command=self.run_lab_auditor).pack(side=LEFT, padx=(8, 0))
-        ttk.Button(actions, text="Check Selected Lab Readiness", command=self.check_selected_lab_readiness).pack(side=LEFT, padx=(8, 0))
+        ttk.Button(actions, text="Check Selected Lab Readiness", command=self.check_selected_lab_readiness).pack(
+            side=LEFT, padx=(8, 0)
+        )
         ttk.Button(actions, text="Open Output Folder", command=self.open_output_folder).pack(side=LEFT, padx=(8, 0))
 
-    def path_row(self, parent: ttk.Frame, label: str, variable: tk.StringVar, browse_cmd: Optional[Any], row: int) -> None:
+    def path_row(
+        self, parent: ttk.Frame, label: str, variable: tk.StringVar, browse_cmd: Optional[Any], row: int
+    ) -> None:
         ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", pady=4)
         ttk.Entry(parent, textvariable=variable, width=95).grid(row=row, column=1, sticky="ew", padx=(8, 8), pady=4)
         if browse_cmd:
@@ -857,9 +989,12 @@ class LabGeneratorGUI:
                 self.status_text.set(f"Theme applied: {theme}")
         except Exception as exc:
             if notify:
-                messagebox.showinfo("Theme saved", f"Theme saved as {theme}. Restart the GUI if it does not apply immediately.\n\n{exc}")
+                messagebox.showinfo(
+                    "Theme saved", f"Theme saved as {theme}. Restart the GUI if it does not apply immediately.\n\n{exc}"
+                )
         if save:
             self.save_settings()
+
     # ---------- Catalog and filtering ----------
 
     def load_catalog(self) -> None:
@@ -877,7 +1012,9 @@ class LabGeneratorGUI:
             self.populate_plan_list()
             self.apply_lab_filters()
             self.apply_topology_filters()
-            self.status_text.set(f"Catalog loaded: {len(self.scenario_rows)} scenarios, {len(self.topology_rows)} topologies")
+            self.status_text.set(
+                f"Catalog loaded: {len(self.scenario_rows)} scenarios, {len(self.topology_rows)} topologies"
+            )
         except Exception as exc:
             messagebox.showerror("Catalog error", str(exc))
             self.status_text.set("Catalog failed to load")
@@ -916,7 +1053,9 @@ class LabGeneratorGUI:
         if selected == "All":
             return True
         selected_norm = normalize_filter_token(selected)
-        return any(normalize_filter_token(value) == selected_norm for value in self.scenario_values_for_filter(label, sc))
+        return any(
+            normalize_filter_token(value) == selected_norm for value in self.scenario_values_for_filter(label, sc)
+        )
 
     def scenario_matches_common_filter_base(self, sid: str, sc: Dict[str, Any]) -> bool:
         legacy = is_legacy_deployment(sid, sc)
@@ -929,16 +1068,18 @@ class LabGeneratorGUI:
             return False
         search = self.search_text.get().strip().lower()
         if search:
-            haystack = " ".join([
-                sid,
-                sc.get("title", ""),
-                sc.get("domain", ""),
-                sc.get("topic", ""),
-                sc.get("difficulty", ""),
-                sc.get("lab_type", ""),
-                sc.get("symptom", ""),
-                " ".join(sc.get("tags", [])),
-            ]).lower()
+            haystack = " ".join(
+                [
+                    sid,
+                    sc.get("title", ""),
+                    sc.get("domain", ""),
+                    sc.get("topic", ""),
+                    sc.get("difficulty", ""),
+                    sc.get("lab_type", ""),
+                    sc.get("symptom", ""),
+                    " ".join(sc.get("tags", [])),
+                ]
+            ).lower()
             if search not in haystack:
                 return False
         return True
@@ -979,7 +1120,9 @@ class LabGeneratorGUI:
 
     def apply_lab_filters(self) -> None:
         self.update_lab_filter_options()
-        self.filtered_scenarios = [(sid, sc) for sid, sc in self.scenario_rows if self.scenario_matches_filters(sid, sc)]
+        self.filtered_scenarios = [
+            (sid, sc) for sid, sc in self.scenario_rows if self.scenario_matches_filters(sid, sc)
+        ]
         for item in self.lab_tree.get_children():
             self.lab_tree.delete(item)
         for sid, sc in self.filtered_scenarios:
@@ -1049,15 +1192,19 @@ class LabGeneratorGUI:
     def topology_matches_filters(self, tid: str, topo: Dict[str, Any]) -> bool:
         search = self.topology_search_text.get().strip().lower()
         if search:
-            haystack = " ".join([
-                tid,
-                topo.get("description", ""),
-                " ".join(topo.get("technology_domains", [])),
-                " ".join(topo.get("exam_blueprints", [])),
-            ]).lower()
+            haystack = " ".join(
+                [
+                    tid,
+                    topo.get("description", ""),
+                    " ".join(topo.get("technology_domains", [])),
+                    " ".join(topo.get("exam_blueprints", [])),
+                ]
+            ).lower()
             if search not in haystack:
                 return False
-        if self.topology_exam_filter.get() != "All" and self.topology_exam_filter.get() not in topo.get("exam_blueprints", []):
+        if self.topology_exam_filter.get() != "All" and self.topology_exam_filter.get() not in topo.get(
+            "exam_blueprints", []
+        ):
             linked = False
             for _sid, sc in self.scenario_rows:
                 if sc.get("topology") == tid and self.topology_exam_filter.get() in sc.get("exam_blueprints", []):
@@ -1095,7 +1242,7 @@ class LabGeneratorGUI:
         reqs = "\n".join(f"- {r}" for r in sc.get("requirements", [])[:8]) or "- No explicit requirements listed."
         tags = ", ".join(sc.get("tags", []))
         return f"""Title
-{sc.get('title', sid)}
+{sc.get("title", sid)}
 
 Scenario ID
 {sid}
@@ -1104,23 +1251,23 @@ Concept ID
 {concept_id(sid, sc)}
 
 Scope
-Exam: {', '.join(sc.get('exam_blueprints', []))}
-Primary exam: {sc.get('primary_exam', '')}
-Domain: {sc.get('domain', '')}
-Topic: {sc.get('topic', '')}
-Difficulty: {title_value(sc.get('difficulty', ''))}
-Lab type: {title_value(sc.get('lab_type', ''))}
-Estimated minutes: {sc.get('estimated_minutes', '')}
-Deployment: {'Legacy' if is_legacy_deployment(sid, sc) else 'Default'}
+Exam: {", ".join(sc.get("exam_blueprints", []))}
+Primary exam: {sc.get("primary_exam", "")}
+Domain: {sc.get("domain", "")}
+Topic: {sc.get("topic", "")}
+Difficulty: {title_value(sc.get("difficulty", ""))}
+Lab type: {title_value(sc.get("lab_type", ""))}
+Estimated minutes: {sc.get("estimated_minutes", "")}
+Deployment: {"Legacy" if is_legacy_deployment(sid, sc) else "Default"}
 
 Topology
-{sc.get('topology', '')}
+{sc.get("topology", "")}
 
 Why topology is shown
 The topology is selected automatically for this lab. Most users do not need to choose a topology manually.
 
 Symptom
-{sc.get('symptom', '')}
+{sc.get("symptom", "")}
 
 Requirements
 {reqs}
@@ -1189,25 +1336,25 @@ Tags
 {tid}
 
 Description
-{topo.get('description', '')}
+{topo.get("description", "")}
 
 Exam tags
-{', '.join(topo.get('exam_blueprints', []))}
+{", ".join(topo.get("exam_blueprints", []))}
 
 Technology domains
-{', '.join(topo.get('technology_domains', []))}
+{", ".join(topo.get("technology_domains", []))}
 
 Difficulty band
-{topo.get('difficulty_band', '')}
+{topo.get("difficulty_band", "")}
 
 Nodes
-{len(topo.get('nodes', {}))}
+{len(topo.get("nodes", {}))}
 
 Links
-{len(topo.get('links', []))}
+{len(topo.get("links", []))}
 
 Node names
-{', '.join(topo.get('nodes', {}).keys())}
+{", ".join(topo.get("nodes", {}).keys())}
 """
         self.topology_details.delete("1.0", END)
         self.topology_details.insert(END, text)
@@ -1244,11 +1391,16 @@ Node names
     def base_command(self) -> List[str]:
         cmd = [
             *self.generator_command(),
-            "--server", self.server_url.get().strip(),
-            "--config", str(SETTINGS_FILE),
-            "--catalog", self.catalog_path.get().strip(),
-            "--out", self.output_dir.get().strip(),
-            "--host-type", self.host_type.get(),
+            "--server",
+            self.server_url.get().strip(),
+            "--config",
+            str(SETTINGS_FILE),
+            "--catalog",
+            self.catalog_path.get().strip(),
+            "--out",
+            self.output_dir.get().strip(),
+            "--host-type",
+            self.host_type.get(),
         ]
 
         cmd.append("--auto-config" if self.auto_config.get() else "--no-auto-config")
@@ -1274,7 +1426,9 @@ Node names
     def preflight_command_for_scenario(self, sid: str) -> List[str]:
         return self.base_command() + ["--scenario", sid, "--preflight", "--no-push-config", "--skip-endpoints"]
 
-    def command_summary(self, sid: Optional[str] = None, topology_id: Optional[str] = None, all_count: Optional[int] = None) -> str:
+    def command_summary(
+        self, sid: Optional[str] = None, topology_id: Optional[str] = None, all_count: Optional[int] = None
+    ) -> str:
         target = ""
         if sid:
             sc = self.catalog.get("scenarios", {}).get(sid, {})
@@ -1289,17 +1443,21 @@ Server: {self.server_url.get()}
 Host type: {self.host_type.get()}
 Output directory: {self.output_dir.get()}
 
-Auto-config: {'yes' if self.auto_config.get() else 'no'}
-Push Cisco configs: {'yes' if self.push_config.get() else 'no'}
-Push supported endpoints: {'yes' if self.push_endpoints.get() else 'no'}
-Collect verification: {'yes' if self.verify.get() else 'no'}
+Auto-config: {"yes" if self.auto_config.get() else "no"}
+Push Cisco configs: {"yes" if self.push_config.get() else "no"}
+Push supported endpoints: {"yes" if self.push_endpoints.get() else "no"}
+Collect verification: {"yes" if self.verify.get() else "no"}
 """
 
-    def confirm_generation(self, sid: Optional[str] = None, topology_id: Optional[str] = None, all_count: Optional[int] = None) -> bool:
+    def confirm_generation(
+        self, sid: Optional[str] = None, topology_id: Optional[str] = None, all_count: Optional[int] = None
+    ) -> bool:
         if not self.server_url.get().strip():
             messagebox.showerror("GNS3 Server Required", "Set your GNS3 server URL in Settings before generating labs.")
             return False
-        return messagebox.askyesno("Confirm Generation", self.command_summary(sid=sid, topology_id=topology_id, all_count=all_count))
+        return messagebox.askyesno(
+            "Confirm Generation", self.command_summary(sid=sid, topology_id=topology_id, all_count=all_count)
+        )
 
     def run_command(self, cmd: List[str]) -> None:
         if self.worker and self.worker.is_alive():
@@ -1348,7 +1506,9 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
             messagebox.showinfo("Select a lab", "Select a lab from the table first.")
             return
         if not self.server_url.get().strip():
-            messagebox.showerror("GNS3 Server Required", "Set your GNS3 server URL in Settings before checking readiness.")
+            messagebox.showerror(
+                "GNS3 Server Required", "Set your GNS3 server URL in Settings before checking readiness."
+            )
             return
         self.run_command(self.preflight_command_for_scenario(self.selected_scenario_id))
 
@@ -1397,13 +1557,20 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
             return
         if not self.confirm_generation(topology_id=self.selected_topology_id):
             return
-        cmd = self.base_command() + ["--blank-topology", "--topology", self.selected_topology_id, "--no-push-config", "--skip-endpoints"]
+        cmd = self.base_command() + [
+            "--blank-topology",
+            "--topology",
+            self.selected_topology_id,
+            "--no-push-config",
+            "--skip-endpoints",
+        ]
         self.run_command(cmd)
 
     def run_qa_report(self) -> None:
         cmd = [
             *self.generator_command(),
-            "--catalog", self.catalog_path.get().strip(),
+            "--catalog",
+            self.catalog_path.get().strip(),
             "--qa-report",
         ]
         self.run_command(cmd)
@@ -1416,10 +1583,10 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
         cmd = [
             sys.executable,
             str(validator),
-            "--catalog", self.catalog_path.get().strip(),
+            "--catalog",
+            self.catalog_path.get().strip(),
         ]
         self.run_command(cmd)
-
 
     def run_lab_auditor(self) -> None:
         auditor = APP_DIR / "tools" / "audit_labs.py"
@@ -1429,8 +1596,10 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
         cmd = [
             sys.executable,
             str(auditor),
-            "--catalog", self.catalog_path.get().strip(),
-            "--host-type", self.host_type.get(),
+            "--catalog",
+            self.catalog_path.get().strip(),
+            "--host-type",
+            self.host_type.get(),
         ]
         self.run_command(cmd)
 
@@ -1455,7 +1624,9 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
         if not self.selected_plan_scenario_id:
             messagebox.showinfo("Select a plan lab", "Select a lab from the study-plan table first.")
             return
-        self.copy_text(" ".join(self.command_for_scenario(self.selected_plan_scenario_id)), "Copied plan lab CLI command.")
+        self.copy_text(
+            " ".join(self.command_for_scenario(self.selected_plan_scenario_id)), "Copied plan lab CLI command."
+        )
 
     def track_generated_lab_path(self, text: str) -> None:
         # Generator prints "Local files: <path>" on success. Capture it so users
@@ -1496,7 +1667,10 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
             )
             return None
         if not self.last_generated_lab_dir.exists():
-            messagebox.showinfo("Generated lab folder missing", f"The last generated lab folder no longer exists:\n{self.last_generated_lab_dir}")
+            messagebox.showinfo(
+                "Generated lab folder missing",
+                f"The last generated lab folder no longer exists:\n{self.last_generated_lab_dir}",
+            )
             return None
         return self.last_generated_lab_dir
 
@@ -1513,7 +1687,9 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
             if candidate.exists():
                 self.open_path(candidate)
                 return
-        messagebox.showinfo("README not found", f"No student_brief.md, README.md, or requirements.md found in:\n{lab_dir}")
+        messagebox.showinfo(
+            "README not found", f"No student_brief.md, README.md, or requirements.md found in:\n{lab_dir}"
+        )
 
     def open_last_lab_configs(self) -> None:
         lab_dir = self.require_last_lab_dir()
@@ -1527,6 +1703,7 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
 
     def open_output_folder(self) -> None:
         self.open_path(Path(self.output_dir.get()).expanduser(), create_dir=True)
+
 
 def main() -> None:
     settings = load_settings_file()

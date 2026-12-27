@@ -1,5 +1,7 @@
 # Next Major Feature Status
 
+A record of the 4.x catalog work. For current plans, see [the roadmap](ROADMAP.md).
+
 Branch: `feat/config-lab-wave1-batch-a`
 
 ## Completed in this pass

@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Redistribution behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R4_ASBR has a static route that the other routers should learn. Check whether it leaves R4_ASBR.",
+    "Run “show ip route 172.16.100.0” on R4_ASBR and on R2_AREA0. Then run “show running-config | section router ospf” on R4_ASBR and read the “redistribute” line word by word.",
+    "On older versions of IOS, OSPF takes over only networks in the original class sizes. 172.16.0.0 is a /16 by that rule, so a /24 inside it needs one extra word in the command."
   ],
   "expected_results": [
     "The symptom is resolved.",

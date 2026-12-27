@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "A switch can block DHCP answers to stop fake servers. Find out whether SW1 does that, and on which ports.",
+    "On SW1, run “show ip dhcp snooping”. Read which VLANs it protects. Then look at the list of ports at the end, which only shows ports with a special setting. Is the port to R1 there, with “yes” under Trusted?",
+    "Answers may only come in on a trusted port. That should be the port that leads to the real DHCP server, and no port to a PC."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

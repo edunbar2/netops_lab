@@ -54,6 +54,20 @@ LEAKAGE_PATTERNS = (
     re.compile(r"\bset\s+.+\s+back\s+to\b", re.IGNORECASE),
     re.compile(r"\bconfigured\s+(?:in|with|as)\s+.+\s+instead\s+of\b", re.IGNORECASE),
 )
+HINTS_PER_LAB = 3
+# Sentences that once stood in most labs. They fit every lab, so they help in none.
+STOCK_HINT_PATTERNS = (
+    re.compile(r"^start with the symptom and confirm\b", re.IGNORECASE),
+    re.compile(r"^start by (?:confirming|reproducing) the symptom\b", re.IGNORECASE),
+    re.compile(r"^compare the intended .+ behavior against the running\b", re.IGNORECASE),
+    re.compile(r"^check interface status, addressing\b", re.IGNORECASE),
+    re.compile(r"^check physical/logical\b", re.IGNORECASE),
+    re.compile(r"^make (?:one|a single) targeted\b", re.IGNORECASE),
+    re.compile(r"^use show commands to identify\b", re.IGNORECASE),
+    re.compile(r"^read all requirements before configuring\b", re.IGNORECASE),
+    re.compile(r"^build a simple reachability matrix\b", re.IGNORECASE),
+    re.compile(r"^use the verification commands to prove\b", re.IGNORECASE),
+)
 STUDENT_FACING_FIELDS = ("title", "description", "symptom", "scenario", "student_brief")
 
 
@@ -295,6 +309,7 @@ class CatalogValidator:
                 )
 
             self.check_student_facing_leakage(scenario_id, scenario)
+            self.validate_hints(path, scenario)
             if lab_type == "build" and isinstance(topology, dict):
                 self.validate_build_lab(path, scenario, topology)
 
@@ -387,6 +402,24 @@ class CatalogValidator:
                     f"{path}.nodes.{node_name}.template",
                     f"Node references unknown template '{template_key}'.",
                     "Define the template under top-level templates or correct the node template key.",
+                )
+
+    def validate_hints(self, path: str, scenario: Dict[str, Any]) -> None:
+        """Refuse hints that say nothing about the lab. Challenge mode opens three, one at a time."""
+        if "hints" not in scenario:
+            return
+        hints = as_list(scenario["hints"])
+        if len(hints) != HINTS_PER_LAB:
+            self.report.add(
+                "error", f"{path}.hints", f"A lab needs {HINTS_PER_LAB} hints, but this one has {len(hints)}."
+            )
+        for index, hint in enumerate(hints):
+            if any(pattern.search(str(hint)) for pattern in STOCK_HINT_PATTERNS):
+                self.report.add(
+                    "error",
+                    f"{path}.hints.{index}",
+                    "This hint would fit any lab.",
+                    "Say where to look in this lab, or name a command and what to notice in its output.",
                 )
 
     def check_student_facing_leakage(self, scenario_id: str, scenario: Dict[str, Any]) -> None:

@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1_RP and R2_RECEIVER can ping each other, but multicast needs its own neighbor relationship. Check it on both ends of their link.",
+    "Run “show ip pim neighbor” on both routers. Then run “show ip pim interface” and see which port is missing from the list.",
+    "PIM is the protocol that builds the path for multicast. It runs only on ports where it’s turned on, and both ends of a link need it."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

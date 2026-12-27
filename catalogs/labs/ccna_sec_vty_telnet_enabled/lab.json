@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "People log in to EDGE from a distance on its VTY lines. Find out which protocols it accepts there.",
+    "On EDGE, run “show running-config | section line vty” and read the line that starts with “transport input”. “show ip ssh” tells you whether SSH is ready to use.",
+    "Telnet sends everything as plain text, including passwords. SSH encrypts it. Only one of the two should be on the list."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

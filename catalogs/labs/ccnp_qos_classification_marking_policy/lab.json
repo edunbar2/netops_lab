@@ -40,9 +40,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start by validating ACL/class-map match logic before touching policy-map actions.",
-    "Attach policy in the correct direction; wrong direction yields zero counters.",
-    "Use class counters as primary truth for matching behavior."
+    "Build from the inside out: first the access lists, then the classes that use them, then the policy, and last the interface. Check each layer before you start the next one.",
+    "After you attach the policy on DIST1, run “show policy-map interface” and look at the packet counter of each class. “show ip sla summary” shows whether the test traffic is running.",
+    "A policy only acts on traffic in the direction where it is attached, and it checks the classes from the top. If a class stays at zero, check its access list first, and then the interface and direction."
   ],
   "expected_results": [
     "The VOICE, CRITICAL-DATA and class-default counters all increase.",

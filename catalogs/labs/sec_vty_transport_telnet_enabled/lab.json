@@ -35,9 +35,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Device Access behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Telnet sends passwords as readable text, so only SSH should work. Find out which of the two EDGE1 accepts.",
+    "On EDGE1, run “show running-config | section line vty” and read the line that starts with “transport input”. “show ip ssh” tells you whether SSH is ready to use.",
+    "The line lists every protocol that is let in. Setting it again replaces the whole list. Make sure that SSH works before you take the other one away."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

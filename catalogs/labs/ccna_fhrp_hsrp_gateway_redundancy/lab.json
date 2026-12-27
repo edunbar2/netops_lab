@@ -42,9 +42,9 @@
     "The switches run IOSvL2 and take about 4 minutes to start."
   ],
   "hints": [
-    "Set deterministic priorities so expected active role is clear.",
-    "Enable preempt to restore preferred active device after recovery.",
-    "Test failover by administratively impacting tracked uplink."
+    "Start with VLAN 10 only. On DIST1 and DIST2, the Vlan10 interface needs the same group and the same shared address. Then do VLAN 20.",
+    "Run “show standby brief” on both switches. In each group, one should say Active and the other Standby. If both say Active, they can’t hear each other.",
+    "The switch with the higher priority should be active, but it only takes over from the other one if preemption is on. Uplink tracking lowers a switch’s priority when its uplink fails. After that, is its priority really lower than the other switch’s?"
   ],
   "expected_results": [
     "DIST1 is active for group 10 and standby for group 20. DIST2 is the reverse.",

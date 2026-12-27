@@ -34,9 +34,9 @@
     "Architecture"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended QoS Design behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A marking says how important a packet is. Find out where in this network the marks are written, and whether that device can still tell a phone from a PC.",
+    "On DIST1, run “show policy-map interface” and look at the port toward ACCESS1. Which class does its policy use, and which mark does it give to that traffic?",
+    "Traffic is easiest to sort at the port where it enters the network, because the switch knows what is connected there. Further in, a rule for all traffic gives a file download the same mark as a phone call."
   ],
   "expected_results": [
     "The symptom is resolved.",

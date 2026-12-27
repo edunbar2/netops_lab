@@ -34,9 +34,9 @@
     "ping 10.180.30.100"
   ],
   "hints": [
-    "Use named EIGRP syntax consistently.",
-    "Passive interfaces still advertise connected networks when matched by the routing process.",
-    "Check neighbor state before troubleshooting route filtering or summarization."
+    "Start with the neighbors. Each of the three routers is connected to the other two, so each one should end up with two neighbors.",
+    "Use “show eigrp address-family ipv4 neighbors” first, and “show ip route eigrp” after that. If a neighbor is missing, compare the AS number and the “network” line on both routers.",
+    "A passive interface sends no hello messages, but its network is still announced. That is what you want on the ports to the PCs. If you make a link between routers passive, you lose the neighbor."
   ],
   "expected_results": [
     "EIGRP neighbors form across the routed links.",

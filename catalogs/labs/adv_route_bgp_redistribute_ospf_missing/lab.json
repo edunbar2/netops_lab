@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended BGP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The neighbor is up, so the session works. Compare what R2_EDGE knows about the internal networks with what it tells ISP.",
+    "On R2_EDGE, run “show ip route ospf”, and then “show ip bgp neighbors 203.0.113.1 advertised-routes”. Which networks are in the first list and missing in the second?",
+    "OSPF and BGP keep separate lists of routes. BGP announces an internal network only if a line in its own configuration takes that network over from OSPF or names it."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

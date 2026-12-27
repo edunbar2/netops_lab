@@ -35,9 +35,9 @@
     "Architecture"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Campus Design behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Every endpoint sends its traffic to a default gateway first. Find out which device should have that address, and whether any device has it.",
+    "On USER_PC, run “ip route” to see the gateway. Then run “show ip interface brief” on DIST1 and DIST2 and look for that address.",
+    "The gateway belongs where a VLAN ends and routing begins, which is the distribution layer in this design. If it’s missing or in a different place for each VLAN, traffic takes detours and faults are hard to find."
   ],
   "expected_results": [
     "The symptom is resolved.",

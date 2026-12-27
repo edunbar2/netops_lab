@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "A desk phone and the PC behind it share one port on SW1, but they should use different VLANs. Look at the port to USER_PC.",
+    "On SW1, run “show interfaces PORT switchport”, with the port’s real name instead of PORT. Find the lines “Access Mode VLAN” and “Voice VLAN”. “show vlan brief” tells you which VLAN is meant for phones.",
+    "The access VLAN is for the PC. The phone learns its own VLAN from the switch, but only if the port has one set for voice."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

@@ -34,9 +34,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended AAA behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "CORE2 asks another server to check every login. Find out what it should do when that server doesn’t answer. Keep your console window open while you work, so that you can’t lock yourself out.",
+    "On CORE2, run “show running-config | section aaa” and read the login line from left to right. It lists the methods in the order in which they are tried. Then ping the address of the TACACS+ server.",
+    "The switch goes to the next method in the list only when the one before it doesn’t answer. If the list has just one method and that server is down, nobody can log in."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

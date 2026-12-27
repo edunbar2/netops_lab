@@ -32,9 +32,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ACLs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Forbidden traffic is dropped, but nobody can see it. Look at how the list USER_EGRESS on EDGE_R ends.",
+    "On EDGE_R, run “show access-lists USER_EGRESS” and read the last line. Is there a line that counts what was refused?",
+    "Every access list ends with a hidden rule that refuses the rest. That rule has no counter and writes no message. If you write the same rule yourself, you can ask for both."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

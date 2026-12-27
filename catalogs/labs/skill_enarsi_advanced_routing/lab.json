@@ -42,9 +42,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Read all requirements before configuring any device.",
-    "Build a simple reachability matrix and configure the control plane before adding policy features.",
-    "Use the verification commands to prove each requirement instead of relying on a single ping."
+    "Build it from the inside to the outside: OSPF between the four enterprise routers, then the default route, then the branch networks, and BGP to ISP last.",
+    "Prove each step before the next one: “show ip ospf neighbor”, then “show ip route 0.0.0.0” on R1_CORE, then “show ip prefix-list” and “show route-map” on R4_BRANCH, and “show ip bgp” on ISP.",
+    "Each policy answers one question: which networks may enter, and which may leave? Name the networks in a prefix list, and let the route map use it. Then check that nothing else got through."
   ],
   "expected_results": [
     "All stated requirements are configured.",

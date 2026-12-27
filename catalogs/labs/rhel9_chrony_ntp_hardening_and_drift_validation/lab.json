@@ -44,9 +44,9 @@
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: chrony."
   ],
   "hints": [
-    "Check both source reachability and current selected source.",
-    "Tracking output provides offset and root dispersion evidence.",
-    "Restart chronyd once after config edits to confirm startup cleanliness."
+    "Find out two things about the clock service on RHEL9_SRV: is it running, and which server does it ask for the time?",
+    "Run “systemctl status chronyd” for the first, and “grep -E '^(server|pool)' /etc/chrony.conf” for the second. Once it runs, “chronyc sources” shows a * in front of the server that is really used.",
+    "The file only says who may be asked, and changes count after a restart of the service. “Enabled” and “started” are different: one is about the next boot, and the other is about now."
   ],
   "expected_results": [
     "chronyd is enabled and active.",

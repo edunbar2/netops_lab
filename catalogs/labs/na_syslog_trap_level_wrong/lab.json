@@ -33,9 +33,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Syslog behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The address of the collector is right, but almost nothing arrives there. Ask which messages R1 thinks are important enough to send.",
+    "On R1, run “show logging” and find the line “Trap logging: level”. Then turn a loopback interface off and on, and see whether the count of sent messages goes up.",
+    "Log levels go from 0, emergencies, to 7, debugging. R1 sends the level that is set and everything more serious, which means a lower number. Everyday events are level 5 and 6."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

@@ -37,9 +37,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Dynamic ARP Inspection behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "ACCESS1 checks ARP messages before it lets them pass. Find out on which ports it does that, and whether those are the ports that you would expect.",
+    "Run “show ip arp inspection interfaces” and compare the Trust State of the two uplinks to DIST1 and DIST2. “show ip arp inspection” counts the messages that were dropped.",
+    "The switch compares ARP messages with a list of addresses that it learned from DHCP on this switch. It knows nothing about devices behind an uplink, so uplinks are normally trusted."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

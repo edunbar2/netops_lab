@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R2_RECEIVER handles normal traffic, but not multicast. Compare it with a router that does both.",
+    "Run “show ip mroute” on R2_RECEIVER and on R4_REMOTE. Then compare “show running-config | include multicast” on the two.",
+    "Forwarding multicast is a separate job that is off by default. PIM on the ports isn’t enough if the router as a whole isn’t told to do it."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

@@ -36,9 +36,9 @@
     "Architecture"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Path Selection behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "DIST1 has its own link to WAN1 but doesn’t use it. Find out what makes that link look worse than the way through DIST2.",
+    "On DIST1, run “show ip route 10.100.30.0” to see the next hop. Then run “show ip ospf interface brief” and compare the Cost column of its ports.",
+    "OSPF adds up the costs along each path and takes the lowest total. An unusually high number on one link sends the traffic the long way round, although the link is up."
   ],
   "expected_results": [
     "The symptom is resolved.",

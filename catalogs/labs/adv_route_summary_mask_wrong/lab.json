@@ -36,9 +36,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Summarization behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A summary replaces several networks with one larger one. Check on R3_DIST how large it is.",
+    "On R3_DIST, run “show running-config | section router ospf” and find the “range” line. Write down the first and the last address that its mask covers, and compare them with the networks that R3_DIST should speak for.",
+    "With 255.255.0.0, a summary covers everything that starts with 10.140. A good summary covers only the networks behind that router, because it also attracts traffic for addresses that it doesn’t have."
   ],
   "expected_results": [
     "The symptom is resolved.",

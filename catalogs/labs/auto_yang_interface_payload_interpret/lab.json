@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended YANG behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Nothing is broken here. The task is to read data from a router and pick the right interface.",
+    "On AUTOMATION_WS, run “python3 -m json.tool /root/lab/restconf_response.json”. Find the “description” of each interface first, and only then look at its address.",
+    "The brackets show what belongs together. Square brackets hold a list, and each pair of curly brackets in it is one interface. The address that you need is inside the same pair as the right description."
   ],
   "expected_results": [
     "Structured data validates successfully.",

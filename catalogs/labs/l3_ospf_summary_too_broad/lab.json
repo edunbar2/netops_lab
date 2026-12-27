@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1_ABR replaces the networks of area 10 with one summary for area 0. Check how much that summary claims to cover.",
+    "On R2_AREA0, run “show ip route ospf” and find the route that points to R1_ABR for area 10. Look at its mask. The “range” line in “show running-config | section router ospf” on R1_ABR is where it comes from.",
+    "A summary should cover the networks in the area and little else. With a /8, it speaks for every address that starts with 10, also for networks that are somewhere else."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

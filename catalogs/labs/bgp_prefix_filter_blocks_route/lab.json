@@ -36,9 +36,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended BGP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Company B gets its routes from ISP1. Compare what ISP1 knows with what it passes on to Company B.",
+    "On ISP1, run “show ip bgp”, and then “show ip bgp neighbors 198.51.100.10 advertised-routes”. Which routes are missing in the second list? “show route-map” and “show ip prefix-list” show the filter between them.",
+    "Read the two filters together. The prefix list only picks routes: “permit” means picked and “deny” means not picked. What happens to the picked ones is decided by the permit or deny of the route map."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

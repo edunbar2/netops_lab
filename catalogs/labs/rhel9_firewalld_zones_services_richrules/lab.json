@@ -44,9 +44,9 @@
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: firewalld, python3."
   ],
   "hints": [
-    "Check firewall-cmd --get-active-zones before adding rules so you edit the zone that actually handles traffic.",
-    "Add services before rich rules when the lab calls for standard service objects; reserve rich rules for source-specific controls.",
-    "Compare firewall-cmd --list-all with --permanent output to catch runtime-only changes."
+    "The firewall sorts traffic into zones, and each network connection belongs to one. Find out which zone handles the traffic now, before you write rules.",
+    "Run “sudo firewall-cmd --get-active-zones” to get the name of the zone. Then run “sudo firewall-cmd --zone=NAME --list-all” with that name in place of NAME, to see what it lets in. After your changes, test HTTP and SSH from both CLIENT and COLLECTOR.",
+    "A service in a zone is open for everybody. A rich rule can name a single source. Rules made with --permanent only count after a reload, and the other ones are lost at the next reload."
   ],
   "expected_results": [
     "The lab interface is in the zone labservers.",

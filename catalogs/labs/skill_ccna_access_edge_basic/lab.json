@@ -40,9 +40,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Read all requirements before configuring any device.",
-    "Build a simple reachability matrix and configure the control plane before adding policy features.",
-    "Use the verification commands to prove each requirement instead of relying on a single ping."
+    "Sort the ports of ACCESS1 into two groups first: ports that lead to another network device, and ports that lead to a PC, a phone or a server. Almost every requirement belongs to one of these groups.",
+    "Run “show vlan brief” and “show interfaces trunk” to see which ports are still in the wrong group or VLAN. Later, “show port-security” should list the ports to USER_PC and PHONE, and the table in “show ip dhcp snooping” should list only the trusted uplinks.",
+    "Trust belongs on the uplinks, where the real network is. Limits such as port security and BPDU Guard belong on the ports to users. If a protection lands on the wrong group, it blocks good traffic."
   ],
   "expected_results": [
     "All stated requirements are configured.",

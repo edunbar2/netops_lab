@@ -32,9 +32,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended NAT behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The router translates only addresses that are on its list. Check whether INSIDE_PC is on it.",
+    "Ping 198.51.100.100 from INSIDE_PC, and then run “show ip nat translations” on EDGE. If the list is empty, run “show access-lists” and compare the network there with the address of INSIDE_PC.",
+    "The access list in a NAT rule doesn’t block anything. It picks the inside addresses that get translated, and all others leave with their private address, so no answer comes back."
   ],
   "expected_results": [
     "The symptom is resolved.",

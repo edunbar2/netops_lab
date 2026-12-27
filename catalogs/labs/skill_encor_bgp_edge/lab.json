@@ -33,9 +33,9 @@
     "ping 198.51.100.100"
   ],
   "hints": [
-    "BGP network statements require an exact matching route in the RIB.",
-    "Confirm remote AS values before troubleshooting policy.",
-    "Separate internal reachability from external advertisement policy."
+    "R2_EDGE and ISP are in different networks of their own, called autonomous systems. Get the session between them running first, and only then think about networks.",
+    "Run “show ip bgp summary” on both. A number in the last column means that the session is up, and a word such as Idle or Active means that it isn’t. Then use “show ip bgp” to see what each side announces.",
+    "Each side has to name the other one’s AS number correctly. To announce a network, BGP needs either a “network” line that matches a route in the table exactly, or redistribution from OSPF."
   ],
   "expected_results": [
     "BGP neighbor state is Established.",

@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "IPv4 and IPv6 each have their own routes, so a working IPv4 route says nothing about IPv6. Work on the routers for this one.",
+    "On R1, run “show ip route” and then “show ipv6 route”. The first list has the other office’s network, 192.168.20.0. Is 2001:db8:20::/64 in the second list?",
+    "R2 is the next router for both kinds of traffic. Look at how the IPv4 route on R1 is written, and at which IPv6 address R2 has on the same link."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

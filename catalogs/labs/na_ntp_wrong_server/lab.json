@@ -35,9 +35,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended NTP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1 asks another machine for the time. Check which one it asks, and whether that machine is there.",
+    "On R1, run “show ntp associations” and look at the address and at the “reach” column. A reach of 0 means that no answer ever came. Compare the address with the one that NTP_SERVER has.",
+    "R1 keeps asking the address that it was given, and doesn’t look for another server. After a correction, check with “show ntp associations” that the new address is there, and ping it. The clock is only set if a time service really runs on that machine, and even then it takes a few minutes."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

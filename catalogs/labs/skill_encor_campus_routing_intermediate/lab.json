@@ -39,9 +39,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Read all requirements before configuring any device.",
-    "Build a simple reachability matrix and configure the control plane before adding policy features.",
-    "Use the verification commands to prove each requirement instead of relying on a single ping."
+    "There are two separate jobs here. Do the routing between DIST1, DIST2 and WAN1 first, and the quality settings after it, because QoS can only be tested when traffic flows.",
+    "Use “show ip ospf neighbor” on each router to prove the first job. For the second, “show policy-map interface” on DIST1 must list your policy. “show vlan brief” on ACCESS1 must show the port to USER_PC in the data VLAN, the port to VIDEO_ENDPOINT in the video VLAN, and the port to IP_PHONE in both data and voice.",
+    "Think of QoS as a chain: trust the mark at the access port, keep it on the uplink, and use it for the queue at the WAN. If one part is missing, voice gets no advantage."
   ],
   "expected_results": [
     "All stated requirements are configured.",

@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "This lab has no Wi-Fi to test. The requirement and the proposed settings are in a text file on ANALYST_WS.",
+    "Run “cat /root/ccna/api/wireless_notes.txt”. Compare two things in the requirement and the proposal: the security type, and the key.",
+    "A laptop can only join if it uses the same security type and the same key as the network. WEP and the first version of WPA are old and unsafe, so also ask which side should change."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

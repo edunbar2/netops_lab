@@ -34,9 +34,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "ASAV1 reaches its direct neighbors but nothing behind them on the outside. Check where it sends traffic for unknown addresses.",
+    "On ASAV1, run “show route” and find the line for 0.0.0.0. Then ping its next hop, and ping 203.0.113.1, which is the outside router.",
+    "A next hop has to be an address that a neighbor on the same link really has. The outside link is a /30, so it has room for only two addresses."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

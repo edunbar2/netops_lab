@@ -38,9 +38,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended DHCP Snooping behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "DHCP answers come from the network side, so they enter ACCESS1 through an uplink. Check from which ports the switch accepts such answers.",
+    "On ACCESS1, run “show ip dhcp snooping” and look at the table at the end. It lists only ports that have a trust setting or a rate limit. Are both uplinks, to DIST1 and to DIST2, in it?",
+    "DHCP snooping stops false DHCP servers. It drops every offer that arrives on an untrusted port, so the port toward the real server has to be trusted."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

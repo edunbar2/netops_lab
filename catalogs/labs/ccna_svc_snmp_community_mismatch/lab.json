@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The router itself is up. The monitoring system asks it questions over SNMP, and has to prove that it’s allowed to. Look at what EDGE expects.",
+    "On EDGE, run “show running-config | include snmp-server community”. The monitoring system uses LABRO.",
+    "The community works like a shared password. Both sides need exactly the same text, including capital letters. The separate “RO” at the end of the line isn’t part of the password. It means that reading is allowed, but changing isn’t."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

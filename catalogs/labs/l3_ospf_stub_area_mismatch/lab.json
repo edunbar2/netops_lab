@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1_ABR and R3_AREA10 are connected but don’t become neighbors. Compare what each of them thinks about area 10.",
+    "Run “show ip ospf” on both routers and find the part about area 10. Does it say “It is a stub area” on both?",
+    "A stub area gets no external routes, only a default route. Whether an area is a stub is part of every hello message, so all routers in that area have to say the same."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

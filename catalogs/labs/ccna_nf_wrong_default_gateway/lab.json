@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The local network works, so PC1 has an address and a cable. What does a PC need to reach anything outside its own network?",
+    "On PC1, run “ip route” and find the line that starts with “default”. Then ping the address in that line. Does anything answer?",
+    "A PC sends all traffic for other networks to its default gateway, which has to be the address of its router. On R1, “show ip interface brief” lists the addresses that the router really has."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

@@ -36,9 +36,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended STP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The port to USER_PC skips the normal waiting time of spanning tree. Find out what protects it if somebody plugs in a switch instead of a PC.",
+    "On ACCESS1, run “show running-config interface” with the name of the port to USER_PC, and again for the port to PHONE. Which spanning-tree line does only one of them have?",
+    "PortFast trusts that only a PC is connected. The protection for that promise turns the port off as soon as a spanning-tree message arrives, because only switches send those."
   ],
   "expected_results": [
     "The symptom is resolved.",

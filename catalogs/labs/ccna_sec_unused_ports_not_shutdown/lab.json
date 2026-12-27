@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "Anyone can plug into an empty desk’s network socket. Find out which ports of SW1 have nothing connected to them.",
+    "On SW1, run “show interfaces status”. The Name column says what each named port is for. Is there one that isn’t used, but isn’t “disabled” either?",
+    "A port that’s turned off can’t be misused. It should be turned off by hand, so that it stays off until someone needs it. Check your work in the Status column."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "OSPF for IPv4 works between R1 and R2, but OSPF for IPv6 has its own settings. Compare those on both ends of the link.",
+    "Run “show ipv6 ospf interface brief” on R1 and on R2. Compare the Area column for the ports that face each other.",
+    "Two routers become neighbors only if their shared link is in the same area on both sides. For OSPFv3, the area is set directly on the interface."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

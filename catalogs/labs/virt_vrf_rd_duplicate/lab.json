@@ -31,9 +31,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended VRF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Each VRF has a number that keeps its routes apart from the others. Compare these numbers on VRF_RTR.",
+    "Run “show ip vrf” and look at the column “Default RD”. Every VRF needs a value there, and no two may be the same.",
+    "The route distinguisher is put in front of each network, so that the same addresses can be used in two VRFs. It only works if it’s unique. Changing it on a running router can remove other settings of that VRF, so check them again."
   ],
   "expected_results": [
     "The symptom is resolved.",

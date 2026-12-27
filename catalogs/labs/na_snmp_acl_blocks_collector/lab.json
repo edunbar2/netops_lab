@@ -34,9 +34,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended SNMP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1 answers a ping but not SNMP questions. So look for something on R1 that decides who may ask.",
+    "On R1, run “show running-config | include snmp-server community” and note the number at the end of the line. Then run “show access-lists” with that number, and compare it with the address of COLLECTOR.",
+    "The access list behind a community decides which machines may use it. Everybody else gets no answer at all, not even an error, so it looks as if SNMP is turned off."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

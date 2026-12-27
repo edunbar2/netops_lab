@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The routers use OSPF to tell each other about their networks. Check who is talking to whom: R1 and R2 should be neighbors, and so should R2 and R3.",
+    "Run “show ip ospf neighbor” on all three routers to see which pair is missing. Then run “show ip ospf interface brief” on the routers of that pair. Which port isn’t in the list?",
+    "OSPF only uses a port if a “network” line covers its address. Compare the lines from “show running-config | section router ospf” with the addresses in “show ip interface brief”."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

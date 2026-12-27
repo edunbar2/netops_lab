@@ -34,9 +34,9 @@
     "Architecture"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended High Availability behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "ACCESS1 has a cable to each distribution router. Find out whether both of them could really carry all user VLANs.",
+    "On ACCESS1, run “show interfaces trunk” and count the uplinks in the list. Then find the missing one with “show interfaces status” and look at its Vlan column.",
+    "A second cable only helps if it carries the same VLANs as the first. One more point for your design notes: every endpoint here still depends on a single access switch."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended EEM behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The applet on AUTO_R1 does start, but its command fails. Go through its steps as if you typed them yourself after a login.",
+    "On AUTO_R1, run “show running-config | section event manager” and read the actions in order. To start the applet, turn a loopback interface off and on. Then look at “show event manager history events”.",
+    "A new session begins in a mode where only simple commands work. An administrator types one word first to get more rights, and an applet has to do the same before its other steps."
   ],
   "expected_results": [
     "Structured data validates successfully.",

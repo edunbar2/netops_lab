@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The cables and addresses are fine. Look at how the routers identify themselves to each other.",
+    "Run “show ip ospf neighbor” on R2 to see which neighbor is missing. Then run “show ip ospf” on every router and write down the ID in the first line.",
+    "Every OSPF router needs an ID that no other router has. Routers ignore a neighbor that seems to have their own ID. A new ID only counts after OSPF restarts: “clear ip ospf process”."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

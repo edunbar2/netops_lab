@@ -46,9 +46,9 @@
     "Pull the container image as root before you start: sudo podman pull registry.access.redhat.com/ubi9/httpd-24"
   ],
   "hints": [
-    "Use generated unit files to standardize restart behavior.",
-    "Validate both container status and exposed service socket state.",
-    "Capture unit enablement evidence, not just running state."
+    "The container runs now, but nothing would start it after a reboot. First write down how it was started, so that nothing gets lost.",
+    "“sudo podman inspect LABAPP” shows the port, the memory limit and the folder. After you create the unit, “systemctl is-enabled container-LABAPP.service” should say “enabled”, and “curl http://localhost:8080/” should answer.",
+    "Podman can write the unit file for you from the running container. Two containers can’t have the same name or port, so the old one has to go before systemd starts the new one."
   ],
   "expected_results": [
     "container-LABAPP.service is active and enabled.",

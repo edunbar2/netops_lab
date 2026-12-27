@@ -47,7 +47,7 @@ Vlan99 is up/up and the ping works.
 
 ## Allow only SSH
 
-Generate the key, set SSH version 2, limit the VTY lines to SSH, and turn off the HTTP servers.
+Generate the key, set SSH version 2, limit the VTY lines to SSH, and turn off the HTTP server.
 
 On ACCESS1:
 
@@ -92,13 +92,23 @@ The log host and NTP server are listed.
 
 ## Test from the network and save evidence
 
-From DHCP_SERVER, test ports 22 and 23 on 10.130.99.2. Then save the verification output.
+From DHCP_SERVER, test ports 22 and 23 on 10.130.99.2. Then run the commands on ACCESS1 and save their output in a text file as your evidence.
 
-On DHCP_SERVER, ACCESS1:
+On DHCP_SERVER:
 
 ```
 nc -vz 10.130.99.2 22
 nc -vz 10.130.99.2 23
+```
+
+On ACCESS1:
+
+```
+show running-config
+show ip interface brief
+show ip ssh
+show spanning-tree summary
+show logging
 ```
 
 ### What you should see

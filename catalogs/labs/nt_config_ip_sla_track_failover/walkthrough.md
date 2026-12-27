@@ -19,7 +19,7 @@ Both next hops answer, and there is no default route.
 
 ## Create the probe
 
-Configure IP SLA 10 with the target, source, timeout and frequency, then schedule it to run forever from now.
+Configure IP SLA 10 with the target and the source. Enter a threshold of 2000 ms, and then the timeout and the frequency. The threshold can’t be higher than the timeout, and it is 5000 ms if you don’t set it. The router would then refuse the schedule. At the end, schedule the probe to run forever from now.
 
 On COMPA_EDGE1:
 
@@ -77,9 +77,15 @@ Only the primary route is installed.
 
 ## Force a failover
 
-Shut down Ethernet0/1 on ISP1. The interface on COMPA_EDGE1 can stay up, which is why the probe is needed.
+Shut down Ethernet0/1 on ISP1 and wait about 15 seconds, so that the probe can fail. The interface on COMPA_EDGE1 can stay up, which is why the probe is needed.
 
-On ISP1, COMPA_EDGE1:
+On ISP1:
+
+```
+show ip interface brief
+```
+
+On COMPA_EDGE1:
 
 ```
 show track
@@ -95,7 +101,13 @@ Track 10 is down, the default route uses 10.100.0.2, and the test address answer
 
 Enable the ISP1 interface again and wait for the probe.
 
-On ISP1, COMPA_EDGE1:
+On ISP1:
+
+```
+show ip interface brief
+```
+
+On COMPA_EDGE1:
 
 ```
 show track

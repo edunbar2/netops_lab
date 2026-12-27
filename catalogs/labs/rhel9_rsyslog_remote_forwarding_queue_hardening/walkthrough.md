@@ -19,17 +19,22 @@ COLLECTOR listens on port 514.
 
 Send a test message and check where it goes.
 
-On RHEL9_SRV, COLLECTOR:
+On RHEL9_SRV:
 
 ```
 logger -p local0.notice before-forwarding
 sudo tail -n 5 /var/log/messages
+```
+
+On COLLECTOR:
+
+```
 tail /tmp/lab-syslog.log
 ```
 
 ### What you should see
 
-The message is in the local log only.
+The message is in the local log only. On COLLECTOR, “No such file or directory” is normal at this point.
 
 ## Write the forwarding rule
 
@@ -57,6 +62,12 @@ sudo systemctl restart rsyslog
 logger -p local0.notice forwarding-works
 ```
 
+On COLLECTOR:
+
+```
+tail -n 5 /tmp/lab-syslog.log
+```
+
 ### What you should see
 
 The check is clean and the message arrives on COLLECTOR.
@@ -65,11 +76,17 @@ The check is clean and the message arrives on COLLECTOR.
 
 Stop the listener on COLLECTOR and send ten numbered messages from the server. The first one or two can be lost, because plain TCP syslog notices a closed connection only on a later write.
 
-On COLLECTOR, RHEL9_SRV:
+On COLLECTOR:
 
 ```
 kill %1
+```
+
+On RHEL9_SRV:
+
+```
 for i in $(seq 1 10); do logger -p local0.notice outage-$i; sleep 1; done
+sudo journalctl -u rsyslog -n 20 --no-pager
 ```
 
 ### What you should see

@@ -87,6 +87,7 @@
           "lines": [
             "bgp log-neighbor-changes",
             "neighbor 198.51.100.5 remote-as 65000",
+            "neighbor 198.51.100.5 timers 10 30",
             "neighbor 10.255.10.2 remote-as 65100",
             "neighbor 10.255.10.2 update-source Loopback0",
             "neighbor 10.255.10.2 next-hop-self"
@@ -111,6 +112,7 @@
           "lines": [
             "bgp log-neighbor-changes",
             "neighbor 198.51.100.17 remote-as 65000",
+            "neighbor 198.51.100.17 timers 10 30",
             "neighbor 10.255.10.1 remote-as 65100",
             "neighbor 10.255.10.1 update-source Loopback0",
             "neighbor 10.255.10.1 next-hop-self"

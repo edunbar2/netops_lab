@@ -21,10 +21,15 @@ Inside and outside have the right roles and both neighbors answer.
 
 Ping 198.51.100.100 from USER_PC. The request reaches the outside with its private source address, and INET_R has no route for the reply.
 
-On USER_PC, ASAV1:
+On USER_PC:
 
 ```
-ping 198.51.100.100
+ping -c 4 198.51.100.100
+```
+
+On ASAV1:
+
+```
 show run nat
 show xlate
 ```
@@ -64,12 +69,17 @@ The dynamic rule is listed under INSIDE_NET.
 
 ## Test with real traffic
 
-Start a continuous ping from USER_PC and read the tables while it runs. ICMP entries expire quickly.
+Start a continuous ping from USER_PC and read the tables on ASAV1 while it runs. ICMP entries expire quickly. Stop the ping with Ctrl+C.
 
-On USER_PC, ASAV1:
+On USER_PC:
 
 ```
 ping 198.51.100.100
+```
+
+On ASAV1:
+
+```
 show xlate
 show conn
 ```

@@ -4,11 +4,16 @@
 
 Find the active zone and its services. Then test ports 22 and 80 from CLIENT and COLLECTOR. A web server already runs on port 80.
 
-On RHEL9_SRV, CLIENT, COLLECTOR:
+On RHEL9_SRV:
 
 ```
 sudo firewall-cmd --get-active-zones
 sudo firewall-cmd --list-all
+```
+
+On CLIENT, COLLECTOR:
+
+```
 nc -vz -w 3 10.150.50.20 80
 nc -vz -w 3 10.150.50.20 22
 ```

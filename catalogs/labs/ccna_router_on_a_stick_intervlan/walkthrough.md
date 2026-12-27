@@ -4,10 +4,15 @@
 
 Use the topology to identify the SW1 port that faces R1, and confirm that neither side carries VLANs yet.
 
-On SW1, R1:
+On SW1:
 
 ```
 show interfaces trunk
+```
+
+On R1:
+
+```
 show ip interface brief
 ```
 
@@ -76,11 +81,16 @@ Ethernet0/1 is in VLANs 10 and 20, and Ethernet0/2 is in VLAN 99.
 
 Ping the local gateway from each PC before you test between VLANs.
 
-On USER_PC, MGMT_PC:
+On USER_PC:
 
 ```
-ping 192.168.10.1
-ping 192.168.99.1
+ping -c 4 192.168.10.1
+```
+
+On MGMT_PC:
+
+```
+ping -c 4 192.168.99.1
 ```
 
 ### What you should see
@@ -91,10 +101,15 @@ Each PC reaches its own gateway.
 
 Ping MGMT_PC from USER_PC, then confirm the connected routes on R1.
 
-On USER_PC, R1:
+On USER_PC:
 
 ```
-ping 192.168.99.100
+ping -c 4 192.168.99.100
+```
+
+On R1:
+
+```
 show ip route connected
 ```
 

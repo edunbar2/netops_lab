@@ -4,10 +4,15 @@
 
 From CORE1, open an SSH session to EDGE1 with the local admin user. CORE1 acts as the management host in this lab.
 
-On CORE1, EDGE1:
+On CORE1:
 
 ```
 ssh -l admin 10.80.255.1
+```
+
+On EDGE1:
+
+```
 show running-config | include username
 ```
 
@@ -76,18 +81,29 @@ The VTY lines reference both lists.
 
 Turn on the AAA debug on the EDGE1 console, then log in again from CORE1.
 
-On EDGE1, CORE1:
+On EDGE1:
 
 ```
+debug tacacs
 debug aaa authentication
+```
+
+On CORE1:
+
+```
 ssh -l admin 10.80.255.1
+```
+
+On EDGE1:
+
+```
 show tacacs
 undebug all
 ```
 
 ### What you should see
 
-The debug shows the TACACS+ attempt, then the local method, and the login works.
+The debug shows the TACACS+ attempt and its timeout. Then the login works with the local user.
 
 ## Think through the reject case
 

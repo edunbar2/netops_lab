@@ -2217,7 +2217,7 @@
               },
               {
                 "name": "Gi0/2",
-                "ip": "10.100.0.6/30",
+                "ip": "10.100.0.9/30",
                 "lines": []
               },
               {
@@ -2276,12 +2276,12 @@
             "interfaces": [
               {
                 "name": "Gi0/0",
-                "ip": "10.100.0.9/24",
+                "ip": "10.100.0.6/30",
                 "lines": []
               },
               {
                 "name": "Gi0/1",
-                "ip": "10.100.0.10/24",
+                "ip": "10.100.0.10/30",
                 "lines": []
               },
               {
@@ -8272,7 +8272,7 @@
             "access_lists": [
               {
                 "name": "OUTSIDE_IN",
-                "line": "extended permit tcp any host 203.0.113.100 eq 443"
+                "line": "extended permit tcp any host 10.80.30.100 eq 443"
               },
               {
                 "name": "OUTSIDE_IN",
@@ -11962,19 +11962,17 @@
               {
                 "name": "DMZ_TO_PARTNER_NO_NAT",
                 "subnet": "10.150.30.0/24",
-                "lines": [
-                  "nat (dmz,partner) static DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
-                ]
+                "lines": []
               }
             ],
             "access_lists": [
               {
                 "name": "OUTSIDE_IN",
-                "line": "extended permit tcp any host 203.0.113.100 eq 443"
+                "line": "extended permit tcp any host 10.150.30.100 eq 443"
               },
               {
                 "name": "OUTSIDE_IN",
-                "line": "extended permit tcp any host 203.0.113.110 eq 8443"
+                "line": "extended permit tcp any host 10.150.40.100 eq 8443"
               },
               {
                 "name": "DMZ_IN",
@@ -12000,7 +11998,8 @@
             "extra_config": [
               "same-security-traffic permit inter-interface",
               "policy-map global_policy\n class inspection_default\n  inspect icmp\nservice-policy global_policy global",
-              "ssh 10.150.99.0 255.255.255.0 inside"
+              "ssh 10.150.99.0 255.255.255.0 inside",
+              "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
             ],
             "ssh_interface": "inside",
             "telnet_interface": "inside"
@@ -12029,7 +12028,7 @@
               {
                 "name": "Loopback0",
                 "description": "ISP loopback",
-                "ip": "198.51.100.9/32"
+                "ip": "9.9.9.9/32"
               }
             ],
             "ospf_processes": [
@@ -12333,19 +12332,17 @@
               {
                 "name": "DMZ_TO_PARTNER_NO_NAT",
                 "subnet": "10.150.30.0/24",
-                "lines": [
-                  "nat (dmz,partner) static DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
-                ]
+                "lines": []
               }
             ],
             "access_lists": [
               {
                 "name": "OUTSIDE_IN",
-                "line": "extended permit tcp any host 203.0.113.100 eq 443"
+                "line": "extended permit tcp any host 10.150.30.100 eq 443"
               },
               {
                 "name": "OUTSIDE_IN",
-                "line": "extended permit tcp any host 203.0.113.110 eq 8443"
+                "line": "extended permit tcp any host 10.150.40.100 eq 8443"
               },
               {
                 "name": "DMZ_IN",
@@ -12371,7 +12368,8 @@
             "extra_config": [
               "same-security-traffic permit inter-interface",
               "policy-map global_policy\n class inspection_default\n  inspect icmp\nservice-policy global_policy global",
-              "ssh 10.150.99.0 255.255.255.0 inside"
+              "ssh 10.150.99.0 255.255.255.0 inside",
+              "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
             ],
             "ssh_interface": "inside",
             "telnet_interface": "inside"
@@ -12400,7 +12398,7 @@
               {
                 "name": "Loopback0",
                 "description": "ISP loopback",
-                "ip": "198.51.100.9/32"
+                "ip": "9.9.9.9/32"
               }
             ],
             "ospf_processes": [
@@ -22597,7 +22595,7 @@
           "device": "COMPA_CORE",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "access-list 121 permit ip 10.99.99.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.1\ninterface Gi0/2\n ip policy route-map PBR_NO_MATCH"
+          "value": "access-list 121 permit ip 10.99.99.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.5\ninterface Gi0/2\n ip policy route-map PBR_NO_MATCH"
         }
       ],
       "verification": [
@@ -32461,7 +32459,7 @@
       ],
       "answer_key": {
         "root_cause": "OUTSIDE_IN permits ICMP but lacks the HTTPS permit for the published server.",
-        "fix_summary": "Add `access-list OUTSIDE_IN extended permit tcp any host 203.0.113.100 eq 443`.",
+        "fix_summary": "Add `access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443`.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -32525,7 +32523,7 @@
         {
           "device": "ASAV1",
           "fault": "OUTSIDE_IN permits ICMP but lacks the HTTPS permit for the published server.",
-          "fix": "Add `access-list OUTSIDE_IN extended permit tcp any host 203.0.113.100 eq 443`."
+          "fix": "Add `access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443`."
         }
       ],
       "data_patches": [
@@ -32564,7 +32562,7 @@
       ],
       "answer_key": {
         "root_cause": "OUTSIDE_IN permits ICMP but lacks the HTTPS permit for the published server.",
-        "fix_summary": "Add `access-list OUTSIDE_IN extended permit tcp any host 203.0.113.100 eq 443`.",
+        "fix_summary": "Add `access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443`.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -42959,18 +42957,16 @@
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "A broad dynamic NAT rule is placed where it shadows the intended static DMZ publication.",
-          "fix": "Correct NAT section/order and ensure the specific static NAT is matched before broad dynamic NAT."
+          "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
+          "fix": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last."
         }
       ],
       "data_patches": [
         {
           "device": "ASAV1",
-          "action": "set",
-          "path": "vars.network_objects.0.lines",
-          "value": [
-            "nat (dmz,outside) dynamic interface"
-          ]
+          "action": "append",
+          "path": "vars.extra_config",
+          "value": "nat (dmz,outside) source dynamic INSIDE_NET interface"
         }
       ],
       "verification": [
@@ -42998,8 +42994,8 @@
         "Unintended broad access or exposure is removed."
       ],
       "answer_key": {
-        "root_cause": "A broad dynamic NAT rule is placed where it shadows the intended static DMZ publication.",
-        "fix_summary": "Correct NAT section/order and ensure the specific static NAT is matched before broad dynamic NAT.",
+        "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
+        "fix_summary": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43063,18 +43059,16 @@
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "A broad dynamic NAT rule is placed where it shadows the intended static DMZ publication.",
-          "fix": "Correct NAT section/order and ensure the specific static NAT is matched before broad dynamic NAT."
+          "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
+          "fix": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last."
         }
       ],
       "data_patches": [
         {
           "device": "ASAV1",
-          "action": "set",
-          "path": "vars.network_objects.0.lines",
-          "value": [
-            "nat (dmz,outside) dynamic interface"
-          ]
+          "action": "append",
+          "path": "vars.extra_config",
+          "value": "nat (dmz,outside) source dynamic INSIDE_NET interface"
         }
       ],
       "verification": [
@@ -43103,8 +43097,8 @@
         "Unintended broad access or exposure is removed."
       ],
       "answer_key": {
-        "root_cause": "A broad dynamic NAT rule is placed where it shadows the intended static DMZ publication.",
-        "fix_summary": "Correct NAT section/order and ensure the specific static NAT is matched before broad dynamic NAT.",
+        "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so replies from DMZ_WEB do not match its static rule.",
+        "fix_summary": "Remove it with: no nat (dmz,outside) source dynamic INSIDE_NET interface. If the rule is needed, add it again with after-auto, so that it comes last.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43164,22 +43158,20 @@
       "difficulty": "hard",
       "lab_type": "troubleshooting",
       "estimated_minutes": 25,
-      "symptom": "DMZ-to-partner traffic should bypass translation, but the ASA policy translates or fails the wrong destination match.",
+      "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but packet-tracer and show nat detail show that it does not match.",
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "The twice NAT destination object references the wrong destination object.",
-          "fix": "Restore the correct destination object for DMZ-to-partner no-NAT behavior."
+          "fault": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
+          "fix": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
         }
       ],
       "data_patches": [
         {
           "device": "ASAV1",
           "action": "set",
-          "path": "vars.network_objects.3.lines",
-          "value": [
-            "nat (dmz,partner) static DMZ_TO_PARTNER_NO_NAT destination static DMZ_WEB DMZ_WEB no-proxy-arp route-lookup"
-          ]
+          "path": "vars.extra_config.3",
+          "value": "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static DMZ_WEB DMZ_WEB no-proxy-arp route-lookup"
         }
       ],
       "verification": [
@@ -43208,8 +43200,8 @@
         "Unintended broad access or exposure is removed."
       ],
       "answer_key": {
-        "root_cause": "The twice NAT destination object references the wrong destination object.",
-        "fix_summary": "Restore the correct destination object for DMZ-to-partner no-NAT behavior.",
+        "root_cause": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
+        "fix_summary": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43270,22 +43262,20 @@
       "difficulty": "hard",
       "lab_type": "troubleshooting",
       "estimated_minutes": 25,
-      "symptom": "DMZ-to-partner traffic should bypass translation, but the ASA policy translates or fails the wrong destination match.",
+      "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but packet-tracer and show nat detail show that it does not match.",
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "The twice NAT destination object references the wrong destination object.",
-          "fix": "Restore the correct destination object for DMZ-to-partner no-NAT behavior."
+          "fault": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
+          "fix": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
         }
       ],
       "data_patches": [
         {
           "device": "ASAV1",
           "action": "set",
-          "path": "vars.network_objects.3.lines",
-          "value": [
-            "nat (dmz,partner) static DMZ_TO_PARTNER_NO_NAT destination static DMZ_WEB DMZ_WEB no-proxy-arp route-lookup"
-          ]
+          "path": "vars.extra_config.3",
+          "value": "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static DMZ_WEB DMZ_WEB no-proxy-arp route-lookup"
         }
       ],
       "verification": [
@@ -43315,8 +43305,8 @@
         "Unintended broad access or exposure is removed."
       ],
       "answer_key": {
-        "root_cause": "The twice NAT destination object references the wrong destination object.",
-        "fix_summary": "Restore the correct destination object for DMZ-to-partner no-NAT behavior.",
+        "root_cause": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
+        "fix_summary": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43367,7 +43357,7 @@
     },
     "sec_asa_acl_real_vs_mapped_ip": {
       "concept_id": "sec_asa_acl_real_vs_mapped_ip",
-      "title": "ASAv Outside ACL Uses Real Instead of Mapped IP",
+      "title": "ASAv Outside ACL Uses Mapped Instead of Real IP",
       "topology": "security_policy_depth_lab",
       "exam_blueprints": [
         "ENCOR"
@@ -43381,8 +43371,8 @@
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "The outside ACL permits the real DMZ IP instead of the mapped public IP.",
-          "fix": "Use the mapped/public IP in the outside ACL for inbound traffic."
+          "fault": "The outside ACL permits the public address 203.0.113.100 instead of the real address of DMZ_WEB.",
+          "fix": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443."
         }
       ],
       "data_patches": [
@@ -43390,7 +43380,7 @@
           "device": "ASAV1",
           "action": "set",
           "path": "vars.access_lists.0.line",
-          "value": "extended permit tcp any host 10.150.30.100 eq 443"
+          "value": "extended permit tcp any host 203.0.113.100 eq 443"
         }
       ],
       "verification": [
@@ -43418,8 +43408,8 @@
         "Unintended broad access or exposure is removed."
       ],
       "answer_key": {
-        "root_cause": "The outside ACL permits the real DMZ IP instead of the mapped public IP.",
-        "fix_summary": "Use the mapped/public IP in the outside ACL for inbound traffic.",
+        "root_cause": "The outside ACL permits the public address 203.0.113.100 instead of the real address of DMZ_WEB.",
+        "fix_summary": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43454,7 +43444,7 @@
         3,
         2,
         "ASAv",
-        "ASAv Outside ACL Uses Real Instead of Mapped IP",
+        "ASAv Outside ACL Uses Mapped Instead of Real IP",
         "sec_asa_acl_real_vs_mapped_ip"
       ],
       "study_paths": [
@@ -43470,7 +43460,7 @@
     },
     "sec_asa_acl_real_vs_mapped_ip_iosv": {
       "concept_id": "sec_asa_acl_real_vs_mapped_ip",
-      "title": "ASAv Outside ACL Uses Real Instead of Mapped IP (IOSv Legacy)",
+      "title": "ASAv Outside ACL Uses Mapped Instead of Real IP (IOSv Legacy)",
       "topology": "security_policy_depth_lab_iosv",
       "exam_blueprints": [
         "ENCOR"
@@ -43484,8 +43474,8 @@
       "faults": [
         {
           "device": "ASAV1",
-          "fault": "The outside ACL permits the real DMZ IP instead of the mapped public IP.",
-          "fix": "Use the mapped/public IP in the outside ACL for inbound traffic."
+          "fault": "The outside ACL permits the public address 203.0.113.100 instead of the real address of DMZ_WEB.",
+          "fix": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443."
         }
       ],
       "data_patches": [
@@ -43493,7 +43483,7 @@
           "device": "ASAV1",
           "action": "set",
           "path": "vars.access_lists.0.line",
-          "value": "extended permit tcp any host 10.150.30.100 eq 443"
+          "value": "extended permit tcp any host 203.0.113.100 eq 443"
         }
       ],
       "verification": [
@@ -43522,8 +43512,8 @@
         "Unintended broad access or exposure is removed."
       ],
       "answer_key": {
-        "root_cause": "The outside ACL permits the real DMZ IP instead of the mapped public IP.",
-        "fix_summary": "Use the mapped/public IP in the outside ACL for inbound traffic.",
+        "root_cause": "The outside ACL permits the public address 203.0.113.100 instead of the real address of DMZ_WEB.",
+        "fix_summary": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443.",
         "verification": [
           "show access-list",
           "show access-group",
@@ -43558,7 +43548,7 @@
         3,
         2,
         "ASAv",
-        "ASAv Outside ACL Uses Real Instead of Mapped IP (IOSv Legacy)",
+        "ASAv Outside ACL Uses Mapped Instead of Real IP (IOSv Legacy)",
         "sec_asa_acl_real_vs_mapped_ip_iosv"
       ],
       "study_paths": [
@@ -50136,7 +50126,7 @@
         "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
       ],
       "hints": [
-        "On ASA, inbound ACLs generally match the mapped/public address for static NAT.",
+        "The ASA checks access lists against the real address of a server, also when static NAT publishes it.",
         "Confirm access-group placement before rewriting ACLs.",
         "Separate IOS management-plane policy from ASA data-plane policy."
       ],
@@ -50275,7 +50265,7 @@
         "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
       ],
       "hints": [
-        "On ASA, inbound ACLs generally match the mapped/public address for static NAT.",
+        "The ASA checks access lists against the real address of a server, also when static NAT publishes it.",
         "Confirm access-group placement before rewriting ACLs.",
         "Separate IOS management-plane policy from ASA data-plane policy."
       ],

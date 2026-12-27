@@ -361,7 +361,7 @@ Added unique lab concepts:
 ```text
 ASAv NAT rule shadowed by broad dynamic NAT
 ASAv twice NAT destination object wrong
-ASAv outside ACL uses real instead of mapped IP
+ASAv outside ACL uses mapped instead of real IP
 ASAv access group on wrong interface
 ASAv ICMP inspection missing
 ASAv SSH management allowed on wrong interface

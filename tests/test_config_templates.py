@@ -1,5 +1,6 @@
 """Render every lab's configs and check them for commands a device would not run."""
 
+import ipaddress
 import re
 import unittest
 
@@ -73,6 +74,35 @@ class RenderedConfigTests(unittest.TestCase):
                 self.assertIn("\nroute inside 10.10.11.0 255.255.255.0 10.10.10.254\n", config)
                 self.assertIn("\nroute dmz 10.10.21.0 255.255.255.0 10.10.20.254\n", config)
             self.assertIn(" subnet 10.10.10.0 255.255.254.0\n nat (inside,outside)", finished["ASAV1"])
+
+    def test_no_device_has_overlapping_addresses(self):
+        for topology_id, topology in self.catalog["topologies"].items():
+            for name, node in topology["nodes"].items():
+                networks = []
+                for interface in node.get("vars", {}).get("interfaces", []):
+                    if "/" not in str(interface.get("ip", "")):
+                        continue
+                    vrf = [line for line in interface.get("lines", []) if "vrf forwarding" in line]
+                    network = ipaddress.ip_interface(interface["ip"]).network
+                    for other_vrf, other in networks:
+                        self.assertFalse(
+                            vrf == other_vrf and network.overlaps(other), f"{topology_id} {name} {network}"
+                        )
+                    networks.append((vrf, network))
+
+    def test_asav_access_lists_use_real_addresses(self):
+        for scenario_id, (starting, finished) in self.labs.items():
+            published = re.findall(r"static (203\.\S+)", finished.get("ASAV1", ""))
+            for address in published:
+                rule = rf"access-list OUTSIDE_IN .*host {re.escape(address)}\b"
+                self.assertNotRegex(finished["ASAV1"], rule, scenario_id)
+                if not scenario_id.startswith("sec_asa_acl_real_vs_mapped_ip"):
+                    self.assertNotRegex(starting["ASAV1"], rule, scenario_id)
+
+    def test_manual_nat_rules_are_outside_objects(self):
+        for scenario_id, lab in self.labs.items():
+            for configs in lab:
+                self.assertNotRegex(configs.get("ASAV1", ""), r"(?m)^ nat .* destination ", scenario_id)
 
     def test_lacp_ports_connect_to_another_switch(self):
         for scenario_id, scenario in self.catalog["scenarios"].items():

@@ -5,9 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
-
 
 CATALOG_KEYS = {
     "iol2": ["iol2", "iol-l2", "ioll2", "l2"],

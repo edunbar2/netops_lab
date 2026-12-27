@@ -15,7 +15,6 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
 
-
 APP_DIR = Path(__file__).resolve().parents[1]
 CONFIG_DIR = APP_DIR / "config"
 APP_CONFIG_EXAMPLE = CONFIG_DIR / "app_config.example.json"

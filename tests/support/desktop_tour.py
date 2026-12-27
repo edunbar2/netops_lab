@@ -119,7 +119,11 @@ def describe(widget: QWidget) -> Any:
     elif isinstance(widget, (QLineEdit, QLabel, QPushButton, QCheckBox)):
         entry["text"] = clean(widget.text())
         entry["checked"] = widget.isChecked() if isinstance(widget, QCheckBox) else None
-    entry["children"] = [describe(child) for child in widget.children() if isinstance(child, QWidget)]
+    children = [child for child in widget.children() if isinstance(child, QWidget)]
+    if widget is window:
+        # The menu bar, pages and status bar may be created in any order.
+        children.sort(key=lambda child: (child.geometry().y(), -child.width()))
+    entry["children"] = [describe(child) for child in children]
     return entry
 
 

@@ -1,0 +1,5 @@
+requests
+telnetlib3
+Jinja2
+fastapi
+uvicorn[standard]

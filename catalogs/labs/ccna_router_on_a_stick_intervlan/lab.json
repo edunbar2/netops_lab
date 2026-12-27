@@ -102,5 +102,9 @@
   "coaching_notes": [
     "Most failures are VLAN ID mismatch between trunk and subinterface encapsulation.",
     "For subinterfaces, parent physical interface must be up/no shut."
-  ]
+  ],
+  "learner": {
+    "title": "Router-on-a-stick routing",
+    "topic": "Inter-VLAN Routing"
+  }
 }

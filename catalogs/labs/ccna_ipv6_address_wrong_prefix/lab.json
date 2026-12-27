@@ -88,5 +88,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“Some sites work, but the new IPv6 app won’t open”",
+    "topic": "IPv6"
+  }
 }

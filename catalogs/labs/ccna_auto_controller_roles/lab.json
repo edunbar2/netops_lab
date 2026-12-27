@@ -82,5 +82,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "Who does the controller talk to?",
+    "topic": "Controllers"
+  }
 }

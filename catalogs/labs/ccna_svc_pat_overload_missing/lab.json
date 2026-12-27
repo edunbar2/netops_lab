@@ -83,5 +83,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“Only one of us can get online at a time”",
+    "topic": "PAT"
+  }
 }

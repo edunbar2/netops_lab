@@ -82,5 +82,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“My PC says another device has the same address”",
+    "topic": "DHCP"
+  }
 }

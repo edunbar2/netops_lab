@@ -88,5 +88,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“Nothing works since the security change”",
+    "topic": "ARP inspection"
+  }
 }

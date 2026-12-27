@@ -33,6 +33,18 @@ def request_url(server_url: str, path: str) -> str:
     return f"{server_url.rstrip('/')}/{path.lstrip('/')}"
 
 
+def explain_request_error(error: Exception) -> str:
+    if isinstance(error, requests.HTTPError):
+        try:
+            reason = error.response.json()["message"]
+        except (ValueError, KeyError, TypeError):
+            reason = error.response.reason
+        return f"GNS3 API returned HTTP {error.response.status_code}: {reason}"
+    if isinstance(error, requests.RequestException):
+        return f"Could not reach GNS3 server: {error}"
+    return str(error)
+
+
 def send_gns3_request(method: str, server_url: str, path: str, **kwargs) -> Any:
     """Send one request for the command line, which explains problems and stops if the server is unreachable."""
     url = request_url(server_url, path)
@@ -62,7 +74,7 @@ def create_node(
         payload = {
             "name": name,
             "node_type": "vpcs",
-            "compute_id": template.get("compute_id", "local"),
+            "compute_id": template.get("compute_id") or "local",
             "x": x,
             "y": y,
             "properties": {},
@@ -103,6 +115,18 @@ def set_node_console_type(server_url: str, project_id: str, node_id: str, consol
     return send_gns3_request(
         "PUT", server_url, f"/v2/projects/{project_id}/nodes/{node_id}", json={"console_type": console_type}
     )
+
+
+def delete_project(server_url: str, project_id: str) -> None:
+    """Remove a project with all its devices. A project that is already gone is fine."""
+    for method in ("DELETE", "GET"):
+        try:
+            request_json(method, server_url, f"/v2/projects/{project_id}")
+        except requests.HTTPError as exc:
+            if exc.response.status_code == 404:
+                return
+            raise
+    raise RuntimeError("GNS3 accepted the request, but the project is still on the server.")
 
 
 def read_node(server_url: str, project_id: str, node_id: str) -> Dict[str, Any]:

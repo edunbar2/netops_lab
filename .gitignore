@@ -20,3 +20,6 @@ __MACOSX/
 .pytest_cache/
 .ruff_cache/
 .coverage
+
+# Progress and notes of the learning site
+/data/

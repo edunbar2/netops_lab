@@ -1,0 +1,8 @@
+{
+  "name": "Security Foundations",
+  "summary": "SSH keys, firewalls, least privilege, patching and suspicious logs.",
+  "color": "#7f56e3",
+  "leads_to": [
+    "secure-enclave-networking"
+  ]
+}

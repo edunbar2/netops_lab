@@ -10,7 +10,7 @@ Existing 3.x generated labs and local metadata remain supported.
 
 | Directory | What it holds |
 | --- | --- |
-| `netops_labs/` | The app. `catalog`, `gns3`, `consoles`, `labs` and `workspace` make up the generator; `desktop` is the window, and `legacy_tk` the older Tk window kept as a fallback. |
+| `netops_labs/` | The app. `catalog`, `gns3`, `consoles`, `labs` and `workspace` make up the generator; `learning` and `web` are the service behind the learning site; `desktop` is the window, and `legacy_tk` the older Tk window kept as a fallback. |
 | `launchers/` | Start files for macOS, Linux and Windows. |
 | `install/` | First-run setup and the requirements files. |
 | `tools/` | Catalog checks and package builds. |

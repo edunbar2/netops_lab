@@ -84,5 +84,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“I can’t log in to the router over SSH”",
+    "topic": "SSH"
+  }
 }

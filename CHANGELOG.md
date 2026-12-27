@@ -9,11 +9,14 @@
 - A test checks that every lab names ports that its devices have.
 - Fixed the ASAv cables in `firewall_edge_asav`, `security_hardening_lab_iosv` and both `security_policy_depth_lab` topologies. They were one port off, because the first adapter is the management port.
 - The VLAN trunk hardening lab now runs on IOSvL2 switches, in the new `campus_dual_core_iosvl2` topology. With the IOL2 image its final pings failed. The switches take about 4 minutes to start.
-- The other 21 labs with HSRP or a port-channel on IOL2 switches moved to IOSvL2 too, because that image loses HSRP hellos and leaks VLANs out of port-channels. The new `ccna_small_switched_lan_iosvl2` topology serves the LACP lab. The copies marked "IOSv Legacy", which also use IOSv routers, are unchanged.
+- The other 21 labs with HSRP or a port-channel on IOL2 switches moved to IOSvL2 too, because that image loses HSRP hellos and leaks VLANs out of port-channels. The copies marked "IOSv Legacy", which also use IOSv routers, are unchanged.
 - The change window lab keeps its archive in `flash0:`, because IOSvL2 has no `unix:` file system.
 - The two PAT overload labs, and their IOSv copies, now start broken. IOS adds `overload` by itself when a NAT rule names an interface, so they used to work from the start. They now use a pool with one address and two inside hosts.
 - The ISP routers in the GRE and NAT labs no longer have routes to the private office networks. With those routes, the PCs could reach each other or the internet without the tunnel or NAT, which hid the fault.
 - In the static NAT lab, the ISP can now reach the public address 203.0.113.50, so the mapping can be tested from outside. The answer configs now contain the correct mapping.
+- The basic LACP lab and its IOSv copy now have a second switch. The port-channel used to connect to two PCs, so LACP had no partner. They use the new `ccna_two_switch_lacp` topologies.
+- `firewall_edge_asav`: the ASAv now has routes to the inside PC and DMZ server networks, and its NAT rule covers the inside PC. The outside router no longer has a route to the inside network, which hid a missing NAT rule.
+- The static NAT lab explains the router's question about child entries, and the VLAN trunk lab says to wait before the final pings.
 - The symptoms of the GRE labs now describe what the PCs see.
 - `--console-timeout` now also covers the time a router or switch needs to reach its prompt. That wait was fixed at 240 seconds, which is close to what IOSvL2 needs.
 - The notice that an OSPF router ID applies after a restart is no longer listed as a rejected command.

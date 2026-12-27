@@ -65,6 +65,33 @@ class RenderedConfigTests(unittest.TestCase):
                         pat_labs.add(scenario_id.removesuffix("_iosv"))
         self.assertEqual(pat_labs, {"svc_pat_missing_overload", "ccna_svc_pat_overload_missing"})
 
+    def test_asav_reaches_the_networks_behind_its_neighbors(self):
+        for scenario_id in ("sec_asav_nat_missing", "sec_asav_acl_blocks_icmp", "sec_asav_default_route_wrong"):
+            starting, finished = self.labs[scenario_id]
+            self.assertNotRegex(starting["OUTSIDE_R"], r"ip route 10\.10\.1[01]\.")
+            for config in (starting["ASAV1"], finished["ASAV1"]):
+                self.assertIn("\nroute inside 10.10.11.0 255.255.255.0 10.10.10.254\n", config)
+                self.assertIn("\nroute dmz 10.10.21.0 255.255.255.0 10.10.20.254\n", config)
+            self.assertIn(" subnet 10.10.10.0 255.255.254.0\n nat (inside,outside)", finished["ASAV1"])
+
+    def test_lacp_ports_connect_to_another_switch(self):
+        for scenario_id, scenario in self.catalog["scenarios"].items():
+            topology = self.catalog["topologies"][scenario["topology"]]
+            for device, config in self.labs[scenario_id][1].items():
+                if "\n channel-group " not in config:
+                    continue
+                members = re.findall(r"^interface \D+\d+/(\d)\n(?: .*\n)*? channel-group", config, re.MULTILINE)
+                self.assertTrue(members, f"{scenario_id} {device}")
+                for port in map(int, members):
+                    peers = [
+                        link[other]
+                        for link in topology["links"]
+                        for side, other in ("ab", "ba")
+                        if link[side] == device and link[f"{side}_adapter"] == port
+                    ]
+                    self.assertEqual(len(peers), 1, f"{scenario_id} {device}")
+                    self.assertIn("\n channel-group ", self.labs[scenario_id][1][peers[0]], f"{scenario_id} {device}")
+
     def test_the_isp_can_reach_the_static_nat_address(self):
         for scenario_id in ("svc_static_nat_wrong_inside_local", "svc_static_nat_wrong_inside_local_iosv"):
             starting, finished = self.labs[scenario_id]

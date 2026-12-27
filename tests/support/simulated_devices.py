@@ -124,6 +124,11 @@ class CiscoDevice(Device):
             self.lab.vlans[self.interface] = int(words[3])
 
     def _show(self, command: str) -> List[str]:
+        command, _, wanted = command.partition(" | include ")
+        rows = self._show_all(command)
+        return [row for row in rows if re.search(wanted, row, re.IGNORECASE)] if wanted else rows
+
+    def _show_all(self, command: str) -> List[str]:
         if command.startswith(("terminal", "write", "copy")):
             return ["Building configuration...", "[OK]"] if command.startswith("write") else []
         if self.name == "SW1" and re.match(r"sh\w* int\w* status$", command):
@@ -133,7 +138,10 @@ class CiscoDevice(Device):
                 rows.append(
                     f"{port.replace('Ethernet', 'Et'):<10}{name:<19}{'connected':<13}{vlan:<11}auto   auto unknown"
                 )
-            return [*rows, f"{'Et0/3':<10}{'unused':<19}{'connected':<13}{'1':<11}auto   auto unknown"]
+            for port in ("Et0/3", *(f"Et{slot}/{number}" for slot in range(1, 8) for number in range(4))):
+                name = "unused" if port == "Et0/3" else ""
+                rows.append(f"{port:<10}{name:<19}{'connected':<13}{'1':<11}auto   auto unknown")
+            return rows
         if self.name == "SW1" and re.match(r"sh\w* vlan( br\w*)?$", command):
             rows = ["", "VLAN Name                             Status    Ports"]
             rows.append("---- -------------------------------- --------- -------------------------------")

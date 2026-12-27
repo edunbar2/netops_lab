@@ -1,10 +1,16 @@
-"""Start the learning site: python -m netops_labs.web"""
+"""Start the learning site: python -m netops_labs.web
+
+Every option can also come from the environment, which is how the container is set up.
+"""
 
 from __future__ import annotations
 
 import argparse
+import os
+import re
 import sys
 from pathlib import Path
+from typing import Optional, Sequence
 
 try:
     import uvicorn
@@ -22,23 +28,70 @@ except ImportError as exc:
 from netops_labs.catalog.loader import apply_template_overrides, load_catalog
 from netops_labs.gns3.client import GNS3_DEFAULT
 from netops_labs.gns3.servers import ServerList
+from netops_labs.learning.backup import DEFAULT_INSTANCE, Backups, BackupSchedule, finish_restore
 from netops_labs.paths import APP_DIR, USER_APP_DIR
 from netops_labs.settings import load_settings
 
+# A page that is waiting keeps its console open, and proxies close connections that stay silent.
+SECONDS_BETWEEN_PINGS = 20
+# Open consoles would otherwise hold up a restart.
+SECONDS_TO_STOP = 5
 
-def main() -> int:
+
+def read_options(arguments: Optional[Sequence[str]] = None) -> argparse.Namespace:
+    env = os.environ
     parser = argparse.ArgumentParser(prog="python -m netops_labs.web", description="Start the NetOps Labs site.")
-    parser.add_argument("--host", default="127.0.0.1", help="Address to listen on. Default: only this computer.")
-    parser.add_argument("--port", type=int, default=8600, help="Default: 8600.")
+    parser.add_argument(
+        "--host",
+        default=env.get("NETOPS_HOST") or "127.0.0.1",
+        help="Address to listen on. Default: only this computer. [NETOPS_HOST]",
+    )
+    parser.add_argument("--port", type=int, default=env.get("NETOPS_PORT") or 8600, help="Default: 8600. [NETOPS_PORT]")
     parser.add_argument(
         "--allowed-host",
         action="append",
-        default=[],
-        help="A name or address that people type in their browser to reach the site from another computer. Repeatable.",
+        help="A name or address that people type in their browser to reach the site from another computer. Repeatable. "
+        "[NETOPS_ALLOWED_HOSTS, separated by commas]",
     )
-    parser.add_argument("--server", help="Use this GNS3 server instead of the ones in the settings.")
-    parser.add_argument("--data-dir", type=Path, default=USER_APP_DIR / "data", help="Where progress is kept.")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--server",
+        default=env.get("NETOPS_GNS3_SERVER"),
+        help="Use this GNS3 server instead of the ones in the settings. [NETOPS_GNS3_SERVER]",
+    )
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=env.get("NETOPS_DATA_DIR") or USER_APP_DIR / "data",
+        help="Where progress is kept. [NETOPS_DATA_DIR]",
+    )
+    parser.add_argument(
+        "--backup-dir",
+        type=Path,
+        default=env.get("NETOPS_BACKUP_DIR"),
+        help="An existing folder for nightly copies, best on another disk. Default: no backups. [NETOPS_BACKUP_DIR]",
+    )
+    parser.add_argument(
+        "--instance",
+        default=env.get("NETOPS_INSTANCE") or "",
+        help="A short name for this site, such as home. It is part of the names of its labs and backups. "
+        "[NETOPS_INSTANCE]",
+    )
+    options = parser.parse_args(arguments)
+    if options.instance and not re.fullmatch(r"[a-z0-9-]{1,20}", options.instance):
+        parser.error("--instance can have up to 20 lowercase letters, digits and hyphens.")
+    if options.allowed_host is None:
+        options.allowed_host = [name.strip() for name in env.get("NETOPS_ALLOWED_HOSTS", "").split(",") if name.strip()]
+    return options
+
+
+def this_build() -> str:
+    """Name the version, and in a container also the commit it was built from."""
+    version = (APP_DIR / "VERSION").read_text(encoding="utf-8").strip()
+    return f"{version} {os.environ.get('NETOPS_BUILD', '')}".strip()
+
+
+def main() -> int:
+    args = read_options()
 
     settings = load_settings()
     if args.server or not (settings.get("gns3_servers") or settings.get("gns3_server")):
@@ -51,9 +104,32 @@ def main() -> int:
         print(exc, file=sys.stderr)
         return 2
 
-    app = create_app(catalog, servers, settings, args.data_dir, APP_DIR / "web" / "build", args.allowed_host)
+    if finish_restore(args.data_dir):
+        print("The database was restored from a backup.")
+    schedule = None
+    if args.backup_dir:
+        schedule = BackupSchedule(Backups(args.data_dir, args.backup_dir, args.instance or DEFAULT_INSTANCE))
+        schedule.back_up_before_update(this_build())
+
+    app = create_app(
+        catalog,
+        servers,
+        settings,
+        args.data_dir,
+        APP_DIR / "web" / "build",
+        args.allowed_host,
+        args.instance,
+        schedule,
+    )
     print(f"NetOps Labs is starting at http://{args.host}:{args.port}")
-    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    uvicorn.run(
+        app,
+        host=args.host,
+        port=args.port,
+        log_level="warning",
+        ws_ping_interval=SECONDS_BETWEEN_PINGS,
+        timeout_graceful_shutdown=SECONDS_TO_STOP,
+    )
     return 0
 
 

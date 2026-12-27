@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netops-labs
+  labels:
+    app.kubernetes.io/name: netops-labs
+spec:
+  # The open consoles are in the memory of one pod, so there can only be one.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: netops-labs
+      app.kubernetes.io/component: site
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: netops-labs
+        app.kubernetes.io/component: site
+    spec:
+      automountServiceAccountToken: false
+      # Kubernetes would add variables named after every service, which could clash with the settings.
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: site
+          # The site's own kustomization.yaml says which version.
+          image: ghcr.io/edunbar2/netops-labs
+          env:
+            - {name: NETOPS_BACKUP_DIR, value: /backup}
+          ports:
+            - name: http
+              containerPort: 8600
+          envFrom:
+            - configMapRef:
+                name: netops-labs
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: backup, mountPath: /backup}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: netops-labs-data
+        - name: backup
+          persistentVolumeClaim:
+            claimName: netops-labs-backup
+        - name: tmp
+          emptyDir: {}

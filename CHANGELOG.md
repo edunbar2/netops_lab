@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - No more automatic installers
+
+- GitHub Actions no longer builds the Windows and Linux installers or the source zip, and no longer attaches them to releases, because the app is moving to a website that runs in a container. `tools/build_packages.py` can still build them by hand.
+
 ## Unreleased - First working part of the learning site
 
 - A site for the browser, the start of release 5.0: the CCNA Foundations track, a lesson about VLANs, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`. The desktop app is unchanged.

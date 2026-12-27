@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build NetOps Labs release artifacts.
 
-The script is intentionally stdlib-heavy so GitHub Actions can run it on all
-three hosted OS families with only PyInstaller added as a build dependency.
+The script is intentionally stdlib-heavy so it can run on Windows, macOS and
+Linux with only PyInstaller added as a build dependency.
 """
 
 from __future__ import annotations

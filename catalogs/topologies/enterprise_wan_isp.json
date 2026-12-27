@@ -46,7 +46,8 @@
             "neighbors": [
               {
                 "ip": "198.51.100.2",
-                "remote_as": 65000
+                "remote_as": 65000,
+                "next_hop_self": true
               },
               {
                 "ip": "198.51.100.6",
@@ -114,7 +115,8 @@
             "neighbors": [
               {
                 "ip": "198.51.100.1",
-                "remote_as": 65000
+                "remote_as": 65000,
+                "next_hop_self": true
               },
               {
                 "ip": "198.51.100.18",

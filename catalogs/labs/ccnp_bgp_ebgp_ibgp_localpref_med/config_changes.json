@@ -1,18 +1,6 @@
 {
   "data_patches": [
     {
-      "device": "ISP1",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "router bgp 65000\n neighbor 198.51.100.2 next-hop-self"
-    },
-    {
-      "device": "ISP2",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "router bgp 65000\n neighbor 198.51.100.1 next-hop-self"
-    },
-    {
       "device": "COMPA_EDGE1",
       "action": "set",
       "path": "vars.ospf_processes.0.lines",
@@ -42,18 +30,6 @@
     }
   ],
   "solution_data_patches": [
-    {
-      "device": "ISP1",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "router bgp 65000\n neighbor 198.51.100.2 next-hop-self"
-    },
-    {
-      "device": "ISP2",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "router bgp 65000\n neighbor 198.51.100.1 next-hop-self"
-    },
     {
       "device": "COMPA_EDGE1",
       "action": "set",

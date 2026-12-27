@@ -4,7 +4,7 @@
   "domain": "Virtualization",
   "topic": "VRF",
   "difficulty": "easy",
-  "symptom": "The server segment is isolated incorrectly because Ethernet0/1 is assigned to the wrong VRF.",
+  "symptom": "Users and servers should be kept apart, but USER_PC can ping SERVER_PC (10.20.20.101).",
   "faults": [
     {
       "device": "VRF_RTR",
@@ -37,8 +37,9 @@
     "An interface belongs to exactly one VRF, and its network exists only there. When you move an interface to another VRF, the router removes its IP address, so you have to set it again."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "show ip vrf interfaces lists the port to SERVER_PC in SERVERS, with its address.",
+    "USER_PC no longer reaches 10.20.20.101.",
+    "SERVER_PC still reaches the shared services at 10.30.30.101. It could do so before the fix as well, so that ping does not show the fault."
   ],
   "answer_key": {
     "root_cause": "Ethernet0/1 is placed in USERS VRF instead of SERVERS.",

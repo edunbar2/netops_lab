@@ -16,7 +16,7 @@
     {
       "device": "R1_CORE",
       "fault": "The backup static route has default administrative distance and wins over dynamic routing.",
-      "fix": "Set an appropriate higher administrative distance for a floating static route."
+      "fix": "Replace the static route with one that has a distance higher than OSPF, such as `ip route 10.140.200.0 255.255.255.0 10.140.12.2 250`."
     }
   ],
   "verification": [
@@ -46,7 +46,7 @@
   ],
   "answer_key": {
     "root_cause": "The backup static route has default administrative distance and wins over dynamic routing.",
-    "fix_summary": "Set an appropriate higher administrative distance for a floating static route.",
+    "fix_summary": "Replace the static route with one that has a distance higher than OSPF, such as `ip route 10.140.200.0 255.255.255.0 10.140.12.2 250`.",
     "verification": [
       "show ip route",
       "show ip protocols",

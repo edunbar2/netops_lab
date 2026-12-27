@@ -4,18 +4,19 @@
   "domain": "Virtualization",
   "topic": "VRF",
   "difficulty": "medium",
-  "symptom": "USERS and SERVERS VRFs cannot reach the shared services subnet.",
+  "symptom": "The USERS VRF cannot reach the shared services subnet. The SERVERS VRF can.",
   "faults": [
     {
       "device": "VRF_RTR",
-      "fault": "Static route leaking for USERS to SHARED is missing.",
-      "fix": "Restore the route leak to 10.30.30.0/24 for USERS."
+      "fault": "The USERS VRF does not import the routes that SHARED exports, so it has no route to 10.30.30.0/24.",
+      "fix": "Add `route-target import 65000:30` under `ip vrf USERS`."
     }
   ],
   "verification": [
     "show ip route vrf USERS",
     "show ip route vrf SHARED",
-    "show running-config | include ^ip route vrf"
+    "show ip vrf detail USERS",
+    "show running-config | section ip vrf"
   ],
   "exam_blueprints": [
     "ENCOR"
@@ -33,20 +34,22 @@
   ],
   "hints": [
     "USERS and SERVERS both need the shared network 10.30.30.0/24, which is in another VRF. Compare what the two tables know about it.",
-    "On VRF_RTR, run “show running-config | include ip route vrf” and compare the lines for USERS and SERVERS. Which network does only one of them have a route to? After your change, run the command again and check that both have it.",
-    "VRFs don’t see each other’s networks. A static route can build a bridge from one to another, and it is needed in both directions, for the request and for the answer."
+    "On VRF_RTR, run “show ip route vrf USERS” and “show ip route vrf SERVERS”. Then run “show running-config | section ip vrf” and compare the “route-target” lines of the two VRFs. After your change, a route can take a minute to appear.",
+    "VRFs don’t see each other’s networks. A route target is a label: a VRF puts it on the routes that it exports, and another VRF takes in only the routes with a label that it imports. It has to work in both directions, for the request and for the answer."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "show ip route vrf USERS has a BGP route to 10.30.30.0/24. It can take a minute to appear.",
+    "USER_PC reaches 10.30.30.101.",
+    "USER_PC still does not reach 10.20.20.101."
   ],
   "answer_key": {
-    "root_cause": "Static route leaking for USERS to SHARED is missing.",
-    "fix_summary": "Restore the route leak to 10.30.30.0/24 for USERS.",
+    "root_cause": "The USERS VRF does not import the routes that SHARED exports, so it has no route to 10.30.30.0/24.",
+    "fix_summary": "Add `route-target import 65000:30` under `ip vrf USERS`.",
     "verification": [
       "show ip route vrf USERS",
       "show ip route vrf SHARED",
-      "show running-config | include ^ip route vrf"
+      "show ip vrf detail USERS",
+      "show running-config | section ip vrf"
     ]
   },
   "qa_status": "reviewed",

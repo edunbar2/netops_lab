@@ -90,6 +90,8 @@ class PracticeTab(WorkspaceTab):
         self.practice_notes.setPlaceholderText(
             "Record observations, commands tried, likely causes, and verification notes here."
         )
+        # Without a lab there is no folder to save notes in.
+        self.practice_notes.setReadOnly(True)
         right_layout.addWidget(self.practice_notes, 1)
         splitter.addWidget(right)
         splitter.setSizes([700, 700])
@@ -120,14 +122,7 @@ class PracticeTab(WorkspaceTab):
         self.practice_state = (
             read_json(path) if path and path.exists() else {"schema_version": "3.0-beta2", "status": "not_started"}
         )
-        notes_path = self.practice_notes_path()
-        if notes_path and notes_path.exists():
-            try:
-                self.practice_notes.setPlainText(notes_path.read_text(encoding="utf-8"))
-            except Exception:
-                self.practice_notes.setPlainText("")
-        else:
-            self.practice_notes.setPlainText("")
+        self.load_practice_notes()
         summary_path = self.practice_summary_path()
         if summary_path and summary_path.exists():
             try:
@@ -136,6 +131,20 @@ class PracticeTab(WorkspaceTab):
                 self.practice_summary.setMarkdown("# Summary\n\nCould not read practice summary.")
         else:
             self.practice_summary.setMarkdown("# Summary\n\nNo practice summary has been created yet.")
+        self.populate_practice_workspace()
+
+    def load_practice_notes(self) -> None:
+        path = self.practice_notes_path()
+        self.practice_notes.setPlainText("")
+        self.practice_notes.setReadOnly(path is None)
+        if not path or not path.exists():
+            return
+        try:
+            self.practice_notes.setPlainText(path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            # Stay read-only, so that saving cannot replace notes that are not on screen.
+            self.practice_notes.setReadOnly(True)
+            QMessageBox.warning(self, "Could not read notes", f"{path} was left unchanged.\n\n{exc}")
 
     def save_practice_state(self) -> None:
         path = self.practice_state_path()
@@ -146,12 +155,32 @@ class PracticeTab(WorkspaceTab):
         except Exception as exc:
             self.main_window.statusBar().showMessage(f"Could not save practice state: {exc}")
 
+    def keep_unsaved_notes(self) -> bool:
+        """Save edited notes before they leave the screen. Return False to stay on the current lab."""
+        path = self.practice_notes_path()
+        if not path or not self.practice_notes.document().isModified():
+            return True
+        try:
+            path.write_text(self.practice_notes.toPlainText(), encoding="utf-8")
+            self.practice_notes.document().setModified(False)
+            return True
+        except Exception as exc:
+            response = QMessageBox.question(
+                self,
+                "Could not save notes",
+                f"Your notes could not be saved: {exc}\n\nContinue and lose the unsaved changes?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            return response == QMessageBox.Yes
+
     def save_practice_notes(self) -> None:
         path = self.practice_notes_path()
-        if not path:
+        if not path or self.practice_notes.isReadOnly():
             return
         try:
             path.write_text(self.practice_notes.toPlainText(), encoding="utf-8")
+            self.practice_notes.document().setModified(False)
             self.main_window.statusBar().showMessage("Practice notes saved.")
         except Exception as exc:
             QMessageBox.warning(self, "Could not save notes", str(exc))
@@ -166,6 +195,7 @@ class PracticeTab(WorkspaceTab):
         self.practice_state.setdefault("started_at", now)
         self.practice_state["last_started_at"] = now
         self.practice_state["status"] = "in_progress"
+        self.practice_state.pop("ended_at", None)
         self.save_practice_state()
         self.populate_practice_workspace()
         self.workspace.select_workspace_tab("Guided Learning")

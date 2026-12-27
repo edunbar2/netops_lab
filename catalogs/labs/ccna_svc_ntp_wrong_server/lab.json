@@ -85,5 +85,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“The times in the router logs are wrong”",
+    "topic": "NTP"
+  }
 }

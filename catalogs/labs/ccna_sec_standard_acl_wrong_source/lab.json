@@ -87,5 +87,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“You blocked the wrong people”",
+    "topic": "Standard ACLs"
+  }
 }

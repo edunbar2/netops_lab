@@ -107,5 +107,9 @@
   "coaching_notes": [
     "Wrong interface direction is the most common ACL bug.",
     "Always include required implicit/explicit permit paths to avoid overblocking."
-  ]
+  ],
+  "learner": {
+    "title": "Where to place an ACL",
+    "topic": "ACLs"
+  }
 }

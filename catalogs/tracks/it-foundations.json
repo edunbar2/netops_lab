@@ -1,0 +1,10 @@
+{
+  "name": "IT Foundations",
+  "summary": "How computers, networks and services fit together.",
+  "color": "#2f6bff",
+  "leads_to": [
+    "linux-foundations",
+    "troubleshooting-foundations",
+    "security-foundations"
+  ]
+}

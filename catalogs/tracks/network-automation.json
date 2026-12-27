@@ -1,0 +1,6 @@
+{
+  "name": "Network Automation",
+  "summary": "Ansible for RHEL servers and Cisco switches, then Python and APIs.",
+  "color": "#e0b400",
+  "leads_to": []
+}

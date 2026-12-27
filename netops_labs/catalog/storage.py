@@ -6,6 +6,8 @@ The folder has one directory per lab, so a lab can be added or edited on its own
     device_templates.json           the GNS3 template behind each kind of device
     topologies/<topology>.json      devices and cables, shared by labs
     study_plans/<plan>.json         an ordered list of labs
+    tracks/<track>.json             a learning path on the site: modules of lessons and labs
+    lessons/<lesson>.md             a page that explains an idea, see lesson_file.py
     labs/<lab>/lab.json             what the lab is about, its faults, hints and answers
     labs/<lab>/config_changes.json  how the starting and finished configs differ from the topology
     labs/<lab>/walkthrough.md       the steps, if they have been written
@@ -21,6 +23,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
+from netops_labs.catalog.lesson_file import LessonError, parse_lesson
 from netops_labs.catalog.walkthrough_file import WalkthroughError, parse_walkthrough
 
 SHARED_FILE = "catalog.json"
@@ -62,6 +65,8 @@ def read_catalog(path: Path) -> Dict[str, Any]:
     catalog["topologies"] = _read_folder(path / "topologies")
     catalog["scenarios"] = _read_labs(path / "labs")
     catalog["study_plans"] = _read_folder(path / "study_plans")
+    catalog["tracks"] = _read_folder(path / "tracks")
+    catalog["lessons"] = _read_lessons(path / "lessons")
     return catalog
 
 
@@ -79,6 +84,16 @@ def _read_object(path: Path) -> Dict[str, Any]:
 
 def _read_folder(folder: Path) -> Dict[str, Any]:
     return {file.stem: _read_object(file) for file in sorted(folder.glob("*.json"))}
+
+
+def _read_lessons(folder: Path) -> Dict[str, Any]:
+    lessons = {}
+    for file in sorted(folder.glob("*.md")):
+        try:
+            lessons[file.stem] = parse_lesson(file.read_text(encoding="utf-8"))
+        except LessonError as exc:
+            raise CatalogError(f"{file}: {exc}") from exc
+    return lessons
 
 
 def _read_labs(folder: Path) -> Dict[str, Any]:

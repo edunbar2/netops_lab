@@ -86,5 +86,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“My login doesn’t work on the router”",
+    "topic": "Local users"
+  }
 }

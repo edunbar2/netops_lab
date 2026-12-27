@@ -86,5 +86,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“We added a router, but nobody can use it”",
+    "topic": "OSPF"
+  }
 }

@@ -80,5 +80,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "Keep guests off the internal network",
+    "topic": "Wireless"
+  }
 }

@@ -84,5 +84,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“Why is all our traffic on the slow link?”",
+    "topic": "Floating routes"
+  }
 }

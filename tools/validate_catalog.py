@@ -106,6 +106,7 @@ class CatalogValidator:
         self.validate_top_level_shape()
         self.validate_scenarios()
         self.validate_study_path_coverage()
+        self.validate_tracks()
         self.report.stats.setdefault("error_count", len(self.report.errors))
         self.report.stats.setdefault("warning_count", len(self.report.warnings))
         return self.report
@@ -305,6 +306,37 @@ class CatalogValidator:
                 "derived_platform_values": derived_platform_count,
             }
         )
+
+    def validate_tracks(self) -> None:
+        """Check that the site's learning paths only name labs, lessons and tracks that exist."""
+        tracks = self.catalog.get("tracks", {})
+        lessons = self.catalog.get("lessons", {})
+        for track_id, track in tracks.items():
+            path = f"tracks.{track_id}"
+            for field_name in ("name", "summary", "color"):
+                if not track.get(field_name):
+                    self.report.add("error", f"{path}.{field_name}", "Missing.")
+            for next_track in as_list(track.get("leads_to")):
+                if next_track not in tracks:
+                    self.report.add("error", f"{path}.leads_to", f"Unknown track '{next_track}'.")
+            items = [item for module in as_list(track.get("modules")) for item in as_list(module.get("items"))]
+            items += [{"lab": lab_id} for lab_id in as_list(track.get("extra_practice"))]
+            seen: set[str] = set()
+            for item in items:
+                ((kind, item_id),) = item.items() if len(item) == 1 else (("", ""),)
+                if item_id not in {"lab": self.scenarios, "lesson": lessons}.get(kind, {}):
+                    self.report.add("error", path, f"Unknown item {item}.", 'Use {"lab": id} or {"lesson": id}.')
+                elif item_id in seen:
+                    self.report.add("error", path, f"The {kind} '{item_id}' is listed twice.")
+                elif kind == "lab" and not self.scenarios[item_id].get("learner"):
+                    self.report.add(
+                        "error", f"scenarios.{item_id}.learner", "A lab in a track needs a title and topic."
+                    )
+                seen.add(item_id)
+        for lab_id, lab in self.scenarios.items():
+            lesson = (lab.get("learner") or {}).get("lesson")
+            if lesson and lesson not in lessons:
+                self.report.add("error", f"scenarios.{lab_id}.learner.lesson", f"Unknown lesson '{lesson}'.")
 
     def validate_build_lab(self, path: str, scenario: Dict[str, Any], topology: Dict[str, Any]) -> None:
         """Check that a build lab leaves something to build, on devices that exist."""

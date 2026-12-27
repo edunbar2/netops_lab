@@ -195,7 +195,7 @@ def write_app_config(server: str, host_type: str, output_dir: str, theme: str, o
     config.update({
         "gns3_server": server,
         "catalog_path": "catalogs/ccnp_encor_lab_catalog.json",
-        "generator_path": "gns3_ccnp_lab_generator.py",
+        "generator_path": "netops_labs",
         "output_dir": output_dir,
         "host_type": host_type,
         "theme": theme,

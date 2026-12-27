@@ -3,11 +3,11 @@
 These plans are stored in the catalog under `study_plans` and can be listed from the CLI.
 
 ```bash
-./gns3_ccnp_lab_generator.py --list-study-plan encor-core
-./gns3_ccnp_lab_generator.py --list-study-plan encor-complete
-./gns3_ccnp_lab_generator.py --list-study-plan rhel9-operations
-./gns3_ccnp_lab_generator.py --list-study-plan secure-enclave-networking
-./gns3_ccnp_lab_generator.py --list-study-plan network-troubleshooting
+python3 -m netops_labs --list-study-plan encor-core
+python3 -m netops_labs --list-study-plan encor-complete
+python3 -m netops_labs --list-study-plan rhel9-operations
+python3 -m netops_labs --list-study-plan secure-enclave-networking
+python3 -m netops_labs --list-study-plan network-troubleshooting
 ```
 
 ## ENCOR Core Practical Path

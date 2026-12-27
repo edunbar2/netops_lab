@@ -16,8 +16,8 @@ These CCNA foundation labs are intentionally not added to ENCOR. ENCOR remains f
 ## Study plans
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py --list-study-plan ccna-core
-python3 ./gns3_ccnp_lab_generator.py --list-study-plan ccna-complete
+python3 -m netops_labs --list-study-plan ccna-core
+python3 -m netops_labs --list-study-plan ccna-complete
 ```
 
 Both plans are available in the GUI study-plan selector.

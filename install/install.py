@@ -18,8 +18,8 @@ INSTALL_DIR = Path(__file__).resolve().parent
 APP_DIR = INSTALL_DIR.parent
 REQUIREMENTS = INSTALL_DIR / "requirements.txt"
 SETUP_SCRIPT = INSTALL_DIR / "setup_environment.py"
-QT_GUI_SCRIPT = APP_DIR / "gns3_ccnp_lab_gui_qt.py"
-TK_GUI_SCRIPT = APP_DIR / "gns3_ccnp_lab_gui.py"
+QT_GUI_PACKAGE = APP_DIR / "netops_labs" / "desktop"
+TK_GUI_PACKAGE = APP_DIR / "legacy_tk"
 
 
 def yes_no(prompt: str, default: bool = True) -> bool:
@@ -72,16 +72,16 @@ def run_setup(args: argparse.Namespace) -> None:
 
 
 def launch_gui_if_requested(launch_gui: bool, assume_yes: bool, legacy_tk: bool = False) -> None:
-    gui_script = TK_GUI_SCRIPT if legacy_tk else QT_GUI_SCRIPT
+    package = TK_GUI_PACKAGE if legacy_tk else QT_GUI_PACKAGE
     label = "legacy Tk GUI" if legacy_tk else "PySide6 Qt GUI"
-    if not gui_script.exists():
-        print(f"Requested {label}, but {gui_script.name} was not found.")
+    if not package.exists():
+        print(f"Requested {label}, but {package} was not found.")
         return
     should_launch = launch_gui or (not assume_yes and yes_no(f"Launch the {label} now?", False))
     if not should_launch:
         return
     print(f"\nLaunching {label}...")
-    subprocess.Popen([sys.executable, str(gui_script)], cwd=str(APP_DIR))
+    subprocess.Popen([sys.executable, "-m", ".".join(package.relative_to(APP_DIR).parts)], cwd=str(APP_DIR))
 
 def run_environment_check() -> int:
     """Conservative installer check mode."""
@@ -89,8 +89,8 @@ def run_environment_check() -> int:
     checks = []
     checks.append(("requirements.txt", REQUIREMENTS.exists()))
     checks.append(("setup_environment.py", SETUP_SCRIPT.exists()))
-    checks.append(("Qt GUI", QT_GUI_SCRIPT.exists()))
-    checks.append(("legacy Tk GUI", TK_GUI_SCRIPT.exists()))
+    checks.append(("Qt GUI", QT_GUI_PACKAGE.exists()))
+    checks.append(("legacy Tk GUI", TK_GUI_PACKAGE.exists()))
     checks.append(("catalog", (APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json").exists()))
     local_cfg = APP_DIR / "config" / "app_config.local.json"
     example_cfg = APP_DIR / "config" / "app_config.example.json"
@@ -138,7 +138,8 @@ def main() -> int:
     parser.add_argument("-y", "--yes", action="store_true", help="Accept installer defaults where possible")
     args = parser.parse_args()
 
-    print("NetOps Labs 4.0.1 installer")
+    version = (APP_DIR / "VERSION").read_text(encoding="utf-8").strip()
+    print(f"NetOps Labs {version} installer")
     print("=================================")
     print(f"Application directory: {APP_DIR}")
     print(f"Python: {sys.executable}")
@@ -156,8 +157,8 @@ def main() -> int:
     launch_gui_if_requested(args.launch_gui, args.yes, args.legacy_tk)
 
     print("\nInstall/setup complete.")
-    print("Default GUI for the 3.0 line is the PySide6 Qt interface: python3 gns3_ccnp_lab_gui_qt.py")
-    print("Legacy Tk GUI remains available with: python3 gns3_ccnp_lab_gui.py")
+    print("Default GUI for the 3.0 line is the PySide6 Qt interface: python3 -m netops_labs.desktop")
+    print("Legacy Tk GUI remains available with: python3 -m legacy_tk")
     print("Default generation behavior now starts nodes, pushes Cisco configs, and pushes supported endpoint configs.")
     print("Disable endpoint push with --no-push-endpoints / --skip-endpoints or by clearing it in the GUI settings.")
     return 0

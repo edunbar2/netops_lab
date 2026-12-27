@@ -4,13 +4,13 @@
 The 3.0 alpha line uses the PySide6/Qt GUI as the primary interface. Start it with:
 
 ```bash
-python3 gns3_ccnp_lab_gui_qt.py
+python3 -m netops_labs.desktop
 ```
 
 The legacy Tk GUI remains available during the transition:
 
 ```bash
-python3 gns3_ccnp_lab_gui.py
+python3 -m legacy_tk
 ```
 
 The Qt GUI is intended to become the foundation for guided learning, richer Lab Workspace views, topology-map tables, config inspection, validation reporting, and future side-by-side config comparison.
@@ -109,16 +109,16 @@ The Settings tab contains path/server settings, generation options, the theme se
 
 ## Catalog validation
 
-Use **Validate Catalog** in the Settings tab to run `scripts/validate_catalog.py` against the selected catalog. This checks metadata consistency for required fields, topology references, legacy markers, uncommon values, and one-off tags.
+Use **Validate Catalog** in the Settings tab to run `tools/audit_catalog_filters.py` against the selected catalog. This checks metadata consistency for required fields, topology references, legacy markers, uncommon values, and one-off tags.
 
 
 ## 1.7.3 startup theme fix
 
-Themes selected by `install.py` or `scripts/setup_environment.py` now apply during GUI startup. Custom themes no longer need to be toggled manually after boot.
+Themes selected by `install/install.py` or `install/setup_environment.py` now apply during GUI startup. Custom themes no longer need to be toggled manually after boot.
 
 ## 1.7.2 installer and endpoint push default
 
-New users should run `python3 install.py` before launching the GUI. The installer creates local configuration, can discover GNS3 templates, and can run the readiness check.
+New users should run `python3 install/install.py` before launching the GUI. The installer creates local configuration, can discover GNS3 templates, and can run the readiness check.
 
 The GUI now enables **Push supported endpoints** by default for new settings. Clear this checkbox if you want the generator to create files under `endpoint_setup/` without trying to push those endpoint configs over the console.
 
@@ -140,7 +140,7 @@ The workspace also includes a read-only config viewer. Use the config set select
 
 Blank topology generation remains available for advanced users under **Advanced Tools**. Blank topology output now includes `topology_map.md`, `generation_summary.md`, and `metadata.json`, but does not pretend to be a guided troubleshooting lab.
 
-The Settings area includes **Audit Labs**, which runs `scripts/audit_labs.py` to check catalog/topology/interface consistency without contacting GNS3.
+The Settings area includes **Audit Labs**, which runs `tools/audit_labs.py` to check catalog/topology/interface consistency without contacting GNS3.
 
 
 ## 3.0 alpha4 lifecycle highlights

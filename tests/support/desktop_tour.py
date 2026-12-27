@@ -52,7 +52,7 @@ def clean(text: str) -> str:
         text = text.replace(actual, placeholder)
     text = re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", "<time>", text)
     # The two layouts start the generator differently but with the same options.
-    return re.sub(r"(-u )(<app>/gns3_ccnp_lab_generator\.py|-m netops_labs\.cli)", r"\1<generator>", text)
+    return re.sub(r"(-u )(<app>/gns3_ccnp_lab_generator\.py|-m netops_labs)", r"\1<generator>", text)
 
 
 def record_message(kind: str, answer: Any) -> Callable[..., Any]:

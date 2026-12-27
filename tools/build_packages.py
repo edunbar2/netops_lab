@@ -155,6 +155,8 @@ def pyinstaller_base(
         cmd.extend(["--onedir", "--contents-directory", "."])
     cmd.extend(
         [
+            "--paths",
+            str(ROOT),
             "--distpath",
             str(PYINSTALLER_DIST),
             "--workpath",
@@ -250,11 +252,11 @@ def build_pyinstaller_apps() -> Path:
     gui_name = gui_app_name()
     run(
         pyinstaller_base(gui_name, windowed=True, include_data=True, include_qt_svg=True)
-        + [str(ROOT / "gns3_ccnp_lab_gui_qt.py")]
+        + [str(ROOT / "netops_labs" / "desktop" / "__main__.py")]
     )
     run(
         pyinstaller_base(generator_name(), windowed=False, onefile=sys.platform == "darwin")
-        + [str(ROOT / "gns3_ccnp_lab_generator.py")]
+        + [str(ROOT / "netops_labs" / "__main__.py")]
     )
 
     gui_bundle = pyinstaller_gui_bundle(gui_name)

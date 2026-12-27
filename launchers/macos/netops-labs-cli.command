@@ -14,4 +14,4 @@ else
   exit 1
 fi
 
-exec "$PYTHON" "$APP_DIR/gns3_ccnp_lab_generator.py" "$@"
+exec "$PYTHON" -m netops_labs "$@"

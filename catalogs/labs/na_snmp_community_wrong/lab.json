@@ -34,9 +34,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended SNMP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "In SNMP, the community string works like a password. The monitoring in this company uses LABRO, so check what R1 expects.",
+    "On R1, run “show running-config | include snmp-server community” and compare the word with the documented one, letter by letter.",
+    "If the community is wrong, R1 stays silent and sends no error. RO after the name means that the reader may look but not change anything."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

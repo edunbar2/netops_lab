@@ -33,9 +33,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ACLs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "USER_EGRESS on EDGE_R should limit what users may send out. Read it from the top and see where a packet stops.",
+    "On EDGE_R, run “show access-lists USER_EGRESS”. Take a packet that shouldn’t be allowed, such as Telnet from 10.150.10.100, and find the first line that fits it.",
+    "The first line that fits decides, and everything below it is never read. So one broad “permit” at the top makes all the careful rules under it useless."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended BGP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Company A has two exits, COMPA_EDGE1 and COMPA_EDGE2. Compare how much each of them likes the routes that it gets from its provider.",
+    "Run “show ip bgp” on both and compare the LocPrf column. An empty field stands for 100. Then run “show route-map” on the router with the unusual number.",
+    "Local preference tells the routers of one company which exit to use, and the highest value wins. It is often set by a route map on routes that come in from the provider."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

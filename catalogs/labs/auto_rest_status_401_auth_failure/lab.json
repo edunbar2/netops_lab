@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended REST APIs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "You have a saved answer from an API. Its number tells you which kind of problem to look for, before you change anything.",
+    "On AUTOMATION_WS, run “python3 -m json.tool /root/lab/restconf_response.json” and read the status and the text. Then compare it with “show running-config | include username|ip http” on AUTO_R1.",
+    "Numbers that start with 4 mean that the request was wrong. With 401, the server was reached and understood you, but it doesn’t know who you are. So the address and the cable aren’t the problem."
   ],
   "expected_results": [
     "Structured data validates successfully.",

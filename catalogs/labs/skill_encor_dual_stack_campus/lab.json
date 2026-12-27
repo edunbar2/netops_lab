@@ -34,9 +34,9 @@
     "ping ipv6 <remote-ipv6>"
   ],
   "hints": [
-    "Treat IPv4 and IPv6 as separate control planes.",
-    "Do not assume IPv4 success proves IPv6 success.",
-    "Check OSPFv2 and OSPFv3 neighbor state separately."
+    "Treat IPv4 and IPv6 as two separate networks on the same cables. Test each one on its own and write down which of them already works.",
+    "On every router, run “show ip ospf neighbor” and then “show ipv6 ospf neighbor”. Compare how many neighbors each one shows. Do the same with “show ip route” and “show ipv6 route”.",
+    "Working IPv6 says nothing about IPv4, and the other way round. Each has its own routing process, its own neighbors and its own table, so finish one and then prove the other."
   ],
   "expected_results": [
     "IPv4 routes are present and reachable.",

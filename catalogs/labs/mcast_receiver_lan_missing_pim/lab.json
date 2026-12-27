@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The path to R2_RECEIVER is built, but the last step to the receivers is missing. Look at the port toward RECEIVER_A.",
+    "On R2_RECEIVER, run “show ip pim interface”. Which port of this router isn’t in the list? Compare it with R4_REMOTE, where the port to its receiver is listed.",
+    "The router needs PIM on the receiver port too, although no other router is there. Without it, the port isn’t part of multicast routing, and nothing is sent out of it."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

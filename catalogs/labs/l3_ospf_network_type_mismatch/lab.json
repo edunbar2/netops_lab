@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Both ends of a link have to agree on how OSPF treats it. Compare the two ports that connect R1_ABR and R3_AREA10.",
+    "Run “show ip ospf interface” on both routers. For that link, compare the Network Type and the Hello and Dead timers. What is different?",
+    "The network type decides whether a router looks for neighbors by itself, and how often it says hello. With a non-broadcast type, it waits until you name the neighbor. The timers have to match too."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

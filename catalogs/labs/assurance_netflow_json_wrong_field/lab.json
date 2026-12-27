@@ -29,9 +29,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Flexible NetFlow behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The report looks for a field by its name. Compare the name that it expects with the names in the file.",
+    "On AUTO_WS, run “python3 -m json.tool /root/lab/telemetry/netflow_summary.json” and list the field names of one flow. Which one holds the amount of data?",
+    "To a program, two names for the same thing are two different fields. You can rename the field in the data or teach the report the other name. Decide which side is easier to keep correct."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

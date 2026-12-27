@@ -49,9 +49,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Read all requirements before configuring any device.",
-    "Build a simple reachability matrix and configure the control plane before adding policy features.",
-    "Use the verification commands to prove each requirement instead of relying on a single ping."
+    "Make a small table before you type anything: every site, its networks, and which router leads there. You may not change ISP, so also find out what it already knows.",
+    "Run “show ip route static” on ISP to see where it sends traffic for each company network. Then go site by site: “show ip route” on the site’s router, and a ping from its PC to HQ_SERVER at 10.200.20.100.",
+    "Every ping needs a way there and a way back. Inside HQ, OSPF can pass the default route on to HQ_CORE. The static routes on HQ_EDGE2 should only be a backup, and they wait behind an OSPF route only if their distance is higher than 110."
   ],
   "expected_results": [
     "All stated requirements are configured.",

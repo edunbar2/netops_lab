@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { changeSession, messageOf, type Mode, type Session } from '#lib/api.ts';
+  import { changeSession, guidedLabsAddress, messageOf, type Mode, type Session } from '#lib/api.ts';
   import ChallengePanel from '#lib/components/ChallengePanel.svelte';
   import Consoles from '#lib/components/Consoles.svelte';
   import FinishDialog from '#lib/components/FinishDialog.svelte';
@@ -48,6 +48,11 @@
       problem = messageOf(error);
     }
   }
+  function askForGuided() {
+    askingForGuided = session.mode !== 'guided';
+    // On a narrow screen, the answer is in the other half.
+    if (askingForGuided) pane = 'steps';
+  }
   function toGuided() {
     askingForGuided = false;
     change({ mode: 'guided' });
@@ -69,20 +74,17 @@
       {/if}
       <div class="muted">{where}</div>
     </div>
-    {#if session.step_count}
-      <div class="choice" role="group" aria-label="Lab mode">
-        <button
-          type="button"
-          aria-pressed={session.mode === 'guided'}
-          onclick={() => (askingForGuided = session.mode !== 'guided')}>Guided</button
-        >
-        <button
-          type="button"
-          aria-pressed={session.mode === 'challenge'}
-          onclick={() => session.mode !== 'challenge' && change({ mode: 'challenge' })}>Challenge</button
-        >
-      </div>
-    {/if}
+    <div class="choice" role="group" aria-label="Lab mode">
+      <!-- Without written steps, the button still works and says why there is no Guided mode. -->
+      <button type="button" aria-pressed={session.mode === 'guided'} onclick={askForGuided}>
+        Guided{#if !session.step_count}<span class="not-yet">, not ready yet</span>{/if}
+      </button>
+      <button
+        type="button"
+        aria-pressed={session.mode === 'challenge'}
+        onclick={() => session.mode !== 'challenge' && change({ mode: 'challenge' })}>Challenge</button
+      >
+    </div>
     <ThemeButton />
     <button class="button primary" type="button" onclick={() => finishDialog.open()}>Finish lab</button>
     <div class="choice panes" role="group" aria-label="View">
@@ -97,11 +99,21 @@
     <h1>{lab.title}</h1>
     {#if askingForGuided}
       <div class="question" role="alert">
-        <p><b>Show the full walkthrough?</b> It tells you what is wrong and how to fix it.</p>
-        <div>
-          <button class="button primary" type="button" onclick={toGuided}>Show the steps</button>
-          <button class="button" type="button" onclick={() => (askingForGuided = false)}>Keep trying</button>
-        </div>
+        {#if session.step_count}
+          <p><b>Show the full walkthrough?</b> It tells you what is wrong and how to fix it.</p>
+          <div>
+            <button class="button primary" type="button" onclick={toGuided}>Show the steps</button>
+            <button class="button" type="button" onclick={() => (askingForGuided = false)}>Keep trying</button>
+          </div>
+        {:else}
+          <p><b>This lab has no Guided steps yet.</b> They still have to be written. You can solve it as a Challenge.</p>
+          <div>
+            <button class="button primary" type="button" onclick={() => (askingForGuided = false)}>OK</button>
+            {#if lab.place}
+              <a class="button" href={guidedLabsAddress(lab.place.track)}>See labs with Guided steps</a>
+            {/if}
+          </div>
+        {/if}
       </div>
     {/if}
     {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
@@ -201,6 +213,9 @@
     background: var(--background);
     color: var(--ink);
     box-shadow: 0 0 0 1px var(--line);
+  }
+  .not-yet {
+    font-weight: 400;
   }
   .panes {
     display: none;

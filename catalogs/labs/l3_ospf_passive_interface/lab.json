@@ -36,9 +36,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The link between DIST2 and CORE2 is up, and both ends have addresses. So ask whether DIST2 really sends OSPF messages on it.",
+    "On DIST2, run “show ip protocols” and find the list of passive interfaces. Which uplink to the core is on that list, and which isn’t?",
+    "A passive interface sends no OSPF hello messages, so no neighbor can form there. On DIST2, every interface is passive unless the configuration makes an exception for it."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

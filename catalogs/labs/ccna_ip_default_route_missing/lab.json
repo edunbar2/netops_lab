@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Test one step at a time. From USER, ping the gateway 192.168.50.1. Then go to EDGE and ping the provider’s router, 203.0.113.1, and the test server, 198.51.100.100.",
+    "On EDGE, run “show ip route”. Is there a route that covers 198.51.100.100? Also read the line that starts with “Gateway of last resort”.",
+    "No router can list every network on the internet. It needs one route for “everything else”, which points to the provider."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

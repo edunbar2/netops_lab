@@ -33,9 +33,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Syslog behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The messages do arrive, but with the wrong sender address. Look at how CORE1 chooses that address, not at the server that receives the messages.",
+    "On CORE1, run “show running-config | include logging” to see which interface gives the sender address. Then run “show ip interface brief” and compare its address with the one on the loopback.",
+    "A router has several addresses, and by default it sends from the port that the message leaves through. An address on a loopback always stays the same, which makes the sender easy to recognize."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1 and R3 can ping each other with IPv6, but they aren’t OSPFv3 neighbors. Check on which ports each of them runs OSPFv3.",
+    "Run “show ipv6 ospf interface brief” on R3 and count the ports. Compare the list with “show ipv6 interface brief”. Which port has an address but isn’t in the first list?",
+    "OSPFv3 has no “network” lines here. It runs only on ports where it’s turned on one by one, so a single forgotten port means one missing neighbor."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

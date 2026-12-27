@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "USER can reach EDGE but not the internet. To get out, EDGE has to swap USER’s private address for its public one.",
+    "Ping 198.51.100.100 from USER. Then run “show ip nat translations” on EDGE. If nothing is there for USER, find out why with “show access-lists”.",
+    "The access list decides whose address gets swapped. Compare the network in the list with USER’s own address."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

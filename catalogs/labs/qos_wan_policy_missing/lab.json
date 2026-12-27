@@ -36,9 +36,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended QoS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The classes and the policy exist on DIST1. Ask where they are used.",
+    "On DIST1, run “show policy-map interface”. It lists only policies that are attached to a port. Then compare it with “show policy-map”, which lists all policies that exist.",
+    "A policy does nothing until it is attached to an interface in one direction. Queues work on traffic that leaves a port, so think about which port of DIST1 is the slow one toward the WAN."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -36,9 +36,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Redistribution behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R4_BRANCH should bring its connected networks into OSPF. Compare the size of these networks with what the command really covers.",
+    "On R4_BRANCH, run “show running-config | section router ospf” and read the “redistribute” line word by word. Then see what is announced with “show ip ospf database external”.",
+    "On older versions of IOS, OSPF takes over only networks in the original class sizes, such as 10.0.0.0/8. One extra word tells it to accept smaller parts of them, such as a /24, as well."
   ],
   "expected_results": [
     "The symptom is resolved.",

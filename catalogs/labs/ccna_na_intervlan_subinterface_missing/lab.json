@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "The two PCs are in different VLANs, so their traffic has to pass through R1. Can each PC reach its own gateway?",
+    "The switch ports and the link to the router are fine. On R1, run “show ip interface brief” to list its addresses. Is there one for every VLAN?",
+    "R1 splits its port to SW1 into one part for each VLAN. VLAN 99 needs one too, with the address 192.168.99.1. Look at how the part for VLAN 10 is set up."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -103,11 +103,6 @@
       "Find out where the traffic stops.",
       "Fix it on the one device that needs it.",
       "Prove that USER_PC reaches MGMT_PC."
-    ],
-    "hints": [
-      "The two PCs are in different VLANs, so their traffic has to pass through R1. Can each PC reach its own gateway?",
-      "The switch ports and the link to the router are fine. On R1, run “show ip interface brief” to list its addresses. Is there one for every VLAN?",
-      "R1 splits its port to SW1 into one part for each VLAN. VLAN 99 needs one too, with the address 192.168.99.1. Look at how the part for VLAN 10 is set up."
     ]
   }
 }

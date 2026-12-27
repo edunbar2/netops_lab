@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "The rule exists, but it doesn’t catch the traffic from USER. Look at what the rule says and where it’s applied.",
+    "On EDGE, run “show access-lists” to read the rule. Then run “show ip interface” with the name of the port to USER, and find the lines “Inbound access list” and “Outgoing access list”. Which one has a list?",
+    "Direction is always seen from the router. Traffic that comes from USER enters the router on that port. Which direction does the rule check now?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

@@ -36,9 +36,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended CoPP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "EDGE1 has a policy that protects its processor, and OSPF messages have to pass through it. Check what happens to them there.",
+    "On EDGE1, run “show policy-map control-plane” and look at the counters of each class. Then run “show access-lists CONTROL-PLANE-OSPF” to see which traffic belongs to the class for routing.",
+    "In a policy like this, an access list sorts traffic and doesn’t block it. “Permit” means that a packet belongs to the class, and “deny” means that it doesn’t and is handled by the next class."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

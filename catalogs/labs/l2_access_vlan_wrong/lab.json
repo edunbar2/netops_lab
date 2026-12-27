@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended VLANs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "PC1 can’t even reach its own gateway, so the fault is close to the PC. Start at the switch port that it’s plugged into, on ACC1.",
+    "On ACC1, run “show vlan brief” and find the port to PC1. Which VLAN is it listed under? “show interfaces status” shows the same in its Vlan column.",
+    "A switch port puts a PC into exactly one VLAN. The PC’s address belongs to the network 10.10.10.0/24, and its gateway only exists in the VLAN for that network."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -32,9 +32,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended IP SLA behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Three parts work together on COMPA_EDGE1: a test, an object that watches the test, and a route that depends on the object. Follow the numbers from one to the next.",
+    "Run “show ip sla statistics”, “show track” and “show running-config | include ip route”. Which track number exists, and which one does the route ask for?",
+    "A route with a track number is only used while that object is up. The numbers are the only link between the parts, and the router doesn’t complain if a route names an object that nobody set up."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

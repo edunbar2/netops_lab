@@ -41,9 +41,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Configure switch VLANs and trunk first, then router subinterfaces.",
-    "Encapsulation VLAN IDs on subinterfaces must match switch VLAN IDs.",
-    "Use brief show commands after each step to catch typo-driven failures early."
+    "Work from the bottom up: first the VLANs on SW1, then the ports, then the link to R1, and the router last.",
+    "Check each part before you start the next. On SW1, use “show vlan brief” for the PCs’ ports and “show interfaces trunk” for the link to R1. On R1, use “show ip interface brief”.",
+    "R1 needs one subinterface for each VLAN. The number after “encapsulation dot1Q” decides which VLAN it belongs to. The router wants that line before the address."
   ],
   "expected_results": [
     "USER_PC reaches 192.168.10.1 and MGMT_PC reaches 192.168.99.1.",

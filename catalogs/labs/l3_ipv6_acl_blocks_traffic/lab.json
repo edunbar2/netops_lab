@@ -36,9 +36,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended IPv6 ACLs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The routes are there, so the way is known. Look for something on the path that throws packets away, starting at the router of USER_PC.",
+    "Send a ping from USER_PC to 2001:db8:60:40::101. Then run “show ipv6 access-list” on R2 and see which line counts matches. “show ipv6 interface” shows on which port the list is used.",
+    "IPv6 has its own access lists, separate from the IPv4 ones. The first line that fits the source and the destination decides, and a “permit” further down is never reached."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "Users do get an address, so DHCP works. But it hands out more than an address. What else does a PC need to reach the internet?",
+    "On EDGE, run “show running-config | section ip dhcp pool” and read each line. Then compare it with the addresses in “show ip interface brief”.",
+    "PCs believe whatever DHCP tells them, including which router to use. Does any device have the address that this pool gives them as their router?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

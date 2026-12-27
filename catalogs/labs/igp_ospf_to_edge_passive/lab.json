@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "COMPA_CORE has a link to each edge router. Find out which of the two is missing as an OSPF neighbor.",
+    "On COMPA_CORE, run “show ip ospf neighbor”. Then run “show ip ospf interface brief” on both edge routers. Does OSPF run on the port toward COMPA_CORE in both cases?",
+    "A “network” line starts OSPF on every interface whose address falls into its range. Work out the first and the last address that the line covers, and see whether the port to the core is inside."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Python behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The script runs without an error but prints the wrong columns. So compare what it reads with what it prints.",
+    "On AUTOMATION_WS, run “python3 /root/lab/parse_interfaces.py” and see what is wrong in its output. Then open the script and the data with “cat /root/lab/parse_interfaces.py” and “cat /root/lab/show_ip_interface_brief.txt”. Count the words of one line, starting at 0, and compare them with the numbers in the script.",
+    "split() cuts a line into words, and the first one has the number 0. “OK?” and “Method” are columns too. A negative number counts from the end: -1 is the last word."
   ],
   "expected_results": [
     "Structured data validates successfully.",

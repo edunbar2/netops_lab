@@ -36,9 +36,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended RSPAN behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The copied traffic travels from SW1 to SW2 in a VLAN of its own, number 999. Check whether both switches treat that VLAN the same way.",
+    "Run “show vlan remote-span” on SW1 and on SW2. Then check with “show interfaces trunk” that VLAN 999 is allowed between them.",
+    "A normal VLAN and a remote-span VLAN aren’t the same. The second kind carries copies only and has to be marked as such, on every switch that the copies pass through."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

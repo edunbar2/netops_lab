@@ -34,9 +34,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended AAA behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "EDGE1 has a named list that says how logins are checked. Find out whether the remote login lines use it.",
+    "On EDGE1, run “show running-config | section aaa” to get the name of the list. Then run “show running-config | section line vty” and look for that name.",
+    "A named list does nothing until a line refers to it, and lines without a reference use the default. The name has to be written in exactly the same way, with capital letters."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

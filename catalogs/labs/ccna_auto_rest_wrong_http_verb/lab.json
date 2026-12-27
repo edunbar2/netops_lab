@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Think about the task before the method. On AUTO_WS, find out what the request is supposed to do.",
+    "Run “cat /root/ccna/api/rest_task.txt”. Does the task create something, change something, or only read it?",
+    "Each HTTP method tells the server what you want. POST means that you’re sending something new. Which method is used when you only want to look?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

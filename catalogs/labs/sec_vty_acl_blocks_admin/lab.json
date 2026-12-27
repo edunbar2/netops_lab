@@ -34,9 +34,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Management Plane behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Test it from PC1: ping CORE1, and then try to log in to it. If only the login fails, the network is fine and CORE1 refuses you.",
+    "On CORE1, run “show running-config | section line vty” to see which access list guards remote logins. Then run “show access-lists” and check each line against the address of PC1.",
+    "An “access-class” on the remote login lines decides who may connect at all, before any password is asked for. The first line that matches the sender’s address counts."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

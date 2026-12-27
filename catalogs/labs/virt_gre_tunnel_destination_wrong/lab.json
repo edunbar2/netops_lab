@@ -33,9 +33,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended GRE behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A tunnel has two ends, and each end is told where the other one is. Compare these settings on HQ and BRANCH.",
+    "Run “show interface tunnel0” on both and read the line that starts with “Tunnel source”. It shows the source and the destination. Then run “show ip interface brief” on both routers. Does each destination really exist on the other router?",
+    "A GRE tunnel can say “up” even when nobody answers at the other end. So don’t trust the status alone. Ping 172.16.0.2 from HQ."
   ],
   "expected_results": [
     "HQ_PC and BRANCH_PC can ping each other.",

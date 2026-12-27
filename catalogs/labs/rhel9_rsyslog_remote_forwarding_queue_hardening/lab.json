@@ -44,9 +44,9 @@
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: rsyslog."
   ],
   "hints": [
-    "Validate syntax with rsyslogd -N1 before restart.",
-    "Separate input filtering from forwarding action tuning.",
-    "Use controlled test events with logger for deterministic validation."
+    "Two questions belong together here: which messages are sent to COLLECTOR, and what happens to them while it’s away?",
+    "Check your file with “sudo rsyslogd -N1” before you restart the service. While the collector doesn’t answer, send some messages with “logger -p local0.notice test”. A small queue stays in memory, so restart rsyslog and then look for the saved queue with “sudo ls -l /var/lib/rsyslog”.",
+    "A queue keeps messages until they can be delivered. If it has a file name, it can move to the disk, and with the right settings it survives a restart. A retry count of -1 means “never give up”."
   ],
   "expected_results": [
     "The configuration check reports no errors.",

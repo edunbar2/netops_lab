@@ -42,9 +42,9 @@
     "The switches run IOSvL2 and take about 4 minutes to start."
   ],
   "hints": [
-    "Bring up interfaces and IP addressing first before enabling OSPF.",
-    "Use passive-interface default plus selective no passive-interface on peering links.",
-    "Confirm area values are consistent on both sides of each adjacency."
+    "Start with one pair, CORE1 and CORE2. Get them to become neighbors, and then add the other two switches.",
+    "Run “show ip ospf interface brief” to see which ports take part, and “show ip ospf neighbor” to see who has been found. A missing neighbor often means that a port isn’t in OSPF, or is passive.",
+    "Two routers only become neighbors if the port on each side is in OSPF, in the same area, and not passive. Ports to PCs should be passive, but the ones between routers can’t be."
   ],
   "expected_results": [
     "CORE1 and CORE2 each have three FULL neighbors. DIST1 and DIST2 each have two.",

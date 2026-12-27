@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended BGP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The BGP neighbor is up, but one network is missing. Start on ISP, the router that should announce 198.51.100.0/24.",
+    "On ISP, run “show ip bgp” and check whether the network is in the list. Then compare “show running-config | section router bgp” with “show ip route 198.51.100.0”. Look closely at the mask.",
+    "A “network” line in BGP doesn’t create a route. It announces one that is already in the routing table, and only if both the address and the mask are exactly the same."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

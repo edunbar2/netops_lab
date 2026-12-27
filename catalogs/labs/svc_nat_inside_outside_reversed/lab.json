@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended NAT behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "NAT needs to know which side is private and which side is public. Check what EDGE believes about its two ports.",
+    "On EDGE, run “show ip nat statistics”. It lists the outside interfaces and the inside interfaces. Compare that with “show ip interface brief”: which port has the private address?",
+    "The rule translates packets that come in on an inside port and leave through an outside port. If the two sides are mixed up, no packet fits the rule."
   ],
   "expected_results": [
     "The symptom is resolved.",

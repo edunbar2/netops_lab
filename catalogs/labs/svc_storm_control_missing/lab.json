@@ -37,9 +37,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Storm Control behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A single PC can flood a whole VLAN with broadcasts. Check whether the port to USER_PC has a limit for them.",
+    "On ACCESS1, run “show running-config interface” with the name of the port to USER_PC. Go through its lines and ask which one would limit broadcasts.",
+    "Storm control works per port. It drops broadcasts above a limit that is given as a percentage of the port’s speed, and it belongs on ports where users connect."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

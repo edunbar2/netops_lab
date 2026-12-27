@@ -44,9 +44,9 @@
     "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md."
   ],
   "hints": [
-    "Use nmcli -p connection show to avoid editing the wrong profile.",
-    "Apply ipv4.method manual when moving from DHCP to static config.",
-    "Cycle the connection profile to ensure runtime state matches saved settings."
+    "The server waits for an address from the network, but nobody there gives one out. Look at the connection profile, where the address settings are stored.",
+    "Run “nmcli connection show LAB-RHEL9_SRV | grep ipv4” and look at the method, the address, the gateway and the DNS entries. “ip addr” shows what is really in use.",
+    "“Auto” means that the server asks DHCP, and “manual” means that you give the values. A change in the profile is only saved at first. It’s used when the connection is activated again."
   ],
   "expected_results": [
     "The interface has 10.150.50.20/24 after a reconnect.",

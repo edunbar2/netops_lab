@@ -43,9 +43,9 @@
     "The switches run IOSvL2 and take about 4 minutes to start."
   ],
   "hints": [
-    "Create VLANs first on all participating switches, then apply trunk settings.",
-    "Use one interface as a golden template and replicate on peer trunk ports.",
-    "Validate both native VLAN and allowed VLAN list in show interfaces trunk output."
+    "Create the three VLANs on all four switches before you touch the ports. “show vlan brief” shows what is still missing.",
+    "The link between DIST1 and DIST2 is already done, so use it as your example. On DIST1, run “show running-config interface” with the name of that port. Then compare all links with “show interfaces trunk”.",
+    "Both ends of a trunk need the same native VLAN and the same list of allowed VLANs. When a ping fails, first check that both ends match."
   ],
   "expected_results": [
     "VLANs 10, 20 and 999 exist on all four switches.",

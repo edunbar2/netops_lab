@@ -6,6 +6,8 @@ export interface Item {
   title: string;
   topic: string;
   minutes: number;
+  /** A lab with written steps for Guided mode. */
+  guided: boolean;
 }
 export interface PathItem extends Item {
   done: boolean;
@@ -78,7 +80,6 @@ export interface Lab extends Item {
   place: Place | null;
   situation: string;
   rewritten: boolean;
-  guided: boolean;
   teaches: string;
   outcomes: string[];
   lesson: Item | null;
@@ -156,5 +157,7 @@ export const changeSession = (
 export const finishLab = (id: string, notes: string, completed: boolean) =>
   request<Session>(fetch, 'POST', `sessions/${id}/finish`, { notes, completed });
 
+/** The track page with only the labs that have steps for Guided mode. */
+export const guidedLabsAddress = (track: string) => `/tracks/${track}?show=guided#labs`;
 export const itemAddress = (item: Item) => `/${item.kind}s/${item.id}`;
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));

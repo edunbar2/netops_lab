@@ -29,9 +29,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Syslog behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Two sources tell the story of the same outage, but they don’t name the same device. Put them next to each other.",
+    "On AUTO_WS, compare “cat /root/lab/telemetry/syslog_sample.log” with “python3 -m json.tool /root/lab/api/events.json”. Go by the time and check the device name in each line.",
+    "The log comes straight from the devices, and the event file was made from it later. When a link goes down, the lost neighbor is normally reported by the same device a moment later."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

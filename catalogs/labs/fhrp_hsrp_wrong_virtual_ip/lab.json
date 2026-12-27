@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended HSRP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "PCs in VLAN 10 use one gateway address that DIST1 and DIST2 share. Both switches have to agree on it. Check what each one thinks the address is.",
+    "Run “show standby brief” on both switches and compare the last column, Virtual IP, for group 10. On PC1, “ip route” shows the gateway that the PC really uses.",
+    "The shared address only survives a failure if both switches in the group answer for the same one. PC1 may still work while DIST1 is active, so also think about what happens when DIST1 goes down."
   ],
   "expected_results": [
     "The symptom is resolved.",

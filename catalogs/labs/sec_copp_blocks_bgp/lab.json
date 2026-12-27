@@ -32,9 +32,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended CoPP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "ISP1 loses all its BGP neighbors at once, but pings still work. So look for something on ISP1 that treats BGP differently from other traffic.",
+    "On ISP1, run “show policy-map control-plane” and see which class counts packets and what it does with them. Then run “show access-lists” to see which traffic falls into that class.",
+    "Traffic for the router itself goes through a policy that protects its processor. In the access list of such a policy, “permit” only means “belongs to this class”. The policy decides whether the class is limited or dropped."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

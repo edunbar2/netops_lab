@@ -31,9 +31,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended RESTCONF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "RESTCONF is an API that travels over a secure web connection. Check whether EDGE1 runs a secure web server.",
+    "On EDGE1, run “show ip http server secure status”, or “show running-config | include http”. Is the secure server on or off?",
+    "The API is only one layer. Without the web server under it, nobody answers on port 443, so the program can’t even connect."
   ],
   "expected_results": [
     "Structured data validates successfully.",

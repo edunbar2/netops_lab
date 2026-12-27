@@ -36,9 +36,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The address translation for the web server is there, so look at the next check: which traffic may come in from outside?",
+    "On ASAV1, run “packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443”. It shows each step and names the one that drops the packet. Then compare that with “show access-list OUTSIDE_IN”.",
+    "Translation and permission are separate. Traffic from a less trusted side to a more trusted side needs a rule that permits it, and that rule names the real address of the server."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

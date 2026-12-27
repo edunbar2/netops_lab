@@ -36,9 +36,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Default Routing behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Internal routers need a route for everything that they don’t know. R2_EDGE has such a route, so find out whether the others hear about it.",
+    "Run “show ip route 0.0.0.0” on R2_EDGE and then on R1_CORE. On R2_EDGE, “show running-config | section router ospf” shows what OSPF is told to announce.",
+    "A router keeps its static default route to itself. OSPF doesn’t pass it on, not even with redistribution, until it gets a command made for default routes."
   ],
   "expected_results": [
     "The symptom is resolved.",

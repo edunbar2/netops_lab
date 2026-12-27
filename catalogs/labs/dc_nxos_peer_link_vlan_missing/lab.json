@@ -32,9 +32,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended NX-OS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "NX1 and NX2 are connected by one link that should carry all VLANs. Compare what each side allows on it.",
+    "Run “show interface trunk” on both switches and compare the “Vlans Allowed on Trunk” part. Then check with “show vlan brief” which VLANs exist.",
+    "A trunk carries only the VLANs that are on its list, and both ends need the same list. Set it on the port-channel and not only on the member port, because the two have to match."
   ],
   "expected_results": [
     "The symptom is resolved.",

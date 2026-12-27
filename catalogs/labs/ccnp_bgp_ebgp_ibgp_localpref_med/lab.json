@@ -41,9 +41,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Use show ip bgp summary before policy work so neighbor state problems are not mistaken for path-selection problems.",
-    "Apply local preference inbound toward the lab AS where outbound exit choice is decided.",
-    "Check show ip bgp attributes after each route-map change to confirm local preference and MED are attached to the expected prefixes."
+    "Get all three sessions up first: each edge router to its provider, and the two edge routers to each other. Set the preferences only after that.",
+    "Use “show ip bgp summary” for the sessions. After each policy change, look at “show ip bgp 10.20.20.0” on the edges for the local preference, and at “show ip bgp 10.10.10.0” on ISP1 and ISP2 for the metric, which is the MED.",
+    "Local preference is for traffic that leaves your company, so set it on routes that come in, and the highest wins. MED is a request to the provider about traffic toward you, so set it on routes that go out, and the lowest wins."
   ],
   "expected_results": [
     "Each edge has one eBGP and one iBGP session in the Established state.",

@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The router does write log messages. Find out where it sends them.",
+    "On EDGE, run “show logging” and find the line “Logging to”. Then run “ip addr show eth0” on COLLECTOR, which is the log server.",
+    "EDGE sends its messages to one address and doesn’t check that anyone is listening. So the two addresses have to be exactly the same."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

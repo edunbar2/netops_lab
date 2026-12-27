@@ -45,9 +45,9 @@
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: python3."
   ],
   "hints": [
-    "Use `systemctl edit` for overrides instead of editing vendor unit files directly.",
-    "Confirm both runtime health and configured restart semantics.",
-    "Validate after each override change to isolate mistakes early."
+    "The service stops right after it starts, and it wrote down why. Read that before you change anything.",
+    "Run “journalctl -u LABAPP.service -n 30 --no-pager” and look for the last error of the program. Which folder is missing? Then “systemctl cat LABAPP.service” shows what the unit does and doesn’t set up.",
+    "Everything under /run disappears at a reboot, so making the folder by hand doesn’t last. systemd can create it at every start. “systemctl edit” puts your additions in a separate file and leaves the original alone."
   ],
   "expected_results": [
     "The service is active (running) and enabled.",

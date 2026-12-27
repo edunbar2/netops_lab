@@ -35,9 +35,9 @@
     "show running-config | include logging|snmp|restconf|netconf"
   ],
   "hints": [
-    "Validate JSON before debugging Python logic.",
-    "Look for consistency between structured events and device state.",
-    "Use severity and timestamps to identify the primary incident."
+    "You are investigating an incident. Collect the facts from the files on AUTO_WS first, and check on the routers after that.",
+    "Check each file in /root/lab/api with “python3 -m json.tool” and then run the scripts in /root/lab/scripts. Which device has a problem in the interface list, in the events and in the files under /root/lab/telemetry?",
+    "Sort the events by time. The first one is often the cause, and the later ones are its results. A saved file shows the past, so also check with “show ip ospf neighbor” what is true now."
   ],
   "expected_results": [
     "JSON validates successfully.",

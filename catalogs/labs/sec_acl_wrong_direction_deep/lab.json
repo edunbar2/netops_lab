@@ -33,9 +33,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ACLs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The rules in the list on CORE1 are fine. Ask where they are applied: on which port, and for which direction?",
+    "On CORE1, run “show ip interface” and look for the lines “Inbound access list” and “Outgoing access list”. Which port has the list? Compare it with the sender addresses in “show access-lists USER_TO_SERVER”.",
+    "“In” means traffic that enters the router through that port. The list names users as the sender, so ask through which port their packets enter CORE1."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

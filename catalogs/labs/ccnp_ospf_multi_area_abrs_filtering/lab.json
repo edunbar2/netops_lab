@@ -41,9 +41,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Stabilize adjacencies before applying summarization/filtering knobs.",
-    "Validate policy from downstream area perspective, not just ABR output.",
-    "Capture baseline route table before policy changes for comparison."
+    "Get the neighbors up first, without any summary or filter. Write down what the routing tables look like then, so that you can see what your policy changes.",
+    "“show ip ospf neighbor” should list two neighbors on R1_ABR. Check the summary on R2_AREA0 and the filter on R3_AREA10 with “show ip route ospf”, because the effect shows up behind R1_ABR, not on it.",
+    "R1_ABR stands between two areas, so it is the only place where routes can be combined or held back. A prefix list ends with a hidden “deny” for everything else, so it needs a line that lets the other networks through."
   ],
   "expected_results": [
     "R1_ABR is FULL with R2_AREA0 and R3_AREA10.",

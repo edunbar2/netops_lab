@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "EDGE hands out addresses to the PCs by itself. Which addresses may it give away, and which ones are already taken?",
+    "On EDGE, run “show running-config | section dhcp” to see the range. Then find the addresses in that range that are set by hand, starting with EDGE’s own in “show ip interface brief”.",
+    "DHCP hands out every address of the network unless you tell it not to. Addresses set by hand have to be kept out. That is a separate setting, outside the pool."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

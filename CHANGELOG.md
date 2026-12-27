@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased - The container image starts whatever the build folder's permissions
+## Unreleased - Hints that help
 
-- An image built from files that only their owner could read did not start, because the site runs as another user. The build now makes the site's files readable. The container check on GitHub builds from such files, so this can't come back unnoticed.
+- Challenge mode has new hints for all 238 labs. The first one says where to look, the second names a command and what to notice in its output, and the third explains the idea. Most labs used to share the same three general sentences.
+- `tools/validate_catalog.py` refuses those general sentences, and labs that do not have three hints.
+- The site and the desktop app now read the same hints. Six labs had a second set for the site.
+
 
 ## Unreleased - Five more CCNA walkthroughs
 
@@ -32,6 +35,8 @@
 
 - A site for the browser, the start of release 5.0: the CCNA Foundations track, a lesson about VLANs, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`. The desktop app is unchanged.
 - The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
+- The track page marks the labs that have Guided steps and can show only those. In a lab without steps, the Guided button stays and says that they aren't written yet.
+- `tools/run_latest.sh` gets the newest version of the site, or a pull request, and runs it on a Mac or Linux computer.
 - The site can run in a container, also on Kubernetes. See `deploy/kubernetes/README.md`. Its settings can come from the environment.
 - The site can back up its database every night and before an update, checks each copy, and says when backups stop. A command restores a copy. See `docs/STORAGE.md`.
 - `/api/status` says which build runs and whether somebody is using the site, so that an update can wait. `NETOPS_RESTORE` restores a backup when the site does not start.

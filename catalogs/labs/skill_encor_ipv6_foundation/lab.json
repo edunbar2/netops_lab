@@ -32,9 +32,9 @@
     "ping ipv6 <remote-ipv6-address>"
   ],
   "hints": [
-    "Start by confirming which interfaces have IPv6 addresses.",
-    "IPv6 forwarding is not automatic on IOS routers.",
-    "Use the IPv6 routing table to prove more than local-link reachability."
+    "Check what is already there before you add anything. Go router by router: is IPv6 forwarding on, does each port have an address, and is a routing protocol running?",
+    "“show ipv6 interface brief” shows the addresses, and “show ipv6 route” shows which networks a router knows. At the end, ping from USER_PC to 2001:db8:60:40::101 on SVC_SRV.",
+    "An address on a port lets a router reach only that link. To go further, it has to forward IPv6 and learn the networks behind its neighbors. Addresses that start with fe80 only work on one link."
   ],
   "expected_results": [
     "IPv6 unicast routing is enabled on required routers.",

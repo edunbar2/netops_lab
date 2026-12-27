@@ -36,9 +36,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Everything is reachable, so nothing is down. OSPF picks the path with the lowest total cost, so find out which uplink looks expensive to DIST1.",
+    "On DIST1, run “show ip route 10.255.1.1” to see which core switch the traffic goes to first. Then run “show ip ospf interface brief” and compare the Cost column of the two uplinks.",
+    "OSPF works out the cost of a link from its speed, so two equal links should cost the same. If one is much higher, somebody probably set it by hand."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

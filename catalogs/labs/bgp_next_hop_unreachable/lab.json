@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended BGP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Look at the connection between the two provider routers, ISP1 and ISP2. They pass routes to each other, so first check whether they talk at all.",
+    "Run “show ip bgp summary” on both and look at the last column for the other one. A word such as Active or Idle means no session. In “show ip bgp”, a route without the > sign isn’t used. Check whether you can ping its next hop.",
+    "Both routers have to use the addresses that the other one expects. Also remember that routers in the same AS pass on a route without changing its next hop, so the receiver needs a way to reach that address."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

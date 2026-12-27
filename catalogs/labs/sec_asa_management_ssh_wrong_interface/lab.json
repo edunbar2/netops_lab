@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Find out from where ASAV1 accepts administrators. That is a separate list, and has nothing to do with the normal access rules.",
+    "On ASAV1, run “show running-config ssh”. Look only at the lines with a network and an interface name at the end. What do the zeros stand for, and on which sides of the firewall are they used?",
+    "Zeros mean “any address”. Managing a firewall should only be possible from the network that is meant for it. Look up the address of MGMT_PC to find that network."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

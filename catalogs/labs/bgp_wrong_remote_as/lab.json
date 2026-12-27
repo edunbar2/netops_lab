@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended BGP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The cable and the addresses are fine, but the BGP session doesn’t start. Compare what each side believes about the other.",
+    "On COMPA_EDGE1, run “show ip bgp summary” and look at the AS column for 198.51.100.5. Then run the same command on ISP1. Its first lines show the AS number that ISP1 really has.",
+    "Each BGP router is told which AS its neighbor belongs to. If the number doesn’t match what the neighbor says about itself, the session is closed right away."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

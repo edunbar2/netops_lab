@@ -1,0 +1,135 @@
+# “We added a second link, but it isn’t any faster”
+
+## Test what the users notice
+
+PC1 is on SW1 and PC2 is on SW2, so their traffic has to cross the link between the switches. If a ping gets no answers, wait until the prompt comes back before you go on.
+
+On PC1:
+
+```
+ping -c 4 192.168.10.102
+```
+
+### What you should see
+
+TO BE TESTED
+
+### Why this matters
+
+Know what works and what doesn’t before you change anything. You’ll run the same test at the end.
+
+## Look at the link from SW1
+
+Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Ask SW1 how its side is doing. The part after “|” keeps only the lines you need.
+
+On SW1:
+
+```
+show etherchannel summary | include Group|Po1
+```
+
+### What you should see
+
+One line for Po1, the joined link. The Protocol column says LACP. The letters in brackets show the state: Po1 has a D, for down, and neither port has a P, which would mean that it’s part of the joined link.
+
+### Why this matters
+
+LACP is how two switches agree to join their cables. SW1 is asking for that agreement, and the letters say that it didn’t get one.
+
+## Look at the same link from SW2
+
+Run the same command on the other switch.
+
+On SW2:
+
+```
+show etherchannel summary | include Group|Po1
+```
+
+### What you should see
+
+The Protocol column shows a dash instead of LACP.
+
+### Why this matters
+
+A link has two ends, so always look at both. SW2 isn’t using LACP at all, so SW1 gets no answer.
+
+## Compare the settings
+
+Look at the first of the two ports on each switch.
+
+On SW1, SW2:
+
+```
+show running-config interface Gi0/1
+```
+
+### What you should see
+
+The last lines differ. SW1 has “channel-group 1 mode active”, and SW2 has “channel-group 1 mode on”.
+
+### Why this matters
+
+“Active” means: use LACP and ask the other side to join. “On” means: join the cables without asking anyone. The two don’t work together. LACP is the better choice, because it notices when the two ends don’t match.
+
+## Rebuild the link on SW2
+
+Change both ports at once with “interface range”. Turn them off, take them out of the old group, add them again with LACP, and turn them back on.
+
+On SW2:
+
+```
+configure terminal
+interface range Gi0/1 - 2
+shutdown
+no channel-group
+channel-group 1 mode active
+no shutdown
+end
+```
+
+### What you should see
+
+The prompt changes to SW2(config-if-range)# while you are on the ports, then returns to SW2#. Lines that start with % report ports that go down and come up. That’s what you asked for.
+
+### Why this matters
+
+Turning the ports off first means that no traffic crosses a half-finished link. It also brings back a port that the switch may have turned off by itself because of the mismatch.
+
+## Check both sides
+
+Give the switches about 30 seconds to agree. Then look at the joined link again.
+
+On SW1, SW2:
+
+```
+show etherchannel summary | include Group|Po1
+```
+
+### What you should see
+
+The same on both switches: Po1(SU), LACP, and a P after both ports. SU means that the link is up, and P that the port is part of it.
+
+### Why this matters
+
+Now two cables work as one link. If one of them breaks, the other carries on.
+
+## Prove that it’s fixed
+
+Run the test you started with.
+
+On PC1:
+
+```
+ping -c 4 192.168.10.102
+```
+
+### What you should see
+
+Four replies and 0% packet loss. If there are none yet, wait 30 seconds and try again.
+
+### Why this matters
+
+The switches agree, and now you know that traffic really crosses the link.
+
+A ping can’t show the extra speed. Each conversation still uses one cable, so the gain comes when many people use the link at the same time.

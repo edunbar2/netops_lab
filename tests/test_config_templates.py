@@ -143,6 +143,22 @@ class RenderedConfigTests(unittest.TestCase):
                     self.assertEqual(len(peers), 1, f"{scenario_id} {device}")
                     self.assertIn("\n channel-group ", self.labs[scenario_id][1][peers[0]], f"{scenario_id} {device}")
 
+    def test_bpdu_guard_lab_guards_a_port_to_another_switch(self):
+        for scenario_id in ("ccna_na_bpduguard_errdisable_easy", "ccna_na_bpduguard_errdisable_easy_iosv"):
+            topology = self.catalog["topologies"][self.catalog["scenarios"][scenario_id]["topology"]]
+            starting, finished = self.labs[scenario_id]
+            interfaces = [part for part in starting["SW1"].split("\ninterface ") if "bpduguard enable" in part]
+            self.assertEqual(len(interfaces), 1)
+            self.assertIn("description DESK_SW", interfaces[0])
+            self.assertEqual(topology["nodes"]["DESK_SW"]["role"], "switch")
+            self.assertNotIn("bpduguard", finished["SW1"])
+
+    def test_missing_subinterface_is_not_configured_at_all(self):
+        for suffix in ("", "_iosv"):
+            starting, finished = self.labs[f"ccna_na_intervlan_subinterface_missing{suffix}"]
+            self.assertNotIn("0/0.99", starting["R1"])
+            self.assertIn("0/0.99", finished["R1"])
+
     def test_the_isp_can_reach_the_static_nat_address(self):
         for scenario_id in ("svc_static_nat_wrong_inside_local", "svc_static_nat_wrong_inside_local_iosv"):
             starting, finished = self.labs[scenario_id]

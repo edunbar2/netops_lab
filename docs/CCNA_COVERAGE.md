@@ -27,6 +27,7 @@ Both plans are available in the GUI study-plan selector.
 ```text
 ccna_two_router_lan
 ccna_small_switched_lan
+ccna_desk_switch
 ccna_router_on_a_stick
 ccna_small_ospf
 ccna_services_edge

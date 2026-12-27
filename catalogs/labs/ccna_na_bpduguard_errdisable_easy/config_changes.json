@@ -2,15 +2,12 @@
   "data_patches": [
     {
       "device": "SW1",
-      "action": "append",
+      "action": "extend",
       "path": "vars.interfaces.1.lines",
-      "value": "spanning-tree bpduguard enable"
-    },
-    {
-      "device": "SW1",
-      "action": "append",
-      "path": "vars.interfaces.1.lines",
-      "value": "shutdown"
+      "values": [
+        "spanning-tree portfast",
+        "spanning-tree bpduguard enable"
+      ]
     }
   ]
 }

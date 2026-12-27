@@ -93,6 +93,23 @@
   ],
   "learner": {
     "title": "“We added a second link, but it isn’t any faster”",
-    "topic": "EtherChannel"
+    "topic": "EtherChannel",
+    "teaches": "Joining two cables into one EtherChannel with LACP",
+    "situation": "SW1 and SW2 are joined by two cables that should work as one faster link, set up with LACP. Since the second cable went in, the users say nothing got faster. SW1 was set up by the network team and is correct.",
+    "outcomes": [
+      "tell whether an EtherChannel is really using LACP",
+      "compare the settings of a link on both of its ends",
+      "rebuild one side of an EtherChannel safely"
+    ],
+    "goals": [
+      "Find out which switch isn’t using LACP.",
+      "Make both cables work as one LACP link, without changing SW1.",
+      "Prove that PC1 can still reach PC2."
+    ],
+    "hints": [
+      "Two switches have to agree before they can join cables together. Ask each of them how its side is doing.",
+      "On both switches, look at the EtherChannel summary. What does the Protocol column say on each side?",
+      "Compare the channel-group line on Gi0/1 of both switches. The word after “mode” has to suit the other side."
+    ]
   }
 }

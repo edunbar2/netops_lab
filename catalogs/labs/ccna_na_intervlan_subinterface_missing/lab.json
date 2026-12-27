@@ -11,7 +11,7 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "The management VLAN cannot reach its gateway because the router subinterface is missing.",
+  "symptom": "USER_PC cannot reach the management tools on MGMT_PC, and MGMT_PC cannot reach its gateway.",
   "faults": [
     {
       "device": "R1",
@@ -90,6 +90,24 @@
   ],
   "learner": {
     "title": "“I can’t reach the management tools”",
-    "topic": "Inter-VLAN routing"
+    "topic": "Inter-VLAN routing",
+    "teaches": "How one router connects several VLANs",
+    "lesson": "what-a-vlan-does",
+    "situation": "The user on USER_PC opens the management tools that run on MGMT_PC, at 192.168.99.100. Nothing loads. The rest of their work is fine.",
+    "outcomes": [
+      "follow traffic from one VLAN to another, one stop at a time",
+      "read which VLANs a router has an address in",
+      "give a router an address in a VLAN that it is missing"
+    ],
+    "goals": [
+      "Find out where the traffic stops.",
+      "Fix it on the one device that needs it.",
+      "Prove that USER_PC reaches MGMT_PC."
+    ],
+    "hints": [
+      "The two PCs are in different VLANs, so their traffic has to pass through R1. Can each PC reach its own gateway?",
+      "The switch ports and the link to the router are fine. Look at the list of addresses on R1. Is there one for every VLAN?",
+      "R1 splits its port to SW1 into one part for each VLAN. VLAN 99 needs one too, with the address 192.168.99.1. Look at how the part for VLAN 10 is set up."
+    ]
   }
 }

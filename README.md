@@ -123,7 +123,7 @@ The application can create troubleshooting labs, configure-from-requirements ski
 - A cross-platform GUI for selecting exams, scenarios, topologies, and run options.
 - A CLI for automation, listing scenarios, generating projects, and running catalog QA.
 - Cisco IOS/IOL/IOSv configuration push over telnet.
-- Endpoint auto-push for VPCS, Alpine, and RHEL9 endpoint templates.
+- Endpoint auto-push for VPCS, Alpine, RHEL9, and Rocky 9 templates.
 - Generated learner artifacts: requirements, hints, expected results, verification steps, grading criteria, and answer keys.
 - Richer `student_brief.md` files with scenario context, suggested approach, hints, expected results, and a first-time/stuck walkthrough.
 - Template preflight checks to catch adapter-count mismatches before project creation.
@@ -189,6 +189,7 @@ nxosv9000  NX-OS/vPC labs, 10 adapters
 vpcs       Endpoint auto-configuration
 alpine     Linux endpoint auto-push support
 rhel9      Linux endpoint auto-push support
+rocky9     Server of the RHEL9 Operations labs, see docs/ROCKY9_LAB_IMAGE.md
 ```
 
 The generator checks live GNS3 template data before project creation and reports clear errors when a selected topology needs more Ethernet adapters than a template exposes.
@@ -414,9 +415,9 @@ Alpine
 RHEL9
 ```
 
-VPCS uses the VPCS console command format. Alpine and RHEL9 use Linux shell setup scripts generated from the endpoint templates.
+VPCS uses the VPCS console command format. Alpine, RHEL9 and Rocky 9 use Linux shell setup scripts generated from the endpoint templates.
 
-Alpine nodes log in as `root` without a password. RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template, which you can change in `config/template_overrides.local.json`. To use another login for every Linux node, set it with:
+Alpine nodes log in as `root` without a password. RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template, and Rocky 9 nodes those of `rocky9`, which you can change in `config/template_overrides.local.json`. To use another login for every Linux node, set it with:
 
 ```bash
 --linux-endpoint-username root --linux-endpoint-password '<password>'
@@ -571,6 +572,7 @@ Useful documents:
 ```text
 docs/LEARNING_SITE.md
 docs/LINUX_ENDPOINT_AUTO_PUSH.md
+docs/ROCKY9_LAB_IMAGE.md
 docs/ENCOR_COVERAGE_MATRIX.md
 docs/GUIDED_STUDY_PLANS.md
 docs/ENCOR_SKILL_CHECKS.md

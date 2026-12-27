@@ -91,8 +91,8 @@ def main():
                 issues.append(f"{key} needs {min_adapters} adapters, found {adapters}")
             if tmpl.get("console_type") not in (None, "telnet", "none"):
                 warnings.append(f"{key} console_type is {tmpl.get('console_type')}, config push expects telnet")
-            if key == "rhel9" and "-cpu host" not in str(tmpl.get("options", "")):
-                warnings.append("rhel9 should include QEMU option -cpu host")
+            if key in {"rhel9", "rocky9"} and "-cpu host" not in str(tmpl.get("options", "")):
+                warnings.append(f"{key} should include QEMU option -cpu host")
 
         status = "ready"
         if issues:

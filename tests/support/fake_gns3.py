@@ -14,6 +14,11 @@ HOST = "127.0.0.1"
 TELNET_NEGOTIATION = re.compile(rb"\xff[\xfb-\xfe].|\xff\xfa.*?\xff\xf0", re.DOTALL)
 
 
+def _line_ends(typed: bytes) -> bytes:
+    """Cisco lines end with a carriage return and a line feed, Linux lines with a carriage return."""
+    return typed.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
 class _ConsoleHandler(socketserver.BaseRequestHandler):
     """Answers every line with a privileged prompt and records what was typed."""
 
@@ -28,8 +33,8 @@ class _ConsoleHandler(socketserver.BaseRequestHandler):
             if not data:
                 break
             received += data
-            self.request.sendall(self.server.prompt * data.count(b"\n"))
-        typed = TELNET_NEGOTIATION.sub(b"", received).replace(b"\r", b"").replace(b"\x00", b"")
+            self.request.sendall(self.server.prompt * _line_ends(data).count(b"\n"))
+        typed = _line_ends(TELNET_NEGOTIATION.sub(b"", received)).replace(b"\x00", b"")
         # A bare connection is only the readiness check, so it is not recorded.
         if typed:
             # Blank lines depend on timing: they are sent until a prompt appears.

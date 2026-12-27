@@ -63,7 +63,7 @@ def configured_interface_names(node: Dict[str, Any]) -> Set[str]:
 
 def should_review_node(node: Dict[str, Any]) -> bool:
     template = str(node.get("template", ""))
-    if template in {"host", "vpcs", "alpine", "rhel9"}:
+    if template in {"host", "vpcs", "alpine", "rhel9", "rocky9"}:
         return False
     return bool(node.get("push_config", True))
 

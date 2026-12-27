@@ -98,7 +98,7 @@ The prompt changes to SW2(config-if-range)# while you are on the ports, then ret
 
 ### Why this matters
 
-Turning the ports off first means that no traffic crosses a half-finished link. It also brings back a port that the switch may have turned off by itself because of the mismatch.
+Turning the ports off first means that no traffic crosses a half-finished link. Do that whenever you change how cables are joined.
 
 ## Check both sides
 

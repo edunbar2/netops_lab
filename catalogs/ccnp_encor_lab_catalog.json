@@ -1382,6 +1382,607 @@
         "ENCOR"
       ]
     },
+    "campus_dual_core_iosvl2": {
+      "description": "Two-core, two-distribution, two-access campus topology with IOL3 routers and IOSvL2 switches. Use it for labs that need VLAN, port-channel and HSRP behavior that the IOL2 image gets wrong.",
+      "vars": {
+        "site": "Campus"
+      },
+      "nodes": {
+        "CORE1": {
+          "template": "iol3",
+          "role": "campus_core",
+          "device_os": "ios",
+          "push_config": true,
+          "x": -300,
+          "y": -250,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "interfaces": [
+              {
+                "name": "Ethernet0/0",
+                "ip": "10.0.0.1/30",
+                "description": "to CORE2",
+                "lines": []
+              },
+              {
+                "name": "Ethernet0/1",
+                "ip": "10.0.0.5/30",
+                "description": "to DIST1",
+                "lines": []
+              },
+              {
+                "name": "Ethernet0/2",
+                "ip": "10.0.0.9/30",
+                "description": "to DIST2",
+                "lines": []
+              },
+              {
+                "name": "Lo0",
+                "ip": "10.255.1.1/32",
+                "lines": []
+              }
+            ],
+            "ospf_processes": [
+              {
+                "process_id": 10,
+                "router_id": "1.1.1.1",
+                "networks": [
+                  "10.0.0.0 0.0.0.255 area 0",
+                  "10.255.0.0 0.0.255.255 area 0"
+                ],
+                "lines": []
+              }
+            ],
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "CORE2": {
+          "template": "iol3",
+          "role": "campus_core",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 300,
+          "y": -250,
+          "config_template": "ios_router.j2",
+          "vars": {
+            "interfaces": [
+              {
+                "name": "Ethernet0/0",
+                "ip": "10.0.0.2/30",
+                "description": "to CORE1",
+                "lines": []
+              },
+              {
+                "name": "Ethernet0/1",
+                "ip": "10.0.0.13/30",
+                "description": "to DIST1",
+                "lines": []
+              },
+              {
+                "name": "Ethernet0/2",
+                "ip": "10.0.0.17/30",
+                "description": "to DIST2",
+                "lines": []
+              },
+              {
+                "name": "Lo0",
+                "ip": "10.255.2.2/32",
+                "lines": []
+              }
+            ],
+            "ospf_processes": [
+              {
+                "process_id": 10,
+                "router_id": "2.2.2.2",
+                "networks": [
+                  "10.0.0.0 0.0.0.255 area 0",
+                  "10.255.0.0 0.0.255.255 area 0"
+                ],
+                "lines": []
+              }
+            ],
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "DIST1": {
+          "template": "iosvl2",
+          "role": "campus_distribution",
+          "device_os": "ios",
+          "push_config": true,
+          "x": -300,
+          "y": 0,
+          "config_template": "ios_l3_switch_campus.j2",
+          "vars": {
+            "vlans": [
+              {
+                "id": 10,
+                "name": "USERS_A"
+              },
+              {
+                "id": 20,
+                "name": "USERS_B"
+              },
+              {
+                "id": 100,
+                "name": "NATIVE"
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "switchport": false,
+                "ip": "10.0.0.6/30",
+                "description": "to CORE1",
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              },
+              {
+                "name": "Gi0/1",
+                "switchport": false,
+                "ip": "10.0.0.14/30",
+                "description": "to CORE2",
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              },
+              {
+                "name": "Gi0/2",
+                "description": "to DIST2",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              },
+              {
+                "name": "Gi0/3",
+                "description": "to ACC1",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              }
+            ],
+            "svis": [
+              {
+                "vlan": 10,
+                "ip": "10.10.10.2/24",
+                "hsrp": [
+                  {
+                    "group": 10,
+                    "vip": "10.10.10.1",
+                    "priority": 110,
+                    "preempt": true
+                  }
+                ],
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              },
+              {
+                "vlan": 20,
+                "ip": "10.10.20.2/24",
+                "hsrp": [
+                  {
+                    "group": 20,
+                    "vip": "10.10.20.1",
+                    "priority": 90,
+                    "preempt": true
+                  }
+                ],
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              }
+            ],
+            "ospf_processes": [
+              {
+                "process_id": 10,
+                "router_id": "11.11.11.11",
+                "lines": [
+                  "passive-interface default",
+                  "no passive-interface Gi0/0",
+                  "no passive-interface Gi0/1"
+                ],
+                "networks": [
+                  "10.0.0.0 0.0.0.255 area 0",
+                  "10.10.10.0 0.0.0.255 area 0",
+                  "10.10.20.0 0.0.0.255 area 0"
+                ]
+              }
+            ],
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "DIST2": {
+          "template": "iosvl2",
+          "role": "campus_distribution",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 300,
+          "y": 0,
+          "config_template": "ios_l3_switch_campus.j2",
+          "vars": {
+            "vlans": [
+              {
+                "id": 10,
+                "name": "USERS_A"
+              },
+              {
+                "id": 20,
+                "name": "USERS_B"
+              },
+              {
+                "id": 100,
+                "name": "NATIVE"
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "switchport": false,
+                "ip": "10.0.0.10/30",
+                "description": "to CORE1",
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              },
+              {
+                "name": "Gi0/1",
+                "switchport": false,
+                "ip": "10.0.0.18/30",
+                "description": "to CORE2",
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              },
+              {
+                "name": "Gi0/2",
+                "description": "to DIST1",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              },
+              {
+                "name": "Gi0/3",
+                "description": "to ACC2",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              }
+            ],
+            "svis": [
+              {
+                "vlan": 10,
+                "ip": "10.10.10.3/24",
+                "hsrp": [
+                  {
+                    "group": 10,
+                    "vip": "10.10.10.1",
+                    "priority": 90,
+                    "preempt": true
+                  }
+                ],
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              },
+              {
+                "vlan": 20,
+                "ip": "10.10.20.3/24",
+                "hsrp": [
+                  {
+                    "group": 20,
+                    "vip": "10.10.20.1",
+                    "priority": 110,
+                    "preempt": true
+                  }
+                ],
+                "lines": [
+                  "ip ospf 10 area 0"
+                ]
+              }
+            ],
+            "ospf_processes": [
+              {
+                "process_id": 10,
+                "router_id": "22.22.22.22",
+                "lines": [
+                  "passive-interface default",
+                  "no passive-interface Gi0/0",
+                  "no passive-interface Gi0/1"
+                ],
+                "networks": [
+                  "10.0.0.0 0.0.0.255 area 0",
+                  "10.10.10.0 0.0.0.255 area 0",
+                  "10.10.20.0 0.0.0.255 area 0"
+                ]
+              }
+            ],
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "ACC1": {
+          "template": "iosvl2",
+          "role": "campus_access",
+          "device_os": "ios",
+          "push_config": true,
+          "x": -300,
+          "y": 250,
+          "config_template": "ios_l2_switch_campus.j2",
+          "vars": {
+            "vlans": [
+              {
+                "id": 10,
+                "name": "USERS_A"
+              },
+              {
+                "id": 20,
+                "name": "USERS_B"
+              },
+              {
+                "id": 100,
+                "name": "NATIVE"
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "description": "to DIST1",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              },
+              {
+                "name": "Gi0/1",
+                "description": "to ACC2",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100",
+                  "channel-group 12 mode active"
+                ]
+              },
+              {
+                "name": "Gi0/2",
+                "description": "to PC1",
+                "lines": [
+                  "switchport mode access",
+                  "switchport access vlan 10",
+                  "spanning-tree portfast",
+                  "spanning-tree bpduguard enable"
+                ]
+              }
+            ],
+            "port_channels": [
+              {
+                "id": 12,
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              }
+            ],
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "ACC2": {
+          "template": "iosvl2",
+          "role": "campus_access",
+          "device_os": "ios",
+          "push_config": true,
+          "x": 300,
+          "y": 250,
+          "config_template": "ios_l2_switch_campus.j2",
+          "vars": {
+            "vlans": [
+              {
+                "id": 10,
+                "name": "USERS_A"
+              },
+              {
+                "id": 20,
+                "name": "USERS_B"
+              },
+              {
+                "id": 100,
+                "name": "NATIVE"
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "Gi0/0",
+                "description": "to DIST2",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              },
+              {
+                "name": "Gi0/1",
+                "description": "to ACC1",
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100",
+                  "channel-group 12 mode active"
+                ]
+              },
+              {
+                "name": "Gi0/2",
+                "description": "to PC2",
+                "lines": [
+                  "switchport mode access",
+                  "switchport access vlan 20",
+                  "spanning-tree portfast",
+                  "spanning-tree bpduguard enable"
+                ]
+              }
+            ],
+            "port_channels": [
+              {
+                "id": 12,
+                "lines": [
+                  "switchport trunk encapsulation dot1q",
+                  "switchport mode trunk",
+                  "switchport trunk native vlan 100",
+                  "switchport trunk allowed vlan 10,20,100"
+                ]
+              }
+            ],
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "PC1": {
+          "template": "host",
+          "role": "host",
+          "device_os": "rhel",
+          "push_config": false,
+          "x": -500,
+          "y": 420,
+          "config_template_by_host_type": {
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2",
+            "alpine": "alpine_host_setup.j2"
+          },
+          "vars": {
+            "ip": "10.10.10.101/24",
+            "gateway": "10.10.10.1",
+            "dns": "1.1.1.1",
+            "extra_config": [],
+            "static_routes": []
+          }
+        },
+        "PC2": {
+          "template": "host",
+          "role": "host",
+          "device_os": "rhel",
+          "push_config": false,
+          "x": 500,
+          "y": 420,
+          "config_template_by_host_type": {
+            "rhel9": "rhel_host_setup.j2",
+            "vpcs": "vpcs_host.j2",
+            "alpine": "alpine_host_setup.j2"
+          },
+          "vars": {
+            "ip": "10.10.20.102/24",
+            "gateway": "10.10.20.1",
+            "dns": "1.1.1.1",
+            "extra_config": [],
+            "static_routes": []
+          }
+        }
+      },
+      "links": [
+        {
+          "a": "CORE1",
+          "a_adapter": 0,
+          "b": "CORE2",
+          "b_adapter": 0,
+          "label": "CORE1 Ethernet0/0 <-> CORE2 Ethernet0/0"
+        },
+        {
+          "a": "CORE1",
+          "a_adapter": 1,
+          "b": "DIST1",
+          "b_adapter": 0,
+          "label": "CORE1 Ethernet0/1 <-> DIST1 Gi0/0"
+        },
+        {
+          "a": "CORE1",
+          "a_adapter": 2,
+          "b": "DIST2",
+          "b_adapter": 0,
+          "label": "CORE1 Ethernet0/2 <-> DIST2 Gi0/0"
+        },
+        {
+          "a": "CORE2",
+          "a_adapter": 1,
+          "b": "DIST1",
+          "b_adapter": 1,
+          "label": "CORE2 Ethernet0/1 <-> DIST1 Gi0/1"
+        },
+        {
+          "a": "CORE2",
+          "a_adapter": 2,
+          "b": "DIST2",
+          "b_adapter": 1,
+          "label": "CORE2 Ethernet0/2 <-> DIST2 Gi0/1"
+        },
+        {
+          "a": "DIST1",
+          "a_adapter": 2,
+          "b": "DIST2",
+          "b_adapter": 2,
+          "label": "DIST1 Gi0/2 <-> DIST2 Gi0/2"
+        },
+        {
+          "a": "DIST1",
+          "a_adapter": 3,
+          "b": "ACC1",
+          "b_adapter": 0,
+          "label": "DIST1 Gi0/3 <-> ACC1 Gi0/0"
+        },
+        {
+          "a": "DIST2",
+          "a_adapter": 3,
+          "b": "ACC2",
+          "b_adapter": 0,
+          "label": "DIST2 Gi0/3 <-> ACC2 Gi0/0"
+        },
+        {
+          "a": "ACC1",
+          "a_adapter": 1,
+          "b": "ACC2",
+          "b_adapter": 1,
+          "label": "ACC1 Gi0/1 <-> ACC2 Gi0/1"
+        },
+        {
+          "a": "ACC1",
+          "a_adapter": 2,
+          "b": "PC1",
+          "b_adapter": 0,
+          "label": "ACC1 Gi0/2 <-> PC1"
+        },
+        {
+          "a": "ACC2",
+          "a_adapter": 2,
+          "b": "PC2",
+          "b_adapter": 0,
+          "label": "ACC2 Gi0/2 <-> PC2"
+        }
+      ],
+      "exam_blueprints": [
+        "CCNA",
+        "ENCOR"
+      ]
+    },
     "enterprise_wan_isp_iosv": {
       "description": "Multi-company WAN with ISP backbone for BGP, redistribution, path selection, and branch routing labs. Legacy IOSv/IOSvL2 variant.",
       "vars": {
@@ -59672,7 +60273,7 @@
     "ccna_vlan_trunk_native_hardening": {
       "concept_id": "ccna_vlan_trunk_native_hardening",
       "title": "CCNA Guided Build: VLAN Trunk Native VLAN Hardening",
-      "topology": "campus_dual_core",
+      "topology": "campus_dual_core_iosvl2",
       "exam_blueprints": [
         "CCNA"
       ],
@@ -59684,10 +60285,10 @@
       "symptom": "Build and verify secure trunk behavior across distribution and access switches from requirements.",
       "requirements": [
         "Create VLAN 10 (USERS_A), VLAN 20 (USERS_B) and VLAN 999 (NATIVE_BLACKHOLE) on DIST1, DIST2, ACC1 and ACC2.",
-        "Configure DIST1 Ethernet0/3 to ACC1 Ethernet0/0, and DIST2 Ethernet0/3 to ACC2 Ethernet0/0, as 802.1Q trunks.",
+        "Configure DIST1 Gi0/3 to ACC1 Gi0/0, and DIST2 Gi0/3 to ACC2 Gi0/0, as 802.1Q trunks.",
         "Set the native VLAN to 999 on both ends of those trunks.",
         "Restrict the allowed VLAN list on those trunks to 10,20,999.",
-        "Put PC1 (ACC1 Ethernet0/2) in VLAN 10 and PC2 (ACC2 Ethernet0/2) in VLAN 20, with PortFast and BPDU Guard on both ports.",
+        "Put PC1 (ACC1 Gi0/2) in VLAN 10 and PC2 (ACC2 Gi0/2) in VLAN 20, with PortFast and BPDU Guard on both ports.",
         "The DIST1-DIST2 and ACC1-ACC2 trunks are already hardened. Leave them as they are and use them for comparison."
       ],
       "faults": [
@@ -59835,8 +60436,8 @@
         "show vlan brief",
         "show interfaces trunk",
         "show interfaces status",
-        "show running-config interface Ethernet0/3",
-        "show running-config interface Ethernet0/0"
+        "show running-config interface Gi0/3",
+        "show running-config interface Gi0/0"
       ],
       "curriculum_track": "CCNA",
       "skills": [
@@ -59844,7 +60445,9 @@
         "802.1Q Trunking",
         "Layer 2 Hardening"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "The switches run IOSvL2 and take about 4 minutes to start."
+      ],
       "hints": [
         "Create VLANs first on all participating switches, then apply trunk settings.",
         "Use one interface as a golden template and replicate on peer trunk ports.",
@@ -59863,13 +60466,13 @@
           "show vlan brief",
           "show interfaces trunk",
           "show interfaces status",
-          "show running-config interface Ethernet0/3"
+          "show running-config interface Gi0/3"
         ]
       },
       "qa_status": "draft",
       "qa_notes": [
         "Wave 1 Batch A initial guided build lab.",
-        "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+        "Starting state, finished state and walkthrough rewritten 2026-12. The steps and final pings passed on GNS3 with IOL3 routers and IOSvL2 switches."
       ],
       "learner_artifacts": [
         "student_brief.md",
@@ -59902,7 +60505,8 @@
       ],
       "platforms": [
         "gns3",
-        "cisco-iol"
+        "cisco-iol",
+        "cisco-iosv"
       ],
       "exam_alignment": [
         "CCNA"
@@ -59939,7 +60543,7 @@
         },
         {
           "title": "Turn the DIST-to-ACC links into trunks",
-          "instructions": "On DIST Ethernet0/3 and ACC Ethernet0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto.",
+          "instructions": "On DIST Gi0/3 and ACC Gi0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto.",
           "commands": [
             "show interfaces trunk"
           ],
@@ -59949,7 +60553,7 @@
             "ACC1",
             "ACC2"
           ],
-          "done_when": "Ethernet0/3 on the DIST switches and Ethernet0/0 on the ACC switches are trunking."
+          "done_when": "Gi0/3 on the DIST switches and Gi0/0 on the ACC switches are trunking."
         },
         {
           "title": "Set the native VLAN",
@@ -59982,10 +60586,10 @@
         },
         {
           "title": "Assign the host ports",
-          "instructions": "Put ACC1 Ethernet0/2 in VLAN 10 and ACC2 Ethernet0/2 in VLAN 20. Add PortFast and BPDU Guard to both.",
+          "instructions": "Put ACC1 Gi0/2 in VLAN 10 and ACC2 Gi0/2 in VLAN 20. Add PortFast and BPDU Guard to both.",
           "commands": [
             "show vlan brief",
-            "show running-config interface Ethernet0/2"
+            "show running-config interface Gi0/2"
           ],
           "devices": [
             "ACC1",

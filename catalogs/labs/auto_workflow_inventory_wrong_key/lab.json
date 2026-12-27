@@ -31,9 +31,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Python behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The script stops with an error. Its last line already tells you which word it couldn’t find.",
+    "On AUTO_WS, run “python3 /root/lab/scripts/build_inventory.py” and read the line with KeyError. Then look at the names in “python3 -m json.tool /root/lab/api/devices.json”.",
+    "A key is the name on the left of the colon. The script has to use the name exactly as it’s written in the file, so find the one that holds the management address."
   ],
   "expected_results": [
     "Structured data validates successfully.",

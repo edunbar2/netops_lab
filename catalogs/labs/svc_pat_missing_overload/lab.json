@@ -32,9 +32,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Ping 198.51.100.100 from INSIDE_PC, then from INSIDE_PC2. Clear the translations on EDGE and try again in the other order.",
-    "Compare the number of addresses in the pool with the number of inside hosts.",
-    "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
+    "Test it in both orders. Ping 198.51.100.100 from INSIDE_PC and then from INSIDE_PC2. Then clear the translations on EDGE with “clear ip nat translation *” and start with the other PC.",
+    "On EDGE, run “show ip nat statistics” and look at the pool. How many addresses does it have, and how many are in use? Compare that with the number of PCs.",
+    "Many PCs can share one public address if the router also tells them apart by port number. IOS adds the word for that by itself when a rule names an interface, but not when it names a pool."
   ],
   "expected_results": [
     "INSIDE_PC and INSIDE_PC2 can both reach 198.51.100.100 at the same time.",

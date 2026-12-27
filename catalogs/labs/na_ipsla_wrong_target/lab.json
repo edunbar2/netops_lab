@@ -36,9 +36,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended IP SLA behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1 tests whether a machine on the far side answers, and a route depends on that test. Find out which machine it is asking.",
+    "On R1, run “show ip sla statistics” to see whether the test fails, and “show running-config | section ip sla” to see its target. Then ping the target, and ping PROBE_TARGET.",
+    "The chain is test, track and route. If the test asks an address that nobody has, it always fails, and the static route is removed even though the path is healthy. OSPF may still offer another route."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

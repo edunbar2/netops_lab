@@ -33,9 +33,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Syslog behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1 writes messages, but COLLECTOR gets nothing. Check where R1 sends them.",
+    "On R1, run “show logging” and look for the line “Logging to”. Compare that address with the one on COLLECTOR, and ping both.",
+    "Syslog messages are sent without waiting for an answer. If the address is wrong, they are lost, and R1 never notices."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

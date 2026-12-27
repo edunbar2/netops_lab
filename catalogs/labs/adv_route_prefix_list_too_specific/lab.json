@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Route Filtering behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "On R4_BRANCH, a route map decides which networks enter OSPF, and that route map asks a prefix list. Follow that chain to its end.",
+    "Run “show route-map”, and then “show ip prefix-list”. Compare the entry with the networks in “show ip route connected”. Look at the number after the slash.",
+    "A prefix list without “le” or “ge” matches only a network with exactly that length. A /32 stands for one address, not for the network around it. Count how many branch networks need an entry."
   ],
   "expected_results": [
     "The symptom is resolved.",

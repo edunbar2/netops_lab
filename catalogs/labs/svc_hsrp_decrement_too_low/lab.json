@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended HSRP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "DIST1 watches a link and lowers its own priority when that link fails. Work out whether it gets low enough to matter.",
+    "Run “show standby” on DIST1 and DIST2 and write down both priorities, and how much DIST1 takes off for its tracked object. Then shut the tracked port on DIST1 and look at the new number.",
+    "The router with the higher priority is active. The amount that is taken off has to bring DIST1 below DIST2, so do the subtraction with the real numbers."
   ],
   "expected_results": [
     "The symptom is resolved.",

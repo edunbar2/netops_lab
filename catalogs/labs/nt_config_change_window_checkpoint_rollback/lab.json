@@ -44,9 +44,9 @@
     "The switches run IOSvL2 and take about 4 minutes to start."
   ],
   "hints": [
-    "Capture show running-config and archive status before making the change so rollback has a trustworthy baseline.",
-    "Use configuration archive or replace/rollback features supported by the lab platform rather than relying on memory.",
-    "Check show logging for change-window markers and verification output timestamps."
+    "Before you change anything, make sure that you can go back. Look at what DIST1 can already save, and write down what works now.",
+    "Run “show archive” to see whether copies of the configuration are kept, and “show ip ospf neighbor” and “show ip route 10.255.2.2” for the state before the change. Run the last two again afterwards and compare.",
+    "A checkpoint is a saved copy that you make on purpose. “show archive config differences” compares it with the running configuration, and “configure replace” brings the whole copy back. Try the way back before you need it."
   ],
   "expected_results": [
     "show archive lists at least one checkpoint.",

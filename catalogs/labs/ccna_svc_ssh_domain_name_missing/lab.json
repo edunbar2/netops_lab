@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "SSH needs a key to encrypt with. Find out whether EDGE has one, and if not, what stops it from making one.",
+    "On EDGE, run “show ip ssh”. If SSH is off, go to configuration mode with “configure terminal” and try to make a key: “crypto key generate rsa modulus 2048”. Read the answer. Does it say that something is missing?",
+    "The router names its key after itself, using its hostname and its domain name together. Check that it has both with “show running-config | include hostname|domain name”."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

@@ -80,6 +80,22 @@ class ValidateCatalogTests(unittest.TestCase):
         messages = [issue.message for issue in self.validate(data).errors]
         self.assertEqual(messages, ["Build lab names device 'LAB', which is not in its topology."])
 
+    def test_hint_that_fits_any_lab_is_an_error(self):
+        data = self.minimal_catalog()
+        data["scenarios"]["good"]["hints"] = [
+            "Look at the switch port of PC1.",
+            "Compare the intended VLANs behavior against the running configuration on the named device.",
+            "A port belongs to one VLAN.",
+        ]
+        issues = [(issue.path, issue.message) for issue in self.validate(data).errors]
+        self.assertEqual(issues, [("scenarios.good.hints.1", "This hint would fit any lab.")])
+
+    def test_lab_with_too_few_hints_is_an_error(self):
+        data = self.minimal_catalog()
+        data["scenarios"]["good"]["hints"] = ["Look at the switch port of PC1."]
+        messages = [issue.message for issue in self.validate(data).errors]
+        self.assertEqual(messages, ["A lab needs 3 hints, but this one has 1."])
+
     def test_valid_legacy_catalog_has_no_errors(self):
         report = self.validate(self.minimal_catalog())
         self.assertEqual(report.errors, [])

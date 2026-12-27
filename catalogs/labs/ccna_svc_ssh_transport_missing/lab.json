@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "SSH has two sides: the router has to offer it, and the lines that people log in on have to let it in. Check them one after the other.",
+    "On EDGE, run “show ip ssh” to see whether SSH is on. Then run “show running-config | section line vty” and look for the line that starts with “transport”.",
+    "Remote logins arrive on the VTY lines. “transport input” lists the protocols that may come in there. Does the list have the one you need?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

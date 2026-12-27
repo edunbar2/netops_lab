@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended JSON behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The file is meant for a program, so one wrong character is enough to make it unreadable. Let Python tell you where it stops.",
+    "On AUTOMATION_WS, run “python3 -m json.tool /root/lab/inventory.json”. The error names a line and a column. Look at that place and at the character just before it, with “cat -n /root/lab/inventory.json”.",
+    "In JSON, a comma stands between two items. After the last item of a list, no comma may follow."
   ],
   "expected_results": [
     "Structured data validates successfully.",

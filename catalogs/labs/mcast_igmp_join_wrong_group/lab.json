@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "In multicast, receivers ask for a group address. Compare the group that is asked for with the group that the source sends to, 239.1.1.1.",
+    "On R2_RECEIVER, run “show ip igmp groups” and look at the group for the receiver port. Do the same on R4_REMOTE and compare.",
+    "A group address works like a radio channel. The receiver gets only the channel that it asked for, and nothing else is wrong if it listens to another one."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

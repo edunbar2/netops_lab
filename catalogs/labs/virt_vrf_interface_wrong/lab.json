@@ -32,9 +32,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended VRF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "One router holds three separate routing tables here, called VRFs. Find out in which one the port to SERVER_PC ended up.",
+    "On VRF_RTR, run “show ip vrf interfaces” and compare the VRF column with the job of each port. Then “show ip route vrf SERVERS” shows whether the server network is in its table.",
+    "An interface belongs to exactly one VRF, and its network exists only there. When you move an interface to another VRF, the router removes its IP address, so you have to set it again."
   ],
   "expected_results": [
     "show ip vrf interfaces lists the port to SERVER_PC in SERVERS, with its address.",

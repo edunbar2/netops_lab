@@ -36,9 +36,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Path Selection behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1_CORE has two ways to learn the branch network 10.140.200.0/24. Find out which one it uses, and where that way leads.",
+    "On R1_CORE, run “show ip route 10.140.200.0”. Look at “Known via”, the distance and the next hop. Then run “traceroute 10.140.200.1” and see whether the traffic goes toward the branch or in a circle.",
+    "If two sources offer the same network, the lower administrative distance wins. A static route has 1 and OSPF has 110. A backup route has to have the higher number, or it is no backup."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -40,9 +40,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Confirm interface membership with show vrf before you look for missing routes.",
-    "Verify each VRF table on its own before you add any leaking.",
-    "A route target on its own leaks a whole VRF. An export map can add an extra route target to selected prefixes only."
+    "Go in three steps: first the two VRFs with their interfaces, then BGP for each VRF, and the leaking last. Don’t start a step before the one before it works.",
+    "On R4_BRANCH, “show ip vrf interfaces” must show each interface in the right VRF, with its address. After every change, compare “show ip route vrf RED” and “show ip route vrf BLUE”.",
+    "Moving an interface into a VRF removes its address, so set it again. A route target is a label on a route, and a VRF imports every route with a label that it asks for. An export map can put an extra label on chosen networks only, so the other VRF can import just those."
   ],
   "expected_results": [
     "show vrf lists two interfaces in RED and two in BLUE.",

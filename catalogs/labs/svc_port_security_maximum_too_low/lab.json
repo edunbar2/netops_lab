@@ -38,9 +38,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Port Security behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A phone often has a PC plugged into it, so one switch port sees more than one device. Look at the limit on the port to PHONE.",
+    "On ACCESS1, run “show port-security”. Compare the MaxSecureAddr column of the port to PHONE with the port to USER_PC, and look at the counter for violations.",
+    "Port security counts the MAC addresses behind a port. The phone has one, the PC has another, and the phone can show up a second time in the voice VLAN."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

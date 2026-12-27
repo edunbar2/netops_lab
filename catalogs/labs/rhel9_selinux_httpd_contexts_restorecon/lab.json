@@ -44,9 +44,9 @@
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: httpd, policycoreutils-python-utils."
   ],
   "hints": [
-    "Use persistent fcontext mapping before restorecon when non-default paths are involved.",
-    "Verify labels after relabel, not only command exit status.",
-    "Confirm service functionality alongside AVC silence."
+    "The web server runs and the file permissions are fine, but it still can’t read the pages. On RHEL, there is a second check after the permissions.",
+    "Run “ls -Z /srv/labsite” and “ls -dZ /var/www/html”, the normal folder for web pages. Compare the third part of the label, the type. “sudo ausearch -m AVC -ts recent” shows what was refused, and to whom.",
+    "SELinux lets the web server read only files with a type made for web content. Changing the label once is not enough. The system also needs a rule for that folder, or the next relabel undoes your work."
   ],
   "expected_results": [
     "SELinux is enforcing.",

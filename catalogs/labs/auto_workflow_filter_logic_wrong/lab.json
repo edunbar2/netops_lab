@@ -31,9 +31,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Python behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The script should list the broken interfaces but lists the healthy ones. Read its condition out loud as a sentence.",
+    "On AUTO_WS, run “python3 /root/lab/scripts/find_down_interfaces.py”, and look at the “if” line in that file with “cat”. Compare the result with /root/lab/api/interfaces.json.",
+    "An interface is healthy only if both values are “up”. It’s broken as soon as one of them isn’t. So think about both the comparison and the word between the two parts, “and” or “or”."
   ],
   "expected_results": [
     "Structured data validates successfully.",

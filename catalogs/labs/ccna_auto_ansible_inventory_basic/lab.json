@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "The script stops while it reads the router’s details. Run it first and read the last line of the error.",
+    "On AUTO_WS, run “python3 /root/ccna/scripts/read_inventory.py”. The last line names something that the script couldn’t find. Then run “cat /root/ccna/api/device.json” and look for it.",
+    "A script has to use the same field names as the data, letter for letter. Open the script with “cat /root/ccna/scripts/read_inventory.py”. Compare the names in square brackets with the names in device.json."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

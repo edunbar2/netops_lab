@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "Some messages reach the log server and others don’t. So EDGE knows the server, but chooses what to send.",
+    "On EDGE, run “show logging” and find the line that starts with “Trap logging”. It names a level. Then look at the messages further down. In “%LINK-3-UPDOWN”, for example, the 3 is the level.",
+    "Each message has a level from 0, the most urgent, to 7, which is only for debugging. The router sends the chosen level and everything more urgent. The log server should get everything except debugging messages. Does the level you found allow that?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

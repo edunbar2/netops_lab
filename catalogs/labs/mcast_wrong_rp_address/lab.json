@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "All routers have to use the same meeting point, the RP, for a group. Ask each router which one it uses.",
+    "Run “show ip pim rp mapping” on all four routers and compare the addresses. Then ping the address that is different.",
+    "Receivers join at the RP, and the router of the source reports there. If one router has another address, the two sides wait for each other in different places."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended EEM behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The applet is installed on AUTO_R1, but it never starts. Find out which event it’s waiting for.",
+    "Run “show event manager policy registered” and note the pattern. Then turn a loopback interface off and on, and find the message about the line protocol with “show logging”. Does the pattern occur in it?",
+    "The applet starts only when its pattern appears in a log message. A good pattern is the fixed part of the message, the code with capital letters after the % sign."
   ],
   "expected_results": [
     "Structured data validates successfully.",

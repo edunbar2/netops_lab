@@ -243,6 +243,14 @@ class AnswersStayHiddenTests(SiteTestCase):
 
 
 class PagesTests(SiteTestCase):
+    def test_the_track_says_which_labs_have_steps(self):
+        client = self.open_site()
+        modules = client.get("/api/tracks/ccna-foundations").json()["modules"]
+        guided = {item["id"]: item["guided"] for module in modules for item in module["items"]}
+        self.assertTrue(guided[LAB])
+        self.assertFalse(guided[UNWRITTEN_LAB])
+        self.assertFalse(guided["what-a-vlan-does"])
+
     def test_the_path_leads_from_the_lesson_to_the_lab(self):
         client = self.open_site()
         lesson = client.get("/api/lessons/what-a-vlan-does").json()

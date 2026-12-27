@@ -43,9 +43,9 @@
     "The switches run IOSvL2 and take about 4 minutes to start."
   ],
   "hints": [
-    "Place extended ACLs close to source and standard ACLs closer to destination.",
-    "Validate direction (in/out) per interface before applying ACL.",
-    "Use hit counters to confirm traffic is matching intended statements."
+    "Write the two lists first and apply them afterwards. For each one, write down who should get through, to where, and with what.",
+    "Run “show access-lists” before and after a test. The number of matches shows which line caught your traffic. “show ip interface Vlan10” shows whether a list is applied there, and in which direction. For the remote login lines, use “show running-config | section line vty”.",
+    "A list is read from top to bottom and stops at the first match. At the end, it refuses everything else. So put the narrow rules first, and think about the traffic that should still pass."
   ],
   "expected_results": [
     "PC1 can ping 10.255.2.2 and open TCP port 22 to it.",

@@ -37,9 +37,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The ASA gives every side a number for trust, from 0 to 100. Compare the numbers of the three sides.",
+    "On ASAV1, run “show nameif” and compare the security levels of outside, inside and dmz. Which two are the same?",
+    "Public servers are trusted more than the internet and less than the inside network, so their number should be between the other two. By default, the ASA lets traffic go from a higher level to a lower one, and blocks it between two equal levels."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

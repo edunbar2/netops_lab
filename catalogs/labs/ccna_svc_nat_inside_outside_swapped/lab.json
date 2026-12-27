@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Nobody gets online, so look at what everyone shares. EDGE swaps the private addresses for its public one on the way out. Does it still do that?",
+    "On EDGE, run “show ip nat statistics” and find the outside and inside interfaces. Then run “show ip interface brief” to see which port faces the users and which faces the provider.",
+    "“Inside” is the side with your private addresses. “Outside” is the side towards the internet. Does each port have the right role?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

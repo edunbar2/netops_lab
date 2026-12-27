@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A rule should leave traffic from the DMZ to PARTNER_APP untouched, but it never fits. Check for which destination it was written.",
+    "On ASAV1, run “packet-tracer input dmz tcp 10.150.30.100 12345 10.150.40.100 8443” and look for a line that starts with “Static translate”. If it’s missing, no rule was used. A NAT step that only says “per-session” doesn’t count. Then read the destination of the first rule in “show nat detail”.",
+    "This kind of rule checks the source and the destination together, and both have to fit. The rule uses names of objects, so look up which address is behind each name with “show running-config object”."
   ],
   "expected_results": [
     "packet-tracer shows that traffic from DMZ_WEB to PARTNER_APP on port 8443 matches the no-translation rule."

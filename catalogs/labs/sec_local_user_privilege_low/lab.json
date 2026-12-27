@@ -32,9 +32,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Device Access behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The password is accepted, so the account exists. Look at what the account is allowed to do.",
+    "On EDGE1, type “enable” first, because a login with few rights can’t read the configuration. Then find the line for admin with “show running-config | include username”, and read the number after “privilege”. “show privilege” shows the level that you have right now.",
+    "Cisco has levels from 0 to 15. Level 1 can only look at a few things, and level 15 can do everything. The level of a user is part of the user’s own line."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

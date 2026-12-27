@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Find out how far the traffic gets. From PC1, ping its gateway, 192.168.10.1, and then 10.12.12.2, which is R2.",
+    "On R1, run “show ip interface brief” and read the Status and Protocol columns. A port that works says “up” in both.",
+    "“Down” and “administratively down” don’t mean the same. The second one says that somebody turned the port off in the configuration."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

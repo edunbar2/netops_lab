@@ -40,9 +40,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Verify the probe target is reachable from the intended source before tying it to routing.",
-    "Use show ip sla statistics and show track together; SLA success and track state must agree.",
-    "Compare administrative distance on primary and backup routes so failover selects the intended path."
+    "Build the chain in order: the test, then the object that watches it, then the route that depends on the object, and the backup route last. Check each part before you add the next.",
+    "“show ip sla statistics” should count successes, and “show track” should say that reachability is up. After that, “show ip route 0.0.0.0” tells you which of the two default routes is in use.",
+    "The backup route has a higher administrative distance, so it stays hidden while the main route is there. To test it, make the probe fail and watch the route change, and then repair the link and watch it change back."
   ],
   "expected_results": [
     "IP SLA 10 reports successes and track 10 is up.",

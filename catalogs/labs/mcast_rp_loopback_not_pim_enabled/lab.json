@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1_RP is the meeting point for sources and receivers, and it uses the address of its loopback for that. Check whether the loopback takes part in multicast.",
+    "On R1_RP, run “show ip pim interface” and compare the list with “show ip interface brief”. Which address is missing? “show ip pim rp mapping” tells you which one the routers use as the meeting point.",
+    "A normal ping to the address proves only unicast. An interface takes part in multicast only when PIM runs on it, and that includes a loopback."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

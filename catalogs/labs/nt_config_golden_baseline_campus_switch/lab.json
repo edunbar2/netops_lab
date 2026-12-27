@@ -42,9 +42,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Apply management-plane settings before locking down remote access.",
-    "Use interface ranges for consistent access-port policy deployment.",
-    "Validate baseline against a checklist, not memory."
+    "Work in an order that never locks you out: first the address and the user account, then SSH, and only then the limits on remote login. Start by checking what ACCESS1 already has.",
+    "Run “show ip interface brief” for the management address, “show ip ssh” for SSH, and “show running-config | section line vty” for remote login. Compare each answer with one line of the requirements.",
+    "A baseline is a list that every switch has to meet, so prove each line with a command and don’t rely on memory. SSH needs three things before it works: a domain name, a key and a user account."
   ],
   "expected_results": [
     "ACCESS1 can ping 10.130.99.50.",

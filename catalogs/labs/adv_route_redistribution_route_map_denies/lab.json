@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Redistribution behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The redistribution is there, but it goes through a filter on R4_BRANCH. Read the filter as if you were one of the branch networks.",
+    "Run “show route-map” and look at the first line of CONNECTED-TO-OSPF: is it permit or deny? Then run “show ip prefix-list” to see which networks it applies to.",
+    "The prefix list only decides whether a network matches. The route map decides what happens to a match. A network that matches nothing in the route map is dropped as well."
   ],
   "expected_results": [
     "The symptom is resolved.",

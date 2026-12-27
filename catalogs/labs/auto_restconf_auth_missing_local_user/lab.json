@@ -35,9 +35,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended RESTCONF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "RESTCONF is on and asks for a name and a password. Find out where AUTO_R1 looks them up.",
+    "On AUTO_R1, run “show running-config | include username|ip http authentication”. The line with “authentication” says which list of users is checked. Is there also a line for the user admin?",
+    "“Local” means the accounts in the router’s own configuration. The account has to exist there, and it needs the highest level, 15, to use the API."
   ],
   "expected_results": [
     "Structured data validates successfully.",

@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Services behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The DHCP server is CORE1, but the PC is in VLAN 10, behind another device. Find out how far a DHCP request can travel.",
+    "On DIST1, run “show ip interface vlan10” and look for the line about the helper address. On CORE1, “show ip dhcp pool” shows whether an address was ever given out.",
+    "A PC asks for an address with a broadcast, and routers don’t pass broadcasts on. The gateway of the VLAN has to forward the request to the address of the server."
   ],
   "expected_results": [
     "The symptom is resolved.",

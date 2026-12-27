@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended REST APIs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "You have a saved answer from an API. The number in it tells you that the server was reached but didn’t find something.",
+    "On AUTOMATION_WS, run “python3 -m json.tool /root/lab/restconf_response.json” and read the requested path slowly, part by part, up to its last letter.",
+    "404 means that nothing exists at that path. In RESTCONF, the path is built from the names in the data model, and they have to be spelled exactly right."
   ],
   "expected_results": [
     "Structured data validates successfully.",

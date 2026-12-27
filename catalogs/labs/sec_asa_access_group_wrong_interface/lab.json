@@ -34,9 +34,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The rules in OUTSIDE_IN are right. Check at which port of the firewall they are used.",
+    "On ASAV1, run “show running-config access-group”. It names the list, the direction and the interface. Then run “packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443” and see which step drops the packet.",
+    "An access list does nothing until it’s tied to an interface. This one describes traffic that comes from the internet. Through which side does that traffic enter?"
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

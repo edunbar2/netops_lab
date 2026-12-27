@@ -108,3 +108,27 @@ test('leaving a lab and coming back keeps its place and its console', async ({ p
   await expect(screenOf(page)).toContainText('show vlan brief');
   await finishLab(page);
 });
+
+test('a lab without written steps says so, and the track shows the labs that have them', async ({ page }) => {
+  const track = await (await page.request.get('/api/tracks/ccna-foundations')).json();
+  const labs = track.modules.flatMap((module: { items: { kind: string; guided: boolean }[] }) => module.items);
+  const unwritten = labs.find((item: { kind: string; guided: boolean }) => item.kind === 'lab' && !item.guided);
+  const guidedCount = labs.filter((item: { guided: boolean }) => item.guided).length;
+
+  await page.goto(`/labs/${unwritten.id}`);
+  await expect(page.getByRole('radio', { name: 'Guided' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Start lab' }).click();
+  await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 90_000 });
+  await page.getByRole('button', { name: 'Guided, not ready yet' }).press('Enter');
+  await expect(page.getByRole('alert')).toContainText('no Guided steps yet');
+  await page.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('heading', { name: 'The ticket' })).toBeVisible();
+  await finishLab(page);
+
+  await page.goto(`/labs/${unwritten.id}`);
+  await page.getByRole('link', { name: 'See the labs that have Guided steps' }).click();
+  const rows = page.locator('a.item:visible');
+  await expect(rows).toHaveCount(guidedCount);
+  await page.getByRole('link', { name: 'Show all labs' }).click();
+  await expect(page.getByRole('link', { name: 'Show only Guided labs' })).toBeVisible();
+});

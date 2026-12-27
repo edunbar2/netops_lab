@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R3 and R4 may look like good neighbors and still not use each other’s routes. Compare how each side describes the link between them.",
+    "Run “show ipv6 ospf neighbor” on both. One side shows DR or BDR after the state, and the other shows only a dash. Then compare the “Network Type” in “show ipv6 ospf interface”.",
+    "On a broadcast link, OSPF elects a leader for the link. On a point-to-point link, it doesn’t. If the two ends describe the link differently, their maps of the network don’t fit together."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

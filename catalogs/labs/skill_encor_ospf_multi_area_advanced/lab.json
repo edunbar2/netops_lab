@@ -34,9 +34,9 @@
     "ping <remote-lan>"
   ],
   "hints": [
-    "Build adjacency first, then add summarization/policy.",
-    "Use the LSDB to distinguish advertisement problems from RIB installation problems.",
-    "Check area IDs and area types on both sides of each adjacency."
+    "Draw the areas first: which links are in area 0, which ones are in area 10, and which router stands in both? Then get the neighbors up, and add the summary last.",
+    "Run “show ip ospf interface brief” on each router and compare the Area column with your drawing. After that, “show ip ospf neighbor” should show every direct neighbor as FULL.",
+    "Use the right tool for each question. “show ip ospf database” shows what was announced, and “show ip route ospf” shows what is really used. If a network is only in the first one, look for a filter or a better route."
   ],
   "expected_results": [
     "All required OSPF neighbors are FULL.",

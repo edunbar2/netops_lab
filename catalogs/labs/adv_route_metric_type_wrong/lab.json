@@ -37,9 +37,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Redistribution behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R4_BRANCH brings its connected networks into OSPF as external routes. Look at the type that it gives them.",
+    "On R4_BRANCH, run “show running-config | section router ospf” and read the whole “redistribute” line. “show ip ospf database external” shows the metric type of each external route. Ignore 0.0.0.0 there, because it comes from R2_EDGE.",
+    "Type 2 is the default, and its cost stays the same all the way. With type 1, each router adds its own cost to the route. Nothing in this design asks for a type other than the default."
   ],
   "expected_results": [
     "The symptom is resolved.",

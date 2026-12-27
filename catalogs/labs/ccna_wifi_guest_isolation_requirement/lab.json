@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "This lab has no Wi-Fi to test. Your job is to check a plan. It’s in a text file on ANALYST_WS.",
+    "Run “cat /root/ccna/api/wireless_notes.txt”. Read what GuestWiFi is required to do, and then what the proposed configuration allows.",
+    "Addresses that start with 192.168 are private, so they belong to the company’s own network. Should a visitor’s phone be able to reach them?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

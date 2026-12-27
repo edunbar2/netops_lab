@@ -35,9 +35,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The packets from INSIDE_PC get to the firewall. Find out with which sender address they leave it.",
+    "On ASAV1, run “packet-tracer input inside icmp 10.10.11.101 8 0 198.51.100.101” and look for a line with “translate” and two addresses. A NAT step that only says “per-session” changes nothing. Then compare “show running-config object” with “show running-config nat”.",
+    "The outside router has no way back to private addresses, so the answers get lost. The object for the inside network exists, but an object is only a name for some addresses. Is there also a rule that says how to translate them?"
   ],
   "expected_results": [
     "INSIDE_PC can ping 198.51.100.101.",

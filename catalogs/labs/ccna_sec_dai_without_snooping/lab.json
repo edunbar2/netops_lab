@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "The PCs can’t even reach each other, although they share a switch and a VLAN. Before a PC can send anything, it has to ask who has an address. Is that question getting through?",
+    "On SW1, run “show ip arp inspection” and look at the Dropped counter while a PC pings. Then run “show ip dhcp snooping binding” to see the list that the switch checks against.",
+    "ARP inspection only lets a device through if its address is on a list. DHCP normally fills that list, but these PCs have addresses that were set by hand. So these PCs aren’t on it. Look for a way to add them by hand, or to tell the switch which ports it can trust."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

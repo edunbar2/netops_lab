@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The router gets its time from another device on the network. Find out which one it asks, and whether it gets an answer.",
+    "On EDGE, run “show ntp associations”. The address column shows who it asks. Look at “reach”: 0 means that no answer ever came. Then ping that address.",
+    "The provider’s router is meant to give the time. EDGE also sends its internet traffic to that router. Run “show ip route” and read the line “Gateway of last resort”. Is that the address that EDGE asks for the time?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

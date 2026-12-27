@@ -17,7 +17,9 @@ COPY config_templates/ config_templates/
 COPY catalogs/ catalogs/
 COPY netops_labs/ netops_labs/
 COPY --from=pages /web/build/ web/build/
+# COPY keeps the permissions of the build folder. The site runs as another user, who has to read these files.
 RUN python -m compileall -q netops_labs \
+    && chmod -R a+rX /app \
     && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin netops \
     && install -d -o netops -g netops /data /backup
 

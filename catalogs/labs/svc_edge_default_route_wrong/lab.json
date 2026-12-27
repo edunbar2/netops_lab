@@ -32,9 +32,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Routing behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Address translation only changes the sender. The packet still needs a way out, so check where EDGE sends traffic for the internet.",
+    "On EDGE, run “show ip route 0.0.0.0”. Is there a default route at all? Then run “show running-config | include ip route” to see the next hop that somebody typed in, and compare it with “show ip interface brief” on ISP.",
+    "The next hop has to be an address that somebody on the link really has. The link to the provider is a /30, so only two addresses can be used on it, and EDGE has one of them."
   ],
   "expected_results": [
     "The symptom is resolved.",

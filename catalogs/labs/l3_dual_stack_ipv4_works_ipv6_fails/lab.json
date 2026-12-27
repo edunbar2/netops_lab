@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended IPv6 behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "IPv4 and IPv6 run side by side and are set up separately. Follow the IPv6 path to the services network until something is missing.",
+    "Run “show ipv6 route ospf” on R1 and look for 2001:db8:60:40::/64. Then run “show ipv6 interface brief” on R4, and compare the port to SVC_SRV with the other ports.",
+    "A router can only announce a network that one of its own ports belongs to. An IPv4 address on that port doesn’t help IPv6 at all."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -35,9 +35,9 @@
     "Automation"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended NETCONF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "SSH to AUTO_R1 works, so the network and the login are fine. NETCONF is a separate service. Check whether it’s running.",
+    "On AUTO_R1, run “show running-config | include netconf|restconf”. Which of the two interfaces for programs is turned on, and which one is missing?",
+    "NETCONF uses SSH too, but on its own port, 830. The router opens that port only after the service is turned on, and it can take a minute until it is ready."
   ],
   "expected_results": [
     "Structured data validates successfully.",

@@ -34,8 +34,8 @@
   ],
   "hints": [
     "USERS and SERVERS both need the shared network 10.30.30.0/24, which is in another VRF. Compare what the two tables know about it.",
-    "On VRF_RTR, run “show running-config | include ip route vrf” and compare the lines for USERS and SERVERS. Which network does only one of them have a route to? After your change, run the command again and check that both have it.",
-    "VRFs don’t see each other’s networks. A static route can build a bridge from one to another, and it is needed in both directions, for the request and for the answer."
+    "On VRF_RTR, run “show ip route vrf USERS” and “show ip route vrf SERVERS”. Then run “show running-config | section ip vrf” and compare the “route-target” lines of the two VRFs. After your change, a route can take a minute to appear.",
+    "VRFs don’t see each other’s networks. A route target is a label: a VRF puts it on the routes that it exports, and another VRF takes in only the routes with a label that it imports. It has to work in both directions, for the request and for the answer."
   ],
   "expected_results": [
     "show ip route vrf USERS has a BGP route to 10.30.30.0/24. It can take a minute to appear.",

@@ -34,8 +34,8 @@
   ],
   "hints": [
     "Each VRF has a number that keeps its routes apart from the others. Compare these numbers on VRF_RTR.",
-    "Run “show ip vrf” and look at the column “Default RD”. Every VRF needs a value there, and no two may be the same.",
-    "The route distinguisher is put in front of each network, so that the same addresses can be used in two VRFs. It only works if it’s unique. Changing it on a running router can remove other settings of that VRF, so check them again."
+    "Run “show ip vrf” and look at the column “Default RD”. Every VRF needs a value there, and no two may be the same. Then compare what “show running-config | section router bgp” says about each VRF.",
+    "The route distinguisher is put in front of each network, so that the same addresses can be used in two VRFs. BGP carries routes between the VRFs here, and it can only work with a VRF that has one. So check both parts: the number, and the BGP section for that VRF."
   ],
   "expected_results": [
     "show ip vrf gives every VRF its own RD.",

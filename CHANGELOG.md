@@ -7,6 +7,7 @@ Several networks that many labs share had a mistake of their own, so their labs 
 - Advanced routing: the core router no longer has a static route that hides the branch network. The branch networks reach OSPF only by redistribution, so the redistribution labs lose routes as they say. BGP passes the branch networks on to the provider. The summary now stands between two OSPF areas, so its mask has an effect.
 - ISP WAN: the two provider routers now pass on routes that the other one can use, so customers of different providers reach each other. The lab about an unreachable next hop now has that fault, instead of a session that never starts.
 - VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
+- The Challenge hints of three labs match their repaired faults: the unreachable BGP next hop, the missing VRF route leak and the duplicate RD.
 - The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
 
 ## Unreleased - Hints that help
@@ -14,7 +15,6 @@ Several networks that many labs share had a mistake of their own, so their labs 
 - Challenge mode has new hints for all 238 labs. The first one says where to look, the second names a command and what to notice in its output, and the third explains the idea. Most labs used to share the same three general sentences.
 - `tools/validate_catalog.py` refuses those general sentences, and labs that do not have three hints.
 - The site and the desktop app now read the same hints. Six labs had a second set for the site.
-
 
 ## Unreleased - Five more CCNA walkthroughs
 

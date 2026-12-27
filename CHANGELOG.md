@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - Password display and practice notes
+
+- The Linux endpoint password no longer appears in the command shown in the output pane, or in the computer's process list. Both windows now leave it to the generator to read from the settings file.
+- Opening a lab now shows its saved practice notes, session status and summary.
+- Edited notes are saved when another lab is opened, the workspace is refreshed, or the window is closed.
+- Notes that cannot be read are left unchanged instead of being replaced by an empty page.
+
 ## Unreleased - Code reorganization
 
 What the app does is unchanged. The code moved from three large files into directories by function:

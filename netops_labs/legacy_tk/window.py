@@ -1410,8 +1410,8 @@ Node names
             cmd.append("--push-endpoints")
             if self.linux_user.get().strip():
                 cmd.extend(["--linux-endpoint-username", self.linux_user.get().strip()])
-            if self.linux_password.get():
-                cmd.extend(["--linux-endpoint-password", self.linux_password.get()])
+            # run_command saves the settings, and the generator reads the password from there.
+            # As an argument it would show in the output and in the computer's process list.
         else:
             cmd.append("--skip-endpoints")
 

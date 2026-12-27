@@ -166,7 +166,11 @@ def create_app(
         raise HTTPException(404, f"There is nothing at /api/{path}.")
 
     # Requests only choose from this list. A path that someone sends never reaches the disk.
-    pages = {file.relative_to(pages_dir).as_posix(): file for file in pages_dir.rglob("*") if file.is_file()}
+    pages = {
+        file.relative_to(pages_dir).as_posix(): file
+        for file in pages_dir.rglob("*")
+        if file.is_file() and not file.is_symlink()
+    }
 
     @app.get("/{path:path}", include_in_schema=False)
     def read_page(path: str) -> Response:
@@ -177,7 +181,11 @@ def create_app(
                 "The site has not been built yet. Run 'npm ci' and 'npm run build' in web/, then start it again.", 503
             )
         # Files under _app/immutable have their version in their name.
-        keep = "public, max-age=31536000, immutable" if path.startswith("_app/immutable/") and path in pages else "no-cache"
+        keep = (
+            "public, max-age=31536000, immutable"
+            if path.startswith("_app/immutable/") and path in pages
+            else "no-cache"
+        )
         return FileResponse(file, headers={"cache-control": keep})
 
     return app

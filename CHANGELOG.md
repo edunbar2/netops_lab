@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - No more automatic installers
+
+- GitHub Actions no longer builds the Windows and Linux installers or the source zip, and no longer attaches them to releases, because the app is moving to a website that runs in a container. `tools/build_packages.py` can still build them by hand.
+
 ## Unreleased - First working part of the learning site
 
 - The service behind a site for the browser, the start of release 5.0: `python -m netops_labs.web`. Its pages follow separately. The desktop app keeps working as before.

@@ -41,6 +41,14 @@ kubectl -n netops-labs rollout restart deployment/netops-labs
 
 The database that was replaced stays in the data folder as `replaced-by-restore.sqlite3`, until the next restore.
 
+**When the site doesn't start,** there is no pod to run the command in. Name the copy in the setting `NETOPS_RESTORE` instead, and the site restores it before it opens the database. This also goes back to an older version, which can't read a database that a newer one has changed:
+
+```bash
+kubectl -n netops-labs set env deployment/netops-labs NETOPS_RESTORE=learning-home-20270101-080000.sqlite3
+```
+
+Each copy is restored only once, so the setting can stay without undoing later work. If the copy is missing or damaged, the site doesn't start, and its log says why. To use the same copy a second time, use the `restore` command, or give the file a new name in the backup folder.
+
 **On a new cluster,** install the site as usual, with the same backup location or with the copy placed in the new one. Then do the same. A copy from a site with another name works too, by its file name.
 
 Labs run on the GNS3 server and are not part of a backup. A lab that was started after the copy was made keeps running there, but the site no longer knows it. Remove it in GNS3: its project is called `NetOpsLabs_<site>_<lab>_…`.

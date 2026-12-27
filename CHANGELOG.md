@@ -19,6 +19,7 @@
 - The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
 - The site can run in a container, also on Kubernetes. See `deploy/kubernetes/README.md`. Its settings can come from the environment.
 - The site can back up its database every night and before an update, checks each copy, and says when backups stop. A command restores a copy. See `docs/STORAGE.md`.
+- `/api/status` says which build runs and whether somebody is using the site, so that an update can wait. `NETOPS_RESTORE` restores a backup when the site does not start.
 - A site can have a name, which it puts on its labs and backups. So two sites can share a GNS3 server.
 - Settings can hold a list of GNS3 servers in `gns3_servers`, for the site.
 - GNS3 2.2 refused the simple VPCS computers because the app did not say where to run them. They now run on the server itself.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager, suppress
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Iterable, List, Literal, Optional
 
@@ -17,7 +18,7 @@ from netops_labs.gns3.client import explain_request_error, request_json
 from netops_labs.gns3.servers import ServerList
 from netops_labs.learning.backup import BackupSchedule
 from netops_labs.learning.lab_runner import LabError, LabRunner
-from netops_labs.learning.store import DATABASE_NAME, READY, LearningStore
+from netops_labs.learning.store import BUILDING, DATABASE_NAME, READY, LearningStore
 from netops_labs.learning.student_view import GUIDED, StudentView
 from netops_labs.web.consoles import Address, ConsoleHub, DeviceConsole
 from netops_labs.web.pages import Pages
@@ -43,6 +44,15 @@ class Finish(BaseModel):
     completed: bool
 
 
+class Activity:
+    """When somebody last started, changed or finished a lab, or typed into one of its devices."""
+
+    last: Optional[datetime] = None
+
+    def note(self) -> None:
+        self.last = datetime.now(timezone.utc)
+
+
 def create_app(
     catalog: Dict[str, Any],
     servers: ServerList,
@@ -52,11 +62,13 @@ def create_app(
     allowed_hosts: Iterable[str] = (),
     instance: str = "",
     backups: Optional[BackupSchedule] = None,
+    build: str = "",
 ) -> FastAPI:
     store = LearningStore(data_dir / DATABASE_NAME)
     runner = LabRunner(catalog, servers, store, settings, data_dir / "labs", instance)
     student_view = StudentView(catalog, store, settings.get("host_type") or "alpine")
     consoles = ConsoleHub()
+    activity = Activity()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -121,6 +133,7 @@ def create_app(
         require("scenarios", new.lab_id, "lab")
         if new.mode == GUIDED and not catalog["scenarios"][new.lab_id].get("walkthrough_steps"):
             raise LabError("This lab has no written steps yet. Take it as a challenge.")
+        activity.note()
         return describe(runner.start(new.lab_id, new.mode))
 
     @app.get("/api/sessions/{session_id}")
@@ -134,12 +147,14 @@ def create_app(
         if fields.get("mode") == GUIDED and not catalog["scenarios"][session["lab_id"]].get("walkthrough_steps"):
             raise LabError("This lab has no written steps yet.")
         if fields:
+            activity.note()
             store.update_session(session_id, **fields)
         return describe(find_session(session_id))
 
     @app.post("/api/sessions/{session_id}/finish")
     async def finish_session(session_id: str, finish: Finish) -> Dict[str, Any]:
         await asyncio.to_thread(find_session, session_id)
+        activity.note()
         await asyncio.to_thread(runner.remove, session_id, notes=finish.notes, completed=finish.completed)
         await consoles.close_session(session_id)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
@@ -168,7 +183,7 @@ def create_app(
             await socket.send_json({"error": _explain_console_error(device, exc)})
             await socket.close()
             return
-        await _share_console(socket, console)
+        await _share_console(socket, console, activity)
 
     @app.get(HEALTH_PATH, include_in_schema=False)
     def report_health() -> Dict[str, str]:
@@ -178,8 +193,21 @@ def create_app(
 
     @app.get("/api/status")
     def read_status() -> Dict[str, Any]:
-        """Name this site, and say whether its backups work. Without a backup folder, `backups` is null."""
-        return {"instance": instance, "backups": backups.status() if backups else None}
+        """Describe this site for its pages, for monitoring, and for whoever updates it.
+
+        `backups` is null without a backup folder. `last_active` is null until somebody has done
+        something in a lab since the site started.
+        """
+        return {
+            "instance": instance,
+            "build": build,
+            "backups": backups.status() if backups else None,
+            "activity": {
+                "labs_building": sum(session["status"] == BUILDING for session in store.current_sessions()),
+                "open_consoles": consoles.open_windows(),
+                "last_active": activity.last and activity.last.isoformat(timespec="seconds"),
+            },
+        }
 
     @app.get("/api/{path:path}", include_in_schema=False)
     def unknown_api_path(path: str) -> None:
@@ -197,7 +225,7 @@ def _explain_console_error(device: str, error: Exception) -> str:
     return explain_request_error(error)
 
 
-async def _share_console(socket: WebSocket, console: DeviceConsole) -> None:
+async def _share_console(socket: WebSocket, console: DeviceConsole, activity: Activity) -> None:
     window = console.open_window()
 
     async def show_output() -> None:
@@ -208,6 +236,7 @@ async def _share_console(socket: WebSocket, console: DeviceConsole) -> None:
     async def read_input() -> None:
         while True:
             message = await socket.receive_json()
+            activity.note()
             if isinstance(message.get("type"), str):
                 await console.type(message["type"])
             elif isinstance(message.get("run"), list):

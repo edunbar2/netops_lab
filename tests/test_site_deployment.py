@@ -1,12 +1,13 @@
 import contextlib
 import io
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from netops_labs.learning.backup import BackupError, Backups, BackupSchedule, finish_restore
+from netops_labs.learning.backup import BackupError, Backups, BackupSchedule, finish_restore, restore_once
 from netops_labs.learning.store import DATABASE_NAME, LearningStore
 
 try:
@@ -81,6 +82,28 @@ class BackupTests(BackupFolderTestCase):
         finish_restore(new_data)
         self.assertEqual(LearningStore(new_data / DATABASE_NAME).finished_lessons(), {"one"})
 
+    def test_a_copy_named_in_the_settings_is_restored_once(self):
+        self.store().finish_lesson("before")
+        copy = self.backups.back_up().name
+        # A newer version changed the database, so this version cannot open it.
+        with contextlib.closing(sqlite3.connect(self.data / DATABASE_NAME)) as database:
+            database.execute("PRAGMA user_version = 99")
+        with self.assertRaises(RuntimeError):
+            self.store()
+
+        self.assertTrue(restore_once(self.backups, copy))
+        store = self.store()
+        store.finish_lesson("after")
+        self.assertFalse(restore_once(self.backups, copy))
+        self.assertEqual(store.finished_lessons(), {"before", "after"})
+
+    def test_a_failed_restore_changes_nothing_and_is_tried_again(self):
+        self.store().finish_lesson("one")
+        for _ in range(2):
+            with self.assertRaises(BackupError):
+                restore_once(self.backups, "learning-home-20200101-000000.sqlite3")
+        self.assertEqual(self.store().finished_lessons(), {"one"})
+
     def test_refuses_a_copy_it_cannot_use(self):
         for name, content in {"broken": b"x" * 5000, "empty": b""}.items():
             (self.copies / name).write_bytes(content)
@@ -146,6 +169,7 @@ class OptionsTests(unittest.TestCase):
         "NETOPS_DATA_DIR": "/data",
         "NETOPS_BACKUP_DIR": "/backup",
         "NETOPS_INSTANCE": "home",
+        "NETOPS_RESTORE": "learning-home-20260101-030000.sqlite3",
     }
 
     def test_reads_the_environment(self):
@@ -155,6 +179,7 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(options.allowed_host, ["labs.example", "other.example"])
         self.assertEqual((options.server, options.data_dir), ("http://gns3.example", Path("/data")))
         self.assertEqual((options.backup_dir, options.instance), (Path("/backup"), "home"))
+        self.assertEqual(options.restore, "learning-home-20260101-030000.sqlite3")
 
     def test_the_command_line_wins(self):
         with patch.dict("os.environ", self.ENVIRONMENT):

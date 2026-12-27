@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
-  import { finishLab, itemAddress, messageOf, readSession, startLab, type Mode, type Session } from '#lib/api.ts';
+  import { finishLab, guidedLabsAddress, itemAddress, messageOf, readSession, startLab, type Mode, type Session } from '#lib/api.ts';
   import BuildProgress from '#lib/components/BuildProgress.svelte';
 
   let { data } = $props();
@@ -164,6 +164,9 @@
           </span>
         </label>
       </fieldset>
+      {#if !lab.guided && lab.place}
+        <p class="small"><a href={guidedLabsAddress(lab.place.track)}>See the labs that have Guided steps</a></p>
+      {/if}
       <button class="button primary big" type="button" disabled={busy} onclick={start}>Start lab</button>
     {/if}
     {#if problem}<p class="bad" role="alert">{problem}</p>{/if}

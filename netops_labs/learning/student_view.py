@@ -48,7 +48,14 @@ class StudentView:
     def _item(self, kind: str, item_id: str) -> Dict[str, Any]:
         if kind == "lesson":
             lesson = self.catalog["lessons"][item_id]
-            return {"kind": kind, "id": item_id, "title": lesson["title"], "topic": "", "minutes": lesson["minutes"]}
+            return {
+                "kind": kind,
+                "id": item_id,
+                "title": lesson["title"],
+                "topic": "",
+                "minutes": lesson["minutes"],
+                "guided": False,
+            }
         lab = self.catalog["scenarios"][item_id]
         learner = lab.get("learner", {})
         return {
@@ -57,6 +64,7 @@ class StudentView:
             "title": learner.get("title") or lab["title"],
             "topic": learner.get("topic") or lab["topic"],
             "minutes": lab["estimated_minutes"],
+            "guided": bool(lab.get("walkthrough_steps")),
         }
 
     # ---------- Tracks and lessons ----------
@@ -123,7 +131,6 @@ class StudentView:
             "situation": learner.get("situation") or lab["symptom"],
             # Until a lab is rewritten for the site, its old description may name the cause.
             "rewritten": bool(learner.get("situation")),
-            "guided": bool(lab.get("walkthrough_steps")),
             "teaches": learner.get("teaches") or learner.get("topic") or lab["topic"],
             "outcomes": learner.get("outcomes", []),
             "lesson": self._item("lesson", lesson_id) if lesson_id else None,

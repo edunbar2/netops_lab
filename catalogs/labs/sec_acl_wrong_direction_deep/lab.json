@@ -11,12 +11,12 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "The intended user-to-server policy exists but does not affect the traffic path.",
+  "symptom": "USER_PC cannot reach the server at 10.80.20.100 at all, although the policy on CORE1 is meant to allow ping and HTTPS.",
   "faults": [
     {
       "device": "CORE1",
-      "fault": "The ACL is built but not applied to the intended inbound user interface.",
-      "fix": "Apply the ACL in the correct direction on the correct interface."
+      "fault": "The list USER_TO_SERVER is applied inbound on the port to the server, so it drops the server's answers.",
+      "fix": "Remove `ip access-group USER_TO_SERVER in` from the port to the server, and apply it inbound on the port where users enter."
     }
   ],
   "verification": [
@@ -33,17 +33,17 @@
     "Security"
   ],
   "hints": [
-    "The rules in the list on CORE1 are fine. Ask where they are applied: on which port, and for which direction?",
+    "The list on CORE1 is meant to allow ping and HTTPS from the users. Ask where it is applied: on which port, and for which direction?",
     "On CORE1, run “show ip interface” and look for the lines “Inbound access list” and “Outgoing access list”. Which port has the list? Compare it with the sender addresses in “show access-lists USER_TO_SERVER”.",
     "“In” means traffic that enters the router through that port. The list names users as the sender, so ask through which port their packets enter CORE1."
   ],
   "expected_results": [
-    "The intended security policy matches traffic correctly.",
-    "Unintended broad access or exposure is removed."
+    "USER_PC can ping 10.80.20.100.",
+    "A connection from USER_PC to port 22 of the server is refused, and CORE1 counts the denied packets."
   ],
   "answer_key": {
-    "root_cause": "The ACL is built but not applied to the intended inbound user interface.",
-    "fix_summary": "Apply the ACL in the correct direction on the correct interface.",
+    "root_cause": "The list USER_TO_SERVER is applied inbound on the port to the server, so it drops the server's answers.",
+    "fix_summary": "Remove `ip access-group USER_TO_SERVER in` from the port to the server, and apply it inbound on the port where users enter.",
     "verification": [
       "show ip interface Ethernet0/1",
       "show ip interface Ethernet0/2",

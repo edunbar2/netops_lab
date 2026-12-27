@@ -104,7 +104,7 @@
     ],
     "hints": [
       "One VLAN works and the other doesn’t, yet both use the same cable to the router. What is different about VLAN 99 on that cable?",
-      "On SW1, look at the trunk to R1. Which number is in the Native vlan column?",
+      "On SW1, run “show interfaces trunk”. Which number is in the Native vlan column?",
       "A switch sends the native VLAN without a tag. R1 only accepts VLAN 99 with a tag."
     ]
   }

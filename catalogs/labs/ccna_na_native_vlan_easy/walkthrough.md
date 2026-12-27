@@ -20,7 +20,9 @@ Always repeat the failure before you fix it. Later, the same test proves that yo
 
 ## Test a PC that works
 
-USER_PC is in another VLAN, but uses the same switch, the same cable to the router and the same router.
+MGMT_PC is in VLAN 99 and USER_PC is in VLAN 10. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+
+USER_PC uses the same switch, the same cable to the router and the same router.
 
 On USER_PC:
 
@@ -34,11 +36,11 @@ Four replies and 0% packet loss.
 
 ### Why this matters
 
-One working PC rules out a lot. The switch, the router and the cable between them all work. So the fault only affects VLAN 99.
+One working PC rules out a lot. The switch, the router and the cable between them all work. So look for something that MGMT_PC doesn’t share with USER_PC: its own port, or the way VLAN 99 is handled.
 
 ## Check the ports on the switch
 
-List the first four ports on SW1. The part after “|” keeps only the lines you need. The Name column says what each port connects to.
+List the first four ports on SW1. The part after “|” keeps only the lines you need. Don’t put spaces around the second “|”. The Name column says what each port connects to.
 
 On SW1:
 
@@ -48,11 +50,11 @@ show interfaces status | include Port|Et0/
 
 ### What you should see
 
-MGMT_PC is on Et0/2 in VLAN 99, which is right. Et0/0 goes to R1 and says “trunk”.
+MGMT_PC is on Et0/2, short for Ethernet0/2, in VLAN 99, which is right. Et0/0 goes to R1 and says “trunk”.
 
 ### Why this matters
 
-A trunk is a link that carries several VLANs over one cable. MGMT_PC’s own port is fine, so the next place to look is the trunk.
+A trunk is a link that carries several VLANs over one cable. MGMT_PC’s own port is fine, so the next place to look is the trunk. You know that it works for VLAN 10, but a trunk can treat one VLAN differently from the others.
 
 ## Look at the trunk
 
@@ -70,7 +72,7 @@ In the first lines, Et0/0 is trunking and its “Native vlan” is 99. The usual
 
 ### Why this matters
 
-On a trunk, the switch puts a tag on all traffic, a small label with the VLAN number. The other end reads it to know which VLAN the traffic belongs to. One VLAN is the exception: the native VLAN travels without a tag. Here, that’s VLAN 99.
+On a trunk, the switch adds a small label to the traffic. The label is called a tag, and it holds the VLAN number. The other end reads it to know which VLAN the traffic belongs to. One VLAN is the exception: the native VLAN travels without a tag. Here, that’s VLAN 99.
 
 ## See what the router expects
 
@@ -92,7 +94,7 @@ Now you have the cause. SW1 sends VLAN 99 without a tag, and R1 only accepts it 
 
 ## Undo the change on the trunk
 
-Choose the port to R1 and remove the native VLAN setting. A command with “no” in front takes a setting away.
+Choose the port to R1 and remove the native VLAN setting. A command with “no” in front removes a setting, and the switch goes back to its default. For the native VLAN, that’s 1.
 
 On SW1:
 
@@ -127,7 +129,7 @@ The native VLAN of Et0/0 is 1 again. VLAN 99 is now sent with a tag, like VLANs 
 
 ### Why this matters
 
-Check that the setting really changed before you test the PCs.
+Check the change itself before you test the PCs. If the ping still fails, you know that the native VLAN is right and that you should look somewhere else.
 
 ## Prove that it’s fixed
 

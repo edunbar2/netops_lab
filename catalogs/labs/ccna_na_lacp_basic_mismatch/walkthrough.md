@@ -20,7 +20,7 @@ Know what works and what doesn’t before you change anything. You’ll run the 
 
 ## Look at the link from SW1
 
-Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Ask SW1 how its side is doing. The part after “|” keeps only the lines you need.
+Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Ask SW1 how its side is doing. The part after “|” keeps only the lines you need. Don’t put spaces around the second “|”.
 
 On SW1:
 
@@ -30,7 +30,7 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-One line for Po1, the joined link. The Protocol column says LACP. The letters in brackets show the state: Po1 has a D, for down, and neither port has a P, which would mean that it’s part of the joined link.
+One line for Po1, the joined link. The Protocol column says LACP. The letters in brackets show the state: Po1 has SD. The S only says that this is a normal switch link, and the D means down. A port that is part of the joined link has a P. Here, neither port has one.
 
 ### Why this matters
 
@@ -56,7 +56,7 @@ A link has two ends, so always look at both. SW2 isn’t using LACP at all, so S
 
 ## Compare the settings
 
-Look at the first of the two ports on each switch.
+Look at the first of the two ports, on SW1 first and then on SW2. Gi0/1 is short for GigabitEthernet0/1.
 
 On SW1, SW2:
 
@@ -66,15 +66,17 @@ show running-config interface Gi0/1
 
 ### What you should see
 
-The last lines differ. SW1 has “channel-group 1 mode active”, and SW2 has “channel-group 1 mode on”.
+Find the line that starts with “channel-group”. It’s different on the two switches. SW1 has “channel-group 1 mode active”, and SW2 has “channel-group 1 mode on”.
 
 ### Why this matters
 
-“Active” means: use LACP and ask the other side to join. “On” means: join the cables without asking anyone. The two don’t work together. LACP is the better choice, because it notices when the two ends don’t match.
+“Active” means: use LACP and ask the other side to join. “On” means: join the cables without asking anyone. The two don’t work together, so the cables never became one link. That’s why nothing got faster. LACP is the better choice, because it notices when the two ends don’t match.
 
 ## Rebuild the link on SW2
 
-Change both ports at once with “interface range”. Turn them off, take them out of the old group, add them again with LACP, and turn them back on.
+SW1 is set up correctly, so change only SW2. The two cables use its ports Gi0/1 and Gi0/2. “interface range Gi0/1 - 2” selects both, so you type each setting only once.
+
+Turn the ports off, take them out of the old group, add them again with LACP, and turn them back on.
 
 On SW2:
 
@@ -98,7 +100,7 @@ Turning the ports off first means that no traffic crosses a half-finished link. 
 
 ## Check both sides
 
-Give the switches about 30 seconds to agree. Then look at the joined link again.
+Give the switches about 30 seconds to agree. Then look at the joined link again, on SW1 first and then on SW2.
 
 On SW1, SW2:
 
@@ -108,7 +110,7 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-The same on both switches: Po1(SU), LACP, and a P after both ports. SU means that the link is up, and P that the port is part of it.
+The same on both switches: Po1(SU), LACP, and a P after both ports. SU means that the joined link is up. P means that the port is part of it.
 
 ### Why this matters
 

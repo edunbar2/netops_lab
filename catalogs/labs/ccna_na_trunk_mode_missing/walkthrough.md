@@ -20,6 +20,8 @@ You now have a test that fails. When the same test works, you’re done.
 
 ## Find out how far each PC gets
 
+The two PCs are in different VLANs. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+
 To reach another network, a PC first sends its traffic to its gateway. That’s the router R1, which has one address in each VLAN. Check whether each PC gets that far.
 
 On USER_PC:
@@ -44,7 +46,7 @@ Two PCs rarely break at the same moment. When several users fail together, look 
 
 ## Look at the ports on the switch
 
-List the first four ports on SW1. The part after “|” keeps only the lines you need. The Name column says what each port connects to.
+List the first four ports on SW1. The part after “|” keeps only the lines you need. Don’t put spaces around the second “|”. The Name column says what each port connects to.
 
 On SW1:
 
@@ -54,13 +56,13 @@ show interfaces status | include Port|Et0/
 
 ### What you should see
 
-USER_PC is on Et0/1 in VLAN 10, and MGMT_PC is on Et0/2 in VLAN 99. Both are right.
+USER_PC is on Et0/1, short for Ethernet0/1, in VLAN 10, and MGMT_PC is on Et0/2 in VLAN 99. Both are right.
 
 Now look at Et0/0, the port to R1. Its Vlan column says 10. For a port that carries several VLANs, it should say “trunk”.
 
 ### Why this matters
 
-An access port belongs to one VLAN and is meant for a single device, such as a PC. A trunk carries many VLANs over one cable. R1 needs a trunk, because it’s the gateway for all of them.
+An access port belongs to one VLAN and is meant for a single device, such as a PC. A trunk carries many VLANs over one cable. The port to R1 has to be a trunk, because R1 is the gateway for every VLAN.
 
 ## Make sure that there is no trunk
 
@@ -96,11 +98,13 @@ Ethernet0/0 is listed four times: once by itself, and once each with .10, .20 an
 
 ### Why this matters
 
-These parts of a port are called subinterfaces. R1 uses one per VLAN and tells them apart by a tag, a small label with the VLAN number on each piece of traffic. Only a trunk adds those tags. SW1 sends its traffic without them, so R1 ignores it.
+These parts of a port are called subinterfaces. R1 uses one per VLAN and tells them apart by a tag, a small label with the VLAN number on each piece of traffic. Only a trunk adds those tags.
+
+Now you can see why both PCs fail. The port to R1 is an access port in VLAN 10. USER_PC’s traffic reaches R1, but without a tag, so R1 ignores it. MGMT_PC is in VLAN 99, so its traffic isn’t sent to R1 at all.
 
 ## Turn the port into a trunk
 
-Choose the port to R1 and change it. The first “switchport” line picks the standard way to write tags, called 802.1Q or dot1q. The second makes the port a trunk. The third lists the VLANs that may use it.
+Choose the port to R1 and change it. The first “switchport” line picks the standard way to write tags, called 802.1Q or dot1q. The second makes the port a trunk. The third lists the VLANs that may use the trunk. Type the numbers without spaces.
 
 On SW1:
 
@@ -133,7 +137,7 @@ show interfaces trunk
 
 ### What you should see
 
-Et0/0 is listed with the status “trunking”, and VLANs 10, 20 and 99 are allowed on it.
+The command prints several short blocks. In the first one, Et0/0 has the status “trunking”. In the block “Vlans allowed on trunk”, it has 10,20,99.
 
 ### Why this matters
 

@@ -38,7 +38,7 @@ SW1, the router and the link between them work. That leaves the path from PC1 th
 
 ## Look for a port that was turned off
 
-A switch can turn off one of its own ports when it sees something it was told not to allow. It calls such a port “err-disabled”. Ask SW1 whether it has any.
+A switch can turn off one of its own ports when it sees something it was told not to allow. It calls such a port “err-disabled”, short for “error-disabled”. Ask SW1 whether it has any.
 
 On SW1:
 
@@ -48,7 +48,7 @@ show interfaces status err-disabled
 
 ### What you should see
 
-Et0/1, the port to DESK_SW, is in the list. The reason is “bpduguard”.
+Et0/1, short for Ethernet0/1, is in the list. It’s the port to DESK_SW. The reason is “bpduguard”.
 
 ### Why this matters
 
@@ -70,9 +70,9 @@ Two lines that start with “spanning-tree”. One turns on PortFast and the oth
 
 ### Why this matters
 
-Switches send each other small messages called BPDUs, to find loops in the network. PCs never send them.
+A loop is a circle of cables between switches. Traffic can go round it again and again until the whole network stops working. Switches send each other small messages called BPDUs to find loops and block them. PCs don’t normally send them.
 
-PortFast is for ports with a PC: the port works at once and skips the wait for the loop check. BPDU Guard goes with it. If a BPDU arrives, there must be a switch on the other end, so it turns the port off.
+PortFast is for ports with a PC: the port works at once and skips the wait for the loop check. Skipping the check is only safe if no switch is connected. BPDU Guard makes sure of that. If a BPDU arrives, there must be a switch on the other end, so BPDU Guard turns the port off.
 
 That’s exactly what happened when DESK_SW was plugged in. BPDU Guard did its job.
 
@@ -114,11 +114,11 @@ show interfaces status err-disabled
 
 ### What you should see
 
-Et0/1 is no longer in the list.
+Et0/1 is no longer in the list. The list may be empty, or show only its headings. That’s good: no port is err-disabled.
 
 ### Why this matters
 
-DESK_SW is still sending BPDUs, and this time the port stays on.
+DESK_SW is still connected, but BPDU Guard no longer watches this port. BPDUs are now allowed, so the port stays on.
 
 ## Prove that it’s fixed
 

@@ -20,7 +20,9 @@ You now have a test that fails. When the same test works, you’re done.
 
 ## Check the first stop
 
-USER_PC is in VLAN 10 and MGMT_PC is in VLAN 99. Traffic between two VLANs has to pass through a router. For USER_PC, the first stop is its gateway, the address of router R1 in VLAN 10.
+USER_PC is in VLAN 10 and MGMT_PC is in VLAN 99. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+
+Their traffic has to pass through a router. A PC sends all traffic for other networks to its gateway. For USER_PC, that’s router R1, at its address in VLAN 10.
 
 On USER_PC:
 
@@ -56,7 +58,7 @@ You have made the search much smaller. Something is wrong between MGMT_PC and R1
 
 ## Rule out the switch
 
-Two things on SW1 have to be right for MGMT_PC: the VLAN of its own port, and the link to R1. In the first command, the part after “|” keeps only the lines you need.
+Two things on SW1 have to be right for MGMT_PC: the VLAN of its own port, and the link to R1. In the first command, the part after “|” keeps only the lines you need. Don’t put spaces around the second “|”.
 
 On SW1:
 
@@ -67,7 +69,9 @@ show interfaces trunk
 
 ### What you should see
 
-In the first list, MGMT_PC is on Et0/2 in VLAN 99, and Et0/0, the port to R1, says “trunk”. In the second list, Et0/0 is allowed to carry VLANs 10, 20 and 99.
+In the first list, MGMT_PC is on Et0/2, short for Ethernet0/2, in VLAN 99, and Et0/0, the port to R1, says “trunk”. 
+
+The second command prints several short blocks. Find the one with the heading “Vlans allowed on trunk”. Et0/0 has 10,20,99 there.
 
 ### Why this matters
 
@@ -89,7 +93,7 @@ Ethernet0/0.10 has 192.168.10.1 and Ethernet0/0.20 has 192.168.20.1. There is no
 
 ### Why this matters
 
-This is the cause. MGMT_PC sends its traffic to 192.168.99.1, and no device has that address.
+This is the cause, and it breaks both directions. A router knows the networks that it has an address in. R1 has no address in VLAN 99, so when USER_PC’s traffic arrives, R1 doesn’t know where to send it. MGMT_PC is stuck too: its gateway should be 192.168.99.1, and no device has that address.
 
 ## See how a working one is set up
 
@@ -103,7 +107,7 @@ show running-config interface Ethernet0/0.10
 
 ### What you should see
 
-Two lines matter. “encapsulation dot1Q 10” says which VLAN this part belongs to. “ip address 192.168.10.1 255.255.255.0” is the gateway address for that VLAN.
+Two lines matter. “encapsulation dot1Q 10” says that this part handles VLAN 10. SW1 adds a small label with the VLAN number to the traffic, called a tag, and R1 reads it. “ip address 192.168.10.1 255.255.255.0” is the gateway address for that VLAN.
 
 ### Why this matters
 
@@ -111,7 +115,7 @@ Copying a pattern that works on the same device is quicker and safer than writin
 
 ## Add the missing subinterface
 
-Create the same thing for VLAN 99. Typing the name of a subinterface that doesn’t exist yet creates it.
+Create the same thing for VLAN 99. If you type the name of a subinterface that doesn’t exist yet, the router creates it. So check the number before you press Enter: it’s 0/0.99.
 
 On R1:
 
@@ -130,7 +134,7 @@ The prompt changes to R1(config-subif)# while you are on the subinterface, then 
 
 ### Why this matters
 
-Enter the VLAN before the address. The router refuses an address on a subinterface that has no VLAN yet.
+The order counts. Type the “encapsulation” line before the “ip address” line. The router refuses an address on a subinterface that has no VLAN yet.
 
 ## Check the router again
 

@@ -103,7 +103,7 @@
     "hints": [
       "PC1 is fine. Follow its cable to DESK_SW, and from there to SW1. Is every port on the way up?",
       "A switch can turn a port off by itself. SW1 can list those ports together with the reason.",
-      "The port to DESK_SW still has the settings of a port for a PC. Remove BPDU Guard and PortFast, then turn the port off and on again."
+      "The port to DESK_SW still has two settings meant for a PC: PortFast, which skips the loop check, and BPDU Guard, which turns the port off when it hears a switch. Remove both, then turn the port off and on again."
     ]
   }
 }

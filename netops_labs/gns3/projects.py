@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional
 
 import requests
 
-from netops_labs.gns3.client import create_link, create_node, read_node, start_node
+from netops_labs.gns3.client import create_link, create_node, read_node, set_node_console_type, start_node
 from netops_labs.gns3.interfaces import link_endpoint_for_template, resolve_node_template_key
 from netops_labs.labs.progress import ProgressReporter
 
@@ -59,6 +59,16 @@ def create_nodes(
         progress.detail(f"Creating node {name} from template {template_key}")
         template = catalog["templates"][template_key]
         created_nodes[name] = create_node(server_url, project_id, name, template, int(node["x"]), int(node["y"]))
+        # Some images only show their console on one type, whatever the server's template says.
+        console_type = template.get("node_console_type")
+        if console_type and created_nodes[name].get("console_type") != console_type:
+            progress.detail(f"Switching the console of {name} to {console_type}")
+            try:
+                created_nodes[name] = set_node_console_type(
+                    server_url, project_id, created_nodes[name]["node_id"], console_type
+                )
+            except requests.HTTPError as exc:
+                print(f"Warning: could not switch the console of {name} to {console_type}: {exc}", file=sys.stderr)
     return created_nodes
 
 

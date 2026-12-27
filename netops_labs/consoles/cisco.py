@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 
+from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
     TelnetPushError,
     read_some,
@@ -54,6 +55,28 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
     raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt")
 
 
+async def read_until_finished(reader: Any, writer: Any, timeout: int = 60) -> str:
+    """Read until the device has worked through everything typed so far and shows its prompt again."""
+    deadline = time.time() + timeout
+    buffer = ""
+    quiet_reads = 0
+    while time.time() < deadline:
+        out = await read_some(reader, 1.0)
+        if out:
+            buffer += out
+            quiet_reads = 0
+            continue
+        quiet_reads += 1
+        if quiet_reads >= 5 and re.search(r"[\r\n][A-Za-z0-9_.-]+#\s*$", buffer):
+            break
+        if reader.at_eof():
+            raise TelnetPushError("the console closed the connection")
+        if quiet_reads % 25 == 0:
+            # A log message can hide the prompt, so ask for a new one.
+            await write_line(writer, "", 0.0)
+    return buffer
+
+
 async def push_ios_config_to_console(
     host: str, port: int, hostname: str, config_text: str, chunk_lines: int = 15
 ) -> str:
@@ -62,7 +85,8 @@ async def push_ios_config_to_console(
     log = []
     try:
         log.append(await prepare_ios_console(reader, writer, hostname))
-        for command in ["terminal length 0", "configure terminal"]:
+        # A wide terminal keeps long commands whole in the log.
+        for command in ["terminal length 0", "terminal width 511", "configure terminal"]:
             await write_line(writer, command, 0.3)
             log.append(await read_some(reader, 0.8))
 
@@ -81,6 +105,7 @@ async def push_ios_config_to_console(
         for command in ["end", "write memory"]:
             await write_line(writer, command, 0.8)
             log.append(await read_some(reader, 3.0))
+        log.append(await read_until_finished(reader, writer))
     finally:
         writer.close()
     return "".join(log)
@@ -115,8 +140,10 @@ def push_cisco_configs(
     out_dir: Path,
     timeout: int,
     server_url: str,
-) -> None:
+) -> List[str]:
+    """Push each device's config and return the problems found, as lines to show the user."""
     require_telnetlib3()
+    problems: List[str] = []
     push_dir = out_dir / project_name / "push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
 
@@ -133,6 +160,16 @@ def push_cisco_configs(
             continue
 
         print(f"Pushing config to {device} at {host}:{port}")
-        wait_for_console_port(host, port, timeout)
-        log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device]))
+        try:
+            wait_for_console_port(host, port, timeout)
+            log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device]))
+        except (TelnetPushError, OSError) as exc:
+            print(f"Config push to {device} failed: {exc}")
+            problems.append(f"{device}: the config was not pushed completely. {exc}")
+            continue
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")
+        rejected = find_rejected_commands(log)
+        if rejected:
+            print(f"{device} rejected {len(rejected)} command(s)")
+        problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)
+    return problems

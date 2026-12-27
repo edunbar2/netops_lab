@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased - Faults found on a real GNS3 server
+
+- Fixed `ios_router.j2`: the command after a list of static routes was written into a comment, so routers skipped it. This affected OSPF, BGP, NAT and access list commands, and IPv6 routes.
+- IOL3 routers now start with `ip cef`, which VRFs and next-hop static routes need. A lab can set `ip_cef` to false, and the IPsec VTI lab does.
+- Configs use `ip domain name` and `ip domain lookup`, because IOL3 rejects the older forms with a hyphen. The SSH domain name labs now really start without a domain name.
+- Hosts marked `rhel` in the catalog now get their address, also when they run Alpine or RHEL9.
+- RHEL9 login uses the template's own username and password and no longer sends an empty password first. If login fails, the setup script is not run and the problem is reported.
+- ASAv nodes are created with a VNC console, because the image shows nothing on telnet.
+- Commands that a Cisco device rejects, and devices that could not be set up, are listed after generation, in `push_problems.md`, and in the desktop window. One unreachable device no longer stops the rest.
+
 ## Unreleased - Code reorganization
 
 What the app does is unchanged. The code moved from three large files into directories by function:

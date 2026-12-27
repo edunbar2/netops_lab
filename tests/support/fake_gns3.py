@@ -70,7 +70,7 @@ class _ApiHandler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length) or b"null")
         self._reply(self.server.gns3.respond(self.command, self.path, body))
 
-    do_GET = do_POST = do_DELETE = _handle
+    do_GET = do_POST = do_PUT = do_DELETE = _handle
 
 
 class FakeGns3Server:
@@ -123,6 +123,10 @@ class FakeGns3Server:
             return self._nodes
         if method == "GET":
             return {}
+        if method == "PUT":
+            node = next(node for node in self._nodes if path.endswith(f"/nodes/{node['node_id']}"))
+            node.update(body, console=node["console"] + 900)
+            return node
         if method == "POST" and path == "/v2/projects":
             self._projects.append({"project_id": "project-1", "name": body["name"], "status": "opened"})
             return self._projects[-1]
@@ -144,6 +148,7 @@ class FakeGns3Server:
                 "name": name,
                 "console": console_port,
                 "console_host": "0.0.0.0",
+                "console_type": "telnet",
                 "status": "stopped",
             }
         )

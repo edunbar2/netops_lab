@@ -98,5 +98,12 @@ def start_node(server_url: str, project_id: str, node_id: str) -> None:
     send_gns3_request("POST", server_url, f"/v2/projects/{project_id}/nodes/{node_id}/start", json={})
 
 
+def set_node_console_type(server_url: str, project_id: str, node_id: str, console_type: str) -> Dict[str, Any]:
+    """Change the console type of a stopped node. The answer holds its new console port."""
+    return send_gns3_request(
+        "PUT", server_url, f"/v2/projects/{project_id}/nodes/{node_id}", json={"console_type": console_type}
+    )
+
+
 def read_node(server_url: str, project_id: str, node_id: str) -> Dict[str, Any]:
     return send_gns3_request("GET", server_url, f"/v2/projects/{project_id}/nodes/{node_id}")

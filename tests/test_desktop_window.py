@@ -22,6 +22,7 @@ else:
 from support.app_runner import load_catalog, run_command
 
 from netops_labs import settings
+from netops_labs.paths import PUSH_PROBLEMS_FILE
 
 APP_DIR = Path(__file__).resolve().parents[1]
 
@@ -91,6 +92,26 @@ class DesktopWindowTests(unittest.TestCase):
     def test_themes_apply(self):
         for theme in theme_names():
             self.window.apply_theme(theme)
+
+    def test_vnc_console_is_explained_instead_of_opened(self):
+        nodes = {"ASAV1": {"host": "gns3.example", "port": 5901, "console_type": "vnc"}}
+        consoles = self.window.workspace_page.consoles_tab
+        with (
+            patch.object(self.window.session, "console_nodes", return_value=nodes),
+            patch("netops_labs.desktop.tabs.consoles_tab.QMessageBox.information") as message,
+        ):
+            consoles.open_console_for_device("ASAV1")
+        self.assertIn("gns3.example:5901", message.call_args.args[2])
+        self.assertNotIn("ASAV1", consoles.console_tabs)
+
+    def test_push_problems_are_shown_when_the_lab_opens(self):
+        lab_dir = Path(self.folder.name) / "LAB"
+        problems = lab_dir / PUSH_PROBLEMS_FILE
+        problems.write_text("- R1 rejected `bad command`: % Invalid input\n", encoding="utf-8")
+        self.addCleanup(problems.unlink)
+        with patch("netops_labs.desktop.main_window.QMessageBox.warning") as message:
+            self.window.open_generated_lab(0, f"Local files: {lab_dir}\n")
+        self.assertIn("bad command", message.call_args.args[2])
 
 
 if __name__ == "__main__":

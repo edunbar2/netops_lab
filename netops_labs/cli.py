@@ -165,10 +165,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--linux-endpoint-username",
         default=None,
-        help="Linux endpoint console username. Default: root for Alpine/RHEL9.",
+        help="Linux endpoint console username. Default: the login of the node's template, else root.",
     )
     parser.add_argument(
-        "--linux-endpoint-password", default="", help="Linux endpoint console password. Default: blank."
+        "--linux-endpoint-password",
+        default="",
+        help="Linux endpoint console password. Default: the login of the node's template, else blank.",
     )
     parser.add_argument(
         "--linux-endpoint-login-timeout",

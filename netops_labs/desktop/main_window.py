@@ -42,7 +42,7 @@ from netops_labs.desktop.theme import (
 )
 from netops_labs.desktop.workers.console_worker import ConsoleWorker
 from netops_labs.desktop.workers.process_worker import ProcessWorker
-from netops_labs.paths import APP_DIR
+from netops_labs.paths import APP_DIR, PUSH_PROBLEMS_FILE
 from netops_labs.version import APP_NAME, APP_VERSION
 
 
@@ -261,6 +261,14 @@ class MainWindow(QMainWindow):
         if lab_dir:
             self.workspace_page.load_workspace(lab_dir)
             self.stack.setCurrentIndex(1)
+            problems_file = lab_dir / PUSH_PROBLEMS_FILE
+            if problems_file.is_file():
+                QMessageBox.warning(
+                    self,
+                    "Lab created with problems",
+                    "Some device setup did not work. The full list is in "
+                    f"{problems_file}\n\n{problems_file.read_text(encoding='utf-8')[:1500]}",
+                )
 
     def show_about(self) -> None:
         QMessageBox.information(

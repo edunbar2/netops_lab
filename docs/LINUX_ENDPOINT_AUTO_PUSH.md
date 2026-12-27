@@ -51,9 +51,11 @@ python3 -m netops_labs \
   --host-type rhel9 \
   --push-config \
   --push-endpoints \
-  --linux-endpoint-username root \
+  --linux-endpoint-username cloud-user \
   --linux-endpoint-password '<password-if-required>'
 ```
+
+Without a password, RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template. The setup script needs `sudo`, so the app enters the same password for it once.
 
 ## GUI usage
 
@@ -87,7 +89,7 @@ ping -c 4 10.180.10.1
 
 ## Troubleshooting
 
-If endpoint push does not complete:
+If the login fails, the script is not run, and the problem is printed and saved in `push_problems.md`. If endpoint push does not complete:
 
 1. Open the endpoint console and confirm it reaches a login prompt or shell.
 2. Confirm the username and password.

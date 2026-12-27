@@ -197,7 +197,12 @@ def build_lab_manifest(
         "deployment": {
             "gns3_project_id": project.get("project_id"),
             "nodes": {
-                k: {"node_id": v.get("node_id"), "console": v.get("console"), "console_host": v.get("console_host")}
+                k: {
+                    "node_id": v.get("node_id"),
+                    "console": v.get("console"),
+                    "console_host": v.get("console_host"),
+                    "console_type": v.get("console_type"),
+                }
                 for k, v in node_map.items()
             },
         },

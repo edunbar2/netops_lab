@@ -397,7 +397,7 @@ python3 -m netops_labs \
   --host-type rhel9 \
   --push-config \
   --push-endpoints \
-  --linux-endpoint-username root \
+  --linux-endpoint-username cloud-user \
   --linux-endpoint-password '<password-if-required>'
 ```
 
@@ -413,11 +413,13 @@ RHEL9
 
 VPCS uses the VPCS console command format. Alpine and RHEL9 use Linux shell setup scripts generated from the endpoint templates.
 
-Linux endpoint push assumes the endpoint console reaches a usable shell. If your image requires a password, set it with:
+Alpine nodes log in as `root` without a password. RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template, which you can change in `config/template_overrides.local.json`. To use another login for every Linux node, set it with:
 
 ```bash
 --linux-endpoint-username root --linux-endpoint-password '<password>'
 ```
+
+If the login fails, the setup script is not run and the problem is reported.
 
 Endpoint push logs are written under:
 
@@ -524,6 +526,16 @@ Formal automated grading engine
 See `docs/RELEASE_1.0_SCOPE.md` and `docs/KNOWN_LIMITATIONS.md` for details.
 
 ## Troubleshooting
+
+### A lab is created "with problems"
+
+`push_problems.md` in the lab folder lists each command that a router or switch rejected and each device that could not be set up. The full console output is in `push_logs/` and `endpoint_push_logs/`. The exit code stays 0, because the lab itself was created.
+
+### The ASAv console
+
+A new ASAv shows its console on its screen, so its telnet console stays silent. The app switches the ASAv nodes it creates to VNC. Open them from GNS3 or with a VNC viewer.
+
+If your ASAv image already uses the serial port (the file `disk0:/use_ttyS0` exists), keep telnet by adding `"node_console_type": "telnet"` to `asav` in `config/template_overrides.local.json`.
 
 ### Linux endpoint push does not complete
 

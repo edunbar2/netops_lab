@@ -93,7 +93,8 @@ class ConsolesTab(WorkspaceTab):
     def populate_console_devices(self) -> None:
         self.console_device_list.clear()
         for name, info in sorted(self.session.console_nodes().items()):
-            item = QListWidgetItem(f"{name}  ({info['host']}:{info['port']})")
+            kind = ", VNC" if info.get("console_type") == "vnc" else ""
+            item = QListWidgetItem(f"{name}  ({info['host']}:{info['port']}{kind})")
             item.setData(Qt.UserRole, name)
             self.console_device_list.addItem(item)
         if self.console_device_list.count():
@@ -127,6 +128,14 @@ class ConsolesTab(WorkspaceTab):
         info = self.session.console_nodes().get(device_name)
         if not info:
             QMessageBox.warning(self, "Console unavailable", f"No console metadata found for {device_name}.")
+            return
+        if info.get("console_type") == "vnc":
+            QMessageBox.information(
+                self,
+                "VNC console",
+                f"{device_name} shows its console on a VNC screen, which this window cannot display. "
+                f"Open {info['host']}:{info['port']} in a VNC viewer, or open the console from GNS3.",
+            )
             return
         if device_name in self.console_tabs:
             self.console_tab_widget.setCurrentWidget(self.console_tabs[device_name]["widget"])

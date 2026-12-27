@@ -337,7 +337,7 @@ Currently:
 
 ```text
 IOS/IOL nodes: auto-push supported
-Linux hosts: config notes generated, not automatically pushed
+Linux hosts: setup script auto-push supported for Alpine and RHEL9
 ASAv: config generated, not automatically pushed by default
 NX-OSv: config generated, not automatically pushed by default
 ```

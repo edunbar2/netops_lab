@@ -78,6 +78,7 @@
       "role": "firewall",
       "adapters": 8,
       "console_type": "telnet",
+      "node_console_type": "vnc",
       "port_name_format": "Gi0/{0}",
       "first_port_name": "Management0/0",
       "hda_disk_interface": "virtio",
@@ -13979,7 +13980,7 @@
               "ntp server 203.0.113.1",
               "logging host 192.168.50.200\nlogging trap informational",
               "snmp-server community LABRO RO",
-              "ip domain-name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+              "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
             ]
           }
         },
@@ -14971,7 +14972,7 @@
               "ntp server 203.0.113.1",
               "logging host 192.168.50.200\nlogging trap informational",
               "snmp-server community LABRO RO",
-              "ip domain-name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+              "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
             ]
           }
         },
@@ -15298,7 +15299,7 @@
               }
             ],
             "extra_config": [
-              "ip domain-lookup\nip dns server\nip host gw1.lab.local 10.150.50.1\nip host collector.lab.local 10.150.50.50\nip host client.lab.local 10.150.50.100",
+              "ip domain lookup\nip dns server\nip host gw1.lab.local 10.150.50.1\nip host collector.lab.local 10.150.50.50\nip host client.lab.local 10.150.50.100",
               "ntp master 4"
             ]
           }
@@ -54012,7 +54013,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain-name lab.local\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+          "value": "ip domain name lab.local\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -54110,7 +54111,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain-name lab.local\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
+          "value": "ip domain name lab.local\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input ssh"
         }
       ],
       "verification": [
@@ -54209,7 +54210,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain-name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input telnet ssh"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input telnet ssh"
         }
       ],
       "verification": [
@@ -54305,7 +54306,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain-name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input telnet ssh"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input telnet ssh"
         }
       ],
       "verification": [
@@ -56163,11 +56164,17 @@
       "faults": [
         {
           "device": "EDGE",
-          "fault": "The `ip domain-name` command is missing from the SSH configuration.",
+          "fault": "The `ip domain name` command is missing from the SSH configuration.",
           "fix": "Configure a domain name and generate RSA keys."
         }
       ],
       "data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.domain_name",
+          "value": null
+        },
         {
           "device": "EDGE",
           "action": "set",
@@ -56178,7 +56185,7 @@
       "verification": [
         "show ip ssh",
         "show crypto key mypubkey rsa",
-        "show running-config | include domain-name"
+        "show running-config | include domain name"
       ],
       "requirements": [],
       "hints": [
@@ -56192,12 +56199,12 @@
         "Endpoint or workflow verification succeeds where applicable."
       ],
       "answer_key": {
-        "root_cause": "The `ip domain-name` command is missing from the SSH configuration.",
+        "root_cause": "The `ip domain name` command is missing from the SSH configuration.",
         "fix_summary": "Configure a domain name and generate RSA keys.",
         "verification": [
           "show ip ssh",
           "show crypto key mypubkey rsa",
-          "show running-config | include domain-name"
+          "show running-config | include domain name"
         ]
       },
       "qa_status": "reviewed",
@@ -56261,11 +56268,17 @@
       "faults": [
         {
           "device": "EDGE",
-          "fault": "The `ip domain-name` command is missing from the SSH configuration.",
+          "fault": "The `ip domain name` command is missing from the SSH configuration.",
           "fix": "Configure a domain name and generate RSA keys."
         }
       ],
       "data_patches": [
+        {
+          "device": "EDGE",
+          "action": "set",
+          "path": "vars.domain_name",
+          "value": null
+        },
         {
           "device": "EDGE",
           "action": "set",
@@ -56276,7 +56289,7 @@
       "verification": [
         "show ip ssh",
         "show crypto key mypubkey rsa",
-        "show running-config | include domain-name"
+        "show running-config | include domain name"
       ],
       "requirements": [],
       "hints": [
@@ -56290,12 +56303,12 @@
         "Endpoint or workflow verification succeeds where applicable."
       ],
       "answer_key": {
-        "root_cause": "The `ip domain-name` command is missing from the SSH configuration.",
+        "root_cause": "The `ip domain name` command is missing from the SSH configuration.",
         "fix_summary": "Configure a domain name and generate RSA keys.",
         "verification": [
           "show ip ssh",
           "show crypto key mypubkey rsa",
-          "show running-config | include domain-name"
+          "show running-config | include domain name"
         ]
       },
       "qa_status": "reviewed",
@@ -56369,7 +56382,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain-name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input none"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input none"
         }
       ],
       "verification": [
@@ -56465,7 +56478,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.6",
-          "value": "ip domain-name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input none"
+          "value": "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 1024\nline vty 0 4\n login local\n transport input none"
         }
       ],
       "verification": [
@@ -63631,6 +63644,54 @@
       ],
       "data_patches": [
         {
+          "device": "ISP1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "ISP2",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPA_EDGE1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPA_EDGE2",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPA_CORE",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPB_EDGE1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "BRANCH1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "BRANCH2",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
           "device": "COMPB_EDGE1",
           "action": "delete",
           "path": "vars.bgp_processes.0.networks.0"
@@ -63821,6 +63882,54 @@
         "Mismatch in IKEv2 proposal, identity, or keyring peer settings commonly leaves the tunnel stuck before IPsec SAs form."
       ],
       "solution_data_patches": [
+        {
+          "device": "ISP1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "ISP2",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPA_EDGE1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPA_EDGE2",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPA_CORE",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "COMPB_EDGE1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "BRANCH1",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
+        {
+          "device": "BRANCH2",
+          "action": "set",
+          "path": "vars.ip_cef",
+          "value": false
+        },
         {
           "device": "COMPB_EDGE1",
           "action": "delete",

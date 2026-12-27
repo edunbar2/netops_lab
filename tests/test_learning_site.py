@@ -358,7 +358,32 @@ class SeparateSitesTests(SiteTestCase):
         self.assertEqual((status["instance"], status["backups"]["working"]), ("home", True))
 
     def test_a_site_without_a_backup_folder_does_not_warn(self):
-        self.assertEqual(self.open_site().get("/api/status").json(), {"instance": "", "backups": None})
+        self.assertIsNone(self.open_site().get("/api/status").json()["backups"])
+
+    def test_says_whether_somebody_is_using_it(self):
+        client = self.open_site()
+
+        def activity():
+            return client.get("/api/status").json()["activity"]
+
+        self.assertEqual(activity(), {"labs_building": 0, "open_consoles": 0, "last_active": None})
+        started = client.post("/api/sessions", json={"lab_id": LAB}).json()
+        self.assertEqual(activity()["labs_building"], 1)
+        self.wait_until_built(client, started["id"])
+        self.assertEqual(activity()["labs_building"], 0)
+        at_start = activity()["last_active"]
+
+        time.sleep(1.1)
+        with client.websocket_connect(f"{CONSOLES}/api/sessions/{started['id']}/consoles/USER_PC") as computer:
+            self.read_until(computer, b"/ # ")
+            self.assertEqual((activity()["open_consoles"], activity()["last_active"]), (1, at_start))
+            computer.send_json({"type": "ip route\r"})
+            self.read_until(computer, b"default via")
+            self.assertGreater(activity()["last_active"], at_start)
+        deadline = time.time() + 5
+        while activity()["open_consoles"]:
+            self.assertLess(time.time(), deadline)
+            time.sleep(0.02)
 
 
 class StoreTests(unittest.TestCase):

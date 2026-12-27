@@ -28,7 +28,14 @@ except ImportError as exc:
 from netops_labs.catalog.loader import apply_template_overrides, load_catalog
 from netops_labs.gns3.client import GNS3_DEFAULT
 from netops_labs.gns3.servers import ServerList
-from netops_labs.learning.backup import DEFAULT_INSTANCE, Backups, BackupSchedule, finish_restore
+from netops_labs.learning.backup import (
+    DEFAULT_INSTANCE,
+    BackupError,
+    Backups,
+    BackupSchedule,
+    finish_restore,
+    restore_once,
+)
 from netops_labs.paths import APP_DIR, USER_APP_DIR
 from netops_labs.settings import load_settings
 
@@ -76,7 +83,18 @@ def read_options(arguments: Optional[Sequence[str]] = None) -> argparse.Namespac
         help="A short name for this site, such as home. It is part of the names of its labs and backups. "
         "[NETOPS_INSTANCE]",
     )
+    parser.add_argument(
+        "--restore",
+        metavar="COPY",
+        default=env.get("NETOPS_RESTORE"),
+        help="Go back to this copy in the backup folder before starting. Each copy is only restored once. "
+        "[NETOPS_RESTORE]",
+    )
     options = parser.parse_args(arguments)
+    if options.restore and not options.backup_dir:
+        parser.error("--restore needs --backup-dir.")
+    if options.restore == "latest":
+        parser.error("--restore needs the file name of a copy, because the latest one changes.")
     if options.instance and not re.fullmatch(r"[a-z0-9-]{1,20}", options.instance):
         parser.error("--instance can have up to 20 lowercase letters, digits and hyphens.")
     if options.allowed_host is None:
@@ -108,7 +126,15 @@ def main() -> int:
         print("The database was restored from a backup.")
     schedule = None
     if args.backup_dir:
-        schedule = BackupSchedule(Backups(args.data_dir, args.backup_dir, args.instance or DEFAULT_INSTANCE))
+        backups = Backups(args.data_dir, args.backup_dir, args.instance or DEFAULT_INSTANCE)
+        try:
+            if args.restore and restore_once(backups, args.restore):
+                print(f"The database was restored from {args.restore}.")
+        except (BackupError, OSError) as exc:
+            # Starting anyway would let learners work with a database that is about to be replaced.
+            print(f"The site did not start, because the restore failed. {exc}", file=sys.stderr)
+            return 1
+        schedule = BackupSchedule(backups)
         schedule.back_up_before_update(this_build())
 
     app = create_app(
@@ -120,6 +146,7 @@ def main() -> int:
         args.allowed_host,
         args.instance,
         schedule,
+        os.environ.get("NETOPS_BUILD", ""),
     )
     print(f"NetOps Labs is starting at http://{args.host}:{args.port}")
     uvicorn.run(

@@ -37,13 +37,25 @@ backup now
 ask /api/lessons/what-a-vlan-does/finish --request POST
 expect /api/tracks/ccna-foundations '"done":true'
 
-backup restore latest
+expect_the_backup() {
+  kube rollout status deployment/netops-labs --timeout 120s
+  answer=$(ask /api/tracks/ccna-foundations)
+  if grep --quiet '"done":true' <<<"$answer"; then
+    echo "The restore did not go back to the backup." >&2
+    exit 1
+  fi
+}
+
+copy=$(backup list | tail -1)
+backup restore "$copy"
 kube rollout restart deployment/netops-labs
-kube rollout status deployment/netops-labs --timeout 120s
-answer=$(ask /api/tracks/ccna-foundations)
-if grep --quiet '"done":true' <<<"$answer"; then
-  echo "The restore did not go back to the backup." >&2
-  exit 1
-fi
+expect_the_backup
+
+# The way that also works when the site does not start.
+ask /api/lessons/what-a-vlan-does/finish --request POST
+kube set env deployment/netops-labs NETOPS_RESTORE="$copy"
+expect_the_backup
+
 expect /api/status '"working":true'
-echo "The site, a backup and a restore work."
+expect /api/status '"build":"local"'
+echo "The site, a backup and both ways to restore work."

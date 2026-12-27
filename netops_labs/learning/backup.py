@@ -36,6 +36,7 @@ TOO_OLD = timedelta(hours=36)
 RESTORE_NAME = "restore.sqlite3"
 REPLACED_NAME = "replaced-by-restore.sqlite3"
 LAST_BUILD_NAME = "last-build.txt"
+LAST_RESTORE_NAME = "last-restore.txt"
 STAMP = "%Y%m%d-%H%M%S"
 
 
@@ -152,6 +153,21 @@ def finish_restore(data_dir: Path) -> bool:
         if leftover.exists():
             os.replace(leftover, data_dir / f"{REPLACED_NAME}{ending}")
     os.replace(prepared, database)
+    return True
+
+
+def restore_once(backups: Backups, name: str) -> bool:
+    """Go back to a copy while the site starts, for when it cannot start with its present database.
+
+    The setting that asks for this stays in place after the restore. So a copy is only used the
+    first time, or every restart would throw away what learners did since.
+    """
+    done = backups.data_dir / LAST_RESTORE_NAME
+    if done.is_file() and done.read_text(encoding="utf-8") == name:
+        return False
+    backups.prepare_restore(name)
+    finish_restore(backups.data_dir)
+    done.write_text(name, encoding="utf-8")
     return True
 
 

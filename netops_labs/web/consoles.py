@@ -79,6 +79,10 @@ class DeviceConsole:
     def close_window(self, window: asyncio.Queue) -> None:
         self._windows.discard(window)
 
+    @property
+    def window_count(self) -> int:
+        return len(self._windows)
+
     async def type(self, text: str) -> None:
         async with self._typing:
             await self._write(text)
@@ -116,6 +120,10 @@ class ConsoleHub:
                 # A console shows nothing until something is typed. Enter brings up its prompt.
                 await console.type("\r")
             return console
+
+    def open_windows(self) -> int:
+        """Count the consoles that a browser shows now."""
+        return sum(console.window_count for console in self._consoles.values())
 
     async def close_session(self, session_id: str) -> None:
         for key in [key for key in self._consoles if key[0] == session_id]:

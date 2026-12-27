@@ -49,6 +49,17 @@ Two sites on one cluster need two namespaces, and two names for the backup volum
 
 Build the new image and bring it to the cluster. Then change `newTag` in `kustomization.yaml` and apply again. The site backs up its database first, and is away for a few seconds. Open consoles come back after a page reload, and labs keep running on the GNS3 server.
 
+A restart closes open consoles. Before an update, `https://<your address>/api/status` tells whether that would disturb somebody:
+
+| Field | Meaning |
+| --- | --- |
+| `build` | The commit that the running image was built from |
+| `activity.labs_building` | Labs that are starting now. A restart would make them fail |
+| `activity.open_consoles` | Consoles that a browser shows now, also in a forgotten tab |
+| `activity.last_active` | When somebody last started, changed or finished a lab, or typed in a console. `null` if nobody has since the site started |
+
+If the new version doesn't work, put the old tag back. An older version can't read a database that a newer one has changed. In that case, also [restore the backup from before the update](../../docs/STORAGE.md#restore).
+
 ## Remove a site
 
 `kubectl delete -k .` also deletes the data volume's claim. With many storage classes, `local-path` for example, that deletes the data for good. Make a backup first.

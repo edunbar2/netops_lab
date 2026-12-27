@@ -28,6 +28,7 @@ export interface TrackSummary {
 }
 export interface Status {
   instance: string;
+  build: string;
   /** Null when the site has no backup folder. */
   backups: { last: string | null; working: boolean } | null;
 }

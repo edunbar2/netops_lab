@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build NetOps Labs release artifacts.
 
-The script is intentionally stdlib-heavy so GitHub Actions can run it on all
-three hosted OS families with only PyInstaller added as a build dependency.
+The script is intentionally stdlib-heavy so it can run on Windows, macOS and
+Linux with only PyInstaller added as a build dependency.
 """
 
 from __future__ import annotations
@@ -324,7 +324,7 @@ def create_portable_zip(gui_bundle: Path, version: str) -> Path:
 
 def create_source_zip(version: str) -> Path:
     output = RELEASE_DIR / f"NetOpsLabs-{version}-source.zip"
-    exclude_dirs = {".git", ".venv", "__pycache__", "build", "dist", "generated_labs"}
+    exclude_dirs = {".git", ".venv", "__pycache__", "build", "dist", "generated_labs", "data", "node_modules", ".svelte-kit"}
     exclude_files = {"config/app_config.local.json", "config/template_overrides.local.json"}
     exclude_suffixes = {".pyc", ".pyo"}
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:

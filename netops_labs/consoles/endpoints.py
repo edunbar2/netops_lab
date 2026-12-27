@@ -19,6 +19,7 @@ from netops_labs.consoles.telnet import (
     write_line,
 )
 from netops_labs.gns3.interfaces import resolve_node_template_key
+from netops_labs.labs.progress import ProgressReporter
 
 # A Linux image that runs cloud-init can need two minutes on its first boot, because it waits for DHCP.
 LINUX_LOGIN_TIMEOUT = 240
@@ -274,9 +275,11 @@ def push_endpoint_configs(
     linux_username: Optional[str] = None,
     linux_password: str = "",
     linux_login_timeout: int = LINUX_LOGIN_TIMEOUT,
+    progress: Optional[ProgressReporter] = None,
 ) -> List[str]:
     """Push each endpoint's setup and return the problems found, as lines to show the user."""
     require_telnetlib3()
+    progress = progress or ProgressReporter(1)
     problems: List[str] = []
     push_dir = out_dir / project_name / "endpoint_push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
@@ -299,14 +302,17 @@ def push_endpoint_configs(
 
         if driver == "vpcs":
             print(f"Pushing VPCS endpoint config to {device} at {host}:{port}")
+            progress.device(device, "configuring")
             try:
                 wait_for_console_port(host, port, timeout)
                 log = asyncio.run(push_vpcs_config_to_console(host, port, device, node_def))
             except (TelnetPushError, OSError) as exc:
                 print(f"Endpoint setup of {device} failed: {exc}")
                 problems.append(f"{device}: the endpoint setup was not pushed. {exc}")
+                progress.device(device, "problem")
                 continue
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
+            progress.device(device, "ready")
         elif driver == "linux-shell":
             if device not in configs:
                 print(f"Skipping Linux endpoint {device}: no generated endpoint setup config")
@@ -314,6 +320,7 @@ def push_endpoint_configs(
             template = templates.get(resolve_node_template_key(node_def, host_type), {})
             username, password = choose_linux_login(template, linux_username, linux_password)
             print(f"Pushing Linux endpoint setup to {device} at {host}:{port} as {username}")
+            progress.device(device, "configuring")
             try:
                 wait_for_console_port(host, port, timeout)
                 log = asyncio.run(
@@ -328,8 +335,10 @@ def push_endpoint_configs(
                 problems.append(
                     f"{device}: the setup script was not run. {exc}. Run endpoint_setup/{device}.sh on its console."
                 )
+                progress.device(device, "problem")
                 continue
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
+            progress.device(device, "ready")
         elif driver == "linux-generated-only":
             message = (
                 f"Endpoint {device} is Linux-based. Setup script/config was generated, "

@@ -109,5 +109,9 @@
     "Mismatch native VLANs are a common issue; always verify both ends of each trunk.",
     "Avoid allowing all VLANs by default; explicitly constrain the trunk VLAN list.",
     "Access-port misassignment often appears as one-way reachability; verify switchport mode and access VLAN."
-  ]
+  ],
+  "learner": {
+    "title": "Harden the native VLAN on a trunk",
+    "topic": "VLANs and Trunks"
+  }
 }

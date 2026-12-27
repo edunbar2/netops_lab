@@ -85,5 +85,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "Lock down the empty desks",
+    "topic": "Unused ports"
+  }
 }

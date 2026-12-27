@@ -9,6 +9,18 @@
 - chrony lab: GW1 now offers its time as soon as it starts. It used to need about 15 minutes, and chrony refused it until then.
 - rsyslog lab: the listener on COLLECTOR used to stop as soon as a message arrived. It now keeps running in the background and takes new connections after the simulated outage.
 
+## Unreleased - No more automatic installers
+
+- GitHub Actions no longer builds the Windows and Linux installers or the source zip, and no longer attaches them to releases, because the app is moving to a website that runs in a container. `tools/build_packages.py` can still build them by hand.
+
+## Unreleased - First working part of the learning site
+
+- The service behind a site for the browser, the start of release 5.0: `python -m netops_labs.web`. Its pages follow separately. The desktop app keeps working as before.
+- The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
+- Settings can hold a list of GNS3 servers in `gns3_servers`, for the site.
+- GNS3 2.2 refused the simple VPCS computers because the app did not say where to run them. They now run on the server itself.
+- The desktop app shows the reason that GNS3 gives when it refuses a request.
+
 ## Unreleased - One folder per lab
 
 - The lab catalog is now a folder, `catalogs/`, with one directory per lab instead of a single 2 MB file. Adding or editing a lab touches only its own files. What the labs contain is unchanged.

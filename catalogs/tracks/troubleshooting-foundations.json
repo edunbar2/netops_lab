@@ -1,0 +1,8 @@
+{
+  "name": "Troubleshooting Foundations",
+  "summary": "A method you can repeat, practiced on small broken setups.",
+  "color": "#d8438c",
+  "leads_to": [
+    "network-troubleshooting"
+  ]
+}

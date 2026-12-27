@@ -81,5 +81,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "What did the monitoring model find?",
+    "topic": "AI and ML"
+  }
 }

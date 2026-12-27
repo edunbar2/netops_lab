@@ -1,0 +1,222 @@
+{
+  "name": "CCNA Foundations",
+  "summary": "Switching, routing, services and security from the ground up.",
+  "color": "#00a7b5",
+  "leads_to": [
+    "ccnp-enterprise"
+  ],
+  "introduction": "Learn how switches and routers move traffic. Short lessons explain each idea, then you fix small networks that don’t work.",
+  "modules": [
+    {
+      "title": "Network Fundamentals",
+      "goal": "Give devices the right addresses, and find out why two of them can’t talk.",
+      "items": [
+        {
+          "lab": "ccna_nf_wrong_default_gateway"
+        },
+        {
+          "lab": "ccna_nf_wrong_subnet_mask"
+        },
+        {
+          "lab": "ccna_ipv6_address_wrong_prefix"
+        },
+        {
+          "lab": "ccna_nf_interface_shutdown"
+        },
+        {
+          "lab": "ccna_nf_mac_table_learning"
+        },
+        {
+          "lab": "ccna_nf_ipv6_wrong_prefix"
+        },
+        {
+          "lab": "ccna_nf_speed_duplex_mismatch"
+        }
+      ]
+    },
+    {
+      "title": "Network Access",
+      "goal": "Split a switch into VLANs, carry them between devices, and protect the ports people plug into.",
+      "items": [
+        {
+          "lab": "ccna_wifi_guest_isolation_requirement"
+        },
+        {
+          "lab": "ccna_wifi_wpa2_psk_mismatch"
+        },
+        {
+          "lab": "ccna_na_cdp_neighbor_discovery"
+        },
+        {
+          "lab": "ccna_na_lldp_neighbor_discovery"
+        },
+        {
+          "lab": "ccna_na_portfast_missing"
+        },
+        {
+          "lesson": "what-a-vlan-does"
+        },
+        {
+          "lab": "ccna_na_access_vlan_wrong"
+        },
+        {
+          "lab": "ccna_na_lacp_basic_mismatch"
+        },
+        {
+          "lab": "ccna_na_intervlan_subinterface_missing"
+        },
+        {
+          "lab": "ccna_na_bpduguard_errdisable_easy"
+        },
+        {
+          "lab": "ccna_na_native_vlan_easy"
+        },
+        {
+          "lab": "ccna_na_trunk_mode_missing"
+        },
+        {
+          "lab": "ccna_na_voice_vlan_missing"
+        }
+      ]
+    },
+    {
+      "title": "IP Connectivity",
+      "goal": "Teach routers where to send traffic, first by hand and then with OSPF.",
+      "items": [
+        {
+          "lab": "ccna_ip_static_route_missing"
+        },
+        {
+          "lab": "ccna_ip_default_route_missing"
+        },
+        {
+          "lab": "ccna_ip_ipv6_static_route_missing"
+        },
+        {
+          "lab": "ccna_ip_ospf_network_missing"
+        },
+        {
+          "lab": "ccna_ip_ospf_passive_wrong_link"
+        },
+        {
+          "lab": "ccna_ip_static_route_wrong_next_hop"
+        },
+        {
+          "lab": "ccna_ip_floating_static_ad_wrong"
+        },
+        {
+          "lab": "ccna_ip_ospf_router_id_duplicate"
+        }
+      ]
+    },
+    {
+      "title": "IP Services",
+      "goal": "Run the services every network leans on: DHCP, NAT, time, logs and remote access.",
+      "items": [
+        {
+          "lab": "ccna_svc_dhcp_excluded_missing"
+        },
+        {
+          "lab": "ccna_svc_ntp_wrong_server"
+        },
+        {
+          "lab": "ccna_svc_ssh_transport_missing"
+        },
+        {
+          "lab": "ccna_svc_syslog_wrong_host"
+        },
+        {
+          "lab": "ccna_svc_dhcp_pool_wrong_gateway"
+        },
+        {
+          "lab": "ccna_svc_nat_acl_wrong_source"
+        },
+        {
+          "lab": "ccna_svc_nat_inside_outside_swapped"
+        },
+        {
+          "lab": "ccna_svc_pat_overload_missing"
+        },
+        {
+          "lab": "ccna_svc_snmp_community_mismatch"
+        },
+        {
+          "lab": "ccna_svc_ssh_domain_name_missing"
+        },
+        {
+          "lab": "ccna_svc_syslog_severity_too_high"
+        }
+      ]
+    },
+    {
+      "title": "Security Fundamentals",
+      "goal": "Close the easy ways in, and filter traffic without blocking the people who need it.",
+      "items": [
+        {
+          "lab": "ccna_sec_enable_secret_missing"
+        },
+        {
+          "lab": "ccna_sec_local_user_missing"
+        },
+        {
+          "lab": "ccna_sec_vty_telnet_enabled"
+        },
+        {
+          "lab": "ccna_sec_unused_ports_not_shutdown"
+        },
+        {
+          "lab": "ccna_sec_extended_acl_wrong_direction_easy"
+        },
+        {
+          "lab": "ccna_sec_standard_acl_wrong_source"
+        },
+        {
+          "lab": "ccna_sec_dhcp_snooping_trust_easy"
+        },
+        {
+          "lab": "ccna_sec_port_security_shutdown_easy"
+        },
+        {
+          "lab": "ccna_sec_dai_without_snooping"
+        }
+      ]
+    },
+    {
+      "title": "Automation and Programmability",
+      "goal": "Read the data and APIs that network tools use, and spot when they don’t match reality.",
+      "items": [
+        {
+          "lab": "ccna_auto_ai_ml_ops_interpretation"
+        },
+        {
+          "lab": "ccna_auto_controller_roles"
+        },
+        {
+          "lab": "ccna_auto_api_auth_type"
+        },
+        {
+          "lab": "ccna_auto_crud_mapping"
+        },
+        {
+          "lab": "ccna_auto_rest_wrong_http_verb"
+        },
+        {
+          "lab": "ccna_auto_json_invalid"
+        },
+        {
+          "lab": "ccna_auto_iac_config_drift"
+        },
+        {
+          "lab": "ccna_auto_ansible_inventory_basic"
+        }
+      ]
+    }
+  ],
+  "extra_practice": [
+    "ccna_router_on_a_stick_intervlan",
+    "ccna_vlan_trunk_native_hardening",
+    "ccna_ospf_single_area_baseline",
+    "ccna_fhrp_hsrp_gateway_redundancy",
+    "ccna_standard_extended_acl_placement"
+  ]
+}

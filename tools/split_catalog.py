@@ -81,10 +81,12 @@ def write_steps(file: Path, lab: Dict[str, Any]) -> None:
 
 
 def without_added_fields(catalog: Dict[str, Any]) -> Dict[str, Any]:
-    """Drop the command groups, which only a walkthrough file has."""
+    """Level out what only a folder has: command groups in walkthroughs, and pages of the site."""
     for lab in catalog["scenarios"].values():
         for step in lab.get("walkthrough_steps", []):
             step.pop("command_groups", None)
+    for site_part in ("tracks", "lessons"):
+        catalog.setdefault(site_part, {})
     return catalog
 
 

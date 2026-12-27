@@ -1,18 +1,6 @@
 # Packaging NetOps Labs
 
-NetOps Labs can be packaged by GitHub Actions for Windows and Linux, with a source zip available for macOS and manual installs.
-
-## GitHub Actions
-
-The `Package Release` workflow builds:
-
-- Windows portable zip and Inno Setup installer.
-- Linux portable zip, Debian package, and RPM package.
-- Source zip for users who prefer the manual install path.
-
-The workflow runs on pull requests for package validation, manually from **Actions > Package Release > Run workflow**, and automatically on semantic version tags such as `v4.0.1`.
-
-On tag builds, the workflow uploads all artifacts to the GitHub release as release assets. Every run also stores the generated packages as GitHub Actions artifacts.
+NetOps Labs is moving from a desktop app to a website that runs in a container, so GitHub Actions no longer builds installers or attaches packages to releases. The build script is still here for anyone who wants to package the desktop app on their own computer.
 
 ## Local Build
 
@@ -20,7 +8,7 @@ Install runtime and build dependencies:
 
 ```bash
 python -m pip install -r install/requirements.txt
-python -m pip install -r packaging/requirements-build.txt
+python -m pip install -r tools/requirements-build.txt
 ```
 
 Build the package for the current OS:
@@ -44,7 +32,7 @@ Artifacts are written to `dist/release/`.
 - Linux builds `.deb` and `.rpm` packages that install to `/opt/netops-labs` and add `/usr/local/bin/netops-labs`.
 - Portable zips are always produced so users can still choose a manual install or inspection path.
 
-Local Linux RPM builds need `rpmbuild` available. On Ubuntu CI this is provided by the `rpm` package.
+Local Linux RPM builds need `rpmbuild` available. On Ubuntu, install the `rpm` package.
 
 ## Runtime Layout
 

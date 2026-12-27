@@ -5,8 +5,9 @@ from __future__ import annotations
 import argparse
 import copy
 import random
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
@@ -22,26 +23,38 @@ from netops_labs.workspace.reports import build_generation_summary
 from netops_labs.workspace.writer import write_lab_files
 
 
+@dataclass
+class BuiltLab:
+    project_id: str
+    project_name: str
+    nodes: Dict[str, Dict[str, Any]]
+    """What the server answered for each device, by name."""
+    problems: List[str]
+
+
 def build_project(
     args: argparse.Namespace,
     catalog: Dict[str, Any],
     template_environment: Any,
     scenario_id: str,
     scenario: Dict[str, Any],
-) -> None:
+    progress: Optional[ProgressReporter] = None,
+) -> BuiltLab:
     topology_id = scenario["topology"]
     if topology_id not in catalog["topologies"]:
         raise SystemExit(f"Scenario {scenario_id} references unknown topology: {topology_id}")
 
     clean_topology = copy.deepcopy(catalog["topologies"][topology_id])
     faulty_topology = apply_data_patches(clean_topology, scenario)
-    progress = ProgressReporter(
+    total_steps = (
         8
         + int(bool(args.start or args.push_config or args.push_endpoints or args.verify))
         + int(bool(args.push_config))
         + int(bool(args.push_endpoints))
         + int(bool(args.verify))
     )
+    progress = progress or ProgressReporter(total_steps)
+    progress.total_steps = total_steps
     progress.step("Preparing lab generation plan")
     progress.detail(f"Scenario: {scenario_id} - {scenario.get('title', '')}")
     progress.detail(f"Topology: {topology_id}")
@@ -65,6 +78,7 @@ def build_project(
     progress.step(f"Creating GNS3 project: {project_name}")
     project = create_project(args.server, project_name)
     project_id = project["project_id"]
+    progress.project_created(project_id)
 
     created_nodes = create_nodes(args.server, project_id, catalog, faulty_topology, args.host_type, progress)
     create_links(args.server, project_id, catalog, faulty_topology, args.host_type, created_nodes, progress)
@@ -104,7 +118,14 @@ def build_project(
     if args.push_config:
         progress.step("Waiting for Cisco consoles and pushing faulty configs")
         problems += push_cisco_configs(
-            project_name, faulty_topology, created_nodes, faulty_configs, out_dir, args.console_timeout, args.server
+            project_name,
+            faulty_topology,
+            created_nodes,
+            faulty_configs,
+            out_dir,
+            args.console_timeout,
+            args.server,
+            progress,
         )
 
     if args.push_endpoints:
@@ -122,6 +143,7 @@ def build_project(
             linux_username=args.linux_endpoint_username,
             linux_password=args.linux_endpoint_password or "",
             linux_login_timeout=args.linux_endpoint_login_timeout,
+            progress=progress,
         )
 
     if args.verify:
@@ -135,6 +157,7 @@ def build_project(
             "# Push problems\n\n" + "".join(f"- {problem}\n" for problem in problems), encoding="utf-8"
         )
     print_result(args, project_name, project_id, out_dir / project_name, problems)
+    return BuiltLab(project_id, project_name, created_nodes, problems)
 
 
 def print_result(

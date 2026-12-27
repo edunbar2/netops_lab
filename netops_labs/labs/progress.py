@@ -1,4 +1,4 @@
-"""Print numbered progress lines while a lab is generated."""
+"""Report progress while a lab is generated."""
 
 from __future__ import annotations
 
@@ -16,3 +16,9 @@ class ProgressReporter:
 
     def detail(self, message: str) -> None:
         print(f"  - {message}", flush=True)
+
+    def project_created(self, project_id: str) -> None:
+        """Called as soon as the GNS3 project exists, so that it can be removed if the rest fails."""
+
+    def device(self, name: str, state: str) -> None:
+        """Called when a device is `creating`, `starting`, `configuring`, `ready` or has a `problem`."""

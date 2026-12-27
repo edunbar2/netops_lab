@@ -87,5 +87,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“I can’t reach the management tools”",
+    "topic": "Inter-VLAN routing"
+  }
 }

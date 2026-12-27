@@ -1,0 +1,120 @@
+"""Keep running labs, notes and finished lessons in a small database file."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import uuid
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
+
+# A lab session goes from building to ready, and from there to removed. It can fail while building.
+BUILDING = "building"
+READY = "ready"
+FAILED = "failed"
+REMOVED = "removed"
+
+SCHEMA = """
+CREATE TABLE lab_sessions (
+    id TEXT PRIMARY KEY,
+    lab_id TEXT NOT NULL,
+    server_id TEXT NOT NULL,
+    project_id TEXT,
+    status TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    step INTEGER NOT NULL DEFAULT 0,
+    hints_shown INTEGER NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    nodes TEXT NOT NULL DEFAULT '{}',
+    problems TEXT NOT NULL DEFAULT '[]',
+    completed INTEGER NOT NULL DEFAULT 0,
+    started_at TEXT NOT NULL,
+    removed_at TEXT
+);
+CREATE TABLE finished_lessons (lesson_id TEXT PRIMARY KEY, finished_at TEXT NOT NULL);
+"""
+SCHEMA_VERSION = 1
+JSON_FIELDS = ("nodes", "problems")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class LearningStore:
+    """Every call opens its own connection, so it can be used from any thread."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._connect()) as connection:
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise RuntimeError(f"{path} was written by a newer version of NetOps Labs.")
+            if version == 0:
+                connection.executescript(f"{SCHEMA} PRAGMA user_version = {SCHEMA_VERSION};")
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=10)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    def _query(self, sql: str, *values: Any) -> List[sqlite3.Row]:
+        with closing(self._connect()) as connection:
+            return connection.execute(sql, values).fetchall()
+
+    def _write(self, sql: str, *values: Any) -> int:
+        with closing(self._connect()) as connection, connection:
+            return connection.execute(sql, values).rowcount
+
+    def add_session(self, lab_id: str, server_id: str, mode: str) -> Dict[str, Any]:
+        session_id = uuid.uuid4().hex
+        self._write(
+            "INSERT INTO lab_sessions (id, lab_id, server_id, status, mode, started_at) VALUES (?, ?, ?, ?, ?, ?)",
+            *(session_id, lab_id, server_id, BUILDING, mode, _now()),
+        )
+        return self.session(session_id)
+
+    def session(self, session_id: str) -> Dict[str, Any]:
+        """Return a session. Raise KeyError if there is none."""
+        rows = self._query("SELECT * FROM lab_sessions WHERE id = ?", session_id)
+        if not rows:
+            raise KeyError(session_id)
+        return self._as_session(rows[0])
+
+    def current_sessions(self) -> List[Dict[str, Any]]:
+        """Return the sessions that still have something on a server, newest first."""
+        rows = self._query("SELECT * FROM lab_sessions WHERE status != ? ORDER BY rowid DESC", REMOVED)
+        return [self._as_session(row) for row in rows]
+
+    @staticmethod
+    def _as_session(row: sqlite3.Row) -> Dict[str, Any]:
+        session = dict(row)
+        for field in JSON_FIELDS:
+            session[field] = json.loads(session[field])
+        session["completed"] = bool(session["completed"])
+        return session
+
+    def update_session(self, session_id: str, only_if_status: Optional[str] = None, **fields: Any) -> bool:
+        """Change fields of a session. Return False if it no longer has the expected status."""
+        for field in JSON_FIELDS:
+            if field in fields:
+                fields[field] = json.dumps(fields[field])
+        if fields.get("status") == REMOVED:
+            fields["removed_at"] = _now()
+        assignments = ", ".join(f"{field} = ?" for field in fields)
+        sql, values = f"UPDATE lab_sessions SET {assignments} WHERE id = ?", [*fields.values(), session_id]
+        if only_if_status:
+            sql, values = f"{sql} AND status = ?", [*values, only_if_status]
+        return self._write(sql, *values) == 1
+
+    def completed_labs(self) -> Set[str]:
+        return {row["lab_id"] for row in self._query("SELECT DISTINCT lab_id FROM lab_sessions WHERE completed")}
+
+    def finish_lesson(self, lesson_id: str) -> None:
+        self._write("INSERT OR IGNORE INTO finished_lessons VALUES (?, ?)", lesson_id, _now())
+
+    def finished_lessons(self) -> Set[str]:
+        return {row["lesson_id"] for row in self._query("SELECT lesson_id FROM finished_lessons")}

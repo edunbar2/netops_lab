@@ -86,5 +86,27 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“My PC is plugged in, but nothing loads”",
+    "topic": "VLANs",
+    "teaches": "VLANs on access ports",
+    "lesson": "what-a-vlan-does",
+    "situation": "The user is on USER_PC. It should reach its gateway at 192.168.10.1, and it can’t. The PC next to it, MGMT_PC, works.",
+    "outcomes": [
+      "find the switch port a device is plugged into",
+      "read which VLAN that port belongs to",
+      "move a port and prove that the user is back online"
+    ],
+    "goals": [
+      "Find the cause without changing anything first.",
+      "Fix it with the smallest change you can.",
+      "Prove that USER_PC reaches its gateway, and that MGMT_PC still works."
+    ],
+    "hints": [
+      "Start at the PC. Are its address and gateway right? If they are, the problem is further along the cable.",
+      "On SW1, find the port that connects to USER_PC. Is it up? What else does the switch say about it?",
+      "A PC can only reach a gateway in its own VLAN. Compare the VLAN on that port with the one the PC belongs in."
+    ]
+  }
 }

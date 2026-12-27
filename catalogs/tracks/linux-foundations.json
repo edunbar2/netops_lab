@@ -1,0 +1,8 @@
+{
+  "name": "Linux Foundations",
+  "summary": "Command line, files, permissions, services, nmcli and simple scripts.",
+  "color": "#f07a13",
+  "leads_to": [
+    "rhel9-operations"
+  ]
+}

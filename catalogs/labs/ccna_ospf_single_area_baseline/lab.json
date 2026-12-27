@@ -105,5 +105,9 @@
   "coaching_notes": [
     "Area mismatches and wildcard typos are the two most common misses.",
     "Neighbor comes up only when both routing and L3 interface state are correct."
-  ]
+  ],
+  "learner": {
+    "title": "Single-area OSPF",
+    "topic": "OSPF"
+  }
 }

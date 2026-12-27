@@ -1,0 +1,6 @@
+{
+  "name": "RHEL9 Operations",
+  "summary": "Addressing, service recovery, logging, SELinux and Podman.",
+  "color": "#f07a13",
+  "leads_to": []
+}

@@ -88,5 +88,9 @@
   ],
   "exam_alignment": [
     "CCNA"
-  ]
+  ],
+  "learner": {
+    "title": "“I can’t reach the shared folder on the other side”",
+    "topic": "Interfaces"
+  }
 }

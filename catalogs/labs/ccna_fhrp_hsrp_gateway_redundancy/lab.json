@@ -106,5 +106,9 @@
   "coaching_notes": [
     "HSRP group/VLAN mismatches cause silent failures.",
     "Failover testing is mandatory; config alone is not proof."
-  ]
+  ],
+  "learner": {
+    "title": "Two gateways with HSRP",
+    "topic": "FHRP/HSRP"
+  }
 }

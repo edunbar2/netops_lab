@@ -14,6 +14,9 @@ from netops_labs.web.telnet_stream import TelnetDecoder, encode
 REMEMBERED_BYTES = 200_000
 # A window that stops reading is dropped once it is this many messages behind.
 WAITING_MESSAGES = 1000
+# Shells such as Alpine's ask the terminal where its cursor is. Repeating an old question would
+# make the browser type an answer into whatever runs now.
+CURSOR_QUESTION = b"\x1b[6n"
 CONNECT_TIMEOUT = 10
 # Devices lose characters when many lines arrive at once.
 SECONDS_BETWEEN_COMMANDS = 0.2
@@ -69,7 +72,7 @@ class DeviceConsole:
         """Return a queue that starts with the text so far. None means that the console closed."""
         window: asyncio.Queue = asyncio.Queue(WAITING_MESSAGES)
         if self._shown:
-            window.put_nowait(bytes(self._shown))
+            window.put_nowait(bytes(self._shown).replace(CURSOR_QUESTION, b""))
         self._windows.add(window)
         return window
 

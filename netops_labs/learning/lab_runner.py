@@ -83,6 +83,9 @@ class LabRunner:
             # The generator stops with a message, or prints one and stops with a number.
             problem = exc.code if isinstance(exc.code, str) else "GNS3 stopped answering while the lab was built."
         except Exception as exc:
+            if self.store.session(session_id)["status"] != BUILDING:
+                # The learner cancelled, so requests about the removed project fail.
+                return
             traceback.print_exc()
             problem = explain_request_error(exc)
         else:

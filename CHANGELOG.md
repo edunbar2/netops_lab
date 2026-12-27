@@ -6,10 +6,11 @@
 
 ## Unreleased - First working part of the learning site
 
-- The service behind a site for the browser, the start of release 5.0: `python -m netops_labs.web`. Its pages follow separately. The desktop app keeps working as before.
+- A site for the browser, the start of release 5.0: the CCNA Foundations track, a lesson about VLANs, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`. The desktop app is unchanged.
 - The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
 - Settings can hold a list of GNS3 servers in `gns3_servers`, for the site.
 - GNS3 2.2 refused the simple VPCS computers because the app did not say where to run them. They now run on the server itself.
+- Linux computers in a lab are marked ready once their setup has finished. Its last ping could still run when you opened the console, and mix with your first command. That ping is also shorter.
 - The desktop app shows the reason that GNS3 gives when it refuses a request.
 
 ## Unreleased - One folder per lab

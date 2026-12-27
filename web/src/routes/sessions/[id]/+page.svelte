@@ -1,0 +1,277 @@
+<script lang="ts">
+  import { invalidate } from '$app/navigation';
+  import { changeSession, messageOf, type Mode, type Session } from '#lib/api.ts';
+  import ChallengePanel from '#lib/components/ChallengePanel.svelte';
+  import Consoles from '#lib/components/Consoles.svelte';
+  import FinishDialog from '#lib/components/FinishDialog.svelte';
+  import LabDiagram from '#lib/components/LabDiagram.svelte';
+  import Logo from '#lib/components/Logo.svelte';
+  import StepList from '#lib/components/StepList.svelte';
+  import ThemeButton from '#lib/components/ThemeButton.svelte';
+
+  let { data } = $props();
+
+  // The service answers every change with the new state, which then replaces the loaded one.
+  let changed = $state<Session>();
+  const session = $derived(changed?.id === data.session.id ? changed : data.session);
+  const lab = $derived(session.lab);
+  const devices = $derived(lab.diagram.devices);
+
+  let chosenDevice = $state('');
+  // Start on the device that the first commands are for.
+  const device = $derived(
+    chosenDevice || data.session.steps[data.session.step]?.command_groups[0]?.devices[0] || (devices[0]?.name ?? '')
+  );
+  /** On a narrow screen, only one half fits. */
+  let pane = $state<'steps' | 'console'>('steps');
+  let askingForGuided = $state(false);
+  let problem = $state('');
+  let finishDialog: FinishDialog;
+  let consoles = $state<Consoles>();
+
+  const where = $derived.by(() => {
+    if (session.mode === 'challenge') return `Challenge, ${session.hints.length} of ${session.hint_count} hints opened`;
+    if (session.step >= session.step_count) return 'All steps done';
+    return `Step ${session.step + 1} of ${session.step_count}`;
+  });
+
+  async function show(now: Session) {
+    changed = now;
+    // The home and track pages also say how far this lab is.
+    await invalidate('labs:running');
+  }
+  async function change(what: { mode?: Mode; step?: number; hints_shown?: number }) {
+    problem = '';
+    try {
+      await show(await changeSession(session.id, what));
+    } catch (error) {
+      problem = messageOf(error);
+    }
+  }
+  function toGuided() {
+    askingForGuided = false;
+    change({ mode: 'guided' });
+  }
+  function openConsole(name: string) {
+    chosenDevice = name;
+    pane = 'console';
+  }
+</script>
+
+<svelte:head><title>{lab.title} | NetOps Labs</title></svelte:head>
+
+<div class="lab" data-pane={pane}>
+  <header>
+    <a class="home" href="/" aria-label="NetOps Labs home"><Logo /></a>
+    <div class="where">
+      {#if lab.place}
+        <a href="/tracks/{lab.place.track}">{lab.place.track_name}, {lab.place.module}</a>
+      {/if}
+      <div class="muted">{where}</div>
+    </div>
+    {#if session.step_count}
+      <div class="choice" role="group" aria-label="Lab mode">
+        <button
+          type="button"
+          aria-pressed={session.mode === 'guided'}
+          onclick={() => (askingForGuided = session.mode !== 'guided')}>Guided</button
+        >
+        <button
+          type="button"
+          aria-pressed={session.mode === 'challenge'}
+          onclick={() => session.mode !== 'challenge' && change({ mode: 'challenge' })}>Challenge</button
+        >
+      </div>
+    {/if}
+    <ThemeButton />
+    <button class="button primary" type="button" onclick={() => finishDialog.open()}>Finish lab</button>
+    <div class="choice panes" role="group" aria-label="View">
+      <button type="button" aria-pressed={pane === 'steps'} onclick={() => (pane = 'steps')}>
+        {session.mode === 'guided' ? 'Steps' : 'Ticket'}
+      </button>
+      <button type="button" aria-pressed={pane === 'console'} onclick={() => (pane = 'console')}>Console</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>{lab.title}</h1>
+    {#if askingForGuided}
+      <div class="question" role="alert">
+        <p><b>Show the full walkthrough?</b> It tells you what is wrong and how to fix it.</p>
+        <div>
+          <button class="button primary" type="button" onclick={toGuided}>Show the steps</button>
+          <button class="button" type="button" onclick={() => (askingForGuided = false)}>Keep trying</button>
+        </div>
+      </div>
+    {/if}
+    {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+    {#if session.problems.length}
+      <div class="problem">
+        <h3>This lab started with a problem</h3>
+        {#each session.problems as text}<p>{text}</p>{/each}
+      </div>
+    {/if}
+    {#if session.mode === 'guided'}
+      <p class="situation">{lab.situation}</p>
+      <StepList
+        steps={session.steps}
+        reached={session.step}
+        onadvance={(step) => change({ step })}
+        onsend={(name, commands) => {
+          pane = 'console';
+          consoles?.run(name, commands);
+        }}
+        onfinish={() => finishDialog.open()}
+      />
+    {:else}
+      <ChallengePanel
+        {session}
+        onhint={() => change({ hints_shown: session.hints.length + 1 })}
+        onwalkthrough={toGuided}
+      />
+    {/if}
+  </main>
+
+  <div class="work">
+    <LabDiagram diagram={lab.diagram} selected={device} onselect={openConsole} />
+    {#if session.status === 'ready'}
+      <Consoles bind:this={consoles} session={session.id} {devices} selected={device} onselect={openConsole} />
+    {:else}
+      <div class="gone">
+        {#if session.status === 'removed'}
+          <p>This lab is finished and removed from the server.</p>
+        {:else}
+          <p>This lab isn’t ready. <a href="/labs/{lab.id}">See how it is doing</a></p>
+        {/if}
+      </div>
+    {/if}
+  </div>
+</div>
+<FinishDialog bind:this={finishDialog} {session} onfinished={show} />
+
+<style>
+  .lab {
+    display: grid;
+    grid-template-columns: minmax(400px, 38%) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 620px;
+  }
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .where {
+    flex: 1 1 160px;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .where a {
+    font-size: 14px;
+  }
+  .choice {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .choice button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .choice button[aria-pressed='true'] {
+    background: var(--background);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .panes {
+    display: none;
+    flex: 1 0 100%;
+  }
+  .panes button {
+    flex: 1;
+  }
+  main {
+    padding: 24px 28px 32px;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-size: 27px;
+  }
+  .situation {
+    margin-bottom: 18px;
+  }
+  .problem {
+    margin-bottom: 16px;
+  }
+  .question {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+  }
+  .question div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 264px minmax(0, 1fr);
+    min-width: 0;
+  }
+  .gone {
+    padding: 24px;
+    background: #0c1012;
+    color: #dbe4e7;
+  }
+  .gone a {
+    color: #6fdbe5;
+  }
+  @media (max-width: 940px) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+    header {
+      gap: 8px;
+    }
+    .panes {
+      display: flex;
+    }
+    main {
+      padding: 20px 16px 40px;
+      border: 0;
+    }
+    .work {
+      grid-template-rows: 230px minmax(0, 1fr);
+    }
+    [data-pane='steps'] .work,
+    [data-pane='console'] main {
+      display: none;
+    }
+  }
+</style>

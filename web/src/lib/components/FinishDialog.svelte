@@ -1,0 +1,159 @@
+<script lang="ts">
+  import { finishLab, itemAddress, messageOf, type Session } from '#lib/api.ts';
+
+  let { session, onfinished }: { session: Session; onfinished: (session: Session) => Promise<void> } = $props();
+
+  let dialog: HTMLDialogElement;
+  let works = $state(false);
+  let notes = $state('');
+  let removing = $state(false);
+  let problem = $state('');
+
+  const deviceCount = $derived(session.lab.diagram.devices.length);
+  const next = $derived(session.lab.place?.next);
+
+  export function open() {
+    works = session.step_count > 0 && session.step >= session.step_count;
+    notes = session.notes;
+    problem = '';
+    dialog.showModal();
+  }
+
+  async function finish() {
+    removing = true;
+    problem = '';
+    try {
+      await onfinished(await finishLab(session.id, notes, works));
+    } catch (error) {
+      problem = messageOf(error);
+    } finally {
+      removing = false;
+    }
+  }
+</script>
+
+<dialog bind:this={dialog} aria-labelledby="finish-title" oncancel={(event) => removing && event.preventDefault()}>
+  {#if session.status === 'removed'}
+    <h2 id="finish-title">Lab finished</h2>
+    <p>Your notes are saved and the lab is off the server.</p>
+    {#if session.lab.teaches}
+      <p>
+        This lab was about <b>{session.lab.teaches}</b>.
+        {#if session.lab.lesson}<a href={itemAddress(session.lab.lesson)}>Read the lesson</a>{/if}
+      </p>
+    {/if}
+    {#if next && session.lab.place}
+      <a class="next" href={itemAddress(next)}>
+        <span class="muted">Next in {session.lab.place.track_name}</span>
+        <b>{next.title}</b>
+        <span>About {next.minutes} minutes</span>
+      </a>
+    {/if}
+    <div class="buttons">
+      <a class="button primary" href={session.lab.place ? `/tracks/${session.lab.place.track}` : '/'}>
+        {session.lab.place ? 'Back to my track' : 'Back to all tracks'}
+      </a>
+      <a class="button" href="/labs/{session.lab.id}">Run this lab again</a>
+    </div>
+  {:else}
+    <h2 id="finish-title">Finish this lab?</h2>
+    <label class="works">
+      <input type="checkbox" bind:checked={works} />
+      <span>I solved it and tested that it works</span>
+    </label>
+    <label class="notes">
+      Notes for next time
+      <textarea rows="3" placeholder="What was wrong, and how did you find it?" bind:value={notes}></textarea>
+    </label>
+    <p class="muted">
+      Finishing saves your notes, then removes {deviceCount === 1 ? 'the device' : `all ${deviceCount} devices`} from
+      the server.
+    </p>
+    {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
+    <div class="buttons">
+      <button class="button primary" type="button" disabled={removing} onclick={finish}>
+        {removing ? 'Removing the lab…' : 'Save and remove lab'}
+      </button>
+      <button class="button" type="button" disabled={removing} onclick={() => dialog.close()}>Keep working</button>
+    </div>
+  {/if}
+</dialog>
+
+<style>
+  dialog {
+    width: min(520px, calc(100vw - 32px));
+    padding: 28px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--background);
+    color: var(--ink);
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  dialog::backdrop {
+    background: rgb(8 12 14 / 0.6);
+  }
+  h2 {
+    font-size: 25px;
+  }
+  .works {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .works input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+  }
+  .works:has(:checked) {
+    border-color: var(--cable);
+    background: var(--accent-soft);
+  }
+  .notes {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+  }
+  textarea {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--background);
+    font-weight: 400;
+    resize: vertical;
+  }
+  .muted {
+    font-size: 15px;
+  }
+  .bad {
+    color: var(--bad);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .next {
+    display: grid;
+    gap: 2px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .next b {
+    font-size: 19px;
+    font-weight: 650;
+  }
+</style>

@@ -17,6 +17,6 @@ sudo nmcli con up LAB-{{ hostname }}
 ip addr show "$IFACE"
 ip route
 ip -6 route
-ping -c 4 {{ gateway }}
-{% if gateway_v6 is defined %}ping -6 -c 4 {{ gateway_v6 }}
+ping -c 1 -W 1 {{ gateway }}
+{% if gateway_v6 is defined %}ping -6 -c 1 -W 1 {{ gateway_v6 }}
 {% endif -%}

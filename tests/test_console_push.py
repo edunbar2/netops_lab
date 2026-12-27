@@ -12,7 +12,13 @@ from pathlib import Path
 from support.fake_gns3 import HOST, TELNET_NEGOTIATION
 
 from netops_labs.consoles.cisco import push_cisco_configs
-from netops_labs.consoles.endpoints import choose_linux_login, endpoint_push_driver, push_endpoint_configs
+from netops_labs.consoles.endpoints import (
+    PRINT_SETUP_FINISHED,
+    SETUP_FINISHED,
+    choose_linux_login,
+    endpoint_push_driver,
+    push_endpoint_configs,
+)
 from netops_labs.consoles.rejections import find_rejected_commands
 
 RHEL9 = {"default_username": "cloud-user", "default_password": "redhat"}
@@ -78,7 +84,8 @@ def linux_login_console(username, password, sudo_password=None):
         if line == "sudo true" and sudo_password:
             state["at"] = "sudo"
             return f"{line}\r\n[sudo] password for {username}: "
-        return f"{line}\r\n{shell}"
+        output = f"{SETUP_FINISHED}\r\n" if line == PRINT_SETUP_FINISHED else ""
+        return f"{line}\r\n{output}{shell}"
 
     return ScriptedConsole(login, answer)
 
@@ -115,6 +122,19 @@ class LinuxEndpointTests(unittest.TestCase):
             self.assertEqual(self.push(console), [])
         start = console.typed.index("sudo true")
         self.assertEqual(console.typed[start : start + 3], ["sudo true", "redhat", "sudo nmcli con up LAB"])
+
+    def test_is_ready_only_after_the_last_command_has_finished(self):
+        def answer(line):
+            if line == "ip route":
+                time.sleep(2)  # Output pauses while a command runs.
+                return f"{line}\r\nlast line\r\n/ # "
+            if line == PRINT_SETUP_FINISHED:
+                return f"{line}\r\n{SETUP_FINISHED}\r\n/ # "
+            return f"{line}\r\n/ # "
+
+        with ScriptedConsole("/ # ", answer) as console:
+            self.assertEqual(self.push(console), [])
+        self.assertIn("last line", self.log)
 
     def test_refused_login_is_reported_and_nothing_is_typed(self):
         with linux_login_console("cloud-user", "changed") as console:

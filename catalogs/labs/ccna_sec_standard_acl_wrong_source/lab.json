@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "An access list on EDGE decides whose traffic may use NAT to reach the internet. Check whether it names the right people.",
+    "On EDGE, run “show access-lists”. Then run “ip addr show eth0” on USER. Is that address in the network that the list permits?",
+    "A standard access list looks only at where traffic comes from. Here it’s used for NAT. If USER’s address isn’t in the list, EDGE doesn’t swap it for the public one, so no answer can come back from the internet."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

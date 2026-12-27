@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Something was changed on the path between the two offices. See whether R1 still knows the way to 192.168.20.0.",
+    "On R1, compare “show ip route static” with “show running-config | include ip route”. A route can be configured and still not be in use.",
+    "A route has to name the next router at an address that R1 can reach. Compare that address with the ones that R1 and R2 have on the link between them."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

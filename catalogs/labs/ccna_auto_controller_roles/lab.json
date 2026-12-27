@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "There is nothing to configure here. On AUTO_WS, you’ll find a note about how a network controller talks to the things around it.",
+    "Run “cat /root/ccna/api/rest_task.txt”. Then draw it: applications at the top, the controller in the middle, and the routers and switches at the bottom.",
+    "The names come from the drawing. From the controller, north is up and south is down. Does the note match that?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

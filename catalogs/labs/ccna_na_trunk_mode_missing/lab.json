@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Two PCs in two VLANs fail at the same time. What do they share?",
+    "Both need the cable from SW1 to R1. On SW1, run “show interfaces status” and check the Vlan column for that port.",
+    "The port to R1 has to carry VLANs 10, 20 and 99, so it can’t be an access port."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -103,11 +103,6 @@
       "Find the one thing that both PCs depend on.",
       "Repair it on SW1.",
       "Prove that USER_PC reaches MGMT_PC."
-    ],
-    "hints": [
-      "Two PCs in two VLANs fail at the same time. What do they share?",
-      "Both need the cable from SW1 to R1. On SW1, run “show interfaces status” and check the Vlan column for that port.",
-      "The port to R1 has to carry VLANs 10, 20 and 99, so it can’t be an access port."
     ]
   }
 }

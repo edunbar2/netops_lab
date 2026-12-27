@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Compare the channel-group mode of the member ports on both switches.",
-    "Make one targeted change, then re-run verification."
+    "Two switches have to agree before they can join cables together. Ask each of them how its side is doing.",
+    "On both switches, look at the EtherChannel summary. What does the Protocol column say on each side?",
+    "Compare the channel-group line on Gi0/1 of both switches. The word after “mode” has to suit the other side."
   ],
   "expected_results": [
     "show etherchannel summary lists Port-channel1 as LACP and in use on both switches, with both ports bundled.",
@@ -105,11 +105,6 @@
       "Find out which switch isn’t using LACP.",
       "Make both cables work as one LACP link, without changing SW1.",
       "Prove that PC1 can reach PC2 again."
-    ],
-    "hints": [
-      "Two switches have to agree before they can join cables together. Ask each of them how its side is doing.",
-      "On both switches, look at the EtherChannel summary. What does the Protocol column say on each side?",
-      "Compare the channel-group line on Gi0/1 of both switches. The word after “mode” has to suit the other side."
     ]
   }
 }

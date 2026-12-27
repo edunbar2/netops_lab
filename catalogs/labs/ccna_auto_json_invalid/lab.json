@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The script reads a data file, and that’s where it stops. Look at the file before you look at the script.",
+    "On AUTO_WS, run “python3 -m json.tool /root/ccna/api/device.json”. The error message names a line. Open the file with “cat” and look at that line and the one before it.",
+    "In JSON, a comma promises that another item follows. Check what comes after each comma."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The router answers, but refuses the login. Find out where it looks up names and passwords.",
+    "On EDGE, run “show running-config | section line vty” and look for the line that starts with “login”. Then run “show running-config | include username”.",
+    "“login local” means that the router uses its own list of users. Is the user “admin” on that list?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

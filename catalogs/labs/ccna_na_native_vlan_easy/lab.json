@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "One VLAN works and the other doesn’t, yet both use the same cable to the router. What is different about VLAN 99 on that cable?",
+    "On SW1, run “show interfaces trunk”. Which number is in the Native vlan column?",
+    "A switch sends the native VLAN without a tag. R1 only accepts VLAN 99 with a tag."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -101,11 +101,6 @@
       "Find out what is different for VLAN 99.",
       "Undo the one setting that causes it.",
       "Prove that MGMT_PC reaches its gateway, and that USER_PC still works."
-    ],
-    "hints": [
-      "One VLAN works and the other doesn’t, yet both use the same cable to the router. What is different about VLAN 99 on that cable?",
-      "On SW1, run “show interfaces trunk”. Which number is in the Native vlan column?",
-      "A switch sends the native VLAN without a tag. R1 only accepts VLAN 99 with a tag."
     ]
   }
 }

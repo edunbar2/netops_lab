@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "PC1 is cut off and PC2 still works. Start with the port to PC1 on SW1.",
+    "On SW1, run “show interfaces status”. What does the Status column say for PC1’s port, compared with PC2’s? Then run “show port-security” to see which ports limit the devices that may connect.",
+    "Port security counts the devices on a port and reacts when there are too many. Does the limit suit this desk? A port that is off also stays off after you correct the settings, until you turn it on again."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

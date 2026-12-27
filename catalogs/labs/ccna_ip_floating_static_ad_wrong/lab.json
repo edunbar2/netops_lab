@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "R1 has two routes to the other office, a main one and a backup. The main one goes to R2 at 10.12.12.2. The backup should wait until that one fails.",
+    "On R1, run “show running-config | include ip route” and find both lines for 192.168.20.0. Compare them from start to end. Does anything tell R1 which one is the backup?",
+    "Each route has an administrative distance, and the lowest one wins. It’s 1 for a static route, unless there is a number at the end of the line. Which of the two should have the higher number?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

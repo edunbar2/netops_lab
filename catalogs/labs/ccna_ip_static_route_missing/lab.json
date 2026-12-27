@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "Find out how far the traffic gets. From PC1, ping its gateway, 192.168.10.1, and then the other office’s router, 10.12.12.2.",
+    "On R1, run “show ip route”. Look for the network of the other office, 192.168.20.0. Then check whether R2 has a route back to 192.168.10.0.",
+    "A router only knows the networks it is connected to. For every other network, it needs a route that names the next router on the way."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

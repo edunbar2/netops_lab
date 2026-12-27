@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The PC gets online in the end, so its settings are fine. What does the switch do in the time before that?",
+    "On SW1, run “show spanning-tree vlan 10” and look at the Type column. Which port has the word “Edge” there, and which doesn’t? “Edge” means that the switch expects a PC, not another switch.",
+    "A switch checks for loops before it uses a new connection, and that takes about 30 seconds. A port that only ever connects to a PC can skip the wait. “show running-config interface” shows whether that is set."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

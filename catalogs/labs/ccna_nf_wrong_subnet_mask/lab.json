@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "A ping can work even when a setting is wrong, so don’t stop there. Compare the network settings of PC1 and PC2 side by side, and then compare each PC with its router.",
+    "On each PC, run “ip addr show eth0” and look at the number after the slash. On R2, run “show ip interface | include Internet address”, which shows the same kind of number. Do they match on PC2’s network?",
+    "The mask tells a device which addresses are in its own network. Every device on one network has to use the same mask, and that includes the router."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

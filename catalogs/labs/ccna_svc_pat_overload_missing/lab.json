@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Ping 198.51.100.100 from USER, then from COLLECTOR. Clear the translations on EDGE and try again in the other order.",
-    "Compare the number of addresses in the pool with the number of inside hosts.",
-    "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
+    "Repeat the problem. Ping 198.51.100.100 from USER and then from COLLECTOR. On EDGE, run “clear ip nat translation *” and try again in the other order. What do you notice?",
+    "On EDGE, run “show ip nat translations” after a ping, and “show running-config | include ip nat”. Count the public addresses in the pool, and the devices that need one.",
+    "Many devices can share one public address if the router keeps them apart by port number. The NAT rule has to ask for that. In configuration mode, type the rule again with a “?” at the end to see what you can add."
   ],
   "expected_results": [
     "USER and COLLECTOR can both reach 198.51.100.100 at the same time.",

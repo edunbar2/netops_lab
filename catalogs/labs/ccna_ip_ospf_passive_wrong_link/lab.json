@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The routers use OSPF to tell each other about their networks. Check which routers have found each other.",
+    "Run “show ip ospf neighbor” on R2. One of its two neighbors is missing. Then run “show ip protocols” on R2 and read the part about passive interfaces.",
+    "A passive port tells OSPF about its network, but never looks for a neighbor there. That suits a port to PCs. Does it suit the port you found?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

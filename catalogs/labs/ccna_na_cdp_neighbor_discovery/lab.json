@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "Cisco devices can tell each other who they are. Ask SW1 what it knows about its neighbors.",
+    "On SW1, run “show cdp neighbors” and then “show cdp”. Read the answer carefully. Is the list empty, or is something else wrong?",
+    "CDP is the Cisco protocol that finds neighbors. It can be turned off for the whole switch or for one port. “show running-config | include cdp” shows whether somebody did that."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

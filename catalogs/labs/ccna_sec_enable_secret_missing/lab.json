@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "A login gives you basic access. A second password should protect the admin mode, where you can change things. Test whether it does.",
+    "On EDGE, type “disable” to leave admin mode and “enable” to go back in. Were you asked for a password? Then run “show running-config | include enable”.",
+    "There are two commands that set this password. One stores it in a form that’s easy to read back, and the other stores it safely. Type “enable ?” in configuration mode to see both."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

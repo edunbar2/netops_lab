@@ -164,7 +164,7 @@ class StudentView:
         lab = self.catalog["scenarios"][session["lab_id"]]
         learner = lab.get("learner", {})
         view = self.lab(session["lab_id"])
-        hints = learner.get("hints") or lab["hints"]
+        hints = lab["hints"]
         steps = lab.get("walkthrough_steps", [])
         answers_open = session["mode"] == GUIDED or session["status"] == REMOVED
         if not answers_open:

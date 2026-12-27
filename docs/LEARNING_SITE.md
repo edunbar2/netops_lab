@@ -85,7 +85,14 @@ A lab's words for learners are in the `learner` part of its `lab.json`:
 | `teaches`, `lesson`, `outcomes` | What the lab is about, the lesson to read first, and what the learner can do afterwards. |
 | `situation` | The ticket. Say what is wrong, never why. |
 | `goals` | The learner's job. |
-| `hints` | From a small nudge to nearly the answer. |
+
+Challenge mode opens the three `hints` of `lab.json` one at a time. Each one suggests where to look or a command to try:
+
+1. Where to look first.
+2. A command, and what to notice in its output.
+3. The idea that explains it, without the exact fix.
+
+Say “the port to PC1” instead of a port name, because copies of the lab on other devices share the hints.
 
 The steps for Guided mode are in the lab's `walkthrough.md`. See [the authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
 

@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "There is nothing to configure here. On AUTO_WS, you’ll find a note about what a monitoring tool does.",
+    "Run “cat /root/ccna/api/rest_task.txt”. Look for two things: what the tool learns, and what it does when something is different.",
+    "A static route is a fixed rule that a person types in. Does this tool follow a fixed rule, or did it work out for itself what is normal?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

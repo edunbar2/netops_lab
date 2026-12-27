@@ -25,9 +25,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by confirming the symptom with a simple verification command.",
-    "Check physical/logical interface state before changing protocol configuration.",
-    "Make one targeted change, then re-run verification."
+    "The PC is connected, but slow. Look at how SW1 is set up on the port to PC1, compared with the port to PC2.",
+    "On SW1, run “show interfaces status” and compare the Duplex and Speed columns of the two ports. “show running-config interface” with the port’s name shows whether somebody set them by hand.",
+    "Normally, both ends of a cable agree on the best speed by themselves. If one end is fixed by hand and the other isn’t, they can end up with settings that don’t match."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

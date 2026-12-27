@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Start by reproducing the symptom with a simple verification command.",
-    "Use show commands to identify the specific misconfiguration.",
-    "Make a single targeted correction and verify again."
+    "Besides Cisco’s own protocol, there is a standard one that works between brands. Find out whether SW1 uses it.",
+    "On SW1, run “show lldp” and then “show lldp neighbors”. The first command tells you whether the protocol is running at all.",
+    "LLDP only shows neighbors that use it too. Once SW1 is ready, run “show lldp” on R1 as well, and give both devices up to a minute to hear each other."
   ],
   "expected_results": [
     "The stated symptom is resolved.",

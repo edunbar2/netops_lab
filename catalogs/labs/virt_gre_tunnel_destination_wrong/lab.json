@@ -1,0 +1,90 @@
+{
+  "title": "GRE Tunnel Destination Wrong",
+  "topology": "gre_branch_wan",
+  "domain": "Virtualization",
+  "topic": "GRE",
+  "difficulty": "easy",
+  "symptom": "HQ_PC (10.1.1.101) and BRANCH_PC (10.2.2.101) cannot reach each other, and HQ and BRANCH have no OSPF neighbor over Tunnel0.",
+  "faults": [
+    {
+      "device": "HQ",
+      "fault": "Tunnel destination points to the wrong remote underlay IP.",
+      "fix": "Set tunnel destination to 100.64.0.6."
+    }
+  ],
+  "verification": [
+    "show interface tunnel0",
+    "show ip ospf neighbor",
+    "show ip route 100.64.0.6",
+    "show running-config interface tunnel0"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "virt_gre_tunnel_destination_wrong",
+  "curriculum_track": "ENCOR",
+  "domain_order": 20,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "GRE",
+    "Virtualization"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended GRE behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "HQ_PC and BRANCH_PC can ping each other.",
+    "HQ and BRANCH are FULL OSPF neighbors over Tunnel0."
+  ],
+  "answer_key": {
+    "root_cause": "Tunnel destination points to the wrong remote underlay IP.",
+    "fix_summary": "Set tunnel destination to 100.64.0.6.",
+    "verification": [
+      "show interface tunnel0",
+      "show ip ospf neighbor",
+      "show ip route 100.64.0.6",
+      "show running-config interface tunnel0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "gre",
+    "nat",
+    "troubleshooting",
+    "virtualization"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "GRE",
+    "GRE Tunnel Destination Wrong",
+    "virt_gre_tunnel_destination_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

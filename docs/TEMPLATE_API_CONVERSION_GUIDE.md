@@ -18,10 +18,10 @@ Invoke-RestMethod http://<gns3-server>/v2/templates | ConvertTo-Json -Depth 20
 
 ## Catalog target
 
-The generator expects a `templates` object inside:
+The generator reads its device templates from:
 
 ```text
-catalogs/ccnp_encor_lab_catalog.json
+catalogs/device_templates.json
 ```
 
 Each catalog key is a stable logical name used by topologies and scenarios:

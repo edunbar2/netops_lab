@@ -1,0 +1,13 @@
+{
+  "title": "OSPF Default Originate Missing (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Default Routing",
+    "OSPF Default Originate Missing (IOSv Legacy)",
+    "adv_route_default_originate_missing_iosv"
+  ]
+}

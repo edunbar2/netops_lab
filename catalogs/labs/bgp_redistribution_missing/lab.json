@@ -1,0 +1,93 @@
+{
+  "title": "BGP Redistribution Missing",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "Redistribution",
+  "difficulty": "hard",
+  "symptom": "Company A internal OSPF routes are not advertised to the ISP even though eBGP is established.",
+  "faults": [
+    {
+      "device": "COMPA_EDGE1",
+      "fault": "redistribute ospf 10 is missing under BGP.",
+      "fix": "Add redistribute ospf 10 under router bgp 65100."
+    }
+  ],
+  "verification": [
+    "show ip bgp",
+    "show ip route ospf",
+    "show running-config | section router bgp"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "bgp_redistribution_missing",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 4,
+  "prerequisites": [],
+  "skills": [
+    "Redistribution",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Redistribution behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "redistribute ospf 10 is missing under BGP.",
+    "fix_summary": "Add redistribute ospf 10 under router bgp 65100.",
+    "verification": [
+      "show ip bgp",
+      "show ip route ospf",
+      "show running-config | section router bgp"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ospf",
+    "redistribution",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "Redistribution",
+    "BGP Redistribution Missing",
+    "bgp_redistribution_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

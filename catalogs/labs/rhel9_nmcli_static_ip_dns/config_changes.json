@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "delete",
+      "path": "vars.ip"
+    }
+  ],
+  "solution_data_patches": []
+}

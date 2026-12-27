@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ospf_processes.0.router_id",
+      "value": "2.2.2.2"
+    }
+  ]
+}

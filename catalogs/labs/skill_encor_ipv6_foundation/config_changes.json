@@ -1,0 +1,28 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    }
+  ]
+}

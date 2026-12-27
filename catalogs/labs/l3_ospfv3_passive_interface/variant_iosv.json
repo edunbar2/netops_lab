@@ -1,0 +1,39 @@
+{
+  "title": "OSPFv3 Passive Interface (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "R2 has Gi0/1 configured as passive under the IPv6 OSPF process.",
+      "fix": "Remove `passive-interface Gi0/1` under `ipv6 router ospf 10`."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "R2",
+      "action": "append",
+      "path": "vars.ospfv3_processes.0.lines",
+      "value": "passive-interface Gi0/1"
+    }
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R2 has Gi0/1 configured as passive under the IPv6 OSPF process.",
+    "fix_summary": "Remove `passive-interface Gi0/1` under `ipv6 router ospf 10`.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show ipv6 protocols"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPFv3",
+    "OSPFv3 Passive Interface (IOSv Legacy)",
+    "l3_ospfv3_passive_interface_iosv"
+  ]
+}

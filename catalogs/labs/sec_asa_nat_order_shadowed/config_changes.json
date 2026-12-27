@@ -1,0 +1,42 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.access_lists.3.line",
+      "value": "extended permit tcp host 10.150.30.100 any eq https"
+    },
+    {
+      "device": "ASAV1",
+      "action": "append",
+      "path": "vars.access_lists",
+      "value": {
+        "name": "DMZ_IN",
+        "line": "extended deny ip any any log"
+      }
+    },
+    {
+      "device": "ASAV1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "nat (dmz,outside) source dynamic INSIDE_NET interface"
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.access_lists.3.line",
+      "value": "extended permit tcp host 10.150.30.100 any eq https"
+    },
+    {
+      "device": "ASAV1",
+      "action": "append",
+      "path": "vars.access_lists",
+      "value": {
+        "name": "DMZ_IN",
+        "line": "extended deny ip any any log"
+      }
+    }
+  ]
+}

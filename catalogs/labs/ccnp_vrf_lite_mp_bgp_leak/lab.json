@@ -1,0 +1,108 @@
+{
+  "concept_id": "ccnp_vrf_lite_mp_bgp_leak",
+  "title": "CCNP Guided Build: VRF-Lite and MP-BGP Route Leak",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "VRF/BGP",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 60,
+  "symptom": "Build VRF-Lite segmentation with MP-BGP route leaking so only approved prefixes move between VRF contexts.",
+  "requirements": [
+    "On R4_BRANCH, create VRF RED (RD 65010:10) and VRF BLUE (RD 65010:20).",
+    "Put Ethernet0/1 and Loopback10 in RED. Put Loopback11 and Loopback12 in BLUE. Keep their addresses.",
+    "Enable BGP 65010 with an IPv4 address family for each VRF, and redistribute the connected routes.",
+    "Leak only 10.140.200.0/24 from RED to BLUE, and only 10.140.202.0/24 from BLUE to RED.",
+    "Keep 10.140.201.0/24 and 10.140.203.0/24 private to their own VRF."
+  ],
+  "faults": [
+    {
+      "device": "R4_BRANCH",
+      "fault": "All R4_BRANCH networks share the global route table, so nothing separates the RED and BLUE segments.",
+      "fix": "Create the two VRFs, move the interfaces, enable MP-BGP for each VRF, and leak only the two approved prefixes."
+    }
+  ],
+  "verification": [
+    "show vrf",
+    "show ip route vrf RED",
+    "show ip route vrf BLUE",
+    "show bgp vpnv4 unicast all",
+    "show running-config | section vrf definition"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "VRF/BGP",
+    "Configuration"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Confirm interface membership with show vrf before you look for missing routes.",
+    "Verify each VRF table on its own before you add any leaking.",
+    "A route target on its own leaks a whole VRF. An export map can add an extra route target to selected prefixes only."
+  ],
+  "expected_results": [
+    "show vrf lists two interfaces in RED and two in BLUE.",
+    "The RED table contains 10.140.202.0/24 and does not contain 10.140.203.0/24.",
+    "The BLUE table contains 10.140.200.0/24 and does not contain 10.140.201.0/24.",
+    "R4_BRANCH no longer has these four networks in its global table."
+  ],
+  "answer_key": {
+    "root_cause": "R4_BRANCH has no VRFs and no MP-BGP configuration.",
+    "fix_summary": "Create RED and BLUE, move the interfaces, redistribute connected routes into BGP for each VRF, and use export maps with extra route targets to leak the two approved prefixes.",
+    "verification": [
+      "show vrf",
+      "show ip route vrf RED",
+      "show ip route vrf BLUE",
+      "show bgp vpnv4 unicast all"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENARSI",
+  "tags": [
+    "ccnp",
+    "vrf-lite",
+    "mp-bgp",
+    "route-leak",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "VRF/BGP",
+    "CCNP Guided Build: VRF-Lite and MP-BGP Route Leak",
+    "ccnp_vrf_lite_mp_bgp_leak"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Moving an interface into a VRF can clear its IP settings on some platforms; re-check addressing after binding.",
+    "Leaking too broadly defeats the segmentation objective even if reachability works.",
+    "Use both positive and negative tests: approved prefixes should pass, unrelated VRF routes should stay hidden."
+  ]
+}

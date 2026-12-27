@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Wireless: WPA2-PSK Mismatch (IOSv Legacy)",
+  "topology": "ccna_wireless_security_interpretation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    1,
+    1,
+    "Wireless",
+    "CCNA Wireless: WPA2-PSK Mismatch (IOSv Legacy)",
+    "ccna_wifi_wpa2_psk_mismatch_iosv"
+  ]
+}

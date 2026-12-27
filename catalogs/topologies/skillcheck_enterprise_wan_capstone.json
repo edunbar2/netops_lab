@@ -1,0 +1,667 @@
+{
+  "description": "Skill-check enterprise WAN topology with HQ, three field offices, ISP transit, and two partner companies. ISP and partner routing are configured; the learner configures the enterprise.",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "technology_domains": [
+    "Skill Check",
+    "Infrastructure",
+    "Architecture"
+  ],
+  "difficulty_band": "capstone",
+  "vars": {},
+  "nodes": {
+    "ISP": {
+      "template": "iol3",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -500,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to HQ_EDGE1",
+            "ip": "100.64.1.1/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to HQ_EDGE2",
+            "ip": "100.64.2.1/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to FO1",
+            "ip": "100.64.11.1/30"
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "to FO2",
+            "ip": "100.64.12.1/30"
+          },
+          {
+            "name": "Ethernet1/0",
+            "description": "to FO3",
+            "ip": "100.64.13.1/30"
+          },
+          {
+            "name": "Ethernet1/1",
+            "description": "to PARTNER_A",
+            "ip": "100.64.21.1/30"
+          },
+          {
+            "name": "Ethernet1/2",
+            "description": "to PARTNER_B",
+            "ip": "100.64.22.1/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "ISP loopback",
+            "ip": "100.64.255.1/32"
+          }
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "static_routes": [
+          "10.200.0.0 255.255.0.0 100.64.1.2",
+          "10.201.0.0 255.255.0.0 100.64.11.2",
+          "10.202.0.0 255.255.0.0 100.64.12.2",
+          "10.203.0.0 255.255.0.0 100.64.13.2",
+          "10.210.0.0 255.255.0.0 100.64.21.2",
+          "10.220.0.0 255.255.0.0 100.64.22.2"
+        ],
+        "extra_config": []
+      }
+    },
+    "HQ_EDGE1": {
+      "template": "iol3",
+      "role": "enterprise_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP primary",
+            "ip": "100.64.1.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to HQ_CORE",
+            "ip": "10.200.0.1/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to HQ_EDGE2",
+            "ip": "10.200.0.9/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "HQ_EDGE1 loopback",
+            "ip": "10.200.255.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.200.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.1.1",
+          "10.201.0.0 255.255.0.0 100.64.1.1",
+          "10.202.0.0 255.255.0.0 100.64.1.1",
+          "10.203.0.0 255.255.0.0 100.64.1.1",
+          "10.210.0.0 255.255.0.0 100.64.1.1",
+          "10.220.0.0 255.255.0.0 100.64.1.1"
+        ],
+        "extra_config": [
+          "router ospf 10\n default-information originate"
+        ]
+      }
+    },
+    "HQ_EDGE2": {
+      "template": "iol3",
+      "role": "enterprise_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -50,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP backup",
+            "ip": "100.64.2.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to HQ_CORE",
+            "ip": "10.200.0.5/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to HQ_EDGE1",
+            "ip": "10.200.0.10/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "HQ_EDGE2 loopback",
+            "ip": "10.200.255.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.2",
+            "networks": [
+              "10.200.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.2.1 10",
+          "10.201.0.0 255.255.0.0 100.64.2.1 10",
+          "10.202.0.0 255.255.0.0 100.64.2.1 10",
+          "10.203.0.0 255.255.0.0 100.64.2.1 10"
+        ],
+        "extra_config": []
+      }
+    },
+    "HQ_CORE": {
+      "template": "iol3",
+      "role": "enterprise_core",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -200,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to HQ_EDGE1",
+            "ip": "10.200.0.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to HQ_EDGE2",
+            "ip": "10.200.0.6/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "HQ users",
+            "ip": "10.200.10.1/24"
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "HQ servers",
+            "ip": "10.200.20.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "HQ_CORE loopback",
+            "ip": "10.200.255.10/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.10",
+            "networks": [
+              "10.200.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "static_routes": [],
+        "extra_config": []
+      }
+    },
+    "FO1_R": {
+      "template": "iol3",
+      "role": "field_office",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -650,
+      "y": 150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP",
+            "ip": "100.64.11.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "FO1 users",
+            "ip": "10.201.10.1/24"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "FO1 voice",
+            "ip": "10.201.20.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "FO1 loopback",
+            "ip": "10.201.255.1/32"
+          }
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.11.1",
+          "10.200.0.0 255.255.0.0 100.64.11.1",
+          "10.202.0.0 255.255.0.0 100.64.11.1",
+          "10.203.0.0 255.255.0.0 100.64.11.1",
+          "10.210.0.0 255.255.0.0 100.64.11.1",
+          "10.220.0.0 255.255.0.0 100.64.11.1"
+        ],
+        "extra_config": []
+      }
+    },
+    "FO2_R": {
+      "template": "iol3",
+      "role": "field_office",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -100,
+      "y": 250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP",
+            "ip": "100.64.12.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "FO2 users",
+            "ip": "10.202.10.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "FO2 loopback",
+            "ip": "10.202.255.1/32"
+          }
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.12.1",
+          "10.200.0.0 255.255.0.0 100.64.12.1",
+          "10.201.0.0 255.255.0.0 100.64.12.1",
+          "10.203.0.0 255.255.0.0 100.64.12.1",
+          "10.210.0.0 255.255.0.0 100.64.12.1"
+        ],
+        "extra_config": []
+      }
+    },
+    "FO3_R": {
+      "template": "iol3",
+      "role": "field_office",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 450,
+      "y": 150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP",
+            "ip": "100.64.13.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "FO3 users",
+            "ip": "10.203.10.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "FO3 loopback",
+            "ip": "10.203.255.1/32"
+          }
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.13.1",
+          "10.200.0.0 255.255.0.0 100.64.13.1",
+          "10.201.0.0 255.255.0.0 100.64.13.1",
+          "10.202.0.0 255.255.0.0 100.64.13.1",
+          "10.220.0.0 255.255.0.0 100.64.13.1"
+        ],
+        "extra_config": []
+      }
+    },
+    "PARTNER_A": {
+      "template": "iol3",
+      "role": "partner_company",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 450,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP",
+            "ip": "100.64.21.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "Partner A LAN",
+            "ip": "10.210.10.1/24"
+          }
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "static_routes": [
+          "10.200.0.0 255.255.0.0 100.64.21.1",
+          "10.201.0.0 255.255.0.0 100.64.21.1",
+          "10.202.0.0 255.255.0.0 100.64.21.1",
+          "10.203.0.0 255.255.0.0 100.64.21.1"
+        ],
+        "extra_config": []
+      }
+    },
+    "PARTNER_B": {
+      "template": "iol3",
+      "role": "partner_company",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 700,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ISP",
+            "ip": "100.64.22.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "Partner B LAN",
+            "ip": "10.220.10.1/24"
+          }
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "static_routes": [
+          "10.200.0.0 255.255.0.0 100.64.22.1",
+          "10.201.0.0 255.255.0.0 100.64.22.1",
+          "10.203.0.0 255.255.0.0 100.64.22.1"
+        ],
+        "extra_config": []
+      }
+    },
+    "HQ_USER": {
+      "template": "host",
+      "role": "hq_user",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -350,
+      "y": 225,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.200.10.100/24",
+        "gateway": "10.200.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "HQ_SERVER": {
+      "template": "host",
+      "role": "hq_server",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 0,
+      "y": 225,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.200.20.100/24",
+        "gateway": "10.200.20.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "FO1_USER": {
+      "template": "host",
+      "role": "fo_user",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -850,
+      "y": 300,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.201.10.100/24",
+        "gateway": "10.201.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "FO2_USER": {
+      "template": "host",
+      "role": "fo_user",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -100,
+      "y": 450,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.202.10.100/24",
+        "gateway": "10.202.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "FO3_USER": {
+      "template": "host",
+      "role": "fo_user",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 650,
+      "y": 300,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.203.10.100/24",
+        "gateway": "10.203.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PARTNER_A_HOST": {
+      "template": "host",
+      "role": "partner_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 450,
+      "y": -50,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.210.10.100/24",
+        "gateway": "10.210.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PARTNER_B_HOST": {
+      "template": "host",
+      "role": "partner_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 700,
+      "y": -50,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.220.10.100/24",
+        "gateway": "10.220.10.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "ISP",
+      "a_adapter": 0,
+      "b": "HQ_EDGE1",
+      "b_adapter": 0,
+      "label": "ISP E0/0 <-> HQ_EDGE1 E0/0"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 1,
+      "b": "HQ_EDGE2",
+      "b_adapter": 0,
+      "label": "ISP E0/1 <-> HQ_EDGE2 E0/0"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 2,
+      "b": "FO1_R",
+      "b_adapter": 0,
+      "label": "ISP E0/2 <-> FO1_R E0/0"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 3,
+      "b": "FO2_R",
+      "b_adapter": 0,
+      "label": "ISP E0/3 <-> FO2_R E0/0"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 4,
+      "b": "FO3_R",
+      "b_adapter": 0,
+      "label": "ISP E1/0 <-> FO3_R E0/0"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 5,
+      "b": "PARTNER_A",
+      "b_adapter": 0,
+      "label": "ISP E1/1 <-> PARTNER_A E0/0"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 6,
+      "b": "PARTNER_B",
+      "b_adapter": 0,
+      "label": "ISP E1/2 <-> PARTNER_B E0/0"
+    },
+    {
+      "a": "HQ_EDGE1",
+      "a_adapter": 1,
+      "b": "HQ_CORE",
+      "b_adapter": 0,
+      "label": "HQ_EDGE1 E0/1 <-> HQ_CORE E0/0"
+    },
+    {
+      "a": "HQ_EDGE2",
+      "a_adapter": 1,
+      "b": "HQ_CORE",
+      "b_adapter": 1,
+      "label": "HQ_EDGE2 E0/1 <-> HQ_CORE E0/1"
+    },
+    {
+      "a": "HQ_EDGE1",
+      "a_adapter": 2,
+      "b": "HQ_EDGE2",
+      "b_adapter": 2,
+      "label": "HQ_EDGE1 E0/2 <-> HQ_EDGE2 E0/2"
+    },
+    {
+      "a": "HQ_CORE",
+      "a_adapter": 2,
+      "b": "HQ_USER",
+      "b_adapter": 0,
+      "label": "HQ_CORE E0/2 <-> HQ_USER"
+    },
+    {
+      "a": "HQ_CORE",
+      "a_adapter": 3,
+      "b": "HQ_SERVER",
+      "b_adapter": 0,
+      "label": "HQ_CORE E0/3 <-> HQ_SERVER"
+    },
+    {
+      "a": "FO1_R",
+      "a_adapter": 1,
+      "b": "FO1_USER",
+      "b_adapter": 0,
+      "label": "FO1_R E0/1 <-> FO1_USER"
+    },
+    {
+      "a": "FO2_R",
+      "a_adapter": 1,
+      "b": "FO2_USER",
+      "b_adapter": 0,
+      "label": "FO2_R E0/1 <-> FO2_USER"
+    },
+    {
+      "a": "FO3_R",
+      "a_adapter": 1,
+      "b": "FO3_USER",
+      "b_adapter": 0,
+      "label": "FO3_R E0/1 <-> FO3_USER"
+    },
+    {
+      "a": "PARTNER_A",
+      "a_adapter": 1,
+      "b": "PARTNER_A_HOST",
+      "b_adapter": 0,
+      "label": "PARTNER_A E0/1 <-> PARTNER_A_HOST"
+    },
+    {
+      "a": "PARTNER_B",
+      "a_adapter": 1,
+      "b": "PARTNER_B_HOST",
+      "b_adapter": 0,
+      "label": "PARTNER_B E0/1 <-> PARTNER_B_HOST"
+    }
+  ]
+}

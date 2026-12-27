@@ -1,0 +1,13 @@
+{
+  "title": "EEM Applet Missing Enable Action (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "EEM",
+    "EEM Applet Missing Enable Action (IOL Fallback)",
+    "auto_eem_missing_enable_action_iol"
+  ]
+}

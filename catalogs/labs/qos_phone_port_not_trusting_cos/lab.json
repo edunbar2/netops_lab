@@ -1,0 +1,87 @@
+{
+  "concept_id": "qos_phone_port_not_trusting_cos",
+  "title": "Phone Port Not Trusting CoS",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "QoS",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "IP phone traffic enters the access layer but does not preserve expected voice markings.",
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "The phone-facing access port lacks `mls qos trust cos`.",
+      "fix": "Restore trust CoS on the trusted phone port."
+    }
+  ],
+  "verification": [
+    "show running-config interface Ethernet0/2",
+    "show mls qos interface Ethernet0/2"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "QoS",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended QoS behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "The phone-facing access port lacks `mls qos trust cos`.",
+    "fix_summary": "Restore trust CoS on the trusted phone port.",
+    "verification": [
+      "show running-config interface Ethernet0/2",
+      "show mls qos interface Ethernet0/2"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "infrastructure",
+    "qos",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "QoS",
+    "Phone Port Not Trusting CoS",
+    "qos_phone_port_not_trusting_cos"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

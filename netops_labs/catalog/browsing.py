@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+from netops_labs.catalog.storage import CatalogError, read_catalog
 from netops_labs.paths import DEFAULT_CATALOG
-from netops_labs.settings import read_json
 
 DIFFICULTY_ORDER = {"intro": 1, "easy": 2, "medium": 3, "hard": 4, "capstone": 5}
 
@@ -120,9 +121,18 @@ def scenario_study_path_values(scenario: Dict[str, Any]) -> List[str]:
 class CatalogStore:
     def __init__(self, catalog_path: Path = DEFAULT_CATALOG):
         self.catalog_path = catalog_path
-        self.catalog: Dict[str, Any] = read_json(catalog_path)
+        self.catalog: Dict[str, Any] = self._read(catalog_path)
         self.scenarios: Dict[str, Dict[str, Any]] = self.catalog.get("scenarios", {})
         self.topologies: Dict[str, Dict[str, Any]] = self.catalog.get("topologies", {})
+
+    @staticmethod
+    def _read(catalog_path: Path) -> Dict[str, Any]:
+        """Return an empty catalog when it cannot be read, so that the window still opens."""
+        try:
+            return read_catalog(catalog_path)
+        except CatalogError as exc:
+            print(f"The lab catalog cannot be used. {exc}", file=sys.stderr)
+            return {}
 
     def all_study_paths(self) -> List[str]:
         values: set[str] = set()

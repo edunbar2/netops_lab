@@ -1,0 +1,41 @@
+{
+  "title": "NTP Wrong Server (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.3",
+      "value": "ntp server 10.70.100.250 source Gi0/2"
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "show ntp associations",
+    "show ntp status",
+    "ping 10.70.100.60 source Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R1 points to the wrong NTP server address.",
+    "fix_summary": "Set NTP server to 10.70.100.60 with the intended source interface.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "show ntp associations",
+      "show ntp status",
+      "ping 10.70.100.60 source Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NTP",
+    "NTP Wrong Server (IOSv Legacy)",
+    "na_ntp_wrong_server_iosv"
+  ]
+}

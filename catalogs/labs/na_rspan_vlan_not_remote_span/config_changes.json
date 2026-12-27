@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "SW2",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "vlan 999\n name RSPAN"
+    }
+  ]
+}

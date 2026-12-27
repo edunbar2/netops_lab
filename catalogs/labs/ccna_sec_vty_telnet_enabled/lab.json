@@ -1,0 +1,88 @@
+{
+  "concept_id": "ccna_sec_vty_telnet_enabled",
+  "title": "CCNA Security: VTY Allows Telnet",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Security Fundamentals",
+  "topic": "Device Access",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "Remote management should use SSH only, but VTY lines allow Telnet.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "VTY transport allows Telnet.",
+      "fix": "Set `transport input ssh` under the VTY lines."
+    }
+  ],
+  "verification": [
+    "show running-config | section line vty",
+    "show ip ssh"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "VTY transport allows Telnet.",
+    "fix_summary": "Set `transport input ssh` under the VTY lines.",
+    "verification": [
+      "show running-config | section line vty",
+      "show ip ssh"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Device Access",
+    "Security Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "device-access",
+    "fundamentals",
+    "security",
+    "security-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    1,
+    2,
+    "Device Access",
+    "CCNA Security: VTY Allows Telnet",
+    "ccna_sec_vty_telnet_enabled"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "title": "Invalid JSON Inventory (IOSv/IOSvL2 Legacy)",
+  "topology": "automation_api_lab_iosv",
+  "symptom": "A generated automation inventory cannot be parsed by tooling.",
+  "faults": [
+    {
+      "device": "AUTOMATION_WS",
+      "fault": "The lab task intentionally includes malformed JSON in the student brief/output files.",
+      "fix": "Correct JSON syntax: quote keys/strings and remove trailing commas."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "AUTO_R1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "event manager applet JSON_INVENTORY_HINT\n event none\n action 1.0 syslog msg \"Check generated inventory JSON for syntax errors\""
+    }
+  ],
+  "verification": [
+    "show event manager policy registered",
+    "show running-config | section event manager"
+  ],
+  "legacy_variant": true,
+  "lab_type": "troubleshooting",
+  "answer_key": {
+    "root_cause": "The lab task intentionally includes malformed JSON in the student brief/output files.",
+    "fix_summary": "Correct JSON syntax: quote keys/strings and remove trailing commas.",
+    "verification": [
+      "show event manager policy registered",
+      "show running-config | section event manager"
+    ]
+  },
+  "tags": [
+    "automation",
+    "encor",
+    "json",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    2,
+    "JSON",
+    "Invalid JSON Inventory (IOSv/IOSvL2 Legacy)",
+    "auto_json_inventory_invalid_iosv"
+  ]
+}

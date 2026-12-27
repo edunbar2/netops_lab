@@ -1,0 +1,13 @@
+{
+  "title": "Automation Inventory Script Uses Wrong JSON Key (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "Python",
+    "Automation Inventory Script Uses Wrong JSON Key (IOSv Legacy)",
+    "auto_workflow_inventory_wrong_key_iosv"
+  ]
+}

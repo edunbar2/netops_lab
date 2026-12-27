@@ -1,0 +1,13 @@
+{
+  "title": "BGP Network Mask Wrong (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "BGP",
+    "BGP Network Mask Wrong (IOSv Legacy)",
+    "adv_route_bgp_network_mask_wrong_iosv"
+  ]
+}

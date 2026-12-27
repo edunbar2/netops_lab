@@ -1,0 +1,34 @@
+{
+  "title": "OSPF Authentication Mismatch (IOSv/IOSvL2 Legacy)",
+  "topology": "ospf_multi_area_enterprise_iosv",
+  "faults": [
+    {
+      "device": "R2_AREA0",
+      "fault": "Gi0/0 uses a different OSPF authentication key than R1_ABR.",
+      "fix": "Make OSPF authentication settings match on both ends."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip ospf interface Gi0/0",
+    "show running-config interface Gi0/0"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Gi0/0 uses a different OSPF authentication key than R1_ABR.",
+    "fix_summary": "Make OSPF authentication settings match on both ends.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip ospf interface Gi0/0",
+      "show running-config interface Gi0/0"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPF",
+    "OSPF Authentication Mismatch (IOSv/IOSvL2 Legacy)",
+    "l3_ospf_auth_mismatch_iosv"
+  ]
+}

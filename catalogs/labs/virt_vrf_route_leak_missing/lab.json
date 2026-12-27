@@ -1,0 +1,90 @@
+{
+  "title": "VRF Route Leak Missing",
+  "topology": "vrf_lite_enterprise",
+  "domain": "Virtualization",
+  "topic": "VRF",
+  "difficulty": "medium",
+  "symptom": "USERS and SERVERS VRFs cannot reach the shared services subnet.",
+  "faults": [
+    {
+      "device": "VRF_RTR",
+      "fault": "Static route leaking for USERS to SHARED is missing.",
+      "fix": "Restore the route leak to 10.30.30.0/24 for USERS."
+    }
+  ],
+  "verification": [
+    "show ip route vrf USERS",
+    "show ip route vrf SHARED",
+    "show running-config | include ^ip route vrf"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "virt_vrf_route_leak_missing",
+  "curriculum_track": "ENCOR",
+  "domain_order": 20,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "VRF",
+    "Virtualization"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended VRF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Static route leaking for USERS to SHARED is missing.",
+    "fix_summary": "Restore the route leak to 10.30.30.0/24 for USERS.",
+    "verification": [
+      "show ip route vrf USERS",
+      "show ip route vrf SHARED",
+      "show running-config | include ^ip route vrf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "fundamentals",
+    "ipv4",
+    "routing",
+    "troubleshooting",
+    "virtualization",
+    "vrf"
+  ],
+  "progression_rank": [
+    2,
+    3,
+    2,
+    "VRF",
+    "VRF Route Leak Missing",
+    "virt_vrf_route_leak_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

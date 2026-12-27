@@ -1,0 +1,98 @@
+{
+  "concept_id": "adv_route_bgp_redistribute_ospf_missing",
+  "title": "BGP Missing OSPF Redistribution",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "hard",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "symptom": "The ISP BGP neighbor is established, but internal enterprise prefixes are not advertised to the ISP.",
+  "faults": [
+    {
+      "device": "R2_EDGE",
+      "fault": "BGP does not redistribute OSPF into the external BGP process.",
+      "fix": "Restore the intended redistribution or explicit network statements under BGP."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip protocols",
+    "show ip ospf database summary",
+    "show ip bgp summary",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "BGP",
+    "Infrastructure"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended BGP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "BGP neighbors reach Established state where applicable.",
+    "Expected prefixes appear in the BGP table/RIB."
+  ],
+  "answer_key": {
+    "root_cause": "BGP does not redistribute OSPF into the external BGP process.",
+    "fix_summary": "Restore the intended redistribution or explicit network statements under BGP.",
+    "verification": [
+      "show ip route",
+      "show ip protocols",
+      "show ip ospf database summary",
+      "show ip bgp summary",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ospf",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "BGP",
+    "BGP Missing OSPF Redistribution",
+    "adv_route_bgp_redistribute_ospf_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "title": "EEM Interface Event",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Automation",
+  "topic": "EEM",
+  "difficulty": "medium",
+  "symptom": "An interface-down event should generate a custom syslog message, but no message appears.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "EEM applet watches the wrong interface.",
+      "fix": "Correct the syslog pattern/interface."
+    }
+  ],
+  "verification": [
+    "show event manager policy registered",
+    "show logging | include ENCOR|Ethernet"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "auto_eem_interface_event",
+  "curriculum_track": "ENCOR",
+  "domain_order": 60,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "EEM",
+    "Automation"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended EEM behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "EEM applet watches the wrong interface.",
+    "fix_summary": "Correct the syslog pattern/interface.",
+    "verification": [
+      "show event manager policy registered",
+      "show logging | include ENCOR|Ethernet"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "automation",
+    "eem",
+    "encor",
+    "syslog",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "EEM",
+    "EEM Interface Event",
+    "auto_eem_interface_event"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

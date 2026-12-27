@@ -1,0 +1,91 @@
+{
+  "concept_id": "arch_underlay_overlay_mapping_error",
+  "title": "Architecture: Underlay/Overlay Mapping Error",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Architecture",
+  "topic": "Overlay Concepts",
+  "difficulty": "medium",
+  "lab_type": "design-interpretation",
+  "estimated_minutes": 20,
+  "symptom": "A design note maps overlay service reachability to an underlay-only interface, leading to wrong troubleshooting focus.",
+  "faults": [
+    {
+      "device": "WAN1",
+      "fault": "The design note confuses underlay transport adjacency with overlay/service reachability.",
+      "fix": "Separate underlay transport validation from overlay/service endpoint reachability during troubleshooting."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip ospf neighbor",
+    "show cdp neighbors",
+    "show interfaces description",
+    "show running-config | include DESIGN FAULT"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 10,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "Overlay Concepts",
+    "Architecture"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Overlay Concepts behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "The design note confuses underlay transport adjacency with overlay/service reachability.",
+    "fix_summary": "Separate underlay transport validation from overlay/service endpoint reachability during troubleshooting.",
+    "verification": [
+      "show ip route",
+      "show ip ospf neighbor",
+      "show cdp neighbors",
+      "show interfaces description",
+      "show running-config | include DESIGN FAULT"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "architecture",
+    "design-interpretation",
+    "encor",
+    "overlay-concepts"
+  ],
+  "progression_rank": [
+    1,
+    3,
+    99,
+    "Overlay Concepts",
+    "Architecture: Underlay/Overlay Mapping Error",
+    "arch_underlay_overlay_mapping_error"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

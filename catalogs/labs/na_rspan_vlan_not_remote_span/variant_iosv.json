@@ -1,0 +1,13 @@
+{
+  "title": "RSPAN VLAN Missing Remote-Span (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "RSPAN",
+    "RSPAN VLAN Missing Remote-Span (IOSv Legacy)",
+    "na_rspan_vlan_not_remote_span_iosv"
+  ]
+}

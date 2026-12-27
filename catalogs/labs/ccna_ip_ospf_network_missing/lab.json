@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_ip_ospf_network_missing",
+  "title": "CCNA IP Connectivity: OSPF Network Statement Missing",
+  "topology": "ccna_small_ospf",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "OSPFv2",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R1 and R2 do not form an OSPF neighbor relationship.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1's network statement for the R1-R2 transit link is missing.",
+      "fix": "Advertise 10.0.12.0/30 into OSPF area 0."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip protocols",
+    "show running-config | section router ospf"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "R1's network statement for the R1-R2 transit link is missing.",
+    "fix_summary": "Advertise 10.0.12.0/30 into OSPF area 0.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip protocols",
+      "show running-config | section router ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "OSPFv2",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "ospf",
+    "ospfv2",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPFv2",
+    "CCNA IP Connectivity: OSPF Network Statement Missing",
+    "ccna_ip_ospf_network_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

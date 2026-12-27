@@ -1,0 +1,33 @@
+{
+  "title": "BPDU Guard Missing on Access Port (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "verification": [
+    "show ip dhcp snooping",
+    "show ip arp inspection",
+    "show port-security interface",
+    "show errdisable recovery",
+    "show spanning-tree interface detail",
+    "show running-config interface Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "BPDU Guard is missing on the user access port.",
+    "fix_summary": "Enable BPDU Guard on the user-facing PortFast access port.",
+    "verification": [
+      "show ip dhcp snooping",
+      "show ip arp inspection",
+      "show port-security interface",
+      "show errdisable recovery",
+      "show spanning-tree interface detail",
+      "show running-config interface Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    3,
+    2,
+    99,
+    "STP",
+    "BPDU Guard Missing on Access Port (IOSv Legacy)",
+    "svc_bpduguard_missing_on_access_iosv"
+  ]
+}

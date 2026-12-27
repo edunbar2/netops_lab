@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R2_EDGE",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "router ospf 10"
+    }
+  ]
+}

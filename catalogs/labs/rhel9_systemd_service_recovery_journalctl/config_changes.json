@@ -1,0 +1,54 @@
+{
+  "data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "python3"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo tee /usr/local/bin/labapp.sh >/dev/null <<'EOF'\n#!/bin/bash\nif [ ! -d /run/labapp ]; then\n  echo \"labapp: /run/labapp is missing, refusing to start\"\n  exit 1\nfi\necho \"labapp is running\" > /run/labapp/index.html\nexec python3 -m http.server 8080 --directory /run/labapp\nEOF",
+        "sudo chmod 755 /usr/local/bin/labapp.sh",
+        "sudo tee /etc/systemd/system/LABAPP.service >/dev/null <<'EOF'\n[Unit]\nDescription=Lab application\n[Service]\nExecStart=/usr/local/bin/labapp.sh\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo rm -rf /etc/systemd/system/LABAPP.service.d /run/labapp\nsudo systemctl daemon-reload\nsudo systemctl enable LABAPP.service\nsudo systemctl restart LABAPP.service || true"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "python3"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo tee /usr/local/bin/labapp.sh >/dev/null <<'EOF'\n#!/bin/bash\nif [ ! -d /run/labapp ]; then\n  echo \"labapp: /run/labapp is missing, refusing to start\"\n  exit 1\nfi\necho \"labapp is running\" > /run/labapp/index.html\nexec python3 -m http.server 8080 --directory /run/labapp\nEOF",
+        "sudo chmod 755 /usr/local/bin/labapp.sh",
+        "sudo tee /etc/systemd/system/LABAPP.service >/dev/null <<'EOF'\n[Unit]\nDescription=Lab application\n[Service]\nExecStart=/usr/local/bin/labapp.sh\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo rm -rf /etc/systemd/system/LABAPP.service.d /run/labapp\nsudo systemctl daemon-reload\nsudo systemctl enable LABAPP.service\nsudo systemctl restart LABAPP.service || true"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.solution_commands",
+      "value": [
+        "sudo mkdir -p /etc/systemd/system/LABAPP.service.d",
+        "sudo tee /etc/systemd/system/LABAPP.service.d/override.conf >/dev/null <<'EOF'\n[Unit]\nWants=network-online.target\nAfter=network-online.target\n[Service]\nRuntimeDirectory=labapp\nRestart=on-failure\nRestartSec=5\nEOF",
+        "sudo systemctl daemon-reload\nsudo systemctl reset-failed LABAPP.service\nsudo systemctl restart LABAPP.service"
+      ]
+    }
+  ]
+}

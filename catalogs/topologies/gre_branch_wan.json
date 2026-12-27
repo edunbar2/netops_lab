@@ -1,0 +1,212 @@
+{
+  "description": "Two branch routers connected across a transit ISP with a GRE tunnel and OSPF over tunnel. IOL-default variant using IOL3 routers and IOL2 switches.",
+  "vars": {
+    "purpose": "GRE tunneling"
+  },
+  "nodes": {
+    "HQ": {
+      "template": "iol3",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "100.64.0.2/30",
+            "description": "to ISP",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.1.1.1/24",
+            "description": "HQ LAN",
+            "lines": []
+          },
+          {
+            "name": "Tunnel0",
+            "ip": "172.16.0.1/30",
+            "lines": [
+              "tunnel source Ethernet0/0",
+              "tunnel destination 100.64.0.6",
+              "ip ospf 10 area 0"
+            ]
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.0.1"
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.1.1.0 0.0.0.255 area 0",
+              "172.16.0.0 0.0.0.3 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "ISP_TRANSIT": {
+      "template": "iol3",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "100.64.0.1/30",
+            "description": "to HQ",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "100.64.0.5/30",
+            "description": "to BRANCH",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "203.0.113.200/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "extra_config": []
+      }
+    },
+    "BRANCH": {
+      "template": "iol3",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "100.64.0.6/30",
+            "description": "to ISP",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.2.2.1/24",
+            "description": "BRANCH LAN",
+            "lines": []
+          },
+          {
+            "name": "Tunnel0",
+            "ip": "172.16.0.2/30",
+            "lines": [
+              "tunnel source Ethernet0/0",
+              "tunnel destination 100.64.0.2",
+              "ip ospf 10 area 0"
+            ]
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 100.64.0.5"
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.2.2.0 0.0.0.255 area 0",
+              "172.16.0.0 0.0.0.3 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "HQ_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": -550,
+      "y": 180,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.1.1.101/24",
+        "gateway": "10.1.1.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "BRANCH_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": 550,
+      "y": 180,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.2.2.101/24",
+        "gateway": "10.2.2.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "HQ",
+      "a_adapter": 0,
+      "b": "ISP_TRANSIT",
+      "b_adapter": 0,
+      "label": "HQ Ethernet0/0 <-> ISP Ethernet0/0"
+    },
+    {
+      "a": "ISP_TRANSIT",
+      "a_adapter": 1,
+      "b": "BRANCH",
+      "b_adapter": 0,
+      "label": "ISP Ethernet0/1 <-> BRANCH Ethernet0/0"
+    },
+    {
+      "a": "HQ",
+      "a_adapter": 1,
+      "b": "HQ_PC",
+      "b_adapter": 0,
+      "label": "HQ Ethernet0/1 <-> HQ_PC"
+    },
+    {
+      "a": "BRANCH",
+      "a_adapter": 1,
+      "b": "BRANCH_PC",
+      "b_adapter": 0,
+      "label": "BRANCH Ethernet0/1 <-> BRANCH_PC"
+    }
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

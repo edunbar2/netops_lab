@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 import subprocess
 import sys
@@ -11,9 +10,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List
 
-from .fake_gns3 import FakeGns3Server
+from netops_labs.catalog.storage import OLD_CATALOG_FILE, read_catalog
 
-CATALOG_PATH = Path("catalogs") / "ccnp_encor_lab_catalog.json"
+from .fake_gns3 import FakeGns3Server
 
 
 @dataclass
@@ -28,7 +27,8 @@ class CommandRecord:
 
 
 def load_catalog(app_dir: Path) -> Dict[str, Any]:
-    return json.loads((app_dir / CATALOG_PATH).read_text(encoding="utf-8"))
+    """Read the catalog of any copy of the app, also one from before the catalog was a folder."""
+    return read_catalog(app_dir / "catalogs" / OLD_CATALOG_FILE)
 
 
 def command_line(app_dir: Path) -> List[str]:
@@ -68,6 +68,8 @@ def run_command(
             console.idle.wait(5)
 
         replacements = [(server.url, "<server>"), (str(output_dir), "<output>"), (str(app_dir), "<app>")]
+        # A copy from before the catalog was a folder reports the file instead.
+        replacements.append((f"catalogs/{OLD_CATALOG_FILE}", "catalogs"))
         replacements += [(str(console.port), f"<console {name}>") for name, console in server.consoles.items()]
 
         def comparable_output(text: str) -> str:

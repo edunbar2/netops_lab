@@ -1,0 +1,14 @@
+{
+  "data_patches": [],
+  "solution_data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.solution_commands",
+      "value": [
+        "sudo nmcli con add type vlan con-name VLAN60 ifname \"$IFACE.60\" dev \"$IFACE\" id 60 ipv4.method manual ipv4.addresses 10.150.60.20/24 ipv4.never-default yes ipv6.method disabled\nsudo nmcli con up VLAN60",
+        "sudo nmcli con add type vlan con-name VLAN70 ifname \"$IFACE.70\" dev \"$IFACE\" id 70 ipv4.method manual ipv4.addresses 10.150.70.20/24 ipv4.never-default yes ipv6.method disabled ipv4.routes \"10.150.170.0/24 10.150.70.1\"\nsudo nmcli con up VLAN70"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines.2",
+      "value": "switchport trunk native vlan 999"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "CCNA Network Access: Access VLAN Wrong (IOSv Legacy)",
+  "topology": "ccna_router_on_a_stick_iosv",
+  "verification": [
+    "show vlan brief",
+    "show interfaces Gi0/1 switchport",
+    "ping 192.168.10.1"
+  ],
+  "answer_key": {
+    "root_cause": "USER_PC access port is assigned to VLAN 99 instead of VLAN 10.",
+    "fix_summary": "Configure the port as an access port in VLAN 10.",
+    "verification": [
+      "show vlan brief",
+      "show interfaces Gi0/1 switchport",
+      "ping 192.168.10.1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    1,
+    2,
+    "VLANs",
+    "CCNA Network Access: Access VLAN Wrong (IOSv Legacy)",
+    "ccna_na_access_vlan_wrong_iosv"
+  ]
+}

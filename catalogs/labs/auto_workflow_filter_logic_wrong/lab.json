@@ -1,0 +1,87 @@
+{
+  "concept_id": "auto_workflow_filter_logic_wrong",
+  "title": "Down-Interface Parser Logic Wrong",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Python",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The down-interface script reports healthy interfaces instead of failed ones.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The parser condition uses equality to `up/up` rather than detecting non-up states.",
+      "fix": "Report interfaces when status or protocol is not `up`."
+    }
+  ],
+  "verification": [
+    "python3 -m json.tool /root/lab/api/devices.json",
+    "python3 -m json.tool /root/lab/api/interfaces.json",
+    "python3 /root/lab/scripts/build_inventory.py",
+    "python3 /root/lab/scripts/find_down_interfaces.py"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Python",
+    "Automation"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Python behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "The parser condition uses equality to `up/up` rather than detecting non-up states.",
+    "fix_summary": "Report interfaces when status or protocol is not `up`.",
+    "verification": [
+      "python3 -m json.tool /root/lab/api/devices.json",
+      "python3 -m json.tool /root/lab/api/interfaces.json",
+      "python3 /root/lab/scripts/build_inventory.py",
+      "python3 /root/lab/scripts/find_down_interfaces.py"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "python",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "Python",
+    "Down-Interface Parser Logic Wrong",
+    "auto_workflow_filter_logic_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

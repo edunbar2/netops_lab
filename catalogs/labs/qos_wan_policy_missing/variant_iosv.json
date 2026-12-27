@@ -1,0 +1,38 @@
+{
+  "title": "WAN QoS Policy Missing (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Gi0/0 is missing `service-policy output WAN-EDGE-OUT`.",
+      "fix": "Apply `service-policy output WAN-EDGE-OUT` outbound on DIST1 Gi0/0."
+    }
+  ],
+  "verification": [
+    "show policy-map interface",
+    "show class-map",
+    "show policy-map",
+    "show running-config | section policy-map",
+    "show running-config interface Gi0/0"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Gi0/0 is missing `service-policy output WAN-EDGE-OUT`.",
+    "fix_summary": "Apply `service-policy output WAN-EDGE-OUT` outbound on DIST1 Gi0/0.",
+    "verification": [
+      "show policy-map interface",
+      "show class-map",
+      "show policy-map",
+      "show running-config | section policy-map",
+      "show running-config interface Gi0/0"
+    ]
+  },
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "QoS",
+    "WAN QoS Policy Missing (IOSv Legacy)",
+    "qos_wan_policy_missing_iosv"
+  ]
+}

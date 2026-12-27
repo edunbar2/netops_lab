@@ -1,0 +1,363 @@
+{
+  "description": "Larger enterprise multicast topology for PIM sparse mode, RP, IGMP, RPF, multicast boundaries, and multi-receiver troubleshooting. Assumes router templates have at least four Ethernet adapters where used. Legacy IOSv variant.",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Multicast",
+    "Infrastructure"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "R1_RP": {
+      "template": "iosv",
+      "role": "rp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -100,
+      "y": -300,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R2_RECEIVER",
+            "ip": "10.120.12.1/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R3_SOURCE",
+            "ip": "10.120.13.1/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to R4_REMOTE",
+            "ip": "10.120.14.1/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "RP loopback",
+            "ip": "10.120.1.1/32",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.120.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip multicast-routing",
+          "ip pim rp-address 10.120.1.1"
+        ]
+      }
+    },
+    "R2_RECEIVER": {
+      "template": "iosv",
+      "role": "receiver_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -450,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1_RP",
+            "ip": "10.120.12.2/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "receiver LAN",
+            "ip": "10.120.20.1/24",
+            "lines": [
+              "ip pim sparse-mode",
+              "ip igmp join-group 239.1.1.1"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to R4_REMOTE alternate/RPF path",
+            "ip": "10.120.24.1/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "10.120.2.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.120.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip multicast-routing",
+          "ip pim rp-address 10.120.1.1"
+        ]
+      }
+    },
+    "R3_SOURCE": {
+      "template": "iosv",
+      "role": "source_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 250,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1_RP",
+            "ip": "10.120.13.2/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "source LAN",
+            "ip": "10.120.30.1/24",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to R4_REMOTE alternate/RPF path",
+            "ip": "10.120.34.1/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R3 loopback",
+            "ip": "10.120.3.3/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "networks": [
+              "10.120.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip multicast-routing",
+          "ip pim rp-address 10.120.1.1"
+        ]
+      }
+    },
+    "R4_REMOTE": {
+      "template": "iosv",
+      "role": "remote_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -100,
+      "y": 300,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1_RP",
+            "ip": "10.120.14.2/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R2_RECEIVER",
+            "ip": "10.120.24.2/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to R3_SOURCE",
+            "ip": "10.120.34.2/30",
+            "lines": [
+              "ip pim sparse-mode"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "remote receiver LAN",
+            "ip": "10.120.40.1/24",
+            "lines": [
+              "ip pim sparse-mode",
+              "ip igmp join-group 239.1.1.1"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R4 loopback",
+            "ip": "10.120.4.4/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "4.4.4.4",
+            "networks": [
+              "10.120.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip multicast-routing",
+          "ip pim rp-address 10.120.1.1"
+        ]
+      }
+    },
+    "RECEIVER_A": {
+      "template": "host",
+      "role": "receiver_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -725,
+      "y": 0,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.120.20.100/24",
+        "gateway": "10.120.20.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "SOURCE_A": {
+      "template": "host",
+      "role": "source_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 525,
+      "y": 0,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.120.30.100/24",
+        "gateway": "10.120.30.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "RECEIVER_B": {
+      "template": "host",
+      "role": "remote_receiver_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 150,
+      "y": 500,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.120.40.100/24",
+        "gateway": "10.120.40.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1_RP",
+      "a_adapter": 0,
+      "b": "R2_RECEIVER",
+      "b_adapter": 0,
+      "label": "R1_RP Gi0/0 <-> R2_RECEIVER Gi0/0"
+    },
+    {
+      "a": "R1_RP",
+      "a_adapter": 1,
+      "b": "R3_SOURCE",
+      "b_adapter": 0,
+      "label": "R1_RP Gi0/1 <-> R3_SOURCE Gi0/0"
+    },
+    {
+      "a": "R1_RP",
+      "a_adapter": 2,
+      "b": "R4_REMOTE",
+      "b_adapter": 0,
+      "label": "R1_RP Gi0/2 <-> R4_REMOTE Gi0/0"
+    },
+    {
+      "a": "R2_RECEIVER",
+      "a_adapter": 2,
+      "b": "R4_REMOTE",
+      "b_adapter": 1,
+      "label": "R2_RECEIVER Gi0/2 <-> R4_REMOTE Gi0/1"
+    },
+    {
+      "a": "R3_SOURCE",
+      "a_adapter": 2,
+      "b": "R4_REMOTE",
+      "b_adapter": 2,
+      "label": "R3_SOURCE Gi0/2 <-> R4_REMOTE Gi0/2"
+    },
+    {
+      "a": "R2_RECEIVER",
+      "a_adapter": 1,
+      "b": "RECEIVER_A",
+      "b_adapter": 0,
+      "label": "R2_RECEIVER Gi0/1 <-> RECEIVER_A"
+    },
+    {
+      "a": "R3_SOURCE",
+      "a_adapter": 1,
+      "b": "SOURCE_A",
+      "b_adapter": 0,
+      "label": "R3_SOURCE Gi0/1 <-> SOURCE_A"
+    },
+    {
+      "a": "R4_REMOTE",
+      "a_adapter": 3,
+      "b": "RECEIVER_B",
+      "b_adapter": 0,
+      "label": "R4_REMOTE Gi0/3 <-> RECEIVER_B"
+    }
+  ]
+}

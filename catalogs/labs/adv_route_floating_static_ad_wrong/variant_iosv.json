@@ -1,0 +1,13 @@
+{
+  "title": "Floating Static Administrative Distance Wrong (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Path Selection",
+    "Floating Static Administrative Distance Wrong (IOSv Legacy)",
+    "adv_route_floating_static_ad_wrong_iosv"
+  ]
+}

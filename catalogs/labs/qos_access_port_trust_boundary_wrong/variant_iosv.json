@@ -1,0 +1,27 @@
+{
+  "title": "Access Port Trust Boundary Wrong (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "verification": [
+    "show running-config interface Gi1/0",
+    "show mls qos interface Gi1/0",
+    "show mls qos"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "USER_PC port trusts DSCP instead of resetting/untrusted behavior.",
+    "fix_summary": "Remove trust from untrusted data access ports and preserve trust only where appropriate, such as IP phone ports.",
+    "verification": [
+      "show running-config interface Gi1/0",
+      "show mls qos interface Gi1/0",
+      "show mls qos"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "QoS",
+    "Access Port Trust Boundary Wrong (IOSv Legacy)",
+    "qos_access_port_trust_boundary_wrong_iosv"
+  ]
+}

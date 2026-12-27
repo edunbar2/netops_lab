@@ -1,0 +1,29 @@
+{
+  "title": "CCNA Fundamentals: MAC Table Learning (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "verification": [
+    "show mac address-table",
+    "show vlan brief",
+    "show interfaces Gi0/2 switchport",
+    "ping 192.168.10.1"
+  ],
+  "answer_key": {
+    "root_cause": "PC2's switchport is assigned to VLAN 20 instead of VLAN 10.",
+    "fix_summary": "Place PC2's port back into VLAN 10.",
+    "verification": [
+      "show mac address-table",
+      "show vlan brief",
+      "show interfaces Gi0/2 switchport",
+      "ping 192.168.10.1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    1,
+    1,
+    2,
+    "Switching Fundamentals",
+    "CCNA Fundamentals: MAC Table Learning (IOSv Legacy)",
+    "ccna_nf_mac_table_learning_iosv"
+  ]
+}

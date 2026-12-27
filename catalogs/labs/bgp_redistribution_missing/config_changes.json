@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "COMPA_EDGE1",
+      "action": "delete",
+      "path": "vars.bgp_processes.0.redistribute.0"
+    }
+  ]
+}

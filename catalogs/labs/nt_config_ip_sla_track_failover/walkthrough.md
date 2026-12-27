@@ -1,0 +1,107 @@
+# NT Guided Build: IP SLA Tracking and Conditional Failover
+
+## Check the starting state
+
+Confirm that ISP1 and COMPA_EDGE2 answer, and that the test address does not.
+
+On COMPA_EDGE1:
+
+```
+show ip route 0.0.0.0
+ping 198.51.100.5
+ping 10.100.0.2
+ping 192.0.2.1 source Loopback0
+```
+
+### What you should see
+
+Both next hops answer, and there is no default route.
+
+## Create the probe
+
+Configure IP SLA 10 with the target, source, timeout and frequency, then schedule it to run forever from now.
+
+On COMPA_EDGE1:
+
+```
+show ip sla statistics
+```
+
+### What you should see
+
+The success count increases.
+
+## Create the track object
+
+Tie track 10 to the reachability of IP SLA 10.
+
+On COMPA_EDGE1:
+
+```
+show track
+```
+
+### What you should see
+
+Track 10 is up.
+
+## Add the primary route
+
+Add the default route through 198.51.100.5 with track 10.
+
+On COMPA_EDGE1:
+
+```
+show ip route 0.0.0.0
+ping 192.0.2.1 source Loopback0
+```
+
+### What you should see
+
+The default route is installed and the test address answers.
+
+## Add the backup route
+
+Add the default route through 10.100.0.2 with distance 250. It must stay out of the route table while the primary route is healthy.
+
+On COMPA_EDGE1:
+
+```
+show ip route 0.0.0.0
+show running-config | include ip route
+```
+
+### What you should see
+
+Only the primary route is installed.
+
+## Force a failover
+
+Shut down Ethernet0/1 on ISP1. The interface on COMPA_EDGE1 can stay up, which is why the probe is needed.
+
+On ISP1, COMPA_EDGE1:
+
+```
+show track
+show ip route 0.0.0.0
+ping 192.0.2.1 source Loopback0
+```
+
+### What you should see
+
+Track 10 is down, the default route uses 10.100.0.2, and the test address answers.
+
+## Verify recovery
+
+Enable the ISP1 interface again and wait for the probe.
+
+On ISP1, COMPA_EDGE1:
+
+```
+show track
+show ip route 0.0.0.0
+```
+
+### What you should see
+
+The primary route is back.

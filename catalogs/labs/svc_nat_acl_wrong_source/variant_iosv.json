@@ -1,0 +1,21 @@
+{
+  "title": "NAT ACL Wrong Source (IOSv/IOSvL2 Legacy)",
+  "topology": "nat_edge_enterprise_iosv",
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "access-list 100 permit ip 10.60.60.0 0.0.0.255 any\nip nat inside source list 100 interface Gi0/0 overload"
+    }
+  ],
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "NAT",
+    "NAT ACL Wrong Source (IOSv/IOSvL2 Legacy)",
+    "svc_nat_acl_wrong_source_iosv"
+  ]
+}

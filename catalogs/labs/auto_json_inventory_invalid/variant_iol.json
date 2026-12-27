@@ -1,0 +1,13 @@
+{
+  "title": "Invalid JSON Inventory (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "JSON",
+    "Invalid JSON Inventory (IOL Fallback)",
+    "auto_json_inventory_invalid_iol"
+  ]
+}

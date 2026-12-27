@@ -1,0 +1,33 @@
+{
+  "title": "Port Security Violation Mode Shutdown (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "verification": [
+    "show ip dhcp snooping",
+    "show ip arp inspection",
+    "show port-security interface",
+    "show errdisable recovery",
+    "show spanning-tree interface detail",
+    "show running-config interface Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "The access port uses the default shutdown violation mode instead of restrict.",
+    "fix_summary": "Configure the intended violation action, such as `switchport port-security violation restrict`.",
+    "verification": [
+      "show ip dhcp snooping",
+      "show ip arp inspection",
+      "show port-security interface",
+      "show errdisable recovery",
+      "show spanning-tree interface detail",
+      "show running-config interface Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "Port Security",
+    "Port Security Violation Mode Shutdown (IOSv Legacy)",
+    "svc_port_security_violation_shutdown_iosv"
+  ]
+}

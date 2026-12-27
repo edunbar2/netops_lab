@@ -1,0 +1,112 @@
+{
+  "concept_id": "skill_enarsi_advanced_routing",
+  "title": "Skill Check ENARSI: Advanced Routing Policy",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "hard",
+  "lab_type": "skill-check",
+  "estimated_minutes": 90,
+  "symptom": "Configure redistribution, filtering, summarization, default origination, and BGP advertisement policy from requirements.",
+  "requirements": [
+    "Configure OSPF across the enterprise routers.",
+    "Inject a default route from the edge toward the enterprise.",
+    "Redistribute selected connected branch prefixes without leaking unintended networks.",
+    "Summarize where appropriate without blackholing required prefixes.",
+    "Advertise the intended enterprise reachability to the ISP BGP neighbor.",
+    "Verify RIB, LSDB, BGP tables, and end-to-end reachability."
+  ],
+  "faults": [
+    {
+      "device": "Enterprise routers",
+      "fault": "Starter configuration removes routing policy.",
+      "fix": "Implement the listed advanced routing policy requirements."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip ospf neighbor",
+    "show ip ospf database",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Read all requirements before configuring any device.",
+    "Build a simple reachability matrix and configure the control plane before adding policy features.",
+    "Use the verification commands to prove each requirement instead of relying on a single ping."
+  ],
+  "expected_results": [
+    "All stated requirements are configured.",
+    "Required endpoints/subnets have reachability according to the lab requirements.",
+    "Verification commands show the intended stable state."
+  ],
+  "answer_key": {
+    "root_cause": "Starter configuration removes routing policy.",
+    "fix_summary": "Implement the listed advanced routing policy requirements.",
+    "verification": [
+      "show ip route",
+      "show ip ospf neighbor",
+      "show ip ospf database",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list"
+    ]
+  },
+  "grading_criteria": [
+    "Requirement met: Configure OSPF across the enterprise routers.",
+    "Requirement met: Inject a default route from the edge toward the enterprise.",
+    "Requirement met: Redistribute selected connected branch prefixes without leaking unintended networks.",
+    "Requirement met: Summarize where appropriate without blackholing required prefixes.",
+    "Requirement met: Advertise the intended enterprise reachability to the ISP BGP neighbor.",
+    "Requirement met: Verify RIB, LSDB, BGP tables, and end-to-end reachability."
+  ],
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "nat",
+    "routing",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENARSI: Advanced Routing Policy",
+    "skill_enarsi_advanced_routing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

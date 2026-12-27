@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "COMPA_EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "route-map SET_LOW_LOCAL_PREF permit 10\n set local-preference 50\nrouter bgp 65100\n neighbor 198.51.100.5 route-map SET_LOW_LOCAL_PREF in"
+    }
+  ]
+}

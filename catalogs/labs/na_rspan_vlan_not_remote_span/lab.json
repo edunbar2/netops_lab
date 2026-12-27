@@ -1,0 +1,96 @@
+{
+  "title": "RSPAN VLAN Missing Remote-Span",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "RSPAN",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The RSPAN analyzer on SW2 does not receive remote mirrored traffic from SW1.",
+  "faults": [
+    {
+      "device": "SW2",
+      "fault": "VLAN 999 exists but is not configured as a remote-span VLAN on SW2.",
+      "fix": "Configure `vlan 999` with `remote-span` on SW2."
+    }
+  ],
+  "verification": [
+    "show monitor session all",
+    "show vlan brief",
+    "show interfaces trunk",
+    "show running-config | section monitor session",
+    "show vlan remote-span"
+  ],
+  "concept_id": "na_rspan_vlan_not_remote_span",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "RSPAN",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended RSPAN behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "VLAN 999 exists but is not configured as a remote-span VLAN on SW2.",
+    "fix_summary": "Configure `vlan 999` with `remote-span` on SW2.",
+    "verification": [
+      "show monitor session all",
+      "show vlan brief",
+      "show interfaces trunk",
+      "show running-config | section monitor session",
+      "show vlan remote-span"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "network-assurance",
+    "rspan",
+    "switching",
+    "troubleshooting",
+    "vlan"
+  ],
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "RSPAN",
+    "RSPAN VLAN Missing Remote-Span",
+    "na_rspan_vlan_not_remote_span"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

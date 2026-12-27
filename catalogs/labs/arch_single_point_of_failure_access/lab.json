@@ -1,0 +1,94 @@
+{
+  "concept_id": "arch_single_point_of_failure_access",
+  "title": "Architecture: Access Layer Single Point of Failure",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Architecture",
+  "topic": "High Availability",
+  "difficulty": "medium",
+  "lab_type": "design-interpretation",
+  "estimated_minutes": 20,
+  "symptom": "The design claims access-layer redundancy, but ACCESS1 has no true redundant forwarding path for several endpoint VLANs after one uplink fails.",
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "The design depends on a single access switch and does not provide endpoint/stack/access redundancy.",
+      "fix": "Add redundant access switching or stackwise/MLAG-style access resilience depending on platform capabilities."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip ospf neighbor",
+    "show cdp neighbors",
+    "show interfaces description",
+    "show spanning-tree vlan 10"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 10,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "High Availability",
+    "Architecture"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended High Availability behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "The design depends on a single access switch and does not provide endpoint/stack/access redundancy.",
+    "fix_summary": "Add redundant access switching or stackwise/MLAG-style access resilience depending on platform capabilities.",
+    "verification": [
+      "show ip route",
+      "show ip ospf neighbor",
+      "show cdp neighbors",
+      "show interfaces description",
+      "show spanning-tree vlan 10"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "architecture",
+    "design-interpretation",
+    "encor",
+    "high-availability",
+    "nat",
+    "switching",
+    "vlan"
+  ],
+  "progression_rank": [
+    1,
+    3,
+    99,
+    "High Availability",
+    "Architecture: Access Layer Single Point of Failure",
+    "arch_single_point_of_failure_access"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

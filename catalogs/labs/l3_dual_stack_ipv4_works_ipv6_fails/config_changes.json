@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": []
+    }
+  ]
+}

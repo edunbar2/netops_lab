@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R4_BRANCH",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.1/32"
+    }
+  ]
+}

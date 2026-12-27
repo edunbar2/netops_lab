@@ -1,0 +1,91 @@
+{
+  "concept_id": "ccna_na_intervlan_subinterface_missing",
+  "title": "CCNA Network Access: Inter-VLAN Subinterface Missing",
+  "topology": "ccna_router_on_a_stick",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Network Access",
+  "topic": "Inter-VLAN Routing",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The management VLAN cannot reach its gateway because the router subinterface is missing.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 is missing the VLAN 99 subinterface.",
+      "fix": "Configure Ethernet0/0.99 with dot1Q 99 and the management gateway IP."
+    }
+  ],
+  "verification": [
+    "show ip interface brief",
+    "show running-config interface Ethernet0/0.99",
+    "ping 192.168.99.1"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "R1 is missing the VLAN 99 subinterface.",
+    "fix_summary": "Configure Ethernet0/0.99 with dot1Q 99 and the management gateway IP.",
+    "verification": [
+      "show ip interface brief",
+      "show running-config interface Ethernet0/0.99",
+      "ping 192.168.99.1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Inter-VLAN Routing",
+    "Network Access"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "ccna",
+    "inter-vlan-routing",
+    "network-access",
+    "routing",
+    "switching",
+    "troubleshooting",
+    "vlan"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Inter-VLAN Routing",
+    "CCNA Network Access: Inter-VLAN Subinterface Missing",
+    "ccna_na_intervlan_subinterface_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

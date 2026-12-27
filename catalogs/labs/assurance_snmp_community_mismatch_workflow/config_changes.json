@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "snmp-server community WRONGRO RO"
+    }
+  ]
+}

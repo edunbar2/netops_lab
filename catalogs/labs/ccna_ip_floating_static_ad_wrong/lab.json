@@ -1,0 +1,88 @@
+{
+  "concept_id": "ccna_ip_floating_static_ad_wrong",
+  "title": "CCNA IP Connectivity: Floating Static AD Wrong",
+  "topology": "ccna_two_router_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "Administrative Distance",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "A backup static route is preferred when it should only be used as a floating route.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "A backup static route has default administrative distance.",
+      "fix": "Configure a higher administrative distance for the backup route."
+    }
+  ],
+  "verification": [
+    "show ip route 192.168.20.0",
+    "show running-config | include ip route"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "A backup static route has default administrative distance.",
+    "fix_summary": "Configure a higher administrative distance for the backup route.",
+    "verification": [
+      "show ip route 192.168.20.0",
+      "show running-config | include ip route"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Administrative Distance",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "administrative-distance",
+    "ccna",
+    "ip-connectivity",
+    "routing",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Administrative Distance",
+    "CCNA IP Connectivity: Floating Static AD Wrong",
+    "ccna_ip_floating_static_ad_wrong"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

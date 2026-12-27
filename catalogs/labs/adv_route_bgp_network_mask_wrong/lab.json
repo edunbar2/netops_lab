@@ -1,0 +1,97 @@
+{
+  "concept_id": "adv_route_bgp_network_mask_wrong",
+  "title": "BGP Network Mask Wrong",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "A BGP network statement exists, but the expected prefix is not installed/advertised in BGP.",
+  "faults": [
+    {
+      "device": "ISP",
+      "fault": "The BGP network statement uses the wrong mask for the connected internet-test network.",
+      "fix": "Match an exact route in the RIB with the correct BGP network and mask."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip protocols",
+    "show ip ospf database summary",
+    "show ip bgp summary",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "BGP",
+    "Infrastructure"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended BGP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "BGP neighbors reach Established state where applicable.",
+    "Expected prefixes appear in the BGP table/RIB."
+  ],
+  "answer_key": {
+    "root_cause": "The BGP network statement uses the wrong mask for the connected internet-test network.",
+    "fix_summary": "Match an exact route in the RIB with the correct BGP network and mask.",
+    "verification": [
+      "show ip route",
+      "show ip protocols",
+      "show ip ospf database summary",
+      "show ip bgp summary",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "BGP",
+    "BGP Network Mask Wrong",
+    "adv_route_bgp_network_mask_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST2",
+      "action": "delete",
+      "path": "vars.ospf_processes.0.lines.2"
+    }
+  ]
+}

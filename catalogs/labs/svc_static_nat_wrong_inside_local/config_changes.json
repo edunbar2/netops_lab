@@ -1,0 +1,30 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip nat inside source static 10.50.50.250 203.0.113.50"
+    },
+    {
+      "device": "ISP",
+      "action": "append",
+      "path": "vars.static_routes",
+      "value": "203.0.113.50 255.255.255.255 203.0.113.2"
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip nat inside source static 10.50.50.101 203.0.113.50"
+    },
+    {
+      "device": "ISP",
+      "action": "append",
+      "path": "vars.static_routes",
+      "value": "203.0.113.50 255.255.255.255 203.0.113.2"
+    }
+  ]
+}

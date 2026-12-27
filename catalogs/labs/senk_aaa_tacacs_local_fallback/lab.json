@@ -1,0 +1,106 @@
+{
+  "concept_id": "senk_aaa_tacacs_local_fallback",
+  "title": "SENK Guided Build: AAA TACACS+ with Local Fallback",
+  "topology": "security_hardening_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "AAA",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Configure AAA TACACS+ authentication with local fallback so management access survives TACACS outage without weakening normal login control.",
+  "requirements": [
+    "On EDGE1, enable AAA and define the TACACS+ server LAB-TAC at 10.80.10.100 with a lab-only key and a 3 second timeout.",
+    "Put it in the server group LAB-TACACS, sourced from Loopback0.",
+    "Create the login method list VTY_AUTH, which tries LAB-TACACS first and local users second. Create an exec authorization list with the same name and order.",
+    "Apply both lists to VTY lines 0-4. Leave the console unchanged, so that you cannot lock yourself out.",
+    "The lab has no TACACS+ service at 10.80.10.100, so every login shows the outage case. Prove that the local fallback works."
+  ],
+  "faults": [
+    {
+      "device": "EDGE1",
+      "fault": "EDGE1 uses only local login on its VTY lines and has no central authentication.",
+      "fix": "Enable AAA, define the TACACS+ server and group, and use method lists that try TACACS+ first and local users second."
+    }
+  ],
+  "verification": [
+    "show tacacs",
+    "show running-config | section aaa",
+    "show running-config | section line vty",
+    "show aaa method-lists authentication",
+    "show users"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "AAA",
+    "Configuration"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Check that a local user with privilege 15 exists before you change the VTY lines.",
+    "The order in the method list decides what is tried first. IOS moves to the next method only when the server does not answer, not when it rejects the login.",
+    "Use debug aaa authentication and debug tacacs to watch the fallback."
+  ],
+  "expected_results": [
+    "show tacacs lists LAB-TAC with failed connection attempts after a login.",
+    "An SSH login from CORE1 with the local user works after a short delay.",
+    "The user reaches privilege 15.",
+    "The console login works as before."
+  ],
+  "answer_key": {
+    "root_cause": "EDGE1 has no AAA configuration.",
+    "fix_summary": "Enable aaa new-model, define LAB-TAC and LAB-TACACS, create the VTY_AUTH lists with the group first and local second, and apply them to the VTY lines.",
+    "verification": [
+      "show tacacs",
+      "show running-config | section aaa",
+      "show running-config | section line vty",
+      "show aaa method-lists authentication"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "security",
+    "aaa",
+    "tacacs",
+    "fallback",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "AAA",
+    "SENK Guided Build: AAA TACACS+ with Local Fallback",
+    "senk_aaa_tacacs_local_fallback"
+  ],
+  "study_paths": [
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Method-list order is the lesson: local first bypasses TACACS, while no fallback can lock out the lab.",
+    "A reachable server with a bad key behaves differently from an unreachable server; inspect server status and debug output.",
+    "Keep secrets as placeholders in curriculum content and lab configs."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Priority Queue Missing (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "QoS",
+    "Priority Queue Missing (IOSv Legacy)",
+    "qos_priority_queue_missing_iosv"
+  ]
+}

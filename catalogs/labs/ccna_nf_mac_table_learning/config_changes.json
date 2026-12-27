@@ -1,0 +1,14 @@
+{
+  "data_patches": [
+    {
+      "device": "SW1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access",
+        "switchport access vlan 20",
+        "spanning-tree portfast"
+      ]
+    }
+  ]
+}

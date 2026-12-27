@@ -1,0 +1,38 @@
+{
+  "title": "OSPFv3 Network Type Mismatch (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "faults": [
+    {
+      "device": "R3",
+      "fault": "R3 Gi0/1 is forced to OSPF point-to-point while the neighbor remains at the default network type.",
+      "fix": "Make the OSPFv3 network type consistent on both sides or remove the forced setting."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show ipv6 ospf interface Gi0/1"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R3 Gi0/1 is forced to OSPF point-to-point while the neighbor remains at the default network type.",
+    "fix_summary": "Make the OSPFv3 network type consistent on both sides or remove the forced setting.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show ipv6 ospf interface Gi0/1"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPFv3",
+    "OSPFv3 Network Type Mismatch (IOSv Legacy)",
+    "l3_ospfv3_network_type_mismatch_iosv"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.4",
+      "value": "ip sla 10\n icmp-echo 10.70.30.250 source-interface Ethernet0/1\n frequency 10\nip sla schedule 10 life forever start-time now\ntrack 10 ip sla 10 reachability"
+    }
+  ]
+}

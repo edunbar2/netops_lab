@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "ip access-list extended USER_EGRESS\n permit tcp 10.150.10.0 0.0.0.255 any eq 443\n permit tcp 10.150.10.0 0.0.0.255 any eq 80\n permit icmp 10.150.10.0 0.0.0.255 any"
+    }
+  ]
+}

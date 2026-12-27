@@ -1,0 +1,90 @@
+{
+  "concept_id": "assurance_snmp_community_mismatch_workflow",
+  "title": "SNMP Community Mismatch in Workflow",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "SNMP",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The assurance workflow polls using LABRO, but EDGE1 is configured with a different community string.",
+  "faults": [
+    {
+      "device": "EDGE1",
+      "fault": "SNMP community string is changed from LABRO to WRONGRO.",
+      "fix": "Restore the expected SNMP community or update the workflow inventory/credentials."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|restconf|netconf",
+    "show ip interface brief",
+    "show ip ospf neighbor",
+    "show snmp community"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "SNMP",
+    "Network Assurance"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended SNMP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "SNMP community string is changed from LABRO to WRONGRO.",
+    "fix_summary": "Restore the expected SNMP community or update the workflow inventory/credentials.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|restconf|netconf",
+      "show ip interface brief",
+      "show ip ospf neighbor",
+      "show snmp community"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "network-assurance",
+    "snmp",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SNMP",
+    "SNMP Community Mismatch in Workflow",
+    "assurance_snmp_community_mismatch_workflow"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

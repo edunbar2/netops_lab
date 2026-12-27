@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTOMATION_WS",
+      "action": "set",
+      "path": "vars.parser_script",
+      "value": "#!/usr/bin/env python3\nfrom pathlib import Path\nfor line in Path('/root/lab/show_ip_interface_brief.txt').read_text().splitlines()[1:]:\n    parts = line.split()\n    if len(parts) >= 6:\n        interface, ip, status, protocol = parts[0], parts[1], parts[3], parts[4]\n        print(f'{interface},{ip},{status},{protocol}')\n"
+    }
+  ]
+}

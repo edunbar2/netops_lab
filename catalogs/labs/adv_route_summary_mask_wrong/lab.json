@@ -1,0 +1,100 @@
+{
+  "concept_id": "adv_route_summary_mask_wrong",
+  "title": "OSPF Summary Mask Wrong",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Summarization",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The distribution router advertises an overly broad or incorrect summary into area 0.",
+  "faults": [
+    {
+      "device": "R3_DIST",
+      "fault": "The OSPF area range uses the wrong mask.",
+      "fix": "Set the area range to the intended prefix and mask."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip protocols",
+    "show ip ospf database summary",
+    "show ip bgp summary",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list",
+    "show ip ospf database summary"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Summarization",
+    "Infrastructure"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Summarization behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "The OSPF area range uses the wrong mask.",
+    "fix_summary": "Set the area range to the intended prefix and mask.",
+    "verification": [
+      "show ip route",
+      "show ip protocols",
+      "show ip ospf database summary",
+      "show ip bgp summary",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list",
+      "show ip ospf database summary"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ospf",
+    "routing",
+    "summarization",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Summarization",
+    "OSPF Summary Mask Wrong",
+    "adv_route_summary_mask_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

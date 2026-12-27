@@ -1,0 +1,87 @@
+{
+  "concept_id": "ccna_svc_pat_overload_missing",
+  "title": "CCNA IP Services: PAT Overload Missing",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Services",
+  "topic": "NAT",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "USER and COLLECTOR should share one public address, but only the one that connects first can reach 198.51.100.100.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+      "fix": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list NAT_INSIDE pool OFFICE overload."
+    }
+  ],
+  "verification": [
+    "show ip nat translations",
+    "show ip nat statistics",
+    "show running-config | include ip nat"
+  ],
+  "requirements": [],
+  "hints": [
+    "Ping 198.51.100.100 from USER, then from COLLECTOR. Clear the translations on EDGE and try again in the other order.",
+    "Compare the number of addresses in the pool with the number of inside hosts.",
+    "IOS adds overload by itself when a rule names an interface, but not when it names a pool."
+  ],
+  "expected_results": [
+    "USER and COLLECTOR can both reach 198.51.100.100 at the same time.",
+    "show ip nat translations lists both hosts behind 203.0.113.9."
+  ],
+  "answer_key": {
+    "root_cause": "The NAT rule uses the address pool OFFICE, which has a single address, without overload. The first host takes that address and nothing is left for the second.",
+    "fix_summary": "Run clear ip nat translation *, then replace the rule with: ip nat inside source list NAT_INSIDE pool OFFICE overload.",
+    "verification": [
+      "show ip nat translations",
+      "show ip nat statistics",
+      "show running-config | include ip nat"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "NAT",
+    "IP Services"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-services",
+    "nat",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NAT",
+    "CCNA IP Services: PAT Overload Missing",
+    "ccna_svc_pat_overload_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

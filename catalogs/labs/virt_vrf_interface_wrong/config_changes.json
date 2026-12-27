@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "VRF_RTR",
+      "action": "set",
+      "path": "vars.interfaces.1.lines.0",
+      "value": "ip vrf forwarding USERS"
+    }
+  ]
+}

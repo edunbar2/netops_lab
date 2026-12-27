@@ -1,0 +1,89 @@
+{
+  "concept_id": "auto_rest_status_401_auth_failure",
+  "title": "RESTCONF 401 Authentication Failure",
+  "topology": "automation_api_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "REST APIs",
+  "difficulty": "easy",
+  "lab_type": "interpretation",
+  "estimated_minutes": 15,
+  "symptom": "The RESTCONF API response indicates authentication failure rather than a transport or endpoint issue.",
+  "faults": [
+    {
+      "device": "AUTOMATION_WS",
+      "fault": "The response payload indicates 401 unauthorized, meaning credentials or auth method should be checked first.",
+      "fix": "Use valid credentials and confirm `ip http authentication local` or the intended auth method."
+    }
+  ],
+  "verification": [
+    "cat /root/lab/restconf_response.json",
+    "python3 -m json.tool /root/lab/restconf_response.json"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 60,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Basic Python/JSON and device management reachability"
+  ],
+  "skills": [
+    "REST APIs",
+    "Automation"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended REST APIs behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "The response payload indicates 401 unauthorized, meaning credentials or auth method should be checked first.",
+    "fix_summary": "Use valid credentials and confirm `ip http authentication local` or the intended auth method.",
+    "verification": [
+      "cat /root/lab/restconf_response.json",
+      "python3 -m json.tool /root/lab/restconf_response.json"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "interpretation",
+    "rest-api",
+    "rest-apis",
+    "restconf"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "REST APIs",
+    "RESTCONF 401 Authentication Failure",
+    "auto_rest_status_401_auth_failure"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

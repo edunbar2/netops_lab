@@ -1,0 +1,113 @@
+{
+  "concept_id": "rhel9_selinux_httpd_contexts_restorecon",
+  "title": "RHEL9 Guided Build: SELinux HTTPD Context Recovery with restorecon",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Security",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 30,
+  "symptom": "Recover a web content path blocked by incorrect SELinux labels and validate durable context policy handling.",
+  "requirements": [
+    "The web server serves /srv/labsite, but requests fail. Prove that SELinux is the reason.",
+    "Keep SELinux in enforcing mode, and do not change file permissions or the httpd configuration.",
+    "Add a persistent file context rule that gives /srv/labsite and its contents the type httpd_sys_content_t.",
+    "Apply the rule with restorecon.",
+    "Verify that the page loads and that a second relabel changes nothing."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "The files in /srv/labsite have the SELinux type user_home_t, which httpd may not read. No policy rule defines a web type for this path.",
+      "fix": "Add a persistent file context rule for /srv/labsite with type httpd_sys_content_t, and relabel the path."
+    }
+  ],
+  "verification": [
+    "getenforce",
+    "ls -Z /srv/labsite",
+    "sudo semanage fcontext -l -C",
+    "curl -s http://localhost/index.html",
+    "sudo ausearch -m AVC -ts recent"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RHEL9",
+    "SELinux",
+    "restorecon"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights.",
+    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: httpd, policycoreutils-python-utils."
+  ],
+  "hints": [
+    "Use persistent fcontext mapping before restorecon when non-default paths are involved.",
+    "Verify labels after relabel, not only command exit status.",
+    "Confirm service functionality alongside AVC silence."
+  ],
+  "expected_results": [
+    "SELinux is enforcing.",
+    "The files have the type httpd_sys_content_t.",
+    "curl returns \"SELinux lab page\".",
+    "No new AVC denials appear, and a second restorecon reports no changes."
+  ],
+  "answer_key": {
+    "root_cause": "The content path has the wrong SELinux type and no persistent rule.",
+    "fix_summary": "Run semanage fcontext -a -t httpd_sys_content_t '/srv/labsite(/.*)?' and then restorecon -Rv /srv/labsite.",
+    "verification": [
+      "getenforce",
+      "ls -Z /srv/labsite",
+      "sudo semanage fcontext -l -C",
+      "curl -s http://localhost/index.html"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Step 3 RHEL9 Operations expansion lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "rhel9",
+    "selinux",
+    "httpd",
+    "restorecon",
+    "security",
+    "build"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "Linux Security",
+    "RHEL9 Guided Build: SELinux HTTPD Context Recovery with restorecon",
+    "rhel9_selinux_httpd_contexts_restorecon"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Temporary chcon changes are insufficient for durable operations workflows.",
+    "Always validate both labeling state and application behavior."
+  ]
+}

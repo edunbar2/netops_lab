@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ACC1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "spanning-tree vlan 10 priority 0"
+    }
+  ]
+}

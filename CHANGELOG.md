@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - One folder per lab
+
+- The lab catalog is now a folder, `catalogs/`, with one directory per lab instead of a single 2 MB file. Adding or editing a lab touches only its own files. What the labs contain is unchanged.
+- The copies of a lab for other device images hold only what differs, so a fix to a lab also reaches its copies.
+- The steps of the 25 guided build labs are in `walkthrough.md` files, which can be read and edited as normal text.
+- Settings that still point to `ccnp_encor_lab_catalog.json` use the folder instead. A single catalog file of your own still works, and `tools/split_catalog.py` turns one into a folder.
+
 ## Unreleased - Port names that match the devices
 
 - Labs on IOL used `Gi0/x` names in tunnel sources, NAT rules, policy routing, logging and IP SLA. IOL only has `Ethernet` ports, so it rejected those commands. Faults, answer keys and verification commands now use the right names too.

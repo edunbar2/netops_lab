@@ -1,0 +1,98 @@
+{
+  "title": "HSRP Wrong Virtual IP",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "HSRP",
+  "difficulty": "easy",
+  "symptom": "PC1 cannot reach its default gateway even though both distribution switches show HSRP configured.",
+  "faults": [
+    {
+      "device": "DIST2",
+      "fault": "DIST2 uses wrong HSRP virtual IP for group 10.",
+      "fix": "Set vars.svis.0.hsrp.0.vip to 10.10.10.1."
+    }
+  ],
+  "verification": [
+    "show standby brief",
+    "show standby vlan 10",
+    "show running-config interface vlan10"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "fhrp_hsrp_wrong_virtual_ip",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "HSRP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended HSRP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "DIST2 uses wrong HSRP virtual IP for group 10.",
+    "fix_summary": "Set vars.svis.0.hsrp.0.vip to 10.10.10.1.",
+    "verification": [
+      "show standby brief",
+      "show standby vlan 10",
+      "show running-config interface vlan10"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "fhrp",
+    "fundamentals",
+    "hsrp",
+    "infrastructure",
+    "ipv4",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "HSRP",
+    "HSRP Wrong Virtual IP",
+    "fhrp_hsrp_wrong_virtual_ip"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

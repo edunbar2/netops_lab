@@ -1,0 +1,38 @@
+{
+  "title": "EEM Interface Event (IOSv/IOSvL2 Legacy)",
+  "topology": "campus_dual_core_iosv",
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface GigabitEthernet0/9, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
+    }
+  ],
+  "verification": [
+    "show event manager policy registered",
+    "show logging | include ENCOR|GigabitEthernet"
+  ],
+  "legacy_variant": true,
+  "prerequisites": [],
+  "answer_key": {
+    "root_cause": "EEM applet watches the wrong interface.",
+    "fix_summary": "Correct the syslog pattern/interface.",
+    "verification": [
+      "show event manager policy registered",
+      "show logging | include ENCOR|GigabitEthernet"
+    ]
+  },
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "EEM",
+    "EEM Interface Event (IOSv/IOSvL2 Legacy)",
+    "auto_eem_interface_event_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

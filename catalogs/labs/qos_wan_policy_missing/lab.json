@@ -1,0 +1,93 @@
+{
+  "concept_id": "qos_wan_policy_missing",
+  "title": "WAN QoS Policy Missing",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "QoS",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "QoS classes and policy maps exist, but the WAN interface is not enforcing the outbound policy.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Ethernet0/0 is missing `service-policy output WAN-EDGE-OUT`.",
+      "fix": "Apply `service-policy output WAN-EDGE-OUT` outbound on DIST1 Ethernet0/0."
+    }
+  ],
+  "verification": [
+    "show policy-map interface",
+    "show class-map",
+    "show policy-map",
+    "show running-config | section policy-map",
+    "show running-config interface Ethernet0/0"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "QoS",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended QoS behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Ethernet0/0 is missing `service-policy output WAN-EDGE-OUT`.",
+    "fix_summary": "Apply `service-policy output WAN-EDGE-OUT` outbound on DIST1 Ethernet0/0.",
+    "verification": [
+      "show policy-map interface",
+      "show class-map",
+      "show policy-map",
+      "show running-config | section policy-map",
+      "show running-config interface Ethernet0/0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "infrastructure",
+    "qos",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "QoS",
+    "WAN QoS Policy Missing",
+    "qos_wan_policy_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

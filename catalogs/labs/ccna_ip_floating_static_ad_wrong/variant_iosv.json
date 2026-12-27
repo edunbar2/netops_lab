@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Connectivity: Floating Static AD Wrong (IOSv Legacy)",
+  "topology": "ccna_two_router_lan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Administrative Distance",
+    "CCNA IP Connectivity: Floating Static AD Wrong (IOSv Legacy)",
+    "ccna_ip_floating_static_ad_wrong_iosv"
+  ]
+}

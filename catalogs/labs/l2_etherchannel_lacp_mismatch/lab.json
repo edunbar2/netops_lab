@@ -1,0 +1,95 @@
+{
+  "title": "EtherChannel LACP Mismatch",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "EtherChannel",
+  "difficulty": "medium",
+  "symptom": "The inter-access EtherChannel does not bundle correctly.",
+  "faults": [
+    {
+      "device": "ACC2",
+      "fault": "ACC2 uses static mode on while ACC1 uses LACP active.",
+      "fix": "Set channel-group 12 mode active on ACC2 Gi0/1."
+    }
+  ],
+  "verification": [
+    "show etherchannel summary",
+    "show interfaces trunk",
+    "show spanning-tree vlan 10"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l2_etherchannel_lacp_mismatch",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "EtherChannel",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended EtherChannel behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "ACC2 uses static mode on while ACC1 uses LACP active.",
+    "fix_summary": "Set channel-group 12 mode active on ACC2 Gi0/1.",
+    "verification": [
+      "show etherchannel summary",
+      "show interfaces trunk",
+      "show spanning-tree vlan 10"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "etherchannel",
+    "infrastructure",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "EtherChannel",
+    "EtherChannel LACP Mismatch",
+    "l2_etherchannel_lacp_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

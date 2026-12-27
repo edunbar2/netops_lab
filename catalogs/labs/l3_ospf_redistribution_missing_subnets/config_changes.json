@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R4_ASBR",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines.0",
+      "value": "redistribute static"
+    }
+  ]
+}

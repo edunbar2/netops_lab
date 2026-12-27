@@ -1,0 +1,122 @@
+{
+  "concept_id": "skill_encor_enterprise_wan_capstone",
+  "title": "Skill Check ENCOR: Enterprise WAN Capstone",
+  "topology": "skillcheck_enterprise_wan_capstone",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "capstone",
+  "lab_type": "skill-check",
+  "estimated_minutes": 150,
+  "symptom": "The ISP and partner companies are preconfigured. Configure the enterprise company so HQ, field offices, and partner reachability meet the requirements.",
+  "requirements": [
+    "Configure HQ, FO1, FO2, and FO3 enterprise routers from starter configs.",
+    "Preserve all addressing shown in interface descriptions/config stubs.",
+    "Provide HQ internal routing between HQ_CORE, HQ_EDGE1, and HQ_EDGE2.",
+    "Provide reachability between HQ and all field offices through the ISP.",
+    "FO1, FO2, and FO3 must reach HQ_SERVER at 10.200.20.100.",
+    "HQ_USER must reach all field-office user subnets.",
+    "Enterprise sites must reach PARTNER_A_HOST at 10.210.10.100 and PARTNER_B_HOST at 10.220.10.100 according to requirements.",
+    "Prefer HQ_EDGE1 as the primary HQ exit and HQ_EDGE2 as a backup where applicable.",
+    "Do not change ISP or partner-company routers.",
+    "Document verification commands and final routing design."
+  ],
+  "faults": [
+    {
+      "device": "Enterprise routers",
+      "fault": "Enterprise routing policy starts incomplete.",
+      "fix": "Configure enterprise routing, HQ redundancy, field-office reachability, and partner reachability according to requirements."
+    }
+  ],
+  "verification": [
+    "show ip interface brief",
+    "show ip route",
+    "show ip ospf neighbor",
+    "ping 10.200.20.100",
+    "ping 10.201.10.100",
+    "ping 10.202.10.100",
+    "ping 10.203.10.100",
+    "ping 10.210.10.100",
+    "ping 10.220.10.100"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Read all requirements before configuring any device.",
+    "Build a simple reachability matrix and configure the control plane before adding policy features.",
+    "Use the verification commands to prove each requirement instead of relying on a single ping."
+  ],
+  "expected_results": [
+    "All stated requirements are configured.",
+    "Required endpoints/subnets have reachability according to the lab requirements.",
+    "Verification commands show the intended stable state."
+  ],
+  "answer_key": {
+    "root_cause": "Enterprise routing policy starts incomplete.",
+    "fix_summary": "Configure enterprise routing, HQ redundancy, field-office reachability, and partner reachability according to requirements.",
+    "verification": [
+      "show ip interface brief",
+      "show ip route",
+      "show ip ospf neighbor",
+      "ping 10.200.20.100",
+      "ping 10.201.10.100",
+      "ping 10.202.10.100",
+      "ping 10.203.10.100",
+      "ping 10.210.10.100"
+    ]
+  },
+  "grading_criteria": [
+    "Requirement met: Configure HQ, FO1, FO2, and FO3 enterprise routers from starter configs.",
+    "Requirement met: Preserve all addressing shown in interface descriptions/config stubs.",
+    "Requirement met: Provide HQ internal routing between HQ_CORE, HQ_EDGE1, and HQ_EDGE2.",
+    "Requirement met: Provide reachability between HQ and all field offices through the ISP.",
+    "Requirement met: FO1, FO2, and FO3 must reach HQ_SERVER at 10.200.20.100.",
+    "Requirement met: HQ_USER must reach all field-office user subnets.",
+    "Requirement met: Enterprise sites must reach PARTNER_A_HOST at 10.210.10.100 and PARTNER_B_HOST at 10.220.10.100 according to requirements.",
+    "Requirement met: Prefer HQ_EDGE1 as the primary HQ exit and HQ_EDGE2 as a backup where applicable.",
+    "Requirement met: Do not change ISP or partner-company routers.",
+    "Requirement met: Document verification commands and final routing design."
+  ],
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    5,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Enterprise WAN Capstone",
+    "skill_encor_enterprise_wan_capstone"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

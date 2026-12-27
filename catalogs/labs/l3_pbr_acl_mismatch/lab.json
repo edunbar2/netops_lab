@@ -1,0 +1,95 @@
+{
+  "title": "PBR ACL Mismatch",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "PBR",
+  "difficulty": "medium",
+  "symptom": "PBR is configured but does not match the intended user subnet.",
+  "faults": [
+    {
+      "device": "COMPA_CORE",
+      "fault": "ACL 121 matches the wrong source subnet.",
+      "fix": "Correct ACL source network for the intended traffic."
+    }
+  ],
+  "verification": [
+    "show route-map",
+    "show access-lists",
+    "show ip policy"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l3_pbr_acl_mismatch",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "PBR",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended PBR behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "ACL 121 matches the wrong source subnet.",
+    "fix_summary": "Correct ACL source network for the intended traffic.",
+    "verification": [
+      "show route-map",
+      "show access-lists",
+      "show ip policy"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "enarsi",
+    "encor",
+    "fundamentals",
+    "infrastructure",
+    "ipv4",
+    "pbr",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "PBR",
+    "PBR ACL Mismatch",
+    "l3_pbr_acl_mismatch"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

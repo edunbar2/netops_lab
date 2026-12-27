@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: CRUD to HTTP Mapping (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "REST APIs",
+    "CCNA Automation: CRUD to HTTP Mapping (IOSv Legacy)",
+    "ccna_auto_crud_mapping_iosv"
+  ]
+}

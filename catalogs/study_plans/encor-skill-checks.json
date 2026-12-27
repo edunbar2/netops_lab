@@ -1,0 +1,69 @@
+{
+  "title": "ENCOR Skill Checks",
+  "description": "Configure-from-requirements ENCOR skill checks covering IPv6, dual-stack, OSPF, EIGRP, BGP, QoS, security, automation/assurance, and the enterprise WAN capstone.",
+  "steps": [
+    {
+      "title": "IPv6 foundation",
+      "objective": "Configure baseline IPv6 routing and verification.",
+      "scenario_ids": [
+        "skill_encor_ipv6_foundation"
+      ]
+    },
+    {
+      "title": "Dual-stack campus",
+      "objective": "Operate IPv4 and IPv6 control planes side by side.",
+      "scenario_ids": [
+        "skill_encor_dual_stack_campus"
+      ]
+    },
+    {
+      "title": "Advanced OSPF",
+      "objective": "Configure multi-area OSPF from requirements.",
+      "scenario_ids": [
+        "skill_encor_ospf_multi_area_advanced"
+      ]
+    },
+    {
+      "title": "EIGRP advanced routing",
+      "objective": "Configure named EIGRP and branch reachability.",
+      "scenario_ids": [
+        "skill_encor_eigrp_advanced"
+      ]
+    },
+    {
+      "title": "BGP edge routing",
+      "objective": "Configure enterprise edge BGP and controlled advertisement.",
+      "scenario_ids": [
+        "skill_encor_bgp_edge"
+      ]
+    },
+    {
+      "title": "QoS trust boundary",
+      "objective": "Configure access trust boundaries and WAN QoS policy.",
+      "scenario_ids": [
+        "skill_encor_qos_trust_boundary"
+      ]
+    },
+    {
+      "title": "Security edge policy",
+      "objective": "Configure IOS and ASAv edge-security behavior.",
+      "scenario_ids": [
+        "skill_encor_security_edge"
+      ]
+    },
+    {
+      "title": "Automation and assurance",
+      "objective": "Use structured outputs and telemetry to complete an operational workflow.",
+      "scenario_ids": [
+        "skill_encor_automation_assurance"
+      ]
+    },
+    {
+      "title": "Enterprise WAN capstone",
+      "objective": "Configure HQ, field offices, ISP transit, and partner reachability.",
+      "scenario_ids": [
+        "skill_encor_enterprise_wan_capstone"
+      ]
+    }
+  ]
+}

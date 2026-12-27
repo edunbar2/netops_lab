@@ -1,0 +1,12 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.ospf_processes.0.networks",
+      "value": [
+        "192.168.10.0 0.0.0.255 area 0"
+      ]
+    }
+  ]
+}

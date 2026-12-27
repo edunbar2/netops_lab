@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.device_json",
+      "value": "{\n  \"hostname\": \"R1\",\n  \"managementIp\": \"192.168.60.1\",\n  \"platform\": \"ios\",\n}"
+    }
+  ]
+}

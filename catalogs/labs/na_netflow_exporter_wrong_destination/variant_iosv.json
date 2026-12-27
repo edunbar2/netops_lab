@@ -1,0 +1,21 @@
+{
+  "title": "NetFlow Exporter Wrong Destination (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "flow exporter COLLECTOR\n destination 10.70.100.250\n source Gi0/2\n transport udp 2055\n!\nflow record IPV4-FLOW\n match ipv4 source address\n match ipv4 destination address\n match transport source-port\n match transport destination-port\n collect counter bytes long\n collect counter packets long\n!\nflow monitor IPV4-MON\n exporter COLLECTOR\n record IPV4-FLOW"
+    }
+  ],
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "Flexible NetFlow",
+    "NetFlow Exporter Wrong Destination (IOSv Legacy)",
+    "na_netflow_exporter_wrong_destination_iosv"
+  ]
+}

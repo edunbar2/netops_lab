@@ -1,0 +1,13 @@
+{
+  "title": "Architecture: Wrong Default Gateway Placement (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    1,
+    3,
+    99,
+    "Campus Design",
+    "Architecture: Wrong Default Gateway Placement (IOSv Legacy)",
+    "arch_wrong_default_gateway_placement_iosv"
+  ]
+}

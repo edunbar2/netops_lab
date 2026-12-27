@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.rest_task",
+      "value": "A platform learns normal interface utilization and flags unusual traffic spikes. Proposed label: static route selection. Identify the correct operations concept."
+    }
+  ]
+}

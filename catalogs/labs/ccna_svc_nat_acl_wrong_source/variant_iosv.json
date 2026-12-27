@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: NAT ACL Wrong Source (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NAT",
+    "CCNA IP Services: NAT ACL Wrong Source (IOSv Legacy)",
+    "ccna_svc_nat_acl_wrong_source_iosv"
+  ]
+}

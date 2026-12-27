@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: Invalid JSON (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    1,
+    2,
+    "JSON",
+    "CCNA Automation: Invalid JSON (IOSv Legacy)",
+    "ccna_auto_json_invalid_iosv"
+  ]
+}

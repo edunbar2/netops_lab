@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "HQ",
+      "action": "set",
+      "path": "vars.interfaces.2.lines.1",
+      "value": "tunnel destination 100.64.0.9"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "concept_id": "rhel9_vlan_subinterfaces_nmcli",
+  "title": "RHEL9 Guided Build: VLAN Subinterfaces with nmcli",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Endpoint Networking",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 30,
+  "symptom": "Create persistent RHEL9 VLAN subinterfaces with nmcli so tagged endpoint networks receive the correct addressing and routes.",
+  "requirements": [
+    "Keep LAB-RHEL9_SRV as it is. It carries untagged VLAN 50 and the default route.",
+    "Create the profile VLAN60 on the same parent interface with VLAN ID 60 and address 10.150.60.20/24.",
+    "Create the profile VLAN70 with VLAN ID 70 and address 10.150.70.20/24.",
+    "Neither VLAN profile may install a default route.",
+    "Reach 10.150.170.0/24 through 10.150.70.1 with a static route in the VLAN70 profile.",
+    "Verify that everything returns after a NetworkManager restart."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "The server has only the untagged VLAN 50 connection and no profiles for VLANs 60 and 70.",
+      "fix": "Create persistent nmcli VLAN profiles for VLANs 60 and 70 with static addresses and the extra route."
+    }
+  ],
+  "verification": [
+    "nmcli connection show",
+    "ip -d link show type vlan",
+    "ip -4 addr",
+    "ip route",
+    "ping -c 3 10.150.60.1",
+    "ping -c 3 10.150.170.1"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Linux Endpoint Networking",
+    "Configuration"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights."
+  ],
+  "hints": [
+    "Identify the parent NIC with nmcli device status before creating VLAN profiles.",
+    "Set both vlan.id and vlan.parent correctly; a valid profile on the wrong parent will not pass tagged traffic.",
+    "Use nmcli connection up followed by ip -d link show to confirm the kernel created the VLAN device."
+  ],
+  "expected_results": [
+    "Both VLAN interfaces are up, with IDs 60 and 70 on the right parent.",
+    "10.150.60.1 and 10.150.70.1 answer.",
+    "10.150.170.1 answers, and ip route shows it through 10.150.70.1.",
+    "The only default route still uses 10.150.50.1."
+  ],
+  "answer_key": {
+    "root_cause": "The server has no VLAN profiles.",
+    "fix_summary": "Add VLAN60 and VLAN70 with nmcli on the parent interface, set the static addresses and never-default, and add the route to VLAN70.",
+    "verification": [
+      "nmcli connection show",
+      "ip -d link show type vlan",
+      "ip -4 addr",
+      "ip route"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "rhel9",
+    "nmcli",
+    "vlan",
+    "operations",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "Linux Endpoint Networking",
+    "RHEL9 Guided Build: VLAN Subinterfaces with nmcli",
+    "rhel9_vlan_subinterfaces_nmcli"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Temporary ip link commands may pass a quick test but miss the persistence objective.",
+    "RHEL connection names and interface names are separate; verify both when troubleshooting.",
+    "Leaving IP settings on the parent interface can hide VLAN mistakes during partial reachability tests."
+  ]
+}

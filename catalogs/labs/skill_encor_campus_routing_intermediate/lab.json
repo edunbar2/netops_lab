@@ -1,0 +1,103 @@
+{
+  "concept_id": "skill_encor_campus_routing_intermediate",
+  "title": "Skill Check ENCOR: Campus Routing and Services",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "medium",
+  "lab_type": "skill-check",
+  "estimated_minutes": 60,
+  "symptom": "Build a working campus/WAN edge from partial starter configs.",
+  "requirements": [
+    "Configure OSPF between distribution and WAN routers.",
+    "Configure the access layer with data, voice, video, and management VLAN behavior.",
+    "Configure a WAN QoS policy that gives EF voice strict priority.",
+    "Preserve appropriate trust boundaries for phone/video/user ports.",
+    "Verify routing, basic reachability, and QoS policy attachment."
+  ],
+  "faults": [
+    {
+      "device": "DIST1/ACCESS1",
+      "fault": "Starter configuration removes routing services and QoS/access-edge policy.",
+      "fix": "Configure the listed campus routing and QoS requirements."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip route",
+    "show policy-map interface",
+    "show mls qos interface",
+    "show interfaces trunk"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Read all requirements before configuring any device.",
+    "Build a simple reachability matrix and configure the control plane before adding policy features.",
+    "Use the verification commands to prove each requirement instead of relying on a single ping."
+  ],
+  "expected_results": [
+    "All stated requirements are configured.",
+    "Required endpoints/subnets have reachability according to the lab requirements.",
+    "Verification commands show the intended stable state."
+  ],
+  "answer_key": {
+    "root_cause": "Starter configuration removes routing services and QoS/access-edge policy.",
+    "fix_summary": "Configure the listed campus routing and QoS requirements.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip route",
+      "show policy-map interface",
+      "show mls qos interface",
+      "show interfaces trunk"
+    ]
+  },
+  "grading_criteria": [
+    "Requirement met: Configure OSPF between distribution and WAN routers.",
+    "Requirement met: Configure the access layer with data, voice, video, and management VLAN behavior.",
+    "Requirement met: Configure a WAN QoS policy that gives EF voice strict priority.",
+    "Requirement met: Preserve appropriate trust boundaries for phone/video/user ports.",
+    "Requirement met: Verify routing, basic reachability, and QoS policy attachment."
+  ],
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "routing",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Campus Routing and Services",
+    "skill_encor_campus_routing_intermediate"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

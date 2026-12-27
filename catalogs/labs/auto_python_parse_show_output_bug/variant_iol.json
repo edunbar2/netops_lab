@@ -1,0 +1,13 @@
+{
+  "title": "Python Parser Bug (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "Python",
+    "Python Parser Bug (IOL Fallback)",
+    "auto_python_parse_show_output_bug_iol"
+  ]
+}

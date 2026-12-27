@@ -1,0 +1,92 @@
+{
+  "title": "IPv6 Address in Wrong Prefix",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Fundamentals",
+  "topic": "IPv6 Addressing",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "The campus user LAN has IPv6 configured, but hosts on that LAN cannot use the expected IPv6 default gateway.",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "R2 Ethernet0/2 is configured in the wrong IPv6 prefix.",
+      "fix": "Set R2 Ethernet0/2 to `2001:db8:60:20::1/64`."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface Ethernet0/2",
+    "show ipv6 interface brief",
+    "show running-config interface Ethernet0/2"
+  ],
+  "concept_id": "ccna_ipv6_address_wrong_prefix",
+  "curriculum_track": "CCNA",
+  "domain_order": 30,
+  "difficulty_order": 1,
+  "prerequisites": [
+    "IPv6 addressing and basic OSPF"
+  ],
+  "skills": [
+    "IPv6",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended IPv6 behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "R2 Ethernet0/2 is configured in the wrong IPv6 prefix.",
+    "fix_summary": "Set R2 Ethernet0/2 to `2001:db8:60:20::1/64`.",
+    "verification": [
+      "show ipv6 interface Ethernet0/2",
+      "show ipv6 interface brief",
+      "show running-config interface Ethernet0/2"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "fundamentals",
+    "ipv4",
+    "ipv6",
+    "ipv6-addressing",
+    "network-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    99,
+    1,
+    2,
+    "IPv6",
+    "IPv6 Address in Wrong Prefix",
+    "ccna_ipv6_address_wrong_prefix"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "CCNA Security: Port Security Shutdown (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "verification": [
+    "show port-security interface Gi0/1",
+    "show interfaces status err-disabled",
+    "show running-config interface Gi0/1"
+  ],
+  "answer_key": {
+    "root_cause": "Port security maximum is too low or the wrong MAC was learned.",
+    "fix_summary": "Correct the port-security settings and recover the interface.",
+    "verification": [
+      "show port-security interface Gi0/1",
+      "show interfaces status err-disabled",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    2,
+    "Port Security",
+    "CCNA Security: Port Security Shutdown (IOSv Legacy)",
+    "ccna_sec_port_security_shutdown_easy_iosv"
+  ]
+}

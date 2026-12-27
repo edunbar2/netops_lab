@@ -1,0 +1,37 @@
+{
+  "title": "Syslog Wrong Host (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "logging host 10.70.100.250\nlogging source-interface Gi0/2\nlogging trap informational"
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "ping 10.70.100.50 source Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R1 is logging to the wrong syslog server address.",
+    "fix_summary": "Set `logging host 10.70.100.50` on R1.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "ping 10.70.100.50 source Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "Syslog",
+    "Syslog Wrong Host (IOSv Legacy)",
+    "na_syslog_wrong_host_iosv"
+  ]
+}

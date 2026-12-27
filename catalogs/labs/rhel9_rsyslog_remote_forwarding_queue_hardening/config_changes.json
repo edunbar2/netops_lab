@@ -1,0 +1,47 @@
+{
+  "data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "rsyslog"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo rm -f /etc/rsyslog.d/50-lab-forward.conf\nsudo systemctl enable --now rsyslog\nsudo systemctl restart rsyslog"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "rsyslog"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo rm -f /etc/rsyslog.d/50-lab-forward.conf\nsudo systemctl enable --now rsyslog\nsudo systemctl restart rsyslog"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.solution_commands",
+      "value": [
+        "sudo tee /etc/rsyslog.d/50-lab-forward.conf >/dev/null <<'EOF'\nlocal0.notice;authpriv.warning action(type=\"omfwd\" target=\"10.150.50.50\" port=\"514\" protocol=\"tcp\"\n  queue.type=\"LinkedList\" queue.filename=\"lab_forward\" queue.maxDiskSpace=\"100m\" queue.saveOnShutdown=\"on\"\n  action.resumeRetryCount=\"-1\" action.resumeInterval=\"10\")\nEOF",
+        "sudo rsyslogd -N1 && sudo systemctl restart rsyslog"
+      ]
+    }
+  ]
+}

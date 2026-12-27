@@ -1,0 +1,13 @@
+{
+  "title": "Mock API Response Contains Invalid JSON (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "JSON",
+    "Mock API Response Contains Invalid JSON (IOSv Legacy)",
+    "auto_workflow_invalid_api_json_iosv"
+  ]
+}

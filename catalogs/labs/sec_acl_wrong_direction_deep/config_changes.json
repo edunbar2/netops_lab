@@ -1,0 +1,12 @@
+{
+  "data_patches": [
+    {
+      "device": "CORE1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ip access-group USER_TO_SERVER in"
+      ]
+    }
+  ]
+}

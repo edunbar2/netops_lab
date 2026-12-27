@@ -1,0 +1,86 @@
+{
+  "title": "Duplicate VRF RD",
+  "topology": "vrf_lite_enterprise",
+  "domain": "Virtualization",
+  "topic": "VRF",
+  "difficulty": "easy",
+  "symptom": "A VRF audit shows USERS and SERVERS using the same RD, creating an invalid design.",
+  "faults": [
+    {
+      "device": "VRF_RTR",
+      "fault": "SERVERS VRF uses duplicate RD 65000:10.",
+      "fix": "Change SERVERS RD to 65000:20."
+    }
+  ],
+  "verification": [
+    "show ip vrf",
+    "show running-config | section ip vrf"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "virt_vrf_rd_duplicate",
+  "curriculum_track": "ENCOR",
+  "domain_order": 20,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "VRF",
+    "Virtualization"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended VRF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "SERVERS VRF uses duplicate RD 65000:10.",
+    "fix_summary": "Change SERVERS RD to 65000:20.",
+    "verification": [
+      "show ip vrf",
+      "show running-config | section ip vrf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "routing",
+    "troubleshooting",
+    "virtualization",
+    "vrf"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "VRF",
+    "Duplicate VRF RD",
+    "virt_vrf_rd_duplicate"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

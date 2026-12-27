@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: Automation and Assurance Workflow (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Automation and Assurance Workflow (IOSv Legacy)",
+    "skill_encor_automation_assurance_iosv"
+  ]
+}

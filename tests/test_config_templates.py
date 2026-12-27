@@ -13,7 +13,7 @@ from netops_labs.paths import APP_DIR
 class RenderedConfigTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
+        cls.catalog = load_catalog(str(APP_DIR / "catalogs"))
         environment = create_template_environment([APP_DIR / "config_templates"])
         cls.labs = {}
         for scenario_id, scenario in cls.catalog["scenarios"].items():

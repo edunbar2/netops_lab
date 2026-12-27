@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_nf_wrong_subnet_mask",
+  "title": "CCNA Fundamentals: Wrong Subnet Mask",
+  "topology": "ccna_two_router_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Fundamentals",
+  "topic": "IPv4 Addressing",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "PC2 has an IP address in the right network but uses an incorrect subnet mask.",
+  "faults": [
+    {
+      "device": "PC2",
+      "fault": "PC2 is configured with /25 instead of /24.",
+      "fix": "Configure PC2 with 192.168.20.100/24."
+    }
+  ],
+  "verification": [
+    "show ip",
+    "ping 192.168.20.1",
+    "ping 192.168.10.100"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "PC2 is configured with /25 instead of /24.",
+    "fix_summary": "Configure PC2 with 192.168.20.100/24.",
+    "verification": [
+      "show ip",
+      "ping 192.168.20.1",
+      "ping 192.168.10.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "IPv4 Addressing",
+    "Network Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "fundamentals",
+    "ipv4",
+    "ipv4-addressing",
+    "network-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    1,
+    1,
+    2,
+    "IPv4 Addressing",
+    "CCNA Fundamentals: Wrong Subnet Mask",
+    "ccna_nf_wrong_subnet_mask"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

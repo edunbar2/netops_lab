@@ -1,0 +1,670 @@
+{
+  "description": "Multi-company WAN with ISP backbone for BGP, redistribution, path selection, and branch routing labs. IOL-default variant using IOL3 routers and IOL2 switches.",
+  "vars": {
+    "isp_asn": 65000
+  },
+  "nodes": {
+    "ISP1": {
+      "template": "iol3",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -150,
+      "y": -300,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.1/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "198.51.100.5/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "198.51.100.9/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/3",
+            "ip": "198.51.100.13/30",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "203.0.113.1/32",
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65000,
+            "neighbors": [
+              {
+                "ip": "198.51.100.2",
+                "remote_as": 65000
+              },
+              {
+                "ip": "198.51.100.6",
+                "remote_as": 65100
+              },
+              {
+                "ip": "198.51.100.10",
+                "remote_as": 65200
+              },
+              {
+                "ip": "198.51.100.14",
+                "remote_as": 65302
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "203.0.113.1",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ],
+            "redistribute": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "ISP2": {
+      "template": "iol3",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 250,
+      "y": -300,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.2/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "198.51.100.17/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "198.51.100.21/30",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "203.0.113.2/32",
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65000,
+            "neighbors": [
+              {
+                "ip": "198.51.100.1",
+                "remote_as": 65000
+              },
+              {
+                "ip": "198.51.100.18",
+                "remote_as": 65100
+              },
+              {
+                "ip": "198.51.100.22",
+                "remote_as": 65301
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "203.0.113.2",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ],
+            "redistribute": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "COMPA_EDGE1": {
+      "template": "iol3",
+      "role": "company_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -450,
+      "y": -50,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.6/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.100.0.1/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "10.100.0.5/30",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.10.1/32",
+            "lines": []
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "10.10.10.1",
+            "networks": [
+              "10.100.0.0 0.0.0.255 area 0",
+              "10.255.10.1 0.0.0.0 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65100,
+            "neighbors": [
+              {
+                "ip": "198.51.100.5",
+                "remote_as": 65000
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "10.255.10.1",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "redistribute": [
+              "ospf 10"
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ]
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "COMPA_EDGE2": {
+      "template": "iol3",
+      "role": "company_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -50,
+      "y": -50,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.18/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.100.0.2/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "10.100.0.9/30",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.10.2/32",
+            "lines": []
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "10.10.10.2",
+            "networks": [
+              "10.100.0.0 0.0.0.255 area 0",
+              "10.255.10.2 0.0.0.0 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65100,
+            "neighbors": [
+              {
+                "ip": "198.51.100.17",
+                "remote_as": 65000
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "10.255.10.2",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "redistribute": [
+              "ospf 10"
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ]
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "COMPA_CORE": {
+      "template": "iol3",
+      "role": "company_core",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": 180,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "10.100.0.6/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.100.0.10/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "10.10.10.1/24",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.10.10/32",
+            "lines": []
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "10.10.10.10",
+            "networks": [
+              "10.0.0.0 0.255.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "COMPB_EDGE1": {
+      "template": "iol3",
+      "role": "company_edge",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 250,
+      "y": 70,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.10/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.20.20.1/24",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.20.1/32",
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65200,
+            "neighbors": [
+              {
+                "ip": "198.51.100.9",
+                "remote_as": 65000
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "10.20.20.0",
+                "mask": "255.255.255.0"
+              },
+              {
+                "prefix": "10.255.20.1",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ],
+            "redistribute": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "BRANCH1": {
+      "template": "iol3",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 550,
+      "y": -60,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.22/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.31.31.1/24",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.31.1/32",
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65301,
+            "neighbors": [
+              {
+                "ip": "198.51.100.21",
+                "remote_as": 65000
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "10.31.31.0",
+                "mask": "255.255.255.0"
+              },
+              {
+                "prefix": "10.255.31.1",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ],
+            "redistribute": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "BRANCH2": {
+      "template": "iol3",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 550,
+      "y": 220,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "198.51.100.14/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.32.32.1/24",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.32.1/32",
+            "lines": []
+          }
+        ],
+        "bgp_processes": [
+          {
+            "asn": 65302,
+            "neighbors": [
+              {
+                "ip": "198.51.100.13",
+                "remote_as": 65000
+              }
+            ],
+            "networks": [
+              {
+                "prefix": "10.32.32.0",
+                "mask": "255.255.255.0"
+              },
+              {
+                "prefix": "10.255.32.1",
+                "mask": "255.255.255.255"
+              }
+            ],
+            "lines": [
+              "bgp log-neighbor-changes"
+            ],
+            "redistribute": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "A_PC1": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": -250,
+      "y": 390,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.10.101/24",
+        "gateway": "10.10.10.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "B_PC1": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": 250,
+      "y": 300,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.20.20.101/24",
+        "gateway": "10.20.20.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "BR1_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": 750,
+      "y": -60,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.31.31.101/24",
+        "gateway": "10.31.31.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "BR2_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": 750,
+      "y": 220,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.32.32.101/24",
+        "gateway": "10.32.32.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "ISP1",
+      "a_adapter": 0,
+      "b": "ISP2",
+      "b_adapter": 0,
+      "label": "ISP1 Ethernet0/0 <-> ISP2 Ethernet0/0"
+    },
+    {
+      "a": "ISP1",
+      "a_adapter": 1,
+      "b": "COMPA_EDGE1",
+      "b_adapter": 0,
+      "label": "ISP1 Ethernet0/1 <-> COMPA_EDGE1 Ethernet0/0"
+    },
+    {
+      "a": "ISP2",
+      "a_adapter": 1,
+      "b": "COMPA_EDGE2",
+      "b_adapter": 0,
+      "label": "ISP2 Ethernet0/1 <-> COMPA_EDGE2 Ethernet0/0"
+    },
+    {
+      "a": "COMPA_EDGE1",
+      "a_adapter": 1,
+      "b": "COMPA_EDGE2",
+      "b_adapter": 1,
+      "label": "COMPA_EDGE1 Ethernet0/1 <-> COMPA_EDGE2 Ethernet0/1"
+    },
+    {
+      "a": "COMPA_EDGE1",
+      "a_adapter": 2,
+      "b": "COMPA_CORE",
+      "b_adapter": 0,
+      "label": "COMPA_EDGE1 Ethernet0/2 <-> COMPA_CORE Ethernet0/0"
+    },
+    {
+      "a": "COMPA_EDGE2",
+      "a_adapter": 2,
+      "b": "COMPA_CORE",
+      "b_adapter": 1,
+      "label": "COMPA_EDGE2 Ethernet0/2 <-> COMPA_CORE Ethernet0/1"
+    },
+    {
+      "a": "COMPA_CORE",
+      "a_adapter": 2,
+      "b": "A_PC1",
+      "b_adapter": 0,
+      "label": "COMPA_CORE Ethernet0/2 <-> A_PC1"
+    },
+    {
+      "a": "ISP1",
+      "a_adapter": 2,
+      "b": "COMPB_EDGE1",
+      "b_adapter": 0,
+      "label": "ISP1 Ethernet0/2 <-> COMPB_EDGE1 Ethernet0/0"
+    },
+    {
+      "a": "COMPB_EDGE1",
+      "a_adapter": 1,
+      "b": "B_PC1",
+      "b_adapter": 0,
+      "label": "COMPB_EDGE1 Ethernet0/1 <-> B_PC1"
+    },
+    {
+      "a": "ISP2",
+      "a_adapter": 2,
+      "b": "BRANCH1",
+      "b_adapter": 0,
+      "label": "ISP2 Ethernet0/2 <-> BRANCH1 Ethernet0/0"
+    },
+    {
+      "a": "BRANCH1",
+      "a_adapter": 1,
+      "b": "BR1_PC",
+      "b_adapter": 0,
+      "label": "BRANCH1 Ethernet0/1 <-> BR1_PC"
+    },
+    {
+      "a": "ISP1",
+      "a_adapter": 3,
+      "b": "BRANCH2",
+      "b_adapter": 0,
+      "label": "ISP1 Ethernet0/3 <-> BRANCH2 Ethernet0/0"
+    },
+    {
+      "a": "BRANCH2",
+      "a_adapter": 1,
+      "b": "BR2_PC",
+      "b_adapter": 0,
+      "label": "BRANCH2 Ethernet0/1 <-> BR2_PC"
+    }
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

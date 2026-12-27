@@ -1,0 +1,94 @@
+{
+  "concept_id": "sec_vty_transport_telnet_enabled",
+  "title": "VTY Allows Telnet",
+  "topology": "security_hardening_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "Device Access",
+  "difficulty": "easy",
+  "lab_type": "hardening",
+  "estimated_minutes": 15,
+  "symptom": "EDGE1 is supposed to allow SSH-only management access, but Telnet is enabled on the VTY lines.",
+  "faults": [
+    {
+      "device": "EDGE1",
+      "fault": "The VTY transport input permits telnet.",
+      "fix": "Set VTY lines to `transport input ssh`."
+    }
+  ],
+  "verification": [
+    "show running-config | section aaa",
+    "show running-config | section line vty",
+    "show access-lists",
+    "show policy-map control-plane",
+    "show ip ospf neighbor",
+    "show running-config | section line vty"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 50,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "Device Access",
+    "Security"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Device Access behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "The VTY transport input permits telnet.",
+    "fix_summary": "Set VTY lines to `transport input ssh`.",
+    "verification": [
+      "show running-config | section aaa",
+      "show running-config | section line vty",
+      "show access-lists",
+      "show policy-map control-plane",
+      "show ip ospf neighbor",
+      "show running-config | section line vty"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "device-access",
+    "encor",
+    "hardening",
+    "security"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "Device Access",
+    "VTY Allows Telnet",
+    "sec_vty_transport_telnet_enabled"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

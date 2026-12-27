@@ -1,0 +1,21 @@
+{
+  "title": "Syslog Trap Level Too Restrictive (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "logging host 10.70.100.50\nlogging source-interface Gi0/2\nlogging trap emergencies"
+    }
+  ],
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "Syslog",
+    "Syslog Trap Level Too Restrictive (IOSv Legacy)",
+    "na_syslog_trap_level_wrong_iosv"
+  ]
+}

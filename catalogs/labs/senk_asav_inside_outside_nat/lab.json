@@ -1,0 +1,108 @@
+{
+  "concept_id": "senk_asav_inside_outside_nat",
+  "title": "SENK Guided Build: ASAv Inside-Outside Dynamic NAT Baseline",
+  "topology": "security_hardening_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv NAT",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 40,
+  "symptom": "Implement baseline inside-to-outside NAT on ASAv and verify translation and policy behavior.",
+  "requirements": [
+    "Confirm the interface roles on ASAV1: outside is 203.0.113.2/30 with security level 0, and inside is 10.80.254.2/30 with security level 100.",
+    "Create the network object INSIDE_NET for 10.80.0.0/16.",
+    "In that object, configure dynamic PAT from inside to the outside interface address.",
+    "Keep the existing OUTSIDE_IN rules. They already allow the ICMP replies.",
+    "Verify translations and connections while USER_PC sends traffic to OUTSIDE_CLIENT (198.51.100.100)."
+  ],
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "ASAV1 has no NAT rule for the inside network, so replies from the outside have no route back.",
+      "fix": "Create the INSIDE_NET object for 10.80.0.0/16 with dynamic PAT to the outside interface."
+    }
+  ],
+  "verification": [
+    "show nameif",
+    "show run nat",
+    "show xlate",
+    "show conn",
+    "packet-tracer input inside icmp 10.80.10.100 8 0 198.51.100.100"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ASAv",
+    "NAT/PAT",
+    "Policy Verification"
+  ],
+  "prerequisites": [
+    "NetOps Labs does not push ASAv configurations. Paste endpoint_setup/ASAV1.sh into the ASAv console before you start."
+  ],
+  "hints": [
+    "Validate interface roles (inside/outside) before NAT configuration.",
+    "Confirm object network subnet mask accuracy; /24 vs /25 mistakes are common.",
+    "Generate traffic before checking xlate/conn tables."
+  ],
+  "expected_results": [
+    "USER_PC can ping 198.51.100.100.",
+    "show xlate lists a PAT entry from 10.80.10.100 to 203.0.113.2.",
+    "packet-tracer shows the NAT phase and ends with the result allow."
+  ],
+  "answer_key": {
+    "root_cause": "ASAV1 forwards inside traffic without translating it, and INET_R has no route to the inside network.",
+    "fix_summary": "Create object network INSIDE_NET with subnet 10.80.0.0 255.255.0.0 and nat (inside,outside) dynamic interface.",
+    "verification": [
+      "show nameif",
+      "show run nat",
+      "show xlate",
+      "show conn"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch A guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "security",
+    "asav",
+    "nat",
+    "pat",
+    "secure-enclave",
+    "build"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    1,
+    "ASAv NAT",
+    "SENK Guided Build: ASAv Inside-Outside Dynamic NAT Baseline",
+    "senk_asav_inside_outside_nat"
+  ],
+  "study_paths": [
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "No translation appears without matching traffic; always generate traffic first.",
+    "Inside/outside reversal is a frequent configuration error."
+  ]
+}

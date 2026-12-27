@@ -1,0 +1,113 @@
+{
+  "concept_id": "rhel9_rsyslog_remote_forwarding_queue_hardening",
+  "title": "RHEL9 Guided Build: rsyslog Remote Forwarding and Queue Hardening",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Operations",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Configure reliable log forwarding with buffering so temporary collector interruption does not lose critical events.",
+  "requirements": [
+    "Create /etc/rsyslog.d/50-lab-forward.conf.",
+    "Forward local0 messages of severity notice and higher, and authpriv messages of severity warning and higher, to COLLECTOR (10.150.50.50) over TCP port 514.",
+    "Give the action a disk-assisted queue named lab_forward with at most 100 MB, and save the queue on shutdown.",
+    "Retry forever, every 10 seconds.",
+    "Prove that messages sent during a collector outage, and across an rsyslog restart, arrive after recovery."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "The server logs only to local files. Nothing is forwarded to the collector, and nothing would be kept during an outage.",
+      "fix": "Add a forwarding action with a disk-assisted queue and unlimited retries."
+    }
+  ],
+  "verification": [
+    "sudo rsyslogd -N1",
+    "systemctl status rsyslog --no-pager",
+    "logger -p local0.notice queue-test-event",
+    "sudo ls -l /var/lib/rsyslog",
+    "sudo tail -n 20 /var/log/messages"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RHEL9",
+    "rsyslog",
+    "operations"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights.",
+    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: rsyslog."
+  ],
+  "hints": [
+    "Validate syntax with rsyslogd -N1 before restart.",
+    "Separate input filtering from forwarding action tuning.",
+    "Use controlled test events with logger for deterministic validation."
+  ],
+  "expected_results": [
+    "The configuration check reports no errors.",
+    "A test message appears on COLLECTOR.",
+    "After an rsyslog restart during an outage, lab_forward files exist in /var/lib/rsyslog.",
+    "All messages from the outage arrive after the listener returns."
+  ],
+  "answer_key": {
+    "root_cause": "There is no forwarding action and no queue.",
+    "fix_summary": "Add an omfwd action for the two selectors with a LinkedList queue that has a file name, saveOnShutdown and unlimited retries, then restart rsyslog.",
+    "verification": [
+      "sudo rsyslogd -N1",
+      "systemctl status rsyslog --no-pager",
+      "logger -p local0.notice queue-test-event",
+      "sudo ls -l /var/lib/rsyslog"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Step 3 RHEL9 Operations expansion lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "rhel9",
+    "rsyslog",
+    "logging",
+    "queue",
+    "operations",
+    "build"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "Linux Operations",
+    "RHEL9 Guided Build: rsyslog Remote Forwarding and Queue Hardening",
+    "rhel9_rsyslog_remote_forwarding_queue_hardening"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Queue settings are action-specific; global defaults can be misleading.",
+    "Treat rsyslog syntax validation as a required checkpoint."
+  ]
+}

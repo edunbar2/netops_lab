@@ -1,0 +1,13 @@
+{
+  "title": "IOS VTY ACL Too Broad (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "Device Access",
+    "IOS VTY ACL Too Broad (IOSv Legacy)",
+    "sec_ios_vty_acl_too_broad_iosv"
+  ]
+}

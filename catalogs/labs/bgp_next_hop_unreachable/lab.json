@@ -1,0 +1,94 @@
+{
+  "title": "BGP Next Hop Unreachable",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "medium",
+  "symptom": "A BGP route is present but not installed because the next hop is unreachable.",
+  "faults": [
+    {
+      "device": "ISP2",
+      "fault": "iBGP neighbor relationship or next-hop behavior leaves a route with unreachable next-hop.",
+      "fix": "Ensure next-hop reachability or use next-hop-self as appropriate."
+    }
+  ],
+  "verification": [
+    "show ip bgp",
+    "show ip route",
+    "show ip bgp summary"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "bgp_next_hop_unreachable",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "OSPF reachability and basic route selection"
+  ],
+  "skills": [
+    "BGP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended BGP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "BGP neighbors reach Established state where applicable.",
+    "Expected prefixes appear in the BGP table/RIB."
+  ],
+  "answer_key": {
+    "root_cause": "iBGP neighbor relationship or next-hop behavior leaves a route with unreachable next-hop.",
+    "fix_summary": "Ensure next-hop reachability or use next-hop-self as appropriate.",
+    "verification": [
+      "show ip bgp",
+      "show ip route",
+      "show ip bgp summary"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "BGP",
+    "BGP Next Hop Unreachable",
+    "bgp_next_hop_unreachable"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

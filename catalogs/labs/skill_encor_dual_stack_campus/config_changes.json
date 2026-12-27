@@ -1,0 +1,100 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    }
+  ]
+}

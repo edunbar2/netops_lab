@@ -1,0 +1,18 @@
+{
+  "data_patches": [
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.4.lines",
+      "value": [
+        "switchport mode access",
+        "switchport access vlan 10",
+        "switchport voice vlan 20",
+        "switchport port-security",
+        "switchport port-security maximum 1",
+        "spanning-tree portfast",
+        "spanning-tree bpduguard enable"
+      ]
+    }
+  ]
+}

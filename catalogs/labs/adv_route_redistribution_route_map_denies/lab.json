@@ -1,0 +1,98 @@
+{
+  "concept_id": "adv_route_redistribution_route_map_denies",
+  "title": "Redistribution Route Map Denies Routes",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Redistribution",
+  "difficulty": "hard",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "symptom": "Redistribution is configured, but branch service prefixes are not injected into OSPF.",
+  "faults": [
+    {
+      "device": "R4_BRANCH",
+      "fault": "The redistribution route map has an implicit/explicit deny for the intended connected prefixes.",
+      "fix": "Correct the route-map action and prefix-list match."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip protocols",
+    "show ip ospf database summary",
+    "show ip bgp summary",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Redistribution",
+    "Infrastructure"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Redistribution behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "The redistribution route map has an implicit/explicit deny for the intended connected prefixes.",
+    "fix_summary": "Correct the route-map action and prefix-list match.",
+    "verification": [
+      "show ip route",
+      "show ip protocols",
+      "show ip ospf database summary",
+      "show ip bgp summary",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ospf",
+    "redistribution",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "Redistribution",
+    "Redistribution Route Map Denies Routes",
+    "adv_route_redistribution_route_map_denies"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

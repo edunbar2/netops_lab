@@ -1,0 +1,88 @@
+{
+  "concept_id": "ccna_auto_rest_wrong_http_verb",
+  "title": "CCNA Automation: REST HTTP Verb Selection",
+  "topology": "ccna_automation_workstation",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Automation and Programmability",
+  "topic": "REST APIs",
+  "difficulty": "intro",
+  "lab_type": "interpretation",
+  "estimated_minutes": 10,
+  "symptom": "A learner must identify the correct HTTP method for a read-only API operation.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The task notes suggest POST for a read operation.",
+      "fix": "Use GET for read operations."
+    }
+  ],
+  "verification": [
+    "cat /root/ccna/api/rest_task.txt",
+    "python3 /root/ccna/scripts/read_inventory.py"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The task notes suggest POST for a read operation.",
+    "fix_summary": "Use GET for read operations.",
+    "verification": [
+      "cat /root/ccna/api/rest_task.txt",
+      "python3 /root/ccna/scripts/read_inventory.py"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "REST APIs",
+    "Automation and Programmability"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "automation",
+    "automation-and-programmability",
+    "ccna",
+    "interpretation",
+    "rest-api",
+    "rest-apis"
+  ],
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "REST APIs",
+    "CCNA Automation: REST HTTP Verb Selection",
+    "ccna_auto_rest_wrong_http_verb"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

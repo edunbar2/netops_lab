@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Network Access: LLDP Neighbor Discovery Disabled (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    1,
+    2,
+    "CDP/LLDP",
+    "CCNA Network Access: LLDP Neighbor Discovery Disabled (IOSv Legacy)",
+    "ccna_na_lldp_neighbor_discovery_iosv"
+  ]
+}

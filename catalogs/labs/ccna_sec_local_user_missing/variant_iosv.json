@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Security: Local User Missing (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    1,
+    2,
+    "Device Access",
+    "CCNA Security: Local User Missing (IOSv Legacy)",
+    "ccna_sec_local_user_missing_iosv"
+  ]
+}

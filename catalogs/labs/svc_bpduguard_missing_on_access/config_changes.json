@@ -1,0 +1,18 @@
+{
+  "data_patches": [
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access",
+        "switchport access vlan 10",
+        "switchport port-security",
+        "switchport port-security maximum 2",
+        "switchport port-security violation restrict",
+        "spanning-tree portfast",
+        "storm-control broadcast level 5.00"
+      ]
+    }
+  ]
+}

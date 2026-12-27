@@ -1,0 +1,32 @@
+{
+  "title": "OSPF Network Type Mismatch (IOSv/IOSvL2 Legacy)",
+  "topology": "ospf_multi_area_enterprise_iosv",
+  "faults": [
+    {
+      "device": "R3_AREA10",
+      "fault": "Gi0/0 has an incompatible OSPF network type.",
+      "fix": "Match OSPF network type on both ends or remove the incorrect command."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip ospf interface Gi0/0"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Gi0/0 has an incompatible OSPF network type.",
+    "fix_summary": "Match OSPF network type on both ends or remove the incorrect command.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip ospf interface Gi0/0"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPF",
+    "OSPF Network Type Mismatch (IOSv/IOSvL2 Legacy)",
+    "l3_ospf_network_type_mismatch_iosv"
+  ]
+}

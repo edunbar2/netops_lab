@@ -1,0 +1,376 @@
+{
+  "description": "QoS and enterprise architecture topology for trust-boundary, marking, queuing, WAN edge, redundancy, and design interpretation labs.",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "QoS",
+    "Architecture",
+    "Infrastructure"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "DIST1": {
+      "template": "iol3",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -200,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to WAN1",
+            "ip": "10.100.12.1/30",
+            "lines": [
+              "service-policy output WAN-EDGE-OUT"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to ACCESS1 routed uplink",
+            "ip": "10.100.1.1/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to DIST2 peer",
+            "ip": "10.100.0.1/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "DIST1 loopback",
+            "ip": "10.100.255.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.100.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "class-map match-any VOICE\n match dscp ef\n!\nclass-map match-any VIDEO\n match dscp af41\n!\nclass-map match-any CRITICAL-DATA\n match dscp af31\n!\npolicy-map WAN-EDGE-OUT\n class VOICE\n  priority percent 20\n class VIDEO\n  bandwidth percent 25\n class CRITICAL-DATA\n  bandwidth percent 20\n class class-default\n  fair-queue",
+          "policy-map MARK-VOICE\n class class-default\n  set dscp ef",
+          "ip sla 100\n udp-jitter 10.100.30.100 16384 source-ip 10.100.20.1\n frequency 30\nip sla schedule 100 life forever start-time now"
+        ]
+      }
+    },
+    "DIST2": {
+      "template": "iol3",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 200,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to WAN1 backup",
+            "ip": "10.100.22.1/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to ACCESS1 backup routed uplink",
+            "ip": "10.100.2.1/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to DIST1 peer",
+            "ip": "10.100.0.2/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "DIST2 loopback",
+            "ip": "10.100.255.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.100.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "WAN1": {
+      "template": "iol3",
+      "role": "wan_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -450,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to DIST1",
+            "ip": "10.100.12.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to DIST2",
+            "ip": "10.100.22.2/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "remote services",
+            "ip": "10.100.30.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "WAN1 loopback",
+            "ip": "10.100.255.3/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "networks": [
+              "10.100.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "ACCESS1": {
+      "template": "iol2",
+      "role": "access_switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 125,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "DATA"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 30,
+            "name": "VIDEO"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to DIST1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,30,99",
+              "mls qos trust dscp"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to DIST2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,30,99",
+              "mls qos trust dscp"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "IP_PHONE",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "switchport voice vlan 20",
+              "mls qos trust cos",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "VIDEO_ENDPOINT",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 30",
+              "mls qos trust dscp",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Ethernet1/0",
+            "description": "USER_PC",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "mls qos cos 0",
+              "spanning-tree portfast"
+            ]
+          }
+        ],
+        "extra_config": [
+          "mls qos"
+        ]
+      }
+    },
+    "IP_PHONE": {
+      "template": "host",
+      "role": "voice_endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -350,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.100.20.100/24",
+        "gateway": "10.100.20.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "VIDEO_ENDPOINT": {
+      "template": "host",
+      "role": "video_endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 0,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.100.31.100/24",
+        "gateway": "10.100.31.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "USER_PC": {
+      "template": "host",
+      "role": "data_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 350,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.100.10.100/24",
+        "gateway": "10.100.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "REMOTE_APP": {
+      "template": "host",
+      "role": "remote_app",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 350,
+      "y": -450,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.100.30.100/24",
+        "gateway": "10.100.30.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "DIST1",
+      "a_adapter": 0,
+      "b": "WAN1",
+      "b_adapter": 0,
+      "label": "DIST1 Ethernet0/0 <-> WAN1 Ethernet0/0"
+    },
+    {
+      "a": "DIST2",
+      "a_adapter": 0,
+      "b": "WAN1",
+      "b_adapter": 1,
+      "label": "DIST2 Ethernet0/0 <-> WAN1 Ethernet0/1"
+    },
+    {
+      "a": "DIST1",
+      "a_adapter": 1,
+      "b": "ACCESS1",
+      "b_adapter": 0,
+      "label": "DIST1 Ethernet0/1 <-> ACCESS1 Ethernet0/0"
+    },
+    {
+      "a": "DIST2",
+      "a_adapter": 1,
+      "b": "ACCESS1",
+      "b_adapter": 1,
+      "label": "DIST2 Ethernet0/1 <-> ACCESS1 Ethernet0/1"
+    },
+    {
+      "a": "DIST1",
+      "a_adapter": 2,
+      "b": "DIST2",
+      "b_adapter": 2,
+      "label": "DIST1 Ethernet0/2 <-> DIST2 Ethernet0/2"
+    },
+    {
+      "a": "ACCESS1",
+      "a_adapter": 2,
+      "b": "IP_PHONE",
+      "b_adapter": 0,
+      "label": "ACCESS1 Ethernet0/2 <-> IP_PHONE"
+    },
+    {
+      "a": "ACCESS1",
+      "a_adapter": 3,
+      "b": "VIDEO_ENDPOINT",
+      "b_adapter": 0,
+      "label": "ACCESS1 Ethernet0/3 <-> VIDEO_ENDPOINT"
+    },
+    {
+      "a": "ACCESS1",
+      "a_adapter": 4,
+      "b": "USER_PC",
+      "b_adapter": 0,
+      "label": "ACCESS1 Ethernet1/0 <-> USER_PC"
+    },
+    {
+      "a": "WAN1",
+      "a_adapter": 2,
+      "b": "REMOTE_APP",
+      "b_adapter": 0,
+      "label": "WAN1 Ethernet0/2 <-> REMOTE_APP"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: EIGRP Advanced Routing (IOSv Legacy)",
+  "topology": "skillcheck_encor_eigrp_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: EIGRP Advanced Routing (IOSv Legacy)",
+    "skill_encor_eigrp_advanced_iosv"
+  ]
+}

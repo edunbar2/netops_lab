@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: Ansible Inventory Basics (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    2,
+    "Configuration Management",
+    "CCNA Automation: Ansible Inventory Basics (IOSv Legacy)",
+    "ccna_auto_ansible_inventory_basic_iosv"
+  ]
+}

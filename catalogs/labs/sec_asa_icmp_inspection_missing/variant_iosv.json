@@ -1,0 +1,13 @@
+{
+  "title": "ASAv ICMP Inspection Missing (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ASAv",
+    "ASAv ICMP Inspection Missing (IOSv Legacy)",
+    "sec_asa_icmp_inspection_missing_iosv"
+  ]
+}

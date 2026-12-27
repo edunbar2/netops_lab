@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Connectivity: IPv6 Static Route Missing (IOSv Legacy)",
+  "topology": "ccna_two_router_lan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "IPv6 Static Routing",
+    "CCNA IP Connectivity: IPv6 Static Route Missing (IOSv Legacy)",
+    "ccna_ip_ipv6_static_route_missing_iosv"
+  ]
+}

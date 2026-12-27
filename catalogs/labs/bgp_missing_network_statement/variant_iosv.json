@@ -1,0 +1,13 @@
+{
+  "title": "BGP Missing Network Statement (IOSv/IOSvL2 Legacy)",
+  "topology": "enterprise_wan_isp_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "BGP",
+    "BGP Missing Network Statement (IOSv/IOSvL2 Legacy)",
+    "bgp_missing_network_statement_iosv"
+  ]
+}

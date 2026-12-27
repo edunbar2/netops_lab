@@ -1,0 +1,34 @@
+{
+  "title": "IPv6 Address in Wrong Prefix (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "R2 Gi0/2 is configured in the wrong IPv6 prefix.",
+      "fix": "Set R2 Gi0/2 to `2001:db8:60:20::1/64`."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface Gi0/2",
+    "show ipv6 interface brief",
+    "show running-config interface Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R2 Gi0/2 is configured in the wrong IPv6 prefix.",
+    "fix_summary": "Set R2 Gi0/2 to `2001:db8:60:20::1/64`.",
+    "verification": [
+      "show ipv6 interface Gi0/2",
+      "show ipv6 interface brief",
+      "show running-config interface Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    99,
+    1,
+    2,
+    "IPv6",
+    "IPv6 Address in Wrong Prefix (IOSv Legacy)",
+    "ccna_ipv6_address_wrong_prefix_iosv"
+  ]
+}

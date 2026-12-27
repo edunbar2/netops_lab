@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R2_EDGE",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "router bgp 65010\n bgp log-neighbor-changes\n neighbor 203.0.113.1 remote-as 65000\n network 10.140.2.2 mask 255.255.255.255"
+    }
+  ]
+}

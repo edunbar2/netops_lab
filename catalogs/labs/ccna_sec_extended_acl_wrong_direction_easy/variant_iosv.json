@@ -1,0 +1,35 @@
+{
+  "title": "CCNA Security: Extended ACL Wrong Direction (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip access-list extended USER_FILTER\n deny tcp any any eq 23\n permit ip any any\ninterface Gi0/0\n ip access-group USER_FILTER out"
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface Gi0/0",
+    "show running-config interface Gi0/0"
+  ],
+  "answer_key": {
+    "root_cause": "The ACL is applied outbound instead of inbound on the inside interface.",
+    "fix_summary": "Apply the ACL in the correct direction closest to the source.",
+    "verification": [
+      "show access-lists",
+      "show ip interface Gi0/0",
+      "show running-config interface Gi0/0"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    2,
+    "ACLs",
+    "CCNA Security: Extended ACL Wrong Direction (IOSv Legacy)",
+    "ccna_sec_extended_acl_wrong_direction_easy_iosv"
+  ]
+}

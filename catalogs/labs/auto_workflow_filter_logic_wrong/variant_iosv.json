@@ -1,0 +1,13 @@
+{
+  "title": "Down-Interface Parser Logic Wrong (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "Python",
+    "Down-Interface Parser Logic Wrong (IOSv Legacy)",
+    "auto_workflow_filter_logic_wrong_iosv"
+  ]
+}

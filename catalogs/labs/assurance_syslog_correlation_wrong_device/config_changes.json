@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.events_json",
+      "value": "{\n  \"events\": [\n    {\"timestamp\": \"2026-04-30T10:01:00Z\", \"device\": \"BR1\", \"severity\": \"warning\", \"message\": \"LINEPROTO-5-UPDOWN Ethernet0/0 changed state to down\"},\n    {\"timestamp\": \"2026-04-30T10:02:00Z\", \"device\": \"DIST1\", \"severity\": \"critical\", \"message\": \"OSPF-5-ADJCHG neighbor 10.160.13.1 Down\"}\n  ]\n}"
+    }
+  ]
+}

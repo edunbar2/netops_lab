@@ -1,0 +1,110 @@
+{
+  "concept_id": "ccna_fhrp_hsrp_gateway_redundancy",
+  "title": "CCNA Guided Build: HSRP Gateway Redundancy Baseline",
+  "topology": "campus_dual_core_iosvl2",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Services",
+  "topic": "FHRP/HSRP",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 30,
+  "symptom": "Configure resilient first-hop gateway services with HSRP and verify active/standby behavior.",
+  "requirements": [
+    "Configure HSRP group 10 on Vlan10 with virtual address 10.10.10.1, and group 20 on Vlan20 with virtual address 10.10.20.1, on DIST1 and DIST2.",
+    "Make DIST1 active for VLAN 10 and DIST2 active for VLAN 20. Use priority 110 for the active switch and 90 for the standby switch.",
+    "Enable preemption on every group.",
+    "On each switch, create track object 10 for the line protocol of Gi0/0, and lower both group priorities by 30 when it goes down.",
+    "Prove that the hosts keep their gateway during a failover."
+  ],
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "HSRP is not configured on the VLAN 10 and VLAN 20 interfaces of DIST1 or DIST2, so the hosts' gateway addresses do not exist.",
+      "fix": "Configure HSRP groups 10 and 20 with virtual addresses, priorities, preemption and uplink tracking."
+    }
+  ],
+  "verification": [
+    "show standby brief",
+    "show standby vlan 10",
+    "show standby vlan 20",
+    "show track",
+    "show ip interface brief"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "HSRP",
+    "Gateway Redundancy",
+    "Failover Verification"
+  ],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "hints": [
+    "Set deterministic priorities so expected active role is clear.",
+    "Enable preempt to restore preferred active device after recovery.",
+    "Test failover by administratively impacting tracked uplink."
+  ],
+  "expected_results": [
+    "DIST1 is active for group 10 and standby for group 20. DIST2 is the reverse.",
+    "PC1 can ping 10.10.10.1 and PC2 can ping 10.10.20.1.",
+    "When Gi0/0 on DIST1 is shut down, its group 10 priority drops to 80 and DIST2 takes over.",
+    "DIST1 becomes active again after the interface returns."
+  ],
+  "answer_key": {
+    "root_cause": "HSRP is missing from both distribution switches.",
+    "fix_summary": "Configure HSRP groups 10 and 20 on both switches with the listed priorities, preemption, and tracking of Gi0/0.",
+    "verification": [
+      "show standby brief",
+      "show standby vlan 10",
+      "show standby vlan 20",
+      "show track"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch B guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-services",
+    "hsrp",
+    "fhrp",
+    "redundancy",
+    "build"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    1,
+    "FHRP/HSRP",
+    "CCNA Guided Build: HSRP Gateway Redundancy Baseline",
+    "ccna_fhrp_hsrp_gateway_redundancy"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ],
+  "coaching_notes": [
+    "HSRP group/VLAN mismatches cause silent failures.",
+    "Failover testing is mandatory; config alone is not proof."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "description": "Small router plus automation workstation topology for JSON, REST, EEM, and programmability interpretation labs. Legacy IOSv/IOSvL2 variant.",
+  "vars": {
+    "purpose": "Automation/API"
+  },
+  "nodes": {
+    "AUTO_R1": {
+      "template": "iosv",
+      "role": "router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "ip": "10.200.0.1/24",
+            "description": "automation mgmt LAN",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.200.1/32",
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip http server\nip http secure-server\nrestconf"
+        ],
+        "static_routes": []
+      }
+    },
+    "AUTOMATION_WS": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": -300,
+      "y": 180,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.200.0.50/24",
+        "gateway": "10.200.0.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "AUTO_R1",
+      "a_adapter": 0,
+      "b": "AUTOMATION_WS",
+      "b_adapter": 0,
+      "label": "AUTO_R1 Gi0/0 <-> AUTOMATION_WS"
+    }
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ]
+}

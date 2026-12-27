@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: IaC Configuration Drift (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "Configuration Management",
+    "CCNA Automation: IaC Configuration Drift (IOSv Legacy)",
+    "ccna_auto_iac_config_drift_iosv"
+  ]
+}

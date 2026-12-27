@@ -1,0 +1,13 @@
+{
+  "title": "OSPF Stub Area Mismatch (IOSv/IOSvL2 Legacy)",
+  "topology": "ospf_multi_area_enterprise_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPF",
+    "OSPF Stub Area Mismatch (IOSv/IOSvL2 Legacy)",
+    "l3_ospf_stub_area_mismatch_iosv"
+  ]
+}

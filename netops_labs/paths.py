@@ -41,7 +41,7 @@ def user_data_dir() -> Path:
 APP_DIR = packaged_app_dir()
 USER_APP_DIR = user_data_dir() if is_frozen_app() else APP_DIR
 
-DEFAULT_CATALOG = APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"
+DEFAULT_CATALOG = APP_DIR / "catalogs"
 EXAMPLE_SETTINGS = APP_DIR / "config" / "app_config.example.json"
 LOCAL_SETTINGS = USER_APP_DIR / "config" / "app_config.local.json"
 SYMBOLS_DIR = APP_DIR / "assets" / "symbols"

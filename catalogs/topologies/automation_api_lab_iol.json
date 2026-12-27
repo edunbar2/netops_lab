@@ -1,0 +1,160 @@
+{
+  "description": "Automation lab topology for RESTCONF/NETCONF readiness, JSON parsing, EEM, Python parsing, and inventory/payload interpretation. IOL-only fallback variant.",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Automation",
+    "Programmability",
+    "Network Assurance"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "AUTO_R1": {
+      "template": "iol3",
+      "role": "iosxe_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to R2",
+            "ip": "10.90.12.1/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "management/API LAN",
+            "ip": "10.90.100.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "AUTO_R1 loopback",
+            "ip": "10.90.1.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.90.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip http secure-server\nip http authentication local\nrestconf\nnetconf-yang",
+          "event manager applet IF_DOWN_DIAG\n event syslog pattern \"LINEPROTO-5-UPDOWN\"\n action 1.0 cli command \"enable\"\n action 2.0 cli command \"show ip interface brief\"",
+          "username admin privilege 15 secret admin\nip ssh version 2\nline vty 0 4\n login local\n transport input ssh"
+        ]
+      }
+    },
+    "R2": {
+      "template": "iol3",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 250,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to AUTO_R1",
+            "ip": "10.90.12.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "branch LAN",
+            "ip": "10.90.20.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "10.90.2.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.90.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "AUTOMATION_WS": {
+      "template": "host",
+      "role": "automation_workstation",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -250,
+      "y": 175,
+      "config_template_by_host_type": {
+        "alpine": "automation_workstation_setup.j2",
+        "rhel9": "automation_workstation_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.90.100.50/24",
+        "gateway": "10.90.100.1",
+        "dns": "1.1.1.1",
+        "inventory_json": "{\n  \"devices\": [\n    {\n      \"hostname\": \"AUTO_R1\",\n      \"mgmt_ip\": \"10.90.100.1\",\n      \"platform\": \"iosxe\",\n      \"role\": \"edge\"\n    },\n    {\n      \"hostname\": \"R2\",\n      \"mgmt_ip\": \"10.90.12.2\",\n      \"platform\": \"ios\",\n      \"role\": \"branch\"\n    }\n  ]\n}",
+        "restconf_response_json": "{\n  \"Cisco-IOS-XE-native:interface\": {\n    \"GigabitEthernet\": [\n      {\n        \"name\": \"1\",\n        \"description\": \"to R2\",\n        \"ip\": {\n          \"address\": {\n            \"primary\": {\n              \"address\": \"10.90.12.1\",\n              \"mask\": \"255.255.255.252\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"2\",\n        \"description\": \"management\",\n        \"ip\": {\n          \"address\": {\n            \"primary\": {\n              \"address\": \"10.90.100.1\",\n              \"mask\": \"255.255.255.0\"\n            }\n          }\n        }\n      }\n    ]\n  }\n}",
+        "show_ip_interface_brief": "Interface              IP-Address      OK? Method Status                Protocol\nEthernet0/0            10.90.12.1      YES manual up                    up\nEthernet0/1            10.90.100.1     YES manual up                    up\nLoopback0              10.90.1.1       YES manual up                    up\n",
+        "parser_script": "#!/usr/bin/env python3\nfrom pathlib import Path\n\ndata = Path('/root/lab/show_ip_interface_brief.txt').read_text().splitlines()\nfor line in data[1:]:\n    parts = line.split()\n    if len(parts) >= 6:\n        interface, ip, status, protocol = parts[0], parts[1], parts[-2], parts[-1]\n        print(f'{interface},{ip},{status},{protocol}')\n"
+      }
+    },
+    "BRANCH_PC": {
+      "template": "host",
+      "role": "branch_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 500,
+      "y": -100,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.90.20.100/24",
+        "gateway": "10.90.20.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "AUTO_R1",
+      "a_adapter": 0,
+      "b": "R2",
+      "b_adapter": 0,
+      "label": "AUTO_R1 Ethernet0/0 <-> R2 Ethernet0/0"
+    },
+    {
+      "a": "AUTO_R1",
+      "a_adapter": 1,
+      "b": "AUTOMATION_WS",
+      "b_adapter": 0,
+      "label": "AUTO_R1 Ethernet0/1 <-> AUTOMATION_WS"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 1,
+      "b": "BRANCH_PC",
+      "b_adapter": 0,
+      "label": "R2 Ethernet0/1 <-> BRANCH_PC"
+    }
+  ]
+}

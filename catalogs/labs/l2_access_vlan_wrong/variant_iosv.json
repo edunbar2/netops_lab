@@ -1,0 +1,18 @@
+{
+  "title": "Access Port in Wrong VLAN (IOSv/IOSvL2 Legacy)",
+  "topology": "campus_dual_core_iosv",
+  "legacy_variant": true,
+  "prerequisites": [],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "VLANs",
+    "Access Port in Wrong VLAN (IOSv/IOSvL2 Legacy)",
+    "l2_access_vlan_wrong_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

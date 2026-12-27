@@ -1,0 +1,13 @@
+{
+  "title": "AAA Method List Not Applied to VTY (IOSv Legacy)",
+  "topology": "security_hardening_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "AAA",
+    "AAA Method List Not Applied to VTY (IOSv Legacy)",
+    "sec_aaa_method_list_wrong_iosv"
+  ]
+}

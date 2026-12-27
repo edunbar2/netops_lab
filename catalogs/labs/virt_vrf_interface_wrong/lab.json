@@ -1,0 +1,88 @@
+{
+  "title": "VRF Interface Wrong",
+  "topology": "vrf_lite_enterprise",
+  "domain": "Virtualization",
+  "topic": "VRF",
+  "difficulty": "easy",
+  "symptom": "The server segment is isolated incorrectly because Ethernet0/1 is assigned to the wrong VRF.",
+  "faults": [
+    {
+      "device": "VRF_RTR",
+      "fault": "Ethernet0/1 is placed in USERS VRF instead of SERVERS.",
+      "fix": "Set ip vrf forwarding SERVERS on Ethernet0/1 and reapply IP address."
+    }
+  ],
+  "verification": [
+    "show ip vrf interface",
+    "show ip route vrf SERVERS",
+    "show running-config interface Ethernet0/1"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "virt_vrf_interface_wrong",
+  "curriculum_track": "ENCOR",
+  "domain_order": 20,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "VRF",
+    "Virtualization"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended VRF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Ethernet0/1 is placed in USERS VRF instead of SERVERS.",
+    "fix_summary": "Set ip vrf forwarding SERVERS on Ethernet0/1 and reapply IP address.",
+    "verification": [
+      "show ip vrf interface",
+      "show ip route vrf SERVERS",
+      "show running-config interface Ethernet0/1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "routing",
+    "troubleshooting",
+    "virtualization",
+    "vrf"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "VRF",
+    "VRF Interface Wrong",
+    "virt_vrf_interface_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

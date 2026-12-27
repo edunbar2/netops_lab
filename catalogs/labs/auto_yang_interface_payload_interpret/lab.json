@@ -1,0 +1,90 @@
+{
+  "concept_id": "auto_yang_interface_payload_interpret",
+  "title": "YANG Interface Payload Interpretation",
+  "topology": "automation_api_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "YANG",
+  "difficulty": "medium",
+  "lab_type": "interpretation",
+  "estimated_minutes": 20,
+  "symptom": "The automation task must identify the management interface IP from a RESTCONF/YANG-style JSON payload.",
+  "faults": [
+    {
+      "device": "AUTOMATION_WS",
+      "fault": "The payload contains multiple interfaces; the correct answer requires identifying the interface with description `management`.",
+      "fix": "Parse the JSON and select the GigabitEthernet/Ethernet entry whose description is `management`."
+    }
+  ],
+  "verification": [
+    "python3 -m json.tool /root/lab/restconf_response.json",
+    "cat /root/lab/restconf_response.json"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 60,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Basic Python/JSON and device management reachability"
+  ],
+  "skills": [
+    "YANG",
+    "Automation"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended YANG behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "The payload contains multiple interfaces; the correct answer requires identifying the interface with description `management`.",
+    "fix_summary": "Parse the JSON and select the GigabitEthernet/Ethernet entry whose description is `management`.",
+    "verification": [
+      "python3 -m json.tool /root/lab/restconf_response.json",
+      "cat /root/lab/restconf_response.json"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "interpretation",
+    "json",
+    "rest-api",
+    "restconf",
+    "yang"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    1,
+    "YANG",
+    "YANG Interface Payload Interpretation",
+    "auto_yang_interface_payload_interpret"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

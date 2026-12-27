@@ -1,0 +1,92 @@
+{
+  "concept_id": "ccna_sec_dai_without_snooping",
+  "title": "CCNA Security: DAI Without DHCP Snooping",
+  "topology": "ccna_small_switched_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Security Fundamentals",
+  "topic": "Dynamic ARP Inspection",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "Dynamic ARP Inspection is enabled, but the switch has no trusted binding source.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "DAI is enabled without the necessary DHCP Snooping/binding context.",
+      "fix": "Enable DHCP Snooping appropriately or add trusted/static bindings according to the design."
+    }
+  ],
+  "verification": [
+    "show ip arp inspection",
+    "show ip dhcp snooping binding",
+    "show running-config | include arp inspection|dhcp snooping"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "DAI is enabled without the necessary DHCP Snooping/binding context.",
+    "fix_summary": "Enable DHCP Snooping appropriately or add trusted/static bindings according to the design.",
+    "verification": [
+      "show ip arp inspection",
+      "show ip dhcp snooping binding",
+      "show running-config | include arp inspection|dhcp snooping"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Dynamic ARP Inspection",
+    "Security Fundamentals"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "ccna",
+    "dhcp",
+    "dynamic-arp-inspection",
+    "fundamentals",
+    "security",
+    "security-fundamentals",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "Dynamic ARP Inspection",
+    "CCNA Security: DAI Without DHCP Snooping",
+    "ccna_sec_dai_without_snooping"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

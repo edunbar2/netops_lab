@@ -1,0 +1,21 @@
+{
+  "title": "IP SLA Track Wrong Object (IOSv/IOSvL2 Legacy)",
+  "topology": "enterprise_wan_isp_iosv",
+  "data_patches": [
+    {
+      "device": "COMPA_EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip sla 1\n icmp-echo 198.51.100.5 source-interface Gi0/0\n frequency 5\nip sla schedule 1 life forever start-time now\ntrack 1 ip sla 1 reachability\nip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2"
+    }
+  ],
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "IP SLA",
+    "IP SLA Track Wrong Object (IOSv/IOSvL2 Legacy)",
+    "na_ipsla_track_wrong_object_iosv"
+  ]
+}

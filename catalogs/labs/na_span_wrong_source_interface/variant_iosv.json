@@ -1,0 +1,38 @@
+{
+  "title": "SPAN Wrong Source Interface (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "SPAN session 1 sources the wrong interface.",
+      "fix": "Change the source back to SW1 Gi0/0."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "SW1",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "monitor session 1 source interface Gi0/1\nmonitor session 1 destination interface Gi0/3"
+    }
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "SPAN session 1 sources the wrong interface.",
+    "fix_summary": "Change the source back to SW1 Gi0/0.",
+    "verification": [
+      "show monitor session all",
+      "show vlan brief",
+      "show interfaces trunk",
+      "show running-config | section monitor session"
+    ]
+  },
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SPAN",
+    "SPAN Wrong Source Interface (IOSv Legacy)",
+    "na_span_wrong_source_interface_iosv"
+  ]
+}

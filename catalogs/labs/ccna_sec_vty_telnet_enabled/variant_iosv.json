@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Security: VTY Allows Telnet (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    1,
+    2,
+    "Device Access",
+    "CCNA Security: VTY Allows Telnet (IOSv Legacy)",
+    "ccna_sec_vty_telnet_enabled_iosv"
+  ]
+}

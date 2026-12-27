@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.interfaces.1.lines.4",
+      "value": "channel-group 12 mode on"
+    }
+  ]
+}

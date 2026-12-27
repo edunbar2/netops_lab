@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: NTP Wrong Server (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    1,
+    2,
+    "NTP",
+    "CCNA IP Services: NTP Wrong Server (IOSv Legacy)",
+    "ccna_svc_ntp_wrong_server_iosv"
+  ]
+}

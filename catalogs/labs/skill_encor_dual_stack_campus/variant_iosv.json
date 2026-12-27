@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: IPv4/IPv6 Dual-Stack Campus (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: IPv4/IPv6 Dual-Stack Campus (IOSv Legacy)",
+    "skill_encor_dual_stack_campus_iosv"
+  ]
+}

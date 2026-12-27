@@ -1,0 +1,298 @@
+{
+  "description": "Access edge security and campus services topology for DHCP snooping, DAI, port security, BPDU Guard, storm control, errdisable recovery, and HSRP object tracking. Legacy IOSv/IOSvL2 variant.",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Security",
+    "Infrastructure",
+    "Campus Services"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "DIST1": {
+      "template": "iosv",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": -200,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to DIST2",
+            "ip": "10.130.0.1/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to ACCESS1 trunk",
+            "ip": "10.130.1.1/30"
+          },
+          {
+            "name": "Gi0/2",
+            "description": "upstream/core",
+            "ip": "10.130.255.1/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "DIST1 loopback",
+            "ip": "10.130.11.11/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.130.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "track 10 interface Gi0/2 line-protocol",
+          "interface Gi0/1\n standby 10 ip 10.130.10.1\n standby 10 priority 110\n standby 10 preempt\n standby 10 track 10 decrement 30",
+          "ip helper-address 10.130.99.50"
+        ]
+      }
+    },
+    "DIST2": {
+      "template": "iosv",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 100,
+      "y": -200,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to DIST1",
+            "ip": "10.130.0.2/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to ACCESS1 backup trunk",
+            "ip": "10.130.2.1/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "DIST2 loopback",
+            "ip": "10.130.22.22/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.130.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "interface Gi0/1\n standby 10 ip 10.130.10.1\n standby 10 priority 100\n standby 10 preempt"
+        ]
+      }
+    },
+    "ACCESS1": {
+      "template": "iosvl2",
+      "role": "access_switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -125,
+      "y": 75,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          },
+          {
+            "id": 999,
+            "name": "BLACKHOLE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "trusted uplink to DIST1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99",
+              "ip dhcp snooping trust",
+              "ip arp inspection trust"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "trusted uplink to DIST2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99",
+              "ip dhcp snooping trust",
+              "ip arp inspection trust"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "USER_PC",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "switchport port-security",
+              "switchport port-security maximum 2",
+              "switchport port-security violation restrict",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable",
+              "storm-control broadcast level 5.00"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "DHCP_SERVER",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 99",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Gi1/0",
+            "description": "PHONE",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "switchport voice vlan 20",
+              "switchport port-security",
+              "switchport port-security maximum 3",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable"
+            ]
+          }
+        ],
+        "extra_config": [
+          "ip dhcp snooping\nip dhcp snooping vlan 10,20",
+          "ip arp inspection vlan 10,20",
+          "errdisable recovery cause psecure-violation\nerrdisable recovery cause bpduguard\nerrdisable recovery interval 300",
+          "ip device tracking"
+        ]
+      }
+    },
+    "USER_PC": {
+      "template": "host",
+      "role": "user_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -400,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.130.10.100/24",
+        "gateway": "10.130.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "DHCP_SERVER": {
+      "template": "host",
+      "role": "dhcp_server",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 100,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.130.99.50/24",
+        "gateway": "10.130.99.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PHONE": {
+      "template": "host",
+      "role": "phone_endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -125,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.130.20.100/24",
+        "gateway": "10.130.20.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "DIST1",
+      "a_adapter": 0,
+      "b": "DIST2",
+      "b_adapter": 0,
+      "label": "DIST1 Gi0/0 <-> DIST2 Gi0/0"
+    },
+    {
+      "a": "DIST1",
+      "a_adapter": 1,
+      "b": "ACCESS1",
+      "b_adapter": 0,
+      "label": "DIST1 Gi0/1 <-> ACCESS1 Gi0/0"
+    },
+    {
+      "a": "DIST2",
+      "a_adapter": 1,
+      "b": "ACCESS1",
+      "b_adapter": 1,
+      "label": "DIST2 Gi0/1 <-> ACCESS1 Gi0/1"
+    },
+    {
+      "a": "ACCESS1",
+      "a_adapter": 2,
+      "b": "USER_PC",
+      "b_adapter": 0,
+      "label": "ACCESS1 Gi0/2 <-> USER_PC"
+    },
+    {
+      "a": "ACCESS1",
+      "a_adapter": 3,
+      "b": "DHCP_SERVER",
+      "b_adapter": 0,
+      "label": "ACCESS1 Gi0/3 <-> DHCP_SERVER"
+    },
+    {
+      "a": "ACCESS1",
+      "a_adapter": 4,
+      "b": "PHONE",
+      "b_adapter": 0,
+      "label": "ACCESS1 Gi1/0 <-> PHONE"
+    }
+  ]
+}

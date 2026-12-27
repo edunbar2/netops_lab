@@ -1,0 +1,170 @@
+{
+  "data_patches": [
+    {
+      "device": "ISP1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "ISP2",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPA_CORE",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "BRANCH1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "BRANCH2",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "action": "delete",
+      "path": "vars.bgp_processes.0.networks.0"
+    },
+    {
+      "device": "BRANCH2",
+      "action": "delete",
+      "path": "vars.bgp_processes.0.networks.0"
+    },
+    {
+      "device": "ISP1",
+      "action": "append",
+      "path": "vars.bgp_processes.0.networks",
+      "value": {
+        "prefix": "198.51.100.8",
+        "mask": "255.255.255.252"
+      }
+    },
+    {
+      "device": "ISP1",
+      "action": "append",
+      "path": "vars.bgp_processes.0.networks",
+      "value": {
+        "prefix": "198.51.100.12",
+        "mask": "255.255.255.252"
+      }
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "ISP1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "ISP2",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPA_CORE",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "BRANCH1",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "BRANCH2",
+      "action": "set",
+      "path": "vars.ip_cef",
+      "value": false
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "action": "delete",
+      "path": "vars.bgp_processes.0.networks.0"
+    },
+    {
+      "device": "BRANCH2",
+      "action": "delete",
+      "path": "vars.bgp_processes.0.networks.0"
+    },
+    {
+      "device": "ISP1",
+      "action": "append",
+      "path": "vars.bgp_processes.0.networks",
+      "value": {
+        "prefix": "198.51.100.8",
+        "mask": "255.255.255.252"
+      }
+    },
+    {
+      "device": "ISP1",
+      "action": "append",
+      "path": "vars.bgp_processes.0.networks",
+      "value": {
+        "prefix": "198.51.100.12",
+        "mask": "255.255.255.252"
+      }
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "crypto ikev2 proposal LAB-PROPOSAL\n encryption aes-cbc-256\n integrity sha256\n group 14\ncrypto ikev2 policy LAB-POLICY\n proposal LAB-PROPOSAL\ncrypto ikev2 keyring LAB-KEYRING\n peer BRANCH2\n  address 198.51.100.14\n  pre-shared-key LAB-ONLY-PSK\ncrypto ikev2 profile LAB-IKEV2\n match identity remote address 198.51.100.14 255.255.255.255\n identity local address 198.51.100.10\n authentication remote pre-share\n authentication local pre-share\n keyring local LAB-KEYRING\n!\ncrypto ipsec transform-set LAB-TS esp-aes 256 esp-sha256-hmac\n mode tunnel\ncrypto ipsec profile LAB-IPSEC\n set transform-set LAB-TS\n set ikev2-profile LAB-IKEV2\n!\ninterface Tunnel0\n ip address 172.16.0.1 255.255.255.252\n tunnel source Ethernet0/0\n tunnel mode ipsec ipv4\n tunnel destination 198.51.100.14\n tunnel protection ipsec profile LAB-IPSEC\n!\nip route 10.32.32.0 255.255.255.0 Tunnel0"
+    },
+    {
+      "device": "BRANCH2",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "crypto ikev2 proposal LAB-PROPOSAL\n encryption aes-cbc-256\n integrity sha256\n group 14\ncrypto ikev2 policy LAB-POLICY\n proposal LAB-PROPOSAL\ncrypto ikev2 keyring LAB-KEYRING\n peer COMPB\n  address 198.51.100.10\n  pre-shared-key LAB-ONLY-PSK\ncrypto ikev2 profile LAB-IKEV2\n match identity remote address 198.51.100.10 255.255.255.255\n identity local address 198.51.100.14\n authentication remote pre-share\n authentication local pre-share\n keyring local LAB-KEYRING\n!\ncrypto ipsec transform-set LAB-TS esp-aes 256 esp-sha256-hmac\n mode tunnel\ncrypto ipsec profile LAB-IPSEC\n set transform-set LAB-TS\n set ikev2-profile LAB-IKEV2\n!\ninterface Tunnel0\n ip address 172.16.0.2 255.255.255.252\n tunnel source Ethernet0/0\n tunnel mode ipsec ipv4\n tunnel destination 198.51.100.10\n tunnel protection ipsec profile LAB-IPSEC\n!\nip route 10.20.20.0 255.255.255.0 Tunnel0"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "R3",
+      "action": "delete",
+      "path": "vars.interfaces.0.lines.0"
+    }
+  ]
+}

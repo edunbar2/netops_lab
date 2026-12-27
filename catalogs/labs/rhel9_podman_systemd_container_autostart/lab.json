@@ -1,0 +1,116 @@
+{
+  "concept_id": "rhel9_podman_systemd_container_autostart",
+  "title": "RHEL9 Guided Build: Podman Container Service with systemd Autostart",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Operations",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 40,
+  "symptom": "Operationalize a Podman workload by generating and validating systemd-managed lifecycle controls.",
+  "requirements": [
+    "Confirm how the running container LABAPP is configured: port 8080, a 256 MB memory limit, and /srv/labapp mounted at /var/www/html.",
+    "Generate the unit container-LABAPP.service with podman generate systemd, so that systemd creates a new container at each start.",
+    "Install the unit in /etc/systemd/system.",
+    "Remove the container that was started by hand, and let systemd start it.",
+    "Enable the service at boot.",
+    "Verify that it recovers after a restart and after the container is killed."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "The container LABAPP was started by hand. No systemd unit manages it, so it does not return after a reboot.",
+      "fix": "Generate a systemd unit from the container, remove the manual container, and enable the service."
+    }
+  ],
+  "verification": [
+    "sudo podman ps -a",
+    "systemctl status container-LABAPP.service --no-pager",
+    "systemctl is-enabled container-LABAPP.service",
+    "sudo podman logs LABAPP",
+    "curl -s http://localhost:8080/"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RHEL9",
+    "Podman",
+    "systemd"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights.",
+    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: podman.",
+    "Pull the container image as root before you start: sudo podman pull registry.access.redhat.com/ubi9/httpd-24"
+  ],
+  "hints": [
+    "Use generated unit files to standardize restart behavior.",
+    "Validate both container status and exposed service socket state.",
+    "Capture unit enablement evidence, not just running state."
+  ],
+  "expected_results": [
+    "container-LABAPP.service is active and enabled.",
+    "curl returns \"container lab page\".",
+    "The container has the same port, volume and memory limit as before.",
+    "The container returns after a kill and after a reboot."
+  ],
+  "answer_key": {
+    "root_cause": "The container has no systemd unit.",
+    "fix_summary": "Run podman generate systemd --new --files --name LABAPP in /etc/systemd/system, remove the manual container, reload systemd, and enable the service.",
+    "verification": [
+      "sudo podman ps -a",
+      "systemctl status container-LABAPP.service --no-pager",
+      "systemctl is-enabled container-LABAPP.service",
+      "sudo podman logs LABAPP"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Step 3 RHEL9 Operations expansion lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "rhel9",
+    "podman",
+    "systemd",
+    "containers",
+    "operations",
+    "build"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    1,
+    "Linux Operations",
+    "RHEL9 Guided Build: Podman Container Service with systemd Autostart",
+    "rhel9_podman_systemd_container_autostart"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Podman marks podman generate systemd as deprecated in favor of Quadlet, but RHEL9 still ships it. Try a Quadlet file in /etc/containers/systemd as an extra exercise.",
+    "Without --new, the unit depends on one existing container and fails when that container is removed.",
+    "Run systemctl daemon-reload after every change to a unit file."
+  ]
+}

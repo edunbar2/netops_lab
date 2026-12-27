@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: API Authentication Type (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "REST APIs",
+    "CCNA Automation: API Authentication Type (IOSv Legacy)",
+    "ccna_auto_api_auth_type_iosv"
+  ]
+}

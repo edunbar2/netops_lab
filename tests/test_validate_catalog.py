@@ -161,7 +161,7 @@ class ValidateCatalogTests(unittest.TestCase):
         self.assertEqual(self.run_cli_quietly(["--catalog", bad_path, "--quiet"]), 1)
 
     def test_current_catalog_has_no_validation_errors(self):
-        path = Path("catalogs/ccnp_encor_lab_catalog.json")
+        path = Path("catalogs")
         self.assertTrue(path.exists())
         validator = CatalogValidator(path)
         validator.load()

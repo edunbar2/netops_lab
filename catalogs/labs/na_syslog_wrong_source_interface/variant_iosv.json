@@ -1,0 +1,26 @@
+{
+  "title": "Syslog Wrong Source Interface (IOSv/IOSvL2 Legacy)",
+  "topology": "campus_dual_core_iosv",
+  "data_patches": [
+    {
+      "device": "CORE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "logging host 10.10.10.101\nlogging source-interface Gi0/1"
+    }
+  ],
+  "legacy_variant": true,
+  "prerequisites": [],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "Syslog",
+    "Syslog Wrong Source Interface (IOSv/IOSvL2 Legacy)",
+    "na_syslog_wrong_source_interface_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

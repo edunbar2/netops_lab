@@ -1,0 +1,109 @@
+{
+  "concept_id": "ccna_ospf_single_area_baseline",
+  "title": "CCNA Guided Build: OSPF Single-Area Baseline",
+  "topology": "campus_dual_core_iosvl2",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "OSPF",
+  "difficulty": "beginner",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Build a clean single-area OSPF baseline and verify adjacency and route exchange.",
+  "requirements": [
+    "Enable OSPF process 10 on CORE1, CORE2, DIST1 and DIST2.",
+    "Set the router IDs to 1.1.1.1 (CORE1), 2.2.2.2 (CORE2), 11.11.11.11 (DIST1) and 22.22.22.22 (DIST2).",
+    "Advertise the 10.0.0.0/30 to 10.0.0.16/30 transit links in area 0.",
+    "Advertise the CORE loopbacks (10.255.1.1/32 and 10.255.2.2/32) and the DIST user networks (10.10.10.0/24 and 10.10.20.0/24) in area 0.",
+    "On DIST1 and DIST2, make every interface passive except Gi0/0 and Gi0/1. On the CORE routers, make Loopback0 passive.",
+    "Verify full adjacencies and learned OSPF routes on every router."
+  ],
+  "faults": [
+    {
+      "device": "CORE1",
+      "fault": "OSPF is not configured on CORE1, CORE2, DIST1 or DIST2.",
+      "fix": "Configure OSPF process 10 in area 0 on all four devices, with router IDs and passive interfaces."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip protocols",
+    "show ip route ospf",
+    "show ip ospf interface brief"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "OSPF",
+    "Routing Baseline",
+    "Verification Discipline"
+  ],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "hints": [
+    "Bring up interfaces and IP addressing first before enabling OSPF.",
+    "Use passive-interface default plus selective no passive-interface on peering links.",
+    "Confirm area values are consistent on both sides of each adjacency."
+  ],
+  "expected_results": [
+    "CORE1 and CORE2 each have three FULL neighbors. DIST1 and DIST2 each have two.",
+    "CORE1 and CORE2 learn 10.10.10.0/24 and 10.10.20.0/24 through OSPF.",
+    "DIST1 and DIST2 learn both CORE loopbacks.",
+    "PC1 can ping 10.255.1.1 and 10.255.2.2."
+  ],
+  "answer_key": {
+    "root_cause": "Build lab: OSPF control plane is intentionally not fully configured.",
+    "fix_summary": "Configure OSPF process/router-id/networks/passive policy for a complete area 0 baseline.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip protocols",
+      "show ip route ospf",
+      "show ip ospf interface brief"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch A guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "ospf",
+    "single-area",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    1,
+    "OSPF",
+    "CCNA Guided Build: OSPF Single-Area Baseline",
+    "ccna_ospf_single_area_baseline"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ],
+  "coaching_notes": [
+    "Area mismatches and wildcard typos are the two most common misses.",
+    "Neighbor comes up only when both routing and L3 interface state are correct."
+  ]
+}

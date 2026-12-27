@@ -1,0 +1,92 @@
+{
+  "concept_id": "sec_ios_urpf_strict_breaks_asymmetry",
+  "title": "IOS Strict uRPF Breaks Asymmetric Path",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "uRPF",
+  "difficulty": "hard",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "symptom": "Traffic is dropped on a user-facing interface after uRPF is enabled, even though routing exists.",
+  "faults": [
+    {
+      "device": "EDGE_R",
+      "fault": "Strict uRPF is enabled where asymmetric return paths are possible.",
+      "fix": "Use the correct uRPF mode/design or remove strict checking from asymmetric interfaces."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface",
+    "show running-config | section line vty",
+    "show ip cef",
+    "show running-config interface Ethernet0/1"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "uRPF",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended uRPF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "Strict uRPF is enabled where asymmetric return paths are possible.",
+    "fix_summary": "Use the correct uRPF mode/design or remove strict checking from asymmetric interfaces.",
+    "verification": [
+      "show access-lists",
+      "show ip interface",
+      "show running-config | section line vty",
+      "show ip cef",
+      "show running-config interface Ethernet0/1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "multicast",
+    "nat",
+    "routing",
+    "security",
+    "troubleshooting",
+    "urpf"
+  ],
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "uRPF",
+    "IOS Strict uRPF Breaks Asymmetric Path",
+    "sec_ios_urpf_strict_breaks_asymmetry"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTOMATION_WS",
+      "action": "set",
+      "path": "vars.restconf_response_json",
+      "value": "{\n  \"status\": 404,\n  \"error\": \"not found\",\n  \"requested_path\": \"/restconf/data/Cisco-IOS-XE-native:native/interfacez\"\n}"
+    }
+  ]
+}

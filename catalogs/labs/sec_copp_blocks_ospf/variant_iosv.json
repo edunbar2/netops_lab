@@ -1,0 +1,13 @@
+{
+  "title": "CoPP Blocks OSPF (IOSv Legacy)",
+  "topology": "security_hardening_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "CoPP",
+    "CoPP Blocks OSPF (IOSv Legacy)",
+    "sec_copp_blocks_ospf_iosv"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    }
+  ]
+}

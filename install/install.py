@@ -92,7 +92,7 @@ def run_environment_check() -> int:
     checks.append(("setup_environment.py", SETUP_SCRIPT.exists()))
     checks.append(("Qt GUI", QT_GUI_PACKAGE.exists()))
     checks.append(("legacy Tk GUI", TK_GUI_PACKAGE.exists()))
-    checks.append(("catalog", (APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json").exists()))
+    checks.append(("catalog", (APP_DIR / "catalogs" / "catalog.json").exists()))
     local_cfg = APP_DIR / "config" / "app_config.local.json"
     example_cfg = APP_DIR / "config" / "app_config.example.json"
     checks.append(("example config", example_cfg.exists()))

@@ -1,0 +1,93 @@
+{
+  "title": "SPAN Wrong Source Interface",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "SPAN",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The analyzer is connected to the destination port, but it does not see the expected R1 uplink traffic.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "SPAN session 1 sources the wrong interface.",
+      "fix": "Change the source back to SW1 Ethernet0/0."
+    }
+  ],
+  "verification": [
+    "show monitor session all",
+    "show vlan brief",
+    "show interfaces trunk",
+    "show running-config | section monitor session"
+  ],
+  "concept_id": "na_span_wrong_source_interface",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "SPAN",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended SPAN behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "SPAN session 1 sources the wrong interface.",
+    "fix_summary": "Change the source back to SW1 Ethernet0/0.",
+    "verification": [
+      "show monitor session all",
+      "show vlan brief",
+      "show interfaces trunk",
+      "show running-config | section monitor session"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "nat",
+    "network-assurance",
+    "span",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SPAN",
+    "SPAN Wrong Source Interface",
+    "na_span_wrong_source_interface"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

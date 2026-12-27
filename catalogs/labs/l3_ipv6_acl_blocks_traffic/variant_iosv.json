@@ -1,0 +1,40 @@
+{
+  "title": "IPv6 ACL Blocks User Traffic (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "An IPv6 ACL on R2 Gi0/2 denies user traffic toward the services prefix.",
+      "fix": "Correct or remove the IPv6 traffic-filter on R2 Gi0/2."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show ipv6 access-list",
+    "show running-config interface Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "An IPv6 ACL on R2 Gi0/2 denies user traffic toward the services prefix.",
+    "fix_summary": "Correct or remove the IPv6 traffic-filter on R2 Gi0/2.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show ipv6 access-list",
+      "show running-config interface Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "IPv6 ACLs",
+    "IPv6 ACL Blocks User Traffic (IOSv Legacy)",
+    "l3_ipv6_acl_blocks_traffic_iosv"
+  ]
+}

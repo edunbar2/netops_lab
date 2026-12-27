@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from netops_labs.catalog.storage import read_catalog  # noqa: E402
 
 VALID_DIFFICULTIES = {"intro", "easy", "medium", "hard", "capstone"}
 VALID_LAB_TYPES = {
@@ -76,14 +78,13 @@ def validate_iol_interface_alignment(catalog: dict[str, Any], topology_id: str, 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate GNS3 CCNP lab catalog metadata.")
-    parser.add_argument("--catalog", default="catalogs/ccnp_encor_lab_catalog.json")
+    parser.add_argument("--catalog", default="catalogs")
     args = parser.parse_args()
     catalog_path = Path(args.catalog)
     if not catalog_path.exists():
         print(f"FAIL: catalog not found: {catalog_path}")
         return 2
-    with catalog_path.open("r", encoding="utf-8") as handle:
-        catalog = json.load(handle)
+    catalog = read_catalog(catalog_path)
     scenarios = catalog.get("scenarios", {})
     topologies = catalog.get("topologies", {})
     errors: list[str] = []

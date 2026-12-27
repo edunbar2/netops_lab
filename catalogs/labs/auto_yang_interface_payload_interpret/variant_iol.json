@@ -1,0 +1,13 @@
+{
+  "title": "YANG Interface Payload Interpretation (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    1,
+    "YANG",
+    "YANG Interface Payload Interpretation (IOL Fallback)",
+    "auto_yang_interface_payload_interpret_iol"
+  ]
+}

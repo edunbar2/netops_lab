@@ -1,0 +1,25 @@
+{
+  "title": "CCNA Security: Unused Ports Not Shutdown (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "verification": [
+    "show interfaces status",
+    "show running-config interface Gi0/3"
+  ],
+  "answer_key": {
+    "root_cause": "An unused access port is administratively up.",
+    "fix_summary": "Shut down unused ports and optionally place them in an unused VLAN.",
+    "verification": [
+      "show interfaces status",
+      "show running-config interface Gi0/3"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    1,
+    2,
+    "Layer 2 Security",
+    "CCNA Security: Unused Ports Not Shutdown (IOSv Legacy)",
+    "ccna_sec_unused_ports_not_shutdown_iosv"
+  ]
+}

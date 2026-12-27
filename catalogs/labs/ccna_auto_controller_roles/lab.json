@@ -1,0 +1,86 @@
+{
+  "concept_id": "ccna_auto_controller_roles",
+  "title": "CCNA Automation: Controller API Roles",
+  "topology": "ccna_automation_workstation",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Automation and Programmability",
+  "topic": "Controller-Based Networking",
+  "difficulty": "intro",
+  "lab_type": "interpretation",
+  "estimated_minutes": 10,
+  "symptom": "A learner must distinguish northbound and southbound API roles in a controller-based network.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The task notes swap northbound and southbound API roles.",
+      "fix": "Identify northbound APIs as application-to-controller and southbound APIs as controller-to-device."
+    }
+  ],
+  "verification": [
+    "cat /root/ccna/api/rest_task.txt"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "The task notes swap northbound and southbound API roles.",
+    "fix_summary": "Identify northbound APIs as application-to-controller and southbound APIs as controller-to-device.",
+    "verification": [
+      "cat /root/ccna/api/rest_task.txt"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Controller-Based Networking",
+    "Automation and Programmability"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "automation",
+    "automation-and-programmability",
+    "ccna",
+    "controller-based-networking",
+    "interpretation",
+    "rest-api"
+  ],
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "Controller-Based Networking",
+    "CCNA Automation: Controller API Roles",
+    "ccna_auto_controller_roles"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "data_patches": [
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.4.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.rest_task",
+      "value": "Proposed: northbound APIs connect controllers to devices; southbound APIs connect applications to controllers. Identify the correction."
+    }
+  ]
+}

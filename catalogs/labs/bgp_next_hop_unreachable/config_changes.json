@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ISP1",
+      "action": "set",
+      "path": "vars.bgp_processes.0.neighbors.0.update_source",
+      "value": "Lo0"
+    }
+  ]
+}

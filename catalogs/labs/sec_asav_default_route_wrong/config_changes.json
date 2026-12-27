@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.routes.0.next_hop",
+      "value": "203.0.113.254"
+    }
+  ]
+}

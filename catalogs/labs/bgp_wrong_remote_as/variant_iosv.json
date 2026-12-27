@@ -1,0 +1,13 @@
+{
+  "title": "BGP Wrong Remote AS (IOSv/IOSvL2 Legacy)",
+  "topology": "enterprise_wan_isp_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "BGP",
+    "BGP Wrong Remote AS (IOSv/IOSvL2 Legacy)",
+    "bgp_wrong_remote_as_iosv"
+  ]
+}

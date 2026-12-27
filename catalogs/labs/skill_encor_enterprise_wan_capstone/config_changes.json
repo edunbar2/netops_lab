@@ -1,0 +1,148 @@
+{
+  "data_patches": [
+    {
+      "device": "HQ_EDGE1",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE1",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE1",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE2",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE2",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE2",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "HQ_EDGE2",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "HQ_CORE",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "HQ_CORE",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "HQ_CORE",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "HQ_CORE",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "FO1_R",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "FO1_R",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "FO1_R",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "FO1_R",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "FO2_R",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "FO2_R",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "FO2_R",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "FO2_R",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "FO3_R",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "FO3_R",
+      "action": "set",
+      "path": "vars.bgp_processes",
+      "value": []
+    },
+    {
+      "device": "FO3_R",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": []
+    },
+    {
+      "device": "FO3_R",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    }
+  ]
+}

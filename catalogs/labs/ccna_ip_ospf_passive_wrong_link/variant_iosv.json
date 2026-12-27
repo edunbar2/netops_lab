@@ -1,0 +1,42 @@
+{
+  "title": "CCNA IP Connectivity: OSPF Passive Interface Wrong Link (IOSv Legacy)",
+  "topology": "ccna_small_ospf_iosv",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "Gi0/1 is configured as passive under OSPF.",
+      "fix": "Remove the passive-interface setting from the transit link."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "R2",
+      "action": "append",
+      "path": "vars.ospf_processes.0.lines",
+      "value": "passive-interface Gi0/1"
+    }
+  ],
+  "verification": [
+    "show ip ospf interface Gi0/1",
+    "show ip ospf neighbor",
+    "show running-config | section router ospf"
+  ],
+  "answer_key": {
+    "root_cause": "Gi0/1 is configured as passive under OSPF.",
+    "fix_summary": "Remove the passive-interface setting from the transit link.",
+    "verification": [
+      "show ip ospf interface Gi0/1",
+      "show ip ospf neighbor",
+      "show running-config | section router ospf"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPFv2",
+    "CCNA IP Connectivity: OSPF Passive Interface Wrong Link (IOSv Legacy)",
+    "ccna_ip_ospf_passive_wrong_link_iosv"
+  ]
+}

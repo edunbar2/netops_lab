@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Connectivity: OSPF Network Statement Missing (IOSv Legacy)",
+  "topology": "ccna_small_ospf_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPFv2",
+    "CCNA IP Connectivity: OSPF Network Statement Missing (IOSv Legacy)",
+    "ccna_ip_ospf_network_missing_iosv"
+  ]
+}

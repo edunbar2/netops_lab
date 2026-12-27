@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": false
+    }
+  ]
+}

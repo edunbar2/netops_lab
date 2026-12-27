@@ -1,0 +1,99 @@
+{
+  "title": "OSPFv3 Network Type Mismatch",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "OSPFv3",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The R3-R4 IPv6 OSPF adjacency behaves unexpectedly because the two sides use inconsistent OSPF network types.",
+  "faults": [
+    {
+      "device": "R3",
+      "fault": "R3 Ethernet0/1 is forced to OSPF point-to-point while the neighbor remains at the default network type.",
+      "fix": "Make the OSPFv3 network type consistent on both sides or remove the forced setting."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show ipv6 ospf interface Ethernet0/1"
+  ],
+  "concept_id": "l3_ospfv3_network_type_mismatch",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "IPv6 addressing and basic OSPF"
+  ],
+  "skills": [
+    "OSPFv3",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "R3 Ethernet0/1 is forced to OSPF point-to-point while the neighbor remains at the default network type.",
+    "fix_summary": "Make the OSPFv3 network type consistent on both sides or remove the forced setting.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show ipv6 ospf interface Ethernet0/1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ipv6",
+    "ospf",
+    "ospfv3",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPFv3",
+    "OSPFv3 Network Type Mismatch",
+    "l3_ospfv3_network_type_mismatch"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

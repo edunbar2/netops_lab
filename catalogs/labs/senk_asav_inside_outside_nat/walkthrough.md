@@ -1,0 +1,93 @@
+# SENK Guided Build: ASAv Inside-Outside Dynamic NAT Baseline
+
+## Confirm the interfaces
+
+Check names, security levels and addresses on ASAV1, and ping both neighbors.
+
+On ASAV1:
+
+```
+show nameif
+show interface ip brief
+ping 10.80.254.1
+ping 203.0.113.1
+```
+
+### What you should see
+
+Inside and outside have the right roles and both neighbors answer.
+
+## See the failure
+
+Ping 198.51.100.100 from USER_PC. The request reaches the outside with its private source address, and INET_R has no route for the reply.
+
+On USER_PC, ASAV1:
+
+```
+ping 198.51.100.100
+show run nat
+show xlate
+```
+
+### What you should see
+
+The ping fails, and no NAT rule covers the inside network.
+
+## Create the object
+
+Create the network object INSIDE_NET with subnet 10.80.0.0 255.255.0.0.
+
+On ASAV1:
+
+```
+show run object
+```
+
+### What you should see
+
+The object shows the right subnet and mask.
+
+## Add dynamic PAT
+
+Inside the object, translate from inside to outside with the interface address.
+
+On ASAV1:
+
+```
+show run nat
+show nat
+```
+
+### What you should see
+
+The dynamic rule is listed under INSIDE_NET.
+
+## Test with real traffic
+
+Start a continuous ping from USER_PC and read the tables while it runs. ICMP entries expire quickly.
+
+On USER_PC, ASAV1:
+
+```
+ping 198.51.100.100
+show xlate
+show conn
+```
+
+### What you should see
+
+The ping works and a translation to 203.0.113.2 is listed.
+
+## Trace the packet path
+
+Run packet-tracer for the same flow and read each phase.
+
+On ASAV1:
+
+```
+packet-tracer input inside icmp 10.80.10.100 8 0 198.51.100.100
+```
+
+### What you should see
+
+The NAT phase names INSIDE_NET and the result is allow.

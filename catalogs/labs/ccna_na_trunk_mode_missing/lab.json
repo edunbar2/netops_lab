@@ -1,0 +1,91 @@
+{
+  "concept_id": "ccna_na_trunk_mode_missing",
+  "title": "CCNA Network Access: Trunk Mode Missing",
+  "topology": "ccna_router_on_a_stick",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Access",
+  "topic": "Trunking",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "Inter-VLAN routing fails because the switch uplink to the router is not trunking.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "The router-facing port is configured as access instead of trunk.",
+      "fix": "Configure the router-facing port as an 802.1Q trunk."
+    }
+  ],
+  "verification": [
+    "show interfaces trunk",
+    "show running-config interface Ethernet0/0",
+    "ping 192.168.99.1"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The router-facing port is configured as access instead of trunk.",
+    "fix_summary": "Configure the router-facing port as an 802.1Q trunk.",
+    "verification": [
+      "show interfaces trunk",
+      "show running-config interface Ethernet0/0",
+      "ping 192.168.99.1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Trunking",
+    "Network Access"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "network-access",
+    "routing",
+    "switching",
+    "troubleshooting",
+    "trunking",
+    "vlan"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Trunking",
+    "CCNA Network Access: Trunk Mode Missing",
+    "ccna_na_trunk_mode_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

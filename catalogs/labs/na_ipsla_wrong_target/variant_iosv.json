@@ -1,0 +1,21 @@
+{
+  "title": "IP SLA Wrong Probe Target (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.4",
+      "value": "ip sla 10\n icmp-echo 10.70.30.250 source-interface Gi0/1\n frequency 10\nip sla schedule 10 life forever start-time now\ntrack 10 ip sla 10 reachability"
+    }
+  ],
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "IP SLA",
+    "IP SLA Wrong Probe Target (IOSv Legacy)",
+    "na_ipsla_wrong_target_iosv"
+  ]
+}

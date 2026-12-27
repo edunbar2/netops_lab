@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "CORE2",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "aaa new-model\naaa authentication login default group tacacs+\ntacacs server TAC1\n address ipv4 10.10.10.250\n key cisco"
+    }
+  ]
+}

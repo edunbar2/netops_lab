@@ -1,0 +1,13 @@
+{
+  "title": "OSPF External Metric Type Wrong (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Redistribution",
+    "OSPF External Metric Type Wrong (IOSv Legacy)",
+    "adv_route_metric_type_wrong_iosv"
+  ]
+}

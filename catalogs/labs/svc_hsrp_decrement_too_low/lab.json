@@ -1,0 +1,90 @@
+{
+  "concept_id": "svc_hsrp_decrement_too_low",
+  "title": "HSRP Decrement Too Low",
+  "topology": "access_edge_services_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "HSRP",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "DIST1 tracks the correct upstream interface, but its priority does not drop below DIST2 when the tracked interface fails.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "HSRP track decrement is too small to cause failover.",
+      "fix": "Increase the decrement so the active priority falls below the standby router."
+    }
+  ],
+  "verification": [
+    "show standby brief",
+    "show track",
+    "show ip route",
+    "show running-config | section standby"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "HSRP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended HSRP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "HSRP track decrement is too small to cause failover.",
+    "fix_summary": "Increase the decrement so the active priority falls below the standby router.",
+    "verification": [
+      "show standby brief",
+      "show track",
+      "show ip route",
+      "show running-config | section standby"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "fhrp",
+    "hsrp",
+    "infrastructure",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "HSRP",
+    "HSRP Decrement Too Low",
+    "svc_hsrp_decrement_too_low"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

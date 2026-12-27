@@ -1,0 +1,89 @@
+{
+  "concept_id": "ccna_sec_unused_ports_not_shutdown",
+  "title": "CCNA Security: Unused Ports Not Shutdown",
+  "topology": "ccna_small_switched_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Security Fundamentals",
+  "topic": "Layer 2 Security",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "Unused switchports are left active, which violates the basic access-layer hardening requirement.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "An unused access port is administratively up.",
+      "fix": "Shut down unused ports and optionally place them in an unused VLAN."
+    }
+  ],
+  "verification": [
+    "show interfaces status",
+    "show running-config interface Ethernet0/3"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "An unused access port is administratively up.",
+    "fix_summary": "Shut down unused ports and optionally place them in an unused VLAN.",
+    "verification": [
+      "show interfaces status",
+      "show running-config interface Ethernet0/3"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Layer 2 Security",
+    "Security Fundamentals"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "ccna",
+    "fundamentals",
+    "layer-2-security",
+    "security",
+    "security-fundamentals",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    1,
+    2,
+    "Layer 2 Security",
+    "CCNA Security: Unused Ports Not Shutdown",
+    "ccna_sec_unused_ports_not_shutdown"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

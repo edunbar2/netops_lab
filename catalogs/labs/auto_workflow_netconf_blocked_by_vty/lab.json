@@ -1,0 +1,91 @@
+{
+  "concept_id": "auto_workflow_netconf_blocked_by_vty",
+  "title": "NETCONF Blocked by VTY Transport",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "NETCONF",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "NETCONF/YANG is enabled, but SSH transport policy blocks automation access.",
+  "faults": [
+    {
+      "device": "EDGE1",
+      "fault": "VTY transport is restricted incorrectly and does not allow SSH.",
+      "fix": "Restore SSH-capable VTY transport and local credentials."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|restconf|netconf",
+    "show ip interface brief",
+    "show ip ospf neighbor",
+    "show running-config | section line vty"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "NETCONF",
+    "Automation"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended NETCONF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "VTY transport is restricted incorrectly and does not allow SSH.",
+    "fix_summary": "Restore SSH-capable VTY transport and local credentials.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|restconf|netconf",
+      "show ip interface brief",
+      "show ip ospf neighbor",
+      "show running-config | section line vty"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "device-access",
+    "encor",
+    "netconf",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "NETCONF",
+    "NETCONF Blocked by VTY Transport",
+    "auto_workflow_netconf_blocked_by_vty"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

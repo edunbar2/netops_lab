@@ -1,0 +1,16 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.interfaces.0.lines.0",
+      "value": "ip nat inside"
+    },
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.interfaces.1.lines.0",
+      "value": "ip nat outside"
+    }
+  ]
+}

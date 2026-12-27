@@ -1,0 +1,16 @@
+{
+  "data_patches": [
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "speed 10"
+    },
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "duplex half"
+    }
+  ]
+}

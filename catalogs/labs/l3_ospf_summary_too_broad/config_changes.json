@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1_ABR",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines.0",
+      "value": "area 10 range 10.0.0.0 255.0.0.0"
+    }
+  ]
+}

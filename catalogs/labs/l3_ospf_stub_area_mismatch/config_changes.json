@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3_AREA10",
+      "action": "append",
+      "path": "vars.ospf_processes.0.lines",
+      "value": "area 10 stub"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf cost 500"
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "description": "Advanced routing topology for route redistribution, route filtering, summarization, default origination, administrative distance, and path-selection troubleshooting. Legacy IOSv variant.",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "technology_domains": [
+    "Advanced Routing",
+    "Infrastructure"
+  ],
+  "difficulty_band": "advanced",
+  "vars": {},
+  "nodes": {
+    "R1_CORE": {
+      "template": "iosv",
+      "role": "core_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R2_EDGE",
+            "ip": "10.140.12.1/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R3_DIST",
+            "ip": "10.140.13.1/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "CORE loopback",
+            "ip": "10.140.1.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.140.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": [
+          "ip route 10.140.200.0 255.255.255.0 10.140.12.2"
+        ]
+      }
+    },
+    "R2_EDGE": {
+      "template": "iosv",
+      "role": "edge_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -350,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1_CORE",
+            "ip": "10.140.12.2/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to ISP",
+            "ip": "203.0.113.2/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "EDGE loopback",
+            "ip": "10.140.2.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.140.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": [
+          "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+          "router ospf 10\n default-information originate",
+          "router bgp 65010\n bgp log-neighbor-changes\n neighbor 203.0.113.1 remote-as 65000\n network 10.140.2.2 mask 255.255.255.255\n redistribute ospf 10"
+        ]
+      }
+    },
+    "R3_DIST": {
+      "template": "iosv",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1_CORE",
+            "ip": "10.140.13.2/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R4_BRANCH",
+            "ip": "10.140.34.1/30"
+          },
+          {
+            "name": "Gi0/2",
+            "description": "summary LAN A",
+            "ip": "10.140.100.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "DIST loopback",
+            "ip": "10.140.3.3/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "networks": [
+              "10.140.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": [
+          "router ospf 10\n area 0 range 10.140.100.0 255.255.252.0"
+        ]
+      }
+    },
+    "R4_BRANCH": {
+      "template": "iosv",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": 100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R3_DIST",
+            "ip": "10.140.34.2/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "branch LAN",
+            "ip": "10.140.200.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "BRANCH loopback",
+            "ip": "10.140.4.4/32"
+          },
+          {
+            "name": "Loopback10",
+            "description": "branch service 10",
+            "ip": "10.140.201.1/24"
+          },
+          {
+            "name": "Loopback11",
+            "description": "branch service 11",
+            "ip": "10.140.202.1/24"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "4.4.4.4",
+            "networks": [
+              "10.140.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": [
+          "router ospf 10\n redistribute connected subnets route-map CONNECTED-TO-OSPF",
+          "ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24\nip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24\nip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24",
+          "route-map CONNECTED-TO-OSPF permit 10\n match ip address prefix-list BRANCH_CONNECTED"
+        ]
+      }
+    },
+    "ISP": {
+      "template": "iosv",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": -350,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R2_EDGE",
+            "ip": "203.0.113.1/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "internet test net",
+            "ip": "198.51.100.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "ISP loopback",
+            "ip": "9.9.9.9/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "9.9.9.9",
+            "networks": [
+              "10.140.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": [
+          "router bgp 65000\n bgp log-neighbor-changes\n neighbor 203.0.113.2 remote-as 65010\n network 198.51.100.0 mask 255.255.255.0"
+        ]
+      }
+    },
+    "BRANCH_PC": {
+      "template": "host",
+      "role": "branch_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 650,
+      "y": 100,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.140.200.100/24",
+        "gateway": "10.140.200.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "INTERNET_HOST": {
+      "template": "host",
+      "role": "internet_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 650,
+      "y": -350,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "198.51.100.100/24",
+        "gateway": "198.51.100.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1_CORE",
+      "a_adapter": 0,
+      "b": "R2_EDGE",
+      "b_adapter": 0,
+      "label": "R1_CORE Gi0/0 <-> R2_EDGE Gi0/0"
+    },
+    {
+      "a": "R1_CORE",
+      "a_adapter": 1,
+      "b": "R3_DIST",
+      "b_adapter": 0,
+      "label": "R1_CORE Gi0/1 <-> R3_DIST Gi0/0"
+    },
+    {
+      "a": "R3_DIST",
+      "a_adapter": 1,
+      "b": "R4_BRANCH",
+      "b_adapter": 0,
+      "label": "R3_DIST Gi0/1 <-> R4_BRANCH Gi0/0"
+    },
+    {
+      "a": "R2_EDGE",
+      "a_adapter": 1,
+      "b": "ISP",
+      "b_adapter": 0,
+      "label": "R2_EDGE Gi0/1 <-> ISP Gi0/0"
+    },
+    {
+      "a": "R4_BRANCH",
+      "a_adapter": 1,
+      "b": "BRANCH_PC",
+      "b_adapter": 0,
+      "label": "R4_BRANCH Gi0/1 <-> BRANCH_PC"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 1,
+      "b": "INTERNET_HOST",
+      "b_adapter": 0,
+      "label": "ISP Gi0/1 <-> INTERNET_HOST"
+    }
+  ]
+}

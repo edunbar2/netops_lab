@@ -1,0 +1,13 @@
+{
+  "title": "GRE Recursive Routing (IOSv/IOSvL2 Legacy)",
+  "topology": "gre_branch_wan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    4,
+    2,
+    "GRE",
+    "GRE Recursive Routing (IOSv/IOSvL2 Legacy)",
+    "virt_gre_recursive_routing_iosv"
+  ]
+}

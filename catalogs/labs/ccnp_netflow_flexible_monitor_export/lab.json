@@ -1,0 +1,106 @@
+{
+  "concept_id": "ccnp_netflow_flexible_monitor_export",
+  "title": "CCNP Guided Build: Flexible NetFlow Monitor and Export",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "NetFlow",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 45,
+  "symptom": "Configure Flexible NetFlow records, monitors, exporters, and interface attachment so traffic flows are observed and exported.",
+  "requirements": [
+    "On R1, create the flow record IPV4-FLOW. Its keys are source address, destination address, protocol, source port and destination port. Collect the byte and packet counters.",
+    "Create the flow exporter COLLECTOR to 10.70.100.50, UDP port 2055, sourced from Ethernet0/2.",
+    "Create the flow monitor IPV4-MON with that record and exporter.",
+    "Apply the monitor inbound on Ethernet0/0 and Ethernet0/2.",
+    "Generate traffic and verify the flow cache and the exporter statistics."
+  ],
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 has no Flexible NetFlow configuration, so no flows are observed or exported.",
+      "fix": "Create the record, exporter and monitor on R1, and apply the monitor inbound on Ethernet0/0 and Ethernet0/2."
+    }
+  ],
+  "verification": [
+    "show flow record IPV4-FLOW",
+    "show flow exporter COLLECTOR statistics",
+    "show flow monitor IPV4-MON",
+    "show flow monitor IPV4-MON cache",
+    "show flow interface"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "NetFlow",
+    "Configuration"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with show flow record to verify match fields before attaching the monitor.",
+    "Confirm exporter destination, source interface, UDP port, and version before expecting collector visibility.",
+    "Attach the monitor in the direction where lab traffic actually crosses the interface."
+  ],
+  "expected_results": [
+    "The record, exporter and monitor exist and reference each other.",
+    "The monitor is attached inbound on both interfaces.",
+    "The cache shows flows between APP_HOST (10.70.20.100) and COLLECTOR (10.70.100.50) in both directions.",
+    "The exporter statistics count sent packets without errors."
+  ],
+  "answer_key": {
+    "root_cause": "R1 has no flow record, exporter or monitor.",
+    "fix_summary": "Create all three, link the record and exporter to the monitor, and apply the monitor inbound on Ethernet0/0 and Ethernet0/2.",
+    "verification": [
+      "show flow record IPV4-FLOW",
+      "show flow exporter COLLECTOR statistics",
+      "show flow monitor IPV4-MON",
+      "show flow monitor IPV4-MON cache"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccnp",
+    "netflow",
+    "assurance",
+    "telemetry",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "NetFlow",
+    "CCNP Guided Build: Flexible NetFlow Monitor and Export",
+    "ccnp_netflow_flexible_monitor_export"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "A complete monitor that is never applied to an interface will not collect usable flow data.",
+    "Exporter reachability and source selection matter as much as record syntax.",
+    "Choose match fields that answer the lab question instead of collecting unrelated counters only."
+  ]
+}

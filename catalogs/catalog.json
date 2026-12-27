@@ -1,0 +1,167 @@
+{
+  "schema_version": 4,
+  "description": "NetOps Labs 4.0 catalog. Study paths are the primary organization model; exam alignment remains as secondary metadata for certification-oriented practice.",
+  "config_template_dirs": [
+    "../config_templates",
+    "config_templates"
+  ],
+  "qa_policy": {
+    "required_fields": [
+      "title",
+      "topology",
+      "exam_blueprints",
+      "domain",
+      "topic",
+      "difficulty",
+      "lab_type",
+      "symptom",
+      "faults",
+      "verification",
+      "hints",
+      "expected_results",
+      "answer_key",
+      "concept_id"
+    ],
+    "skill_check_required_fields": [
+      "requirements",
+      "grading_criteria"
+    ],
+    "variant_suffixes": [
+      "_iosv",
+      "_iol"
+    ],
+    "unique_count_field": "concept_id"
+  },
+  "encor-skill-checks": {
+    "title": "ENCOR Skill Checks",
+    "description": "Configure-from-requirements ENCOR skill checks covering IPv6, dual-stack, OSPF, EIGRP, BGP, QoS, security, automation/assurance, and an enterprise WAN capstone.",
+    "steps": [
+      {
+        "title": "IPv6 foundation",
+        "objective": "Configure baseline IPv6 routing and verification.",
+        "scenario_ids": [
+          "skill_encor_ipv6_foundation"
+        ]
+      },
+      {
+        "title": "Dual-stack campus",
+        "objective": "Operate IPv4 and IPv6 control planes side by side.",
+        "scenario_ids": [
+          "skill_encor_dual_stack_campus"
+        ]
+      },
+      {
+        "title": "Advanced OSPF",
+        "objective": "Configure multi-area OSPF from requirements.",
+        "scenario_ids": [
+          "skill_encor_ospf_multi_area_advanced"
+        ]
+      },
+      {
+        "title": "EIGRP advanced routing",
+        "objective": "Configure named EIGRP and branch reachability.",
+        "scenario_ids": [
+          "skill_encor_eigrp_advanced"
+        ]
+      },
+      {
+        "title": "BGP edge routing",
+        "objective": "Configure enterprise edge BGP and controlled advertisement.",
+        "scenario_ids": [
+          "skill_encor_bgp_edge"
+        ]
+      },
+      {
+        "title": "QoS trust boundary",
+        "objective": "Configure access trust boundaries and WAN QoS policy.",
+        "scenario_ids": [
+          "skill_encor_qos_trust_boundary"
+        ]
+      },
+      {
+        "title": "Security edge policy",
+        "objective": "Configure IOS and ASAv edge-security behavior.",
+        "scenario_ids": [
+          "skill_encor_security_edge"
+        ]
+      },
+      {
+        "title": "Automation and assurance",
+        "objective": "Use structured outputs and telemetry to complete an operational workflow.",
+        "scenario_ids": [
+          "skill_encor_automation_assurance"
+        ]
+      },
+      {
+        "title": "Enterprise WAN capstone",
+        "objective": "Configure HQ, field offices, ISP transit, and partner reachability.",
+        "scenario_ids": [
+          "skill_encor_enterprise_wan_capstone"
+        ]
+      }
+    ]
+  },
+  "tagging_policy": {
+    "description": "Tags are normalized search/filter labels for GUI lab discovery. Exam tags remain separate and should not be used only to indicate conceptual overlap.",
+    "ccna_prefix_rule": "Scenarios beginning with ccna_ are CCNA-only and should not be included in ENCOR study paths.",
+    "study_plan_order": "Study plans should follow exam domain order first, then difficulty/progression, then topic/title.",
+    "difficulty_order": {
+      "intro": 1,
+      "easy": 2,
+      "medium": 3,
+      "hard": 4,
+      "capstone": 5
+    },
+    "lab_type_order": {
+      "interpretation": 1,
+      "troubleshooting": 2,
+      "skill-check": 3
+    },
+    "domain_order": {
+      "CCNA": {
+        "Network Fundamentals": 1,
+        "Network Access": 2,
+        "IP Connectivity": 3,
+        "IP Services": 4,
+        "Security Fundamentals": 5,
+        "Automation and Programmability": 6,
+        "Skill Check": 7
+      },
+      "ENCOR": {
+        "Architecture": 1,
+        "Virtualization": 2,
+        "Infrastructure": 3,
+        "Network Assurance": 4,
+        "Security": 5,
+        "Automation": 6,
+        "Skill Check": 7
+      },
+      "ENARSI": {
+        "Infrastructure": 1,
+        "Skill Check": 2
+      }
+    }
+  },
+  "study_paths": {
+    "ccna-foundations": {
+      "name": "CCNA Foundations",
+      "description": "Entry-level networking practice and CCNA-aligned fundamentals."
+    },
+    "ccnp-enterprise": {
+      "name": "CCNP Enterprise",
+      "description": "Advanced enterprise networking practice aligned with CCNP Enterprise objectives."
+    },
+    "secure-enclave-networking": {
+      "name": "Secure Enclave Networking",
+      "description": "Controlled-environment network operations practice focused on access-layer controls, management-plane restrictions, audit readiness, and secure baseline validation. Legacy variants remain available for compatibility and vulnerability-recognition practice."
+    },
+    "rhel9-operations": {
+      "name": "RHEL9 Operations",
+      "description": "Practical RHEL9 administration and troubleshooting labs."
+    },
+    "network-troubleshooting": {
+      "name": "Network Troubleshooting",
+      "description": "Curated incident-style troubleshooting practice across routing, services, assurance, and security controls."
+    }
+  }
+}

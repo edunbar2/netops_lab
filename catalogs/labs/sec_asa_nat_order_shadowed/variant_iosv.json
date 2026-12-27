@@ -1,0 +1,13 @@
+{
+  "title": "ASAv NAT Rule Shadowed by Broad Dynamic NAT (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "ASAv",
+    "ASAv NAT Rule Shadowed by Broad Dynamic NAT (IOSv Legacy)",
+    "sec_asa_nat_order_shadowed_iosv"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "concept_id": "ccnp_bgp_ebgp_ibgp_localpref_med",
+  "title": "CCNP Guided Build: eBGP/iBGP with Local Preference and MED",
+  "topology": "enterprise_wan_isp",
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 55,
+  "symptom": "Configure eBGP/iBGP reachability with local preference and MED policy so the lab AS selects and advertises the intended BGP paths.",
+  "requirements": [
+    "Company A is AS 65100. Peer COMPA_EDGE1 with ISP1 (198.51.100.5) and COMPA_EDGE2 with ISP2 (198.51.100.17). Both ISP routers are in AS 65000.",
+    "Peer COMPA_EDGE1 and COMPA_EDGE2 with iBGP between their Loopback0 addresses (10.255.10.1 and 10.255.10.2), and use next-hop-self.",
+    "Advertise 10.10.10.0/24 from both edges.",
+    "Set local preference 200 on routes from ISP1 and 100 on routes from ISP2, so that COMPA_EDGE1 is the primary exit.",
+    "Send MED 50 to ISP1 and MED 100 to ISP2, so that return traffic prefers COMPA_EDGE1.",
+    "Prove best path selection and failover."
+  ],
+  "faults": [
+    {
+      "device": "COMPA_EDGE1",
+      "fault": "BGP is not configured on COMPA_EDGE1 or COMPA_EDGE2, so Company A has no peering and no path policy.",
+      "fix": "Configure eBGP to each ISP router, iBGP between the edges, and route maps for local preference and MED."
+    }
+  ],
+  "verification": [
+    "show ip bgp summary",
+    "show ip bgp",
+    "show ip bgp 10.20.20.0",
+    "show ip bgp 10.10.10.0",
+    "show ip route bgp"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "BGP",
+    "Configuration"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Use show ip bgp summary before policy work so neighbor state problems are not mistaken for path-selection problems.",
+    "Apply local preference inbound toward the lab AS where outbound exit choice is decided.",
+    "Check show ip bgp attributes after each route-map change to confirm local preference and MED are attached to the expected prefixes."
+  ],
+  "expected_results": [
+    "Each edge has one eBGP and one iBGP session in the Established state.",
+    "On both edges, the best path to 10.20.20.0/24 has local preference 200 and leaves through COMPA_EDGE1.",
+    "ISP1 and ISP2 both choose the path to 10.10.10.0/24 with MED 50.",
+    "When the ISP1 link fails, traffic uses COMPA_EDGE2, and it returns to COMPA_EDGE1 after recovery."
+  ],
+  "answer_key": {
+    "root_cause": "Company A's edge routers have no BGP configuration.",
+    "fix_summary": "Configure eBGP and iBGP on both edges, advertise 10.10.10.0/24, set local preference with inbound route maps, and set MED with outbound route maps.",
+    "verification": [
+      "show ip bgp summary",
+      "show ip bgp",
+      "show ip bgp 10.20.20.0",
+      "show ip bgp 10.10.10.0"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENARSI",
+  "tags": [
+    "ccnp",
+    "bgp",
+    "ebgp",
+    "ibgp",
+    "localpref",
+    "med",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "BGP",
+    "CCNP Guided Build: eBGP/iBGP with Local Preference and MED",
+    "ccnp_bgp_ebgp_ibgp_localpref_med"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Local preference is evaluated inside the AS and is usually set on inbound updates from exits.",
+    "MED is shared toward neighboring AS paths and only matters when the compared paths are otherwise eligible.",
+    "A route-map applied in the wrong neighbor direction can look syntactically correct while leaving best-path selection unchanged."
+  ]
+}

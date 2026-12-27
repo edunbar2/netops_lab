@@ -1,0 +1,94 @@
+{
+  "concept_id": "ccna_na_lacp_basic_mismatch",
+  "title": "CCNA Network Access: Basic LACP Mismatch",
+  "topology": "ccna_two_switch_lacp",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Access",
+  "topic": "EtherChannel",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The two links between SW1 and SW2 should form one LACP EtherChannel, but it does not come up as an LACP bundle.",
+  "faults": [
+    {
+      "device": "SW2",
+      "fault": "SW2 uses channel-group mode on for Gi0/1 and Gi0/2, while SW1 uses LACP mode active.",
+      "fix": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up. Wait about 30 seconds before the final pings."
+    }
+  ],
+  "verification": [
+    "show etherchannel summary",
+    "show lacp neighbor",
+    "show running-config interface Gi0/1",
+    "show interfaces status err-disabled"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Compare the channel-group mode of the member ports on both switches.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "show etherchannel summary lists Port-channel1 as LACP and in use on both switches, with both ports bundled.",
+    "PC1 and PC2 can ping each other and 192.168.10.1."
+  ],
+  "answer_key": {
+    "root_cause": "SW2 uses channel-group mode on for Gi0/1 and Gi0/2, while SW1 uses LACP mode active.",
+    "fix_summary": "On SW2, enter no channel-group on Gi0/1 and Gi0/2, then channel-group 1 mode active on both. If a port is err-disabled, shut it down and bring it back up. Wait about 30 seconds before the final pings.",
+    "verification": [
+      "show etherchannel summary",
+      "show lacp neighbor",
+      "show running-config interface Gi0/1",
+      "show interfaces status err-disabled"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "EtherChannel",
+    "Network Access"
+  ],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "etherchannel",
+    "nat",
+    "network-access",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "EtherChannel",
+    "CCNA Network Access: Basic LACP Mismatch",
+    "ccna_na_lacp_basic_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

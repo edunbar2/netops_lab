@@ -1,0 +1,106 @@
+{
+  "concept_id": "skill_ccna_access_edge_basic",
+  "title": "Skill Check CCNA: Access Edge Basics",
+  "topology": "access_edge_services_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "easy",
+  "lab_type": "skill-check",
+  "estimated_minutes": 30,
+  "symptom": "Configure a basic access edge from starter requirements rather than fixing a single prebuilt fault.",
+  "requirements": [
+    "Configure access VLANs for user, voice, and management traffic.",
+    "Configure trusted uplinks and untrusted access ports.",
+    "Enable PortFast and BPDU Guard on endpoint-facing ports.",
+    "Configure basic port security on the user/phone ports.",
+    "Verify the user endpoint, phone endpoint, and DHCP/server segment can reach their gateways."
+  ],
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "Starter configuration removes access-edge services.",
+      "fix": "Implement the listed requirements and verify endpoint reachability/security features."
+    }
+  ],
+  "verification": [
+    "show vlan brief",
+    "show interfaces trunk",
+    "show spanning-tree interface detail",
+    "show port-security interface",
+    "show ip dhcp snooping"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Read all requirements before configuring any device.",
+    "Build a simple reachability matrix and configure the control plane before adding policy features.",
+    "Use the verification commands to prove each requirement instead of relying on a single ping."
+  ],
+  "expected_results": [
+    "All stated requirements are configured.",
+    "Required endpoints/subnets have reachability according to the lab requirements.",
+    "Verification commands show the intended stable state."
+  ],
+  "answer_key": {
+    "root_cause": "Starter configuration removes access-edge services.",
+    "fix_summary": "Implement the listed requirements and verify endpoint reachability/security features.",
+    "verification": [
+      "show vlan brief",
+      "show interfaces trunk",
+      "show spanning-tree interface detail",
+      "show port-security interface",
+      "show ip dhcp snooping"
+    ]
+  },
+  "grading_criteria": [
+    "Requirement met: Configure access VLANs for user, voice, and management traffic.",
+    "Requirement met: Configure trusted uplinks and untrusted access ports.",
+    "Requirement met: Enable PortFast and BPDU Guard on endpoint-facing ports.",
+    "Requirement met: Configure basic port security on the user/phone ports.",
+    "Requirement met: Verify the user endpoint, phone endpoint, and DHCP/server segment can reach their gateways."
+  ],
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    2,
+    3,
+    "Skill Check",
+    "Skill Check CCNA: Access Edge Basics",
+    "skill_ccna_access_edge_basic"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "title": "CCNA IP Services: NAT Inside/Outside Swapped (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "verification": [
+    "show ip nat statistics",
+    "show running-config interface Gi0/0",
+    "show running-config interface Gi0/1",
+    "ping 198.51.100.100"
+  ],
+  "answer_key": {
+    "root_cause": "NAT inside/outside roles are applied to the wrong interfaces.",
+    "fix_summary": "Set inside on the LAN interface and outside on the ISP-facing interface.",
+    "verification": [
+      "show ip nat statistics",
+      "show running-config interface Gi0/0",
+      "show running-config interface Gi0/1",
+      "ping 198.51.100.100"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NAT",
+    "CCNA IP Services: NAT Inside/Outside Swapped (IOSv Legacy)",
+    "ccna_svc_nat_inside_outside_swapped_iosv"
+  ]
+}

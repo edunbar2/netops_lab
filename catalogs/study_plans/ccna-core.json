@@ -1,0 +1,52 @@
+{
+  "title": "CCNA Core Starter Path",
+  "description": "A short starter path through foundational CCNA troubleshooting labs.",
+  "steps": [
+    {
+      "title": "Fundamentals and endpoint reachability",
+      "objective": "Practice interface state and host addressing basics.",
+      "scenario_ids": [
+        "ccna_nf_interface_shutdown",
+        "ccna_nf_wrong_default_gateway",
+        "ccna_nf_wrong_subnet_mask"
+      ]
+    },
+    {
+      "title": "Network access basics",
+      "objective": "Practice VLAN, trunk, and access-port basics.",
+      "scenario_ids": [
+        "ccna_na_access_vlan_wrong",
+        "ccna_na_trunk_mode_missing",
+        "ccna_na_portfast_missing"
+      ]
+    },
+    {
+      "title": "IP connectivity basics",
+      "objective": "Practice static routing and single-area OSPF fundamentals.",
+      "scenario_ids": [
+        "ccna_ip_static_route_missing",
+        "ccna_ip_static_route_wrong_next_hop",
+        "ccna_ip_ospf_network_missing"
+      ]
+    },
+    {
+      "title": "Services, security, and automation basics",
+      "objective": "Practice common CCNA services, device access, and JSON interpretation.",
+      "scenario_ids": [
+        "ccna_svc_pat_overload_missing",
+        "ccna_sec_vty_telnet_enabled",
+        "ccna_auto_json_invalid"
+      ]
+    },
+    {
+      "title": "Security and services completion",
+      "objective": "Practice DHCP, SSH, Layer 2 security, and REST interpretation basics.",
+      "scenario_ids": [
+        "ccna_svc_dhcp_pool_wrong_gateway",
+        "ccna_svc_ssh_transport_missing",
+        "ccna_sec_port_security_shutdown_easy",
+        "ccna_auto_crud_mapping"
+      ]
+    }
+  ]
+}

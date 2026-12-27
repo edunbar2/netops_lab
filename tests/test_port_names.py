@@ -42,7 +42,7 @@ def port_names(value):
 class PortNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
+        cls.catalog = load_catalog(str(APP_DIR / "catalogs"))
 
     def assert_ports_exist(self, value, templates, where):
         allowed = "|".join(PORTS_BY_TEMPLATE[key] for key in sorted(templates) if key in PORTS_BY_TEMPLATE)

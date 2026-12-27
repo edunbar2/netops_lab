@@ -1,0 +1,113 @@
+{
+  "concept_id": "rhel9_chrony_ntp_hardening_and_drift_validation",
+  "title": "RHEL9 Guided Build: chrony NTP Hardening and Drift Validation",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Operations",
+  "difficulty": "beginner",
+  "lab_type": "build",
+  "estimated_minutes": 25,
+  "symptom": "Standardize secure time synchronization and verify offset stability for operations and logging accuracy.",
+  "requirements": [
+    "The only approved time source is GW1 (10.150.50.1).",
+    "Remove every other server or pool line from /etc/chrony.conf.",
+    "Add GW1 as a server with the iburst option.",
+    "Enable chronyd at boot and start it.",
+    "Verify the selected source and the offset, and check both again after a service restart."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "chronyd is disabled, and /etc/chrony.conf points to an unapproved, unreachable server (198.51.100.123).",
+      "fix": "Replace the source with GW1 (10.150.50.1), then enable and start chronyd."
+    }
+  ],
+  "verification": [
+    "chronyc sources -v",
+    "chronyc tracking",
+    "timedatectl status",
+    "systemctl status chronyd --no-pager",
+    "grep -E '^(server|pool)' /etc/chrony.conf"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RHEL9",
+    "chrony",
+    "time-sync"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights.",
+    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: chrony."
+  ],
+  "hints": [
+    "Check both source reachability and current selected source.",
+    "Tracking output provides offset and root dispersion evidence.",
+    "Restart chronyd once after config edits to confirm startup cleanliness."
+  ],
+  "expected_results": [
+    "chronyd is enabled and active.",
+    "chronyc sources lists only 10.150.50.1, marked with ^*.",
+    "chronyc tracking shows a normal leap status and a small offset.",
+    "timedatectl reports that the system clock is synchronized."
+  ],
+  "answer_key": {
+    "root_cause": "The time service is disabled and configured with an unapproved source.",
+    "fix_summary": "Replace the source lines with server 10.150.50.1 iburst, and enable and restart chronyd.",
+    "verification": [
+      "chronyc sources -v",
+      "chronyc tracking",
+      "timedatectl status",
+      "systemctl status chronyd --no-pager"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Step 3 RHEL9 Operations expansion lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "rhel9",
+    "chrony",
+    "ntp",
+    "time-sync",
+    "operations",
+    "build"
+  ],
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "Linux Operations",
+    "RHEL9 Guided Build: chrony NTP Hardening and Drift Validation",
+    "rhel9_chrony_ntp_hardening_and_drift_validation"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Source reachability can lag briefly after restart—recheck before concluding failure.",
+    "Capture both source list and tracking output for complete evidence."
+  ]
+}

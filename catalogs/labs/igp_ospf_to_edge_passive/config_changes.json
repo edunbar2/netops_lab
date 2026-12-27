@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "COMPA_EDGE2",
+      "action": "set",
+      "path": "vars.ospf_processes.0.networks.0",
+      "value": "10.100.0.0 0.0.0.3 area 0"
+    }
+  ]
+}

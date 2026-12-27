@@ -1,0 +1,101 @@
+{
+  "title": "OSPF Suboptimal Path",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "OSPF",
+  "difficulty": "medium",
+  "symptom": "Traffic from DIST1 prefers an unexpected core path even though both uplinks are available.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Gi0/0 has an artificially high OSPF cost.",
+      "fix": "Remove ip ospf cost 500 under Gi0/0."
+    }
+  ],
+  "verification": [
+    "show ip route 10.255.1.1",
+    "show ip ospf interface Gi0/0",
+    "show ip ospf interface Gi0/1"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l3_ospf_cost_suboptimal",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "OSPF",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "Gi0/0 has an artificially high OSPF cost.",
+    "fix_summary": "Remove ip ospf cost 500 under Gi0/0.",
+    "verification": [
+      "show ip route 10.255.1.1",
+      "show ip ospf interface Gi0/0",
+      "show ip ospf interface Gi0/1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "nat",
+    "ospf",
+    "qos",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPF",
+    "OSPF Suboptimal Path",
+    "l3_ospf_cost_suboptimal"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ]
+}

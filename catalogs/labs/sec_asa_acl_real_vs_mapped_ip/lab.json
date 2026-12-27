@@ -1,0 +1,95 @@
+{
+  "concept_id": "sec_asa_acl_real_vs_mapped_ip",
+  "title": "ASAv Outside ACL Uses Mapped Instead of Real IP",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "Static NAT exists for the DMZ server, but outside HTTPS access is denied by the outside ACL.",
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "The outside ACL permits the public address 203.0.113.100 instead of the real address of DMZ_WEB.",
+      "fix": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443."
+    }
+  ],
+  "verification": [
+    "show access-list",
+    "show access-group",
+    "show nat detail",
+    "show route",
+    "show service-policy",
+    "show running-config object",
+    "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ASAv",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ASAv behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "The outside ACL permits the public address 203.0.113.100 instead of the real address of DMZ_WEB.",
+    "fix_summary": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443.",
+    "verification": [
+      "show access-list",
+      "show access-group",
+      "show nat detail",
+      "show route",
+      "show service-policy",
+      "show running-config object",
+      "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "asav",
+    "encor",
+    "nat",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ASAv",
+    "ASAv Outside ACL Uses Mapped Instead of Real IP",
+    "sec_asa_acl_real_vs_mapped_ip"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

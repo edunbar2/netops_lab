@@ -1,0 +1,56 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": [
+        "ip sla 101\n udp-jitter 10.100.12.2 16384 num-packets 20\n frequency 30\nip sla schedule 101 life forever start-time now\nip sla 102\n tcp-connect 10.100.12.2 443 control disable\n timeout 5000\n frequency 30\nip sla schedule 102 life forever start-time now\nip sla 103\n icmp-echo 10.100.12.2\n frequency 30\nip sla schedule 103 life forever start-time now"
+      ]
+    },
+    {
+      "device": "WAN1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": [
+        "ip sla responder"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": [
+        "ip sla 101\n udp-jitter 10.100.12.2 16384 num-packets 20\n frequency 30\nip sla schedule 101 life forever start-time now\nip sla 102\n tcp-connect 10.100.12.2 443 control disable\n timeout 5000\n frequency 30\nip sla schedule 102 life forever start-time now\nip sla 103\n icmp-echo 10.100.12.2\n frequency 30\nip sla schedule 103 life forever start-time now"
+      ]
+    },
+    {
+      "device": "WAN1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": [
+        "ip sla responder"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip access-list extended VOICE-TRAFFIC\n permit udp any any range 16384 32767\n!\nip access-list extended CRITICAL-TRAFFIC\n permit tcp any any eq 443\n!\nclass-map match-any VOICE\n match access-group name VOICE-TRAFFIC\nclass-map match-any CRITICAL-DATA\n match access-group name CRITICAL-TRAFFIC\n!\npolicy-map WAN-EDGE-OUT\n class VOICE\n  priority percent 20\n  set dscp ef\n class CRITICAL-DATA\n  bandwidth percent 30\n  set dscp af31\n class class-default\n  fair-queue\n  set dscp default\n!\ninterface Ethernet0/0\n service-policy output WAN-EDGE-OUT"
+    }
+  ]
+}

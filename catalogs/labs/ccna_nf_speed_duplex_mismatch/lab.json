@@ -1,0 +1,89 @@
+{
+  "concept_id": "ccna_nf_speed_duplex_mismatch",
+  "title": "CCNA Fundamentals: Speed/Duplex Mismatch",
+  "topology": "ccna_small_switched_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Fundamentals",
+  "topic": "Interfaces",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "A user reports poor performance and interface errors on an access port.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "The access port has hard-coded speed/duplex settings that do not match the expected auto negotiation.",
+      "fix": "Restore appropriate speed/duplex settings or make both sides consistent."
+    }
+  ],
+  "verification": [
+    "show interfaces Ethernet0/1",
+    "show interfaces status",
+    "show running-config interface Ethernet0/1"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The access port has hard-coded speed/duplex settings that do not match the expected auto negotiation.",
+    "fix_summary": "Restore appropriate speed/duplex settings or make both sides consistent.",
+    "verification": [
+      "show interfaces Ethernet0/1",
+      "show interfaces status",
+      "show running-config interface Ethernet0/1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Interfaces",
+    "Network Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "fundamentals",
+    "interfaces",
+    "network-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    1,
+    2,
+    2,
+    "Interfaces",
+    "CCNA Fundamentals: Speed/Duplex Mismatch",
+    "ccna_nf_speed_duplex_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

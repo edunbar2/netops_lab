@@ -1,0 +1,13 @@
+{
+  "title": "OSPF Distribute List Blocks Route Install (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "Route Filtering",
+    "OSPF Distribute List Blocks Route Install (IOSv Legacy)",
+    "adv_route_ospf_distribute_list_blocks_iosv"
+  ]
+}

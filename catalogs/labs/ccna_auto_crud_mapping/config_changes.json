@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.rest_task",
+      "value": "Map these operations: Create=?, Read=?, Update=?, Delete=?. Proposed: Create=GET, Read=POST, Update=DELETE, Delete=PATCH."
+    }
+  ]
+}

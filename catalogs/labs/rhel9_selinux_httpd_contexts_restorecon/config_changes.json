@@ -1,0 +1,52 @@
+{
+  "data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "httpd",
+        "policycoreutils-python-utils"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo mkdir -p /srv/labsite\necho 'SELinux lab page' | sudo tee /srv/labsite/index.html >/dev/null",
+        "sudo tee /etc/httpd/conf.d/labsite.conf >/dev/null <<'EOF'\nDocumentRoot \"/srv/labsite\"\n<Directory \"/srv/labsite\">\n  Require all granted\n</Directory>\nEOF",
+        "sudo setenforce 1\nsudo semanage fcontext -d '/srv/labsite(/.*)?' 2>/dev/null || true\nsudo chcon -R -t user_home_t /srv/labsite\nsudo systemctl enable httpd\nsudo systemctl restart httpd"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "httpd",
+        "policycoreutils-python-utils"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo mkdir -p /srv/labsite\necho 'SELinux lab page' | sudo tee /srv/labsite/index.html >/dev/null",
+        "sudo tee /etc/httpd/conf.d/labsite.conf >/dev/null <<'EOF'\nDocumentRoot \"/srv/labsite\"\n<Directory \"/srv/labsite\">\n  Require all granted\n</Directory>\nEOF",
+        "sudo setenforce 1\nsudo semanage fcontext -d '/srv/labsite(/.*)?' 2>/dev/null || true\nsudo chcon -R -t user_home_t /srv/labsite\nsudo systemctl enable httpd\nsudo systemctl restart httpd"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.solution_commands",
+      "value": [
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/labsite(/.*)?'\nsudo restorecon -Rv /srv/labsite"
+      ]
+    }
+  ]
+}

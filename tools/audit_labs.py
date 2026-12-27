@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Set
 
 APP_DIR = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(APP_DIR))
+from netops_labs.catalog.storage import read_catalog  # noqa: E402
 
 
 def is_iou_template(template: Dict[str, Any]) -> bool:
@@ -115,13 +119,13 @@ def audit_scenario(sid: str, scenario: Dict[str, Any], catalog: Dict[str, Any], 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit generated lab consistency without contacting GNS3.")
-    parser.add_argument("--catalog", default=str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
+    parser.add_argument("--catalog", default=str(APP_DIR / "catalogs"))
     parser.add_argument("--host-type", default="alpine", choices=["alpine", "rhel9", "vpcs"])
     parser.add_argument("--json", action="store_true", help="Emit JSON instead of a text report.")
     args = parser.parse_args()
 
     catalog_path = Path(args.catalog)
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    catalog = read_catalog(catalog_path)
     scenarios = catalog.get("scenarios", {})
     issues: List[Dict[str, str]] = []
     seen_messages: Set[str] = set()

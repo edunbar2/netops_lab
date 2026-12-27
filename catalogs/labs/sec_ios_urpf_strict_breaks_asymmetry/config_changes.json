@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "interface Ethernet0/1\n ip verify unicast source reachable-via rx"
+    }
+  ]
+}

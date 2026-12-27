@@ -1,0 +1,13 @@
+{
+  "title": "RESTCONF 401 Authentication Failure (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "REST APIs",
+    "RESTCONF 401 Authentication Failure (IOL Fallback)",
+    "auto_rest_status_401_auth_failure_iol"
+  ]
+}

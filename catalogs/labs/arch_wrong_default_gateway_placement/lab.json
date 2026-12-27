@@ -1,0 +1,97 @@
+{
+  "concept_id": "arch_wrong_default_gateway_placement",
+  "title": "Architecture: Wrong Default Gateway Placement",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Architecture",
+  "topic": "Campus Design",
+  "difficulty": "medium",
+  "lab_type": "design-interpretation",
+  "estimated_minutes": 20,
+  "symptom": "The design places user default gateways inconsistently, causing avoidable traffic tromboning and unclear failure domains.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Gateway placement does not align with the distribution/access boundary expected by the design.",
+      "fix": "Place L3 gateways consistently at the distribution layer or use a clearly documented routed-access design."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip ospf neighbor",
+    "show cdp neighbors",
+    "show interfaces description",
+    "show running-config | include DESIGN FAULT"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 10,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "Campus Design",
+    "Architecture"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Campus Design behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Gateway placement does not align with the distribution/access boundary expected by the design.",
+    "fix_summary": "Place L3 gateways consistently at the distribution layer or use a clearly documented routed-access design.",
+    "verification": [
+      "show ip route",
+      "show ip ospf neighbor",
+      "show cdp neighbors",
+      "show interfaces description",
+      "show running-config | include DESIGN FAULT"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "architecture",
+    "campus-design",
+    "ccna",
+    "design-interpretation",
+    "encor",
+    "fundamentals",
+    "ipv4"
+  ],
+  "progression_rank": [
+    1,
+    3,
+    99,
+    "Campus Design",
+    "Architecture: Wrong Default Gateway Placement",
+    "arch_wrong_default_gateway_placement"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

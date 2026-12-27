@@ -1,0 +1,110 @@
+{
+  "concept_id": "ccnp_ospf_multi_area_abrs_filtering",
+  "title": "CCNP Guided Build: OSPF Multi-Area ABR Filtering",
+  "topology": "ospf_multi_area_enterprise",
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "OSPF",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 50,
+  "symptom": "Build multi-area OSPF with ABR summarization/filtering to enforce route policy between areas.",
+  "requirements": [
+    "Configure OSPF process 10 on R1_ABR (router ID 1.1.1.1) and R3_AREA10 (router ID 3.3.3.3). R2_AREA0 and R4_ASBR are already configured.",
+    "Put R1_ABR Ethernet0/0 and Loopback0 in area 0. Put R1_ABR Ethernet0/1 and all R3_AREA10 interfaces in area 10.",
+    "On R1_ABR, summarize the area 10 networks as 10.10.0.0/16 toward area 0.",
+    "On R1_ABR, stop 10.255.4.4/32 from entering area 10. Every other prefix must still enter.",
+    "Compare the route tables before and after you apply the summary and the filter."
+  ],
+  "faults": [
+    {
+      "device": "R1_ABR",
+      "fault": "OSPF is not configured on R1_ABR or R3_AREA10, so area 10 is cut off and there is no summary or filter.",
+      "fix": "Configure OSPF on both routers, then add the area 10 range and the inbound filter list on R1_ABR."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip route ospf",
+    "show ip ospf database summary",
+    "show ip ospf border-routers",
+    "show ip prefix-list"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "OSPF Multi-Area",
+    "ABR Policy",
+    "Route Summarization"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Stabilize adjacencies before applying summarization/filtering knobs.",
+    "Validate policy from downstream area perspective, not just ABR output.",
+    "Capture baseline route table before policy changes for comparison."
+  ],
+  "expected_results": [
+    "R1_ABR is FULL with R2_AREA0 and R3_AREA10.",
+    "R2_AREA0 has 10.10.0.0/16 and no longer has 10.10.10.0/24 or 10.10.3.3/32.",
+    "R3_AREA10 has no route to 10.255.4.4/32 but still has 10.20.20.0/24.",
+    "AREA10_PC can ping SERVER_PC (10.20.20.101)."
+  ],
+  "answer_key": {
+    "root_cause": "Area 10 has no OSPF configuration, and R1_ABR has no summary or filter.",
+    "fix_summary": "Configure areas 0 and 10 on R1_ABR and R3_AREA10. On R1_ABR add area 10 range 10.10.0.0 255.255.0.0, and an inbound area 10 filter list that denies 10.255.4.4/32 and permits everything else.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip route ospf",
+      "show ip ospf database summary",
+      "show ip ospf border-routers"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch B guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENARSI",
+  "tags": [
+    "ccnp",
+    "enarsi",
+    "encor",
+    "ospf",
+    "multi-area",
+    "abr",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "OSPF",
+    "CCNP Guided Build: OSPF Multi-Area ABR Filtering",
+    "ccnp_ospf_multi_area_abrs_filtering"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "ABR filtering mistakes can blackhole large route sets; validate incrementally.",
+    "Use controlled baseline snapshots to prove policy effect."
+  ]
+}

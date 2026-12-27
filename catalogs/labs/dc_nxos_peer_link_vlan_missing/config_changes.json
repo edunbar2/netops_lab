@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "NX2",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "switchport trunk allowed vlan 10"
+    }
+  ]
+}

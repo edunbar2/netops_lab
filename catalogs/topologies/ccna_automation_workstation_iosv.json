@@ -1,0 +1,69 @@
+{
+  "description": "CCNA automation interpretation topology with one router and one workstation containing JSON/API artifacts. Legacy IOSv/IOSvL2 variant.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Automation and Programmability"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "R1": {
+      "template": "iosv",
+      "role": "router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to AUTO_WS",
+            "ip": "192.168.60.1/24",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": [
+          "ip http secure-server\nip http authentication local\nusername admin privilege 15 secret admin"
+        ]
+      }
+    },
+    "AUTO_WS": {
+      "template": "host",
+      "role": "automation_workstation",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 0,
+      "y": 100,
+      "config_template_by_host_type": {
+        "alpine": "ccna_automation_workstation_setup.j2",
+        "rhel9": "ccna_automation_workstation_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.60.100/24",
+        "gateway": "192.168.60.1",
+        "dns": "1.1.1.1",
+        "device_json": "{\n  \"hostname\": \"R1\",\n  \"managementIp\": \"192.168.60.1\",\n  \"platform\": \"ios\",\n  \"interfaces\": [\n    {\n      \"name\": \"Gi0/0\",\n      \"status\": \"up\"\n    }\n  ]\n}",
+        "rest_task": "Use GET for read operations, POST to create, PUT/PATCH to update, and DELETE to remove resources.",
+        "inventory_py": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\nobj=json.loads(Path('/root/ccna/api/device.json').read_text())\nprint(f\"{obj['hostname']} {obj['managementIp']} {obj['platform']}\")\n"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "AUTO_WS",
+      "b_adapter": 0,
+      "label": "R1 E0/0 <-> AUTO_WS"
+    }
+  ]
+}

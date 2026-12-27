@@ -1,0 +1,16 @@
+{
+  "data_patches": [
+    {
+      "device": "R2",
+      "action": "append",
+      "path": "vars.interfaces.2.lines",
+      "value": "ipv6 traffic-filter USERS_V6_IN in"
+    },
+    {
+      "device": "R2",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ipv6 access-list USERS_V6_IN\n deny ipv6 2001:db8:60:20::/64 2001:db8:60:40::/64\n permit ipv6 any any"
+    }
+  ]
+}

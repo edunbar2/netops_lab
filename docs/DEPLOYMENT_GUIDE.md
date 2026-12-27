@@ -95,7 +95,7 @@ The mapping script creates `config/template_overrides.local.json`; you do not ne
 
 ```bash
 python3 tools/print_lab_requirements.py \
-  --catalog catalogs/ccnp_encor_lab_catalog.json \
+  --catalog catalogs \
   --scenario ccna_ip_static_route_missing
 ```
 
@@ -103,7 +103,7 @@ python3 tools/print_lab_requirements.py \
 
 ```bash
 python3 install/check_environment_readiness.py \
-  --catalog catalogs/ccnp_encor_lab_catalog.json \
+  --catalog catalogs \
   --template-overrides config/template_overrides.local.json
 ```
 

@@ -231,7 +231,7 @@ You are updating the GNS3 lab generator catalog.
 
 I will provide a raw JSON response from GET /v2/templates.
 
-Create a compact `templates` object for `ccnp_encor_lab_catalog.json`.
+Create a compact JSON object for `catalogs/device_templates.json`.
 
 Rules:
 - Preserve exact template_id values.

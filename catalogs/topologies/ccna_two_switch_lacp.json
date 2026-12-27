@@ -1,0 +1,260 @@
+{
+  "description": "CCNA switched LAN with two IOSvL2 switches joined by an LACP port-channel, one router gateway, and two endpoints.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Network Fundamentals",
+    "Network Access"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "R1": {
+      "template": "iol3",
+      "role": "gateway_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -150,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to SW1 access VLAN 10",
+            "ip": "192.168.10.1/24",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "SW1": {
+      "template": "iosvl2",
+      "role": "switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -150,
+      "y": 0,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to SW2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99",
+              "channel-group 1 mode active"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to SW2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99",
+              "channel-group 1 mode active"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "PC1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast"
+            ]
+          }
+        ],
+        "port_channels": [
+          {
+            "id": 1,
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99"
+            ]
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "SW2": {
+      "template": "iosvl2",
+      "role": "switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 150,
+      "y": 0,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "unused",
+            "lines": [
+              "switchport mode access"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to SW1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99",
+              "channel-group 1 mode active"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to SW1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99",
+              "channel-group 1 mode active"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "PC2",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast"
+            ]
+          }
+        ],
+        "port_channels": [
+          {
+            "id": 1,
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99"
+            ]
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -250,
+      "y": 220,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.101/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PC2": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 220,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.102/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "R1 Ethernet0/0 <-> SW1 Gi0/0"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "SW2",
+      "b_adapter": 1,
+      "label": "SW1 Gi0/1 <-> SW2 Gi0/1"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "SW2",
+      "b_adapter": 2,
+      "label": "SW1 Gi0/2 <-> SW2 Gi0/2"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 3,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/3 <-> PC1"
+    },
+    {
+      "a": "SW2",
+      "a_adapter": 3,
+      "b": "PC2",
+      "b_adapter": 0,
+      "label": "SW2 Gi0/3 <-> PC2"
+    }
+  ]
+}

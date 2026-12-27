@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: SSH Transport Missing (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    1,
+    2,
+    "SSH",
+    "CCNA IP Services: SSH Transport Missing (IOSv Legacy)",
+    "ccna_svc_ssh_transport_missing_iosv"
+  ]
+}

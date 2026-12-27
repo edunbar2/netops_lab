@@ -1,0 +1,151 @@
+{
+  "title": "ENCOR Complete Domain Sweep",
+  "description": "A longer sweep organized by ENCOR domain. Use this after the core path or for comprehensive review.",
+  "steps": [
+    {
+      "title": "Architecture",
+      "objective": "Review campus, overlay/underlay, gateway placement, and resiliency design decisions.",
+      "scenario_ids": [
+        "arch_wan_path_selection_suboptimal",
+        "arch_wrong_default_gateway_placement",
+        "arch_single_point_of_failure_access",
+        "arch_underlay_overlay_mapping_error",
+        "arch_qos_marking_at_wrong_layer"
+      ]
+    },
+    {
+      "title": "Virtualization",
+      "objective": "Troubleshoot VRF and tunnel-based segmentation/transport labs.",
+      "scenario_ids": [
+        "virt_vrf_interface_wrong",
+        "virt_vrf_route_leak_missing",
+        "virt_gre_tunnel_destination_wrong",
+        "virt_gre_recursive_routing",
+        "arch_underlay_overlay_mapping_error",
+        "ccnp_vrf_lite_mp_bgp_leak"
+      ]
+    },
+    {
+      "title": "Infrastructure",
+      "objective": "Review the largest ENCOR domain: L2, routing, IPv6, QoS, multicast, NAT, and FHRP.",
+      "scenario_ids": [
+        "bgp_wrong_remote_as",
+        "l3_ipv6_unicast_routing_missing",
+        "mcast_multicast_routing_disabled",
+        "l3_ospf_area_mismatch",
+        "qos_wan_policy_missing",
+        "l3_ospf_cost_suboptimal"
+      ]
+    },
+    {
+      "title": "Network Assurance",
+      "objective": "Verify syslog, SNMP, NetFlow, SPAN/RSPAN, IP SLA, and NTP visibility.",
+      "scenario_ids": [
+        "na_ntp_wrong_server",
+        "na_syslog_trap_level_wrong",
+        "na_syslog_wrong_host",
+        "na_netflow_exporter_wrong_destination",
+        "na_ipsla_wrong_target",
+        "na_rspan_vlan_not_remote_span",
+        "na_snmp_acl_blocks_collector"
+      ]
+    },
+    {
+      "title": "Security",
+      "objective": "Review device access, ACLs, CoPP, firewall behavior, and access-edge security controls.",
+      "scenario_ids": [
+        "svc_dhcp_snooping_vlan_missing",
+        "sec_local_user_privilege_low",
+        "sec_vty_transport_telnet_enabled",
+        "sec_acl_sequence_shadowing",
+        "sec_asav_static_nat_wrong_object",
+        "svc_port_security_violation_shutdown",
+        "sec_copp_blocks_ospf"
+      ]
+    },
+    {
+      "title": "Automation",
+      "objective": "Review JSON, REST/NETCONF/YANG, EEM, and Python parsing tasks.",
+      "scenario_ids": [
+        "auto_rest_status_401_auth_failure",
+        "auto_rest_status_404_wrong_endpoint",
+        "auto_netconf_yang_disabled",
+        "auto_restconf_disabled",
+        "auto_yang_interface_payload_interpret",
+        "auto_python_parse_show_output_bug"
+      ]
+    },
+    {
+      "title": "Advanced routing depth",
+      "objective": "Practice redistribution, filtering, summarization, default origination, and path-selection edge cases.",
+      "scenario_ids": [
+        "adv_route_bgp_network_mask_wrong",
+        "adv_route_default_originate_missing",
+        "adv_route_floating_static_ad_wrong",
+        "adv_route_metric_type_wrong",
+        "adv_route_prefix_list_too_specific",
+        "adv_route_summary_mask_wrong",
+        "adv_route_bgp_redistribute_ospf_missing",
+        "adv_route_redistribution_missing_subnets",
+        "adv_route_redistribution_route_map_denies",
+        "adv_route_ospf_distribute_list_blocks"
+      ]
+    },
+    {
+      "title": "Security policy depth",
+      "objective": "Practice ASAv NAT/ACL/object-policy edge cases plus IOS ACL, uRPF, and management-plane hardening.",
+      "scenario_ids": [
+        "sec_ios_missing_explicit_deny_log",
+        "sec_asa_management_ssh_wrong_interface",
+        "sec_ios_vty_acl_too_broad",
+        "sec_ios_acl_permit_any_shadow",
+        "sec_asa_access_group_wrong_interface",
+        "sec_asa_icmp_inspection_missing",
+        "sec_asa_acl_real_vs_mapped_ip",
+        "sec_asa_nat_order_shadowed",
+        "sec_asa_twice_nat_destination_wrong",
+        "sec_ios_urpf_strict_breaks_asymmetry"
+      ]
+    },
+    {
+      "title": "Automation and assurance workflow depth",
+      "objective": "Practice mock API parsing, telemetry interpretation, and automation workflow troubleshooting.",
+      "scenario_ids": [
+        "assurance_snmp_community_mismatch_workflow",
+        "assurance_syslog_severity_too_high",
+        "assurance_netflow_json_wrong_field",
+        "assurance_syslog_correlation_wrong_device",
+        "auto_workflow_invalid_api_json",
+        "auto_workflow_netconf_blocked_by_vty",
+        "auto_workflow_inventory_wrong_key",
+        "auto_workflow_filter_logic_wrong",
+        "auto_workflow_event_correlation_severity_case",
+        "auto_workflow_restconf_http_disabled"
+      ]
+    },
+    {
+      "title": "Skill checks",
+      "objective": "Complete configure-from-requirements labs, ending with the enterprise WAN capstone.",
+      "scenario_ids": [
+        "skill_ccna_access_edge_basic",
+        "skill_encor_campus_routing_intermediate",
+        "skill_enarsi_advanced_routing",
+        "skill_encor_enterprise_wan_capstone"
+      ]
+    },
+    {
+      "title": "ENCOR skill-check expansion",
+      "objective": "Complete dedicated ENCOR configure-from-requirements skill checks before the enterprise WAN capstone.",
+      "scenario_ids": [
+        "skill_encor_ipv6_foundation",
+        "skill_encor_automation_assurance",
+        "skill_encor_eigrp_advanced",
+        "skill_encor_dual_stack_campus",
+        "skill_encor_qos_trust_boundary",
+        "skill_encor_ospf_multi_area_advanced",
+        "skill_encor_bgp_edge",
+        "skill_encor_security_edge"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "SNMP ACL Blocks Collector (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "SNMP",
+    "SNMP ACL Blocks Collector (IOSv Legacy)",
+    "na_snmp_acl_blocks_collector_iosv"
+  ]
+}

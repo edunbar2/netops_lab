@@ -1,0 +1,13 @@
+{
+  "title": "Multicast RPF Path Wrong (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "Multicast",
+    "Multicast RPF Path Wrong (IOSv Legacy)",
+    "mcast_rpf_path_wrong_iosv"
+  ]
+}

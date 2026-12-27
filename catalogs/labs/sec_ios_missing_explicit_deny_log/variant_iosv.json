@@ -1,0 +1,13 @@
+{
+  "title": "IOS ACL Missing Explicit Deny Log (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "ACLs",
+    "IOS ACL Missing Explicit Deny Log (IOSv Legacy)",
+    "sec_ios_missing_explicit_deny_log_iosv"
+  ]
+}

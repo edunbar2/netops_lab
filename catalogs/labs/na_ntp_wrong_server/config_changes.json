@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.3",
+      "value": "ntp server 10.70.100.250 source Ethernet0/2"
+    }
+  ]
+}

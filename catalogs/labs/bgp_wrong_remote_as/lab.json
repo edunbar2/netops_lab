@@ -1,0 +1,94 @@
+{
+  "title": "BGP Wrong Remote AS",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "easy",
+  "symptom": "COMPA_EDGE1 cannot establish eBGP with ISP1. The physical link is up.",
+  "faults": [
+    {
+      "device": "COMPA_EDGE1",
+      "fault": "The ISP1 neighbor has the wrong remote AS.",
+      "fix": "Set neighbor 198.51.100.5 remote-as 65000."
+    }
+  ],
+  "verification": [
+    "show ip bgp summary",
+    "show running-config | section router bgp",
+    "show ip route bgp"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "bgp_wrong_remote_as",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "OSPF reachability and basic route selection"
+  ],
+  "skills": [
+    "BGP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended BGP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "BGP neighbors reach Established state where applicable.",
+    "Expected prefixes appear in the BGP table/RIB."
+  ],
+  "answer_key": {
+    "root_cause": "The ISP1 neighbor has the wrong remote AS.",
+    "fix_summary": "Set neighbor 198.51.100.5 remote-as 65000.",
+    "verification": [
+      "show ip bgp summary",
+      "show running-config | section router bgp",
+      "show ip route bgp"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "BGP",
+    "BGP Wrong Remote AS",
+    "bgp_wrong_remote_as"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

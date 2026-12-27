@@ -1,0 +1,87 @@
+{
+  "concept_id": "ccna_auto_ansible_inventory_basic",
+  "title": "CCNA Automation: Ansible Inventory Basics",
+  "topology": "ccna_automation_workstation",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Automation and Programmability",
+  "topic": "Configuration Management",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "A simple inventory script fails because the management IP field name is wrong.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The script references `mgmt_ip`, but the JSON field is `managementIp`.",
+      "fix": "Use the correct JSON key when generating the inventory output."
+    }
+  ],
+  "verification": [
+    "python3 /root/ccna/scripts/read_inventory.py",
+    "cat /root/ccna/api/device.json"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "The script references `mgmt_ip`, but the JSON field is `managementIp`.",
+    "fix_summary": "Use the correct JSON key when generating the inventory output.",
+    "verification": [
+      "python3 /root/ccna/scripts/read_inventory.py",
+      "cat /root/ccna/api/device.json"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Configuration Management",
+    "Automation and Programmability"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "automation",
+    "automation-and-programmability",
+    "ccna",
+    "configuration-management",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    2,
+    "Configuration Management",
+    "CCNA Automation: Ansible Inventory Basics",
+    "ccna_auto_ansible_inventory_basic"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

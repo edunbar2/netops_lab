@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: BGP Edge Routing (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: BGP Edge Routing (IOSv Legacy)",
+    "skill_encor_bgp_edge_iosv"
+  ]
+}

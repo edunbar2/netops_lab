@@ -1,0 +1,69 @@
+{
+  "data_patches": [
+    {
+      "device": "R1_ABR",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "R3_AREA10",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "R1_ABR",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "R1_ABR",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "R1_ABR",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    },
+    {
+      "device": "R3_AREA10",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "R3_AREA10",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "R3_AREA10",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "R1_ABR",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines",
+      "value": [
+        "area 10 range 10.10.0.0 255.255.0.0",
+        "area 10 filter-list prefix INTO_AREA10 in"
+      ]
+    },
+    {
+      "device": "R1_ABR",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip prefix-list INTO_AREA10 seq 5 deny 10.255.4.4/32\nip prefix-list INTO_AREA10 seq 10 permit 0.0.0.0/0 le 32"
+    }
+  ]
+}

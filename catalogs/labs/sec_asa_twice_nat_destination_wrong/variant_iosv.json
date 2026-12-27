@@ -1,0 +1,13 @@
+{
+  "title": "ASAv Twice NAT Destination Object Wrong (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "ASAv",
+    "ASAv Twice NAT Destination Object Wrong (IOSv Legacy)",
+    "sec_asa_twice_nat_destination_wrong_iosv"
+  ]
+}

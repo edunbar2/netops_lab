@@ -1,0 +1,34 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.network_objects",
+      "value": []
+    },
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.access_lists",
+      "value": []
+    },
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.access_groups",
+      "value": []
+    },
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+# RHEL9 Guided Build: rsyslog Remote Forwarding and Queue Hardening
+
+## Start the collector
+
+On COLLECTOR, start a TCP listener on port 514 that writes to a file.
+
+On COLLECTOR:
+
+```
+nc -lk -p 514 >> /tmp/lab-syslog.log &
+netstat -ltn
+```
+
+### What you should see
+
+COLLECTOR listens on port 514.
+
+## Record the starting state
+
+Send a test message and check where it goes.
+
+On RHEL9_SRV, COLLECTOR:
+
+```
+logger -p local0.notice before-forwarding
+sudo tail -n 5 /var/log/messages
+tail /tmp/lab-syslog.log
+```
+
+### What you should see
+
+The message is in the local log only.
+
+## Write the forwarding rule
+
+Create the configuration file with the two selectors and an omfwd action over TCP. Put the queue and retry settings in the same action, because they apply to that action only.
+
+On RHEL9_SRV:
+
+```
+cat /etc/rsyslog.d/50-lab-forward.conf
+```
+
+### What you should see
+
+The file contains one action with all of the required settings.
+
+## Check the syntax and restart
+
+Never restart rsyslog with an unchecked file.
+
+On RHEL9_SRV:
+
+```
+sudo rsyslogd -N1
+sudo systemctl restart rsyslog
+logger -p local0.notice forwarding-works
+```
+
+### What you should see
+
+The check is clean and the message arrives on COLLECTOR.
+
+## Simulate an outage
+
+Stop the listener on COLLECTOR and send ten numbered messages from the server. The first one can be lost, because plain TCP syslog notices a closed connection only on the next write.
+
+On COLLECTOR, RHEL9_SRV:
+
+```
+kill %1
+for i in $(seq 1 10); do logger -p local0.notice outage-$i; sleep 1; done
+```
+
+### What you should see
+
+rsyslog reports that the action is suspended.
+
+## See the queue on disk
+
+A small queue stays in memory until rsyslog stops. Restart rsyslog during the outage, and look for the saved queue.
+
+On RHEL9_SRV:
+
+```
+sudo systemctl restart rsyslog
+sudo ls -l /var/lib/rsyslog
+```
+
+### What you should see
+
+Files that start with lab_forward exist.
+
+## Restore the collector
+
+Start the listener again and wait for the retry.
+
+On COLLECTOR:
+
+```
+nc -lk -p 514 >> /tmp/lab-syslog.log &
+grep outage /tmp/lab-syslog.log
+```
+
+### What you should see
+
+The queued messages arrive.

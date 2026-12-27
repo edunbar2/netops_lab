@@ -1,0 +1,42 @@
+{
+  "title": "Receiver LAN Missing PIM (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "faults": [
+    {
+      "device": "R2_RECEIVER",
+      "fault": "PIM sparse mode is missing from the receiver-facing interface.",
+      "fix": "Restore `ip pim sparse-mode` on R2_RECEIVER Gi0/1."
+    }
+  ],
+  "verification": [
+    "show ip mroute",
+    "show ip pim neighbor",
+    "show ip pim rp mapping",
+    "show ip igmp groups",
+    "show ip rpf 10.120.30.100",
+    "show ip route 10.120.30.0",
+    "show running-config interface Gi0/1"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "PIM sparse mode is missing from the receiver-facing interface.",
+    "fix_summary": "Restore `ip pim sparse-mode` on R2_RECEIVER Gi0/1.",
+    "verification": [
+      "show ip mroute",
+      "show ip pim neighbor",
+      "show ip pim rp mapping",
+      "show ip igmp groups",
+      "show ip rpf 10.120.30.100",
+      "show ip route 10.120.30.0",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Multicast",
+    "Receiver LAN Missing PIM (IOSv Legacy)",
+    "mcast_receiver_lan_missing_pim_iosv"
+  ]
+}

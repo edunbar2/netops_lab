@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "class-map match-any VOICE\n match dscp af41\n!\nclass-map match-any VIDEO\n match dscp af41\n!\nclass-map match-any CRITICAL-DATA\n match dscp af31\n!\npolicy-map WAN-EDGE-OUT\n class VOICE\n  priority percent 20\n class VIDEO\n  bandwidth percent 25\n class CRITICAL-DATA\n  bandwidth percent 20\n class class-default\n  fair-queue"
+    }
+  ]
+}

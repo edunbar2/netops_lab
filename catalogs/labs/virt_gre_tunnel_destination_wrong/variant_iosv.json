@@ -1,0 +1,13 @@
+{
+  "title": "GRE Tunnel Destination Wrong (IOSv/IOSvL2 Legacy)",
+  "topology": "gre_branch_wan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "GRE",
+    "GRE Tunnel Destination Wrong (IOSv/IOSvL2 Legacy)",
+    "virt_gre_tunnel_destination_wrong_iosv"
+  ]
+}

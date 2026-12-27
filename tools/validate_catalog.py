@@ -17,6 +17,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from netops_labs.catalog.storage import CatalogError, read_catalog  # noqa: E402
+
 REQUIRED_TOP_LEVEL_KEYS = ("templates", "topologies", "scenarios", "study_paths")
 
 CANONICAL_LAB_TYPES = {"build", "troubleshoot", "verify", "mixed", "hardening", "explore"}
@@ -97,11 +100,7 @@ class CatalogValidator:
         self._validated_topologies: set[str] = set()
 
     def load(self) -> None:
-        with self.catalog_path.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        if not isinstance(data, dict):
-            raise ValueError("Catalog JSON must be an object at the top level.")
-        self.catalog = data
+        self.catalog = read_catalog(self.catalog_path)
 
     def run(self) -> ValidationReport:
         self.validate_top_level_shape()
@@ -477,7 +476,7 @@ def format_issue(issue: Issue) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Validate NetOps Labs catalog metadata and references.")
-    parser.add_argument("--catalog", default="catalogs/ccnp_encor_lab_catalog.json", help="Catalog JSON path.")
+    parser.add_argument("--catalog", default="catalogs", help="Catalog folder, or a single catalog file.")
     parser.add_argument("--strict", action="store_true", help="Treat warnings as failures.")
     parser.add_argument("--json", action="store_true", dest="json_output", help="Emit machine-readable JSON.")
     parser.add_argument("--quiet", action="store_true", help="Suppress informational text output.")
@@ -490,7 +489,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         validator.load()
         report = validator.run()
-    except (OSError, json.JSONDecodeError, ValueError) as exc:
+    except CatalogError as exc:
         failure = {
             "status": "error",
             "catalog_path": args.catalog,

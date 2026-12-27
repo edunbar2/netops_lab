@@ -1,0 +1,98 @@
+{
+  "title": "ENCOR Core Practical Path",
+  "description": "A concise path through representative labs for the main non-controller ENCOR technologies.",
+  "steps": [
+    {
+      "title": "Campus Layer 2 fundamentals",
+      "objective": "Validate VLANs, trunks, STP, and EtherChannel troubleshooting.",
+      "scenario_ids": [
+        "l2_native_vlan_mismatch",
+        "svc_bpduguard_missing_on_access"
+      ]
+    },
+    {
+      "title": "First-hop redundancy and access edge services",
+      "objective": "Troubleshoot HSRP behavior and common access-edge protection features.",
+      "scenario_ids": [
+        "svc_hsrp_track_wrong_interface",
+        "svc_dhcp_snooping_untrusted_uplink",
+        "svc_port_security_maximum_too_low"
+      ]
+    },
+    {
+      "title": "OSPF and IPv6/OSPFv3",
+      "objective": "Practice OSPFv2, IPv6, and OSPFv3 adjacency/path issues.",
+      "scenario_ids": [
+        "l3_ipv6_unicast_routing_missing",
+        "l3_ospf_area_mismatch",
+        "l3_ospfv3_area_mismatch",
+        "l3_ospf_auth_mismatch",
+        "l3_ospf_cost_suboptimal",
+        "l3_ospfv3_router_id_duplicate"
+      ]
+    },
+    {
+      "title": "Path control and external reachability",
+      "objective": "Cover BGP, PBR, NAT, and default-route style troubleshooting.",
+      "scenario_ids": [
+        "bgp_wrong_remote_as"
+      ]
+    },
+    {
+      "title": "Virtualization and tunneling",
+      "objective": "Practice VRF-Lite and GRE issues without requiring controllers.",
+      "scenario_ids": [
+        "virt_vrf_interface_wrong",
+        "virt_vrf_route_leak_missing",
+        "virt_gre_tunnel_destination_wrong",
+        "ccnp_vrf_lite_mp_bgp_leak"
+      ]
+    },
+    {
+      "title": "Security and access hardening",
+      "objective": "Troubleshoot ACLs, AAA, CoPP, ASAv, and edge-security failures.",
+      "scenario_ids": [
+        "sec_aaa_method_list_wrong",
+        "sec_acl_sequence_shadowing",
+        "sec_asav_outside_acl_missing_https",
+        "svc_dai_trust_missing_on_uplink",
+        "sec_copp_blocks_ospf"
+      ]
+    },
+    {
+      "title": "Network assurance",
+      "objective": "Validate monitoring and operational visibility components.",
+      "scenario_ids": [
+        "na_ntp_wrong_server",
+        "na_span_wrong_source_interface",
+        "na_syslog_wrong_host",
+        "na_netflow_missing_interface_monitor",
+        "na_ipsla_wrong_target",
+        "na_snmp_acl_blocks_collector"
+      ]
+    },
+    {
+      "title": "QoS and multicast",
+      "objective": "Troubleshoot QoS policy behavior and multicast forwarding.",
+      "scenario_ids": [
+        "mcast_pim_missing_on_transit",
+        "qos_wan_policy_missing",
+        "mcast_wrong_rp_address",
+        "qos_access_port_trust_boundary_wrong",
+        "qos_voice_class_matches_wrong_dscp",
+        "mcast_rpf_path_wrong"
+      ]
+    },
+    {
+      "title": "Automation and architecture",
+      "objective": "Practice automation interpretation and design-level reasoning.",
+      "scenario_ids": [
+        "arch_wan_path_selection_suboptimal",
+        "arch_wrong_default_gateway_placement",
+        "auto_json_inventory_invalid",
+        "auto_restconf_disabled",
+        "auto_python_parse_show_output_bug"
+      ]
+    }
+  ]
+}

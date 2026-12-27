@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3_AREA10",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf network non-broadcast"
+    }
+  ]
+}

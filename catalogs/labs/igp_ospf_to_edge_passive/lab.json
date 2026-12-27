@@ -1,0 +1,96 @@
+{
+  "title": "Company A OSPF Edge Coverage Issue",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "OSPF",
+  "difficulty": "medium",
+  "symptom": "COMPA_CORE has incomplete OSPF reachability toward one edge path.",
+  "faults": [
+    {
+      "device": "COMPA_EDGE2",
+      "fault": "COMPA_EDGE2 OSPF network coverage excludes the core-facing subnet.",
+      "fix": "Restore broad OSPF network coverage for 10.100.0.0/24."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip route ospf",
+    "show ip protocols"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "igp_ospf_to_edge_passive",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "OSPF",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "COMPA_EDGE2 OSPF network coverage excludes the core-facing subnet.",
+    "fix_summary": "Restore broad OSPF network coverage for 10.100.0.0/24.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip route ospf",
+      "show ip protocols"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "nat",
+    "ospf",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPF",
+    "Company A OSPF Edge Coverage Issue",
+    "igp_ospf_to_edge_passive"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ]
+}

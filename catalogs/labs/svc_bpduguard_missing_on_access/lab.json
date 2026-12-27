@@ -1,0 +1,99 @@
+{
+  "concept_id": "svc_bpduguard_missing_on_access",
+  "title": "BPDU Guard Missing on Access Port",
+  "topology": "access_edge_services_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "STP",
+  "difficulty": "easy",
+  "lab_type": "hardening",
+  "estimated_minutes": 15,
+  "symptom": "A user-facing port has PortFast but does not protect against an accidental downstream switch.",
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "BPDU Guard is missing on the user access port.",
+      "fix": "Enable BPDU Guard on the user-facing PortFast access port."
+    }
+  ],
+  "verification": [
+    "show ip dhcp snooping",
+    "show ip arp inspection",
+    "show port-security interface",
+    "show errdisable recovery",
+    "show spanning-tree interface detail",
+    "show running-config interface Ethernet0/2"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "STP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended STP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "BPDU Guard is missing on the user access port.",
+    "fix_summary": "Enable BPDU Guard on the user-facing PortFast access port.",
+    "verification": [
+      "show ip dhcp snooping",
+      "show ip arp inspection",
+      "show port-security interface",
+      "show errdisable recovery",
+      "show spanning-tree interface detail",
+      "show running-config interface Ethernet0/2"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "hardening",
+    "infrastructure",
+    "stp",
+    "switching"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    99,
+    "STP",
+    "BPDU Guard Missing on Access Port",
+    "svc_bpduguard_missing_on_access"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

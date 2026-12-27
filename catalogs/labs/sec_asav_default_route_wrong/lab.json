@@ -1,0 +1,91 @@
+{
+  "title": "ASAv Wrong Default Route",
+  "topology": "firewall_edge_asav",
+  "domain": "Security",
+  "topic": "ASAv",
+  "difficulty": "medium",
+  "symptom": "ASAv inside and DMZ networks are reachable locally, but the firewall cannot forward traffic to the outside router.",
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "Default route points to the wrong outside next-hop.",
+      "fix": "Set default route next-hop to 203.0.113.1."
+    }
+  ],
+  "verification": [
+    "show route",
+    "show interface ip brief",
+    "packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "sec_asav_default_route_wrong",
+  "curriculum_track": "ENCOR",
+  "domain_order": 50,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Basic firewall zones, routes, ACLs, and NAT"
+  ],
+  "skills": [
+    "ASAv",
+    "Security"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ASAv behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "Default route points to the wrong outside next-hop.",
+    "fix_summary": "Set default route next-hop to 203.0.113.1.",
+    "verification": [
+      "show route",
+      "show interface ip brief",
+      "packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "asav",
+    "encor",
+    "routing",
+    "security",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ASAv",
+    "ASAv Wrong Default Route",
+    "sec_asav_default_route_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

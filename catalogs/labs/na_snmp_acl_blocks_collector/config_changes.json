@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "access-list 70 permit 10.70.200.0 0.0.0.255\nsnmp-server community LABRO RO 70\nsnmp-server location GNS3-LAB\nsnmp-server contact netops@example.local"
+    }
+  ]
+}

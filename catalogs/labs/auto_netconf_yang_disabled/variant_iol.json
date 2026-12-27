@@ -1,0 +1,13 @@
+{
+  "title": "NETCONF/YANG Disabled (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    2,
+    "NETCONF",
+    "NETCONF/YANG Disabled (IOL Fallback)",
+    "auto_netconf_yang_disabled_iol"
+  ]
+}

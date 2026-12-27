@@ -1,0 +1,91 @@
+{
+  "title": "NAT ACL Wrong Source",
+  "topology": "nat_edge_enterprise",
+  "domain": "Infrastructure",
+  "topic": "NAT",
+  "difficulty": "easy",
+  "symptom": "Inside users are not translated because the NAT ACL matches the wrong subnet.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "NAT ACL permits 10.60.60.0/24 instead of 10.50.50.0/24.",
+      "fix": "Correct NAT ACL source network."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip nat statistics",
+    "show running-config | include access-list 100|ip nat"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "svc_nat_acl_wrong_source",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "NAT",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended NAT behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "NAT ACL permits 10.60.60.0/24 instead of 10.50.50.0/24.",
+    "fix_summary": "Correct NAT ACL source network.",
+    "verification": [
+      "show access-lists",
+      "show ip nat statistics",
+      "show running-config | include access-list 100|ip nat"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "encor",
+    "fundamentals",
+    "infrastructure",
+    "ipv4",
+    "nat",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "NAT",
+    "NAT ACL Wrong Source",
+    "svc_nat_acl_wrong_source"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

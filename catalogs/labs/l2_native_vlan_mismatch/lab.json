@@ -1,0 +1,98 @@
+{
+  "title": "Native VLAN Mismatch",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "Layer 2 Trunking",
+  "difficulty": "easy",
+  "symptom": "CDP reports a native VLAN mismatch on the DIST1-to-ACC1 trunk.",
+  "faults": [
+    {
+      "device": "ACC1",
+      "fault": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
+      "fix": "Set native VLAN back to 100 on ACC1 Gi0/0."
+    }
+  ],
+  "verification": [
+    "show interfaces trunk",
+    "show cdp neighbors detail",
+    "show spanning-tree inconsistentports"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "l2_native_vlan_mismatch",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "Layer 2 Trunking",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Layer 2 Trunking behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
+    "fix_summary": "Set native VLAN back to 100 on ACC1 Gi0/0.",
+    "verification": [
+      "show interfaces trunk",
+      "show cdp neighbors detail",
+      "show spanning-tree inconsistentports"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "infrastructure",
+    "layer-2-trunking",
+    "nat",
+    "switching",
+    "troubleshooting",
+    "trunking",
+    "vlan"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Layer 2 Trunking",
+    "Native VLAN Mismatch",
+    "l2_native_vlan_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

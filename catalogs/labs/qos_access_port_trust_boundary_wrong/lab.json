@@ -1,0 +1,89 @@
+{
+  "concept_id": "qos_access_port_trust_boundary_wrong",
+  "title": "Access Port Trust Boundary Wrong",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "QoS",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "User-facing access ports are trusting endpoint markings that should be reset at the edge.",
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "USER_PC port trusts DSCP instead of resetting/untrusted behavior.",
+      "fix": "Remove trust from untrusted data access ports and preserve trust only where appropriate, such as IP phone ports."
+    }
+  ],
+  "verification": [
+    "show running-config interface Ethernet1/0",
+    "show mls qos interface Ethernet1/0",
+    "show mls qos"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "QoS",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended QoS behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "USER_PC port trusts DSCP instead of resetting/untrusted behavior.",
+    "fix_summary": "Remove trust from untrusted data access ports and preserve trust only where appropriate, such as IP phone ports.",
+    "verification": [
+      "show running-config interface Ethernet1/0",
+      "show mls qos interface Ethernet1/0",
+      "show mls qos"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "infrastructure",
+    "qos",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "QoS",
+    "Access Port Trust Boundary Wrong",
+    "qos_access_port_trust_boundary_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

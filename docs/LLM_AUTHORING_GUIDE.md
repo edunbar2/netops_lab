@@ -19,6 +19,7 @@ catalogs/
     config_changes.json           data_patches, config_patches and solution_data_patches
     walkthrough.md                the steps, if they have been written
     variant_<name>.json           only what differs on other device images
+    walkthrough_<name>.md         the steps for that variant, because its port names can differ
 ```
 
 To add a lab, add a directory. The directory name is the scenario ID, and a variant gets the ID `<lab>_<name>`,

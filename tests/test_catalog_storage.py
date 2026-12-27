@@ -55,6 +55,12 @@ class CatalogFolderTests(unittest.TestCase):
         self.assertEqual(catalog["topologies"], {"one": {"nodes": {}}})
         self.assertEqual(catalog["schema_version"], 4)
 
+    def test_a_variant_does_not_borrow_steps_that_name_other_ports(self):
+        (self.folder / "labs" / "vlan" / "walkthrough_iosv.md").unlink()
+        labs = read_catalog(self.folder)["scenarios"]
+        self.assertIn("walkthrough_steps", labs["vlan"])
+        self.assertNotIn("walkthrough_steps", labs["vlan_iosv"])
+
     def test_a_setting_for_the_old_file_finds_the_folder(self):
         catalog = load_catalog(str(self.folder / OLD_CATALOG_FILE))
         self.assertEqual(catalog["_catalog_path"], str(self.folder))

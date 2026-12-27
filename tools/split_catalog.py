@@ -22,8 +22,8 @@ from netops_labs.catalog.storage import (  # noqa: E402
     LAB_FILE,
     SHARED_FILE,
     VARIANT_PREFIX,
-    WALKTHROUGH_FILE,
     read_catalog,
+    walkthrough_file,
 )
 from netops_labs.catalog.walkthrough_file import write_walkthrough  # noqa: E402
 
@@ -58,17 +58,26 @@ def write_lab(folder: Path, lab: Dict[str, Any]) -> None:
     )
     if changes:
         write_json(folder / CONFIG_CHANGES_FILE, changes)
-    if lab.get("walkthrough_steps"):
-        text = write_walkthrough(lab["title"], lab["walkthrough_steps"])
-        (folder / WALKTHROUGH_FILE).write_text(text, encoding="utf-8", newline="\n")
+    write_steps(folder / walkthrough_file(), lab)
 
 
 def write_variant(folder: Path, name: str, variant: Dict[str, Any], base: Dict[str, Any]) -> None:
-    missing = base.keys() - variant.keys()
+    missing = base.keys() - variant.keys() - {"walkthrough_steps"}
     if missing:
         raise SystemExit(f"{folder.name}_{name} has no {', '.join(sorted(missing))}, which its base lab has")
-    differences = {field: value for field, value in variant.items() if field not in base or value != base[field]}
+    differences = {
+        field: value
+        for field, value in variant.items()
+        if field != "walkthrough_steps" and (field not in base or value != base[field])
+    }
     write_json(folder / f"{VARIANT_PREFIX}{name}.json", differences)
+    write_steps(folder / walkthrough_file(name), variant)
+
+
+def write_steps(file: Path, lab: Dict[str, Any]) -> None:
+    if lab.get("walkthrough_steps"):
+        text = write_walkthrough(lab["title"], lab["walkthrough_steps"])
+        file.write_text(text, encoding="utf-8", newline="\n")
 
 
 def without_added_fields(catalog: Dict[str, Any]) -> Dict[str, Any]:

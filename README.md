@@ -15,6 +15,7 @@ Existing 3.x generated labs and local metadata remain supported.
 | `install/` | First-run setup and the requirements files. |
 | `tools/` | Catalog checks and package builds. |
 | `catalogs/`, `config_templates/`, `assets/`, `config/` | Lab definitions, device templates, pictures and settings. |
+| `web/` | The pages of the learning site, the start of release 5.0. See `docs/LEARNING_SITE.md`. |
 | `tests/` | Tests, and two scripts that compare the app with an earlier copy. |
 
 ## 4.0.1 patch release
@@ -569,6 +570,7 @@ When GNS3 reports a console host of `0.0.0.0`, the generator resolves it to the 
 Useful documents:
 
 ```text
+docs/LEARNING_SITE.md
 docs/LINUX_ENDPOINT_AUTO_PUSH.md
 docs/ROCKY9_LAB_IMAGE.md
 docs/ENCOR_COVERAGE_MATRIX.md

@@ -8,6 +8,7 @@ The output is made up to look like the real thing, so it proves nothing about re
 from __future__ import annotations
 
 import re
+import shlex
 import socketserver
 import threading
 import time
@@ -53,7 +54,7 @@ class Computer(Device):
     def run(self, command: str) -> List[str]:
         address = ADDRESSES[self.name]
         network = address.rsplit(".", 1)[0]
-        ping = re.match(r"ping (?:-c ?\d+ )?([\d.]+)$", command)
+        ping = re.match(r"ping (?:-[cW] ?\d+ )*([\d.]+)$", command)
         if ping:
             return self._ping(ping.group(1))
         if command.startswith("ip addr show") or command in ("ip a", "ip addr"):
@@ -66,6 +67,8 @@ class Computer(Device):
                 f"default via {network}.1 dev eth0",
                 f"{network}.0/24 dev eth0 scope link  src {address}",
             ]
+        if command.startswith("echo ") and ">" not in command:
+            return [" ".join(shlex.split(command)[1:])]
         if not command or command.split()[0] in ("ip", "echo", "sync", "#"):
             return []
         return [f"/bin/sh: {command.split()[0]}: not found"]
@@ -104,7 +107,7 @@ class CiscoDevice(Device):
             return ["Enter configuration commands, one per line.  End with CNTL/Z."]
         if words[0] == "end":
             self.mode = ""
-            return []
+            return ["%SYS-5-CONFIG_I: Configured from console by console"]
         if words[0] == "exit":
             self.mode = "(config)" if self.mode == "(config-if)" else ""
             return []
@@ -130,7 +133,7 @@ class CiscoDevice(Device):
                 rows.append(
                     f"{port.replace('Ethernet', 'Et'):<10}{name:<19}{'connected':<13}{vlan:<11}auto   auto unknown"
                 )
-            return [*rows, f"{'Et0/3':<10}{'unused':<19}{'disabled':<13}{'1':<11}auto   auto unknown"]
+            return [*rows, f"{'Et0/3':<10}{'unused':<19}{'connected':<13}{'1':<11}auto   auto unknown"]
         if self.name == "SW1" and re.match(r"sh\w* vlan( br\w*)?$", command):
             rows = ["", "VLAN Name                             Status    Ports"]
             rows.append("---- -------------------------------- --------- -------------------------------")

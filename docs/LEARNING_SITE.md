@@ -1,0 +1,88 @@
+# The learning site
+
+The learning site runs in a browser. A learner picks a track, reads a lesson, starts a lab, works in its consoles, and removes it from GNS3 again, all on one site. It is the start of release 5.0, and the desktop app keeps working beside it.
+
+So far the CCNA Foundations track has a path. One of its labs, “My PC is plugged in, but nothing loads”, has written steps. The others start in Challenge mode.
+
+## Start it
+
+You need Python 3.10 or later, Node.js 22 or later, and a GNS3 2.2 server.
+
+```bash
+python -m pip install -r install/requirements-web.txt
+cd web
+npm ci
+npm run build
+cd ..
+python -m netops_labs.web --server http://your-gns3-server
+```
+
+Then open <http://127.0.0.1:8600>. Without `--server`, the site uses the server from the app's settings.
+
+- `--host 0.0.0.0 --allowed-host labs.example` lets other computers open the site at `http://labs.example:8600`. There are no accounts yet, so anyone who can open it can use its labs. Only do this on a network you trust.
+- `--data-dir` says where progress and notes are kept. The default is `data/` in the app's own folder.
+
+To name the servers in the settings, use a list. Each lab remembers the server it was started on. New labs use the first one.
+
+```json
+"gns3_servers": [
+  {"id": "main", "name": "Main server", "url": "http://gns3.example"}
+]
+```
+
+## Work on it without a GNS3 server
+
+A pretend GNS3 server stands in for the real one. The devices of the VLAN lab answer its commands, and the devices of other labs only accept their settings. Run each line in its own terminal:
+
+```bash
+python -m tests.support.stand_in_server
+python -m netops_labs.web --server http://127.0.0.1:38000
+cd web && npm run dev
+```
+
+Vite prints the address to open, and shows changes to the pages at once.
+
+Checks:
+
+```bash
+python -m unittest discover -s tests    # The service. Also needs httpx.
+cd web
+npm run check                           # Types and accessibility.
+npm run build && npm test               # The whole path in a browser.
+```
+
+`npm test` needs Playwright's browser (`npx playwright install chromium`), or the path of another Chromium in `CHROMIUM_PATH`.
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `web/src/routes/` | The pages: home, track, lesson, lab start, and the lab itself. |
+| `web/src/lib/components/` | The parts that the pages are made of. |
+| `web/src/lib/api.ts` | What the pages can ask the service. |
+| `netops_labs/web/` | The service: addresses, live consoles, and checks on who may connect. |
+| `netops_labs/learning/` | Running labs, saved progress, and what a learner may see in each mode. |
+| `catalogs/tracks/`, `catalogs/lessons/` | Paths and lessons. |
+
+Challenge mode never sends the answer, the steps, or unopened hints to the browser. That is decided in `netops_labs/learning/student_view.py`, not in the pages.
+
+## Write a path, a lesson or a lab page
+
+A track is one file in `catalogs/tracks/`. `modules` lists its lessons and labs in order, as `{"lesson": "what-a-vlan-does"}` or `{"lab": "ccna_na_access_vlan_wrong"}`. A track without modules is shown as coming soon.
+
+A lesson is a Markdown file in `catalogs/lessons/`. Copy `what-a-vlan-does.md` to start one. The questions under “Check yourself” mark the right answer with `[x]`, and the text after the answers is the explanation.
+
+A lab's words for learners are in the `learner` part of its `lab.json`:
+
+| Field | What it is |
+| --- | --- |
+| `title` | What the user would say, in quotes, or a job title for a longer build lab. |
+| `topic` | A word or two. Hidden in Challenge until the end. |
+| `teaches`, `lesson`, `outcomes` | What the lab is about, the lesson to read first, and what the learner can do afterwards. |
+| `situation` | The ticket. Say what is wrong, never why. |
+| `goals` | The learner's job. |
+| `hints` | From a small nudge to nearly the answer. |
+
+The steps for Guided mode are in the lab's `walkthrough.md`. See [the authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
+
+`python tools/validate_catalog.py --strict` checks all of it.

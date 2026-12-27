@@ -25,4 +25,4 @@ EOF
 
 ip addr show eth0
 ip route
-ping -c 4 {{ gateway }}
+ping -c 1 -W 1 {{ gateway }}

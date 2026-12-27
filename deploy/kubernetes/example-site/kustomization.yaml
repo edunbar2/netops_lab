@@ -1,0 +1,38 @@
+# The settings of one site. Copy this folder for each site, and keep the copy private.
+#   kubectl diff -k .     shows what would change
+#   kubectl apply -k .    applies it
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# This namespace has to exist.
+namespace: netops-labs
+
+resources:
+  - ../base
+  - backup-volume.yaml
+
+configMapGenerator:
+  - name: netops-labs
+    envs: [site.env]
+
+images:
+  - name: ghcr.io/edunbar2/netops-labs
+    # A release, or the commit of a build, such as sha-1a2b3c4.
+    newTag: "5.0.0"
+
+patches:
+  # A storage class with block or local disks. Without this patch, the cluster's default is used.
+  - target: {kind: PersistentVolumeClaim, name: netops-labs-data}
+    patch: |-
+      - {op: add, path: /spec/storageClassName, value: local-path}
+  # The secret with the certificate for the site's address, in the same namespace.
+  - target: {kind: Ingress, name: netops-labs}
+    patch: |-
+      - {op: replace, path: /spec/tls/0/secretName, value: netops-labs-tls}
+
+# Copies the address from site.env to the ingress.
+replacements:
+  - source: {kind: ConfigMap, name: netops-labs, fieldPath: data.NETOPS_ALLOWED_HOSTS}
+    targets:
+      - select: {kind: Ingress, name: netops-labs}
+        fieldPaths: [spec.rules.0.host, spec.tls.0.hosts.0]

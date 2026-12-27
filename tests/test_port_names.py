@@ -9,8 +9,8 @@ from netops_labs.gns3.interfaces import topology_link_rows
 from netops_labs.paths import APP_DIR
 
 PORT = re.compile(
-    r"\b((?:Fast|TenGigabit|Gigabit)?Ethernet|Gigabit[A-Z][a-z]+|Gig|Gi|Fa|Te|Et|Eth)\s?(\d+(?:/\d+)*)(?:\.\d+)?\b"
-)
+    r"\b((?:Fast|TenGigabit|Gigabit)?Ethernet|Gigabit[A-Z][a-z]+|Gig|Gi|Fa|Te|Et|Eth)\s?(\d+(?:/\d+)*)(?:\.\d+)?\b(?!/)"
+)  # "Et0/" is a filter for several ports.
 SLOT_AND_PORT = r"\d+/[0-3]"
 # The spellings each image accepts for its Ethernet ports.
 PORTS_BY_TEMPLATE = {

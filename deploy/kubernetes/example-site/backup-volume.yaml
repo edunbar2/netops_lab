@@ -1,0 +1,38 @@
+# Where the backups go: a folder on other hardware than the data volume. Any storage works, also NFS and SMB.
+# The site only needs a claim called netops-labs-backup, in which user 10001 can write.
+#
+# This example uses an SMB share through the SMB CSI driver. The folder has to exist. Its login is a secret:
+#   kubectl -n netops-labs create secret generic netops-labs-backup-login \
+#     --from-literal=username=... --from-literal=password=...
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  # Volumes are shared by the whole cluster, so each site needs a name of its own here, below and in volumeHandle.
+  name: netops-labs-backup-home
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes: ["ReadWriteMany"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: ["uid=10001", "gid=10001", "file_mode=0660", "dir_mode=0770"]
+  csi:
+    driver: smb.csi.k8s.io
+    volumeHandle: netops-labs-backup-home
+    volumeAttributes:
+      source: "//files.example.com/backups/netops-labs"
+    nodeStageSecretRef:
+      name: netops-labs-backup-login
+      namespace: netops-labs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: netops-labs-backup
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ""
+  volumeName: netops-labs-backup-home
+  resources:
+    requests:
+      storage: 5Gi

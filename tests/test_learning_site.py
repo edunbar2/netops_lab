@@ -12,6 +12,7 @@ import requests
 
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.gns3.servers import ServerList
+from netops_labs.learning.backup import Backups, BackupSchedule
 from netops_labs.learning.store import FAILED, REMOVED, LearningStore
 from netops_labs.paths import DEFAULT_CATALOG
 from netops_labs.web.consoles import DeviceConsole
@@ -295,6 +296,12 @@ class PagesTests(SiteTestCase):
                 answer = client.get(f"/{path}")
                 self.assertEqual((answer.status_code, answer.text), (200, "the site"))
 
+    def test_health_can_be_asked_by_address(self):
+        client = self.open_site()
+        headers = {"host": "10.0.0.5:8600"}
+        self.assertEqual(client.get("/health", headers=headers).json(), {"status": "ok"})
+        self.assertEqual(client.get("/api/tracks", headers=headers).status_code, 403)
+
     def test_other_websites_cannot_use_the_service(self):
         client = self.open_site()
         self.assertEqual(client.get("/api/tracks", headers={"host": "evil.example"}).status_code, 403)
@@ -326,6 +333,32 @@ class ServerListTests(unittest.TestCase):
         for entries in ([{"id": "a"}], [{"id": "a", "url": "x"}, {"id": "a", "url": "y"}]):
             with self.subTest(entries), self.assertRaises(ValueError):
                 ServerList.from_settings({"gns3_servers": entries})
+
+
+class SeparateSitesTests(SiteTestCase):
+    def test_a_named_site_puts_its_name_on_its_labs_and_reports_its_backups(self):
+        settings = {"gns3_server": self.gns3.url}
+        copies = self.folder / "copies"
+        copies.mkdir()
+        app = create_app(
+            self.catalog,
+            ServerList.from_settings(settings),
+            settings,
+            self.folder,
+            self.folder / "build",
+            instance="home",
+            backups=BackupSchedule(Backups(self.folder, copies, "home")),
+        )
+        with TestClient(app, base_url=SITE) as client:
+            session = self.start_without_setup(client)
+            (project,) = self.gns3.respond("GET", "/v2/projects", None)
+            self.assertTrue(project["name"].startswith(f"NetOpsLabs_home_{LAB}_"), project["name"])
+            client.post(f"/api/sessions/{session['id']}/finish", json={"completed": True})
+            status = client.get("/api/status").json()
+        self.assertEqual((status["instance"], status["backups"]["working"]), ("home", True))
+
+    def test_a_site_without_a_backup_folder_does_not_warn(self):
+        self.assertEqual(self.open_site().get("/api/status").json(), {"instance": "", "backups": None})
 
 
 class StoreTests(unittest.TestCase):

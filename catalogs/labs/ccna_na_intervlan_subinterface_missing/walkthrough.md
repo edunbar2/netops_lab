@@ -54,7 +54,7 @@ ping -c 4 192.168.99.1
 
 ### Why this matters
 
-You have made the search much smaller. Something is wrong between MGMT_PC and R1, and only for VLAN 99.
+You have made the search much smaller. The problem is in VLAN 99: either on the way from MGMT_PC to R1, or on R1 itself.
 
 ## Rule out the switch
 

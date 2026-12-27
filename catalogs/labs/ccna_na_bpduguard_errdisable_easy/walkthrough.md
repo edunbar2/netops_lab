@@ -80,7 +80,7 @@ That’s exactly what happened when DESK_SW was plugged in. BPDU Guard did its j
 
 ## Set the port up for a switch
 
-IT approved DESK_SW, so this is no longer a port for a PC. Remove the two PC settings. Then turn the port off and on again, because an err-disabled port doesn’t come back by itself.
+IT approved DESK_SW, so this is no longer a port for a PC. Remove the two PC settings. Then type “shutdown” and “no shutdown”. The port is already off, but an err-disabled port only comes back after you reset it with these two commands.
 
 On SW1:
 

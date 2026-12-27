@@ -35,11 +35,11 @@ The address is 192.168.10.100/24 and the default route points to 192.168.10.1. B
 
 ### Why this matters
 
-Start at the device with the symptom. Ruling it out tells you to look at the next hop, the switch.
+Start at the device with the symptom. Once you know that the PC is fine, move on to the next device on the path, the switch.
 
 ## Find the PC’s port on the switch
 
-List the ports on SW1. The switch has 32, so the part after “|” keeps only the heading and the first four. The Name column says what each one connects to.
+List the ports on SW1. The switch has 32 ports, so the part after “|” keeps only the heading and the first four. Don’t put spaces around the second “|”. The Name column says what each one connects to.
 
 On SW1:
 
@@ -49,7 +49,7 @@ show interfaces status | include Port|Et0/
 
 ### What you should see
 
-USER_PC is on Et0/1. Note the number in its Vlan column.
+USER_PC is on Et0/1, short for Ethernet0/1. Its Vlan column says 99. In the next step, you’ll find out whether that’s right.
 
 This virtual switch says “connected” for every port that is turned on, even without a cable. On a real switch, that word tells you that the cable and the device at the other end work.
 

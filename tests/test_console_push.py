@@ -272,6 +272,27 @@ class RejectedCommandTests(unittest.TestCase):
                 )
         self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
 
+    def test_complaints_printed_during_start_up_are_not_rejections(self):
+        boot = "\r\ninterface Serial2/0\r\n" + REJECTION + "R1#"
+
+        def answer(line):
+            return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
+
+        with ScriptedConsole(boot, answer) as console, tempfile.TemporaryDirectory() as folder:
+            with redirect_stdout(StringIO()):
+                problems = push_cisco_configs(
+                    "LAB",
+                    {"nodes": {"R1": {"device_os": "ios"}}},
+                    {"R1": console.node},
+                    {"R1": "hostname R1\nbad command\nend\n"},
+                    Path(folder),
+                    5,
+                    "http://gns3.example",
+                )
+            log = (Path(folder) / "LAB" / "push_logs" / "R1_push.log").read_text(encoding="utf-8")
+        self.assertIn("Serial2/0", log)
+        self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
+
     def test_log_messages_and_remarks_are_not_rejections(self):
         log = (
             "R1(config)#crypto key generate rsa modulus 2048\r\n"

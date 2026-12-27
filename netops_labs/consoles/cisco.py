@@ -206,7 +206,10 @@ def push_cisco_configs(
             progress.device(device, "problem")
             continue
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")
-        rejected = find_rejected_commands(log)
+        # A router that is still starting prints its startup file, with complaints of its own.
+        # Only what follows the first command of the push can be a refused line.
+        start = log.find("configure terminal")
+        rejected = find_rejected_commands(log[max(start, 0) :])
         if rejected:
             print(f"{device} rejected {len(rejected)} command(s)")
         problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)

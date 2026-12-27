@@ -23,3 +23,6 @@ __MACOSX/
 
 # Progress and notes of the learning site
 /data/
+
+# Private files, kept out of this repository
+/private/

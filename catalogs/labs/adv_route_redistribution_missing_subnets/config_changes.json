@@ -4,7 +4,7 @@
       "device": "R4_BRANCH",
       "action": "set",
       "path": "vars.extra_config.0",
-      "value": "router ospf 10\n redistribute connected route-map CONNECTED-TO-OSPF"
+      "value": "router ospf 10\n redistribute static subnets route-map CONNECTED-TO-OSPF"
     }
   ]
 }

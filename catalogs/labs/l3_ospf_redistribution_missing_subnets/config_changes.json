@@ -3,8 +3,8 @@
     {
       "device": "R4_ASBR",
       "action": "set",
-      "path": "vars.ospf_processes.0.lines.0",
-      "value": "redistribute static"
+      "path": "vars.static_routes.0",
+      "value": "172.16.100.0 255.255.255.0 10.20.30.2"
     }
   ]
 }

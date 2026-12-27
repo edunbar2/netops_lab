@@ -1,6 +1,6 @@
 {
   "concept_id": "adv_route_redistribution_missing_subnets",
-  "title": "Redistribution Missing Subnets",
+  "title": "Branch Networks Missing From OSPF",
   "topology": "advanced_routing_lab",
   "exam_blueprints": [
     "ENCOR",
@@ -11,22 +11,18 @@
   "difficulty": "hard",
   "lab_type": "troubleshooting",
   "estimated_minutes": 25,
-  "symptom": "Only classful connected routes appear during redistribution; branch connected subnets are missing from OSPF.",
+  "symptom": "R4_BRANCH redistributes into OSPF, but none of its branch networks reach the other routers.",
   "faults": [
     {
       "device": "R4_BRANCH",
-      "fault": "The OSPF connected redistribution statement is missing `subnets`.",
-      "fix": "Restore `redistribute connected subnets route-map CONNECTED-TO-OSPF`."
+      "fault": "OSPF on R4_BRANCH redistributes static routes. The branch networks are connected networks, so none of them is taken over.",
+      "fix": "Under `router ospf 10` on R4_BRANCH, remove `redistribute static` and configure `redistribute connected subnets route-map CONNECTED-TO-OSPF`."
     }
   ],
   "verification": [
     "show ip route",
     "show ip protocols",
-    "show ip ospf database summary",
-    "show ip bgp summary",
-    "show ip bgp",
-    "show route-map",
-    "show ip prefix-list",
+    "show ip ospf database external",
     "show running-config | section router ospf"
   ],
   "curriculum_track": "ENCOR",
@@ -36,25 +32,20 @@
   ],
   "prerequisites": [],
   "hints": [
-    "R4_BRANCH should bring its connected networks into OSPF. Compare the size of these networks with what the command really covers.",
-    "On R4_BRANCH, run “show running-config | section router ospf” and read the “redistribute” line word by word. Then see what is announced with “show ip ospf database external”.",
-    "On older versions of IOS, OSPF takes over only networks in the original class sizes, such as 10.0.0.0/8. One extra word tells it to accept smaller parts of them, such as a /24, as well."
+    "R4_BRANCH should bring its branch networks into OSPF. Find out how R4_BRANCH itself knows these networks.",
+    "On R4_BRANCH, run “show ip route” and look at the letter in front of each branch network. Then run “show running-config | section router ospf” and read which kind of route the “redistribute” line takes.",
+    "Redistribution takes only routes from the source that the command names. A network that is configured on the router’s own interface has a different source from a route that somebody typed in by hand."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "R1_CORE has 10.140.200.0/24, 10.140.201.0/24 and 10.140.202.0/24 as O E2 routes."
   ],
   "answer_key": {
-    "root_cause": "The OSPF connected redistribution statement is missing `subnets`.",
-    "fix_summary": "Restore `redistribute connected subnets route-map CONNECTED-TO-OSPF`.",
+    "root_cause": "OSPF on R4_BRANCH redistributes static routes. The branch networks are connected networks, so none of them is taken over.",
+    "fix_summary": "Under `router ospf 10` on R4_BRANCH, remove `redistribute static` and configure `redistribute connected subnets route-map CONNECTED-TO-OSPF`.",
     "verification": [
       "show ip route",
       "show ip protocols",
-      "show ip ospf database summary",
-      "show ip bgp summary",
-      "show ip bgp",
-      "show route-map",
-      "show ip prefix-list",
+      "show ip ospf database external",
       "show running-config | section router ospf"
     ]
   },
@@ -85,7 +76,7 @@
     4,
     2,
     "Redistribution",
-    "Redistribution Missing Subnets",
+    "Branch Networks Missing From OSPF",
     "adv_route_redistribution_missing_subnets"
   ],
   "study_paths": [

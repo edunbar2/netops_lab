@@ -1,5 +1,5 @@
 {
-  "title": "OSPF Redistribution Missing Subnets (IOSv/IOSvL2 Legacy)",
+  "title": "Static Route Not Learned by Neighbors (IOSv Legacy)",
   "topology": "ospf_multi_area_enterprise_iosv",
   "legacy_variant": true,
   "progression_rank": [
@@ -7,7 +7,7 @@
     3,
     2,
     "Redistribution",
-    "OSPF Redistribution Missing Subnets (IOSv/IOSvL2 Legacy)",
+    "Static Route Not Learned by Neighbors (IOSv Legacy)",
     "l3_ospf_redistribution_missing_subnets_iosv"
   ]
 }

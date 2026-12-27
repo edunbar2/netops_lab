@@ -34,6 +34,28 @@ To name the servers in the settings, use a list. Each lab remembers the server i
 ]
 ```
 
+## Try the newest version on a Mac or Linux computer
+
+One command gets the newest `main`, builds it and runs it. It needs Git and Python 3.10 or later. It brings its own copy of Node.js, so you don't have to install that. Name your GNS3 server the first time only.
+
+```bash
+bash tools/run_latest.sh --server http://your-gns3-server
+```
+
+| To | Run |
+| --- | --- |
+| Run the newest `main` | `bash tools/run_latest.sh` |
+| Try pull request 32 before it is merged | `bash tools/run_latest.sh 32` |
+| Stop | Control-C |
+
+Then open <http://127.0.0.1:8600>. Only this computer can open it.
+
+- Everything is in `~/.netops-labs-latest`. The command changes nothing in your clone, so your own work and branches are safe. It copies `config/app_config.local.json` and `config/template_overrides.local.json` from the clone if they exist.
+- Progress stays between runs, also when you switch between `main` and a pull request. Labs are named `NetOpsLabs_latest_…` on the GNS3 server, and keep running when you stop the site.
+- The database is copied to the `backups` folder before a different version starts. If a pull request changed the database, `main` may refuse to open it. Go back to a copy with `NETOPS_RESTORE=learning-latest-….sqlite3 bash tools/run_latest.sh`, with the name of the file.
+- A pull request's code runs on your computer. Only try the ones you trust.
+- To remove it all, finish your labs and delete the folder.
+
 ## Work on it without a GNS3 server
 
 A pretend GNS3 server stands in for the real one. The devices of the VLAN lab answer its commands, and the devices of other labs only accept their settings. Run each line in its own terminal:

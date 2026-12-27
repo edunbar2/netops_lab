@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { itemAddress, type Item, type Module, type PathItem } from '#lib/api.ts';
+  import { page } from '$app/state';
+  import { guidedLabsAddress, itemAddress, type Item, type Module, type PathItem } from '#lib/api.ts';
 
   let { data } = $props();
 
@@ -12,6 +13,11 @@
     if (!minutes) return 'all done';
     return minutes < 90 ? `about ${minutes} minutes left` : `about ${Math.round(minutes / 60)} hours left`;
   });
+
+  const guidedCount = $derived(items.filter((item) => item.guided).length);
+  const onlyGuided = $derived(page.url.searchParams.get('show') === 'guided');
+  const shownIn = (module: Module) => module.items.filter((item) => item.guided || !onlyGuided);
+  const shownModules = $derived(track.modules.filter((module) => shownIn(module).length));
 
   const labsIn = (module: Module) => module.items.filter((item) => item.kind === 'lab');
   const isDone = (module: Module) => module.items.every((item) => item.done);
@@ -32,6 +38,9 @@
 
 <svelte:head><title>{track.name} | NetOps Labs</title></svelte:head>
 
+{#snippet guidedTag()}
+  {' '}<span class="tag">Guided</span>
+{/snippet}
 {#snippet row(item: PathItem)}
   <a class={['item', { next: item === next, done: item.done }]} href={itemAddress(item)}>
     <span class="mark {item.kind}">
@@ -39,7 +48,7 @@
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M3 4h8M3 7h8M3 10h5" /></svg>
       {:else if item.done}✓{/if}
     </span>
-    <span>{item.title}{#if item.done}<span class="for-readers">, done</span>{/if}</span>
+    <span>{item.title}{#if item.guided}{@render guidedTag()}{/if}{#if item.done}<span class="for-readers">, done</span>{/if}</span>
     <span class="small topic">{item.kind === 'lesson' ? 'Lesson' : item.topic}</span>
     <span class="small minutes">{item.minutes} min</span>
   </a>
@@ -65,32 +74,48 @@
 </div>
 
 <main class="page">
-  <ol class="plain-list">
-    {#each track.modules as module, index (module.title)}
-      {const isOpen = $derived(module.title === open)}
-      <li class={{ done: isDone(module), current: isCurrent(module) }}>
-        <h2>
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            onclick={() => (chosen[track.id] = isOpen ? '' : module.title)}
-          >
-            <span class="number">{isDone(module) ? '✓' : index + 1}</span>
-            <span class="name">{module.title}</span>
-            <span class="count">{progressOf(module)}</span>
-          </button>
-        </h2>
-        <div class="inside">
-          <p class="muted">{module.goal}</p>
-          {#if isOpen}
-            <div class="items">{#each module.items as item (item.id)}{@render row(item)}{/each}</div>
-          {/if}
-        </div>
-      </li>
-    {:else}
-      <li class="muted">The path for this track is still being written.</li>
-    {/each}
-  </ol>
+  <div id="labs">
+    {#if track.lab_count}
+      <p class="filter">
+        <span>
+          {guidedCount} of {track.lab_count} labs in the path have <span class="tag">Guided</span> steps so far. The others are Challenge
+          only.
+        </span>
+        {#if onlyGuided}
+          <a class="button" href="/tracks/{track.id}" data-sveltekit-noscroll>Show all labs</a>
+        {:else if guidedCount}
+          <a class="button" href={guidedLabsAddress(track.id)} data-sveltekit-noscroll>Show only Guided labs</a>
+        {/if}
+      </p>
+    {/if}
+    <ol class="plain-list">
+      {#each shownModules as module (module.title)}
+        {const isOpen = $derived(onlyGuided || module.title === open)}
+        <li class={{ done: isDone(module), current: isCurrent(module) }}>
+          <h2>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              disabled={onlyGuided}
+              onclick={() => (chosen[track.id] = isOpen ? '' : module.title)}
+            >
+              <span class="number">{isDone(module) ? '✓' : track.modules.indexOf(module) + 1}</span>
+              <span class="name">{module.title}</span>
+              <span class="count">{progressOf(module)}</span>
+            </button>
+          </h2>
+          <div class="inside">
+            <p class="muted">{module.goal}</p>
+            {#if isOpen}
+              <div class="items">{#each shownIn(module) as item (item.id)}{@render row(item)}{/each}</div>
+            {/if}
+          </div>
+        </li>
+      {:else}
+        <li class="muted">The path for this track is still being written.</li>
+      {/each}
+    </ol>
+  </div>
 
   <aside>
     {#if running}
@@ -123,7 +148,7 @@
         <h2>Extra practice</h2>
         <p class="muted">Build these from scratch when you want more.</p>
         <ul class="plain-list">
-          {#each track.extra_practice as item (item.id)}<li><a href={itemAddress(item)}>{item.title}</a></li>{/each}
+          {#each track.extra_practice as item (item.id)}<li><a href={itemAddress(item)}><span>{item.title}{#if item.guided}{@render guidedTag()}{/if}</span></a></li>{/each}
         </ul>
       </section>
     {/if}
@@ -172,6 +197,26 @@
     grid-template-columns: minmax(0, 1fr) 320px;
     gap: 56px;
     align-items: start;
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin-bottom: 20px;
+  }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .next .tag {
+    background: var(--background);
   }
   ol > li {
     position: relative;

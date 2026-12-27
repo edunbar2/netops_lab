@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines.1",
+      "value": "switchport access vlan 20"
+    }
+  ]
+}

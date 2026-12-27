@@ -1,0 +1,86 @@
+{
+  "concept_id": "assurance_syslog_correlation_wrong_device",
+  "title": "Syslog Correlation Uses Wrong Device",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "Syslog",
+  "difficulty": "medium",
+  "lab_type": "interpretation",
+  "estimated_minutes": 20,
+  "symptom": "The incident record names DIST1, but the correlated syslog and OSPF events point to BR1.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "events.json incorrectly labels the critical OSPF event as DIST1 instead of BR1.",
+      "fix": "Use event device fields and timestamps to identify the actual failing node."
+    }
+  ],
+  "verification": [
+    "python3 -m json.tool /root/lab/api/events.json",
+    "python3 /root/lab/scripts/correlate_events.py"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Syslog",
+    "Network Assurance"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Syslog behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "events.json incorrectly labels the critical OSPF event as DIST1 instead of BR1.",
+    "fix_summary": "Use event device fields and timestamps to identify the actual failing node.",
+    "verification": [
+      "python3 -m json.tool /root/lab/api/events.json",
+      "python3 /root/lab/scripts/correlate_events.py"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "interpretation",
+    "network-assurance",
+    "ospf",
+    "routing",
+    "syslog"
+  ],
+  "progression_rank": [
+    4,
+    3,
+    1,
+    "Syslog",
+    "Syslog Correlation Uses Wrong Device",
+    "assurance_syslog_correlation_wrong_device"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

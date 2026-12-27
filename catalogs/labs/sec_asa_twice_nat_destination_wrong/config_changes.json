@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.extra_config.3",
+      "value": "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static DMZ_WEB DMZ_WEB no-proxy-arp route-lookup"
+    }
+  ]
+}

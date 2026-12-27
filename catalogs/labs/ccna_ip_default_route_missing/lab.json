@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_ip_default_route_missing",
+  "title": "CCNA IP Connectivity: Default Route Missing",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "Default Routing",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "Inside users cannot reach the outside test network because the edge router lacks a default route.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "The default route toward the ISP is missing.",
+      "fix": "Add `ip route 0.0.0.0 0.0.0.0 203.0.113.1`."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show running-config | include ip route",
+    "ping 198.51.100.100"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The default route toward the ISP is missing.",
+    "fix_summary": "Add `ip route 0.0.0.0 0.0.0.0 203.0.113.1`.",
+    "verification": [
+      "show ip route",
+      "show running-config | include ip route",
+      "ping 198.51.100.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Default Routing",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "default-routing",
+    "ip-connectivity",
+    "routing",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Default Routing",
+    "CCNA IP Connectivity: Default Route Missing",
+    "ccna_ip_default_route_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "CCNA Network Access: Voice VLAN Missing (IOSv Legacy)",
+  "topology": "ccna_router_on_a_stick_iosv",
+  "verification": [
+    "show running-config interface Gi0/1",
+    "show interfaces Gi0/1 switchport"
+  ],
+  "answer_key": {
+    "root_cause": "The voice VLAN command is missing from the user/phone port.",
+    "fix_summary": "Configure `switchport voice vlan 20` on the access port.",
+    "verification": [
+      "show running-config interface Gi0/1",
+      "show interfaces Gi0/1 switchport"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Voice VLAN",
+    "CCNA Network Access: Voice VLAN Missing (IOSv Legacy)",
+    "ccna_na_voice_vlan_missing_iosv"
+  ]
+}

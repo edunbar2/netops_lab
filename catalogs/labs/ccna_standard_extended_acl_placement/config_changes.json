@@ -1,0 +1,17 @@
+{
+  "data_patches": [],
+  "solution_data_patches": [
+    {
+      "device": "DIST1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip access-list standard MGMT_ONLY\n permit 10.10.10.0 0.0.0.255\n deny any log\n!\nip access-list extended USERS_A_TO_SERVER\n permit icmp 10.10.10.0 0.0.0.255 host 10.255.2.2\n permit tcp 10.10.10.0 0.0.0.255 host 10.255.2.2 eq 22\n deny ip 10.10.10.0 0.0.0.255 host 10.255.2.2 log\n permit ip any any\n!\ninterface Vlan10\n ip access-group USERS_A_TO_SERVER in\n!\nline vty 0 4\n access-class MGMT_ONLY in"
+    },
+    {
+      "device": "DIST2",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip access-list standard MGMT_ONLY\n permit 10.10.10.0 0.0.0.255\n deny any log\n!\nip access-list extended USERS_A_TO_SERVER\n permit icmp 10.10.10.0 0.0.0.255 host 10.255.2.2\n permit tcp 10.10.10.0 0.0.0.255 host 10.255.2.2 eq 22\n deny ip 10.10.10.0 0.0.0.255 host 10.255.2.2 log\n permit ip any any\n!\ninterface Vlan10\n ip access-group USERS_A_TO_SERVER in\n!\nline vty 0 4\n access-class MGMT_ONLY in"
+    }
+  ]
+}

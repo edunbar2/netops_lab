@@ -1,0 +1,89 @@
+{
+  "concept_id": "ccna_ip_static_route_missing",
+  "title": "CCNA IP Connectivity: Static Route Missing",
+  "topology": "ccna_two_router_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "Static Routing",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "R1 LAN cannot reach R2 LAN because a static route is missing.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 has no static route to 192.168.20.0/24.",
+      "fix": "Add a static route to 192.168.20.0/24 via 10.12.12.2."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "ping 192.168.20.1",
+    "ping 192.168.20.100"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "R1 has no static route to 192.168.20.0/24.",
+    "fix_summary": "Add a static route to 192.168.20.0/24 via 10.12.12.2.",
+    "verification": [
+      "show ip route",
+      "ping 192.168.20.1",
+      "ping 192.168.20.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Static Routing",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "routing",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    1,
+    2,
+    "Static Routing",
+    "CCNA IP Connectivity: Static Route Missing",
+    "ccna_ip_static_route_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

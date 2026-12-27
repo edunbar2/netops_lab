@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "BRANCH1",
+      "action": "delete",
+      "path": "vars.bgp_processes.0.networks.0"
+    }
+  ]
+}

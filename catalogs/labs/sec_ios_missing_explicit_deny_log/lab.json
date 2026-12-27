@@ -1,0 +1,91 @@
+{
+  "concept_id": "sec_ios_missing_explicit_deny_log",
+  "title": "IOS ACL Missing Explicit Deny Log",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ACLs",
+  "difficulty": "easy",
+  "lab_type": "hardening",
+  "estimated_minutes": 15,
+  "symptom": "Traffic is denied by implicit deny, but the operations team has no useful ACL logging for policy violations.",
+  "faults": [
+    {
+      "device": "EDGE_R",
+      "fault": "USER_EGRESS relies on implicit deny instead of an explicit logged deny.",
+      "fix": "Add the intended explicit `deny ip any any log` entry."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface",
+    "show running-config | section line vty",
+    "show ip cef",
+    "show access-lists USER_EGRESS"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ACLs",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ACLs behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "USER_EGRESS relies on implicit deny instead of an explicit logged deny.",
+    "fix_summary": "Add the intended explicit `deny ip any any log` entry.",
+    "verification": [
+      "show access-lists",
+      "show ip interface",
+      "show running-config | section line vty",
+      "show ip cef",
+      "show access-lists USER_EGRESS"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "acls",
+    "encor",
+    "hardening",
+    "security",
+    "syslog"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "ACLs",
+    "IOS ACL Missing Explicit Deny Log",
+    "sec_ios_missing_explicit_deny_log"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

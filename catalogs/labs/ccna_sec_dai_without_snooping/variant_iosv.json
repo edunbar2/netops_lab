@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Security: DAI Without DHCP Snooping (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "Dynamic ARP Inspection",
+    "CCNA Security: DAI Without DHCP Snooping (IOSv Legacy)",
+    "ccna_sec_dai_without_snooping_iosv"
+  ]
+}

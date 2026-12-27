@@ -1,0 +1,16 @@
+{
+  "data_patches": [
+    {
+      "device": "R2_EDGE",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": ""
+    },
+    {
+      "device": "ISP",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": ""
+    }
+  ]
+}

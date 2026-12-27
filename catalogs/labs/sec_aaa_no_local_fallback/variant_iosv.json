@@ -1,0 +1,18 @@
+{
+  "title": "AAA No Local Fallback (IOSv/IOSvL2 Legacy)",
+  "topology": "campus_dual_core_iosv",
+  "legacy_variant": true,
+  "prerequisites": [],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "AAA",
+    "AAA No Local Fallback (IOSv/IOSvL2 Legacy)",
+    "sec_aaa_no_local_fallback_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

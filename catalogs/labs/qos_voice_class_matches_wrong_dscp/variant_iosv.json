@@ -1,0 +1,13 @@
+{
+  "title": "Voice Class Matches Wrong DSCP (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "QoS",
+    "Voice Class Matches Wrong DSCP (IOSv Legacy)",
+    "qos_voice_class_matches_wrong_dscp_iosv"
+  ]
+}

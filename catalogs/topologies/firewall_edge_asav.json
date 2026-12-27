@@ -1,0 +1,264 @@
+{
+  "description": "ASAv firewall edge topology with outside, inside, and DMZ networks. ASAv configs are generated but not pushed by default.",
+  "vars": {},
+  "nodes": {
+    "OUTSIDE_R": {
+      "template": "iol3",
+      "role": "edge_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": -50,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "203.0.113.1/30",
+            "description": "to ASAv outside"
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "198.51.100.1/24",
+            "description": "internet/server net"
+          }
+        ],
+        "static_routes": [
+          "10.10.20.0 255.255.255.0 203.0.113.2",
+          "10.10.21.0 255.255.255.0 203.0.113.2"
+        ]
+      }
+    },
+    "ASAV1": {
+      "template": "asav",
+      "role": "firewall",
+      "device_os": "asa",
+      "push_config": false,
+      "x": 0,
+      "y": -50,
+      "config_template": "asa_firewall.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "GigabitEthernet0/1",
+            "description": "outside to OUTSIDE_R",
+            "nameif": "outside",
+            "security_level": 0,
+            "ip": "203.0.113.2/30"
+          },
+          {
+            "name": "GigabitEthernet0/2",
+            "description": "inside to INSIDE_R",
+            "nameif": "inside",
+            "security_level": 100,
+            "ip": "10.10.10.1/24"
+          },
+          {
+            "name": "GigabitEthernet0/3",
+            "description": "dmz to DMZ_R",
+            "nameif": "dmz",
+            "security_level": 50,
+            "ip": "10.10.20.1/24"
+          }
+        ],
+        "routes": [
+          {
+            "interface": "outside",
+            "network": "0.0.0.0",
+            "mask": "0.0.0.0",
+            "next_hop": "203.0.113.1"
+          },
+          {
+            "interface": "inside",
+            "network": "10.10.11.0",
+            "mask": "255.255.255.0",
+            "next_hop": "10.10.10.254"
+          },
+          {
+            "interface": "dmz",
+            "network": "10.10.21.0",
+            "mask": "255.255.255.0",
+            "next_hop": "10.10.20.254"
+          }
+        ],
+        "network_objects": [
+          {
+            "name": "INSIDE_NET",
+            "subnet": "10.10.10.0/23",
+            "lines": [
+              "nat (inside,outside) dynamic interface"
+            ]
+          }
+        ],
+        "access_lists": [
+          {
+            "name": "OUTSIDE_IN",
+            "line": "extended permit icmp any any"
+          }
+        ],
+        "access_groups": [
+          {
+            "acl": "OUTSIDE_IN",
+            "direction": "in",
+            "interface": "outside"
+          }
+        ],
+        "ssh_interface": "inside",
+        "telnet_interface": "inside"
+      }
+    },
+    "INSIDE_R": {
+      "template": "iol3",
+      "role": "inside_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "10.10.10.254/24",
+            "description": "to ASAv inside"
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.10.11.1/24",
+            "description": "inside host LAN"
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 10.10.10.1"
+        ]
+      }
+    },
+    "DMZ_R": {
+      "template": "iol3",
+      "role": "dmz_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": 75,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "10.10.20.254/24",
+            "description": "to ASAv dmz"
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.10.21.1/24",
+            "description": "dmz server LAN"
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 10.10.20.1"
+        ]
+      }
+    },
+    "INSIDE_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 650,
+      "y": -150,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.11.101/24",
+        "gateway": "10.10.11.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "DMZ_SRV": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 650,
+      "y": 75,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.21.101/24",
+        "gateway": "10.10.21.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "INET_SRV": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -650,
+      "y": -50,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "198.51.100.101/24",
+        "gateway": "198.51.100.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "OUTSIDE_R",
+      "a_adapter": 0,
+      "b": "ASAV1",
+      "b_adapter": 2,
+      "label": "OUTSIDE_R Ethernet0/0 <-> ASAV1 GigabitEthernet0/1"
+    },
+    {
+      "a": "ASAV1",
+      "a_adapter": 3,
+      "b": "INSIDE_R",
+      "b_adapter": 0,
+      "label": "ASAV1 GigabitEthernet0/2 <-> INSIDE_R Ethernet0/0"
+    },
+    {
+      "a": "ASAV1",
+      "a_adapter": 4,
+      "b": "DMZ_R",
+      "b_adapter": 0,
+      "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_R Ethernet0/0"
+    },
+    {
+      "a": "INSIDE_R",
+      "a_adapter": 1,
+      "b": "INSIDE_PC",
+      "b_adapter": 0,
+      "label": "INSIDE_R Ethernet0/1 <-> INSIDE_PC"
+    },
+    {
+      "a": "DMZ_R",
+      "a_adapter": 1,
+      "b": "DMZ_SRV",
+      "b_adapter": 0,
+      "label": "DMZ_R Ethernet0/1 <-> DMZ_SRV"
+    },
+    {
+      "a": "OUTSIDE_R",
+      "a_adapter": 1,
+      "b": "INET_SRV",
+      "b_adapter": 0,
+      "label": "OUTSIDE_R Ethernet0/1 <-> INET_SRV"
+    }
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check CCNA: Access Edge Basics (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    2,
+    3,
+    "Skill Check",
+    "Skill Check CCNA: Access Edge Basics (IOSv Legacy)",
+    "skill_ccna_access_edge_basic_iosv"
+  ]
+}

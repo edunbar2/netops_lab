@@ -1,0 +1,13 @@
+{
+  "title": "IPv6 Unicast Routing Missing (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "IPv6",
+    "IPv6 Unicast Routing Missing (IOSv Legacy)",
+    "l3_ipv6_unicast_routing_missing_iosv"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3_SOURCE",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "ip pim rp-address 10.120.99.99"
+    }
+  ]
+}

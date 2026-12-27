@@ -1,0 +1,64 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "WAN1",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.extra_config",
+      "value": []
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.4.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    }
+  ]
+}

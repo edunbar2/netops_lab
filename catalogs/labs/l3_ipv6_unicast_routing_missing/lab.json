@@ -1,0 +1,100 @@
+{
+  "title": "IPv6 Unicast Routing Missing",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "IPv6",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "IPv4 routing works through R3, but IPv6 traffic through R3 does not route and OSPFv3 adjacencies are absent or ineffective.",
+  "faults": [
+    {
+      "device": "R3",
+      "fault": "IPv6 unicast routing is disabled on R3.",
+      "fix": "Enable `ipv6 unicast-routing` on R3."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show running-config | include ipv6 unicast-routing"
+  ],
+  "concept_id": "l3_ipv6_unicast_routing_missing",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "IPv6 addressing and basic OSPF"
+  ],
+  "skills": [
+    "IPv6",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended IPv6 behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "IPv6 unicast routing is disabled on R3.",
+    "fix_summary": "Enable `ipv6 unicast-routing` on R3.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show running-config | include ipv6 unicast-routing"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "infrastructure",
+    "ipv4",
+    "ipv6",
+    "ospf",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "IPv6",
+    "IPv6 Unicast Routing Missing",
+    "l3_ipv6_unicast_routing_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

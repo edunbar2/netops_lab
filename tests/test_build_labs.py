@@ -28,7 +28,7 @@ def fake_gns3_api(method, base, path, **kwargs):
 class BuildLabTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
+        cls.catalog = load_catalog(str(APP_DIR / "catalogs"))
         cls.env = create_template_environment([APP_DIR / "config_templates"])
         cls.build_labs = {scenario_id: s for scenario_id, s in cls.catalog["scenarios"].items() if is_build_lab(s)}
 

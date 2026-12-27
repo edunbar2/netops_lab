@@ -1,0 +1,98 @@
+{
+  "concept_id": "arch_wan_path_selection_suboptimal",
+  "title": "Architecture: Suboptimal WAN Path Selection",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Architecture",
+  "topic": "Path Selection",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "Traffic prefers the backup distribution router toward WAN services even though DIST1 is intended as the primary WAN edge.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "OSPF interface cost on the primary WAN-facing path is too high.",
+      "fix": "Restore appropriate OSPF cost so DIST1 is the preferred primary path."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip ospf neighbor",
+    "show cdp neighbors",
+    "show interfaces description",
+    "show ip ospf interface Ethernet0/0",
+    "show ip route 10.100.30.0"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 10,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "Path Selection",
+    "Architecture"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Path Selection behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "OSPF interface cost on the primary WAN-facing path is too high.",
+    "fix_summary": "Restore appropriate OSPF cost so DIST1 is the preferred primary path.",
+    "verification": [
+      "show ip route",
+      "show ip ospf neighbor",
+      "show cdp neighbors",
+      "show interfaces description",
+      "show ip ospf interface Ethernet0/0",
+      "show ip route 10.100.30.0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "architecture",
+    "enarsi",
+    "encor",
+    "nat",
+    "path-selection",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    1,
+    3,
+    2,
+    "Path Selection",
+    "Architecture: Suboptimal WAN Path Selection",
+    "arch_wan_path_selection_suboptimal"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "concept_id": "ccna_auto_crud_mapping",
+  "title": "CCNA Automation: CRUD to HTTP Mapping",
+  "topology": "ccna_automation_workstation",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Automation and Programmability",
+  "topic": "REST APIs",
+  "difficulty": "intro",
+  "lab_type": "interpretation",
+  "estimated_minutes": 10,
+  "symptom": "A worksheet maps CRUD operations to the wrong HTTP verbs.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The task notes map read/update/delete to inappropriate HTTP methods.",
+      "fix": "Map Create=POST, Read=GET, Update=PUT/PATCH, Delete=DELETE."
+    }
+  ],
+  "verification": [
+    "cat /root/ccna/api/rest_task.txt"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "The task notes map read/update/delete to inappropriate HTTP methods.",
+    "fix_summary": "Map Create=POST, Read=GET, Update=PUT/PATCH, Delete=DELETE.",
+    "verification": [
+      "cat /root/ccna/api/rest_task.txt"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "REST APIs",
+    "Automation and Programmability"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "automation",
+    "automation-and-programmability",
+    "ccna",
+    "interpretation",
+    "rest-api",
+    "rest-apis"
+  ],
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "REST APIs",
+    "CCNA Automation: CRUD to HTTP Mapping",
+    "ccna_auto_crud_mapping"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip access-list extended USERS10_FILTER\n deny ip 10.10.10.0 0.0.0.255 10.10.20.0 0.0.0.255\n permit ip any any\ninterface Vlan10\n ip access-group USERS10_FILTER in"
+    }
+  ]
+}

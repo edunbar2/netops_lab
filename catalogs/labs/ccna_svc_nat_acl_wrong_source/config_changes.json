@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "ip access-list standard NAT_INSIDE\n permit 192.168.60.0 0.0.0.255"
+    }
+  ]
+}

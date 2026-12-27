@@ -1,0 +1,27 @@
+{
+  "title": "CCNA Network Access: BPDU Guard Errdisable (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "verification": [
+    "show interfaces status err-disabled",
+    "show spanning-tree interface Gi0/1 detail",
+    "show running-config interface Gi0/1"
+  ],
+  "answer_key": {
+    "root_cause": "BPDU Guard is enabled on a port connected to another switch/device sending BPDUs.",
+    "fix_summary": "Correct the port role or remove BPDU Guard from non-edge links.",
+    "verification": [
+      "show interfaces status err-disabled",
+      "show spanning-tree interface Gi0/1 detail",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "STP",
+    "CCNA Network Access: BPDU Guard Errdisable (IOSv Legacy)",
+    "ccna_na_bpduguard_errdisable_easy_iosv"
+  ]
+}

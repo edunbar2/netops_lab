@@ -1,0 +1,88 @@
+{
+  "concept_id": "auto_workflow_restconf_http_disabled",
+  "title": "RESTCONF Workflow HTTP Server Disabled",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "RESTCONF",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "RESTCONF is configured, but the HTTPS service required for API access is missing.",
+  "faults": [
+    {
+      "device": "EDGE1",
+      "fault": "`ip http secure-server` is missing.",
+      "fix": "Enable the HTTPS server and confirm RESTCONF authentication settings."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|restconf|netconf",
+    "show ip interface brief",
+    "show ip ospf neighbor"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RESTCONF",
+    "Automation"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended RESTCONF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "`ip http secure-server` is missing.",
+    "fix_summary": "Enable the HTTPS server and confirm RESTCONF authentication settings.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|restconf|netconf",
+      "show ip interface brief",
+      "show ip ospf neighbor"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "rest-api",
+    "restconf",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "RESTCONF",
+    "RESTCONF Workflow HTTP Server Disabled",
+    "auto_workflow_restconf_http_disabled"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

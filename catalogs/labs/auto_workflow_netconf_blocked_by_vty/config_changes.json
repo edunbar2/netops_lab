@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "line vty 0 4\n transport input none"
+    }
+  ]
+}

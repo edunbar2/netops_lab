@@ -9,18 +9,18 @@ practice workflow.
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
 APP_DIR = Path(__file__).resolve().parents[1]
-CATALOG = APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"
+CATALOG = APP_DIR / "catalogs"
 
 sys.path.insert(0, str(APP_DIR))
 
 try:
     from netops_labs.catalog.scenarios import is_build_lab
+    from netops_labs.catalog.storage import read_catalog
     from netops_labs.workspace.answer_key import build_answer_key_details
     from netops_labs.workspace.hints import build_hints_data
     from netops_labs.workspace.symptoms import observed_symptom_text
@@ -38,10 +38,6 @@ REQUIRED_ANSWER_SECTIONS = [
     "## Common Wrong Fixes",
     "## Verification Procedure",
 ]
-
-
-def load_catalog(path: Path) -> Dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def audit_scenario(sid: str, scenario: Dict[str, Any]) -> List[str]:
@@ -72,7 +68,7 @@ def audit_scenario(sid: str, scenario: Dict[str, Any]) -> List[str]:
 
 
 def main() -> int:
-    catalog = load_catalog(CATALOG)
+    catalog = read_catalog(CATALOG)
     scenarios = catalog.get("scenarios", {})
     issues: List[str] = []
     for sid, scenario in sorted(scenarios.items()):

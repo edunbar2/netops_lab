@@ -1,0 +1,39 @@
+{
+  "title": "HSRP Tracks Wrong Interface (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Track object 10 monitors the wrong interface.",
+      "fix": "Track the actual upstream/core-facing interface Gi0/2."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "track 10 interface Gi0/0 line-protocol"
+    }
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Track object 10 monitors the wrong interface.",
+    "fix_summary": "Track the actual upstream/core-facing interface Gi0/2.",
+    "verification": [
+      "show standby brief",
+      "show track",
+      "show ip route",
+      "show running-config | section standby",
+      "show running-config | include track 10"
+    ]
+  },
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "HSRP",
+    "HSRP Tracks Wrong Interface (IOSv Legacy)",
+    "svc_hsrp_track_wrong_interface_iosv"
+  ]
+}

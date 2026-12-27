@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3_SOURCE",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    }
+  ]
+}

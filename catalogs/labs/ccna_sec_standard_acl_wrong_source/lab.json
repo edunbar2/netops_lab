@@ -1,0 +1,91 @@
+{
+  "concept_id": "ccna_sec_standard_acl_wrong_source",
+  "title": "CCNA Security: Standard ACL Wrong Source",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Security Fundamentals",
+  "topic": "ACLs",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "A standard ACL is intended to match the inside LAN, but the source network is wrong.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "The NAT standard ACL permits the wrong source network.",
+      "fix": "Permit 192.168.50.0/24 in the NAT_INSIDE ACL."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip nat statistics",
+    "show running-config | section NAT_INSIDE"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The NAT standard ACL permits the wrong source network.",
+    "fix_summary": "Permit 192.168.50.0/24 in the NAT_INSIDE ACL.",
+    "verification": [
+      "show access-lists",
+      "show ip nat statistics",
+      "show running-config | section NAT_INSIDE"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "ACLs",
+    "Security Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "acl",
+    "acls",
+    "ccna",
+    "fundamentals",
+    "security",
+    "security-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    2,
+    "ACLs",
+    "CCNA Security: Standard ACL Wrong Source",
+    "ccna_sec_standard_acl_wrong_source"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6.0",
+      "value": "2001:db8:21::2/64"
+    }
+  ]
+}

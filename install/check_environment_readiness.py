@@ -5,9 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 from urllib.request import urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from netops_labs.catalog.storage import read_catalog  # noqa: E402
 
 
 def fetch_templates(server):
@@ -46,13 +50,13 @@ def derive_requirements(catalog, scenario_id, host_type):
 
 def main():
     parser = argparse.ArgumentParser(description="Check which labs are runnable with the current template mapping.")
-    parser.add_argument("--catalog", default="catalogs/ccnp_encor_lab_catalog.json")
+    parser.add_argument("--catalog", default="catalogs")
     parser.add_argument("--template-overrides", default="config/template_overrides.local.json")
     parser.add_argument("--host-type", default="alpine", choices=["alpine", "rhel9", "vpcs"])
     parser.add_argument("--scenario", default=None)
     args = parser.parse_args()
 
-    catalog = load_json(args.catalog)
+    catalog = read_catalog(Path(args.catalog))
     overrides = {}
     if Path(args.template_overrides).exists():
         data = load_json(args.template_overrides)

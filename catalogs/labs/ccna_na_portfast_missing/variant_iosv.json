@@ -1,0 +1,25 @@
+{
+  "title": "CCNA Network Access: PortFast Missing (IOSv Legacy)",
+  "topology": "ccna_small_switched_lan_iosv",
+  "verification": [
+    "show spanning-tree interface Gi0/1 detail",
+    "show running-config interface Gi0/1"
+  ],
+  "answer_key": {
+    "root_cause": "PortFast is missing on an endpoint-facing access port.",
+    "fix_summary": "Enable PortFast on the endpoint-facing access port.",
+    "verification": [
+      "show spanning-tree interface Gi0/1 detail",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    1,
+    2,
+    "STP",
+    "CCNA Network Access: PortFast Missing (IOSv Legacy)",
+    "ccna_na_portfast_missing_iosv"
+  ]
+}

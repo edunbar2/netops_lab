@@ -1,0 +1,98 @@
+{
+  "title": "IP SLA Wrong Probe Target",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Network Assurance",
+  "topic": "IP SLA",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The tracked route is not installed because the IP SLA operation never reaches its target.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "IP SLA 10 probes the wrong target address.",
+      "fix": "Change the ICMP echo target back to 10.70.30.100."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "show ip sla statistics",
+    "show track",
+    "show ip route 10.70.30.0"
+  ],
+  "concept_id": "na_ipsla_wrong_target",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "IP SLA",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended IP SLA behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "IP SLA 10 probes the wrong target address.",
+    "fix_summary": "Change the ICMP echo target back to 10.70.30.100.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "show ip sla statistics",
+      "show track",
+      "show ip route 10.70.30.0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "enarsi",
+    "encor",
+    "ip-sla",
+    "network-assurance",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "IP SLA",
+    "IP SLA Wrong Probe Target",
+    "na_ipsla_wrong_target"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

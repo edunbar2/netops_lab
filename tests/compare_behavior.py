@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(folder) for folder in Path(__file__).resolve().parents[:2]]
 from support.app_runner import CommandRecord, load_catalog, run_command  # noqa: E402
 
 APP_DIR = Path(__file__).resolve().parents[1]

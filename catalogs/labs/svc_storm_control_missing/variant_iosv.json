@@ -1,0 +1,33 @@
+{
+  "title": "Storm Control Missing (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "verification": [
+    "show ip dhcp snooping",
+    "show ip arp inspection",
+    "show port-security interface",
+    "show errdisable recovery",
+    "show spanning-tree interface detail",
+    "show running-config interface Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "`storm-control broadcast level 5.00` is missing from the user port.",
+    "fix_summary": "Apply the intended storm-control policy to user-facing access ports.",
+    "verification": [
+      "show ip dhcp snooping",
+      "show ip arp inspection",
+      "show port-security interface",
+      "show errdisable recovery",
+      "show spanning-tree interface detail",
+      "show running-config interface Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "Storm Control",
+    "Storm Control Missing (IOSv Legacy)",
+    "svc_storm_control_missing_iosv"
+  ]
+}

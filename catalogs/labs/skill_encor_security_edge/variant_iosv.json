@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: Security Edge Policy (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Security Edge Policy (IOSv Legacy)",
+    "skill_encor_security_edge_iosv"
+  ]
+}

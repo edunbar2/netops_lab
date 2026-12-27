@@ -1,0 +1,108 @@
+{
+  "concept_id": "senk_asav_static_nat_dmz_publishing",
+  "title": "SENK Guided Build: ASAv Static NAT for DMZ Publishing",
+  "topology": "security_hardening_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv NAT",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 45,
+  "symptom": "Publish the DMZ service through ASAv static NAT and access policy without exposing unrelated inside resources.",
+  "requirements": [
+    "Create the network object DMZ_WEB for host 10.80.30.100.",
+    "Publish it from dmz to outside with static NAT to 203.0.113.100.",
+    "In OUTSIDE_IN, permit TCP port 443 from any source to the server. Use its real address, 10.80.30.100.",
+    "Do not permit any other TCP port. The existing ICMP rule stays.",
+    "Verify that OUTSIDE_CLIENT reaches port 443 and nothing else."
+  ],
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "ASAV1 has no static NAT for the DMZ web server and no rule that permits HTTPS to it.",
+      "fix": "Create the DMZ_WEB object with static NAT to 203.0.113.100, and permit TCP 443 to the server's real address."
+    }
+  ],
+  "verification": [
+    "show run nat",
+    "show xlate",
+    "show access-list OUTSIDE_IN",
+    "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",
+    "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 22"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ASAv NAT",
+    "Configuration"
+  ],
+  "prerequisites": [
+    "NetOps Labs does not push ASAv configurations. Paste endpoint_setup/ASAV1.sh into the ASAv console before you start."
+  ],
+  "hints": [
+    "Check show run nat first. The object holds the real address and the nat line holds the published one.",
+    "On ASA 8.3 and later, access rules match the real address of the server, not the published address.",
+    "Use show xlate for NAT problems and the show access-list hit counts for policy problems."
+  ],
+  "expected_results": [
+    "show xlate maps 10.80.30.100 to 203.0.113.100.",
+    "OUTSIDE_CLIENT can open TCP port 443 on 203.0.113.100.",
+    "The HTTPS rule counts hits.",
+    "packet-tracer drops the same flow on port 22."
+  ],
+  "answer_key": {
+    "root_cause": "ASAV1 has no static translation and no access rule for the DMZ server.",
+    "fix_summary": "Create object network DMZ_WEB with host 10.80.30.100 and nat (dmz,outside) static 203.0.113.100, then permit TCP 443 to host 10.80.30.100 in OUTSIDE_IN.",
+    "verification": [
+      "show run nat",
+      "show xlate",
+      "show access-list OUTSIDE_IN",
+      "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "security",
+    "asav",
+    "static-nat",
+    "dmz",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "ASAv NAT",
+    "SENK Guided Build: ASAv Static NAT for DMZ Publishing",
+    "senk_asav_static_nat_dmz_publishing"
+  ],
+  "study_paths": [
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "NAT success without a matching access rule still leaves the service unreachable.",
+    "Overly broad outside ACLs can pass the lab ping test while violating the enclave boundary.",
+    "Use lab-only placeholder addresses and service objects; do not embed real public services or credentials."
+  ]
+}

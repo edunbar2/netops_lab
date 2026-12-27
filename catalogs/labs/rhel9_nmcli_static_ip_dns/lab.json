@@ -1,0 +1,112 @@
+{
+  "concept_id": "rhel9_nmcli_static_ip_dns",
+  "title": "RHEL9 Guided Build: nmcli Static IP and DNS Baseline",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Endpoint Networking",
+  "difficulty": "beginner",
+  "lab_type": "build",
+  "estimated_minutes": 25,
+  "symptom": "Configure a RHEL9 endpoint with static addressing and DNS using nmcli, then validate resolver behavior.",
+  "requirements": [
+    "Work on the connection profile LAB-RHEL9_SRV.",
+    "Set the static address 10.150.50.20/24 and the gateway 10.150.50.1.",
+    "Set the DNS server 10.150.50.1 and the search domain lab.local, and ignore DNS servers from DHCP.",
+    "Reactivate the profile and confirm that the settings persist.",
+    "Verify the gateway and name resolution with collector.lab.local."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "The connection profile uses DHCP, and the lab network has no DHCP server, so the server has no IPv4 address.",
+      "fix": "Set a static address, gateway and DNS server on the LAB-RHEL9_SRV profile and activate it."
+    }
+  ],
+  "verification": [
+    "nmcli connection show",
+    "nmcli device show",
+    "ip route",
+    "cat /etc/resolv.conf",
+    "ping -c 3 10.150.50.1",
+    "getent hosts collector.lab.local"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RHEL9",
+    "NetworkManager",
+    "nmcli"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights."
+  ],
+  "hints": [
+    "Use nmcli -p connection show to avoid editing the wrong profile.",
+    "Apply ipv4.method manual when moving from DHCP to static config.",
+    "Cycle the connection profile to ensure runtime state matches saved settings."
+  ],
+  "expected_results": [
+    "The interface has 10.150.50.20/24 after a reconnect.",
+    "The default route points to 10.150.50.1.",
+    "collector.lab.local resolves to 10.150.50.50."
+  ],
+  "answer_key": {
+    "root_cause": "The profile uses automatic addressing on a network without DHCP.",
+    "fix_summary": "Set ipv4.method manual with the address, gateway, DNS server and search domain, then bring the profile up.",
+    "verification": [
+      "nmcli connection show",
+      "nmcli device show",
+      "ip route",
+      "cat /etc/resolv.conf"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch A guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "rhel9",
+    "nmcli",
+    "dns",
+    "static-ip",
+    "operations",
+    "build"
+  ],
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "Linux Endpoint Networking",
+    "RHEL9 Guided Build: nmcli Static IP and DNS Baseline",
+    "rhel9_nmcli_static_ip_dns"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Most nmcli failures are profile-name mismatches, not syntax errors.",
+    "If DNS appears unchanged, check whether another service is managing resolv.conf."
+  ]
+}

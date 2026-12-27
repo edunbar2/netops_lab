@@ -1,0 +1,601 @@
+{
+  "description": "Two-core, two-distribution, two-access campus topology for L2, OSPF, HSRP, services, and security labs. IOL-default variant using IOL3 routers and IOL2 switches.",
+  "vars": {
+    "site": "Campus"
+  },
+  "nodes": {
+    "CORE1": {
+      "template": "iol3",
+      "role": "campus_core",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -300,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "10.0.0.1/30",
+            "description": "to CORE2",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.0.0.5/30",
+            "description": "to DIST1",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "10.0.0.9/30",
+            "description": "to DIST2",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.1.1/32",
+            "lines": []
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.0.0.0 0.0.0.255 area 0",
+              "10.255.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "CORE2": {
+      "template": "iol3",
+      "role": "campus_core",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 300,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "10.0.0.2/30",
+            "description": "to CORE1",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.0.0.13/30",
+            "description": "to DIST1",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "10.0.0.17/30",
+            "description": "to DIST2",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.2.2/32",
+            "lines": []
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.0.0.0 0.0.0.255 area 0",
+              "10.255.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "DIST1": {
+      "template": "iol2",
+      "role": "campus_distribution",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -300,
+      "y": 0,
+      "config_template": "ios_l3_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS_A"
+          },
+          {
+            "id": 20,
+            "name": "USERS_B"
+          },
+          {
+            "id": 100,
+            "name": "NATIVE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "switchport": false,
+            "ip": "10.0.0.6/30",
+            "description": "to CORE1",
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "switchport": false,
+            "ip": "10.0.0.14/30",
+            "description": "to CORE2",
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to DIST2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "to ACC1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          }
+        ],
+        "svis": [
+          {
+            "vlan": 10,
+            "ip": "10.10.10.2/24",
+            "hsrp": [
+              {
+                "group": 10,
+                "vip": "10.10.10.1",
+                "priority": 110,
+                "preempt": true
+              }
+            ],
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          },
+          {
+            "vlan": 20,
+            "ip": "10.10.20.2/24",
+            "hsrp": [
+              {
+                "group": 20,
+                "vip": "10.10.20.1",
+                "priority": 90,
+                "preempt": true
+              }
+            ],
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "11.11.11.11",
+            "lines": [
+              "passive-interface default",
+              "no passive-interface Ethernet0/0",
+              "no passive-interface Ethernet0/1"
+            ],
+            "networks": [
+              "10.0.0.0 0.0.0.255 area 0",
+              "10.10.10.0 0.0.0.255 area 0",
+              "10.10.20.0 0.0.0.255 area 0"
+            ]
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "DIST2": {
+      "template": "iol2",
+      "role": "campus_distribution",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 300,
+      "y": 0,
+      "config_template": "ios_l3_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS_A"
+          },
+          {
+            "id": 20,
+            "name": "USERS_B"
+          },
+          {
+            "id": 100,
+            "name": "NATIVE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "switchport": false,
+            "ip": "10.0.0.10/30",
+            "description": "to CORE1",
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "switchport": false,
+            "ip": "10.0.0.18/30",
+            "description": "to CORE2",
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to DIST1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "to ACC2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          }
+        ],
+        "svis": [
+          {
+            "vlan": 10,
+            "ip": "10.10.10.3/24",
+            "hsrp": [
+              {
+                "group": 10,
+                "vip": "10.10.10.1",
+                "priority": 90,
+                "preempt": true
+              }
+            ],
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          },
+          {
+            "vlan": 20,
+            "ip": "10.10.20.3/24",
+            "hsrp": [
+              {
+                "group": 20,
+                "vip": "10.10.20.1",
+                "priority": 110,
+                "preempt": true
+              }
+            ],
+            "lines": [
+              "ip ospf 10 area 0"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "22.22.22.22",
+            "lines": [
+              "passive-interface default",
+              "no passive-interface Ethernet0/0",
+              "no passive-interface Ethernet0/1"
+            ],
+            "networks": [
+              "10.0.0.0 0.0.0.255 area 0",
+              "10.10.10.0 0.0.0.255 area 0",
+              "10.10.20.0 0.0.0.255 area 0"
+            ]
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "ACC1": {
+      "template": "iol2",
+      "role": "campus_access",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -300,
+      "y": 250,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS_A"
+          },
+          {
+            "id": 20,
+            "name": "USERS_B"
+          },
+          {
+            "id": 100,
+            "name": "NATIVE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to DIST1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to ACC2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100",
+              "channel-group 12 mode active"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to PC1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable"
+            ]
+          }
+        ],
+        "port_channels": [
+          {
+            "id": 12,
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "ACC2": {
+      "template": "iol2",
+      "role": "campus_access",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 300,
+      "y": 250,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS_A"
+          },
+          {
+            "id": 20,
+            "name": "USERS_B"
+          },
+          {
+            "id": 100,
+            "name": "NATIVE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to DIST2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to ACC1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100",
+              "channel-group 12 mode active"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "to PC2",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 20",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable"
+            ]
+          }
+        ],
+        "port_channels": [
+          {
+            "id": 12,
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 100",
+              "switchport trunk allowed vlan 10,20,100"
+            ]
+          }
+        ],
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": -500,
+      "y": 420,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.10.101/24",
+        "gateway": "10.10.10.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "PC2": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": 500,
+      "y": 420,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.20.102/24",
+        "gateway": "10.10.20.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "CORE1",
+      "a_adapter": 0,
+      "b": "CORE2",
+      "b_adapter": 0,
+      "label": "CORE1 Ethernet0/0 <-> CORE2 Ethernet0/0"
+    },
+    {
+      "a": "CORE1",
+      "a_adapter": 1,
+      "b": "DIST1",
+      "b_adapter": 0,
+      "label": "CORE1 Ethernet0/1 <-> DIST1 Ethernet0/0"
+    },
+    {
+      "a": "CORE1",
+      "a_adapter": 2,
+      "b": "DIST2",
+      "b_adapter": 0,
+      "label": "CORE1 Ethernet0/2 <-> DIST2 Ethernet0/0"
+    },
+    {
+      "a": "CORE2",
+      "a_adapter": 1,
+      "b": "DIST1",
+      "b_adapter": 1,
+      "label": "CORE2 Ethernet0/1 <-> DIST1 Ethernet0/1"
+    },
+    {
+      "a": "CORE2",
+      "a_adapter": 2,
+      "b": "DIST2",
+      "b_adapter": 1,
+      "label": "CORE2 Ethernet0/2 <-> DIST2 Ethernet0/1"
+    },
+    {
+      "a": "DIST1",
+      "a_adapter": 2,
+      "b": "DIST2",
+      "b_adapter": 2,
+      "label": "DIST1 Ethernet0/2 <-> DIST2 Ethernet0/2"
+    },
+    {
+      "a": "DIST1",
+      "a_adapter": 3,
+      "b": "ACC1",
+      "b_adapter": 0,
+      "label": "DIST1 Ethernet0/3 <-> ACC1 Ethernet0/0"
+    },
+    {
+      "a": "DIST2",
+      "a_adapter": 3,
+      "b": "ACC2",
+      "b_adapter": 0,
+      "label": "DIST2 Ethernet0/3 <-> ACC2 Ethernet0/0"
+    },
+    {
+      "a": "ACC1",
+      "a_adapter": 1,
+      "b": "ACC2",
+      "b_adapter": 1,
+      "label": "ACC1 Ethernet0/1 <-> ACC2 Ethernet0/1"
+    },
+    {
+      "a": "ACC1",
+      "a_adapter": 2,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "ACC1 Ethernet0/2 <-> PC1"
+    },
+    {
+      "a": "ACC2",
+      "a_adapter": 2,
+      "b": "PC2",
+      "b_adapter": 0,
+      "label": "ACC2 Ethernet0/2 <-> PC2"
+    }
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

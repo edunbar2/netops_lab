@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: Campus Routing and Services (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Campus Routing and Services (IOSv Legacy)",
+    "skill_encor_campus_routing_intermediate_iosv"
+  ]
+}

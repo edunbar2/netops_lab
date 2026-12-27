@@ -1,0 +1,91 @@
+# SENK Guided Build: ASAv Static NAT for DMZ Publishing
+
+## Start a test service
+
+On DMZ_WEB, start a listener on port 443. Confirm that it runs before you test the firewall.
+
+On DMZ_WEB:
+
+```
+nc -lk -p 443 &
+netstat -ltn
+```
+
+### What you should see
+
+DMZ_WEB listens on port 443.
+
+## See the failure
+
+Try the published address from OUTSIDE_CLIENT, and check which rules exist on ASAV1.
+
+On OUTSIDE_CLIENT, ASAV1:
+
+```
+nc -vz -w 3 203.0.113.100 443
+show run nat
+show access-list OUTSIDE_IN
+```
+
+### What you should see
+
+The connection fails, and neither a static rule nor an HTTPS rule exists.
+
+## Publish the server
+
+Create DMZ_WEB with the real host address and add the static NAT line for 203.0.113.100.
+
+On ASAV1:
+
+```
+show run nat
+show xlate
+```
+
+### What you should see
+
+show xlate lists the static mapping.
+
+## See that NAT alone is not enough
+
+Run packet-tracer for port 443. The translation works, but the access rule phase still drops the packet.
+
+On ASAV1:
+
+```
+packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
+```
+
+### What you should see
+
+The un-NAT phase succeeds and the result is drop.
+
+## Permit HTTPS
+
+Add the rule for TCP 443 to OUTSIDE_IN, with the real address of the server as the destination.
+
+On ASAV1:
+
+```
+show access-list OUTSIDE_IN
+```
+
+### What you should see
+
+The list shows the HTTPS rule for host 10.80.30.100.
+
+## Test allowed and blocked traffic
+
+From OUTSIDE_CLIENT, test port 443 and then port 22. Check the hit counts.
+
+On OUTSIDE_CLIENT, ASAV1:
+
+```
+nc -vz -w 3 203.0.113.100 443
+nc -vz -w 3 203.0.113.100 22
+show access-list OUTSIDE_IN
+```
+
+### What you should see
+
+Port 443 opens, port 22 does not, and the HTTPS rule counts hits.

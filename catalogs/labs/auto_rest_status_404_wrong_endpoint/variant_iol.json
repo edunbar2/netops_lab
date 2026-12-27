@@ -1,0 +1,13 @@
+{
+  "title": "RESTCONF 404 Wrong Endpoint (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "REST APIs",
+    "RESTCONF 404 Wrong Endpoint (IOL Fallback)",
+    "auto_rest_status_404_wrong_endpoint_iol"
+  ]
+}

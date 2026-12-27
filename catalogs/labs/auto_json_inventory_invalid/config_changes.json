@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTOMATION_WS",
+      "action": "set",
+      "path": "vars.inventory_json",
+      "value": "{\n  \"devices\": [\n    {\"hostname\": \"AUTO_R1\", \"mgmt_ip\": \"10.90.100.1\", \"platform\": \"iosxe\"},\n  ]\n}"
+    }
+  ]
+}

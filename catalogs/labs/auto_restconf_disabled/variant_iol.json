@@ -1,0 +1,13 @@
+{
+  "title": "RESTCONF Disabled (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    2,
+    2,
+    "RESTCONF",
+    "RESTCONF Disabled (IOL Fallback)",
+    "auto_restconf_disabled_iol"
+  ]
+}

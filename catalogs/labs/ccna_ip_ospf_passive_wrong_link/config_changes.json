@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R2",
+      "action": "append",
+      "path": "vars.ospf_processes.0.lines",
+      "value": "passive-interface Ethernet0/1"
+    }
+  ]
+}

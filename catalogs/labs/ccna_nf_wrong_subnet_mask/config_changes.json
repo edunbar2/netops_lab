@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "PC2",
+      "action": "set",
+      "path": "vars.ip",
+      "value": "192.168.20.100/25"
+    }
+  ]
+}

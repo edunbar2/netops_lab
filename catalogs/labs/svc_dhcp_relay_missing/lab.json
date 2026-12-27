@@ -1,0 +1,98 @@
+{
+  "title": "DHCP Relay Missing",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "Services",
+  "difficulty": "medium",
+  "symptom": "A host in VLAN 10 cannot obtain DHCP service from a routed DHCP server.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Vlan10 is missing ip helper-address.",
+      "fix": "Add the correct helper address under Vlan10."
+    }
+  ],
+  "verification": [
+    "show running-config interface vlan10",
+    "show ip dhcp binding",
+    "show ip dhcp pool"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "svc_dhcp_relay_missing",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "Services",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Services behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Vlan10 is missing ip helper-address.",
+    "fix_summary": "Add the correct helper address under Vlan10.",
+    "verification": [
+      "show running-config interface vlan10",
+      "show ip dhcp binding",
+      "show ip dhcp pool"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "dhcp",
+    "encor",
+    "infrastructure",
+    "routing",
+    "services",
+    "switching",
+    "troubleshooting",
+    "vlan"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Services",
+    "DHCP Relay Missing",
+    "svc_dhcp_relay_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

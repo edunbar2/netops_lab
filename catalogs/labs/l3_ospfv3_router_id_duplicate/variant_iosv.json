@@ -1,0 +1,13 @@
+{
+  "title": "OSPFv3 Duplicate Router ID (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPFv3",
+    "OSPFv3 Duplicate Router ID (IOSv Legacy)",
+    "l3_ospfv3_router_id_duplicate_iosv"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.inventory_py",
+      "value": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\nobj=json.loads(Path('/root/ccna/api/device.json').read_text())\nprint(f\"{obj['hostname']} ansible_host={obj['mgmt_ip']}\")\n"
+    }
+  ]
+}

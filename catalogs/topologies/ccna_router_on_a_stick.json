@@ -1,0 +1,186 @@
+{
+  "description": "CCNA router-on-a-stick topology for access VLANs, trunking, voice VLAN, and inter-VLAN routing basics.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Network Access",
+    "IP Connectivity"
+  ],
+  "difficulty_band": "easy",
+  "nodes": {
+    "R1": {
+      "template": "iol3",
+      "role": "gateway_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "802.1Q trunk to SW1",
+            "lines": [
+              "no ip address"
+            ]
+          },
+          {
+            "name": "Ethernet0/0.10",
+            "description": "VLAN 10 users",
+            "ip": "192.168.10.1/24",
+            "lines": [
+              "encapsulation dot1Q 10"
+            ]
+          },
+          {
+            "name": "Ethernet0/0.20",
+            "description": "VLAN 20 voice",
+            "ip": "192.168.20.1/24",
+            "lines": [
+              "encapsulation dot1Q 20"
+            ]
+          },
+          {
+            "name": "Ethernet0/0.99",
+            "description": "VLAN 99 management",
+            "ip": "192.168.99.1/24",
+            "lines": [
+              "encapsulation dot1Q 99"
+            ]
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "SW1": {
+      "template": "iol2",
+      "role": "switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "trunk to R1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 10,20,99"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "USER_PC",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "switchport voice vlan 20",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "MGMT_PC",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 99",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "unused",
+            "lines": [
+              "shutdown"
+            ]
+          }
+        ],
+        "port_channels": [],
+        "extra_config": []
+      }
+    },
+    "USER_PC": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -250,
+      "y": 220,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.100/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "MGMT_PC": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 220,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.99.100/24",
+        "gateway": "192.168.99.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "R1 E0/0 <-> SW1 E0/0 trunk"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "USER_PC",
+      "b_adapter": 0,
+      "label": "SW1 E0/1 <-> USER_PC"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "MGMT_PC",
+      "b_adapter": 0,
+      "label": "SW1 E0/2 <-> MGMT_PC"
+    }
+  ]
+}

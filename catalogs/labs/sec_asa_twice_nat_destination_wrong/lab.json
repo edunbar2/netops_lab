@@ -1,0 +1,95 @@
+{
+  "concept_id": "sec_asa_twice_nat_destination_wrong",
+  "title": "ASAv Twice NAT Destination Object Wrong",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv",
+  "difficulty": "hard",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "symptom": "DMZ_WEB traffic to PARTNER_APP should use the no-translation rule, but it does not match. The traffic still passes, so the fault shows only in packet-tracer and show nat detail.",
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
+      "fix": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
+    }
+  ],
+  "verification": [
+    "show access-list",
+    "show access-group",
+    "show nat detail",
+    "show route",
+    "show service-policy",
+    "show running-config object",
+    "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",
+    "packet-tracer input dmz tcp 10.150.30.100 12345 10.150.40.100 8443"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ASAv",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ASAv behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "packet-tracer shows that traffic from DMZ_WEB to PARTNER_APP on port 8443 matches the no-translation rule."
+  ],
+  "answer_key": {
+    "root_cause": "The rule for DMZ_TO_PARTNER_NO_NAT names DMZ_WEB as the destination instead of PARTNER_APP.",
+    "fix_summary": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup",
+    "verification": [
+      "show access-list",
+      "show access-group",
+      "show nat detail",
+      "show route",
+      "show service-policy",
+      "show running-config object",
+      "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",
+      "packet-tracer input dmz tcp 10.150.30.100 12345 10.150.40.100 8443"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "asav",
+    "encor",
+    "nat",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "ASAv",
+    "ASAv Twice NAT Destination Object Wrong",
+    "sec_asa_twice_nat_destination_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

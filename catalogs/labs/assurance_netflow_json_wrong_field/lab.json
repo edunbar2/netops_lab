@@ -1,0 +1,86 @@
+{
+  "concept_id": "assurance_netflow_json_wrong_field",
+  "title": "NetFlow Summary Uses Wrong Field Name",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "Flexible NetFlow",
+  "difficulty": "medium",
+  "lab_type": "interpretation",
+  "estimated_minutes": 20,
+  "symptom": "A report script looking for `bytes` cannot identify top talkers because the JSON uses `octets`.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The NetFlow JSON uses `octets` instead of the expected `bytes` field.",
+      "fix": "Normalize field names or update the parser to handle the exported schema."
+    }
+  ],
+  "verification": [
+    "python3 -m json.tool /root/lab/telemetry/netflow_summary.json",
+    "cat /root/lab/telemetry/netflow_summary.json"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Flexible NetFlow",
+    "Network Assurance"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Flexible NetFlow behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "The NetFlow JSON uses `octets` instead of the expected `bytes` field.",
+    "fix_summary": "Normalize field names or update the parser to handle the exported schema.",
+    "verification": [
+      "python3 -m json.tool /root/lab/telemetry/netflow_summary.json",
+      "cat /root/lab/telemetry/netflow_summary.json"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "automation",
+    "encor",
+    "flexible-netflow",
+    "interpretation",
+    "json",
+    "network-assurance"
+  ],
+  "progression_rank": [
+    4,
+    3,
+    1,
+    "Flexible NetFlow",
+    "NetFlow Summary Uses Wrong Field Name",
+    "assurance_netflow_json_wrong_field"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "data_patches": [
+    {
+      "device": "R2_RECEIVER",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "ip igmp join-group 239.1.1.1"
+      ]
+    }
+  ]
+}

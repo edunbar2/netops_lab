@@ -1,0 +1,60 @@
+{
+  "title": "Skill Checks by Exam",
+  "description": "Configuration-from-requirements labs that increase in difficulty from CCNA access-edge skills to an ENCOR/ENARSI enterprise WAN capstone.",
+  "steps": [
+    {
+      "title": "CCNA access edge skill check",
+      "objective": "Configure a small access edge from requirements.",
+      "scenario_ids": [
+        "skill_ccna_access_edge_basic"
+      ]
+    },
+    {
+      "title": "ENCOR campus routing/services skill check",
+      "objective": "Configure campus routing, QoS, and access-edge behavior.",
+      "scenario_ids": [
+        "skill_encor_campus_routing_intermediate"
+      ]
+    },
+    {
+      "title": "ENARSI advanced routing skill check",
+      "objective": "Configure redistribution, filtering, summarization, default origination, and BGP policy.",
+      "scenario_ids": [
+        "skill_enarsi_advanced_routing"
+      ]
+    },
+    {
+      "title": "ENCOR enterprise WAN capstone",
+      "objective": "Configure HQ, multiple field offices, ISP transit, and partner reachability.",
+      "scenario_ids": [
+        "skill_encor_enterprise_wan_capstone"
+      ]
+    },
+    {
+      "title": "ENCOR IPv6 and dual-stack checks",
+      "objective": "Validate IPv6 and dual-stack configuration skill.",
+      "scenario_ids": [
+        "skill_encor_ipv6_foundation",
+        "skill_encor_dual_stack_campus"
+      ]
+    },
+    {
+      "title": "ENCOR routing checks",
+      "objective": "Validate OSPF, EIGRP, and BGP configuration skill.",
+      "scenario_ids": [
+        "skill_encor_ospf_multi_area_advanced",
+        "skill_encor_eigrp_advanced",
+        "skill_encor_bgp_edge"
+      ]
+    },
+    {
+      "title": "ENCOR policy/workflow checks",
+      "objective": "Validate QoS, security, automation, and assurance skill.",
+      "scenario_ids": [
+        "skill_encor_qos_trust_boundary",
+        "skill_encor_security_edge",
+        "skill_encor_automation_assurance"
+      ]
+    }
+  ]
+}

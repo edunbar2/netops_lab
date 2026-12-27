@@ -1,0 +1,97 @@
+{
+  "concept_id": "mcast_pim_missing_on_transit",
+  "title": "PIM Missing on Transit Link",
+  "topology": "multicast_enterprise_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Multicast",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R1_RP and R2_RECEIVER have unicast connectivity, but they do not form a PIM neighbor relationship.",
+  "faults": [
+    {
+      "device": "R1_RP",
+      "fault": "PIM sparse mode is missing on R1_RP Ethernet0/0.",
+      "fix": "Add `ip pim sparse-mode` to R1_RP Ethernet0/0."
+    }
+  ],
+  "verification": [
+    "show ip mroute",
+    "show ip pim neighbor",
+    "show ip pim rp mapping",
+    "show ip igmp groups",
+    "show ip rpf 10.120.30.100",
+    "show ip route 10.120.30.0",
+    "show running-config interface Ethernet0/0"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Unicast routing and OSPF reachability"
+  ],
+  "skills": [
+    "Multicast",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Multicast behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "PIM/IGMP state matches the intended multicast flow.",
+    "Multicast RPF and group state are correct."
+  ],
+  "answer_key": {
+    "root_cause": "PIM sparse mode is missing on R1_RP Ethernet0/0.",
+    "fix_summary": "Add `ip pim sparse-mode` to R1_RP Ethernet0/0.",
+    "verification": [
+      "show ip mroute",
+      "show ip pim neighbor",
+      "show ip pim rp mapping",
+      "show ip igmp groups",
+      "show ip rpf 10.120.30.100",
+      "show ip route 10.120.30.0",
+      "show running-config interface Ethernet0/0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "infrastructure",
+    "multicast",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Multicast",
+    "PIM Missing on Transit Link",
+    "mcast_pim_missing_on_transit"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

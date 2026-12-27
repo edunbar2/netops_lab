@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Fundamentals: Wrong Subnet Mask (IOSv Legacy)",
+  "topology": "ccna_two_router_lan_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    1,
+    1,
+    2,
+    "IPv4 Addressing",
+    "CCNA Fundamentals: Wrong Subnet Mask (IOSv Legacy)",
+    "ccna_nf_wrong_subnet_mask_iosv"
+  ]
+}

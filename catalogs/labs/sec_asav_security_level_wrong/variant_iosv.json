@@ -1,0 +1,13 @@
+{
+  "title": "ASAv DMZ Security Level Wrong (IOSv Legacy)",
+  "topology": "security_hardening_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ASAv",
+    "ASAv DMZ Security Level Wrong (IOSv Legacy)",
+    "sec_asav_security_level_wrong_iosv"
+  ]
+}

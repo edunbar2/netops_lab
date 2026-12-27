@@ -1,0 +1,18 @@
+{
+  "title": "HSRP Preempt Missing (IOSv/IOSvL2 Legacy)",
+  "topology": "campus_dual_core_iosv",
+  "legacy_variant": true,
+  "prerequisites": [],
+  "progression_rank": [
+    1,
+    2,
+    2,
+    "HSRP",
+    "HSRP Preempt Missing (IOSv/IOSvL2 Legacy)",
+    "fhrp_hsrp_no_preempt_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

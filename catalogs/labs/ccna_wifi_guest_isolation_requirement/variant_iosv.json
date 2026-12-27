@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Wireless: Guest Isolation Requirement (IOSv Legacy)",
+  "topology": "ccna_wireless_security_interpretation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    1,
+    1,
+    "Wireless",
+    "CCNA Wireless: Guest Isolation Requirement (IOSv Legacy)",
+    "ccna_wifi_guest_isolation_requirement_iosv"
+  ]
+}

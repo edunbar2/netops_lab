@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: Advanced OSPF Multi-Area (IOSv Legacy)",
+  "topology": "ospf_multi_area_enterprise_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Advanced OSPF Multi-Area (IOSv Legacy)",
+    "skill_encor_ospf_multi_area_advanced_iosv"
+  ]
+}

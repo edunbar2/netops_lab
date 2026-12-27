@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R3",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "ipv6 ospf network point-to-point"
+    }
+  ]
+}

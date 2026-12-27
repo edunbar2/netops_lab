@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ISP",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "router bgp 65000\n bgp log-neighbor-changes\n neighbor 203.0.113.2 remote-as 65010\n network 198.51.100.0 mask 255.255.255.128"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "concept_id": "auto_json_inventory_invalid",
+  "title": "Invalid JSON Inventory",
+  "topology": "automation_api_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "JSON",
+  "difficulty": "easy",
+  "lab_type": "interpretation",
+  "estimated_minutes": 15,
+  "symptom": "The automation workstation inventory file cannot be parsed by Python's JSON parser.",
+  "faults": [
+    {
+      "device": "AUTOMATION_WS",
+      "fault": "The inventory JSON is malformed due to a trailing comma.",
+      "fix": "Remove the trailing comma and validate with `python3 -m json.tool inventory.json`."
+    }
+  ],
+  "verification": [
+    "python3 -m json.tool /root/lab/inventory.json",
+    "cat /root/lab/inventory.json"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 60,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Basic Python/JSON and device management reachability"
+  ],
+  "skills": [
+    "JSON",
+    "Automation"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended JSON behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "The inventory JSON is malformed due to a trailing comma.",
+    "fix_summary": "Remove the trailing comma and validate with `python3 -m json.tool inventory.json`.",
+    "verification": [
+      "python3 -m json.tool /root/lab/inventory.json",
+      "cat /root/lab/inventory.json"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "interpretation",
+    "json",
+    "python"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "JSON",
+    "Invalid JSON Inventory",
+    "auto_json_inventory_invalid"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

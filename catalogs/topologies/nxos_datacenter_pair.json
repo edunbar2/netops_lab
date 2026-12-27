@@ -1,0 +1,215 @@
+{
+  "description": "Two-node NX-OSv data-center pair for NX-OS VLAN/SVI, vPC-style, and underlay routing practice. NX-OS configs are generated but not pushed by default.",
+  "vars": {},
+  "nodes": {
+    "NX1": {
+      "template": "nxosv9000",
+      "role": "nxos_leaf",
+      "device_os": "nxos",
+      "push_config": false,
+      "x": -200,
+      "y": 0,
+      "config_template": "nxos_switch.j2",
+      "vars": {
+        "features": [
+          "lacp",
+          "ospf",
+          "bgp",
+          "vpc"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "APP"
+          },
+          {
+            "id": 20,
+            "name": "DB"
+          },
+          {
+            "id": 4094,
+            "name": "VPC_PEER_KEEPALIVE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet1/1",
+            "description": "to NX2 peer-link member",
+            "lines": [
+              "switchport",
+              "switchport mode trunk",
+              "channel-group 10 mode active"
+            ]
+          },
+          {
+            "name": "Ethernet1/2",
+            "description": "to NX2 routed underlay",
+            "switchport": false,
+            "ip": "10.200.0.1/30"
+          },
+          {
+            "name": "Ethernet1/3",
+            "description": "host/server VLAN 10",
+            "lines": [
+              "switchport",
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          }
+        ],
+        "svis": [
+          {
+            "vlan": 10,
+            "ip": "10.10.10.2/24"
+          },
+          {
+            "vlan": 20,
+            "ip": "10.10.20.2/24"
+          }
+        ],
+        "extra_config": [
+          "interface port-channel10\n  switchport\n  switchport mode trunk\n  vpc peer-link\n!\nvpc domain 10\n  peer-keepalive destination 10.200.0.2 source 10.200.0.1"
+        ]
+      }
+    },
+    "NX2": {
+      "template": "nxosv9000",
+      "role": "nxos_leaf",
+      "device_os": "nxos",
+      "push_config": false,
+      "x": 200,
+      "y": 0,
+      "config_template": "nxos_switch.j2",
+      "vars": {
+        "features": [
+          "lacp",
+          "ospf",
+          "bgp",
+          "vpc"
+        ],
+        "vlans": [
+          {
+            "id": 10,
+            "name": "APP"
+          },
+          {
+            "id": 20,
+            "name": "DB"
+          },
+          {
+            "id": 4094,
+            "name": "VPC_PEER_KEEPALIVE"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet1/1",
+            "description": "to NX1 peer-link member",
+            "lines": [
+              "switchport",
+              "switchport mode trunk",
+              "channel-group 10 mode active"
+            ]
+          },
+          {
+            "name": "Ethernet1/2",
+            "description": "to NX1 routed underlay",
+            "switchport": false,
+            "ip": "10.200.0.2/30"
+          },
+          {
+            "name": "Ethernet1/3",
+            "description": "host/server VLAN 20",
+            "lines": [
+              "switchport",
+              "switchport mode access",
+              "switchport access vlan 20"
+            ]
+          }
+        ],
+        "svis": [
+          {
+            "vlan": 10,
+            "ip": "10.10.10.3/24"
+          },
+          {
+            "vlan": 20,
+            "ip": "10.10.20.3/24"
+          }
+        ],
+        "extra_config": [
+          "interface port-channel10\n  switchport\n  switchport mode trunk\n  vpc peer-link\n!\nvpc domain 10\n  peer-keepalive destination 10.200.0.1 source 10.200.0.2"
+        ]
+      }
+    },
+    "APP_SRV": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -200,
+      "y": 250,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.10.101/24",
+        "gateway": "10.10.10.2",
+        "dns": "1.1.1.1"
+      }
+    },
+    "DB_SRV": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 200,
+      "y": 250,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.10.20.101/24",
+        "gateway": "10.10.20.3",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "NX1",
+      "a_adapter": 1,
+      "b": "NX2",
+      "b_adapter": 1,
+      "label": "NX1 Ethernet1/1 <-> NX2 Ethernet1/1 peer-link"
+    },
+    {
+      "a": "NX1",
+      "a_adapter": 2,
+      "b": "NX2",
+      "b_adapter": 2,
+      "label": "NX1 Ethernet1/2 <-> NX2 Ethernet1/2 routed underlay"
+    },
+    {
+      "a": "NX1",
+      "a_adapter": 3,
+      "b": "APP_SRV",
+      "b_adapter": 0,
+      "label": "NX1 Ethernet1/3 <-> APP_SRV"
+    },
+    {
+      "a": "NX2",
+      "a_adapter": 3,
+      "b": "DB_SRV",
+      "b_adapter": 0,
+      "label": "NX2 Ethernet1/3 <-> DB_SRV"
+    }
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ]
+}

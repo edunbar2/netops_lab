@@ -1,0 +1,89 @@
+{
+  "title": "NAT Inside/Outside Reversed",
+  "topology": "nat_edge_enterprise",
+  "domain": "Infrastructure",
+  "topic": "NAT",
+  "difficulty": "easy",
+  "symptom": "Inside users cannot reach the ISP loopback through NAT.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "ip nat inside/outside roles are reversed on EDGE interfaces.",
+      "fix": "Set Ethernet0/1 as inside and Ethernet0/0 as outside."
+    }
+  ],
+  "verification": [
+    "show ip nat translations",
+    "show ip nat statistics",
+    "show running-config interface Ethernet0/0",
+    "show running-config interface Ethernet0/1"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "svc_nat_inside_outside_reversed",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "NAT",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended NAT behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "ip nat inside/outside roles are reversed on EDGE interfaces.",
+    "fix_summary": "Set Ethernet0/1 as inside and Ethernet0/0 as outside.",
+    "verification": [
+      "show ip nat translations",
+      "show ip nat statistics",
+      "show running-config interface Ethernet0/0",
+      "show running-config interface Ethernet0/1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "infrastructure",
+    "nat",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "NAT",
+    "NAT Inside/Outside Reversed",
+    "svc_nat_inside_outside_reversed"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "title": "OSPFv3 Missing Interface Enablement",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "OSPFv3",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R1 and R3 share an IPv6 transit subnet, but OSPFv3 is not running on R3's interface toward R1.",
+  "faults": [
+    {
+      "device": "R3",
+      "fault": "R3 Ethernet0/0 is missing `ipv6 ospf 10 area 0`.",
+      "fix": "Enable OSPFv3 on R3 Ethernet0/0 with `ipv6 ospf 10 area 0`."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show running-config interface Ethernet0/0"
+  ],
+  "concept_id": "l3_ospfv3_missing_interface_enable",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "IPv6 addressing and basic OSPF"
+  ],
+  "skills": [
+    "OSPFv3",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "R3 Ethernet0/0 is missing `ipv6 ospf 10 area 0`.",
+    "fix_summary": "Enable OSPFv3 on R3 Ethernet0/0 with `ipv6 ospf 10 area 0`.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show running-config interface Ethernet0/0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "fundamentals",
+    "infrastructure",
+    "ipv4",
+    "ipv6",
+    "ospf",
+    "ospfv3",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPFv3",
+    "OSPFv3 Missing Interface Enablement",
+    "l3_ospfv3_missing_interface_enable"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

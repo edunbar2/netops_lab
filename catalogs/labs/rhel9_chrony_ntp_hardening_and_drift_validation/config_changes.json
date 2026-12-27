@@ -1,0 +1,49 @@
+{
+  "data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "chrony"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo sed -i -E '/^(pool|server) /d' /etc/chrony.conf\necho 'server 198.51.100.123 iburst' | sudo tee -a /etc/chrony.conf >/dev/null",
+        "sudo systemctl disable --now chronyd"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "chrony"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo sed -i -E '/^(pool|server) /d' /etc/chrony.conf\necho 'server 198.51.100.123 iburst' | sudo tee -a /etc/chrony.conf >/dev/null",
+        "sudo systemctl disable --now chronyd"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.solution_commands",
+      "value": [
+        "sudo sed -i -E '/^(pool|server) /d' /etc/chrony.conf\necho 'server 10.150.50.1 iburst' | sudo tee -a /etc/chrony.conf >/dev/null",
+        "sudo systemctl enable --now chronyd\nsudo systemctl restart chronyd"
+      ]
+    }
+  ]
+}

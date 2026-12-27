@@ -22,6 +22,7 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from netops_labs.catalog.storage import current_catalog_path, read_catalog
 from netops_labs.paths import APP_DIR, DEFAULT_CATALOG
 from netops_labs.version import APP_VERSION
 
@@ -1001,11 +1002,11 @@ class LabGeneratorGUI:
         try:
             if not SETTINGS_FILE.exists():
                 self.status_text.set("Using example config. Save Settings to create config/app_config.local.json.")
-            path = Path(self.catalog_path.get())
+            path = current_catalog_path(Path(self.catalog_path.get()))
             if not path.exists():
                 path = DEFAULT_CATALOG
                 self.catalog_path.set(str(path))
-            self.catalog = json.loads(path.read_text(encoding="utf-8"))
+            self.catalog = read_catalog(path)
             self.scenario_rows = sorted(self.catalog.get("scenarios", {}).items(), key=scenario_sort_key)
             self.topology_rows = sorted(self.catalog.get("topologies", {}).items())
             self.populate_filter_values()

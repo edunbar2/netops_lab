@@ -1,0 +1,94 @@
+{
+  "title": "NetFlow Monitor Missing from Interface",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "Flexible NetFlow",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The Flexible NetFlow exporter and monitor exist, but no user traffic is visible in the flow cache.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "The flow monitor is not applied to R1 Ethernet0/2.",
+      "fix": "Apply `ip flow monitor IPV4-MON input` to the intended interface."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "show running-config interface Ethernet0/2",
+    "show flow interface"
+  ],
+  "concept_id": "na_netflow_missing_interface_monitor",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "Flexible NetFlow",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Flexible NetFlow behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "The flow monitor is not applied to R1 Ethernet0/2.",
+    "fix_summary": "Apply `ip flow monitor IPV4-MON input` to the intended interface.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "show running-config interface Ethernet0/2",
+      "show flow interface"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "flexible-netflow",
+    "network-assurance",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "Flexible NetFlow",
+    "NetFlow Monitor Missing from Interface",
+    "na_netflow_missing_interface_monitor"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

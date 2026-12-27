@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.netflow_json",
+      "value": "{\n  \"flows\": [\n    {\"src\": \"10.160.20.100\", \"dst\": \"198.51.100.100\", \"dport\": 443, \"octets\": 504000},\n    {\"src\": \"10.160.20.101\", \"dst\": \"198.51.100.100\", \"dport\": 443, \"octets\": 487000}\n  ]\n}"
+    }
+  ]
+}

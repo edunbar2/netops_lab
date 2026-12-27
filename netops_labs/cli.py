@@ -56,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Path to template override JSON. Default search: config/template_overrides.local.json.",
     )
-    parser.add_argument("--catalog", default=None, help="Path to ccnp_encor_lab_catalog.json.")
+    parser.add_argument("--catalog", default=None, help="Path to a catalog folder, or a single catalog file.")
     parser.add_argument("--template-dir", default=None, help="Path to config_templates directory.")
     parser.add_argument("--scenario", default="random", help="Scenario ID, or 'random'.")
     parser.add_argument(

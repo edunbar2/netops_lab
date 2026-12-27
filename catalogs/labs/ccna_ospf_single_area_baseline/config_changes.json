@@ -1,0 +1,90 @@
+{
+  "data_patches": [
+    {
+      "device": "CORE1",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "CORE2",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.ospf_processes",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.svis.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.svis.1.lines",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.svis.0.lines",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.svis.1.lines",
+      "value": []
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "CORE1",
+      "action": "append",
+      "path": "vars.ospf_processes.0.lines",
+      "value": "passive-interface Loopback0"
+    },
+    {
+      "device": "CORE2",
+      "action": "append",
+      "path": "vars.ospf_processes.0.lines",
+      "value": "passive-interface Loopback0"
+    }
+  ]
+}

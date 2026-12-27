@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.extra_config.4",
+      "value": "logging host 192.168.50.200\nlogging trap informational"
+    }
+  ]
+}

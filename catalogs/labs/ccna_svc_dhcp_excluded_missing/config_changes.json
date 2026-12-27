@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "ip dhcp pool USERS\n network 192.168.50.0 255.255.255.0\n default-router 192.168.50.1\n dns-server 1.1.1.1"
+    }
+  ]
+}

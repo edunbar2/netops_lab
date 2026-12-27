@@ -1,0 +1,89 @@
+{
+  "concept_id": "ccna_na_native_vlan_easy",
+  "title": "CCNA Network Access: Native VLAN Mismatch",
+  "topology": "ccna_router_on_a_stick",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Access",
+  "topic": "Trunking",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The management VLAN is inconsistent across the trunk because the native VLAN was changed incorrectly.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "The trunk native VLAN is set to 99 unexpectedly.",
+      "fix": "Remove the unintended native VLAN setting or match both sides intentionally."
+    }
+  ],
+  "verification": [
+    "show interfaces trunk",
+    "show running-config interface Ethernet0/0"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The trunk native VLAN is set to 99 unexpectedly.",
+    "fix_summary": "Remove the unintended native VLAN setting or match both sides intentionally.",
+    "verification": [
+      "show interfaces trunk",
+      "show running-config interface Ethernet0/0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Trunking",
+    "Network Access"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "nat",
+    "network-access",
+    "switching",
+    "troubleshooting",
+    "trunking",
+    "vlan"
+  ],
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Trunking",
+    "CCNA Network Access: Native VLAN Mismatch",
+    "ccna_na_native_vlan_easy"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

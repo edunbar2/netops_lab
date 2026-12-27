@@ -1,0 +1,109 @@
+{
+  "concept_id": "skill_encor_automation_assurance",
+  "title": "Skill Check ENCOR: Automation and Assurance Workflow",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "medium",
+  "lab_type": "skill-check",
+  "estimated_minutes": 60,
+  "symptom": "Use structured data, scripts, and device telemetry to identify and document an operational issue.",
+  "requirements": [
+    "Validate the mock API JSON files.",
+    "Generate a simple inventory from devices.json.",
+    "Identify down/problem interfaces from interfaces.json.",
+    "Correlate warning/critical events from events.json.",
+    "Confirm device-side logging/SNMP/API readiness where applicable.",
+    "Document the likely root cause and affected device."
+  ],
+  "faults": [
+    {
+      "device": "AUTO_WS/routers",
+      "fault": "Starter workflow contains incomplete operational analysis tasks.",
+      "fix": "Use the generated scripts, JSON files, and device verification to complete the workflow."
+    }
+  ],
+  "verification": [
+    "python3 -m json.tool /root/lab/api/devices.json",
+    "python3 /root/lab/scripts/build_inventory.py",
+    "python3 /root/lab/scripts/find_down_interfaces.py",
+    "python3 /root/lab/scripts/correlate_events.py",
+    "show logging",
+    "show running-config | include logging|snmp|restconf|netconf"
+  ],
+  "hints": [
+    "Validate JSON before debugging Python logic.",
+    "Look for consistency between structured events and device state.",
+    "Use severity and timestamps to identify the primary incident."
+  ],
+  "expected_results": [
+    "JSON validates successfully.",
+    "Inventory and event scripts produce useful output.",
+    "The likely impacted device/interface is identified."
+  ],
+  "grading_criteria": [
+    "Requirement met: Validate the mock API JSON files.",
+    "Requirement met: Generate a simple inventory from devices.json.",
+    "Requirement met: Identify down/problem interfaces from interfaces.json.",
+    "Requirement met: Correlate warning/critical events from events.json.",
+    "Requirement met: Confirm device-side logging/SNMP/API readiness where applicable.",
+    "Requirement met: Document the likely root cause and affected device."
+  ],
+  "answer_key": {
+    "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
+    "fix_summary": "Implement the requirements and verify the expected results.",
+    "verification": [
+      "python3 -m json.tool /root/lab/api/devices.json",
+      "python3 /root/lab/scripts/build_inventory.py",
+      "python3 /root/lab/scripts/find_down_interfaces.py",
+      "python3 /root/lab/scripts/correlate_events.py",
+      "show logging",
+      "show running-config | include logging|snmp|restconf|netconf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "automation",
+    "encor",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Automation and Assurance Workflow",
+    "skill_encor_automation_assurance"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

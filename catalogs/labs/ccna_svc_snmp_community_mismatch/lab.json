@@ -1,0 +1,88 @@
+{
+  "concept_id": "ccna_svc_snmp_community_mismatch",
+  "title": "CCNA IP Services: SNMP Community Mismatch",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Services",
+  "topic": "SNMP",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The monitoring station cannot poll the router because the community string does not match.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "SNMP community is configured as WRONGRO instead of LABRO.",
+      "fix": "Configure the expected read-only community string."
+    }
+  ],
+  "verification": [
+    "show snmp community",
+    "show running-config | include snmp-server community"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "SNMP community is configured as WRONGRO instead of LABRO.",
+    "fix_summary": "Configure the expected read-only community string.",
+    "verification": [
+      "show snmp community",
+      "show running-config | include snmp-server community"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "SNMP",
+    "IP Services"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "assurance",
+    "ccna",
+    "ip-services",
+    "routing",
+    "snmp",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SNMP",
+    "CCNA IP Services: SNMP Community Mismatch",
+    "ccna_svc_snmp_community_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "OSPFv3 Missing Interface Enablement (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "faults": [
+    {
+      "device": "R3",
+      "fault": "R3 Gi0/0 is missing `ipv6 ospf 10 area 0`.",
+      "fix": "Enable OSPFv3 on R3 Gi0/0 with `ipv6 ospf 10 area 0`."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show running-config interface Gi0/0"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R3 Gi0/0 is missing `ipv6 ospf 10 area 0`.",
+    "fix_summary": "Enable OSPFv3 on R3 Gi0/0 with `ipv6 ospf 10 area 0`.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show running-config interface Gi0/0"
+    ]
+  },
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPFv3",
+    "OSPFv3 Missing Interface Enablement (IOSv Legacy)",
+    "l3_ospfv3_missing_interface_enable_iosv"
+  ]
+}

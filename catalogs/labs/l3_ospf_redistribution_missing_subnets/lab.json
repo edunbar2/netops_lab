@@ -1,0 +1,95 @@
+{
+  "title": "OSPF Redistribution Missing Subnets",
+  "topology": "ospf_multi_area_enterprise",
+  "domain": "Infrastructure",
+  "topic": "Redistribution",
+  "difficulty": "medium",
+  "symptom": "The static route on R4_ASBR is not redistributed into OSPF as expected.",
+  "faults": [
+    {
+      "device": "R4_ASBR",
+      "fault": "redistribute static is missing subnets.",
+      "fix": "Use redistribute static subnets under OSPF."
+    }
+  ],
+  "verification": [
+    "show ip route 172.16.100.0",
+    "show ip protocols",
+    "show running-config | section router ospf"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l3_ospf_redistribution_missing_subnets",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "Redistribution",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Redistribution behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "redistribute static is missing subnets.",
+    "fix_summary": "Use redistribute static subnets under OSPF.",
+    "verification": [
+      "show ip route 172.16.100.0",
+      "show ip protocols",
+      "show running-config | section router ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "fundamentals",
+    "infrastructure",
+    "ipv4",
+    "ospf",
+    "redistribution",
+    "routing",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Redistribution",
+    "OSPF Redistribution Missing Subnets",
+    "l3_ospf_redistribution_missing_subnets"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

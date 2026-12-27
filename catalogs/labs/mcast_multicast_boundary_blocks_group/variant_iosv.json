@@ -1,0 +1,13 @@
+{
+  "title": "Multicast Boundary Blocks Group (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "Multicast",
+    "Multicast Boundary Blocks Group (IOSv Legacy)",
+    "mcast_multicast_boundary_blocks_group_iosv"
+  ]
+}

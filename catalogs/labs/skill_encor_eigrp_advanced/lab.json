@@ -1,0 +1,107 @@
+{
+  "concept_id": "skill_encor_eigrp_advanced",
+  "title": "Skill Check ENCOR: EIGRP Advanced Routing",
+  "topology": "skillcheck_encor_eigrp_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "medium",
+  "lab_type": "skill-check",
+  "estimated_minutes": 75,
+  "symptom": "Configure named EIGRP and branch reachability from requirements.",
+  "requirements": [
+    "Configure named EIGRP with AS 100 on all enterprise routers.",
+    "Advertise all infrastructure and LAN prefixes.",
+    "Keep endpoint-facing LAN interfaces passive while still advertising those networks.",
+    "Configure EIGRP router IDs.",
+    "Configure branch reachability and verify HQ-to-branch and branch-to-HQ connectivity.",
+    "Optionally configure unequal-cost behavior or summarization if your image supports it."
+  ],
+  "faults": [
+    {
+      "device": "EIGRP routers",
+      "fault": "Starter configuration removes EIGRP.",
+      "fix": "Configure named EIGRP and verify route exchange/reachability."
+    }
+  ],
+  "verification": [
+    "show eigrp address-family ipv4 neighbors",
+    "show ip eigrp topology",
+    "show ip route eigrp",
+    "ping 10.180.10.100",
+    "ping 10.180.30.100"
+  ],
+  "hints": [
+    "Use named EIGRP syntax consistently.",
+    "Passive interfaces still advertise connected networks when matched by the routing process.",
+    "Check neighbor state before troubleshooting route filtering or summarization."
+  ],
+  "expected_results": [
+    "EIGRP neighbors form across the routed links.",
+    "HQ and branch LAN prefixes appear as EIGRP routes where expected.",
+    "HQ and branch endpoints can reach each other."
+  ],
+  "grading_criteria": [
+    "Requirement met: Configure named EIGRP with AS 100 on all enterprise routers.",
+    "Requirement met: Advertise all infrastructure and LAN prefixes.",
+    "Requirement met: Keep endpoint-facing LAN interfaces passive while still advertising those networks.",
+    "Requirement met: Configure EIGRP router IDs.",
+    "Requirement met: Configure branch reachability and verify HQ-to-branch and branch-to-HQ connectivity.",
+    "Requirement met: Optionally configure unequal-cost behavior or summarization if your image supports it."
+  ],
+  "answer_key": {
+    "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
+    "fix_summary": "Implement the requirements and verify the expected results.",
+    "verification": [
+      "show eigrp address-family ipv4 neighbors",
+      "show ip eigrp topology",
+      "show ip route eigrp",
+      "ping 10.180.10.100",
+      "ping 10.180.30.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "eigrp",
+    "encor",
+    "routing",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: EIGRP Advanced Routing",
+    "skill_encor_eigrp_advanced"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

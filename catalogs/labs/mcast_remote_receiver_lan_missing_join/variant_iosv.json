@@ -1,0 +1,42 @@
+{
+  "title": "Remote Receiver LAN Missing IGMP Join (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "faults": [
+    {
+      "device": "R4_REMOTE",
+      "fault": "The remote receiver-facing interface is missing the IGMP join for 239.1.1.1.",
+      "fix": "Restore `ip igmp join-group 239.1.1.1` on R4_REMOTE Gi0/3."
+    }
+  ],
+  "verification": [
+    "show ip mroute",
+    "show ip pim neighbor",
+    "show ip pim rp mapping",
+    "show ip igmp groups",
+    "show ip rpf 10.120.30.100",
+    "show ip route 10.120.30.0",
+    "show running-config interface Gi0/3"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "The remote receiver-facing interface is missing the IGMP join for 239.1.1.1.",
+    "fix_summary": "Restore `ip igmp join-group 239.1.1.1` on R4_REMOTE Gi0/3.",
+    "verification": [
+      "show ip mroute",
+      "show ip pim neighbor",
+      "show ip pim rp mapping",
+      "show ip igmp groups",
+      "show ip rpf 10.120.30.100",
+      "show ip route 10.120.30.0",
+      "show running-config interface Gi0/3"
+    ]
+  },
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Multicast",
+    "Remote Receiver LAN Missing IGMP Join (IOSv Legacy)",
+    "mcast_remote_receiver_lan_missing_join_iosv"
+  ]
+}

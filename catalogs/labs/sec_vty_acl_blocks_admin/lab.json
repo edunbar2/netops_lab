@@ -1,0 +1,96 @@
+{
+  "title": "VTY Access-Class Blocks Admin",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Security",
+  "topic": "Management Plane",
+  "difficulty": "medium",
+  "symptom": "Admin Telnet/SSH access to CORE1 is unexpectedly blocked from the management subnet.",
+  "faults": [
+    {
+      "device": "CORE1",
+      "fault": "VTY access-class references ACL 10 denying expected admin subnet.",
+      "fix": "Correct ACL 10 or remove access-class."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show running-config | section line vty",
+    "show users"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "sec_vty_acl_blocks_admin",
+  "curriculum_track": "ENCOR",
+  "domain_order": 50,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "Management Plane",
+    "Security"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Management Plane behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "VTY access-class references ACL 10 denying expected admin subnet.",
+    "fix_summary": "Correct ACL 10 or remove access-class.",
+    "verification": [
+      "show access-lists",
+      "show running-config | section line vty",
+      "show users"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "device-access",
+    "encor",
+    "fundamentals",
+    "ipv4",
+    "management-plane",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "Management Plane",
+    "VTY Access-Class Blocks Admin",
+    "sec_vty_acl_blocks_admin"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.network_objects.1.host",
+      "value": "10.80.30.200"
+    }
+  ]
+}

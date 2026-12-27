@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "line vty 0 4\n access-class MGMT_ONLY in\n login authentication VTY_AUTH\n authorization exec VTY_AUTH\n transport input telnet ssh"
+    }
+  ]
+}

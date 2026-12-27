@@ -1,0 +1,219 @@
+{
+  "description": "CCNA single-area OSPF starter topology with three routers and two endpoint LANs.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "IP Connectivity"
+  ],
+  "difficulty_band": "easy",
+  "nodes": {
+    "R1": {
+      "template": "iol3",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to R2",
+            "ip": "10.0.12.1/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "R1 LAN",
+            "ip": "192.168.10.1/24",
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R1 loopback",
+            "ip": "1.1.1.1/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [
+          {
+            "process_id": 1,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.0.12.0 0.0.0.3 area 0",
+              "192.168.10.0 0.0.0.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "R2": {
+      "template": "iol3",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to R1",
+            "ip": "10.0.12.2/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to R3",
+            "ip": "10.0.23.1/30",
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "2.2.2.2/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [
+          {
+            "process_id": 1,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.0.12.0 0.0.0.3 area 0",
+              "10.0.23.0 0.0.0.3 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "R3": {
+      "template": "iol3",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to R2",
+            "ip": "10.0.23.2/30",
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "R3 LAN",
+            "ip": "192.168.30.1/24",
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R3 loopback",
+            "ip": "3.3.3.3/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [
+          {
+            "process_id": 1,
+            "router_id": "3.3.3.3",
+            "networks": [
+              "10.0.23.0 0.0.0.3 area 0",
+              "192.168.30.0 0.0.0.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -550,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.100/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PC3": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 550,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.30.100/24",
+        "gateway": "192.168.30.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "R2",
+      "b_adapter": 0,
+      "label": "R1 E0/0 <-> R2 E0/0"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 1,
+      "b": "R3",
+      "b_adapter": 0,
+      "label": "R2 E0/1 <-> R3 E0/0"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 1,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "R1 E0/1 <-> PC1"
+    },
+    {
+      "a": "R3",
+      "a_adapter": 1,
+      "b": "PC3",
+      "b_adapter": 0,
+      "label": "R3 E0/1 <-> PC3"
+    }
+  ]
+}

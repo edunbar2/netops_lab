@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.find_down_interfaces_py",
+      "value": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\ndata = json.loads(Path('/root/lab/api/interfaces.json').read_text())\nfor intf in data['interfaces']:\n    if intf['status'] == 'up' and intf['protocol'] == 'up':\n        print(f\"{intf['device']} {intf['name']} {intf['status']}/{intf['protocol']} {intf['description']}\")\n"
+    }
+  ]
+}

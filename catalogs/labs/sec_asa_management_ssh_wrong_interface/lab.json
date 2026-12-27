@@ -1,0 +1,97 @@
+{
+  "concept_id": "sec_asa_management_ssh_wrong_interface",
+  "title": "ASAv SSH Management Allowed on Wrong Interface",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv",
+  "difficulty": "easy",
+  "lab_type": "hardening",
+  "estimated_minutes": 15,
+  "symptom": "Management SSH should only be reachable from inside management space, but the ASA permits outside SSH.",
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "The ASA permits SSH from any source on the outside interface.",
+      "fix": "Restrict SSH management to the intended inside management subnet/interface."
+    }
+  ],
+  "verification": [
+    "show access-list",
+    "show access-group",
+    "show nat detail",
+    "show route",
+    "show service-policy",
+    "show running-config object",
+    "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",
+    "show running-config ssh"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ASAv",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ASAv behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "The ASA permits SSH from any source on the outside interface.",
+    "fix_summary": "Restrict SSH management to the intended inside management subnet/interface.",
+    "verification": [
+      "show access-list",
+      "show access-group",
+      "show nat detail",
+      "show route",
+      "show service-policy",
+      "show running-config object",
+      "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",
+      "show running-config ssh"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "asav",
+    "device-access",
+    "encor",
+    "hardening",
+    "security"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "ASAv",
+    "ASAv SSH Management Allowed on Wrong Interface",
+    "sec_asa_management_ssh_wrong_interface"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "NetFlow Summary Uses Wrong Field Name (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    3,
+    1,
+    "Flexible NetFlow",
+    "NetFlow Summary Uses Wrong Field Name (IOSv Legacy)",
+    "assurance_netflow_json_wrong_field_iosv"
+  ]
+}

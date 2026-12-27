@@ -1,0 +1,28 @@
+{
+  "data_patches": [
+    {
+      "device": "R1_ABR",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf authentication message-digest"
+    },
+    {
+      "device": "R1_ABR",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf message-digest-key 1 md5 cisco"
+    },
+    {
+      "device": "R2_AREA0",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf authentication message-digest"
+    },
+    {
+      "device": "R2_AREA0",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf message-digest-key 1 md5 wrongkey"
+    }
+  ]
+}

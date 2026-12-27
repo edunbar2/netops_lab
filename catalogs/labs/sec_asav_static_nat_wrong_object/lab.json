@@ -1,0 +1,94 @@
+{
+  "concept_id": "sec_asav_static_nat_wrong_object",
+  "title": "ASAv Static NAT Uses Wrong DMZ Host",
+  "topology": "security_hardening_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "Outside clients reach the firewall public address, but the published DMZ web server does not receive the traffic.",
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "The DMZ_WEB object points to the wrong host IP for static NAT.",
+      "fix": "Set DMZ_WEB back to host 10.80.30.100."
+    }
+  ],
+  "verification": [
+    "show access-list",
+    "show access-group",
+    "show nat",
+    "show route",
+    "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 50,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Basic firewall zones, routes, ACLs, and NAT"
+  ],
+  "skills": [
+    "ASAv",
+    "Security"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ASAv behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "The DMZ_WEB object points to the wrong host IP for static NAT.",
+    "fix_summary": "Set DMZ_WEB back to host 10.80.30.100.",
+    "verification": [
+      "show access-list",
+      "show access-group",
+      "show nat",
+      "show route",
+      "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "asav",
+    "encor",
+    "nat",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ASAv",
+    "ASAv Static NAT Uses Wrong DMZ Host",
+    "sec_asav_static_nat_wrong_object"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

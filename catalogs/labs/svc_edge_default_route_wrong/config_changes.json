@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE",
+      "action": "set",
+      "path": "vars.static_routes.0",
+      "value": "0.0.0.0 0.0.0.0 203.0.113.254"
+    }
+  ]
+}

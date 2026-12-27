@@ -1,0 +1,113 @@
+{
+  "concept_id": "rhel9_firewalld_zones_services_richrules",
+  "title": "RHEL9 Guided Build: firewalld Zones, Services, and Rich Rules",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Security",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Configure RHEL9 firewalld zones, service allowances, and rich rules to permit required lab traffic while denying everything else.",
+  "requirements": [
+    "Create a permanent firewalld zone named labservers.",
+    "Allow the http service in that zone.",
+    "Allow SSH only from CLIENT (10.150.50.100), with a rich rule.",
+    "Reject HTTP from COLLECTOR (10.150.50.50), with a rich rule.",
+    "Assign the connection LAB-RHEL9_SRV to the zone. Do not add any other service.",
+    "Make the policy permanent, and verify it from both hosts after a reload."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "The lab interface is in the default public zone, which allows SSH from everywhere and does not allow HTTP.",
+      "fix": "Create the zone labservers with the HTTP service and two rich rules, and assign the connection to it."
+    }
+  ],
+  "verification": [
+    "sudo firewall-cmd --get-active-zones",
+    "sudo firewall-cmd --zone=labservers --list-all",
+    "sudo firewall-cmd --permanent --zone=labservers --list-all",
+    "sudo firewall-cmd --zone=labservers --list-rich-rules",
+    "ss -ltn"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Linux Security",
+    "Configuration"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights.",
+    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: firewalld, python3."
+  ],
+  "hints": [
+    "Check firewall-cmd --get-active-zones before adding rules so you edit the zone that actually handles traffic.",
+    "Add services before rich rules when the lab calls for standard service objects; reserve rich rules for source-specific controls.",
+    "Compare firewall-cmd --list-all with --permanent output to catch runtime-only changes."
+  ],
+  "expected_results": [
+    "The lab interface is in the zone labservers.",
+    "CLIENT can open port 80 and port 22.",
+    "COLLECTOR can open neither port.",
+    "The runtime and permanent settings of the zone are the same."
+  ],
+  "answer_key": {
+    "root_cause": "The interface uses the default zone, which does not match the policy.",
+    "fix_summary": "Create labservers, add the http service and the two rich rules, reload, and set connection.zone on LAB-RHEL9_SRV.",
+    "verification": [
+      "sudo firewall-cmd --get-active-zones",
+      "sudo firewall-cmd --zone=labservers --list-all",
+      "sudo firewall-cmd --permanent --zone=labservers --list-all",
+      "sudo firewall-cmd --zone=labservers --list-rich-rules"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "rhel9",
+    "firewalld",
+    "zones",
+    "rich-rules",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "Linux Security",
+    "RHEL9 Guided Build: firewalld Zones, Services, and Rich Rules",
+    "rhel9_firewalld_zones_services_richrules"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Editing the default zone is not enough if the active interface belongs to a different zone.",
+    "Runtime-only changes vanish after reload and should not be treated as a completed build.",
+    "Rich rules can accidentally over-permit if the source or service qualifier is omitted."
+  ]
+}

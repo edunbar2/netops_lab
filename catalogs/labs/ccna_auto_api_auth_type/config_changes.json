@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.rest_task",
+      "value": "Protected API endpoint requires a bearer token. Proposed request sends no Authorization header."
+    }
+  ]
+}

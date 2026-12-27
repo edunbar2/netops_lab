@@ -1,0 +1,106 @@
+{
+  "concept_id": "ccna_router_on_a_stick_intervlan",
+  "title": "CCNA Guided Build: Router-on-a-Stick Inter-VLAN Routing",
+  "topology": "ccna_router_on_a_stick",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "Inter-VLAN Routing",
+  "difficulty": "beginner",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Implement inter-VLAN routing using a single router trunk link and verify end-to-end reachability.",
+  "requirements": [
+    "On SW1, create VLAN 10 (USERS), VLAN 20 (VOICE) and VLAN 99 (MGMT).",
+    "Configure SW1 Ethernet0/0 toward R1 as an 802.1Q trunk that carries only VLANs 10, 20 and 99.",
+    "On R1, create subinterfaces Ethernet0/0.10, .20 and .99 with matching dot1Q encapsulation.",
+    "Use gateway addresses 192.168.10.1/24, 192.168.20.1/24 and 192.168.99.1/24.",
+    "Put USER_PC (SW1 Ethernet0/1) in access VLAN 10 with voice VLAN 20, and MGMT_PC (SW1 Ethernet0/2) in VLAN 99. Enable PortFast on both.",
+    "Verify that USER_PC and MGMT_PC can reach each other through R1."
+  ],
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 has no subinterfaces, and SW1 has no VLANs, no trunk to R1 and no VLAN on its host ports.",
+      "fix": "Create the VLANs, the trunk, the R1 subinterfaces and the access port assignments."
+    }
+  ],
+  "verification": [
+    "show ip interface brief",
+    "show interfaces trunk",
+    "show vlan brief",
+    "show ip route connected",
+    "show running-config interface Ethernet0/0.10"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Inter-VLAN Routing",
+    "802.1Q Subinterfaces",
+    "Switchport Trunking"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Configure switch VLANs and trunk first, then router subinterfaces.",
+    "Encapsulation VLAN IDs on subinterfaces must match switch VLAN IDs.",
+    "Use brief show commands after each step to catch typo-driven failures early."
+  ],
+  "expected_results": [
+    "USER_PC reaches 192.168.10.1 and MGMT_PC reaches 192.168.99.1.",
+    "USER_PC (192.168.10.100) and MGMT_PC (192.168.99.100) can ping each other.",
+    "R1 shows connected routes for all three VLAN subnets."
+  ],
+  "answer_key": {
+    "root_cause": "Build lab: inter-VLAN services are intentionally absent in baseline.",
+    "fix_summary": "Configure trunk + router subinterfaces with matching VLAN IDs and gateway addressing.",
+    "verification": [
+      "show ip interface brief",
+      "show interfaces trunk",
+      "show vlan brief",
+      "show ip route connected"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch A guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "intervlan",
+    "router-on-a-stick",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    1,
+    "Inter-VLAN Routing",
+    "CCNA Guided Build: Router-on-a-Stick Inter-VLAN Routing",
+    "ccna_router_on_a_stick_intervlan"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ],
+  "coaching_notes": [
+    "Most failures are VLAN ID mismatch between trunk and subinterface encapsulation.",
+    "For subinterfaces, parent physical interface must be up/no shut."
+  ]
+}

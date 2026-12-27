@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_R1",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "event manager applet IF_DOWN_DIAG\n event syslog pattern \"LINEPROTO-5-UPDOWN\"\n action 2.0 cli command \"show running-config\""
+    }
+  ]
+}

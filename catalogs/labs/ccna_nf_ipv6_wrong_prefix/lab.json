@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_nf_ipv6_wrong_prefix",
+  "title": "CCNA Fundamentals: IPv6 Wrong Prefix",
+  "topology": "ccna_two_router_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Fundamentals",
+  "topic": "IPv6 Addressing",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R1 and R2 are connected, but IPv6 neighbor/reachability fails on their shared link.",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "R2 uses the wrong IPv6 prefix on Ethernet0/0.",
+      "fix": "Configure R2 Ethernet0/0 as 2001:db8:12::2/64."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 neighbors",
+    "ping ipv6 2001:db8:12::1"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "R2 uses the wrong IPv6 prefix on Ethernet0/0.",
+    "fix_summary": "Configure R2 Ethernet0/0 as 2001:db8:12::2/64.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 neighbors",
+      "ping ipv6 2001:db8:12::1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "IPv6 Addressing",
+    "Network Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "fundamentals",
+    "ipv6",
+    "ipv6-addressing",
+    "network-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    1,
+    2,
+    2,
+    "IPv6 Addressing",
+    "CCNA Fundamentals: IPv6 Wrong Prefix",
+    "ccna_nf_ipv6_wrong_prefix"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

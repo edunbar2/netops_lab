@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: DHCP Excluded Address Missing (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    1,
+    2,
+    "DHCP",
+    "CCNA IP Services: DHCP Excluded Address Missing (IOSv Legacy)",
+    "ccna_svc_dhcp_excluded_missing_iosv"
+  ]
+}

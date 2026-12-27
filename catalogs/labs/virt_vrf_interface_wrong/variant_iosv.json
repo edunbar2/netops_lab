@@ -1,0 +1,35 @@
+{
+  "title": "VRF Interface Wrong (IOSv/IOSvL2 Legacy)",
+  "topology": "vrf_lite_enterprise_iosv",
+  "symptom": "The server segment is isolated incorrectly because Gi0/1 is assigned to the wrong VRF.",
+  "faults": [
+    {
+      "device": "VRF_RTR",
+      "fault": "Gi0/1 is placed in USERS VRF instead of SERVERS.",
+      "fix": "Set ip vrf forwarding SERVERS on Gi0/1 and reapply IP address."
+    }
+  ],
+  "verification": [
+    "show ip vrf interface",
+    "show ip route vrf SERVERS",
+    "show running-config interface Gi0/1"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Gi0/1 is placed in USERS VRF instead of SERVERS.",
+    "fix_summary": "Set ip vrf forwarding SERVERS on Gi0/1 and reapply IP address.",
+    "verification": [
+      "show ip vrf interface",
+      "show ip route vrf SERVERS",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "VRF",
+    "VRF Interface Wrong (IOSv/IOSvL2 Legacy)",
+    "virt_vrf_interface_wrong_iosv"
+  ]
+}

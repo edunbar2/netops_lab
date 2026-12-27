@@ -1,0 +1,97 @@
+{
+  "title": "HSRP Preempt Missing",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Architecture",
+  "topic": "HSRP",
+  "difficulty": "easy",
+  "symptom": "DIST1 should be active for VLAN 10 after it recovers, but DIST2 remains active.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Vlan10 is missing standby 10 preempt.",
+      "fix": "Set vars.svis.0.hsrp.0.preempt to true."
+    }
+  ],
+  "verification": [
+    "show standby brief",
+    "show standby vlan 10",
+    "show running-config interface vlan10"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "fhrp_hsrp_no_preempt",
+  "curriculum_track": "ENCOR",
+  "domain_order": 10,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "HSRP",
+    "Architecture"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended HSRP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Vlan10 is missing standby 10 preempt.",
+    "fix_summary": "Set vars.svis.0.hsrp.0.preempt to true.",
+    "verification": [
+      "show standby brief",
+      "show standby vlan 10",
+      "show running-config interface vlan10"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "architecture",
+    "ccna",
+    "encor",
+    "fhrp",
+    "hsrp",
+    "switching",
+    "troubleshooting",
+    "vlan"
+  ],
+  "progression_rank": [
+    1,
+    2,
+    2,
+    "HSRP",
+    "HSRP Preempt Missing",
+    "fhrp_hsrp_no_preempt"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

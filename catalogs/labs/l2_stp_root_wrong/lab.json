@@ -1,0 +1,95 @@
+{
+  "title": "STP Root Bridge Wrong",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "STP",
+  "difficulty": "medium",
+  "symptom": "The access layer becomes STP root for VLAN 10, causing an unexpected blocked path.",
+  "faults": [
+    {
+      "device": "ACC1",
+      "fault": "ACC1 has a very low STP priority for VLAN 10.",
+      "fix": "Remove spanning-tree vlan 10 priority 0 from ACC1."
+    }
+  ],
+  "verification": [
+    "show spanning-tree vlan 10",
+    "show spanning-tree root"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l2_stp_root_wrong",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "STP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended STP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "ACC1 has a very low STP priority for VLAN 10.",
+    "fix_summary": "Remove spanning-tree vlan 10 priority 0 from ACC1.",
+    "verification": [
+      "show spanning-tree vlan 10",
+      "show spanning-tree root"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "infrastructure",
+    "nat",
+    "stp",
+    "switching",
+    "troubleshooting",
+    "vlan"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "STP",
+    "STP Root Bridge Wrong",
+    "l2_stp_root_wrong"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "concept_id": "adv_route_metric_type_wrong",
+  "title": "OSPF External Metric Type Wrong",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Redistribution",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "External branch routes are reachable but take an unexpected path because the external metric type is wrong.",
+  "faults": [
+    {
+      "device": "R4_BRANCH",
+      "fault": "Redistributed connected routes are injected as the wrong external metric type.",
+      "fix": "Set the intended metric type under redistribution or route-map policy."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip protocols",
+    "show ip ospf database summary",
+    "show ip bgp summary",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list",
+    "show ip route ospf",
+    "show ip ospf database external"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Redistribution",
+    "Infrastructure"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Redistribution behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Redistributed connected routes are injected as the wrong external metric type.",
+    "fix_summary": "Set the intended metric type under redistribution or route-map policy.",
+    "verification": [
+      "show ip route",
+      "show ip protocols",
+      "show ip ospf database summary",
+      "show ip bgp summary",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list",
+      "show ip route ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "nat",
+    "ospf",
+    "redistribution",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Redistribution",
+    "OSPF External Metric Type Wrong",
+    "adv_route_metric_type_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

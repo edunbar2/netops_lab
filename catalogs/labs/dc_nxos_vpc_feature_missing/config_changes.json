@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "NX1",
+      "action": "delete",
+      "path": "vars.features.3"
+    }
+  ]
+}

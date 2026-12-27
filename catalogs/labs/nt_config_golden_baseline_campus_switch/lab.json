@@ -1,0 +1,108 @@
+{
+  "concept_id": "nt_config_golden_baseline_campus_switch",
+  "title": "NT Guided Build: Campus Switch Golden Baseline Configuration",
+  "topology": "access_edge_services_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Configuration Baselines",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 30,
+  "symptom": "Build a reusable secure campus switch baseline and verify operational consistency.",
+  "requirements": [
+    "On ACCESS1, add a local administrator named netops with privilege 15 and a lab-only secret, and enable password encryption.",
+    "Give interface Vlan99 the address 10.130.99.2/24, and set the default gateway to 10.130.99.1.",
+    "Generate a 2048-bit RSA key, use SSH version 2, and accept only SSH on the VTY lines with a 10 minute timeout. Turn off the HTTP and HTTPS servers.",
+    "Enable PortFast and BPDU Guard on Ethernet0/2, Ethernet0/3 and Ethernet1/0.",
+    "Send logs and point NTP to DHCP_SERVER (10.130.99.50), sourced from Vlan99, and keep a 64000-byte log buffer.",
+    "Save the verification output as compliance evidence."
+  ],
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "ACCESS1 has no management address, still accepts Telnet, and lacks the port, logging and time baseline.",
+      "fix": "Apply the baseline from the requirements to ACCESS1."
+    }
+  ],
+  "verification": [
+    "show ip interface brief",
+    "show ip ssh",
+    "show spanning-tree summary",
+    "show logging",
+    "show running-config | section line vty"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Baseline Hardening",
+    "Operations Consistency",
+    "Switch Access Controls"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Apply management-plane settings before locking down remote access.",
+    "Use interface ranges for consistent access-port policy deployment.",
+    "Validate baseline against a checklist, not memory."
+  ],
+  "expected_results": [
+    "ACCESS1 can ping 10.130.99.50.",
+    "From DHCP_SERVER, TCP port 22 on 10.130.99.2 is open and port 23 is refused.",
+    "All three host ports show PortFast and BPDU Guard.",
+    "show logging lists 10.130.99.50 as a log host. NTP stays unsynchronized, because the lab host does not run a time service."
+  ],
+  "answer_key": {
+    "root_cause": "ACCESS1 runs without the management and port baseline.",
+    "fix_summary": "Add the local administrator, the Vlan99 address, SSH-only access, PortFast and BPDU Guard, logging and NTP.",
+    "verification": [
+      "show ip interface brief",
+      "show ip ssh",
+      "show spanning-tree summary",
+      "show logging"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch B guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "operations",
+    "baseline",
+    "switching",
+    "hardening",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    1,
+    "Configuration Baselines",
+    "NT Guided Build: Campus Switch Golden Baseline Configuration",
+    "nt_config_golden_baseline_campus_switch"
+  ],
+  "study_paths": [
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Golden baseline work is about repeatability; keep config structured and template-friendly."
+  ]
+}

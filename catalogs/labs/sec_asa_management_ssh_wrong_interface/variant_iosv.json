@@ -1,0 +1,13 @@
+{
+  "title": "ASAv SSH Management Allowed on Wrong Interface (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "ASAv",
+    "ASAv SSH Management Allowed on Wrong Interface (IOSv Legacy)",
+    "sec_asa_management_ssh_wrong_interface_iosv"
+  ]
+}

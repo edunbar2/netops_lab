@@ -1,0 +1,13 @@
+{
+  "title": "Errdisable Recovery Missing (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Errdisable",
+    "Errdisable Recovery Missing (IOSv Legacy)",
+    "svc_errdisable_recovery_missing_iosv"
+  ]
+}

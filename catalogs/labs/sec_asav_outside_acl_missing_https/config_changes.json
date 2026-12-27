@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "delete",
+      "path": "vars.access_lists.0"
+    }
+  ]
+}

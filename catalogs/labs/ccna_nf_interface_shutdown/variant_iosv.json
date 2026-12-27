@@ -1,0 +1,36 @@
+{
+  "title": "CCNA Fundamentals: Interface Shutdown (IOSv Legacy)",
+  "topology": "ccna_two_router_lan_iosv",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 Gi0/0 is shut down.",
+      "fix": "Enable the interface with `no shutdown`."
+    }
+  ],
+  "verification": [
+    "show ip interface brief",
+    "show interfaces Gi0/0",
+    "ping 10.12.12.2",
+    "ping 192.168.20.100"
+  ],
+  "answer_key": {
+    "root_cause": "R1 Gi0/0 is shut down.",
+    "fix_summary": "Enable the interface with `no shutdown`.",
+    "verification": [
+      "show ip interface brief",
+      "show interfaces Gi0/0",
+      "ping 10.12.12.2",
+      "ping 192.168.20.100"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    1,
+    1,
+    2,
+    "Interfaces",
+    "CCNA Fundamentals: Interface Shutdown (IOSv Legacy)",
+    "ccna_nf_interface_shutdown_iosv"
+  ]
+}

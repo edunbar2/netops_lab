@@ -1,0 +1,89 @@
+{
+  "concept_id": "ccna_ip_static_route_wrong_next_hop",
+  "title": "CCNA IP Connectivity: Static Route Wrong Next Hop",
+  "topology": "ccna_two_router_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "Static Routing",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "A static route exists but points to the wrong next hop.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "The static route to 192.168.20.0/24 points to 10.12.12.99.",
+      "fix": "Point the static route to R2 at 10.12.12.2."
+    }
+  ],
+  "verification": [
+    "show ip route static",
+    "show running-config | include ip route",
+    "ping 192.168.20.100"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The static route to 192.168.20.0/24 points to 10.12.12.99.",
+    "fix_summary": "Point the static route to R2 at 10.12.12.2.",
+    "verification": [
+      "show ip route static",
+      "show running-config | include ip route",
+      "ping 192.168.20.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Static Routing",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "routing",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Static Routing",
+    "CCNA IP Connectivity: Static Route Wrong Next Hop",
+    "ccna_ip_static_route_wrong_next_hop"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

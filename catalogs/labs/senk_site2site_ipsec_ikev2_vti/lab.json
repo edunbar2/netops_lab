@@ -1,0 +1,107 @@
+{
+  "concept_id": "senk_site2site_ipsec_ikev2_vti",
+  "title": "SENK Guided Build: Site-to-Site IPsec IKEv2 over VTI",
+  "topology": "enterprise_wan_isp",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "IPsec",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 60,
+  "symptom": "Build a site-to-site IPsec IKEv2 tunnel over a VTI so protected lab networks route securely between sites.",
+  "requirements": [
+    "Build a tunnel between COMPB_EDGE1 (198.51.100.10) and BRANCH2 (198.51.100.14). ISP1 already routes between these addresses.",
+    "Use IKEv2 with AES-CBC-256, SHA-256, DH group 14 and a lab-only pre-shared key.",
+    "Use an IPsec profile with ESP AES-256 and SHA-256 HMAC.",
+    "Create Tunnel0 as an IPsec VTI, with 172.16.0.1/30 on COMPB_EDGE1 and 172.16.0.2/30 on BRANCH2.",
+    "Route 10.32.32.0/24 and 10.20.20.0/24 through the tunnel with static routes.",
+    "Verify the SAs and the packet counters with traffic between B_PC1 and BR2_PC."
+  ],
+  "faults": [
+    {
+      "device": "COMPB_EDGE1",
+      "fault": "COMPB_EDGE1 and BRANCH2 have no IKEv2, IPsec or tunnel configuration, so their private LANs cannot reach each other.",
+      "fix": "Build a matching IKEv2 and IPsec configuration with a VTI on both routers, and route the remote LAN through the tunnel."
+    }
+  ],
+  "verification": [
+    "show crypto ikev2 sa",
+    "show crypto ipsec sa",
+    "show interfaces Tunnel0",
+    "show ip route static",
+    "show crypto session"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "IPsec",
+    "Configuration"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Use placeholder pre-shared keys such as <ipsec-key>; never write real secrets into the lab.",
+    "Verify underlay reachability between tunnel endpoints before troubleshooting IKEv2.",
+    "Check show crypto ikev2 sa and show crypto ipsec sa after sending interesting traffic across the routed VTI."
+  ],
+  "expected_results": [
+    "The IKEv2 SA is in the READY state on both routers.",
+    "Tunnel0 is up/up on both routers.",
+    "B_PC1 (10.20.20.101) can ping BR2_PC (10.32.32.101).",
+    "The encaps and decaps counters increase during the ping."
+  ],
+  "answer_key": {
+    "root_cause": "Neither router has a tunnel configuration, and the private LANs are not advertised to the ISP.",
+    "fix_summary": "Configure the same IKEv2 proposal, policy, key, profile and IPsec profile on both routers, create Tunnel0 on each, and add a static route for the remote LAN.",
+    "verification": [
+      "show crypto ikev2 sa",
+      "show crypto ipsec sa",
+      "show interfaces Tunnel0",
+      "show ip route static"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "security",
+    "ipsec",
+    "ikev2",
+    "vti",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "IPsec",
+    "SENK Guided Build: Site-to-Site IPsec IKEv2 over VTI",
+    "senk_site2site_ipsec_ikev2_vti"
+  ],
+  "study_paths": [
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Underlay reachability problems prevent IKE from forming even when crypto syntax is correct.",
+    "VTI designs rely on routing to select protected traffic instead of classic crypto ACL matching.",
+    "Mismatch in IKEv2 proposal, identity, or keyring peer settings commonly leaves the tunnel stuck before IPsec SAs form."
+  ]
+}

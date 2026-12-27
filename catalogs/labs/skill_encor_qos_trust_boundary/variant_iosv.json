@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENCOR: QoS Trust Boundary and WAN Policy (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: QoS Trust Boundary and WAN Policy (IOSv Legacy)",
+    "skill_encor_qos_trust_boundary_iosv"
+  ]
+}

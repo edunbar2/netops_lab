@@ -1,0 +1,96 @@
+{
+  "title": "BGP Local Preference Wrong",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "hard",
+  "symptom": "Company A traffic exits through the wrong ISP edge because local preference is set incorrectly.",
+  "faults": [
+    {
+      "device": "COMPA_EDGE1",
+      "fault": "Local preference policy makes the wrong edge preferred.",
+      "fix": "Correct route-map local preference policy."
+    }
+  ],
+  "verification": [
+    "show ip bgp",
+    "show route-map",
+    "show running-config | section router bgp"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "bgp_bestpath_local_pref_wrong",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 4,
+  "prerequisites": [
+    "OSPF reachability and basic route selection"
+  ],
+  "skills": [
+    "BGP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended BGP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "BGP neighbors reach Established state where applicable.",
+    "Expected prefixes appear in the BGP table/RIB."
+  ],
+  "answer_key": {
+    "root_cause": "Local preference policy makes the wrong edge preferred.",
+    "fix_summary": "Correct route-map local preference policy.",
+    "verification": [
+      "show ip bgp",
+      "show route-map",
+      "show running-config | section router bgp"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "nat",
+    "routing",
+    "stp",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "BGP",
+    "BGP Local Preference Wrong",
+    "bgp_bestpath_local_pref_wrong"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "GRE Tunnel Source Wrong (IOSv/IOSvL2 Legacy)",
+  "topology": "gre_branch_wan_iosv",
+  "faults": [
+    {
+      "device": "BRANCH",
+      "fault": "Tunnel source is set to Gi0/1 instead of Gi0/0.",
+      "fix": "Set tunnel source Gi0/0."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "BRANCH",
+      "action": "set",
+      "path": "vars.interfaces.2.lines.0",
+      "value": "tunnel source Gi0/1"
+    }
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Tunnel source is set to Gi0/1 instead of Gi0/0.",
+    "fix_summary": "Set tunnel source Gi0/0.",
+    "verification": [
+      "show interface tunnel0",
+      "show ip ospf neighbor",
+      "show running-config interface tunnel0",
+      "show ip route"
+    ]
+  },
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "GRE",
+    "GRE Tunnel Source Wrong (IOSv/IOSvL2 Legacy)",
+    "virt_gre_tunnel_source_wrong_iosv"
+  ]
+}

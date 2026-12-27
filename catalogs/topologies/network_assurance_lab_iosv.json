@@ -1,0 +1,463 @@
+{
+  "description": "Network assurance topology for syslog, SNMP, Flexible NetFlow, SPAN/RSPAN, IP SLA, NTP, and troubleshooting visibility labs. Legacy IOSv/IOSvL2 variant.",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Network Assurance",
+    "Monitoring",
+    "Operations"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "R1": {
+      "template": "iosv",
+      "role": "core_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R2",
+            "ip": "10.70.12.1/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R3 backup path",
+            "ip": "10.70.13.1/30"
+          },
+          {
+            "name": "Gi0/2",
+            "description": "to SW1 management/collector VLAN",
+            "ip": "10.70.100.1/24",
+            "lines": [
+              "ip flow monitor IPV4-MON input"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R1 loopback",
+            "ip": "10.70.1.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.70.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "logging host 10.70.100.50\nlogging source-interface Gi0/2\nlogging trap informational",
+          "access-list 70 permit 10.70.100.0 0.0.0.255\nsnmp-server community LABRO RO 70\nsnmp-server location GNS3-LAB\nsnmp-server contact netops@example.local",
+          "flow exporter COLLECTOR\n destination 10.70.100.50\n source Gi0/2\n transport udp 2055\n!\nflow record IPV4-FLOW\n match ipv4 source address\n match ipv4 destination address\n match transport source-port\n match transport destination-port\n collect counter bytes long\n collect counter packets long\n!\nflow monitor IPV4-MON\n exporter COLLECTOR\n record IPV4-FLOW",
+          "ntp server 10.70.100.60 source Gi0/2",
+          "ip sla 10\n icmp-echo 10.70.30.100 source-interface Gi0/1\n frequency 10\nip sla schedule 10 life forever start-time now\ntrack 10 ip sla 10 reachability",
+          "ip route 10.70.30.0 255.255.255.0 10.70.13.2 track 10"
+        ]
+      }
+    },
+    "R2": {
+      "template": "iosv",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 150,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1",
+            "ip": "10.70.12.2/30",
+            "lines": [
+              "ip flow monitor IPV4-MON input"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "app/test LAN",
+            "ip": "10.70.20.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "10.70.2.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.70.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "logging host 10.70.100.50\nlogging source-interface Gi0/0\nlogging trap informational"
+        ]
+      }
+    },
+    "R3": {
+      "template": "iosv",
+      "role": "wan_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 150,
+      "y": 50,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1 backup path",
+            "ip": "10.70.13.2/30"
+          },
+          {
+            "name": "Gi0/1",
+            "description": "probe target LAN",
+            "ip": "10.70.30.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "R3 loopback",
+            "ip": "10.70.3.3/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "networks": [
+              "10.70.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "logging host 10.70.100.50\nlogging source-interface Gi0/0\nlogging trap informational"
+        ]
+      }
+    },
+    "SW1": {
+      "template": "iosvl2",
+      "role": "access_switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -350,
+      "y": 125,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 100,
+            "name": "MGMT"
+          },
+          {
+            "id": 200,
+            "name": "APP"
+          },
+          {
+            "id": 999,
+            "name": "RSPAN"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1 collector VLAN",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 100"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to COLLECTOR",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 100"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "RSPAN trunk to SW2",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 100,200,999"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "local monitor port",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 100"
+            ]
+          }
+        ],
+        "extra_config": [
+          "vlan 999\n remote-span",
+          "monitor session 1 source interface Gi0/0\nmonitor session 1 destination interface Gi0/3",
+          "monitor session 2 source vlan 200\nmonitor session 2 destination remote vlan 999"
+        ]
+      }
+    },
+    "SW2": {
+      "template": "iosvl2",
+      "role": "access_switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 150,
+      "y": 125,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 100,
+            "name": "MGMT"
+          },
+          {
+            "id": 200,
+            "name": "APP"
+          },
+          {
+            "id": 999,
+            "name": "RSPAN"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "RSPAN trunk to SW1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 100,200,999"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "APP_HOST",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 200"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "RSPAN analyzer",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 100"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "to R2 app gateway",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 200"
+            ]
+          }
+        ],
+        "extra_config": [
+          "vlan 999\n remote-span",
+          "monitor session 2 source remote vlan 999\nmonitor session 2 destination interface Gi0/2"
+        ]
+      }
+    },
+    "COLLECTOR": {
+      "template": "host",
+      "role": "collector",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -650,
+      "y": 125,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.70.100.50/24",
+        "gateway": "10.70.100.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "NTP_SERVER": {
+      "template": "host",
+      "role": "ntp_server",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -650,
+      "y": 275,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.70.100.60/24",
+        "gateway": "10.70.100.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "APP_HOST": {
+      "template": "host",
+      "role": "app_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 425,
+      "y": 125,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.70.20.100/24",
+        "gateway": "10.70.20.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PROBE_TARGET": {
+      "template": "host",
+      "role": "probe_target",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 425,
+      "y": 50,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.70.30.100/24",
+        "gateway": "10.70.30.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "LOCAL_ANALYZER": {
+      "template": "host",
+      "role": "analyzer",
+      "device_os": "linux",
+      "push_config": false,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "x": -650,
+      "y": -25,
+      "vars": {
+        "ip": "10.70.100.70/24",
+        "gateway": "10.70.100.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "RSPAN_ANALYZER": {
+      "template": "host",
+      "role": "analyzer",
+      "device_os": "linux",
+      "push_config": false,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "x": 425,
+      "y": 275,
+      "vars": {
+        "ip": "10.70.100.71/24",
+        "gateway": "10.70.100.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "R2",
+      "b_adapter": 0,
+      "label": "R1 Gi0/0 <-> R2 Gi0/0"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 1,
+      "b": "R3",
+      "b_adapter": 0,
+      "label": "R1 Gi0/1 <-> R3 Gi0/0"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 2,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "R1 Gi0/2 <-> SW1 Gi0/0"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "COLLECTOR",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/1 <-> COLLECTOR"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "SW2",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/2 <-> SW2 Gi0/0 trunk"
+    },
+    {
+      "a": "R3",
+      "a_adapter": 1,
+      "b": "PROBE_TARGET",
+      "b_adapter": 0,
+      "label": "R3 Gi0/1 <-> PROBE_TARGET"
+    },
+    {
+      "a": "SW2",
+      "a_adapter": 1,
+      "b": "APP_HOST",
+      "b_adapter": 0,
+      "label": "SW2 Gi0/1 <-> APP_HOST alternate L2 test"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 1,
+      "b": "SW2",
+      "b_adapter": 3,
+      "label": "R2 Gi0/1 <-> SW2 Gi0/3 APP VLAN gateway"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 3,
+      "b": "LOCAL_ANALYZER",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/3 <-> LOCAL_ANALYZER local SPAN"
+    },
+    {
+      "a": "SW2",
+      "a_adapter": 2,
+      "b": "RSPAN_ANALYZER",
+      "b_adapter": 0,
+      "label": "SW2 Gi0/2 <-> RSPAN_ANALYZER RSPAN"
+    }
+  ]
+}

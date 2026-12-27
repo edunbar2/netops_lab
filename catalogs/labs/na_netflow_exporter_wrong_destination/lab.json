@@ -1,0 +1,98 @@
+{
+  "title": "NetFlow Exporter Wrong Destination",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "Flexible NetFlow",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The router is collecting flows locally, but the collector receives no Flexible NetFlow exports.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "The Flexible NetFlow exporter destination points to the wrong collector IP.",
+      "fix": "Set exporter destination to 10.70.100.50."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "show flow exporter",
+    "show flow monitor",
+    "show flow monitor IPV4-MON cache"
+  ],
+  "concept_id": "na_netflow_exporter_wrong_destination",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Interface status and basic traffic flow verification"
+  ],
+  "skills": [
+    "Flexible NetFlow",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Flexible NetFlow behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "The Flexible NetFlow exporter destination points to the wrong collector IP.",
+    "fix_summary": "Set exporter destination to 10.70.100.50.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "show flow exporter",
+      "show flow monitor",
+      "show flow monitor IPV4-MON cache"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "flexible-netflow",
+    "nat",
+    "network-assurance",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "Flexible NetFlow",
+    "NetFlow Exporter Wrong Destination",
+    "na_netflow_exporter_wrong_destination"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

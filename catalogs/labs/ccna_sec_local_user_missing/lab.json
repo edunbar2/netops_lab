@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_sec_local_user_missing",
+  "title": "CCNA Security: Local User Missing",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Security Fundamentals",
+  "topic": "Device Access",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "SSH login is enabled, but the expected local user account is missing.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "The local admin user is missing from the configuration.",
+      "fix": "Create the local user with privilege 15 and a secret."
+    }
+  ],
+  "verification": [
+    "show running-config | include username",
+    "show running-config | section line vty",
+    "show ip ssh"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "The local admin user is missing from the configuration.",
+    "fix_summary": "Create the local user with privilege 15 and a secret.",
+    "verification": [
+      "show running-config | include username",
+      "show running-config | section line vty",
+      "show ip ssh"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Device Access",
+    "Security Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "device-access",
+    "fundamentals",
+    "security",
+    "security-fundamentals",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    1,
+    2,
+    "Device Access",
+    "CCNA Security: Local User Missing",
+    "ccna_sec_local_user_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R4_BRANCH",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "route-map CONNECTED-TO-OSPF deny 10\n match ip address prefix-list BRANCH_CONNECTED"
+    }
+  ]
+}

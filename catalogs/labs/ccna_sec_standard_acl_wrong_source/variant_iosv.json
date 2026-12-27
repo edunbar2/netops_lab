@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Security: Standard ACL Wrong Source (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    2,
+    "ACLs",
+    "CCNA Security: Standard ACL Wrong Source (IOSv Legacy)",
+    "ccna_sec_standard_acl_wrong_source_iosv"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "title": "PIM Missing on Transit Link (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "faults": [
+    {
+      "device": "R1_RP",
+      "fault": "PIM sparse mode is missing on R1_RP Gi0/0.",
+      "fix": "Add `ip pim sparse-mode` to R1_RP Gi0/0."
+    }
+  ],
+  "verification": [
+    "show ip mroute",
+    "show ip pim neighbor",
+    "show ip pim rp mapping",
+    "show ip igmp groups",
+    "show ip rpf 10.120.30.100",
+    "show ip route 10.120.30.0",
+    "show running-config interface Gi0/0"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "PIM sparse mode is missing on R1_RP Gi0/0.",
+    "fix_summary": "Add `ip pim sparse-mode` to R1_RP Gi0/0.",
+    "verification": [
+      "show ip mroute",
+      "show ip pim neighbor",
+      "show ip pim rp mapping",
+      "show ip igmp groups",
+      "show ip rpf 10.120.30.100",
+      "show ip route 10.120.30.0",
+      "show running-config interface Gi0/0"
+    ]
+  },
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Multicast",
+    "PIM Missing on Transit Link (IOSv Legacy)",
+    "mcast_pim_missing_on_transit_iosv"
+  ]
+}

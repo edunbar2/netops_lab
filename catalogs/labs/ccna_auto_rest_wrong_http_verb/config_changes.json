@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.rest_task",
+      "value": "Task: retrieve interface state from a REST API. Proposed method: POST. Determine the correct method."
+    }
+  ]
+}

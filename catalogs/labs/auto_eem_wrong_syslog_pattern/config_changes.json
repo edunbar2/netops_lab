@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_R1",
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "event manager applet IF_DOWN_DIAG\n event syslog pattern \"WRONG-PATTERN\"\n action 1.0 cli command \"enable\"\n action 2.0 cli command \"show ip interface brief\""
+    }
+  ]
+}

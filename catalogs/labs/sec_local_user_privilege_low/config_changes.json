@@ -1,0 +1,10 @@
+{
+  "config_patches": [
+    {
+      "device": "EDGE1",
+      "action": "replace",
+      "find": "username admin privilege 15 secret admin",
+      "replace": "username admin privilege 1 secret admin"
+    }
+  ]
+}

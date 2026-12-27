@@ -1,0 +1,98 @@
+{
+  "concept_id": "mcast_multicast_routing_disabled",
+  "title": "Multicast Routing Disabled",
+  "topology": "multicast_enterprise_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Multicast",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R2 has unicast reachability, but multicast state does not build for the receiver segment.",
+  "faults": [
+    {
+      "device": "R2_RECEIVER",
+      "fault": "`ip multicast-routing` is missing.",
+      "fix": "Enable `ip multicast-routing` globally on R2_RECEIVER."
+    }
+  ],
+  "verification": [
+    "show ip mroute",
+    "show ip pim neighbor",
+    "show ip pim rp mapping",
+    "show ip igmp groups",
+    "show ip rpf 10.120.30.100",
+    "show ip route 10.120.30.0",
+    "show running-config | include ip multicast-routing"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Unicast routing and OSPF reachability"
+  ],
+  "skills": [
+    "Multicast",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Multicast behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "PIM/IGMP state matches the intended multicast flow.",
+    "Multicast RPF and group state are correct."
+  ],
+  "answer_key": {
+    "root_cause": "`ip multicast-routing` is missing.",
+    "fix_summary": "Enable `ip multicast-routing` globally on R2_RECEIVER.",
+    "verification": [
+      "show ip mroute",
+      "show ip pim neighbor",
+      "show ip pim rp mapping",
+      "show ip igmp groups",
+      "show ip rpf 10.120.30.100",
+      "show ip route 10.120.30.0",
+      "show running-config | include ip multicast-routing"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "infrastructure",
+    "multicast",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Multicast",
+    "Multicast Routing Disabled",
+    "mcast_multicast_routing_disabled"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

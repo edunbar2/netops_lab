@@ -1,0 +1,38 @@
+{
+  "title": "NetFlow Monitor Missing from Interface (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "The flow monitor is not applied to R1 Gi0/2.",
+      "fix": "Apply `ip flow monitor IPV4-MON input` to the intended interface."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "show running-config interface Gi0/2",
+    "show flow interface"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "The flow monitor is not applied to R1 Gi0/2.",
+    "fix_summary": "Apply `ip flow monitor IPV4-MON input` to the intended interface.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "show running-config interface Gi0/2",
+      "show flow interface"
+    ]
+  },
+  "progression_rank": [
+    4,
+    3,
+    2,
+    "Flexible NetFlow",
+    "NetFlow Monitor Missing from Interface (IOSv Legacy)",
+    "na_netflow_missing_interface_monitor_iosv"
+  ]
+}

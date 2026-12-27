@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "COMPA_EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip sla 1\n icmp-echo 198.51.100.5 source-interface Ethernet0/0\n frequency 5\nip sla schedule 1 life forever start-time now\ntrack 1 ip sla 1 reachability\nip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2"
+    }
+  ]
+}

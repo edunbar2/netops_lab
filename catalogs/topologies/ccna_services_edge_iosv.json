@@ -1,0 +1,185 @@
+{
+  "description": "CCNA services edge topology for NAT, DHCP, NTP, syslog, SNMP, and SSH basics. Legacy IOSv/IOSvL2 variant.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "IP Services",
+    "Security Fundamentals"
+  ],
+  "difficulty_band": "easy",
+  "nodes": {
+    "EDGE": {
+      "template": "iosv",
+      "role": "edge_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "inside LAN",
+            "ip": "192.168.50.1/24",
+            "lines": [
+              "ip nat inside"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "collector LAN",
+            "ip": "192.168.51.1/24",
+            "lines": []
+          },
+          {
+            "name": "Gi0/1",
+            "description": "outside ISP",
+            "ip": "203.0.113.2/30",
+            "lines": [
+              "ip nat outside"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "EDGE loopback",
+            "ip": "5.5.5.5/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 203.0.113.1"
+        ],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": [
+          "ip access-list standard NAT_INSIDE\n permit 192.168.50.0 0.0.0.255",
+          "ip nat inside source list NAT_INSIDE interface Gi0/1 overload",
+          "ip dhcp excluded-address 192.168.50.1 192.168.50.20\nip dhcp pool USERS\n network 192.168.50.0 255.255.255.0\n default-router 192.168.50.1\n dns-server 1.1.1.1",
+          "ntp server 203.0.113.1",
+          "logging host 192.168.50.200\nlogging trap informational",
+          "snmp-server community LABRO RO",
+          "ip domain name lab.local\nusername admin privilege 15 secret admin\ncrypto key generate rsa modulus 2048\nline vty 0 4\n login local\n transport input ssh"
+        ]
+      }
+    },
+    "ISP": {
+      "template": "iosv",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 350,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to EDGE",
+            "ip": "203.0.113.1/30",
+            "lines": []
+          },
+          {
+            "name": "Gi0/1",
+            "description": "internet test LAN",
+            "ip": "198.51.100.1/24",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "USER": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -250,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.50.100/24",
+        "gateway": "192.168.50.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "COLLECTOR": {
+      "template": "host",
+      "role": "collector",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 0,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.51.200/24",
+        "gateway": "192.168.51.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "INTERNET": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 600,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "198.51.100.100/24",
+        "gateway": "198.51.100.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "EDGE",
+      "a_adapter": 0,
+      "b": "USER",
+      "b_adapter": 0,
+      "label": "EDGE E0/0 <-> USER"
+    },
+    {
+      "a": "EDGE",
+      "a_adapter": 1,
+      "b": "ISP",
+      "b_adapter": 0,
+      "label": "EDGE E0/1 <-> ISP E0/0"
+    },
+    {
+      "a": "EDGE",
+      "a_adapter": 2,
+      "b": "COLLECTOR",
+      "b_adapter": 0,
+      "label": "EDGE E0/2? logical collector access"
+    },
+    {
+      "a": "ISP",
+      "a_adapter": 1,
+      "b": "INTERNET",
+      "b_adapter": 0,
+      "label": "ISP E0/1 <-> INTERNET"
+    }
+  ]
+}

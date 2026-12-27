@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_svc_nat_inside_outside_swapped",
+  "title": "CCNA IP Services: NAT Inside/Outside Swapped",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Services",
+  "topic": "NAT",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "Inside users cannot reach the outside network because NAT interface roles are wrong.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "NAT inside/outside roles are applied to the wrong interfaces.",
+      "fix": "Set inside on the LAN interface and outside on the ISP-facing interface."
+    }
+  ],
+  "verification": [
+    "show ip nat statistics",
+    "show running-config interface Ethernet0/0",
+    "show running-config interface Ethernet0/1",
+    "ping 198.51.100.100"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "NAT inside/outside roles are applied to the wrong interfaces.",
+    "fix_summary": "Set inside on the LAN interface and outside on the ISP-facing interface.",
+    "verification": [
+      "show ip nat statistics",
+      "show running-config interface Ethernet0/0",
+      "show running-config interface Ethernet0/1",
+      "ping 198.51.100.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "NAT",
+    "IP Services"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-services",
+    "nat",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NAT",
+    "CCNA IP Services: NAT Inside/Outside Swapped",
+    "ccna_svc_nat_inside_outside_swapped"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

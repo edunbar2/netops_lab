@@ -1,0 +1,48 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": [
+        "0.0.0.0 0.0.0.0 10.80.254.2"
+      ]
+    },
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines",
+      "value": [
+        "default-information originate"
+      ]
+    },
+    {
+      "device": "ASAV1",
+      "action": "delete",
+      "path": "vars.network_objects.1"
+    },
+    {
+      "device": "ASAV1",
+      "action": "delete",
+      "path": "vars.access_lists.0"
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.static_routes",
+      "value": [
+        "0.0.0.0 0.0.0.0 10.80.254.2"
+      ]
+    },
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines",
+      "value": [
+        "default-information originate"
+      ]
+    }
+  ]
+}

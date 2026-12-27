@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "shutdown"
+    }
+  ]
+}

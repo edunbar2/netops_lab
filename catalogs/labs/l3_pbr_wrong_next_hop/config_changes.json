@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "COMPA_CORE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "access-list 120 permit ip 10.10.10.0 0.0.0.255 any\nroute-map BAD_PBR permit 10\n match ip address 120\n set ip next-hop 10.100.0.254\ninterface Ethernet0/2\n ip policy route-map BAD_PBR"
+    }
+  ]
+}

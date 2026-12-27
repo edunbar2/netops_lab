@@ -1,0 +1,52 @@
+{
+  "data_patches": [
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access",
+        "switchport access vlan 10",
+        "switchport port-security",
+        "switchport port-security maximum 2",
+        "switchport port-security violation restrict",
+        "storm-control broadcast level 5.00"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "switchport mode access",
+        "switchport access vlan 99"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "action": "set",
+      "path": "vars.interfaces.4.lines",
+      "value": [
+        "switchport mode access",
+        "switchport access vlan 10",
+        "switchport voice vlan 20",
+        "switchport port-security",
+        "switchport port-security maximum 3"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "ACCESS1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "username netops privilege 15 secret LAB-ONLY-netops1\nservice password-encryption\nno ip http server\nno ip http secure-server\n!\ninterface Vlan99\n description management\n ip address 10.130.99.2 255.255.255.0\n no shutdown\nip default-gateway 10.130.99.1\n!\ncrypto key generate rsa modulus 2048\nip ssh version 2\nline vty 0 4\n login local\n transport input ssh\n exec-timeout 10 0\n!\nlogging buffered 64000 informational\nlogging host 10.130.99.50\nlogging source-interface Vlan99\nntp server 10.130.99.50 source Vlan99"
+    },
+    {
+      "device": "ACCESS1",
+      "action": "append",
+      "path": "vars.interfaces.3.lines",
+      "value": "spanning-tree bpduguard enable"
+    }
+  ]
+}

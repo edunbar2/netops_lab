@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTOMATION_WS",
+      "action": "set",
+      "path": "vars.restconf_response_json",
+      "value": "{\n  \"status\": 401,\n  \"error\": \"unauthorized\",\n  \"hint\": \"check username/password and HTTP authentication method\"\n}"
+    }
+  ]
+}

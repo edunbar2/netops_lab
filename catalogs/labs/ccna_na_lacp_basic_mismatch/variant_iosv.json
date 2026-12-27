@@ -1,0 +1,18 @@
+{
+  "title": "CCNA Network Access: Basic LACP Mismatch (IOSv Legacy)",
+  "topology": "ccna_two_switch_lacp_iosv",
+  "prerequisites": [],
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "EtherChannel",
+    "CCNA Network Access: Basic LACP Mismatch (IOSv Legacy)",
+    "ccna_na_lacp_basic_mismatch_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: Controller API Roles (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "Controller-Based Networking",
+    "CCNA Automation: Controller API Roles (IOSv Legacy)",
+    "ccna_auto_controller_roles_iosv"
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "description": "RHEL9 operations topology with one RHEL9 server, a test client, a log collector, and a gateway that provides DNS, NTP and tagged VLANs.",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Linux",
+    "Operations"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "GW1": {
+      "template": "iol3",
+      "role": "gateway_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "802.1Q trunk to SW1",
+            "lines": [
+              "no ip address"
+            ]
+          },
+          {
+            "name": "Ethernet0/0.50",
+            "description": "VLAN 50 gateway",
+            "ip": "10.150.50.1/24",
+            "lines": [
+              "encapsulation dot1Q 50"
+            ]
+          },
+          {
+            "name": "Ethernet0/0.60",
+            "description": "VLAN 60 gateway",
+            "ip": "10.150.60.1/24",
+            "lines": [
+              "encapsulation dot1Q 60"
+            ]
+          },
+          {
+            "name": "Ethernet0/0.70",
+            "description": "VLAN 70 gateway",
+            "ip": "10.150.70.1/24",
+            "lines": [
+              "encapsulation dot1Q 70"
+            ]
+          },
+          {
+            "name": "Loopback170",
+            "description": "network behind the backup gateway",
+            "ip": "10.150.170.1/24"
+          }
+        ],
+        "extra_config": [
+          "ip domain lookup\nip dns server\nip host gw1.lab.local 10.150.50.1\nip host collector.lab.local 10.150.50.50\nip host client.lab.local 10.150.50.100",
+          "ntp master 4"
+        ]
+      }
+    },
+    "SW1": {
+      "template": "iol2",
+      "role": "access_switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 50,
+            "name": "SERVERS"
+          },
+          {
+            "id": 60,
+            "name": "APP"
+          },
+          {
+            "id": 70,
+            "name": "BACKUP"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "trunk to GW1",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk allowed vlan 50,60,70"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "RHEL9_SRV, untagged VLAN 50 and tagged 60,70",
+            "lines": [
+              "switchport trunk encapsulation dot1q",
+              "switchport mode trunk",
+              "switchport trunk native vlan 50",
+              "switchport trunk allowed vlan 50,60,70",
+              "spanning-tree portfast trunk"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "CLIENT",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 50",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "COLLECTOR",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 50",
+              "spanning-tree portfast"
+            ]
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "RHEL9_SRV": {
+      "template": "rhel9",
+      "role": "linux_server",
+      "device_os": "linux",
+      "push_config": false,
+      "endpoint_push_driver": "linux-shell",
+      "x": -300,
+      "y": 220,
+      "config_template": "rhel9_server_setup.j2",
+      "vars": {
+        "ip": "10.150.50.20/24",
+        "gateway": "10.150.50.1",
+        "dns": "10.150.50.1"
+      }
+    },
+    "CLIENT": {
+      "template": "alpine",
+      "role": "test_client",
+      "device_os": "linux",
+      "push_config": false,
+      "endpoint_push_driver": "linux-shell",
+      "x": 0,
+      "y": 220,
+      "config_template": "alpine_host_setup.j2",
+      "vars": {
+        "ip": "10.150.50.100/24",
+        "gateway": "10.150.50.1",
+        "dns": "10.150.50.1"
+      }
+    },
+    "COLLECTOR": {
+      "template": "alpine",
+      "role": "log_collector",
+      "device_os": "linux",
+      "push_config": false,
+      "endpoint_push_driver": "linux-shell",
+      "x": 300,
+      "y": 220,
+      "config_template": "alpine_host_setup.j2",
+      "vars": {
+        "ip": "10.150.50.50/24",
+        "gateway": "10.150.50.1",
+        "dns": "10.150.50.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "GW1",
+      "a_adapter": 0,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "GW1 Ethernet0/0 <-> SW1 Ethernet0/0 trunk"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "RHEL9_SRV",
+      "b_adapter": 0,
+      "label": "SW1 Ethernet0/1 <-> RHEL9_SRV"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "CLIENT",
+      "b_adapter": 0,
+      "label": "SW1 Ethernet0/2 <-> CLIENT"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 3,
+      "b": "COLLECTOR",
+      "b_adapter": 0,
+      "label": "SW1 Ethernet0/3 <-> COLLECTOR"
+    }
+  ]
+}

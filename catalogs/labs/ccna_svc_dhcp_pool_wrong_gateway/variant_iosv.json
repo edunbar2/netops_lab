@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: DHCP Pool Wrong Default Gateway (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "DHCP",
+    "CCNA IP Services: DHCP Pool Wrong Default Gateway (IOSv Legacy)",
+    "ccna_svc_dhcp_pool_wrong_gateway_iosv"
+  ]
+}

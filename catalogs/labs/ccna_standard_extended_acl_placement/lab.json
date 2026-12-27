@@ -1,0 +1,111 @@
+{
+  "concept_id": "ccna_standard_extended_acl_placement",
+  "title": "CCNA Guided Build: Standard vs Extended ACL Placement",
+  "topology": "campus_dual_core_iosvl2",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Security Fundamentals",
+  "topic": "ACLs",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Design and apply standard and extended ACLs at proper locations while preserving required traffic.",
+  "requirements": [
+    "In this lab, CORE2 Loopback0 (10.255.2.2) stands in for a server.",
+    "Create the standard ACL MGMT_ONLY on DIST1 and DIST2. It permits 10.10.10.0/24, and denies and logs all other sources.",
+    "Create the extended ACL USERS_A_TO_SERVER on DIST1 and DIST2. From 10.10.10.0/24 to 10.255.2.2 it permits ICMP and TCP port 22, and denies and logs everything else.",
+    "All other traffic must still pass.",
+    "Apply MGMT_ONLY to the VTY lines (close to the destination) and USERS_A_TO_SERVER inbound on interface Vlan10 (close to the source).",
+    "Prove each permit and deny with traffic and hit counters."
+  ],
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "DIST1 and DIST2 have no access lists, so every source can reach the switch VTY lines and VLAN 10 has full access to the server.",
+      "fix": "Create both access lists on DIST1 and DIST2. Apply the standard list to the VTY lines and the extended list inbound on Vlan10."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface Vlan10",
+    "show running-config | section access-list",
+    "show running-config | section line vty",
+    "show logging"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "ACLs",
+    "Policy Placement",
+    "Traffic Verification"
+  ],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "hints": [
+    "Place extended ACLs close to source and standard ACLs closer to destination.",
+    "Validate direction (in/out) per interface before applying ACL.",
+    "Use hit counters to confirm traffic is matching intended statements."
+  ],
+  "expected_results": [
+    "PC1 can ping 10.255.2.2 and open TCP port 22 to it.",
+    "PC1 cannot open TCP port 23 to 10.255.2.2, and the deny line counts the attempt.",
+    "PC1 can still ping 10.255.1.1.",
+    "PC1 can open a VTY session to DIST1, and PC2 cannot."
+  ],
+  "answer_key": {
+    "root_cause": "The starting configuration has no access lists.",
+    "fix_summary": "Create MGMT_ONLY and USERS_A_TO_SERVER on DIST1 and DIST2, apply the first to the VTY lines and the second inbound on Vlan10.",
+    "verification": [
+      "show access-lists",
+      "show ip interface Vlan10",
+      "show running-config | section access-list",
+      "show running-config | section line vty"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch B guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "security",
+    "acl",
+    "extended-acl",
+    "standard-acl",
+    "build"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    1,
+    "ACLs",
+    "CCNA Guided Build: Standard vs Extended ACL Placement",
+    "ccna_standard_extended_acl_placement"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ],
+  "coaching_notes": [
+    "Wrong interface direction is the most common ACL bug.",
+    "Always include required implicit/explicit permit paths to avoid overblocking."
+  ]
+}

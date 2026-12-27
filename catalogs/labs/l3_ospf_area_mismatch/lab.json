@@ -1,0 +1,99 @@
+{
+  "title": "OSPF Area Mismatch",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "OSPF",
+  "difficulty": "easy",
+  "symptom": "DIST1 does not form a full OSPF adjacency with CORE1. Routes through CORE1 are missing or inconsistent.",
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
+      "fix": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip ospf interface brief",
+    "show ip route ospf"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "l3_ospf_area_mismatch",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "OSPF",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
+    "fix_summary": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip ospf interface brief",
+      "show ip route ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ospf",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPF",
+    "OSPF Area Mismatch",
+    "l3_ospf_area_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ]
+}

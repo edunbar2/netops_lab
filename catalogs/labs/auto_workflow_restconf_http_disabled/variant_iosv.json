@@ -1,0 +1,13 @@
+{
+  "title": "RESTCONF Workflow HTTP Server Disabled (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "RESTCONF",
+    "RESTCONF Workflow HTTP Server Disabled (IOSv Legacy)",
+    "auto_workflow_restconf_http_disabled_iosv"
+  ]
+}

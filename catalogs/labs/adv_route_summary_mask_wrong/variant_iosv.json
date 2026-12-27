@@ -1,0 +1,13 @@
+{
+  "title": "OSPF Summary Mask Wrong (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Summarization",
+    "OSPF Summary Mask Wrong (IOSv Legacy)",
+    "adv_route_summary_mask_wrong_iosv"
+  ]
+}

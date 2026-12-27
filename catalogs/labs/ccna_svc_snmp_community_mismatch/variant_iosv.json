@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: SNMP Community Mismatch (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SNMP",
+    "CCNA IP Services: SNMP Community Mismatch (IOSv Legacy)",
+    "ccna_svc_snmp_community_mismatch_iosv"
+  ]
+}

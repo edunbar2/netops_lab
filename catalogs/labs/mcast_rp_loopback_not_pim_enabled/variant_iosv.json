@@ -1,0 +1,13 @@
+{
+  "title": "RP Loopback Not PIM Enabled (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Multicast",
+    "RP Loopback Not PIM Enabled (IOSv Legacy)",
+    "mcast_rp_loopback_not_pim_enabled_iosv"
+  ]
+}

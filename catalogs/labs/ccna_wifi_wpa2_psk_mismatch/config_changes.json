@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ANALYST_WS",
+      "action": "set",
+      "path": "vars.wireless_notes",
+      "value": "CorpWiFi requirement: WPA2-PSK with AES. Proposed config: WPA/WEP mixed mode with a different PSK."
+    }
+  ]
+}

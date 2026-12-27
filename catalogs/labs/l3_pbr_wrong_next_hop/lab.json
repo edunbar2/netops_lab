@@ -1,0 +1,91 @@
+{
+  "title": "PBR Wrong Next-Hop",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "PBR",
+  "difficulty": "medium",
+  "symptom": "Traffic matching a policy route is sent to an invalid next-hop and fails.",
+  "faults": [
+    {
+      "device": "COMPA_CORE",
+      "fault": "PBR route-map points to an unreachable next-hop.",
+      "fix": "Correct set ip next-hop or remove the policy."
+    }
+  ],
+  "verification": [
+    "show route-map",
+    "show ip policy",
+    "show running-config interface Ethernet0/2"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l3_pbr_wrong_next_hop",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "PBR",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended PBR behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "PBR route-map points to an unreachable next-hop.",
+    "fix_summary": "Correct set ip next-hop or remove the policy.",
+    "verification": [
+      "show route-map",
+      "show ip policy",
+      "show running-config interface Ethernet0/2"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "pbr",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "PBR",
+    "PBR Wrong Next-Hop",
+    "l3_pbr_wrong_next_hop"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

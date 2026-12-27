@@ -1,0 +1,102 @@
+{
+  "concept_id": "adv_route_default_originate_missing",
+  "title": "OSPF Default Originate Missing",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Default Routing",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "Internal routers have no OSPF-learned default route toward the edge/ISP.",
+  "faults": [
+    {
+      "device": "R2_EDGE",
+      "fault": "`default-information originate` is missing from OSPF.",
+      "fix": "Restore default origination on the edge router."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ip protocols",
+    "show ip ospf database summary",
+    "show ip bgp summary",
+    "show ip bgp",
+    "show route-map",
+    "show ip prefix-list",
+    "show ip route 0.0.0.0"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Default Routing",
+    "Infrastructure"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Default Routing behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "`default-information originate` is missing from OSPF.",
+    "fix_summary": "Restore default origination on the edge router.",
+    "verification": [
+      "show ip route",
+      "show ip protocols",
+      "show ip ospf database summary",
+      "show ip bgp summary",
+      "show ip bgp",
+      "show route-map",
+      "show ip prefix-list",
+      "show ip route 0.0.0.0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "default-routing",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "nat",
+    "ospf",
+    "routing",
+    "static-routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Default Routing",
+    "OSPF Default Originate Missing",
+    "adv_route_default_originate_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

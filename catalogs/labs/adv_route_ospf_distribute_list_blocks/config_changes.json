@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1_CORE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip prefix-list BLOCK_BRANCH seq 5 deny 10.140.200.0/24\nip prefix-list BLOCK_BRANCH seq 10 permit 0.0.0.0/0 le 32\nrouter ospf 10\n distribute-list prefix BLOCK_BRANCH in"
+    }
+  ]
+}

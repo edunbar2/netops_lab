@@ -1,0 +1,148 @@
+{
+  "description": "Enterprise edge NAT/PAT topology with two inside LANs, edge router, ISP router, and public test loopback. IOL-default variant using IOL3 routers.",
+  "vars": {
+    "purpose": "NAT/PAT"
+  },
+  "nodes": {
+    "EDGE": {
+      "template": "iol3",
+      "role": "edge_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "203.0.113.2/30",
+            "description": "outside to ISP",
+            "lines": [
+              "ip nat outside"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "ip": "10.50.50.1/24",
+            "description": "inside LAN",
+            "lines": [
+              "ip nat inside"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "ip": "10.50.60.1/24",
+            "description": "second inside LAN",
+            "lines": [
+              "ip nat inside"
+            ]
+          },
+          {
+            "name": "Lo0",
+            "ip": "10.255.50.1/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 203.0.113.1"
+        ],
+        "extra_config": [
+          "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\naccess-list 100 permit ip 10.50.60.0 0.0.0.255 any\nip nat inside source list 100 interface Ethernet0/0 overload"
+        ]
+      }
+    },
+    "ISP": {
+      "template": "iol3",
+      "role": "isp_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 300,
+      "y": 0,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "ip": "203.0.113.1/30",
+            "description": "to EDGE",
+            "lines": []
+          },
+          {
+            "name": "Lo0",
+            "ip": "198.51.100.100/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "extra_config": []
+      }
+    },
+    "INSIDE_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": -300,
+      "y": 180,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.50.50.101/24",
+        "gateway": "10.50.50.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    },
+    "INSIDE_PC2": {
+      "template": "host",
+      "role": "host",
+      "device_os": "rhel",
+      "push_config": false,
+      "x": -300,
+      "y": -180,
+      "config_template_by_host_type": {
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2",
+        "alpine": "alpine_host_setup.j2"
+      },
+      "vars": {
+        "ip": "10.50.60.101/24",
+        "gateway": "10.50.60.1",
+        "dns": "1.1.1.1",
+        "extra_config": [],
+        "static_routes": []
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "EDGE",
+      "a_adapter": 0,
+      "b": "ISP",
+      "b_adapter": 0,
+      "label": "EDGE Ethernet0/0 <-> ISP Ethernet0/0"
+    },
+    {
+      "a": "EDGE",
+      "a_adapter": 1,
+      "b": "INSIDE_PC",
+      "b_adapter": 0,
+      "label": "EDGE Ethernet0/1 <-> INSIDE_PC"
+    },
+    {
+      "a": "EDGE",
+      "a_adapter": 2,
+      "b": "INSIDE_PC2",
+      "b_adapter": 0,
+      "label": "EDGE Ethernet0/2 <-> INSIDE_PC2"
+    }
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "CoPP Blocks BGP (IOSv/IOSvL2 Legacy)",
+  "topology": "enterprise_wan_isp_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "CoPP",
+    "CoPP Blocks BGP (IOSv/IOSvL2 Legacy)",
+    "sec_copp_blocks_bgp_iosv"
+  ]
+}

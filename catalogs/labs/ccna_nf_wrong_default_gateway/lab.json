@@ -1,0 +1,91 @@
+{
+  "concept_id": "ccna_nf_wrong_default_gateway",
+  "title": "CCNA Fundamentals: Wrong Default Gateway",
+  "topology": "ccna_two_router_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Fundamentals",
+  "topic": "IPv4 Addressing",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "PC1 can reach its local router only after correction; remote network reachability fails due to the wrong host gateway.",
+  "faults": [
+    {
+      "device": "PC1",
+      "fault": "PC1 uses the wrong default gateway.",
+      "fix": "Set PC1's gateway to 192.168.10.1."
+    }
+  ],
+  "verification": [
+    "show ip",
+    "ping 192.168.10.1",
+    "ping 192.168.20.100"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "PC1 uses the wrong default gateway.",
+    "fix_summary": "Set PC1's gateway to 192.168.10.1.",
+    "verification": [
+      "show ip",
+      "ping 192.168.10.1",
+      "ping 192.168.20.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "IPv4 Addressing",
+    "Network Fundamentals"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "fundamentals",
+    "ipv4",
+    "ipv4-addressing",
+    "network-fundamentals",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    1,
+    1,
+    2,
+    "IPv4 Addressing",
+    "CCNA Fundamentals: Wrong Default Gateway",
+    "ccna_nf_wrong_default_gateway"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

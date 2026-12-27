@@ -1,0 +1,37 @@
+{
+  "description": "CCNA wireless/security interpretation topology with generated workstation artifacts for WLAN and security fundamentals.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Security Fundamentals",
+    "Network Access"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "ANALYST_WS": {
+      "template": "host",
+      "role": "analysis_workstation",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 0,
+      "y": 0,
+      "config_template_by_host_type": {
+        "alpine": "ccna_automation_workstation_setup.j2",
+        "rhel9": "ccna_automation_workstation_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.70.100/24",
+        "gateway": "192.168.70.1",
+        "dns": "1.1.1.1",
+        "device_json": "{\n  \"wlan\": \"CorpWiFi\",\n  \"security\": \"WPA2-PSK\",\n  \"status\": \"review\"\n}",
+        "rest_task": "Review the generated notes and identify the correct CCNA-level wireless/security concept.",
+        "inventory_py": "#!/usr/bin/env python3\nfrom pathlib import Path\nprint(Path('/root/ccna/api/wireless_notes.txt').read_text())\nprint(Path('/root/ccna/api/security_notes.txt').read_text())\n",
+        "wireless_notes": "CorpWiFi should use WPA2-PSK with AES. GuestWiFi should be isolated from internal resources.",
+        "security_notes": "Use SSH for management, disable unused ports, and apply least privilege to access control."
+      }
+    }
+  },
+  "links": []
+}

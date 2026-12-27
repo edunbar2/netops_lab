@@ -1,0 +1,39 @@
+{
+  "title": "IOS Strict uRPF Breaks Asymmetric Path (IOSv Legacy)",
+  "topology": "security_policy_depth_lab_iosv",
+  "data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "interface Gi0/1\n ip verify unicast source reachable-via rx"
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface",
+    "show running-config | section line vty",
+    "show ip cef",
+    "show running-config interface Gi0/1"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "Strict uRPF is enabled where asymmetric return paths are possible.",
+    "fix_summary": "Use the correct uRPF mode/design or remove strict checking from asymmetric interfaces.",
+    "verification": [
+      "show access-lists",
+      "show ip interface",
+      "show running-config | section line vty",
+      "show ip cef",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "uRPF",
+    "IOS Strict uRPF Breaks Asymmetric Path (IOSv Legacy)",
+    "sec_ios_urpf_strict_breaks_asymmetry_iosv"
+  ]
+}

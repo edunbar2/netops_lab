@@ -1,0 +1,108 @@
+{
+  "concept_id": "nt_config_ip_sla_track_failover",
+  "title": "NT Guided Build: IP SLA Tracking and Conditional Failover",
+  "topology": "enterprise_wan_isp",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "IP SLA",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 35,
+  "symptom": "Configure IP SLA tracking with conditional routes so traffic fails over to the backup path when the primary probe fails.",
+  "requirements": [
+    "On COMPA_EDGE1, create IP SLA 10, an ICMP echo to ISP1 (198.51.100.5) sourced from Ethernet0/0, with a 2000 ms timeout and a 10 second frequency.",
+    "Create track object 10 for the reachability of IP SLA 10.",
+    "Add a default route through 198.51.100.5 that depends on track 10.",
+    "Add a backup default route through COMPA_EDGE2 (10.100.0.2) with administrative distance 250.",
+    "Prove failover and recovery with the test address 192.0.2.1, sourced from Loopback0."
+  ],
+  "faults": [
+    {
+      "device": "COMPA_EDGE1",
+      "fault": "COMPA_EDGE1 has no default route and no health check for its ISP1 link.",
+      "fix": "Configure the IP SLA probe, the track object, the tracked primary default route and the floating backup route."
+    }
+  ],
+  "verification": [
+    "show ip sla statistics",
+    "show track",
+    "show ip route 0.0.0.0",
+    "show running-config | section ip sla",
+    "ping 192.0.2.1 source Loopback0"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "IP SLA",
+    "Configuration"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Verify the probe target is reachable from the intended source before tying it to routing.",
+    "Use show ip sla statistics and show track together; SLA success and track state must agree.",
+    "Compare administrative distance on primary and backup routes so failover selects the intended path."
+  ],
+  "expected_results": [
+    "IP SLA 10 reports successes and track 10 is up.",
+    "The default route points to 198.51.100.5 in normal operation.",
+    "When the probe fails, the default route moves to 10.100.0.2 and 192.0.2.1 stays reachable.",
+    "The default route returns to 198.51.100.5 after recovery."
+  ],
+  "answer_key": {
+    "root_cause": "COMPA_EDGE1 has no probe, track object or default routes.",
+    "fix_summary": "Create and schedule IP SLA 10, track its reachability, tie the primary default route to track 10, and add a backup default route with distance 250.",
+    "verification": [
+      "show ip sla statistics",
+      "show track",
+      "show ip route 0.0.0.0",
+      "show running-config | section ip sla"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "operations",
+    "ip-sla",
+    "tracking",
+    "failover",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "IP SLA",
+    "NT Guided Build: IP SLA Tracking and Conditional Failover",
+    "nt_config_ip_sla_track_failover"
+  ],
+  "study_paths": [
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "A scheduled but unsourced SLA can test the wrong path and give misleading failover results.",
+    "If the backup route has the same or better distance, traffic may bypass the tracked primary route.",
+    "Failback should be verified too; passing only the failure test misses recovery behavior."
+  ]
+}

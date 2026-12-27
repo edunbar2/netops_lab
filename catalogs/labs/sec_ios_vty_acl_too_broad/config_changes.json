@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "set",
+      "path": "vars.extra_config.3",
+      "value": "ip access-list standard MGMT_ONLY\n permit any\nline vty 0 4\n access-class MGMT_ONLY in\n login local\n transport input ssh"
+    }
+  ]
+}

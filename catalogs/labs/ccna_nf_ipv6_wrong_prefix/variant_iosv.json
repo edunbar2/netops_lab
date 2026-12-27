@@ -1,0 +1,29 @@
+{
+  "title": "CCNA Fundamentals: IPv6 Wrong Prefix (IOSv Legacy)",
+  "topology": "ccna_two_router_lan_iosv",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "R2 uses the wrong IPv6 prefix on Gi0/0.",
+      "fix": "Configure R2 Gi0/0 as 2001:db8:12::2/64."
+    }
+  ],
+  "answer_key": {
+    "root_cause": "R2 uses the wrong IPv6 prefix on Gi0/0.",
+    "fix_summary": "Configure R2 Gi0/0 as 2001:db8:12::2/64.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 neighbors",
+      "ping ipv6 2001:db8:12::1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    1,
+    2,
+    2,
+    "IPv6 Addressing",
+    "CCNA Fundamentals: IPv6 Wrong Prefix (IOSv Legacy)",
+    "ccna_nf_ipv6_wrong_prefix_iosv"
+  ]
+}

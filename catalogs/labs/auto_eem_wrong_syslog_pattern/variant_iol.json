@@ -1,0 +1,13 @@
+{
+  "title": "EEM Applet Wrong Syslog Pattern (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "EEM",
+    "EEM Applet Wrong Syslog Pattern (IOL Fallback)",
+    "auto_eem_wrong_syslog_pattern_iol"
+  ]
+}

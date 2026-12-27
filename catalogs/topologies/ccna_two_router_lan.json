@@ -1,0 +1,172 @@
+{
+  "description": "CCNA starter topology with two routers and two endpoint LANs for fundamentals and static routing.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Network Fundamentals",
+    "IP Connectivity"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "R1": {
+      "template": "iol3",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": true,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to R2",
+            "ip": "10.12.12.1/30",
+            "ipv6": [
+              "2001:db8:12::1/64"
+            ],
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "R1 LAN",
+            "ip": "192.168.10.1/24",
+            "ipv6": [
+              "2001:db8:10::1/64"
+            ],
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R1 loopback",
+            "ip": "1.1.1.1/32",
+            "ipv6": [
+              "2001:db8:1::1/128"
+            ],
+            "lines": []
+          }
+        ],
+        "static_routes": [
+          "192.168.20.0 255.255.255.0 10.12.12.2"
+        ],
+        "ipv6_static_routes": [
+          "2001:db8:20::/64 2001:db8:12::2"
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "R2": {
+      "template": "iol3",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 200,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": true,
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to R1",
+            "ip": "10.12.12.2/30",
+            "ipv6": [
+              "2001:db8:12::2/64"
+            ],
+            "lines": []
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "R2 LAN",
+            "ip": "192.168.20.1/24",
+            "ipv6": [
+              "2001:db8:20::1/64"
+            ],
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "2.2.2.2/32",
+            "ipv6": [
+              "2001:db8:2::2/128"
+            ],
+            "lines": []
+          }
+        ],
+        "static_routes": [
+          "192.168.10.0 255.255.255.0 10.12.12.1"
+        ],
+        "ipv6_static_routes": [
+          "2001:db8:10::/64 2001:db8:12::1"
+        ],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -500,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.100/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PC2": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 450,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.20.100/24",
+        "gateway": "192.168.20.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "R2",
+      "b_adapter": 0,
+      "label": "R1 E0/0 <-> R2 E0/0"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 1,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "R1 E0/1 <-> PC1"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 1,
+      "b": "PC2",
+      "b_adapter": 0,
+      "label": "R2 E0/1 <-> PC2"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Multicast Routing Disabled (IOSv Legacy)",
+  "topology": "multicast_enterprise_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Multicast",
+    "Multicast Routing Disabled (IOSv Legacy)",
+    "mcast_multicast_routing_disabled_iosv"
+  ]
+}

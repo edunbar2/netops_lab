@@ -1,0 +1,13 @@
+{
+  "title": "CCNA Automation: REST HTTP Verb Selection (IOSv Legacy)",
+  "topology": "ccna_automation_workstation_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "REST APIs",
+    "CCNA Automation: REST HTTP Verb Selection (IOSv Legacy)",
+    "ccna_auto_rest_wrong_http_verb_iosv"
+  ]
+}

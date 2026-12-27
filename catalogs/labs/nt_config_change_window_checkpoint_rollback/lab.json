@@ -1,0 +1,113 @@
+{
+  "concept_id": "nt_config_change_window_checkpoint_rollback",
+  "title": "NT Guided Build: Change Window Checkpoint and Rollback",
+  "topology": "campus_dual_core_iosvl2",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Change Management",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 30,
+  "symptom": "Prepare a network change checkpoint and rollback workflow so a guided change can be verified, logged, and safely reverted if needed.",
+  "requirements": [
+    "On DIST1, configure a configuration archive at path flash0:DIST1-archive that keeps five copies.",
+    "Log configuration commands to the change log and to syslog, and keep informational messages in a 64000-byte buffer.",
+    "Take a checkpoint before the change.",
+    "Planned change: set the OSPF cost of DIST1 Gi0/1 to 100, so that traffic leaves through CORE1.",
+    "Accept the change only if DIST1 still has two FULL OSPF neighbors and its route to 10.255.2.2 points to 10.0.0.5.",
+    "Rehearse the rollback to the checkpoint, then apply the change again and save."
+  ],
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "DIST1 has no configuration archive and no change log, so a change cannot be compared or rolled back.",
+      "fix": "Configure the archive and change logging, take a checkpoint, make the planned change, check it, and rehearse the rollback."
+    }
+  ],
+  "verification": [
+    "show archive",
+    "show archive log config all",
+    "show ip ospf interface brief",
+    "show ip ospf neighbor",
+    "show ip route 10.255.2.2",
+    "show logging"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Change Management",
+    "Configuration"
+  ],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "hints": [
+    "Capture show running-config and archive status before making the change so rollback has a trustworthy baseline.",
+    "Use configuration archive or replace/rollback features supported by the lab platform rather than relying on memory.",
+    "Check show logging for change-window markers and verification output timestamps."
+  ],
+  "expected_results": [
+    "show archive lists at least one checkpoint.",
+    "The change log records the commands you entered.",
+    "With the change in place, the route to 10.255.2.2 uses 10.0.0.5 and both neighbors are FULL.",
+    "After the rollback, the OSPF cost of Gi0/1 is back to its default."
+  ],
+  "answer_key": {
+    "root_cause": "DIST1 has no checkpoint, change log or tested rollback procedure.",
+    "fix_summary": "Configure the archive and change logging, run archive config, set the OSPF cost, check the acceptance criteria, and use configure replace to roll back.",
+    "verification": [
+      "show archive",
+      "show archive log config all",
+      "show ip ospf interface brief",
+      "show ip ospf neighbor"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "CCNA",
+  "tags": [
+    "operations",
+    "change-window",
+    "rollback",
+    "checkpoint",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "Change Management",
+    "NT Guided Build: Change Window Checkpoint and Rollback",
+    "nt_config_change_window_checkpoint_rollback"
+  ],
+  "study_paths": [
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "The rollback point must be captured before the risky change, not after the outage is observed.",
+    "Operational change control values evidence and timestamps as much as the final configuration.",
+    "A rollback procedure should be tested in the lab so it is not improvised during an incident."
+  ]
+}

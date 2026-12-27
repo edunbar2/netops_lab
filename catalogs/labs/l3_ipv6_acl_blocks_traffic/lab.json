@@ -1,0 +1,102 @@
+{
+  "title": "IPv6 ACL Blocks User Traffic",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "IPv6 ACLs",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "IPv6 routes are present, but USER_PC cannot reach the services IPv6 subnet.",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "An IPv6 ACL on R2 Ethernet0/2 denies user traffic toward the services prefix.",
+      "fix": "Correct or remove the IPv6 traffic-filter on R2 Ethernet0/2."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show ipv6 access-list",
+    "show running-config interface Ethernet0/2"
+  ],
+  "concept_id": "l3_ipv6_acl_blocks_traffic",
+  "curriculum_track": "ENCOR",
+  "domain_order": 50,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "IPv6 ACLs",
+    "Security"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended IPv6 ACLs behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "An IPv6 ACL on R2 Ethernet0/2 denies user traffic toward the services prefix.",
+    "fix_summary": "Correct or remove the IPv6 traffic-filter on R2 Ethernet0/2.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show ipv6 access-list",
+      "show running-config interface Ethernet0/2"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "ccna",
+    "encor",
+    "fundamentals",
+    "ipv4",
+    "ipv6",
+    "ipv6-acls",
+    "routing",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "IPv6 ACLs",
+    "IPv6 ACL Blocks User Traffic",
+    "l3_ipv6_acl_blocks_traffic"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "SNMP Community Mismatch (IOSv Legacy)",
+  "topology": "network_assurance_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SNMP",
+    "SNMP Community Mismatch (IOSv Legacy)",
+    "na_snmp_community_wrong_iosv"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "concept_id": "sec_ios_vty_acl_too_broad",
+  "title": "IOS VTY ACL Too Broad",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "Device Access",
+  "difficulty": "easy",
+  "lab_type": "hardening",
+  "estimated_minutes": 15,
+  "symptom": "Management access should be limited to the management subnet, but the VTY ACL permits all sources.",
+  "faults": [
+    {
+      "device": "EDGE_R",
+      "fault": "MGMT_ONLY ACL permits any source.",
+      "fix": "Restrict the VTY access-class ACL to the intended management subnet."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface",
+    "show running-config | section line vty",
+    "show ip cef",
+    "show access-lists MGMT_ONLY"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Device Access",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Device Access behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "MGMT_ONLY ACL permits any source.",
+    "fix_summary": "Restrict the VTY access-class ACL to the intended management subnet.",
+    "verification": [
+      "show access-lists",
+      "show ip interface",
+      "show running-config | section line vty",
+      "show ip cef",
+      "show access-lists MGMT_ONLY"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "ccna",
+    "device-access",
+    "encor",
+    "fundamentals",
+    "hardening",
+    "ipv4",
+    "security"
+  ],
+  "progression_rank": [
+    5,
+    2,
+    99,
+    "Device Access",
+    "IOS VTY ACL Too Broad",
+    "sec_ios_vty_acl_too_broad"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

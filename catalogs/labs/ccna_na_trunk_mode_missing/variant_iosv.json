@@ -1,0 +1,27 @@
+{
+  "title": "CCNA Network Access: Trunk Mode Missing (IOSv Legacy)",
+  "topology": "ccna_router_on_a_stick_iosv",
+  "verification": [
+    "show interfaces trunk",
+    "show running-config interface Gi0/0",
+    "ping 192.168.99.1"
+  ],
+  "answer_key": {
+    "root_cause": "The router-facing port is configured as access instead of trunk.",
+    "fix_summary": "Configure the router-facing port as an 802.1Q trunk.",
+    "verification": [
+      "show interfaces trunk",
+      "show running-config interface Gi0/0",
+      "ping 192.168.99.1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Trunking",
+    "CCNA Network Access: Trunk Mode Missing (IOSv Legacy)",
+    "ccna_na_trunk_mode_missing_iosv"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ANALYST_WS",
+      "action": "set",
+      "path": "vars.wireless_notes",
+      "value": "GuestWiFi requirement: Internet-only access. Proposed config: allow access to 192.168.0.0/16 internal networks."
+    }
+  ]
+}

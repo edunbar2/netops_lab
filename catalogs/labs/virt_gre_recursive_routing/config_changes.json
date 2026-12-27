@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "HQ",
+      "action": "append",
+      "path": "vars.static_routes",
+      "value": "100.64.0.6 255.255.255.255 Tunnel0"
+    }
+  ]
+}

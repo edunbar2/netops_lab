@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Connectivity: Default Route Missing (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Default Routing",
+    "CCNA IP Connectivity: Default Route Missing (IOSv Legacy)",
+    "ccna_ip_default_route_missing_iosv"
+  ]
+}

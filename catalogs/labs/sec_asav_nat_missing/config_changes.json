@@ -1,0 +1,9 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "delete",
+      "path": "vars.network_objects.0.lines.0"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Event Correlator Severity Case Mismatch (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "Python",
+    "Event Correlator Severity Case Mismatch (IOSv Legacy)",
+    "auto_workflow_event_correlation_severity_case_iosv"
+  ]
+}

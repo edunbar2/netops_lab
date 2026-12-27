@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import argparse
-import json
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from netops_labs.catalog.storage import read_catalog  # noqa: E402
 
 
 def resolve_template_key(node, host_type):
@@ -34,12 +37,12 @@ def scenario_requirements(catalog, scenario_id, host_type):
 
 def main():
     parser = argparse.ArgumentParser(description="Print required templates/adapters for a lab.")
-    parser.add_argument("--catalog", default="catalogs/ccnp_encor_lab_catalog.json")
+    parser.add_argument("--catalog", default="catalogs")
     parser.add_argument("--scenario", required=True)
     parser.add_argument("--host-type", default="alpine", choices=["alpine", "rhel9", "vpcs"])
     args = parser.parse_args()
 
-    catalog = json.loads(Path(args.catalog).read_text(encoding="utf-8"))
+    catalog = read_catalog(Path(args.catalog))
     scenario, topology, required = scenario_requirements(catalog, args.scenario, args.host_type)
 
     print(f"Scenario: {args.scenario}")

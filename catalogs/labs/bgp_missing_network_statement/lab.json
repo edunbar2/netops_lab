@@ -1,0 +1,94 @@
+{
+  "title": "BGP Missing Network Statement",
+  "topology": "enterprise_wan_isp",
+  "domain": "Infrastructure",
+  "topic": "BGP",
+  "difficulty": "medium",
+  "symptom": "Branch1's LAN route is not visible in the ISP backbone BGP table.",
+  "faults": [
+    {
+      "device": "BRANCH1",
+      "fault": "The 10.31.31.0/24 BGP network statement is missing.",
+      "fix": "Add network 10.31.31.0 mask 255.255.255.0 under BGP."
+    }
+  ],
+  "verification": [
+    "show ip bgp summary",
+    "show ip bgp",
+    "show ip route 10.31.31.0"
+  ],
+  "exam_blueprints": [
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "bgp_missing_network_statement",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "OSPF reachability and basic route selection"
+  ],
+  "skills": [
+    "BGP",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended BGP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "BGP neighbors reach Established state where applicable.",
+    "Expected prefixes appear in the BGP table/RIB."
+  ],
+  "answer_key": {
+    "root_cause": "The 10.31.31.0/24 BGP network statement is missing.",
+    "fix_summary": "Add network 10.31.31.0 mask 255.255.255.0 under BGP.",
+    "verification": [
+      "show ip bgp summary",
+      "show ip bgp",
+      "show ip route 10.31.31.0"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "BGP",
+    "BGP Missing Network Statement",
+    "bgp_missing_network_statement"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENARSI",
+    "ENCOR"
+  ]
+}

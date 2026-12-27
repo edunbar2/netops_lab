@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "COMPA_EDGE1",
+      "action": "set",
+      "path": "vars.bgp_processes.0.neighbors.0.remote_as",
+      "value": 65001
+    }
+  ]
+}

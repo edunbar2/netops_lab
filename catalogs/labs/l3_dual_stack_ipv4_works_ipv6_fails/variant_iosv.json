@@ -1,0 +1,38 @@
+{
+  "title": "Dual-Stack: IPv4 Works, IPv6 Fails (IOSv Legacy)",
+  "topology": "dual_stack_ipv6_campus_iosv",
+  "faults": [
+    {
+      "device": "R4",
+      "fault": "R4 Gi0/2 is missing its IPv6 address, so the services LAN is not advertised into OSPFv3.",
+      "fix": "Restore `2001:db8:60:40::1/64` on R4 Gi0/2."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show running-config interface Gi0/2"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "R4 Gi0/2 is missing its IPv6 address, so the services LAN is not advertised into OSPFv3.",
+    "fix_summary": "Restore `2001:db8:60:40::1/64` on R4 Gi0/2.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show running-config interface Gi0/2"
+    ]
+  },
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "IPv6",
+    "Dual-Stack: IPv4 Works, IPv6 Fails (IOSv Legacy)",
+    "l3_dual_stack_ipv4_works_ipv6_fails_iosv"
+  ]
+}

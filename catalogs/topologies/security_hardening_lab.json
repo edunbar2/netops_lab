@@ -1,0 +1,450 @@
+{
+  "description": "Security hardening topology for device access, AAA fallback, ACL ordering/direction, CoPP, and ASAv firewall policy/NAT/DMZ scenarios.",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Security",
+    "Infrastructure"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "EDGE1": {
+      "template": "iol3",
+      "role": "edge_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -450,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to CORE1",
+            "ip": "10.80.1.1/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to ASAV inside transit",
+            "ip": "10.80.254.1/30"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "management LAN",
+            "ip": "10.80.99.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "EDGE1 loopback",
+            "ip": "10.80.255.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.80.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "aaa new-model\naaa authentication login VTY_AUTH local\naaa authorization exec VTY_AUTH local",
+          "ip access-list standard MGMT_ONLY\n permit 10.80.99.0 0.0.0.255",
+          "line vty 0 4\n access-class MGMT_ONLY in\n login authentication VTY_AUTH\n authorization exec VTY_AUTH\n transport input ssh",
+          "ip ssh version 2\ncrypto key generate rsa modulus 2048",
+          "access-list 120 permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443\naccess-list 120 permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255\naccess-list 120 deny ip any any log",
+          "class-map match-any CONTROL-PLANE-ROUTING\n match access-group name CONTROL-PLANE-OSPF\n!\nip access-list extended CONTROL-PLANE-OSPF\n permit ospf any any\n!\npolicy-map CONTROL-PLANE-POLICY\n class CONTROL-PLANE-ROUTING\n  police 64000 conform-action transmit exceed-action drop\n!\ncontrol-plane\n service-policy input CONTROL-PLANE-POLICY"
+        ]
+      }
+    },
+    "CORE1": {
+      "template": "iol3",
+      "role": "core_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -50,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to EDGE1",
+            "ip": "10.80.1.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to SW1 users/servers",
+            "ip": "10.80.10.1/24"
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "server VLAN gateway",
+            "ip": "10.80.20.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "CORE1 loopback",
+            "ip": "10.80.255.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.80.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip access-list extended USER_TO_SERVER\n permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443\n permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255\n deny ip any any log"
+        ]
+      }
+    },
+    "SW1": {
+      "template": "iol2",
+      "role": "access_switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -50,
+      "y": 150,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "SERVERS"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to CORE1 users",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "USER_PC",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable"
+            ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "SERVER1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 20",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Ethernet0/3",
+            "description": "MGMT_PC",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 99",
+              "spanning-tree portfast"
+            ]
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "ASAV1": {
+      "template": "asav",
+      "role": "firewall",
+      "device_os": "asa",
+      "push_config": false,
+      "x": -450,
+      "y": 150,
+      "config_template": "asa_firewall.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "GigabitEthernet0/1",
+            "description": "outside",
+            "nameif": "outside",
+            "security_level": 0,
+            "ip": "203.0.113.2/30"
+          },
+          {
+            "name": "GigabitEthernet0/2",
+            "description": "inside to EDGE1",
+            "nameif": "inside",
+            "security_level": 100,
+            "ip": "10.80.254.2/30"
+          },
+          {
+            "name": "GigabitEthernet0/3",
+            "description": "dmz",
+            "nameif": "dmz",
+            "security_level": 50,
+            "ip": "10.80.30.1/24"
+          }
+        ],
+        "routes": [
+          {
+            "interface": "outside",
+            "network": "0.0.0.0",
+            "mask": "0.0.0.0",
+            "next_hop": "203.0.113.1"
+          },
+          {
+            "interface": "inside",
+            "network": "10.80.0.0",
+            "mask": "255.255.0.0",
+            "next_hop": "10.80.254.1"
+          }
+        ],
+        "network_objects": [
+          {
+            "name": "INSIDE_NET",
+            "subnet": "10.80.0.0/16",
+            "lines": [
+              "nat (inside,outside) dynamic interface"
+            ]
+          },
+          {
+            "name": "DMZ_WEB",
+            "host": "10.80.30.100",
+            "lines": [
+              "nat (dmz,outside) static 203.0.113.100"
+            ]
+          }
+        ],
+        "access_lists": [
+          {
+            "name": "OUTSIDE_IN",
+            "line": "extended permit tcp any host 10.80.30.100 eq 443"
+          },
+          {
+            "name": "OUTSIDE_IN",
+            "line": "extended permit icmp any any"
+          }
+        ],
+        "access_groups": [
+          {
+            "acl": "OUTSIDE_IN",
+            "direction": "in",
+            "interface": "outside"
+          }
+        ],
+        "ssh_interface": "inside",
+        "telnet_interface": "inside"
+      }
+    },
+    "INET_R": {
+      "template": "iol3",
+      "role": "internet_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -800,
+      "y": 150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to ASAV outside",
+            "ip": "203.0.113.1/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "outside test net",
+            "ip": "198.51.100.1/24"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "9.9.9.9",
+            "networks": [
+              "10.80.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "ip route 10.80.0.0 255.255.0.0 203.0.113.2",
+          "ip route 203.0.113.100 255.255.255.255 203.0.113.2"
+        ]
+      }
+    },
+    "USER_PC": {
+      "template": "host",
+      "role": "user_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 50,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.80.10.100/24",
+        "gateway": "10.80.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "SERVER1": {
+      "template": "host",
+      "role": "server",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 175,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.80.20.100/24",
+        "gateway": "10.80.20.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "MGMT_PC": {
+      "template": "host",
+      "role": "mgmt_host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 300,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.80.99.100/24",
+        "gateway": "10.80.99.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "DMZ_WEB": {
+      "template": "host",
+      "role": "dmz_server",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -800,
+      "y": 325,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.80.30.100/24",
+        "gateway": "10.80.30.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "OUTSIDE_CLIENT": {
+      "template": "host",
+      "role": "outside_client",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -1050,
+      "y": 150,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "198.51.100.100/24",
+        "gateway": "198.51.100.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "EDGE1",
+      "a_adapter": 0,
+      "b": "CORE1",
+      "b_adapter": 0,
+      "label": "EDGE1 Ethernet0/0 <-> CORE1 Ethernet0/0"
+    },
+    {
+      "a": "CORE1",
+      "a_adapter": 1,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "CORE1 Ethernet0/1 <-> SW1 Ethernet0/0 USERS"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "USER_PC",
+      "b_adapter": 0,
+      "label": "SW1 Ethernet0/1 <-> USER_PC"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "SERVER1",
+      "b_adapter": 0,
+      "label": "SW1 Ethernet0/2 <-> SERVER1"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 3,
+      "b": "MGMT_PC",
+      "b_adapter": 0,
+      "label": "SW1 Ethernet0/3 <-> MGMT_PC"
+    },
+    {
+      "a": "EDGE1",
+      "a_adapter": 1,
+      "b": "ASAV1",
+      "b_adapter": 3,
+      "label": "EDGE1 Ethernet0/1 <-> ASAV1 GigabitEthernet0/2 inside"
+    },
+    {
+      "a": "ASAV1",
+      "a_adapter": 2,
+      "b": "INET_R",
+      "b_adapter": 0,
+      "label": "ASAV1 GigabitEthernet0/1 outside <-> INET_R Ethernet0/0"
+    },
+    {
+      "a": "ASAV1",
+      "a_adapter": 4,
+      "b": "DMZ_WEB",
+      "b_adapter": 0,
+      "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_WEB"
+    },
+    {
+      "a": "INET_R",
+      "a_adapter": 1,
+      "b": "OUTSIDE_CLIENT",
+      "b_adapter": 0,
+      "label": "INET_R Ethernet0/1 <-> OUTSIDE_CLIENT"
+    }
+  ]
+}

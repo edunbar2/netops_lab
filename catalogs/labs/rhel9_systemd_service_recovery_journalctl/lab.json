@@ -1,0 +1,114 @@
+{
+  "concept_id": "rhel9_systemd_service_recovery_journalctl",
+  "title": "RHEL9 Guided Build: systemd Service Recovery with journalctl",
+  "topology": "rhel9_operations_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Linux Operations",
+  "difficulty": "intermediate",
+  "lab_type": "build",
+  "estimated_minutes": 30,
+  "symptom": "Harden service startup and troubleshooting workflow by validating unit state, logs, restart policy, and dependency ordering.",
+  "requirements": [
+    "Find out from the journal why LABAPP.service does not start.",
+    "Do not edit /etc/systemd/system/LABAPP.service or the application script. Put every change in a drop-in file.",
+    "Let systemd create the runtime directory labapp at each start.",
+    "Restart the service 5 seconds after a failure.",
+    "Start the service only after network-online.target.",
+    "Verify that the service recovers after its process is killed."
+  ],
+  "faults": [
+    {
+      "device": "RHEL9_SRV",
+      "fault": "LABAPP.service exits at startup because its runtime directory /run/labapp does not exist. The unit also has no restart policy and no network ordering.",
+      "fix": "Add a drop-in with RuntimeDirectory, Restart, RestartSec and network-online ordering, then reload and restart."
+    }
+  ],
+  "verification": [
+    "systemctl status LABAPP.service --no-pager",
+    "systemctl cat LABAPP.service --no-pager",
+    "journalctl -u LABAPP.service -n 30 --no-pager",
+    "systemctl show LABAPP.service -p ActiveState -p SubState -p Restart -p RestartUSec -p RuntimeDirectory",
+    "curl -s http://localhost:8080/"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "RHEL9",
+    "systemd",
+    "journalctl"
+  ],
+  "prerequisites": [
+    "The RHEL9 template must have a working console login with sudo rights.",
+    "Install these packages in the RHEL9 image before you start, because the lab has no internet access: python3."
+  ],
+  "hints": [
+    "Use `systemctl edit` for overrides instead of editing vendor unit files directly.",
+    "Confirm both runtime health and configured restart semantics.",
+    "Validate after each override change to isolate mistakes early."
+  ],
+  "expected_results": [
+    "The service is active (running) and enabled.",
+    "curl returns \"labapp is running\".",
+    "After the process is killed, the service runs again within about 5 seconds.",
+    "The original unit file is unchanged and the drop-in is listed by systemctl cat."
+  ],
+  "answer_key": {
+    "root_cause": "The unit does not create the runtime directory that the application needs, and it has no restart policy.",
+    "fix_summary": "Add an override with RuntimeDirectory=labapp, Restart=on-failure, RestartSec=5 and network-online ordering, then run daemon-reload and restart the service.",
+    "verification": [
+      "systemctl status LABAPP.service --no-pager",
+      "systemctl cat LABAPP.service --no-pager",
+      "journalctl -u LABAPP.service -n 30 --no-pager",
+      "systemctl show LABAPP.service -p ActiveState -p SubState -p Restart -p RestartUSec -p RuntimeDirectory"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Step 3 RHEL9 Operations expansion lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "rhel9",
+    "systemd",
+    "journalctl",
+    "service-recovery",
+    "operations",
+    "build"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "Linux Operations",
+    "RHEL9 Guided Build: systemd Service Recovery with journalctl",
+    "rhel9_systemd_service_recovery_journalctl"
+  ],
+  "study_paths": [
+    "rhel9-operations"
+  ],
+  "platforms": [
+    "gns3",
+    "rhel9",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Avoid direct edits under /usr/lib/systemd/system in guided labs.",
+    "Keep log window narrow while iterating to focus on current attempt."
+  ]
+}

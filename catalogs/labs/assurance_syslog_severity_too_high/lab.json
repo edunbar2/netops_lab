@@ -1,0 +1,92 @@
+{
+  "concept_id": "assurance_syslog_severity_too_high",
+  "title": "Syslog Severity Too Restrictive for Workflow",
+  "topology": "automation_assurance_workflow_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "Syslog",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "The collector receives only critical events and misses interface/OSPF operational messages.",
+  "faults": [
+    {
+      "device": "BR1",
+      "fault": "BR1 is configured with an overly restrictive syslog trap level.",
+      "fix": "Use an appropriate trap severity such as warnings or informational for the workflow."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|restconf|netconf",
+    "show ip interface brief",
+    "show ip ospf neighbor"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Syslog",
+    "Network Assurance"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Syslog behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "BR1 is configured with an overly restrictive syslog trap level.",
+    "fix_summary": "Use an appropriate trap severity such as warnings or informational for the workflow.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|restconf|netconf",
+      "show ip interface brief",
+      "show ip ospf neighbor"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "automation",
+    "encor",
+    "network-assurance",
+    "ospf",
+    "rest-api",
+    "routing",
+    "syslog",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "Syslog",
+    "Syslog Severity Too Restrictive for Workflow",
+    "assurance_syslog_severity_too_high"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

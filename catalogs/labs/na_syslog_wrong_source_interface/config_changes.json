@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "CORE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "logging host 10.10.10.101\nlogging source-interface Ethernet0/1"
+    }
+  ]
+}

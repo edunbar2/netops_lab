@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.access_lists.0.line",
+      "value": "extended deny icmp any any"
+    }
+  ]
+}

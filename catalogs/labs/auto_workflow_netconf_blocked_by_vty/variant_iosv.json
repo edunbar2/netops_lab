@@ -1,0 +1,13 @@
+{
+  "title": "NETCONF Blocked by VTY Transport (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "NETCONF",
+    "NETCONF Blocked by VTY Transport (IOSv Legacy)",
+    "auto_workflow_netconf_blocked_by_vty_iosv"
+  ]
+}

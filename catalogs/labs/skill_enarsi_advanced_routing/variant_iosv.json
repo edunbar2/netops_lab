@@ -1,0 +1,13 @@
+{
+  "title": "Skill Check ENARSI: Advanced Routing Policy (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENARSI: Advanced Routing Policy (IOSv Legacy)",
+    "skill_enarsi_advanced_routing_iosv"
+  ]
+}

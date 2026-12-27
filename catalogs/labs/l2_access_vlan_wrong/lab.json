@@ -1,0 +1,96 @@
+{
+  "title": "Access Port in Wrong VLAN",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Infrastructure",
+  "topic": "VLANs",
+  "difficulty": "easy",
+  "symptom": "PC1 is cabled correctly but cannot reach the VLAN 10 gateway.",
+  "faults": [
+    {
+      "device": "ACC1",
+      "fault": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
+      "fix": "Set switchport access vlan 10 on ACC1 Gi0/2."
+    }
+  ],
+  "verification": [
+    "show interfaces status",
+    "show vlan brief",
+    "show interfaces Gi0/2 switchport"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "l2_access_vlan_wrong",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "VLANs",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended VLANs behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
+    "fix_summary": "Set switchport access vlan 10 on ACC1 Gi0/2.",
+    "verification": [
+      "show interfaces status",
+      "show vlan brief",
+      "show interfaces Gi0/2 switchport"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "encor",
+    "infrastructure",
+    "switching",
+    "troubleshooting",
+    "vlan",
+    "vlans"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "VLANs",
+    "Access Port in Wrong VLAN",
+    "l2_access_vlan_wrong"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

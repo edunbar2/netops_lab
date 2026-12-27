@@ -1,0 +1,13 @@
+{
+  "title": "DHCP Snooping VLAN Missing (IOSv Legacy)",
+  "topology": "access_edge_services_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    5,
+    2,
+    2,
+    "DHCP Snooping",
+    "DHCP Snooping VLAN Missing (IOSv Legacy)",
+    "svc_dhcp_snooping_vlan_missing_iosv"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "concept_id": "svc_errdisable_recovery_missing",
+  "title": "Errdisable Recovery Missing",
+  "topology": "access_edge_services_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "Errdisable",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The access switch does not automatically recover from expected lab port-security/BPDU Guard errdisable cases.",
+  "faults": [
+    {
+      "device": "ACCESS1",
+      "fault": "Errdisable recovery causes are not configured.",
+      "fix": "Restore errdisable recovery causes and the intended recovery interval."
+    }
+  ],
+  "verification": [
+    "show ip dhcp snooping",
+    "show ip arp inspection",
+    "show port-security interface",
+    "show errdisable recovery",
+    "show spanning-tree interface detail"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "Errdisable",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Errdisable behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "Errdisable recovery causes are not configured.",
+    "fix_summary": "Restore errdisable recovery causes and the intended recovery interval.",
+    "verification": [
+      "show ip dhcp snooping",
+      "show ip arp inspection",
+      "show port-security interface",
+      "show errdisable recovery",
+      "show spanning-tree interface detail"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "errdisable",
+    "infrastructure",
+    "security",
+    "stp",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "Errdisable",
+    "Errdisable Recovery Missing",
+    "svc_errdisable_recovery_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

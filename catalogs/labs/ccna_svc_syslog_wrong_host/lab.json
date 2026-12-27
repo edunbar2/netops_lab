@@ -1,0 +1,88 @@
+{
+  "concept_id": "ccna_svc_syslog_wrong_host",
+  "title": "CCNA IP Services: Syslog Wrong Host",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Services",
+  "topic": "Syslog",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "The router is generating logs but sending them to the wrong collector IP.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "Syslog host is configured with the wrong collector address.",
+      "fix": "Set logging host to 192.168.51.200."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "Syslog host is configured with the wrong collector address.",
+    "fix_summary": "Set logging host to 192.168.51.200.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "Syslog",
+    "IP Services"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "assurance",
+    "ccna",
+    "ip-services",
+    "routing",
+    "syslog",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    1,
+    2,
+    "Syslog",
+    "CCNA IP Services: Syslog Wrong Host",
+    "ccna_svc_syslog_wrong_host"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

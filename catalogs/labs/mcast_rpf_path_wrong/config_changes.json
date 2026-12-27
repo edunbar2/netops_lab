@@ -1,0 +1,16 @@
+{
+  "data_patches": [
+    {
+      "device": "R2_RECEIVER",
+      "action": "append",
+      "path": "vars.interfaces.0.lines",
+      "value": "ip ospf cost 500"
+    },
+    {
+      "device": "R4_REMOTE",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "ip ospf cost 1"
+    }
+  ]
+}

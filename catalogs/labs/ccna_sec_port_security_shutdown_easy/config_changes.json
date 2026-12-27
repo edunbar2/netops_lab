@@ -1,0 +1,22 @@
+{
+  "data_patches": [
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "switchport port-security"
+    },
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "switchport port-security maximum 1"
+    },
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "shutdown"
+    }
+  ]
+}

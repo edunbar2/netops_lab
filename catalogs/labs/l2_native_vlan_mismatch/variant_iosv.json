@@ -1,0 +1,18 @@
+{
+  "title": "Native VLAN Mismatch (IOSv/IOSvL2 Legacy)",
+  "topology": "campus_dual_core_iosv",
+  "legacy_variant": true,
+  "prerequisites": [],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Layer 2 Trunking",
+    "Native VLAN Mismatch (IOSv/IOSvL2 Legacy)",
+    "l2_native_vlan_mismatch_iosv"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ]
+}

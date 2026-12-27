@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "ASAV1",
+      "action": "set",
+      "path": "vars.access_groups.0.interface",
+      "value": "inside"
+    }
+  ]
+}

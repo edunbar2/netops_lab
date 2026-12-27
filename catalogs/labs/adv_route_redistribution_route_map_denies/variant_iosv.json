@@ -1,0 +1,13 @@
+{
+  "title": "Redistribution Route Map Denies Routes (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "Redistribution",
+    "Redistribution Route Map Denies Routes (IOSv Legacy)",
+    "adv_route_redistribution_route_map_denies_iosv"
+  ]
+}

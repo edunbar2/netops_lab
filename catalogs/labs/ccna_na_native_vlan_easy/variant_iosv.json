@@ -1,0 +1,25 @@
+{
+  "title": "CCNA Network Access: Native VLAN Mismatch (IOSv Legacy)",
+  "topology": "ccna_router_on_a_stick_iosv",
+  "verification": [
+    "show interfaces trunk",
+    "show running-config interface Gi0/0"
+  ],
+  "answer_key": {
+    "root_cause": "The trunk native VLAN is set to 99 unexpectedly.",
+    "fix_summary": "Remove the unintended native VLAN setting or match both sides intentionally.",
+    "verification": [
+      "show interfaces trunk",
+      "show running-config interface Gi0/0"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Trunking",
+    "CCNA Network Access: Native VLAN Mismatch (IOSv Legacy)",
+    "ccna_na_native_vlan_easy_iosv"
+  ]
+}

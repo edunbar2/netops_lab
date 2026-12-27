@@ -1,0 +1,96 @@
+{
+  "title": "NTP Wrong Server",
+  "topology": "network_assurance_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Network Assurance",
+  "topic": "NTP",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R1 has NTP configured but remains unsynchronized.",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 points to the wrong NTP server address.",
+      "fix": "Set NTP server to 10.70.100.60 with the intended source interface."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+    "show ip interface brief",
+    "show ntp associations",
+    "show ntp status",
+    "ping 10.70.100.60 source Ethernet0/2"
+  ],
+  "concept_id": "na_ntp_wrong_server",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 2,
+  "prerequisites": [],
+  "skills": [
+    "NTP",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended NTP behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "R1 points to the wrong NTP server address.",
+    "fix_summary": "Set NTP server to 10.70.100.60 with the intended source interface.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging|snmp|flow|ntp|ip sla|track",
+      "show ip interface brief",
+      "show ntp associations",
+      "show ntp status",
+      "ping 10.70.100.60 source Ethernet0/2"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "network-assurance",
+    "ntp",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NTP",
+    "NTP Wrong Server",
+    "na_ntp_wrong_server"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "network-troubleshooting",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

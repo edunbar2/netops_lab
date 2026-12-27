@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_na_cdp_neighbor_discovery",
+  "title": "CCNA Network Access: CDP Neighbor Discovery Disabled",
+  "topology": "ccna_small_switched_lan",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Network Access",
+  "topic": "CDP/LLDP",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "A learner cannot identify the router connected to the switch using CDP.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "CDP is disabled globally.",
+      "fix": "Enable CDP globally or use LLDP according to the requirement."
+    }
+  ],
+  "verification": [
+    "show cdp neighbors",
+    "show cdp",
+    "show running-config | include cdp"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "CDP is disabled globally.",
+    "fix_summary": "Enable CDP globally or use LLDP according to the requirement.",
+    "verification": [
+      "show cdp neighbors",
+      "show cdp",
+      "show running-config | include cdp"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "CDP/LLDP",
+    "Network Access"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "ccna",
+    "cdp-lldp",
+    "network-access",
+    "routing",
+    "switching",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    2,
+    1,
+    2,
+    "CDP/LLDP",
+    "CCNA Network Access: CDP Neighbor Discovery Disabled",
+    "ccna_na_cdp_neighbor_discovery"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

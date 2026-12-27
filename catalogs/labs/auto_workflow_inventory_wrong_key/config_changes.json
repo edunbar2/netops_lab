@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.build_inventory_py",
+      "value": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\ndata = json.loads(Path('/root/lab/api/devices.json').read_text())\nfor dev in data['devices']:\n    print(f\"{dev['hostname']} ansible_host={dev['management_ip']} platform={dev['platform']}\")\n"
+    }
+  ]
+}

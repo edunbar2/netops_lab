@@ -1,0 +1,27 @@
+{
+  "title": "ACL Applied in Wrong Direction (IOSv Legacy)",
+  "topology": "security_hardening_lab_iosv",
+  "verification": [
+    "show ip interface Gi0/1",
+    "show ip interface Gi0/2",
+    "show access-lists USER_TO_SERVER"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "The ACL is built but not applied to the intended inbound user interface.",
+    "fix_summary": "Apply the ACL in the correct direction on the correct interface.",
+    "verification": [
+      "show ip interface Gi0/1",
+      "show ip interface Gi0/2",
+      "show access-lists USER_TO_SERVER"
+    ]
+  },
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ACLs",
+    "ACL Applied in Wrong Direction (IOSv Legacy)",
+    "sec_acl_wrong_direction_deep_iosv"
+  ]
+}

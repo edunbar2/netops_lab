@@ -205,7 +205,7 @@ def write_app_config(server: str, host_type: str, output_dir: str, theme: str, o
     config.update(
         {
             "gns3_server": server,
-            "catalog_path": "catalogs/ccnp_encor_lab_catalog.json",
+            "catalog_path": "catalogs",
             "generator_path": "netops_labs",
             "output_dir": output_dir,
             "host_type": host_type,
@@ -245,7 +245,7 @@ def write_template_files(server: str, overwrite: bool) -> None:
 
 def run_readiness(host_type: str) -> None:
     script = APP_DIR / "install" / "check_environment_readiness.py"
-    catalog = APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"
+    catalog = APP_DIR / "catalogs"
     if not script.exists():
         return
     print("\nRunning readiness check...")

@@ -1,0 +1,94 @@
+{
+  "concept_id": "sec_asa_nat_order_shadowed",
+  "title": "ASAv NAT Rule Shadowed by Broad Dynamic NAT",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ASAv",
+  "difficulty": "hard",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "symptom": "Connections that DMZ_WEB (10.150.30.100) opens to the outside use the firewall address 203.0.113.2 instead of its own public address 203.0.113.100. Outside clients can still reach the web server.",
+  "faults": [
+    {
+      "device": "ASAV1",
+      "fault": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so connections from DMZ_WEB use it instead of the static rule.",
+      "fix": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface."
+    }
+  ],
+  "verification": [
+    "show access-list",
+    "show access-group",
+    "show nat detail",
+    "show route",
+    "show service-policy",
+    "show running-config object",
+    "packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ASAv",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Trace a connection from DMZ_WEB to 198.51.100.100 on port 443, and note which address it is translated to.",
+    "Compare the sections in show nat detail. The ASA tries manual rules before object rules.",
+    "Among object rules, the ASA tries static rules before dynamic ones."
+  ],
+  "expected_results": [
+    "Connections from DMZ_WEB to the outside are translated to 203.0.113.100.",
+    "Outside clients still reach DMZ_WEB on 203.0.113.100, port 443."
+  ],
+  "answer_key": {
+    "root_cause": "A manual dynamic NAT rule for the DMZ comes before the object NAT rules, so connections from DMZ_WEB use it instead of the static rule.",
+    "fix_summary": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface.",
+    "verification": [
+      "show access-list",
+      "show access-group",
+      "show nat detail",
+      "show route",
+      "show service-policy",
+      "show running-config object",
+      "packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "asav",
+    "encor",
+    "nat",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    4,
+    2,
+    "ASAv",
+    "ASAv NAT Rule Shadowed by Broad Dynamic NAT",
+    "sec_asa_nat_order_shadowed"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

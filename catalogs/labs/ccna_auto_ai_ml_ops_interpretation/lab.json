@@ -1,0 +1,85 @@
+{
+  "concept_id": "ccna_auto_ai_ml_ops_interpretation",
+  "title": "CCNA Automation: AI/ML Operations Interpretation",
+  "topology": "ccna_automation_workstation",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "Automation and Programmability",
+  "topic": "AI/ML",
+  "difficulty": "intro",
+  "lab_type": "interpretation",
+  "estimated_minutes": 10,
+  "symptom": "A network operations note describes anomaly detection and the learner must identify the AI/ML use case.",
+  "faults": [
+    {
+      "device": "AUTO_WS",
+      "fault": "The task note labels anomaly detection as deterministic static routing.",
+      "fix": "Identify anomaly detection/predictive analytics as an AI/ML-assisted operations use case."
+    }
+  ],
+  "verification": [
+    "cat /root/ccna/api/rest_task.txt"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "The task note labels anomaly detection as deterministic static routing.",
+    "fix_summary": "Identify anomaly detection/predictive analytics as an AI/ML-assisted operations use case.",
+    "verification": [
+      "cat /root/ccna/api/rest_task.txt"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "AI/ML",
+    "Automation and Programmability"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "ai-ml",
+    "automation",
+    "automation-and-programmability",
+    "ccna",
+    "interpretation"
+  ],
+  "progression_rank": [
+    6,
+    1,
+    1,
+    "AI/ML",
+    "CCNA Automation: AI/ML Operations Interpretation",
+    "ccna_auto_ai_ml_ops_interpretation"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

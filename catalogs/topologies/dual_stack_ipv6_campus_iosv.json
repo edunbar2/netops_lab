@@ -1,0 +1,422 @@
+{
+  "description": "Dual-stack IPv4/IPv6 enterprise topology for IPv6, OSPFv3, and dual-stack troubleshooting. Uses IOL3 routers and Alpine/RHEL/VPCS host options. Legacy IOSv variant.",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR",
+    "ENARSI"
+  ],
+  "technology_domains": [
+    "IPv6",
+    "OSPFv3",
+    "Dual Stack",
+    "Infrastructure"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "R1": {
+      "template": "iosv",
+      "role": "core_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": true,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R2",
+            "ip": "10.60.12.1/30",
+            "ipv6": [
+              "2001:db8:60:12::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R3",
+            "ip": "10.60.13.1/30",
+            "ipv6": [
+              "2001:db8:60:13::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R1 loopback",
+            "ip": "10.60.1.1/32",
+            "ipv6": [
+              "2001:db8:60:1::1/128"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "lines": [],
+            "networks": [
+              "10.60.0.0 0.0.255.255 area 0"
+            ]
+          }
+        ],
+        "ospfv3_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "R2": {
+      "template": "iosv",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 250,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": true,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1",
+            "ip": "10.60.12.2/30",
+            "ipv6": [
+              "2001:db8:60:12::2/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R4",
+            "ip": "10.60.24.1/30",
+            "ipv6": [
+              "2001:db8:60:24::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "Campus users LAN",
+            "ip": "10.60.20.1/24",
+            "ipv6": [
+              "2001:db8:60:20::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "10.60.2.2/32",
+            "ipv6": [
+              "2001:db8:60:2::2/128"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "lines": [],
+            "networks": [
+              "10.60.0.0 0.0.255.255 area 0"
+            ]
+          }
+        ],
+        "ospfv3_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "R3": {
+      "template": "iosv",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": 100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": true,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1",
+            "ip": "10.60.13.2/30",
+            "ipv6": [
+              "2001:db8:60:13::2/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R4",
+            "ip": "10.60.34.1/30",
+            "ipv6": [
+              "2001:db8:60:34::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "Branch users LAN",
+            "ip": "10.60.30.1/24",
+            "ipv6": [
+              "2001:db8:60:30::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R3 loopback",
+            "ip": "10.60.3.3/32",
+            "ipv6": [
+              "2001:db8:60:3::3/128"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "lines": [],
+            "networks": [
+              "10.60.0.0 0.0.255.255 area 0"
+            ]
+          }
+        ],
+        "ospfv3_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "R4": {
+      "template": "iosv",
+      "role": "services_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 250,
+      "y": 100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": true,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R2",
+            "ip": "10.60.24.2/30",
+            "ipv6": [
+              "2001:db8:60:24::2/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "to R3",
+            "ip": "10.60.34.2/30",
+            "ipv6": [
+              "2001:db8:60:34::2/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "Services LAN",
+            "ip": "10.60.40.1/24",
+            "ipv6": [
+              "2001:db8:60:40::1/64"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          },
+          {
+            "name": "Loopback0",
+            "description": "R4 loopback",
+            "ip": "10.60.4.4/32",
+            "ipv6": [
+              "2001:db8:60:4::4/128"
+            ],
+            "lines": [
+              "ipv6 ospf 10 area 0"
+            ]
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "4.4.4.4",
+            "lines": [],
+            "networks": [
+              "10.60.0.0 0.0.255.255 area 0"
+            ]
+          }
+        ],
+        "ospfv3_processes": [
+          {
+            "process_id": 10,
+            "router_id": "4.4.4.4",
+            "lines": []
+          }
+        ],
+        "extra_config": []
+      }
+    },
+    "USER_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -500,
+      "y": -25,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.60.20.101/24",
+        "gateway": "10.60.20.1",
+        "ipv6": "2001:db8:60:20::101/64",
+        "gateway_v6": "2001:db8:60:20::1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "BRANCH_PC": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -500,
+      "y": 275,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.60.30.101/24",
+        "gateway": "10.60.30.1",
+        "ipv6": "2001:db8:60:30::101/64",
+        "gateway_v6": "2001:db8:60:30::1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "SVC_SRV": {
+      "template": "host",
+      "role": "host",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 500,
+      "y": 275,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.60.40.101/24",
+        "gateway": "10.60.40.1",
+        "ipv6": "2001:db8:60:40::101/64",
+        "gateway_v6": "2001:db8:60:40::1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "R2",
+      "b_adapter": 0,
+      "label": "R1 Gi0/0 <-> R2 Gi0/0"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 1,
+      "b": "R3",
+      "b_adapter": 0,
+      "label": "R1 Gi0/1 <-> R3 Gi0/0"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 1,
+      "b": "R4",
+      "b_adapter": 0,
+      "label": "R2 Gi0/1 <-> R4 Gi0/0"
+    },
+    {
+      "a": "R3",
+      "a_adapter": 1,
+      "b": "R4",
+      "b_adapter": 1,
+      "label": "R3 Gi0/1 <-> R4 Gi0/1"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 2,
+      "b": "USER_PC",
+      "b_adapter": 0,
+      "label": "R2 Gi0/2 <-> USER_PC"
+    },
+    {
+      "a": "R3",
+      "a_adapter": 2,
+      "b": "BRANCH_PC",
+      "b_adapter": 0,
+      "label": "R3 Gi0/2 <-> BRANCH_PC"
+    },
+    {
+      "a": "R4",
+      "a_adapter": 2,
+      "b": "SVC_SRV",
+      "b_adapter": 0,
+      "label": "R4 Gi0/2 <-> SVC_SRV"
+    }
+  ]
+}

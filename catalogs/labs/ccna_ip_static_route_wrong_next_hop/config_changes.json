@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.static_routes.0",
+      "value": "192.168.20.0 255.255.255.0 10.12.12.99"
+    }
+  ]
+}

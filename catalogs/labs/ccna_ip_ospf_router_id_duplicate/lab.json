@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_ip_ospf_router_id_duplicate",
+  "title": "CCNA IP Connectivity: OSPF Router ID Duplicate",
+  "topology": "ccna_small_ospf",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "OSPFv2",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "OSPF adjacency is unstable because two routers use the same router ID.",
+  "faults": [
+    {
+      "device": "R3",
+      "fault": "R3 uses the same OSPF router ID as R2.",
+      "fix": "Configure a unique router ID and reset the OSPF process if required."
+    }
+  ],
+  "verification": [
+    "show ip ospf",
+    "show ip ospf neighbor",
+    "show running-config | section router ospf"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "R3 uses the same OSPF router ID as R2.",
+    "fix_summary": "Configure a unique router ID and reset the OSPF process if required.",
+    "verification": [
+      "show ip ospf",
+      "show ip ospf neighbor",
+      "show running-config | section router ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "OSPFv2",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "ospf",
+    "ospfv2",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPFv2",
+    "CCNA IP Connectivity: OSPF Router ID Duplicate",
+    "ccna_ip_ospf_router_id_duplicate"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

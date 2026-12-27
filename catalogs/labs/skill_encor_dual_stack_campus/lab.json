@@ -1,0 +1,108 @@
+{
+  "concept_id": "skill_encor_dual_stack_campus",
+  "title": "Skill Check ENCOR: IPv4/IPv6 Dual-Stack Campus",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "medium",
+  "lab_type": "skill-check",
+  "estimated_minutes": 75,
+  "symptom": "Build a dual-stack campus where IPv4 and IPv6 are both operational and independently verifiable.",
+  "requirements": [
+    "Preserve IPv4 reachability across all routed links.",
+    "Enable IPv6 forwarding and configure required IPv6 addresses.",
+    "Configure OSPFv2 for IPv4 and OSPFv3 or equivalent IPv6 routing for IPv6.",
+    "Verify IPv4 and IPv6 routing tables independently.",
+    "Verify endpoint reachability over both protocol families where endpoint support allows."
+  ],
+  "faults": [
+    {
+      "device": "Campus routers",
+      "fault": "Starter configuration removes dual-stack routing behavior.",
+      "fix": "Configure independent IPv4 and IPv6 control planes according to requirements."
+    }
+  ],
+  "verification": [
+    "show ip route",
+    "show ipv6 route",
+    "show ip ospf neighbor",
+    "show ipv6 ospf neighbor",
+    "ping <remote-ipv4>",
+    "ping ipv6 <remote-ipv6>"
+  ],
+  "hints": [
+    "Treat IPv4 and IPv6 as separate control planes.",
+    "Do not assume IPv4 success proves IPv6 success.",
+    "Check OSPFv2 and OSPFv3 neighbor state separately."
+  ],
+  "expected_results": [
+    "IPv4 routes are present and reachable.",
+    "IPv6 routes are present and reachable.",
+    "Both OSPFv2 and IPv6 routing verification are successful."
+  ],
+  "grading_criteria": [
+    "Requirement met: Preserve IPv4 reachability across all routed links.",
+    "Requirement met: Enable IPv6 forwarding and configure required IPv6 addresses.",
+    "Requirement met: Configure OSPFv2 for IPv4 and OSPFv3 or equivalent IPv6 routing for IPv6.",
+    "Requirement met: Verify IPv4 and IPv6 routing tables independently.",
+    "Requirement met: Verify endpoint reachability over both protocol families where endpoint support allows."
+  ],
+  "answer_key": {
+    "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
+    "fix_summary": "Implement the requirements and verify the expected results.",
+    "verification": [
+      "show ip route",
+      "show ipv6 route",
+      "show ip ospf neighbor",
+      "show ipv6 ospf neighbor",
+      "ping <remote-ipv4>",
+      "ping ipv6 <remote-ipv6>"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "dual-stack",
+    "encor",
+    "ipv4",
+    "ipv6",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: IPv4/IPv6 Dual-Stack Campus",
+    "skill_encor_dual_stack_campus"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

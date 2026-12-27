@@ -1,0 +1,105 @@
+{
+  "concept_id": "ccnp_qos_classification_marking_policy",
+  "title": "CCNP Guided Build: QoS Classification, Marking, and Policy Application",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Infrastructure",
+  "topic": "QoS",
+  "difficulty": "advanced",
+  "lab_type": "build",
+  "estimated_minutes": 45,
+  "symptom": "Build QoS classes and marking policy for branch/WAN traffic and validate queuing/mark behavior.",
+  "requirements": [
+    "Classify traffic on DIST1 as VOICE (UDP ports 16384-32767) or CRITICAL-DATA (TCP port 443). Everything else is default.",
+    "Create the policy map WAN-EDGE-OUT. VOICE gets priority percent 20 and DSCP EF. CRITICAL-DATA gets bandwidth percent 30 and DSCP AF31. Default traffic gets fair queuing and DSCP 0.",
+    "Apply the policy outbound on DIST1 Ethernet0/0 toward WAN1.",
+    "Use the prebuilt IP SLA probes 101 (voice), 102 (TCP 443) and 103 (ICMP) on DIST1 as test traffic.",
+    "Verify that each class counts and marks packets."
+  ],
+  "faults": [
+    {
+      "device": "DIST1",
+      "fault": "DIST1 sends voice, critical and default traffic out of its WAN interface without classification, marking or queuing.",
+      "fix": "Create the access lists, class maps and policy map on DIST1, and attach the policy outbound on Ethernet0/0."
+    }
+  ],
+  "verification": [
+    "show class-map",
+    "show policy-map",
+    "show policy-map interface Ethernet0/0",
+    "show access-lists",
+    "show ip sla summary"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "QoS",
+    "Classification",
+    "Policy Verification"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start by validating ACL/class-map match logic before touching policy-map actions.",
+    "Attach policy in the correct direction; wrong direction yields zero counters.",
+    "Use class counters as primary truth for matching behavior."
+  ],
+  "expected_results": [
+    "The VOICE, CRITICAL-DATA and class-default counters all increase.",
+    "The policy output shows the DSCP marking for each class.",
+    "The policy is attached outbound on Ethernet0/0 and nowhere else."
+  ],
+  "answer_key": {
+    "root_cause": "DIST1 has no QoS policy.",
+    "fix_summary": "Match voice and critical traffic with access lists, build WAN-EDGE-OUT with the listed actions, and attach it outbound on Ethernet0/0.",
+    "verification": [
+      "show class-map",
+      "show policy-map",
+      "show policy-map interface Ethernet0/0",
+      "show access-lists"
+    ]
+  },
+  "qa_status": "draft",
+  "qa_notes": [
+    "Wave 1 Batch B guided build lab.",
+    "Starting state, finished state and walkthrough rewritten 2026-12; checked offline, not yet run on GNS3."
+  ],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccnp",
+    "encor",
+    "qos",
+    "classification",
+    "marking",
+    "build"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    1,
+    "QoS",
+    "CCNP Guided Build: QoS Classification, Marking, and Policy Application",
+    "ccnp_qos_classification_marking_policy"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "coaching_notes": [
+    "Zero packet counters usually mean wrong attachment point/direction or match criteria mismatch."
+  ]
+}

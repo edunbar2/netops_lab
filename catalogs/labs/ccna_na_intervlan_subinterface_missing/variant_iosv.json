@@ -1,0 +1,34 @@
+{
+  "title": "CCNA Network Access: Inter-VLAN Subinterface Missing (IOSv Legacy)",
+  "topology": "ccna_router_on_a_stick_iosv",
+  "faults": [
+    {
+      "device": "R1",
+      "fault": "R1 is missing the VLAN 99 subinterface.",
+      "fix": "Configure Gi0/0.99 with dot1Q 99 and the management gateway IP."
+    }
+  ],
+  "verification": [
+    "show ip interface brief",
+    "show running-config interface Gi0/0.99",
+    "ping 192.168.99.1"
+  ],
+  "answer_key": {
+    "root_cause": "R1 is missing the VLAN 99 subinterface.",
+    "fix_summary": "Configure Gi0/0.99 with dot1Q 99 and the management gateway IP.",
+    "verification": [
+      "show ip interface brief",
+      "show running-config interface Gi0/0.99",
+      "ping 192.168.99.1"
+    ]
+  },
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "Inter-VLAN Routing",
+    "CCNA Network Access: Inter-VLAN Subinterface Missing (IOSv Legacy)",
+    "ccna_na_intervlan_subinterface_missing_iosv"
+  ]
+}

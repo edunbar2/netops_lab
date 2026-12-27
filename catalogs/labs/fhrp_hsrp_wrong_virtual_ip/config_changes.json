@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.svis.0.hsrp.0.vip",
+      "value": "10.10.10.254"
+    }
+  ]
+}

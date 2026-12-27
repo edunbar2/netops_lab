@@ -1,0 +1,108 @@
+{
+  "concept_id": "skill_encor_ospf_multi_area_advanced",
+  "title": "Skill Check ENCOR: Advanced OSPF Multi-Area",
+  "topology": "ospf_multi_area_enterprise",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "hard",
+  "lab_type": "skill-check",
+  "estimated_minutes": 90,
+  "symptom": "Configure a multi-area OSPF enterprise from starter configs.",
+  "requirements": [
+    "Configure OSPF areas according to the topology role of each router.",
+    "Establish required OSPF adjacencies.",
+    "Configure area summarization where appropriate.",
+    "Apply authentication or area policy only where required.",
+    "Verify OSPF LSDB, neighbor state, route installation, and end-to-end reachability."
+  ],
+  "faults": [
+    {
+      "device": "OSPF routers",
+      "fault": "Starter configuration removes OSPF policy.",
+      "fix": "Implement the advanced multi-area OSPF requirements."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip ospf database",
+    "show ip route ospf",
+    "show ip protocols",
+    "ping <remote-lan>"
+  ],
+  "hints": [
+    "Build adjacency first, then add summarization/policy.",
+    "Use the LSDB to distinguish advertisement problems from RIB installation problems.",
+    "Check area IDs and area types on both sides of each adjacency."
+  ],
+  "expected_results": [
+    "All required OSPF neighbors are FULL.",
+    "Expected inter-area and intra-area routes are installed.",
+    "Summarization does not blackhole required traffic."
+  ],
+  "grading_criteria": [
+    "Requirement met: Configure OSPF areas according to the topology role of each router.",
+    "Requirement met: Establish required OSPF adjacencies.",
+    "Requirement met: Configure area summarization where appropriate.",
+    "Requirement met: Apply authentication or area policy only where required.",
+    "Requirement met: Verify OSPF LSDB, neighbor state, route installation, and end-to-end reachability."
+  ],
+  "answer_key": {
+    "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
+    "fix_summary": "Implement the requirements and verify the expected results.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip ospf database",
+      "show ip route ospf",
+      "show ip protocols",
+      "ping <remote-lan>"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "ospf",
+    "routing",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: Advanced OSPF Multi-Area",
+    "skill_encor_ospf_multi_area_advanced"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

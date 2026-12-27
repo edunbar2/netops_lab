@@ -1,0 +1,87 @@
+{
+  "concept_id": "auto_python_parse_show_output_bug",
+  "title": "Python Parser Bug",
+  "topology": "automation_api_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "Python",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "The interface parser script runs but extracts the wrong fields from `show ip interface brief`.",
+  "faults": [
+    {
+      "device": "AUTOMATION_WS",
+      "fault": "The parser indexes the status/protocol columns incorrectly.",
+      "fix": "Fix the parser to use the final two columns as status and protocol."
+    }
+  ],
+  "verification": [
+    "python3 /root/lab/parse_interfaces.py",
+    "cat /root/lab/show_ip_interface_brief.txt"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 60,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "Basic Python/JSON and device management reachability"
+  ],
+  "skills": [
+    "Python",
+    "Automation"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Python behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "The parser indexes the status/protocol columns incorrectly.",
+    "fix_summary": "Fix the parser to use the final two columns as status and protocol.",
+    "verification": [
+      "python3 /root/lab/parse_interfaces.py",
+      "cat /root/lab/show_ip_interface_brief.txt"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "python",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "Python",
+    "Python Parser Bug",
+    "auto_python_parse_show_output_bug"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

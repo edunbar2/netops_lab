@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: SSH Domain Name Missing (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SSH",
+    "CCNA IP Services: SSH Domain Name Missing (IOSv Legacy)",
+    "ccna_svc_ssh_domain_name_missing_iosv"
+  ]
+}

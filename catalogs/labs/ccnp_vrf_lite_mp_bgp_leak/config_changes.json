@@ -1,0 +1,32 @@
+{
+  "data_patches": [
+    {
+      "device": "R4_BRANCH",
+      "action": "append",
+      "path": "vars.interfaces",
+      "value": {
+        "name": "Loopback12",
+        "description": "branch service 12",
+        "ip": "10.140.203.1/24"
+      }
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "R4_BRANCH",
+      "action": "append",
+      "path": "vars.interfaces",
+      "value": {
+        "name": "Loopback12",
+        "description": "branch service 12",
+        "ip": "10.140.203.1/24"
+      }
+    },
+    {
+      "device": "R4_BRANCH",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip prefix-list RED-SHARED seq 5 permit 10.140.200.0/24\nip prefix-list BLUE-SHARED seq 5 permit 10.140.202.0/24\n!\nroute-map RED-EXPORT permit 10\n match ip address prefix-list RED-SHARED\n set extcommunity rt 65010:98 additive\nroute-map RED-EXPORT permit 20\n!\nroute-map BLUE-EXPORT permit 10\n match ip address prefix-list BLUE-SHARED\n set extcommunity rt 65010:99 additive\nroute-map BLUE-EXPORT permit 20\n!\nvrf definition RED\n rd 65010:10\n address-family ipv4\n  export map RED-EXPORT\n  route-target export 65010:10\n  route-target import 65010:10\n  route-target import 65010:99\n exit-address-family\n!\nvrf definition BLUE\n rd 65010:20\n address-family ipv4\n  export map BLUE-EXPORT\n  route-target export 65010:20\n  route-target import 65010:20\n  route-target import 65010:98\n exit-address-family\n!\ninterface Ethernet0/1\n vrf forwarding RED\n ip address 10.140.200.1 255.255.255.0\ninterface Loopback10\n vrf forwarding RED\n ip address 10.140.201.1 255.255.255.0\ninterface Loopback11\n vrf forwarding BLUE\n ip address 10.140.202.1 255.255.255.0\ninterface Loopback12\n vrf forwarding BLUE\n ip address 10.140.203.1 255.255.255.0\n!\nrouter bgp 65010\n bgp router-id 10.140.4.4\n bgp log-neighbor-changes\n address-family ipv4 vrf RED\n  redistribute connected\n exit-address-family\n address-family ipv4 vrf BLUE\n  redistribute connected\n exit-address-family"
+    }
+  ]
+}

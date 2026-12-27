@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "gns3_server": "",
-  "catalog_path": "catalogs/ccnp_encor_lab_catalog.json",
+  "catalog_path": "catalogs",
   "generator_path": "netops_labs",
   "output_dir": "generated_labs",
   "host_type": "alpine",

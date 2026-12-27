@@ -1,0 +1,104 @@
+{
+  "concept_id": "skill_encor_qos_trust_boundary",
+  "title": "Skill Check ENCOR: QoS Trust Boundary and WAN Policy",
+  "topology": "qos_architecture_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "medium",
+  "lab_type": "skill-check",
+  "estimated_minutes": 60,
+  "symptom": "Configure access-layer trust boundaries and WAN QoS treatment from requirements.",
+  "requirements": [
+    "Trust markings only from appropriate voice/video endpoints.",
+    "Do not trust arbitrary user-PC markings.",
+    "Classify voice, video, and critical data traffic.",
+    "Apply a WAN egress policy with strict priority for voice.",
+    "Verify trust configuration, class maps, policy maps, and interface policy attachment."
+  ],
+  "faults": [
+    {
+      "device": "ACCESS1/DIST1",
+      "fault": "Starter configuration removes QoS trust and WAN policy behavior.",
+      "fix": "Configure QoS trust boundaries and WAN policy according to requirements."
+    }
+  ],
+  "verification": [
+    "show mls qos interface",
+    "show class-map",
+    "show policy-map",
+    "show policy-map interface",
+    "show running-config interface"
+  ],
+  "hints": [
+    "Marking and queuing are separate tasks.",
+    "The trust boundary should be as close to the edge as possible.",
+    "Voice priority should be explicit in the WAN policy."
+  ],
+  "expected_results": [
+    "Trusted and untrusted ports are configured appropriately.",
+    "WAN policy classes match intended DSCP values.",
+    "The WAN policy is attached to the correct egress interface."
+  ],
+  "grading_criteria": [
+    "Requirement met: Trust markings only from appropriate voice/video endpoints.",
+    "Requirement met: Do not trust arbitrary user-PC markings.",
+    "Requirement met: Classify voice, video, and critical data traffic.",
+    "Requirement met: Apply a WAN egress policy with strict priority for voice.",
+    "Requirement met: Verify trust configuration, class maps, policy maps, and interface policy attachment."
+  ],
+  "answer_key": {
+    "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
+    "fix_summary": "Implement the requirements and verify the expected results.",
+    "verification": [
+      "show mls qos interface",
+      "show class-map",
+      "show policy-map",
+      "show policy-map interface",
+      "show running-config interface"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "qos",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    3,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: QoS Trust Boundary and WAN Policy",
+    "skill_encor_qos_trust_boundary"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

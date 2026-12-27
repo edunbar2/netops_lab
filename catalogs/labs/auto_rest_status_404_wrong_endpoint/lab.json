@@ -1,0 +1,90 @@
+{
+  "concept_id": "auto_rest_status_404_wrong_endpoint",
+  "title": "RESTCONF 404 Wrong Endpoint",
+  "topology": "automation_api_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "REST APIs",
+  "difficulty": "easy",
+  "lab_type": "interpretation",
+  "estimated_minutes": 15,
+  "symptom": "The API client receives HTTP 404 because it is requesting the wrong RESTCONF resource path.",
+  "faults": [
+    {
+      "device": "AUTOMATION_WS",
+      "fault": "The lab payload documents a wrong endpoint path.",
+      "fix": "Use the correct RESTCONF data resource path for the target model."
+    }
+  ],
+  "verification": [
+    "cat /root/lab/restconf_response.json",
+    "python3 -m json.tool /root/lab/restconf_response.json"
+  ],
+  "curriculum_track": "ENCOR",
+  "domain_order": 60,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "Basic Python/JSON and device management reachability"
+  ],
+  "skills": [
+    "REST APIs",
+    "Automation"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended REST APIs behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "The lab payload documents a wrong endpoint path.",
+    "fix_summary": "Use the correct RESTCONF data resource path for the target model.",
+    "verification": [
+      "cat /root/lab/restconf_response.json",
+      "python3 -m json.tool /root/lab/restconf_response.json"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "encor",
+    "interpretation",
+    "nat",
+    "rest-api",
+    "rest-apis",
+    "restconf"
+  ],
+  "progression_rank": [
+    6,
+    2,
+    1,
+    "REST APIs",
+    "RESTCONF 404 Wrong Endpoint",
+    "auto_rest_status_404_wrong_endpoint"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "RESTCONF Authentication Missing Local User (IOL Fallback)",
+  "topology": "automation_api_lab_iol",
+  "legacy_variant": true,
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "RESTCONF",
+    "RESTCONF Authentication Missing Local User (IOL Fallback)",
+    "auto_restconf_auth_missing_local_user_iol"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "BGP Missing OSPF Redistribution (IOSv Legacy)",
+  "topology": "advanced_routing_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    4,
+    2,
+    "BGP",
+    "BGP Missing OSPF Redistribution (IOSv Legacy)",
+    "adv_route_bgp_redistribute_ospf_missing_iosv"
+  ]
+}

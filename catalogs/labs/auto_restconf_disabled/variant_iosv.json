@@ -1,0 +1,44 @@
+{
+  "title": "RESTCONF Disabled (IOSv/IOSvL2 Legacy)",
+  "topology": "automation_api_lab_iosv",
+  "difficulty": "medium",
+  "symptom": "RESTCONF requests to AUTO_R1 fail even though HTTP services appear partially configured.",
+  "faults": [
+    {
+      "device": "AUTO_R1",
+      "fault": "restconf is removed from the router config.",
+      "fix": "Enable restconf and required HTTP/HTTPS services."
+    }
+  ],
+  "data_patches": [
+    {
+      "device": "AUTO_R1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "ip http server\nip http secure-server"
+    }
+  ],
+  "verification": [
+    "show running-config | include restconf|ip http",
+    "show ip http server status"
+  ],
+  "legacy_variant": true,
+  "estimated_minutes": 25,
+  "difficulty_order": 3,
+  "answer_key": {
+    "root_cause": "restconf is removed from the router config.",
+    "fix_summary": "Enable restconf and required HTTP/HTTPS services.",
+    "verification": [
+      "show running-config | include restconf|ip http",
+      "show ip http server status"
+    ]
+  },
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "RESTCONF",
+    "RESTCONF Disabled (IOSv/IOSvL2 Legacy)",
+    "auto_restconf_disabled_iosv"
+  ]
+}

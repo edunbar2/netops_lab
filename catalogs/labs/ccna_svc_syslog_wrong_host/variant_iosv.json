@@ -1,0 +1,13 @@
+{
+  "title": "CCNA IP Services: Syslog Wrong Host (IOSv Legacy)",
+  "topology": "ccna_services_edge_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    1,
+    2,
+    "Syslog",
+    "CCNA IP Services: Syslog Wrong Host (IOSv Legacy)",
+    "ccna_svc_syslog_wrong_host_iosv"
+  ]
+}

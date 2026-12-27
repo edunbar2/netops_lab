@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_ip_ospf_passive_wrong_link",
+  "title": "CCNA IP Connectivity: OSPF Passive Interface Wrong Link",
+  "topology": "ccna_small_ospf",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "IP Connectivity",
+  "topic": "OSPFv2",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "R2 and R3 do not become OSPF neighbors because the transit link is passive.",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "Ethernet0/1 is configured as passive under OSPF.",
+      "fix": "Remove the passive-interface setting from the transit link."
+    }
+  ],
+  "verification": [
+    "show ip ospf interface Ethernet0/1",
+    "show ip ospf neighbor",
+    "show running-config | section router ospf"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "Ethernet0/1 is configured as passive under OSPF.",
+    "fix_summary": "Remove the passive-interface setting from the transit link.",
+    "verification": [
+      "show ip ospf interface Ethernet0/1",
+      "show ip ospf neighbor",
+      "show running-config | section router ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "OSPFv2",
+    "IP Connectivity"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "ip-connectivity",
+    "ospf",
+    "ospfv2",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "OSPFv2",
+    "CCNA IP Connectivity: OSPF Passive Interface Wrong Link",
+    "ccna_ip_ospf_passive_wrong_link"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

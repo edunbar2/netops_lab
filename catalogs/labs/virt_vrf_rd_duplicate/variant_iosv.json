@@ -1,0 +1,13 @@
+{
+  "title": "Duplicate VRF RD (IOSv/IOSvL2 Legacy)",
+  "topology": "vrf_lite_enterprise_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    2,
+    2,
+    2,
+    "VRF",
+    "Duplicate VRF RD (IOSv/IOSvL2 Legacy)",
+    "virt_vrf_rd_duplicate_iosv"
+  ]
+}

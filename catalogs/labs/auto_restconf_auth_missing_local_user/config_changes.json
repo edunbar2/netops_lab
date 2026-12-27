@@ -1,0 +1,16 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_R1",
+      "action": "set",
+      "path": "vars.username",
+      "value": null
+    },
+    {
+      "device": "AUTO_R1",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "ip ssh version 2\nline vty 0 4\n login local\n transport input ssh"
+    }
+  ]
+}

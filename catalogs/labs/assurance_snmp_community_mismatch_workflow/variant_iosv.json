@@ -1,0 +1,13 @@
+{
+  "title": "SNMP Community Mismatch in Workflow (IOSv Legacy)",
+  "topology": "automation_assurance_workflow_lab_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SNMP",
+    "SNMP Community Mismatch in Workflow (IOSv Legacy)",
+    "assurance_snmp_community_mismatch_workflow_iosv"
+  ]
+}

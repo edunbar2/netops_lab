@@ -1,0 +1,91 @@
+{
+  "concept_id": "ccna_svc_nat_acl_wrong_source",
+  "title": "CCNA IP Services: NAT ACL Wrong Source",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "IP Services",
+  "topic": "NAT",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "Inside users cannot translate because the NAT ACL matches the wrong inside subnet.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "NAT_INSIDE permits 192.168.60.0/24 instead of 192.168.50.0/24.",
+      "fix": "Correct the NAT ACL source network."
+    }
+  ],
+  "verification": [
+    "show access-lists NAT_INSIDE",
+    "show ip nat statistics",
+    "show running-config | section NAT_INSIDE"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "NAT_INSIDE permits 192.168.60.0/24 instead of 192.168.50.0/24.",
+    "fix_summary": "Correct the NAT ACL source network.",
+    "verification": [
+      "show access-lists NAT_INSIDE",
+      "show ip nat statistics",
+      "show running-config | section NAT_INSIDE"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "NAT",
+    "IP Services"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "acl",
+    "ccna",
+    "fundamentals",
+    "ip-services",
+    "ipv4",
+    "nat",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "NAT",
+    "CCNA IP Services: NAT ACL Wrong Source",
+    "ccna_svc_nat_acl_wrong_source"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

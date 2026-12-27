@@ -1,0 +1,13 @@
+{
+  "title": "Edge Default Route Wrong (IOSv/IOSvL2 Legacy)",
+  "topology": "nat_edge_enterprise_iosv",
+  "legacy_variant": true,
+  "progression_rank": [
+    3,
+    2,
+    2,
+    "Routing",
+    "Edge Default Route Wrong (IOSv/IOSvL2 Legacy)",
+    "svc_edge_default_route_wrong_iosv"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "logging host 10.70.100.50\nlogging source-interface Ethernet0/2\nlogging trap emergencies"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "concept_id": "sec_ios_acl_permit_any_shadow",
+  "title": "IOS ACL Broad Permit Shadows Policy",
+  "topology": "security_policy_depth_lab",
+  "exam_blueprints": [
+    "CCNA",
+    "ENCOR"
+  ],
+  "domain": "Security",
+  "topic": "ACLs",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "USER_EGRESS should restrict outbound user traffic, but an early broad permit allows all traffic.",
+  "faults": [
+    {
+      "device": "EDGE_R",
+      "fault": "A broad `permit ip any any` appears before restrictive entries.",
+      "fix": "Remove/reorder the broad permit so specific policy entries take effect."
+    }
+  ],
+  "verification": [
+    "show access-lists",
+    "show ip interface",
+    "show running-config | section line vty",
+    "show ip cef",
+    "show access-lists USER_EGRESS"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "ACLs",
+    "Security"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended ACLs behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The intended security policy matches traffic correctly.",
+    "Unintended broad access or exposure is removed."
+  ],
+  "answer_key": {
+    "root_cause": "A broad `permit ip any any` appears before restrictive entries.",
+    "fix_summary": "Remove/reorder the broad permit so specific policy entries take effect.",
+    "verification": [
+      "show access-lists",
+      "show ip interface",
+      "show running-config | section line vty",
+      "show ip cef",
+      "show access-lists USER_EGRESS"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "acl",
+    "acls",
+    "automation",
+    "ccna",
+    "encor",
+    "rest-api",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    5,
+    3,
+    2,
+    "ACLs",
+    "IOS ACL Broad Permit Shadows Policy",
+    "sec_ios_acl_permit_any_shadow"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENCOR"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_na_access_vlan_wrong",
+  "title": "CCNA Network Access: Access VLAN Wrong",
+  "topology": "ccna_router_on_a_stick",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "domain": "Network Access",
+  "topic": "VLANs",
+  "difficulty": "intro",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 10,
+  "symptom": "USER_PC cannot reach the VLAN 10 gateway because its switchport is in the wrong VLAN.",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "USER_PC access port is assigned to VLAN 99 instead of VLAN 10.",
+      "fix": "Configure the port as an access port in VLAN 10."
+    }
+  ],
+  "verification": [
+    "show vlan brief",
+    "show interfaces Ethernet0/1 switchport",
+    "ping 192.168.10.1"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by confirming the symptom with a simple verification command.",
+    "Check physical/logical interface state before changing protocol configuration.",
+    "Make one targeted change, then re-run verification."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "The relevant show commands match the intended state.",
+    "Endpoint reachability works where required."
+  ],
+  "answer_key": {
+    "root_cause": "USER_PC access port is assigned to VLAN 99 instead of VLAN 10.",
+    "fix_summary": "Configure the port as an access port in VLAN 10.",
+    "verification": [
+      "show vlan brief",
+      "show interfaces Ethernet0/1 switchport",
+      "ping 192.168.10.1"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "VLANs",
+    "Network Access"
+  ],
+  "prerequisites": [],
+  "primary_exam": "CCNA",
+  "tags": [
+    "ccna",
+    "network-access",
+    "switching",
+    "troubleshooting",
+    "vlan",
+    "vlans"
+  ],
+  "progression_rank": [
+    2,
+    1,
+    2,
+    "VLANs",
+    "CCNA Network Access: Access VLAN Wrong",
+    "ccna_na_access_vlan_wrong"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

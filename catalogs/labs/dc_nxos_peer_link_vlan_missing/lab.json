@@ -1,0 +1,90 @@
+{
+  "title": "NX-OS Peer Link Missing VLAN",
+  "topology": "nxos_datacenter_pair",
+  "domain": "Virtualization",
+  "topic": "NX-OS",
+  "difficulty": "medium",
+  "symptom": "The data-center pair has inconsistent VLAN reachability across the peer link.",
+  "faults": [
+    {
+      "device": "NX2",
+      "fault": "NX2 peer-link member is not trunking all required VLANs.",
+      "fix": "Allow VLANs 10,20,4094 on NX2 Ethernet1/1/port-channel10."
+    }
+  ],
+  "verification": [
+    "show vlan brief",
+    "show interface trunk",
+    "show vpc brief"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "dc_nxos_peer_link_vlan_missing",
+  "curriculum_track": "ENCOR",
+  "domain_order": 20,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "NX-OS",
+    "Virtualization"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended NX-OS behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "The symptom is resolved.",
+    "Suggested verification commands show the intended state."
+  ],
+  "answer_key": {
+    "root_cause": "NX2 peer-link member is not trunking all required VLANs.",
+    "fix_summary": "Allow VLANs 10,20,4094 on NX2 Ethernet1/1/port-channel10.",
+    "verification": [
+      "show vlan brief",
+      "show interface trunk",
+      "show vpc brief"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "encor",
+    "nx-os",
+    "nxos",
+    "switching",
+    "troubleshooting",
+    "virtualization",
+    "vlan"
+  ],
+  "progression_rank": [
+    2,
+    3,
+    2,
+    "NX-OS",
+    "NX-OS Peer Link Missing VLAN",
+    "dc_nxos_peer_link_vlan_missing"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

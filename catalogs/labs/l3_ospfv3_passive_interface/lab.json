@@ -1,0 +1,99 @@
+{
+  "title": "OSPFv3 Passive Interface",
+  "topology": "dual_stack_ipv6_campus",
+  "exam_blueprints": [
+    "ENCOR",
+    "ENARSI"
+  ],
+  "domain": "Infrastructure",
+  "topic": "OSPFv3",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "R2 has IPv6 addressing on the R2-R4 transit link, but no OSPFv3 neighbor forms with R4.",
+  "faults": [
+    {
+      "device": "R2",
+      "fault": "R2 has Ethernet0/1 configured as passive under the IPv6 OSPF process.",
+      "fix": "Remove `passive-interface Ethernet0/1` under `ipv6 router ospf 10`."
+    }
+  ],
+  "verification": [
+    "show ipv6 interface brief",
+    "show ipv6 ospf neighbor",
+    "show ipv6 route ospf",
+    "show running-config | section ipv6 router ospf",
+    "show ipv6 protocols"
+  ],
+  "concept_id": "l3_ospfv3_passive_interface",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [
+    "IPv6 addressing and basic OSPF"
+  ],
+  "skills": [
+    "OSPFv3",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "R2 has Ethernet0/1 configured as passive under the IPv6 OSPF process.",
+    "fix_summary": "Remove `passive-interface Ethernet0/1` under `ipv6 router ospf 10`.",
+    "verification": [
+      "show ipv6 interface brief",
+      "show ipv6 ospf neighbor",
+      "show ipv6 route ospf",
+      "show running-config | section ipv6 router ospf",
+      "show ipv6 protocols"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ipv6",
+    "ospf",
+    "ospfv3",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPFv3",
+    "OSPFv3 Passive Interface",
+    "l3_ospfv3_passive_interface"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR",
+    "ENARSI"
+  ]
+}

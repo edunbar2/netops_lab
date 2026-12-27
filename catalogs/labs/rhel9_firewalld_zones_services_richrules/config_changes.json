@@ -1,0 +1,57 @@
+{
+  "data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "firewalld",
+        "python3"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo mkdir -p /srv/labweb\necho 'firewalld lab page' | sudo tee /srv/labweb/index.html >/dev/null",
+        "sudo systemctl enable --now firewalld",
+        "sudo systemctl stop labweb 2>/dev/null || true\nsudo systemd-run --unit=labweb python3 -m http.server 80 --directory /srv/labweb"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.required_packages",
+      "value": [
+        "firewalld",
+        "python3"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.setup_commands",
+      "value": [
+        "sudo mkdir -p /srv/labweb\necho 'firewalld lab page' | sudo tee /srv/labweb/index.html >/dev/null",
+        "sudo systemctl enable --now firewalld",
+        "sudo systemctl stop labweb 2>/dev/null || true\nsudo systemd-run --unit=labweb python3 -m http.server 80 --directory /srv/labweb"
+      ]
+    },
+    {
+      "device": "RHEL9_SRV",
+      "action": "set",
+      "path": "vars.solution_commands",
+      "value": [
+        "sudo firewall-cmd --permanent --new-zone=labservers\nsudo firewall-cmd --reload",
+        "sudo firewall-cmd --permanent --zone=labservers --add-service=http",
+        "sudo firewall-cmd --permanent --zone=labservers --add-rich-rule='rule family=\"ipv4\" source address=\"10.150.50.100/32\" service name=\"ssh\" accept'",
+        "sudo firewall-cmd --permanent --zone=labservers --add-rich-rule='rule family=\"ipv4\" source address=\"10.150.50.50/32\" service name=\"http\" reject'",
+        "sudo firewall-cmd --reload",
+        "sudo nmcli con mod LAB-RHEL9_SRV connection.zone labservers\nsudo nmcli con up LAB-RHEL9_SRV"
+      ]
+    }
+  ]
+}

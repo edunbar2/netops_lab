@@ -1,0 +1,95 @@
+{
+  "title": "OSPF Stub Area Mismatch",
+  "topology": "ospf_multi_area_enterprise",
+  "domain": "Infrastructure",
+  "topic": "OSPF",
+  "difficulty": "medium",
+  "symptom": "Area 10 adjacency between R1_ABR and R3_AREA10 fails after one side is configured as stub.",
+  "faults": [
+    {
+      "device": "R3_AREA10",
+      "fault": "Area 10 is stub only on R3_AREA10.",
+      "fix": "Configure matching area type on all routers in the area or remove stub."
+    }
+  ],
+  "verification": [
+    "show ip ospf neighbor",
+    "show ip ospf",
+    "show running-config | section router ospf"
+  ],
+  "exam_blueprints": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 25,
+  "concept_id": "l3_ospf_stub_area_mismatch",
+  "curriculum_track": "ENCOR",
+  "domain_order": 30,
+  "difficulty_order": 3,
+  "prerequisites": [],
+  "skills": [
+    "OSPF",
+    "Infrastructure"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended OSPF behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Relevant OSPF neighbors reach FULL state.",
+    "Expected OSPF routes appear in the routing table."
+  ],
+  "answer_key": {
+    "root_cause": "Area 10 is stub only on R3_AREA10.",
+    "fix_summary": "Configure matching area type on all routers in the area or remove stub.",
+    "verification": [
+      "show ip ospf neighbor",
+      "show ip ospf",
+      "show running-config | section router ospf"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "ccna",
+    "enarsi",
+    "encor",
+    "infrastructure",
+    "ospf",
+    "routing",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    3,
+    3,
+    2,
+    "OSPF",
+    "OSPF Stub Area Mismatch",
+    "l3_ospf_stub_area_mismatch"
+  ],
+  "study_paths": [
+    "ccna-foundations",
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA",
+    "ENARSI",
+    "ENCOR"
+  ]
+}

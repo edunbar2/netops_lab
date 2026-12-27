@@ -1,0 +1,105 @@
+{
+  "concept_id": "skill_encor_bgp_edge",
+  "title": "Skill Check ENCOR: BGP Edge Routing",
+  "topology": "advanced_routing_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Skill Check",
+  "topic": "Skill Check",
+  "difficulty": "hard",
+  "lab_type": "skill-check",
+  "estimated_minutes": 90,
+  "symptom": "Configure an enterprise edge BGP relationship and advertise the intended internal reachability.",
+  "requirements": [
+    "Establish BGP peering between the enterprise edge and ISP.",
+    "Advertise only intended enterprise prefixes.",
+    "Preserve internal OSPF reachability.",
+    "Ensure the ISP-side test network is reachable from enterprise routers.",
+    "Verify BGP neighbor state, advertised prefixes, received prefixes, and RIB installation."
+  ],
+  "faults": [
+    {
+      "device": "R2_EDGE",
+      "fault": "Starter configuration removes BGP edge policy.",
+      "fix": "Configure BGP peering and advertisement policy according to requirements."
+    }
+  ],
+  "verification": [
+    "show ip bgp summary",
+    "show ip bgp",
+    "show ip route bgp",
+    "show ip protocols",
+    "ping 198.51.100.100"
+  ],
+  "hints": [
+    "BGP network statements require an exact matching route in the RIB.",
+    "Confirm remote AS values before troubleshooting policy.",
+    "Separate internal reachability from external advertisement policy."
+  ],
+  "expected_results": [
+    "BGP neighbor state is Established.",
+    "Expected enterprise prefixes are present in BGP.",
+    "ISP-side test reachability works according to requirements."
+  ],
+  "grading_criteria": [
+    "Requirement met: Establish BGP peering between the enterprise edge and ISP.",
+    "Requirement met: Advertise only intended enterprise prefixes.",
+    "Requirement met: Preserve internal OSPF reachability.",
+    "Requirement met: Ensure the ISP-side test network is reachable from enterprise routers.",
+    "Requirement met: Verify BGP neighbor state, advertised prefixes, received prefixes, and RIB installation."
+  ],
+  "answer_key": {
+    "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
+    "fix_summary": "Implement the requirements and verify the expected results.",
+    "verification": [
+      "show ip bgp summary",
+      "show ip bgp",
+      "show ip route bgp",
+      "show ip protocols",
+      "ping 198.51.100.100"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "Skill Check",
+    "Skill Check"
+  ],
+  "prerequisites": [],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "bgp",
+    "encor",
+    "routing",
+    "skill-check"
+  ],
+  "progression_rank": [
+    7,
+    4,
+    3,
+    "Skill Check",
+    "Skill Check ENCOR: BGP Edge Routing",
+    "skill_encor_bgp_edge"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

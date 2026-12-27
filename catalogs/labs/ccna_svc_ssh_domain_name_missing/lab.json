@@ -1,0 +1,90 @@
+{
+  "concept_id": "ccna_svc_ssh_domain_name_missing",
+  "title": "CCNA IP Services: SSH Domain Name Missing",
+  "topology": "ccna_services_edge",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "primary_exam": "CCNA",
+  "domain": "IP Services",
+  "topic": "SSH",
+  "difficulty": "easy",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "symptom": "SSH cannot be fully enabled because the domain name required for RSA key generation is missing.",
+  "faults": [
+    {
+      "device": "EDGE",
+      "fault": "The `ip domain name` command is missing from the SSH configuration.",
+      "fix": "Configure a domain name and generate RSA keys."
+    }
+  ],
+  "verification": [
+    "show ip ssh",
+    "show crypto key mypubkey rsa",
+    "show running-config | include domain name"
+  ],
+  "requirements": [],
+  "hints": [
+    "Start by reproducing the symptom with a simple verification command.",
+    "Use show commands to identify the specific misconfiguration.",
+    "Make a single targeted correction and verify again."
+  ],
+  "expected_results": [
+    "The stated symptom is resolved.",
+    "Relevant show commands match the intended state.",
+    "Endpoint or workflow verification succeeds where applicable."
+  ],
+  "answer_key": {
+    "root_cause": "The `ip domain name` command is missing from the SSH configuration.",
+    "fix_summary": "Configure a domain name and generate RSA keys.",
+    "verification": [
+      "show ip ssh",
+      "show crypto key mypubkey rsa",
+      "show running-config | include domain name"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md",
+    "grading_criteria.md"
+  ],
+  "curriculum_track": "CCNA",
+  "skills": [
+    "SSH",
+    "IP Services"
+  ],
+  "prerequisites": [],
+  "tags": [
+    "ccna",
+    "device-access",
+    "ip-services",
+    "security",
+    "ssh",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "SSH",
+    "CCNA IP Services: SSH Domain Name Missing",
+    "ccna_svc_ssh_domain_name_missing"
+  ],
+  "study_paths": [
+    "ccna-foundations"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol"
+  ],
+  "exam_alignment": [
+    "CCNA"
+  ]
+}

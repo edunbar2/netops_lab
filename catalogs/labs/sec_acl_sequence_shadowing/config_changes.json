@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "CORE1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "ip access-list extended USER_TO_SERVER\n deny ip 10.80.10.0 0.0.0.255 any log\n permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443\n permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255\n deny ip any any log"
+    }
+  ]
+}

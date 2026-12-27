@@ -1,0 +1,47 @@
+{
+  "data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces",
+      "value": [
+        {
+          "name": "Ethernet0/0",
+          "description": "to SW1",
+          "lines": [
+            "no ip address"
+          ]
+        }
+      ]
+    },
+    {
+      "device": "SW1",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": []
+    },
+    {
+      "device": "SW1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "SW1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    },
+    {
+      "device": "SW1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    }
+  ],
+  "solution_data_patches": []
+}

@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.0.lines.0",
+      "value": "ipv6 ospf 10 area 1"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "title": "Syslog Wrong Source Interface",
+  "topology": "campus_dual_core_iosvl2",
+  "domain": "Network Assurance",
+  "topic": "Syslog",
+  "difficulty": "easy",
+  "symptom": "Syslog messages arrive from an unexpected source address.",
+  "faults": [
+    {
+      "device": "CORE1",
+      "fault": "logging source-interface is set to the wrong interface.",
+      "fix": "Set logging source-interface to the intended loopback or management interface."
+    }
+  ],
+  "verification": [
+    "show logging",
+    "show running-config | include logging"
+  ],
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 15,
+  "concept_id": "na_syslog_wrong_source_interface",
+  "curriculum_track": "ENCOR",
+  "domain_order": 40,
+  "difficulty_order": 2,
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
+  "skills": [
+    "Syslog",
+    "Network Assurance"
+  ],
+  "hints": [
+    "Start with the symptom and confirm the failure with the listed verification commands.",
+    "Compare the intended Syslog behavior against the running configuration on the named device.",
+    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+  ],
+  "expected_results": [
+    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
+    "The observed event/output matches the root cause."
+  ],
+  "answer_key": {
+    "root_cause": "logging source-interface is set to the wrong interface.",
+    "fix_summary": "Set logging source-interface to the intended loopback or management interface.",
+    "verification": [
+      "show logging",
+      "show running-config | include logging"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "assurance",
+    "encor",
+    "network-assurance",
+    "syslog",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    4,
+    2,
+    2,
+    "Syslog",
+    "Syslog Wrong Source Interface",
+    "na_syslog_wrong_source_interface"
+  ],
+  "study_paths": [
+    "ccnp-enterprise",
+    "secure-enclave-networking"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iol",
+    "cisco-iosv"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ]
+}

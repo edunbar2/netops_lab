@@ -1,0 +1,39 @@
+{
+  "title": "Architecture: QoS Marking at Wrong Layer (IOSv Legacy)",
+  "topology": "qos_architecture_lab_iosv",
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "interface Gi0/1\n service-policy input MARK-VOICE"
+    }
+  ],
+  "verification": [
+    "show policy-map interface",
+    "show class-map",
+    "show policy-map",
+    "show running-config | section policy-map",
+    "show running-config interface Gi0/1"
+  ],
+  "legacy_variant": true,
+  "answer_key": {
+    "root_cause": "QoS marking is pushed to the WAN edge rather than using a proper access-layer trust boundary.",
+    "fix_summary": "Classify/mark at the access edge or trust known devices, then queue at the WAN edge.",
+    "verification": [
+      "show policy-map interface",
+      "show class-map",
+      "show policy-map",
+      "show running-config | section policy-map",
+      "show running-config interface Gi0/1"
+    ]
+  },
+  "progression_rank": [
+    1,
+    3,
+    99,
+    "QoS Design",
+    "Architecture: QoS Marking at Wrong Layer (IOSv Legacy)",
+    "arch_qos_marking_at_wrong_layer_iosv"
+  ]
+}

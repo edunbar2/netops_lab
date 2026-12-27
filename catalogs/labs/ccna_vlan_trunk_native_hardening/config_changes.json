@@ -1,0 +1,326 @@
+{
+  "data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999",
+        "channel-group 12 mode active"
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999",
+        "channel-group 12 mode active"
+      ]
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.port_channels.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.port_channels.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": []
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": []
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": []
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": []
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": []
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport mode access"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999",
+        "channel-group 12 mode active"
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999",
+        "channel-group 12 mode active"
+      ]
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.port_channels.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.port_channels.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": [
+        {
+          "id": 10,
+          "name": "USERS_A"
+        },
+        {
+          "id": 20,
+          "name": "USERS_B"
+        },
+        {
+          "id": 999,
+          "name": "NATIVE_BLACKHOLE"
+        }
+      ]
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": [
+        {
+          "id": 10,
+          "name": "USERS_A"
+        },
+        {
+          "id": 20,
+          "name": "USERS_B"
+        },
+        {
+          "id": 999,
+          "name": "NATIVE_BLACKHOLE"
+        }
+      ]
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": [
+        {
+          "id": 10,
+          "name": "USERS_A"
+        },
+        {
+          "id": 20,
+          "name": "USERS_B"
+        },
+        {
+          "id": 999,
+          "name": "NATIVE_BLACKHOLE"
+        }
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.vlans",
+      "value": [
+        {
+          "id": 10,
+          "name": "USERS_A"
+        },
+        {
+          "id": 20,
+          "name": "USERS_B"
+        },
+        {
+          "id": 999,
+          "name": "NATIVE_BLACKHOLE"
+        }
+      ]
+    },
+    {
+      "device": "DIST1",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "ACC1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    },
+    {
+      "device": "ACC2",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk native vlan 999",
+        "switchport trunk allowed vlan 10,20,999"
+      ]
+    }
+  ]
+}

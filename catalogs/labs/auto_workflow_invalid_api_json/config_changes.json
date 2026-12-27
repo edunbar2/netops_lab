@@ -1,0 +1,10 @@
+{
+  "data_patches": [
+    {
+      "device": "AUTO_WS",
+      "action": "set",
+      "path": "vars.devices_json",
+      "value": "{\n  \"devices\": [\n    {\"hostname\": \"EDGE1\", \"mgmt_ip\": \"10.160.99.1\", \"platform\": \"iosxe\"},\n  ]\n}"
+    }
+  ]
+}

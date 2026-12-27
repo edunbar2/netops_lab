@@ -53,6 +53,8 @@ USER_PC is on Et0/1. Note the number in its Vlan column.
 
 This virtual switch says “connected” for every port that is turned on, even without a cable. On a real switch, that word tells you that the cable and the device at the other end work.
 
+About once a minute, SW1 may print a line about a “duplex mismatch”. It comes from the virtual devices and has nothing to do with this problem. Ignore it, and press Enter if you want a clean prompt.
+
 ### Why this matters
 
 A switch knows its ports by name, not by who uses them. With the name Et0/1, you can look up the port’s settings, and later change the right one.

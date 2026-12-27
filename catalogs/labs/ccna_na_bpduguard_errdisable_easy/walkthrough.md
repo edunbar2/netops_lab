@@ -50,6 +50,8 @@ show interfaces status err-disabled
 
 Et0/1, short for Ethernet0/1, is in the list. It’s the port to DESK_SW. The reason is “bpduguard”.
 
+About once a minute, SW1 may print a line about a “duplex mismatch”. It comes from the virtual devices and has nothing to do with this problem. Ignore it, and press Enter if you want a clean prompt.
+
 ### Why this matters
 
 Nobody typed a command to turn this port off, and the cable isn’t broken. The switch did it to protect the network, and it tells you why.
@@ -94,11 +96,11 @@ end
 
 ### What you should see
 
-The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. You will also see a few lines that start with % and say that the port went down and came up. That’s what you asked for.
+The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A few seconds later, lines that start with % say that Ethernet0/1 came up. That’s what you asked for.
 
 ### Why this matters
 
-If you only turned the port off and on, the next BPDU would turn it off again within seconds. Fix the reason first, then bring the port back.
+If you only turned the port off and on, the next BPDU would turn it off again almost at once. Fix the reason first, then bring the port back.
 
 In your own job, check that a switch is approved before you do this. If it isn’t, unplug it and leave BPDU Guard on.
 
@@ -114,7 +116,7 @@ show interfaces status err-disabled
 
 ### What you should see
 
-Et0/1 is no longer in the list. The list may be empty, or show only its headings. That’s good: no port is err-disabled.
+No list at all, only the prompt. That’s good: no port is err-disabled any more.
 
 ### Why this matters
 
@@ -122,7 +124,7 @@ DESK_SW is still connected, but BPDU Guard no longer watches this port. BPDUs ar
 
 ## Prove that it’s fixed
 
-Wait about 30 seconds. Without PortFast, the port checks for loops before it carries traffic. Then run your first test again.
+Wait about 40 seconds. Without PortFast, the port checks for loops before it carries traffic. Then run your first test again.
 
 On PC1:
 

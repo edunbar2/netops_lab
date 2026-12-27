@@ -2,7 +2,7 @@
 
 ## Unreleased - Five more CCNA walkthroughs
 
-- Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that isn't faster (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).
+- Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that cuts off the first (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).
 - The BPDU Guard lab started without a fault: its port was up and connected to a PC, which sends no BPDUs. It now has a second switch, in the new `ccna_desk_switch` topology, so SW1 really turns the port off.
 - The router in the lab about a missing subinterface really starts without it. It used to have one without a VLAN, and the router rejected its address.
 

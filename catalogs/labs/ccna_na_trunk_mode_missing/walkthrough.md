@@ -60,6 +60,8 @@ USER_PC is on Et0/1, short for Ethernet0/1, in VLAN 10, and MGMT_PC is on Et0/2 
 
 Now look at Et0/0, the port to R1. Its Vlan column says 10. For a port that carries several VLANs, it should say “trunk”.
 
+About once a minute, SW1 may print a line about a “duplex mismatch”. It comes from the virtual devices and has nothing to do with this problem. Ignore it, and press Enter if you want a clean prompt.
+
 ### Why this matters
 
 An access port belongs to one VLAN and is meant for a single device, such as a PC. A trunk carries many VLANs over one cable. The port to R1 has to be a trunk, because R1 is the gateway for every VLAN.
@@ -127,7 +129,7 @@ The order counts. This switch refuses to make a port a trunk until you have chos
 
 ## Check the new trunk
 
-Ask for the list of trunks again.
+The port goes down for a few seconds when its mode changes. Wait about 10 seconds, then ask for the list of trunks again. If it’s still empty, run the command once more.
 
 On SW1:
 
@@ -145,7 +147,7 @@ Check the change itself before you test the PCs. If the ping still fails, you kn
 
 ## Prove that it’s fixed
 
-Wait about 30 seconds, because a switch checks for loops before it uses a changed port. Then run your first test again.
+Wait about 40 seconds, because a switch checks for loops before it uses a changed port. Then run your first test again.
 
 On USER_PC:
 

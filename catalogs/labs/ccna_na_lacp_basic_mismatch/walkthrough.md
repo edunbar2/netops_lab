@@ -1,8 +1,8 @@
-# “We added a second link, but it isn’t any faster”
+# “We added a second link, and now nothing gets across”
 
-## Test what the users notice
+## See the problem for yourself
 
-PC1 is on SW1 and PC2 is on SW2, so their traffic has to cross the link between the switches. If a ping gets no answers, wait until the prompt comes back before you go on.
+PC1 is on SW1 and PC2 is on SW2, so their traffic has to cross the link between the switches. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
 
 On PC1:
 
@@ -12,11 +12,11 @@ ping -c 4 192.168.10.102
 
 ### What you should see
 
-TO BE TESTED
+100% packet loss. Nothing answered.
 
 ### Why this matters
 
-Know what works and what doesn’t before you change anything. You’ll run the same test at the end.
+Always repeat the failure before you fix it. Later, the same test proves that your fix worked.
 
 ## Look at the link from SW1
 
@@ -30,11 +30,11 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-One line for Po1, the joined link. The Protocol column says LACP. The letters in brackets show the state: Po1 has SD. The S only says that this is a normal switch link, and the D means down. A port that is part of the joined link has a P. Here, neither port has one.
+One line for Po1, the joined link. The Protocol column says LACP. The letters in brackets show the state: Po1 has SD. The S only says that this is a normal switch link, and the D means down. Both ports have a small s, for suspended: SW1 has stopped using them.
 
 ### Why this matters
 
-LACP is how two switches agree to join their cables. SW1 is asking for that agreement, and the letters say that it didn’t get one.
+LACP is how two switches agree to join their cables. SW1 is asking for that agreement and gets no answer. Until it does, it doesn’t send anything over these cables.
 
 ## Look at the same link from SW2
 
@@ -48,11 +48,13 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-The Protocol column shows a dash instead of LACP.
+SW2 tells a different story. Po1 has SU, where the U means that it’s up. Both ports have a P, for part of the joined link.
+
+But the Protocol column shows a dash instead of LACP.
 
 ### Why this matters
 
-A link has two ends, so always look at both. SW2 isn’t using LACP at all, so SW1 gets no answer.
+A link has two ends, so always look at both. If you had only checked SW2, you’d think that all was well. SW2 joined the cables without asking SW1, so it can’t know that SW1 has stopped using them.
 
 ## Compare the settings
 
@@ -70,7 +72,7 @@ Find the line that starts with “channel-group”. It’s different on the two 
 
 ### Why this matters
 
-“Active” means: use LACP and ask the other side to join. “On” means: join the cables without asking anyone. The two don’t work together, so the cables never became one link. That’s why nothing got faster. LACP is the better choice, because it notices when the two ends don’t match.
+“Active” means: use LACP and ask the other side to join. “On” means: join the cables without asking anyone. The two don’t work together, so SW1 suspends its ports and nothing gets across. LACP is the better choice, because it notices when the two ends don’t match.
 
 ## Rebuild the link on SW2
 

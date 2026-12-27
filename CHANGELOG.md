@@ -34,6 +34,8 @@
 
 - A site for the browser, the start of release 5.0: the CCNA Foundations track, a lesson about VLANs, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`. The desktop app is unchanged.
 - The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
+- The track page marks the labs that have Guided steps and can show only those. In a lab without steps, the Guided button stays and says that they aren't written yet.
+- `tools/run_latest.sh` gets the newest version of the site, or a pull request, and runs it on a Mac or Linux computer.
 - The site can run in a container, also on Kubernetes. See `deploy/kubernetes/README.md`. Its settings can come from the environment.
 - The site can back up its database every night and before an update, checks each copy, and says when backups stop. A command restores a copy. See `docs/STORAGE.md`.
 - `/api/status` says which build runs and whether somebody is using the site, so that an update can wait. `NETOPS_RESTORE` restores a backup when the site does not start.

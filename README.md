@@ -25,7 +25,7 @@ This patch also adds GitHub branch, pull request, merge, and unit-test guardrail
 
 Planned releases, tracks and features are in the [Roadmap](docs/ROADMAP.md).
 
-Packaging work is tracked in [Packaging NetOps Labs](docs/PACKAGING.md). GitHub Actions can build Windows, macOS, Linux, and source-zip artifacts for release testing.
+Installers are no longer built automatically. To package the desktop app yourself, see [Packaging NetOps Labs](docs/PACKAGING.md).
 
 ## 4.0.0 stable release
 

@@ -254,6 +254,15 @@ class RenderedConfigTests(unittest.TestCase):
             self.assertNotRegex(finished["R1_CORE"], r"ip route 10\.140\.200\.0 \S+ \S+\n", scenario_id)
             self.assertIn("redistribute ospf 10 match internal external", finished["R2_EDGE"], scenario_id)
 
+    def test_server_access_list_is_applied_where_users_enter(self):
+        for name in ("sec_acl_sequence_shadowing", "sec_acl_wrong_direction_deep"):
+            for scenario_id in (name, f"{name}_iosv"):
+                config = self.labs[scenario_id][1]["CORE1"]
+                applied = re.findall(
+                    r"^ ip address (\S+) .*\n ip access-group USER_TO_SERVER in$", config, re.MULTILINE
+                )
+                self.assertEqual(applied, ["10.80.10.1"], scenario_id)
+
 
 if __name__ == "__main__":
     unittest.main()

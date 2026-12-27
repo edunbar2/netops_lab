@@ -166,6 +166,22 @@
               "switchport access vlan 99",
               "spanning-tree portfast"
             ]
+          },
+          {
+            "name": "Ethernet1/0",
+            "description": "to CORE1 servers",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 20"
+            ]
+          },
+          {
+            "name": "Ethernet1/1",
+            "description": "to EDGE1 management",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 99"
+            ]
           }
         ],
         "extra_config": []
@@ -445,6 +461,20 @@
       "b": "OUTSIDE_CLIENT",
       "b_adapter": 0,
       "label": "INET_R Ethernet0/1 <-> OUTSIDE_CLIENT"
+    },
+    {
+      "a": "CORE1",
+      "a_adapter": 2,
+      "b": "SW1",
+      "b_adapter": 4,
+      "label": "CORE1 Ethernet0/2 <-> SW1 Ethernet1/0 SERVERS"
+    },
+    {
+      "a": "EDGE1",
+      "a_adapter": 2,
+      "b": "SW1",
+      "b_adapter": 5,
+      "label": "EDGE1 Ethernet0/2 <-> SW1 Ethernet1/1 MGMT"
     }
   ]
 }

@@ -13,6 +13,7 @@ Several networks that many labs share had a mistake of their own, so their labs 
 - ISP WAN: the two provider routers now pass on routes that the other one can use, so customers of different providers reach each other. The lab about an unreachable next hop now has that fault, instead of a session that never starts.
 - VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
 - The Challenge hints of three labs match their repaired faults: the unreachable BGP next hop, the missing VRF route leak and the duplicate RD.
+- Security hardening: the servers and the management PC have a cable to their gateway. In the two labs about the USER_TO_SERVER access list, the finished state applies the list where users enter. The ticket of the wrong-direction lab now says what a learner sees.
 - The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
 \
 

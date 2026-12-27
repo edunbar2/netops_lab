@@ -125,14 +125,16 @@ async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, p
     """Enter the sudo password once, so that it does not interrupt the setup script."""
     await write_line(writer, "sudo true", 0.5)
     log = ""
+    answer = ""  # What the console showed since the last thing typed.
     sent_password = False
     deadline = time.time() + 30
     while time.time() < deadline:
         out = await read_some(reader, 1.0)
-        log += out
         if out:
+            log += out
+            answer += out
             continue
-        text = ANSI_ESCAPE.sub("", log).rstrip()
+        text = ANSI_ESCAPE.sub("", answer).rstrip()
         if "sudoers" in text:
             break
         if SUDO_PASSWORD_PROMPT.search(text):
@@ -140,6 +142,7 @@ async def unlock_sudo(reader: Any, writer: Any, node_name: str, username: str, p
                 break
             await write_line(writer, password, 0.5)
             sent_password = True
+            answer = ""
         elif SHELL_PROMPT.search(text):
             return log
         elif reader.at_eof():

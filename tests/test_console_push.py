@@ -3,6 +3,7 @@
 import socketserver
 import tempfile
 import threading
+import time
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -71,6 +72,7 @@ def linux_login_console(username, password, sudo_password=None):
             state["at"] = "shell"
             return f"\r\nLast login: Sat Dec 26 10:00:00 on ttyS0\r\n{shell}"
         if state["at"] == "sudo":
+            time.sleep(1.5)  # Checking a password takes a moment.
             state["at"] = "shell"
             return f"\r\n{shell}"
         if line == "sudo true" and sudo_password:

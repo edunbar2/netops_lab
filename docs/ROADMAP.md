@@ -1,0 +1,160 @@
+# NetOps Labs Roadmap
+
+NetOps Labs should let someone pick a track, choose a lab, complete it and clean it up without ever opening GNS3. GNS3 stays as the engine that runs the devices. What gets replaced is its interface: learners stop needing it at release 5.0, and everyday work no longer needs it at 6.0.
+
+The interface moves into the browser at 5.0, before large features are added. People can then use it without installing anything, and new screens are not built twice.
+
+| Release | Milestone | Outcome |
+| --- | --- | --- |
+| 4.1 | Reliable labs | Build labs proven on a real GNS3 server |
+| 5.0 | In the browser | From picking a track to cleanup in one place |
+| 5.1 | Checked work | Automatic pass or fail, and progress |
+| 5.2 | Shared | Accounts, limits and mentor tools |
+| 6.0 | Full replacement | Build and edit any topology |
+
+The order matters more than the version numbers, and no dates are set. Everything listed under the 5.x releases is in place before 6.0, except stretch goals.
+
+## Where the app stands today
+
+| Step | Today | Missing |
+| --- | --- | --- |
+| Pick a track | A Study Path filter covers five tracks | The nine ordered study plans appear only on the command line and in the old window |
+| Choose a lab | 238 distinct labs, with search and filters | A suggested next lab |
+| Build it | One button creates the devices, cables and starting configs | Simpler choices |
+| Follow the steps | 25 labs have their own steps. The other 213 share the same eight general steps | A full walkthrough for every lab, beside the console |
+| Use the consoles | Text consoles, with commands typed in a separate box | Typing directly in the terminal, and the ASAv screen, which needs a VNC viewer |
+| Check the work | Command output can be saved to read later | Automatic pass or fail |
+| Clean up | Delete button in the Lifecycle tab | Cleanup as part of finishing the lab |
+| Track progress | Saved separately in each lab's folder | One record across labs and tracks |
+
+The topology view is read-only. Editing a topology, snapshots, packet capture and managing device templates still need GNS3.
+
+## 4.1 Reliable labs
+
+Finish the stabilization work and release it as the last major desktop version. After this, the desktop app gets bug fixes only.
+
+**Scope:** merge the open lab fixes, move the affected campus labs to a switch image that works, test the remaining build labs on GNS3, and check the desktop window on Windows and Mac.
+
+**Done when:**
+
+- All 25 build labs have been completed on a real server by following their written steps.
+- A sample of troubleshooting labs from every track that has them starts with the intended fault and can be solved.
+- 4.1 installs and runs on Windows and Mac.
+
+## 5.0 The learner's path in the browser
+
+A learner goes from choosing a track to a cleaned-up server in one browser window. This version is for one person on a private network.
+
+- **Interface:** a new design, not a copy of the desktop screens. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. Mockups of the home, track and lab pages are approved before any code is written.
+- **Front end:** SvelteKit, talking to a Python service that reuses the existing lab-building code.
+- **Servers:** the app keeps a list of GNS3 servers and records where each lab runs. It uses one at first, but never assumes there is only one.
+- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a short lesson before each lab, an estimated time and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 238 labs, so the other 64 need a place in a path or in an "extra practice" list.
+- **Lab page:** one Start button, steps beside a real terminal, the ASAv screen in the page, reset, and a Finish button that saves notes and removes the lab from GNS3.
+- **Two ways to take a lab:** Guided explains every step. Challenge gives hints that open one at a time, with the full walkthrough at the end.
+- **Resume:** return to a lab exactly where it was left.
+- **Clickable diagram:** select a device to open its console.
+- **Copy or send a command:** straight from a step to the right device.
+- **Faster starts:** show build progress and set devices up in parallel.
+
+**Done when:**
+
+- All five existing tracks open as ordered paths, and every lab belongs to a path or to extra practice.
+- A newcomer can start the right first lab without being told where to click.
+- One lab from each of those tracks can be completed without opening GNS3, a VNC viewer or the lab files.
+- A troubleshooting lab can be taken in Guided or Challenge mode, and Challenge never shows the answer early.
+- The VLAN trunk lab starts in clearly less time than in 4.1, and shows its progress while it builds.
+- Finishing a lab leaves none of its devices or projects on the server.
+- Closing the browser mid-lab loses nothing, and the learner returns to the same step.
+
+## 5.1 Checked work and progress
+
+- **Check My Work:** reads the devices and explains what still fails without giving the answer away. The catalog describes expected results in sentences, so each lab needs checks the app can run. Checks test the outcome, such as a route or a ping, so that any valid solution passes.
+- **Progress:** kept for each track, with a suggested next lab.
+- **Checkpoints:** undo a mistake or reset one device without rebuilding the lab. GNS3's own snapshots need the whole lab stopped first, so checkpoints save and restore device configurations instead.
+- **Skill check:** a short test lab for each track that suggests where to start.
+
+**Done when:**
+
+- Every build lab and every lab in one complete CCNA or CCNP plan has checks.
+- Each check fails on the starting lab and passes on the finished one, on a real server.
+- Labs without checks say so clearly.
+- A learner can return one device to a checkpoint while the others keep running.
+- At least one track has a skill check that places a learner in the right module.
+
+## 5.2 Shared
+
+Several people can use the same installation without seeing or breaking each other's labs.
+
+- **Accounts and limits:** invited accounts, private labs and progress, a limit on running labs, automatic shutdown of forgotten labs, and choosing a server by its free memory.
+- **Mentor tools:** assign labs, leave notes on a learner's work, see progress and where someone gets stuck, and join a console to help.
+- **"This step confused me" button:** reports the lab and step, so the walkthroughs that need work are easy to find.
+
+Learners only ever connect to NetOps Labs, which talks to GNS3 for them. GNS3 2.2 is often run without a login, so it should never be reachable by learners or from the internet. Anyone hosting labs for other people also needs to check that the license of each device image allows it.
+
+**Done when:**
+
+- IT Foundations and Linux Foundations are complete.
+- Two people can run the same lab at once, and neither can open the other's.
+- When the server is full, a learner is told to wait and running labs are unaffected.
+- An outsider cannot reach GNS3 or a device console directly.
+- A mentor can assign a lab, and see when the learner finishes it or gets stuck.
+- A learner completes a lab from their own home with no help on setup.
+
+## 6.0 Full replacement for the GNS3 interface
+
+Build, change and save any topology in NetOps Labs, and turn one into a lab.
+
+**Scope:** add, move, cable and remove devices; snapshots; packet capture; link delay and loss; import and export; device templates; and saving a topology as a new lab.
+
+**Done when:**
+
+- A new topology can be built, configured, saved, reopened and published as a lab without opening GNS3.
+- A GNS3 project made elsewhere can be opened and edited.
+- The maintainer has gone a month without needing the GNS3 interface. Installing the server and adding device images may still happen outside the app.
+
+## Lab content, alongside every release
+
+Every lab should walk the student through all the steps it takes, in plain language.
+
+- **Modular labs:** all labs now sit in one catalog file. Each lab gets its own folder with its description, walkthrough, starting and finished configuration, and later its checks. Topologies and track paths are separate files that labs refer to. Adding a lab should need no change to the app's code. This comes first in 5.0, because the new site and the walkthroughs both build on it.
+- **Full walkthroughs:** each step says what to do, why, on which device, which commands to use and what the student should see. Troubleshooting labs walk through the diagnosis as well as the fix. New tracks are written this way from the start. Existing labs are rewritten track by track, starting with CCNA Foundations.
+- **Two separate reviews:** neither reviewer wrote the walkthrough. The writing review looks for skipped steps, unexplained terms and stiff wording. The hands-on review follows the steps on a real server exactly as a student would. A lab is published only after both sets of findings are resolved.
+- **New labs:** 176 of the distinct labs are troubleshooting and 25 are guided builds, so new work should favor guided builds.
+
+**A lab is done when:**
+
+- It has its own folder and passes the automatic catalog checks.
+- Its walkthrough has passed both reviews.
+- Troubleshooting labs also have hints for Challenge mode.
+- From 5.1, the app can check it.
+
+**Stretch goal:** a lab editor in the browser for looking through labs, changing text, steps and configuration, previewing the result and saving it.
+
+## Tracks
+
+The five existing tracks stay: CCNA Foundations, CCNP Enterprise, Secure Enclave Networking, Network Troubleshooting and RHEL9 Operations. Four foundation tracks give students and interns a gentle way in, in this order:
+
+| Track | Covers | Leads into |
+| --- | --- | --- |
+| 1. IT Foundations (new) | How computers, networks and services fit together: IP addresses, DNS, DHCP, web servers, reading logs, writing a good ticket | The other foundation tracks |
+| 2. Linux Foundations (new) | Command line, files, permissions, services, networking with nmcli, simple scripts | RHEL9 Operations |
+| 3. Troubleshooting Foundations (new) | A repeatable method, practiced on small broken setups that mix Linux and networking, including packet captures | Network Troubleshooting |
+| 4. Security Foundations (new) | SSH keys, firewalls, least privilege, patching, spotting suspicious activity in logs and captures | Secure Enclave Networking |
+
+These labs are framed as tasks from a real job, such as "a user can't reach the intranet". The first two tracks are finished before 5.2, and the other two before 6.0. RHEL9 Operations (8 labs) and Secure Enclave Networking (14) also need more labs.
+
+**Network Automation (new):** the first labs use Ansible to configure RHEL servers and Cisco switches. Later labs add configuration backup, checks before and after a change, Python and device APIs. The catalog has 29 automation labs, but nearly all ask the student to find a fault or read output, so this track needs new guided builds.
+
+**Linux machines in the labs:** student labs use Rocky Linux 9 as full virtual machines, so that nmcli, systemd, firewalld and SELinux behave as they do on RHEL. Plan for about 2 GB of memory each and one or two per lab. The first step is to measure real memory use and start time, and to run the eight RHEL9 labs on it. Alpine and VPCS only play background hosts.
+
+## After 6.0
+
+- **Exam practice:** a timed lab with no hints and a score at the end.
+- **AI tutor:** answers questions about the current lab and gives hints without giving away the solution.
+- **Data Center track:** Nexus switching, vPC and VXLAN.
+
+## Not planned
+
+- Payments, public sign-up, or a phone version.
+- Replacing GNS3's engine. NetOps Labs still needs a GNS3 server.
+- Full labs for SD-WAN, Catalyst Center and ISE, which need Cisco's large controllers.

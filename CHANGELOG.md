@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - 64-bit layer 2 switch
+
+GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off the IOL2 switch.
+
+- A new device template, IOL2-64 (`iol2_64`), is the default layer 2 switch. Add it to your GNS3 server before you build these labs; the settings are in the README.
+- The router-on-a-stick, small switched LAN, desk switch, security hardening, RHEL9 operations and dual-core campus networks use it. Port names do not change.
+- The two labs that need DHCP snooping, “DHCP Snooping Trust” and “DAI Without DHCP Snooping”, run on an IOSvL2 switch, because the new image does not enforce snooping. Their ports are named Gi0/0 to Gi0/3, and the switch takes about 4 minutes to start.
+- The access edge, QoS and network assurance networks still use IOL2 for now.
+
 
 ## Unreleased - Discard a lab
 

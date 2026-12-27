@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_sec_dai_without_snooping",
   "title": "CCNA Security: DAI Without DHCP Snooping",
-  "topology": "ccna_small_switched_lan",
+  "topology": "ccna_small_switched_lan_iosvl2",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -60,7 +60,9 @@
     "Dynamic ARP Inspection",
     "Security Fundamentals"
   ],
-  "prerequisites": [],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
   "tags": [
     "ccna",
     "dhcp",
@@ -84,7 +86,8 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol"
+    "cisco-iol",
+    "cisco-iosv"
   ],
   "exam_alignment": [
     "CCNA"

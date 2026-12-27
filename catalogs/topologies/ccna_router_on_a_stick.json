@@ -60,7 +60,7 @@
       }
     },
     "SW1": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "switch",
       "device_os": "ios",
       "push_config": true,

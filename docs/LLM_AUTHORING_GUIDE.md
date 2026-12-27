@@ -239,7 +239,7 @@ Example:
 "exam_objectives": ["ENCOR 3.1", "CCNA 2.1"],
 "technology_tags": ["ospf", "routing", "adjacency"],
 "estimated_minutes": 15,
-"requires_templates": ["iol3", "iol2", "alpine"],
+"requires_templates": ["iol3", "iol2_64", "alpine"],
 "lab_type": "troubleshooting"
 ```
 
@@ -480,8 +480,8 @@ Rules:
 - Each node must include template, role, device_os, push_config, x, y, config_template or config_template_by_host_type, and vars.
 - Use correct interface names for each image family.
 - Links must reference valid nodes and adapter numbers.
-- Prefer IOL3 for routers and IOL2 for switches unless the lab requires IOSv, IOS XE, ASAv, or NX-OSv.
-- Use IOSvL2 for switches in labs with HSRP or port-channels, because the IOL2 image gets both wrong. Tell learners in `prerequisites` that it takes about 4 minutes to start.
+- Prefer IOL3 for routers and IOL2-64 (`iol2_64`) for switches unless the lab requires IOSv, IOS XE, ASAv, or NX-OSv.
+- Use IOSvL2 for switches in labs with DHCP snooping, because the IOL2-64 image accepts the commands but does not enforce them. Labs with HSRP or port-channels also use IOSvL2. Tell learners in `prerequisites` that it takes about 4 minutes to start.
 - Return valid JSON only.
 ```
 

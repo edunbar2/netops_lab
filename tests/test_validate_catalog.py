@@ -53,6 +53,31 @@ class ValidateCatalogTests(unittest.TestCase):
         validator.load()
         return validator.run()
 
+    def build_lab_catalog(self):
+        data = self.minimal_catalog()
+        data["scenarios"]["good"].update({
+            "lab_type": "build",
+            "faults": [{"device": "SW1"}],
+            "data_patches": [{"device": "SW1", "action": "set", "path": "vars.vlans", "value": []}],
+            "walkthrough_steps": [{"title": "Create the VLANs", "devices": ["SW1"]}],
+        })
+        return data
+
+    def test_complete_build_lab_has_no_errors(self):
+        self.assertEqual(self.validate(self.build_lab_catalog()).errors, [])
+
+    def test_build_lab_that_starts_finished_is_an_error(self):
+        data = self.build_lab_catalog()
+        data["scenarios"]["good"]["data_patches"] = []
+        messages = [issue.message for issue in self.validate(data).errors]
+        self.assertEqual(messages, ["Build lab starts in its finished state."])
+
+    def test_build_lab_with_unknown_device_is_an_error(self):
+        data = self.build_lab_catalog()
+        data["scenarios"]["good"]["faults"][0]["device"] = "LAB"
+        messages = [issue.message for issue in self.validate(data).errors]
+        self.assertEqual(messages, ["Build lab names device 'LAB', which is not in its topology."])
+
     def test_valid_legacy_catalog_has_no_errors(self):
         report = self.validate(self.minimal_catalog())
         self.assertEqual(report.errors, [])

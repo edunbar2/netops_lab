@@ -9,11 +9,14 @@ interface {{ intf.name }}
 {% endif -%}
 {% if intf.switchport is defined and intf.switchport == false %} no switchport
 {% endif -%}
+{# IOS rejects an IP address on a subinterface that has no encapsulation yet. #}
+{% for line in intf.lines | default([]) if line.startswith("encapsulation ") %} {{ line }}
+{% endfor -%}
 {% if intf.ip is defined %} ip address {{ intf.ip | ip_addr }} {{ intf.ip | ip_mask }}
 {% endif -%}
 {% for ipv6_addr in intf.ipv6 | default([]) %} ipv6 address {{ ipv6_addr }}
 {% endfor -%}
-{% for line in intf.lines | default([]) %} {{ line }}
+{% for line in intf.lines | default([]) if not line.startswith("encapsulation ") %} {{ line }}
 {% endfor -%}
  no shutdown
 !

@@ -501,10 +501,17 @@ def choose_scenario(catalog: Dict[str, Any], args: argparse.Namespace) -> Tuple[
     return args.scenario, catalog["scenarios"][args.scenario]
 
 
-def apply_data_patches(topology: Dict[str, Any], scenario: Dict[str, Any]) -> Dict[str, Any]:
+def apply_data_patches(topology: Dict[str, Any], scenario: Dict[str, Any], patch_field: str = "data_patches") -> Dict[str, Any]:
+    """Return a copy of topology changed by the patches in scenario[patch_field].
+
+    `data_patches` produce the state the learner starts from. The optional
+    `solution_data_patches` produce the finished state for the answer key, which
+    build labs need because their goal is not part of the shared topology.
+    Both start from the unmodified topology.
+    """
     modified = copy.deepcopy(topology)
 
-    for idx, patch in enumerate(scenario.get("data_patches", []), start=1):
+    for idx, patch in enumerate(scenario.get(patch_field, []), start=1):
         device = patch.get("device")
         if device not in modified["nodes"]:
             raise SystemExit(f"Data patch {idx}: unknown device {device!r}")
@@ -1363,6 +1370,9 @@ Open `answer_key.md` only after you have isolated the likely fault or completed 
 
 
 def explain_fault_impact(scenario: Dict[str, Any], fault_text: str) -> str:
+    if is_build_lab(scenario):
+        return "The lab leaves this out of the starting state on purpose. The requirements cannot be met until you add it."
+
     terms = scenario_terms(scenario)
     combined = " ".join([fault_text, scenario.get("symptom", ""), scenario.get("topic", "")]).lower()
 
@@ -1426,9 +1436,12 @@ def build_scenario_context_notes(scenario_id: str, scenario: Dict[str, Any]) -> 
     requirements = md_bullets(scenario.get("requirements", []) or [], "- No explicit requirements were listed; work from the symptom, topology, and expected results.")
     expected = md_bullets(scenario.get("expected_results", []) or [], "- No explicit expected result was listed; use the verification section and answer key after you finish.")
     commands = md_bullets([f"`{cmd}`" for cmd in scenario_commands_for_guidance(scenario)], "- No scenario-specific verification commands were listed.")
+    intro = "This lab is meant to be approached like a real troubleshooting ticket. Start by proving the symptom, then narrow the fault domain before changing configuration. Avoid jumping straight into the answer key: the goal is to build a repeatable diagnostic process you can use on an unfamiliar network."
+    if is_build_lab(scenario):
+        intro = "This is a configuration lab. Work through the guided steps in order, and check the result of each step before starting the next one. Use the answer key to compare your finished configuration, not as a starting point."
     return f"""## Lab Context
 
-This lab is meant to be approached like a real troubleshooting ticket. Start by proving the symptom, then narrow the fault domain before changing configuration. Avoid jumping straight into the answer key: the goal is to build a repeatable diagnostic process you can use on an unfamiliar network.
+{intro}
 
 - Scenario ID: `{scenario_id}`
 - Domain: {scenario.get('domain', 'Unknown')}
@@ -1463,6 +1476,24 @@ def interface_name_from_node_vars(node: Dict[str, Any], logical_index: int) -> O
     return None
 
 
+def interface_name_from_port_format(template: Dict[str, Any], logical_index: int) -> Optional[str]:
+    """Name a port on templates whose adapter 0 is a dedicated management port.
+
+    GNS3 gives adapter 0 the `first_port_name` and starts numbering the other
+    adapters at zero, so adapter 2 on an ASAv is Gi0/1.
+    """
+    first_port_name = template.get("first_port_name")
+    port_name_format = template.get("port_name_format")
+    if not first_port_name or not port_name_format:
+        return None
+    if logical_index == 0:
+        return str(first_port_name)
+    # GNS3 formats accept {0}, or {port0} to {port8} to start counting at that number.
+    interface_number = logical_index - 1
+    offsets = {f"port{offset}": interface_number + offset for offset in range(9)}
+    return str(port_name_format).format(interface_number, **offsets)
+
+
 def interface_name_for_template(template: Dict[str, Any], logical_index: int) -> str:
     if is_iou_template(template):
         return iou_interface_name_for_index(logical_index)
@@ -1470,7 +1501,11 @@ def interface_name_for_template(template: Dict[str, Any], logical_index: int) ->
 
 
 def interface_name_for_topology_endpoint(node: Dict[str, Any], template: Dict[str, Any], logical_index: int) -> str:
-    return interface_name_from_node_vars(node, logical_index) or interface_name_for_template(template, logical_index)
+    return (
+        interface_name_from_port_format(template, logical_index)
+        or interface_name_from_node_vars(node, logical_index)
+        or interface_name_for_template(template, logical_index)
+    )
 
 
 def topology_link_rows(catalog: Dict[str, Any], topology: Dict[str, Any], host_type: str) -> List[Dict[str, Any]]:
@@ -2041,6 +2076,8 @@ def learner_visible_symptom(scenario: Dict[str, Any]) -> str:
 
 def observed_symptom_text(scenario: Dict[str, Any]) -> str:
     symptom = learner_visible_symptom(scenario)
+    if is_build_lab(scenario):
+        return f"This is a build lab. It starts without the finished configuration, and you add what is missing. {symptom}"
     lower = symptom.lower()
     if lower.startswith(("users report", "operators report", "the help desk reports", "network users report")):
         return symptom
@@ -2048,6 +2085,15 @@ def observed_symptom_text(scenario: Dict[str, Any]) -> str:
 
 
 def topic_guidance_profile(scenario: Dict[str, Any]) -> Dict[str, Any]:
+    if is_build_lab(scenario):
+        # Build labs carry their own guidance, so do not guess it from topic keywords.
+        steps = scenario.get("walkthrough_steps") or []
+        return {
+            "concept": learner_visible_symptom(scenario),
+            "flow": [str(step.get("title")) if isinstance(step, dict) else str(step) for step in steps],
+            "commands": safe_list(scenario.get("verification")),
+            "wrong": safe_list(scenario.get("coaching_notes")),
+        }
     key = content_topic_key(scenario)
     profiles = {
         "bgp": {
@@ -2129,7 +2175,38 @@ def spaced_sections(*sections: str) -> str:
     return "\n\n".join(section.strip() for section in sections if str(section).strip()) + "\n"
 
 
+def is_build_lab(scenario: Dict[str, Any]) -> bool:
+    return scenario.get("lab_type") == "build"
+
+
+def build_authored_steps_data(scenario: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Convert a scenario's written `walkthrough_steps` to guided steps.
+
+    A step is either plain text or an object with `title`, `instructions`,
+    `commands`, `devices` and `done_when`.
+    """
+    goal = learner_visible_symptom(scenario)
+    steps: List[Dict[str, Any]] = []
+    for idx, raw in enumerate(scenario.get("walkthrough_steps") or [], start=1):
+        step = raw if isinstance(raw, dict) else {"title": str(raw).rstrip("."), "instructions": str(raw)}
+        done_when = str(step.get("done_when") or "The result of this step matches the lab requirements.")
+        steps.append({
+            "id": f"build-step-{idx}",
+            "title": str(step.get("title") or f"Step {idx}"),
+            "objective": str(step.get("objective") or goal),
+            "instructions": str(step.get("instructions") or ""),
+            "what_to_look_for": done_when,
+            "suggested_commands": safe_list(step.get("commands")),
+            "related_devices": safe_list(step.get("devices")),
+            "completion_criteria": done_when,
+        })
+    return steps
+
+
 def build_guided_steps_data(scenario_id: str, scenario: Dict[str, Any]) -> List[Dict[str, Any]]:
+    if scenario.get("walkthrough_steps"):
+        return build_authored_steps_data(scenario)
+
     commands = scenario_commands_for_guidance(scenario)
     profile = topic_guidance_profile(scenario)
     profile_commands = profile.get("commands", [])
@@ -2232,7 +2309,11 @@ def build_hints_data(scenario_id: str, scenario: Dict[str, Any], steps: List[Dic
         "The fix should be small enough that you can explain exactly why it resolves the reported symptom.",
     ]
     hint_bodies = supplied or defaults
-    step_cycle = ["confirm-symptom", "map-topology", "inspect-topic-state", "compare-intended-actual", "apply-minimal-fix"]
+    if scenario.get("walkthrough_steps"):
+        # Spread the hints over the authored steps, in order.
+        step_cycle = [steps[idx * len(steps) // len(hint_bodies)]["id"] for idx in range(len(hint_bodies))]
+    else:
+        step_cycle = ["confirm-symptom", "map-topology", "inspect-topic-state", "compare-intended-actual", "apply-minimal-fix"]
     result = []
     for idx, body in enumerate(hint_bodies, 1):
         result.append({
@@ -2315,14 +2396,25 @@ def write_structured_workspace_content(lab_dir: Path, project_name: str, project
     write_json(content_dir/"hints.json", hints)
     write_json(content_dir/"answer_key.json", {"root_cause":answer_obj.get("root_cause","Not documented."),"symptom_chain":explain_fault_impact(scenario, answer_obj.get("root_cause", "")),"fix_summary":answer_obj.get("fix_summary","Not documented."),"faults":scenario.get("faults",[]),"verification":safe_list(answer_obj.get("verification") or scenario.get("verification")),"common_wrong_fixes":profile.get("wrong",[])})
     write_json(content_dir/"topology.json", topo); write_json(lab_dir/"topology.json", topo)
+    seeing_heading = "What Users Are Seeing"
+    approach = """Work like a troubleshooter, not like someone hunting for a magic command. First prove what users are reporting, then identify the affected devices and interfaces, then inspect the smallest configuration area that could explain the observed behavior.
+
+Make one focused change at a time and verify after each change. If you need to use hints, use them to improve your investigation path rather than to skip directly to the solution."""
+    prerequisites_section = ""
+    if is_build_lab(scenario):
+        seeing_heading = "Your Goal"
+        approach = "Follow the guided practice steps in order. Run the verification commands once before you change anything, so that you can see what each step adds, and check every step before you start the next one."
+        prerequisites = safe_list(scenario.get("prerequisites"))
+        if prerequisites:
+            prerequisites_section = f"\n\n## Before You Start\n\n{md_bullets(prerequisites)}\n"
     slim_brief = f"""# {scenario.get('title', scenario_id)}
 
 ## Scenario Story
 
 {story}
+{prerequisites_section}
 
-
-## What Users Are Seeing
+## {seeing_heading}
 
 {observed_symptom}
 
@@ -2344,9 +2436,7 @@ def write_structured_workspace_content(lab_dir: Path, project_name: str, project
 
 ## How to Approach This Lab
 
-Work like a troubleshooter, not like someone hunting for a magic command. First prove what users are reporting, then identify the affected devices and interfaces, then inspect the smallest configuration area that could explain the observed behavior.
-
-Make one focused change at a time and verify after each change. If you need to use hints, use them to improve your investigation path rather than to skip directly to the solution.
+{approach}
 """
     (lab_dir/"student_brief.md").write_text(slim_brief, encoding="utf-8")
     (lab_dir/"project_info.md").write_text("# Project Info\n\n" + "\n".join(f"- **{k.replace('_',' ').title()}**: `{v}`" for k,v in project_info.items() if v is not None) + "\n", encoding="utf-8")
@@ -2427,7 +2517,7 @@ def write_lab_files(out_dir: Path, project_name: str, scenario_id: str, scenario
     expected_text = "\n".join(f"- {item}" for item in expected) or "Use the verification commands and answer key to confirm success."
 
     lab_type = scenario.get("lab_type", "lab")
-    story_action = "configuration requirements" if lab_type == "skill-check" else "reported symptoms"
+    story_action = "configuration requirements" if lab_type in {"skill-check", "build"} else "reported symptoms"
     story = (
         f"You have been assigned to investigate a {scenario.get('difficulty', 'practice')} {scenario.get('domain', 'network')} lab. "
         f"The environment has been generated in GNS3 and the initial device state represents the {story_action}. "
@@ -2435,6 +2525,13 @@ def write_lab_files(out_dir: Path, project_name: str, scenario_id: str, scenario
     )
 
     guided_steps = build_student_walkthrough(scenario)
+
+    if is_build_lab(scenario):
+        story = (
+            f"This is a guided configuration lab at {scenario.get('difficulty', 'practice')} level. "
+            "The environment starts without the finished configuration that the requirements describe. "
+            "Follow the guided steps to complete it, and prove each requirement with the verification commands."
+        )
 
     context_notes = build_scenario_context_notes(scenario_id, scenario)
 
@@ -2762,7 +2859,8 @@ def build_project(args: argparse.Namespace, catalog: Dict[str, Any], env: Any,
         progress.step("Skipping live GNS3 template port readiness check")
 
     progress.step("Rendering clean and faulty device configurations")
-    clean_configs = render_configs(env, clean_topology, args.host_type)
+    solution_topology = apply_data_patches(clean_topology, scenario, "solution_data_patches")
+    clean_configs = render_configs(env, solution_topology, args.host_type)
     faulty_configs = render_configs(env, faulty_topology, args.host_type)
     faulty_configs = apply_text_patches(faulty_configs, scenario)
 

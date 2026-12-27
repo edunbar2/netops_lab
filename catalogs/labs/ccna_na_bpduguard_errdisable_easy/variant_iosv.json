@@ -1,18 +1,25 @@
 {
   "title": "CCNA Network Access: BPDU Guard Errdisable (IOSv Legacy)",
-  "topology": "ccna_small_switched_lan_iosv",
+  "topology": "ccna_desk_switch_iosv",
+  "faults": [
+    {
+      "device": "SW1",
+      "fault": "BPDU Guard and PortFast are enabled on Gi0/1, which now connects to an approved switch. That switch sends BPDUs, so SW1 err-disabled the port.",
+      "fix": "On Gi0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 30 seconds before the final ping."
+    }
+  ],
   "verification": [
     "show interfaces status err-disabled",
-    "show spanning-tree interface Gi0/1 detail",
-    "show running-config interface Gi0/1"
+    "show running-config interface Gi0/1",
+    "ping 192.168.10.1"
   ],
   "answer_key": {
-    "root_cause": "BPDU Guard is enabled on a port connected to another switch/device sending BPDUs.",
-    "fix_summary": "Correct the port role or remove BPDU Guard from non-edge links.",
+    "root_cause": "BPDU Guard and PortFast are enabled on Gi0/1, which now connects to an approved switch. That switch sends BPDUs, so SW1 err-disabled the port.",
+    "fix_summary": "On Gi0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 30 seconds before the final ping.",
     "verification": [
       "show interfaces status err-disabled",
-      "show spanning-tree interface Gi0/1 detail",
-      "show running-config interface Gi0/1"
+      "show running-config interface Gi0/1",
+      "ping 192.168.10.1"
     ]
   },
   "legacy_variant": true,

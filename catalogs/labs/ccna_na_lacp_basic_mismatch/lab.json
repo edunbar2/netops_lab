@@ -10,7 +10,7 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "The two links between SW1 and SW2 should form one LACP EtherChannel, but it does not come up as an LACP bundle.",
+  "symptom": "PC1 and PC2 cannot reach each other. The two links between SW1 and SW2 should form one LACP EtherChannel, but it does not come up as an LACP bundle.",
   "faults": [
     {
       "device": "SW2",
@@ -92,7 +92,24 @@
     "CCNA"
   ],
   "learner": {
-    "title": "“We added a second link, but it isn’t any faster”",
-    "topic": "EtherChannel"
+    "title": "“We added a second link, and now nothing gets across”",
+    "topic": "EtherChannel",
+    "teaches": "Joining two cables into one EtherChannel with LACP",
+    "situation": "SW1 and SW2 are joined by two cables that should work as one faster link. The switches should agree on this using LACP, a protocol for joining cables. Since the second cable went in, PC1 on SW1 can’t reach PC2 on SW2 at all. SW1 was set up by the network team and is correct.",
+    "outcomes": [
+      "tell whether an EtherChannel is really using LACP",
+      "compare the settings of a link on both of its ends",
+      "rebuild one side of an EtherChannel safely"
+    ],
+    "goals": [
+      "Find out which switch isn’t using LACP.",
+      "Make both cables work as one LACP link, without changing SW1.",
+      "Prove that PC1 can reach PC2 again."
+    ],
+    "hints": [
+      "Two switches have to agree before they can join cables together. Ask each of them how its side is doing.",
+      "On both switches, look at the EtherChannel summary. What does the Protocol column say on each side?",
+      "Compare the channel-group line on Gi0/1 of both switches. The word after “mode” has to suit the other side."
+    ]
   }
 }

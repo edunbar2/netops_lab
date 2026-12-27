@@ -139,8 +139,8 @@ class CiscoDevice(Device):
                     f"{port.replace('Ethernet', 'Et'):<10}{name:<19}{'connected':<13}{vlan:<11}auto   auto unknown"
                 )
             for port in ("Et0/3", *(f"Et{slot}/{number}" for slot in range(1, 8) for number in range(4))):
-                name = "unused" if port == "Et0/3" else ""
-                rows.append(f"{port:<10}{name:<19}{'connected':<13}{'1':<11}auto   auto unknown")
+                name, status = ("unused", "disabled") if port == "Et0/3" else ("", "connected")
+                rows.append(f"{port:<10}{name:<19}{status:<13}{'1':<11}auto   auto unknown")
             return rows
         if self.name == "SW1" and re.match(r"sh\w* vlan( br\w*)?$", command):
             rows = ["", "VLAN Name                             Status    Ports"]

@@ -12,7 +12,9 @@ interface {{ intf.name }}
 {% endif -%}
 {% for line in intf.lines | default([]) %} {{ line }}
 {% endfor -%}
- no shutdown
+{# A lab or topology can keep a port off with a "shutdown" line. #}
+{% if "shutdown" not in intf.lines | default([]) %}no shutdown
+{% endif -%}
 !
 {% endfor %}
 {% for port_channel in port_channels | default([]) %}

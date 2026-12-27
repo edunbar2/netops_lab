@@ -19,7 +19,7 @@ The order matters more than the version numbers, and no dates are set. Everythin
 
 ## Where the app stands today
 
-A first version of [the learning site](LEARNING_SITE.md) works: one lab can be taken with written steps, from the home page to cleanup, in the browser. Most of the content for it still has to be written. Checked on December 27, 2026.
+A first version of [the learning site](LEARNING_SITE.md) works: six labs can be taken with written steps, from the home page to cleanup, in the browser. Most of the content for it still has to be written. Checked on December 27, 2026.
 
 | Step | Today on the site | Missing |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ A first version of [the learning site](LEARNING_SITE.md) works: one lab can be t
 | Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice | Search across all 238 labs, which only the desktop app has |
 | Read a lesson | One lesson, with quick questions | Seven of the eight planned CCNA lessons, and lessons for the other tracks |
 | Build the lab | One Start button, with progress for each device | Faster starts |
-| Follow the steps | 26 of the 238 labs have their own steps, but only 1 of the 55 on the CCNA path. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
+| Follow the steps | 31 of the 238 labs have their own steps, but only 6 of the 55 on the CCNA path. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
 | Use the consoles | Live terminals, a clickable diagram, and commands to copy or send | The ASAv firewall's screen |
 | Check the work | Nothing automatic | Pass or fail for each lab |
 | Clean up | Finish saves notes and removes the lab from GNS3 | Reset without finishing |

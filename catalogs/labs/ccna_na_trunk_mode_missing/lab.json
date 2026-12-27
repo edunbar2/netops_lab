@@ -90,6 +90,24 @@
   ],
   "learner": {
     "title": "“Nobody on this floor can reach other departments”",
-    "topic": "Trunks"
+    "topic": "Trunks",
+    "teaches": "Trunks, the links that carry several VLANs",
+    "lesson": "what-a-vlan-does",
+    "situation": "Both PCs on this floor, USER_PC and MGMT_PC, are cut off from the other departments. They are in different VLANs, and both are plugged into SW1.",
+    "outcomes": [
+      "use what several users have in common to narrow down a fault",
+      "tell an access port from a trunk",
+      "turn a port into a trunk"
+    ],
+    "goals": [
+      "Find the one thing that both PCs depend on.",
+      "Repair it on SW1.",
+      "Prove that USER_PC reaches MGMT_PC."
+    ],
+    "hints": [
+      "Two PCs in two VLANs fail at the same time. What do they share?",
+      "Both need the cable from SW1 to R1. On SW1, run “show interfaces status” and check the Vlan column for that port.",
+      "The port to R1 has to carry VLANs 10, 20 and 99, so it can’t be an access port."
+    ]
   }
 }

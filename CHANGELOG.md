@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased - Five more CCNA walkthroughs
+
+- Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that cuts off the first (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).
+- The BPDU Guard lab started without a fault: its port was up and connected to a PC, which sends no BPDUs. It now has a second switch, in the new `ccna_desk_switch` topology, so SW1 really turns the port off.
+- The router in the lab about a missing subinterface really starts without it. It used to have one without a VLAN, and the router rejected its address.
+
+## Unreleased - Ports that are shut down stay down
+
+- The router and switch templates turned every port on, even one that the lab shuts down. So the lab about an interface that is down (`ccna_nf_interface_shutdown`) started without its fault, and so did the port that the port security lab turns off (`ccna_sec_port_security_shutdown_easy`).
+- Ports marked "unused" are now off in the labs on the `ccna_small_switched_lan` and `ccna_router_on_a_stick` topologies.
+
 ## Unreleased - Linux labs on Rocky 9
 
 - The server in the eight RHEL9 Operations labs now runs Rocky Linux 9, with the new `rocky9` template. `docs/ROCKY9_LAB_IMAGE.md` describes how to make the image. A RHEL 9 image still works: enter its template ID under `rocky9` in `config/template_overrides.local.json`.

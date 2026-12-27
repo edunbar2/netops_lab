@@ -1,0 +1,203 @@
+{
+  "description": "CCNA switched LAN where a small desk switch connects PC1 to the access switch, with one router gateway and a second PC. Legacy IOSv/IOSvL2 variant.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Network Fundamentals",
+    "Network Access"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "R1": {
+      "template": "iosv",
+      "role": "gateway_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to SW1 access VLAN 10",
+            "ip": "192.168.10.1/24",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "SW1": {
+      "template": "iosvl2",
+      "role": "switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "DESK_SW",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "PC2",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "unused",
+            "lines": [
+              "shutdown"
+            ]
+          }
+        ],
+        "port_channels": [],
+        "extra_config": []
+      }
+    },
+    "DESK_SW": {
+      "template": "iosvl2",
+      "role": "switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": 110,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to SW1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "PC1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast"
+            ]
+          }
+        ],
+        "port_channels": [],
+        "extra_config": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -250,
+      "y": 280,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.101/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PC2": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 280,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.102/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "R1 E0/0 <-> SW1 E0/0"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "DESK_SW",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/1 <-> DESK_SW Gi0/0"
+    },
+    {
+      "a": "DESK_SW",
+      "a_adapter": 1,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "DESK_SW Gi0/1 <-> PC1"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "PC2",
+      "b_adapter": 0,
+      "label": "SW1 E0/2 <-> PC2"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_na_bpduguard_errdisable_easy",
   "title": "CCNA Network Access: BPDU Guard Errdisable",
-  "topology": "ccna_small_switched_lan",
+  "topology": "ccna_desk_switch",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -11,18 +11,18 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "An endpoint port is errdisabled after receiving an unexpected BPDU.",
+  "symptom": "PC1 lost its network when an approved desk switch was connected between it and SW1.",
   "faults": [
     {
       "device": "SW1",
-      "fault": "BPDU Guard is enabled on a port connected to another switch/device sending BPDUs.",
-      "fix": "Correct the port role or remove BPDU Guard from non-edge links."
+      "fault": "BPDU Guard and PortFast are enabled on Ethernet0/1, which now connects to an approved switch. That switch sends BPDUs, so SW1 err-disabled the port.",
+      "fix": "On Ethernet0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 30 seconds before the final ping."
     }
   ],
   "verification": [
     "show interfaces status err-disabled",
-    "show spanning-tree interface Ethernet0/1 detail",
-    "show running-config interface Ethernet0/1"
+    "show running-config interface Ethernet0/1",
+    "ping 192.168.10.1"
   ],
   "requirements": [],
   "hints": [
@@ -31,17 +31,16 @@
     "Make a single targeted correction and verify again."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "show interfaces status err-disabled on SW1 lists no ports.",
+    "PC1 and PC2 can ping 192.168.10.1."
   ],
   "answer_key": {
-    "root_cause": "BPDU Guard is enabled on a port connected to another switch/device sending BPDUs.",
-    "fix_summary": "Correct the port role or remove BPDU Guard from non-edge links.",
+    "root_cause": "BPDU Guard and PortFast are enabled on Ethernet0/1, which now connects to an approved switch. That switch sends BPDUs, so SW1 err-disabled the port.",
+    "fix_summary": "On Ethernet0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 30 seconds before the final ping.",
     "verification": [
       "show interfaces status err-disabled",
-      "show spanning-tree interface Ethernet0/1 detail",
-      "show running-config interface Ethernet0/1"
+      "show running-config interface Ethernet0/1",
+      "ping 192.168.10.1"
     ]
   },
   "qa_status": "reviewed",
@@ -88,6 +87,23 @@
   ],
   "learner": {
     "title": "“My desk port died after I plugged in a small switch”",
-    "topic": "BPDU Guard"
+    "topic": "BPDU Guard",
+    "teaches": "BPDU Guard, and ports that switch themselves off",
+    "situation": "The user ran out of network sockets, so IT approved a small switch for their desk. It’s called DESK_SW. PC1 is now plugged into DESK_SW, and DESK_SW is plugged into SW1. PC1 lost its network the moment the new switch was connected. PC2 still works.",
+    "outcomes": [
+      "find a port that a switch has turned off by itself, and read why",
+      "explain what BPDU Guard protects against",
+      "change a port from “for a PC” to “for a switch” and bring it back"
+    ],
+    "goals": [
+      "Find out what turned the port off.",
+      "Set the port up for the approved switch, and bring it back.",
+      "Prove that PC1 reaches its gateway."
+    ],
+    "hints": [
+      "PC1 is fine. Follow its cable to DESK_SW, and from there to SW1. Is every port on the way up?",
+      "A switch can turn a port off by itself. SW1 can list those ports together with the reason.",
+      "The port to DESK_SW still has two settings meant for a PC: PortFast, which skips the loop check, and BPDU Guard, which turns the port off when it hears a switch. Remove both, then turn the port off and on again."
+    ]
   }
 }

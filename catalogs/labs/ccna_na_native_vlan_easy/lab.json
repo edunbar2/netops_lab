@@ -88,6 +88,24 @@
   ],
   "learner": {
     "title": "“Our management PCs dropped off after last night’s change”",
-    "topic": "Native VLAN"
+    "topic": "Native VLAN",
+    "teaches": "The native VLAN on a trunk",
+    "lesson": "what-a-vlan-does",
+    "situation": "Someone changed SW1 last night. This morning MGMT_PC can’t reach its gateway at 192.168.99.1. The users in VLAN 10 noticed nothing.",
+    "outcomes": [
+      "explain what a VLAN tag is, and what the native VLAN does",
+      "read the native VLAN of a trunk",
+      "compare how both ends of a trunk treat a VLAN"
+    ],
+    "goals": [
+      "Find out what is different for VLAN 99.",
+      "Undo the one setting that causes it.",
+      "Prove that MGMT_PC reaches its gateway, and that USER_PC still works."
+    ],
+    "hints": [
+      "One VLAN works and the other doesn’t, yet both use the same cable to the router. What is different about VLAN 99 on that cable?",
+      "On SW1, run “show interfaces trunk”. Which number is in the Native vlan column?",
+      "A switch sends the native VLAN without a tag. R1 only accepts VLAN 99 with a tag."
+    ]
   }
 }

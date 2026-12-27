@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased - Port names that match the devices
+
+- Labs on IOL used `Gi0/x` names in tunnel sources, NAT rules, policy routing, logging and IP SLA. IOL only has `Ethernet` ports, so it rejected those commands. Faults, answer keys and verification commands now use the right names too.
+- The IOSv copies of the CCNA labs used `Ethernet0/x` in faults, answer keys and verification commands. They now use `Gi0/x`.
+- Fixed the ASAv port names in the `security_hardening_lab_iosv` and `security_policy_depth_lab_iosv` topologies.
+- The Catalyst 8000V in `automation_api_lab` now uses `GigabitEthernet1` and `GigabitEthernet2`.
+- A test checks that every lab names ports that its devices have.
+
 ## Unreleased - Faults found on a real GNS3 server
 
 - Fixed `ios_router.j2`: the command after a list of static routes was written into a comment, so routers skipped it. This affected OSPF, BGP, NAT and access list commands, and IPv6 routes.

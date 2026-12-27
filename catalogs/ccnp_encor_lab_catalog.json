@@ -93,7 +93,7 @@
       "role": "iosxe_edge_router",
       "adapters": 8,
       "console_type": "telnet",
-      "port_name_format": "Ethernet{0}",
+      "port_name_format": "Gi{port1}",
       "hda_disk_interface": "ide",
       "ram": 8192,
       "cpus": 2
@@ -107,7 +107,7 @@
       "role": "iosxe_router",
       "adapters": 8,
       "console_type": "telnet",
-      "port_name_format": "Ethernet{0}",
+      "port_name_format": "Gi{port1}",
       "hda_disk_interface": "ide",
       "ram": 4096,
       "cpus": 2
@@ -3717,7 +3717,7 @@
               "0.0.0.0 0.0.0.0 203.0.113.1"
             ],
             "extra_config": [
-              "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\nip nat inside source list 100 interface Gi0/0 overload"
+              "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\nip nat inside source list 100 interface Ethernet0/0 overload"
             ]
           }
         },
@@ -4037,7 +4037,7 @@
                 "name": "Tunnel0",
                 "ip": "172.16.0.1/30",
                 "lines": [
-                  "tunnel source Gi0/0",
+                  "tunnel source Ethernet0/0",
                   "tunnel destination 100.64.0.6",
                   "ip ospf 10 area 0"
                 ]
@@ -4121,7 +4121,7 @@
                 "name": "Tunnel0",
                 "ip": "172.16.0.2/30",
                 "lines": [
-                  "tunnel source Gi0/0",
+                  "tunnel source Ethernet0/0",
                   "tunnel destination 100.64.0.2",
                   "ip ospf 10 area 0"
                 ]
@@ -4312,12 +4312,12 @@
           "vars": {
             "interfaces": [
               {
-                "name": "Ethernet0",
+                "name": "GigabitEthernet1",
                 "description": "to R2",
                 "ip": "10.90.12.1/30"
               },
               {
-                "name": "Ethernet1",
+                "name": "GigabitEthernet2",
                 "description": "management/API LAN",
                 "ip": "10.90.100.1/24"
               },
@@ -4401,7 +4401,7 @@
             "dns": "1.1.1.1",
             "inventory_json": "{\n  \"devices\": [\n    {\n      \"hostname\": \"AUTO_R1\",\n      \"mgmt_ip\": \"10.90.100.1\",\n      \"platform\": \"iosxe\",\n      \"role\": \"edge\"\n    },\n    {\n      \"hostname\": \"R2\",\n      \"mgmt_ip\": \"10.90.12.2\",\n      \"platform\": \"ios\",\n      \"role\": \"branch\"\n    }\n  ]\n}",
             "restconf_response_json": "{\n  \"Cisco-IOS-XE-native:interface\": {\n    \"GigabitEthernet\": [\n      {\n        \"name\": \"1\",\n        \"description\": \"to R2\",\n        \"ip\": {\n          \"address\": {\n            \"primary\": {\n              \"address\": \"10.90.12.1\",\n              \"mask\": \"255.255.255.252\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"2\",\n        \"description\": \"management\",\n        \"ip\": {\n          \"address\": {\n            \"primary\": {\n              \"address\": \"10.90.100.1\",\n              \"mask\": \"255.255.255.0\"\n            }\n          }\n        }\n      }\n    ]\n  }\n}",
-            "show_ip_interface_brief": "Interface              IP-Address      OK? Method Status                Protocol\nEthernet0/0            10.90.12.1      YES manual up                    up\nEthernet0/1            10.90.100.1     YES manual up                    up\nLoopback0              10.90.1.1       YES manual up                    up\n",
+            "show_ip_interface_brief": "Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet1       10.90.12.1      YES manual up                    up\nGigabitEthernet2       10.90.100.1     YES manual up                    up\nLoopback0              10.90.1.1       YES manual up                    up\n",
             "parser_script": "#!/usr/bin/env python3\nfrom pathlib import Path\n\ndata = Path('/root/lab/show_ip_interface_brief.txt').read_text().splitlines()\nfor line in data[1:]:\n    parts = line.split()\n    if len(parts) >= 6:\n        interface, ip, status, protocol = parts[0], parts[1], parts[-2], parts[-1]\n        print(f'{interface},{ip},{status},{protocol}')\n"
           }
         },
@@ -4430,14 +4430,14 @@
           "a_adapter": 0,
           "b": "R2",
           "b_adapter": 0,
-          "label": "AUTO_R1 Ethernet0 <-> R2 Ethernet0/0"
+          "label": "AUTO_R1 GigabitEthernet1 <-> R2 Ethernet0/0"
         },
         {
           "a": "AUTO_R1",
           "a_adapter": 1,
           "b": "AUTOMATION_WS",
           "b_adapter": 0,
-          "label": "AUTO_R1 Ethernet1 <-> AUTOMATION_WS"
+          "label": "AUTO_R1 GigabitEthernet2 <-> AUTOMATION_WS"
         },
         {
           "a": "R2",
@@ -7319,21 +7319,21 @@
           "vars": {
             "interfaces": [
               {
-                "name": "GigabitGi0/1",
+                "name": "GigabitEthernet0/1",
                 "description": "outside",
                 "nameif": "outside",
                 "security_level": 0,
                 "ip": "203.0.113.2/30"
               },
               {
-                "name": "GigabitGi0/2",
+                "name": "GigabitEthernet0/2",
                 "description": "inside to EDGE1",
                 "nameif": "inside",
                 "security_level": 100,
                 "ip": "10.80.254.2/30"
               },
               {
-                "name": "GigabitGi0/3",
+                "name": "GigabitEthernet0/3",
                 "description": "dmz",
                 "nameif": "dmz",
                 "security_level": 50,
@@ -7560,21 +7560,21 @@
           "a_adapter": 1,
           "b": "ASAV1",
           "b_adapter": 2,
-          "label": "EDGE1 Gi0/1 <-> ASAV1 GigabitGi0/2 inside"
+          "label": "EDGE1 Gi0/1 <-> ASAV1 GigabitEthernet0/2 inside"
         },
         {
           "a": "ASAV1",
           "a_adapter": 1,
           "b": "INET_R",
           "b_adapter": 0,
-          "label": "ASAV1 GigabitGi0/1 outside <-> INET_R Gi0/0"
+          "label": "ASAV1 GigabitEthernet0/1 outside <-> INET_R Gi0/0"
         },
         {
           "a": "ASAV1",
           "a_adapter": 3,
           "b": "DMZ_WEB",
           "b_adapter": 0,
-          "label": "ASAV1 GigabitGi0/3 <-> DMZ_WEB"
+          "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_WEB"
         },
         {
           "a": "INET_R",
@@ -11367,28 +11367,28 @@
           "vars": {
             "interfaces": [
               {
-                "name": "GigabitGi0/1",
+                "name": "GigabitEthernet0/1",
                 "description": "outside",
                 "nameif": "outside",
                 "security_level": 0,
                 "ip": "203.0.113.2/30"
               },
               {
-                "name": "GigabitGi0/2",
+                "name": "GigabitEthernet0/2",
                 "description": "inside",
                 "nameif": "inside",
                 "security_level": 100,
                 "ip": "10.150.254.2/30"
               },
               {
-                "name": "GigabitGi0/3",
+                "name": "GigabitEthernet0/3",
                 "description": "dmz",
                 "nameif": "dmz",
                 "security_level": 50,
                 "ip": "10.150.30.1/24"
               },
               {
-                "name": "GigabitGi0/4",
+                "name": "GigabitEthernet0/4",
                 "description": "partner",
                 "nameif": "partner",
                 "security_level": 40,
@@ -11619,14 +11619,14 @@
           "a_adapter": 0,
           "b": "ASAV1",
           "b_adapter": 2,
-          "label": "EDGE_R Gi0/0 <-> ASAV1 GigabitGi0/2 inside"
+          "label": "EDGE_R Gi0/0 <-> ASAV1 GigabitEthernet0/2 inside"
         },
         {
           "a": "ASAV1",
           "a_adapter": 1,
           "b": "ISP_R",
           "b_adapter": 0,
-          "label": "ASAV1 GigabitGi0/1 outside <-> ISP_R Gi0/0"
+          "label": "ASAV1 GigabitEthernet0/1 outside <-> ISP_R Gi0/0"
         },
         {
           "a": "EDGE_R",
@@ -11647,14 +11647,14 @@
           "a_adapter": 3,
           "b": "DMZ_WEB",
           "b_adapter": 0,
-          "label": "ASAV1 GigabitGi0/3 <-> DMZ_WEB"
+          "label": "ASAV1 GigabitEthernet0/3 <-> DMZ_WEB"
         },
         {
           "a": "ASAV1",
           "a_adapter": 4,
           "b": "PARTNER_APP",
           "b_adapter": 0,
-          "label": "ASAV1 GigabitGi0/4 <-> PARTNER_APP"
+          "label": "ASAV1 GigabitEthernet0/4 <-> PARTNER_APP"
         },
         {
           "a": "ISP_R",
@@ -15459,7 +15459,7 @@
       "faults": [
         {
           "device": "DIST1",
-          "fault": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
+          "fault": "Ethernet0/0 is configured in OSPF area 1 instead of area 0.",
           "fix": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0."
         }
       ],
@@ -15502,7 +15502,7 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
+        "root_cause": "Ethernet0/0 is configured in OSPF area 1 instead of area 0.",
         "fix_summary": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0.",
         "verification": [
           "show ip ospf neighbor",
@@ -15668,8 +15668,8 @@
       "faults": [
         {
           "device": "DIST2",
-          "fault": "Gi0/1 is not removed from passive-interface default.",
-          "fix": "Add no passive-interface Gi0/1 under router ospf 10."
+          "fault": "Ethernet0/1 is not removed from passive-interface default.",
+          "fix": "Add no passive-interface Ethernet0/1 under router ospf 10."
         }
       ],
       "data_patches": [
@@ -15710,8 +15710,8 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Gi0/1 is not removed from passive-interface default.",
-        "fix_summary": "Add no passive-interface Gi0/1 under router ospf 10.",
+        "root_cause": "Ethernet0/1 is not removed from passive-interface default.",
+        "fix_summary": "Add no passive-interface Ethernet0/1 under router ospf 10.",
         "verification": [
           "show ip ospf neighbor",
           "show ip protocols",
@@ -15875,8 +15875,8 @@
       "faults": [
         {
           "device": "DIST1",
-          "fault": "Gi0/0 has an artificially high OSPF cost.",
-          "fix": "Remove ip ospf cost 500 under Gi0/0."
+          "fault": "Ethernet0/0 has an artificially high OSPF cost.",
+          "fix": "Remove ip ospf cost 500 under Ethernet0/0."
         }
       ],
       "data_patches": [
@@ -15889,8 +15889,8 @@
       ],
       "verification": [
         "show ip route 10.255.1.1",
-        "show ip ospf interface Gi0/0",
-        "show ip ospf interface Gi0/1"
+        "show ip ospf interface Ethernet0/0",
+        "show ip ospf interface Ethernet0/1"
       ],
       "exam_blueprints": [
         "CCNA",
@@ -15918,12 +15918,12 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Gi0/0 has an artificially high OSPF cost.",
-        "fix_summary": "Remove ip ospf cost 500 under Gi0/0.",
+        "root_cause": "Ethernet0/0 has an artificially high OSPF cost.",
+        "fix_summary": "Remove ip ospf cost 500 under Ethernet0/0.",
         "verification": [
           "show ip route 10.255.1.1",
-          "show ip ospf interface Gi0/0",
-          "show ip ospf interface Gi0/1"
+          "show ip ospf interface Ethernet0/0",
+          "show ip ospf interface Ethernet0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -16500,8 +16500,8 @@
       "faults": [
         {
           "device": "ACC1",
-          "fault": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
-          "fix": "Set native VLAN back to 100 on ACC1 Gi0/0."
+          "fault": "Ethernet0/0 uses native VLAN 999 while DIST1 Ethernet0/3 uses 100.",
+          "fix": "Set native VLAN back to 100 on ACC1 Ethernet0/0."
         }
       ],
       "data_patches": [
@@ -16542,8 +16542,8 @@
         "Suggested verification commands show the intended state."
       ],
       "answer_key": {
-        "root_cause": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
-        "fix_summary": "Set native VLAN back to 100 on ACC1 Gi0/0.",
+        "root_cause": "Ethernet0/0 uses native VLAN 999 while DIST1 Ethernet0/3 uses 100.",
+        "fix_summary": "Set native VLAN back to 100 on ACC1 Ethernet0/0.",
         "verification": [
           "show interfaces trunk",
           "show cdp neighbors detail",
@@ -16708,7 +16708,7 @@
         {
           "device": "DIST2",
           "fault": "VLAN 20 is missing from allowed VLAN list toward ACC2.",
-          "fix": "Restore allowed vlan 10,20,100 on DIST2 Gi0/3."
+          "fix": "Restore allowed vlan 10,20,100 on DIST2 Ethernet0/3."
         }
       ],
       "data_patches": [
@@ -16750,7 +16750,7 @@
       ],
       "answer_key": {
         "root_cause": "VLAN 20 is missing from allowed VLAN list toward ACC2.",
-        "fix_summary": "Restore allowed vlan 10,20,100 on DIST2 Gi0/3.",
+        "fix_summary": "Restore allowed vlan 10,20,100 on DIST2 Ethernet0/3.",
         "verification": [
           "show interfaces trunk",
           "show vlan brief",
@@ -16914,8 +16914,8 @@
       "faults": [
         {
           "device": "ACC1",
-          "fault": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
-          "fix": "Set switchport access vlan 10 on ACC1 Gi0/2."
+          "fault": "PC1 port Ethernet0/2 is in VLAN 20 instead of 10.",
+          "fix": "Set switchport access vlan 10 on ACC1 Ethernet0/2."
         }
       ],
       "data_patches": [
@@ -16929,7 +16929,7 @@
       "verification": [
         "show interfaces status",
         "show vlan brief",
-        "show interfaces Gi0/2 switchport"
+        "show interfaces Ethernet0/2 switchport"
       ],
       "exam_blueprints": [
         "CCNA",
@@ -16956,12 +16956,12 @@
         "Suggested verification commands show the intended state."
       ],
       "answer_key": {
-        "root_cause": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
-        "fix_summary": "Set switchport access vlan 10 on ACC1 Gi0/2.",
+        "root_cause": "PC1 port Ethernet0/2 is in VLAN 20 instead of 10.",
+        "fix_summary": "Set switchport access vlan 10 on ACC1 Ethernet0/2.",
         "verification": [
           "show interfaces status",
           "show vlan brief",
-          "show interfaces Gi0/2 switchport"
+          "show interfaces Ethernet0/2 switchport"
         ]
       },
       "qa_status": "reviewed",
@@ -17118,7 +17118,7 @@
         {
           "device": "ACC2",
           "fault": "ACC2 uses static mode on while ACC1 uses LACP active.",
-          "fix": "Set channel-group 12 mode active on ACC2 Gi0/1."
+          "fix": "Set channel-group 12 mode active on ACC2 Ethernet0/1."
         }
       ],
       "data_patches": [
@@ -17160,7 +17160,7 @@
       ],
       "answer_key": {
         "root_cause": "ACC2 uses static mode on while ACC1 uses LACP active.",
-        "fix_summary": "Set channel-group 12 mode active on ACC2 Gi0/1.",
+        "fix_summary": "Set channel-group 12 mode active on ACC2 Ethernet0/1.",
         "verification": [
           "show etherchannel summary",
           "show interfaces trunk",
@@ -18141,12 +18141,12 @@
           "device": "DIST1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface GigabitEthernet0/9, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
+          "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface Ethernet1/3, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
         }
       ],
       "verification": [
         "show event manager policy registered",
-        "show logging | include ENCOR|GigabitEthernet"
+        "show logging | include ENCOR|Ethernet"
       ],
       "exam_blueprints": [
         "ENCOR"
@@ -18176,7 +18176,7 @@
         "fix_summary": "Correct the syslog pattern/interface.",
         "verification": [
           "show event manager policy registered",
-          "show logging | include ENCOR|GigabitEthernet"
+          "show logging | include ENCOR|Ethernet"
         ]
       },
       "qa_status": "reviewed",
@@ -19141,7 +19141,7 @@
       "faults": [
         {
           "device": "R2_AREA0",
-          "fault": "Gi0/0 uses a different OSPF authentication key than R1_ABR.",
+          "fault": "Ethernet0/0 uses a different OSPF authentication key than R1_ABR.",
           "fix": "Make OSPF authentication settings match on both ends."
         }
       ],
@@ -19173,8 +19173,8 @@
       ],
       "verification": [
         "show ip ospf neighbor",
-        "show ip ospf interface Gi0/0",
-        "show running-config interface Gi0/0"
+        "show ip ospf interface Ethernet0/0",
+        "show running-config interface Ethernet0/0"
       ],
       "exam_blueprints": [
         "CCNA",
@@ -19202,12 +19202,12 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Gi0/0 uses a different OSPF authentication key than R1_ABR.",
+        "root_cause": "Ethernet0/0 uses a different OSPF authentication key than R1_ABR.",
         "fix_summary": "Make OSPF authentication settings match on both ends.",
         "verification": [
           "show ip ospf neighbor",
-          "show ip ospf interface Gi0/0",
-          "show running-config interface Gi0/0"
+          "show ip ospf interface Ethernet0/0",
+          "show running-config interface Ethernet0/0"
         ]
       },
       "qa_status": "reviewed",
@@ -19384,7 +19384,7 @@
       "faults": [
         {
           "device": "R3_AREA10",
-          "fault": "Gi0/0 has an incompatible OSPF network type.",
+          "fault": "Ethernet0/0 has an incompatible OSPF network type.",
           "fix": "Match OSPF network type on both ends or remove the incorrect command."
         }
       ],
@@ -19398,7 +19398,7 @@
       ],
       "verification": [
         "show ip ospf neighbor",
-        "show ip ospf interface Gi0/0"
+        "show ip ospf interface Ethernet0/0"
       ],
       "exam_blueprints": [
         "CCNA",
@@ -19426,11 +19426,11 @@
         "Expected OSPF routes appear in the routing table."
       ],
       "answer_key": {
-        "root_cause": "Gi0/0 has an incompatible OSPF network type.",
+        "root_cause": "Ethernet0/0 has an incompatible OSPF network type.",
         "fix_summary": "Match OSPF network type on both ends or remove the incorrect command.",
         "verification": [
           "show ip ospf neighbor",
-          "show ip ospf interface Gi0/0"
+          "show ip ospf interface Ethernet0/0"
         ]
       },
       "qa_status": "reviewed",
@@ -20838,13 +20838,13 @@
           "device": "COMPA_CORE",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "access-list 120 permit ip 10.10.10.0 0.0.0.255 any\nroute-map BAD_PBR permit 10\n match ip address 120\n set ip next-hop 10.100.0.254\ninterface Gi0/2\n ip policy route-map BAD_PBR"
+          "value": "access-list 120 permit ip 10.10.10.0 0.0.0.255 any\nroute-map BAD_PBR permit 10\n match ip address 120\n set ip next-hop 10.100.0.254\ninterface Ethernet0/2\n ip policy route-map BAD_PBR"
         }
       ],
       "verification": [
         "show route-map",
         "show ip policy",
-        "show running-config interface Gi0/2"
+        "show running-config interface Ethernet0/2"
       ],
       "exam_blueprints": [
         "ENARSI",
@@ -20876,7 +20876,7 @@
         "verification": [
           "show route-map",
           "show ip policy",
-          "show running-config interface Gi0/2"
+          "show running-config interface Ethernet0/2"
         ]
       },
       "qa_status": "reviewed",
@@ -21037,7 +21037,7 @@
           "device": "COMPA_CORE",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "access-list 121 permit ip 10.99.99.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.5\ninterface Gi0/2\n ip policy route-map PBR_NO_MATCH"
+          "value": "access-list 121 permit ip 10.99.99.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.5\ninterface Ethernet0/2\n ip policy route-map PBR_NO_MATCH"
         }
       ],
       "verification": [
@@ -21236,7 +21236,7 @@
         {
           "device": "EDGE",
           "fault": "ip nat inside/outside roles are reversed on EDGE interfaces.",
-          "fix": "Set Gi0/1 as inside and Gi0/0 as outside."
+          "fix": "Set Ethernet0/1 as inside and Ethernet0/0 as outside."
         }
       ],
       "data_patches": [
@@ -21256,8 +21256,8 @@
       "verification": [
         "show ip nat translations",
         "show ip nat statistics",
-        "show running-config interface Gi0/0",
-        "show running-config interface Gi0/1"
+        "show running-config interface Ethernet0/0",
+        "show running-config interface Ethernet0/1"
       ],
       "exam_blueprints": [
         "ENCOR"
@@ -21284,12 +21284,12 @@
       ],
       "answer_key": {
         "root_cause": "ip nat inside/outside roles are reversed on EDGE interfaces.",
-        "fix_summary": "Set Gi0/1 as inside and Gi0/0 as outside.",
+        "fix_summary": "Set Ethernet0/1 as inside and Ethernet0/0 as outside.",
         "verification": [
           "show ip nat translations",
           "show ip nat statistics",
-          "show running-config interface Gi0/0",
-          "show running-config interface Gi0/1"
+          "show running-config interface Ethernet0/0",
+          "show running-config interface Ethernet0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -21451,7 +21451,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.0",
-          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\nip nat inside source list 100 interface Gi0/0"
+          "value": "access-list 100 permit ip 10.50.50.0 0.0.0.255 any\nip nat inside source list 100 interface Ethernet0/0"
         }
       ],
       "verification": [
@@ -21642,7 +21642,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.0",
-          "value": "access-list 100 permit ip 10.60.60.0 0.0.0.255 any\nip nat inside source list 100 interface Gi0/0 overload"
+          "value": "access-list 100 permit ip 10.60.60.0 0.0.0.255 any\nip nat inside source list 100 interface Ethernet0/0 overload"
         }
       ],
       "verification": [
@@ -22214,12 +22214,12 @@
       "domain": "Virtualization",
       "topic": "VRF",
       "difficulty": "easy",
-      "symptom": "The server segment is isolated incorrectly because Gi0/1 is assigned to the wrong VRF.",
+      "symptom": "The server segment is isolated incorrectly because Ethernet0/1 is assigned to the wrong VRF.",
       "faults": [
         {
           "device": "VRF_RTR",
-          "fault": "Gi0/1 is placed in USERS VRF instead of SERVERS.",
-          "fix": "Set ip vrf forwarding SERVERS on Gi0/1 and reapply IP address."
+          "fault": "Ethernet0/1 is placed in USERS VRF instead of SERVERS.",
+          "fix": "Set ip vrf forwarding SERVERS on Ethernet0/1 and reapply IP address."
         }
       ],
       "data_patches": [
@@ -22233,7 +22233,7 @@
       "verification": [
         "show ip vrf interface",
         "show ip route vrf SERVERS",
-        "show running-config interface Gi0/1"
+        "show running-config interface Ethernet0/1"
       ],
       "exam_blueprints": [
         "ENCOR"
@@ -22259,12 +22259,12 @@
         "Suggested verification commands show the intended state."
       ],
       "answer_key": {
-        "root_cause": "Gi0/1 is placed in USERS VRF instead of SERVERS.",
-        "fix_summary": "Set ip vrf forwarding SERVERS on Gi0/1 and reapply IP address.",
+        "root_cause": "Ethernet0/1 is placed in USERS VRF instead of SERVERS.",
+        "fix_summary": "Set ip vrf forwarding SERVERS on Ethernet0/1 and reapply IP address.",
         "verification": [
           "show ip vrf interface",
           "show ip route vrf SERVERS",
-          "show running-config interface Gi0/1"
+          "show running-config interface Ethernet0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -22990,8 +22990,8 @@
       "faults": [
         {
           "device": "BRANCH",
-          "fault": "Tunnel source is set to Gi0/1 instead of Gi0/0.",
-          "fix": "Set tunnel source Gi0/0."
+          "fault": "Tunnel source is set to Ethernet0/1 instead of Ethernet0/0.",
+          "fix": "Set tunnel source Ethernet0/0."
         }
       ],
       "data_patches": [
@@ -22999,7 +22999,7 @@
           "device": "BRANCH",
           "action": "set",
           "path": "vars.interfaces.2.lines.0",
-          "value": "tunnel source Gi0/1"
+          "value": "tunnel source Ethernet0/1"
         }
       ],
       "verification": [
@@ -23031,8 +23031,8 @@
         "Suggested verification commands show the intended state."
       ],
       "answer_key": {
-        "root_cause": "Tunnel source is set to Gi0/1 instead of Gi0/0.",
-        "fix_summary": "Set tunnel source Gi0/0.",
+        "root_cause": "Tunnel source is set to Ethernet0/1 instead of Ethernet0/0.",
+        "fix_summary": "Set tunnel source Ethernet0/0.",
         "verification": [
           "show interface tunnel0",
           "show running-config interface tunnel0",
@@ -23385,7 +23385,7 @@
           "device": "CORE1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "logging host 10.10.10.101\nlogging source-interface Gi0/1"
+          "value": "logging host 10.10.10.101\nlogging source-interface Ethernet0/1"
         }
       ],
       "verification": [
@@ -23576,7 +23576,7 @@
           "device": "COMPA_EDGE1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "ip sla 1\n icmp-echo 198.51.100.5 source-interface Gi0/0\n frequency 5\nip sla schedule 1 life forever start-time now\ntrack 1 ip sla 1 reachability\nip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2"
+          "value": "ip sla 1\n icmp-echo 198.51.100.5 source-interface Ethernet0/0\n frequency 5\nip sla schedule 1 life forever start-time now\ntrack 1 ip sla 1 reachability\nip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2"
         }
       ],
       "verification": [
@@ -49129,7 +49129,7 @@
       "faults": [
         {
           "device": "R1",
-          "fault": "R1 Ethernet0/0 is shut down.",
+          "fault": "R1 Gi0/0 is shut down.",
           "fix": "Enable the interface with `no shutdown`."
         }
       ],
@@ -49143,7 +49143,7 @@
       ],
       "verification": [
         "show ip interface brief",
-        "show interfaces Ethernet0/0",
+        "show interfaces Gi0/0",
         "ping 10.12.12.2",
         "ping 192.168.20.100"
       ],
@@ -49159,11 +49159,11 @@
         "Endpoint reachability works where required."
       ],
       "answer_key": {
-        "root_cause": "R1 Ethernet0/0 is shut down.",
+        "root_cause": "R1 Gi0/0 is shut down.",
         "fix_summary": "Enable the interface with `no shutdown`.",
         "verification": [
           "show ip interface brief",
-          "show interfaces Ethernet0/0",
+          "show interfaces Gi0/0",
           "ping 10.12.12.2",
           "ping 192.168.20.100"
         ]
@@ -49352,9 +49352,9 @@
         }
       ],
       "verification": [
-        "show interfaces Ethernet0/1",
+        "show interfaces Gi0/1",
         "show interfaces status",
-        "show running-config interface Ethernet0/1"
+        "show running-config interface Gi0/1"
       ],
       "requirements": [],
       "hints": [
@@ -49371,9 +49371,9 @@
         "root_cause": "The access port has hard-coded speed/duplex settings that do not match the expected auto negotiation.",
         "fix_summary": "Restore appropriate speed/duplex settings or make both sides consistent.",
         "verification": [
-          "show interfaces Ethernet0/1",
+          "show interfaces Gi0/1",
           "show interfaces status",
-          "show running-config interface Ethernet0/1"
+          "show running-config interface Gi0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -49931,8 +49931,8 @@
       "faults": [
         {
           "device": "R2",
-          "fault": "R2 uses the wrong IPv6 prefix on Ethernet0/0.",
-          "fix": "Configure R2 Ethernet0/0 as 2001:db8:12::2/64."
+          "fault": "R2 uses the wrong IPv6 prefix on Gi0/0.",
+          "fix": "Configure R2 Gi0/0 as 2001:db8:12::2/64."
         }
       ],
       "data_patches": [
@@ -49960,8 +49960,8 @@
         "Endpoint reachability works where required."
       ],
       "answer_key": {
-        "root_cause": "R2 uses the wrong IPv6 prefix on Ethernet0/0.",
-        "fix_summary": "Configure R2 Ethernet0/0 as 2001:db8:12::2/64.",
+        "root_cause": "R2 uses the wrong IPv6 prefix on Gi0/0.",
+        "fix_summary": "Configure R2 Gi0/0 as 2001:db8:12::2/64.",
         "verification": [
           "show ipv6 interface brief",
           "show ipv6 neighbors",
@@ -50154,7 +50154,7 @@
       "verification": [
         "show mac address-table",
         "show vlan brief",
-        "show interfaces Ethernet0/2 switchport",
+        "show interfaces Gi0/2 switchport",
         "ping 192.168.10.1"
       ],
       "requirements": [],
@@ -50174,7 +50174,7 @@
         "verification": [
           "show mac address-table",
           "show vlan brief",
-          "show interfaces Ethernet0/2 switchport",
+          "show interfaces Gi0/2 switchport",
           "ping 192.168.10.1"
         ]
       },
@@ -50361,7 +50361,7 @@
       ],
       "verification": [
         "show vlan brief",
-        "show interfaces Ethernet0/1 switchport",
+        "show interfaces Gi0/1 switchport",
         "ping 192.168.10.1"
       ],
       "requirements": [],
@@ -50380,7 +50380,7 @@
         "fix_summary": "Configure the port as an access port in VLAN 10.",
         "verification": [
           "show vlan brief",
-          "show interfaces Ethernet0/1 switchport",
+          "show interfaces Gi0/1 switchport",
           "ping 192.168.10.1"
         ]
       },
@@ -50563,8 +50563,8 @@
         }
       ],
       "verification": [
-        "show running-config interface Ethernet0/1",
-        "show interfaces Ethernet0/1 switchport"
+        "show running-config interface Gi0/1",
+        "show interfaces Gi0/1 switchport"
       ],
       "requirements": [],
       "hints": [
@@ -50581,8 +50581,8 @@
         "root_cause": "The voice VLAN command is missing from the user/phone port.",
         "fix_summary": "Configure `switchport voice vlan 20` on the access port.",
         "verification": [
-          "show running-config interface Ethernet0/1",
-          "show interfaces Ethernet0/1 switchport"
+          "show running-config interface Gi0/1",
+          "show interfaces Gi0/1 switchport"
         ]
       },
       "qa_status": "reviewed",
@@ -50766,7 +50766,7 @@
       ],
       "verification": [
         "show interfaces trunk",
-        "show running-config interface Ethernet0/0",
+        "show running-config interface Gi0/0",
         "ping 192.168.99.1"
       ],
       "requirements": [],
@@ -50785,7 +50785,7 @@
         "fix_summary": "Configure the router-facing port as an 802.1Q trunk.",
         "verification": [
           "show interfaces trunk",
-          "show running-config interface Ethernet0/0",
+          "show running-config interface Gi0/0",
           "ping 192.168.99.1"
         ]
       },
@@ -50963,7 +50963,7 @@
       ],
       "verification": [
         "show interfaces trunk",
-        "show running-config interface Ethernet0/0"
+        "show running-config interface Gi0/0"
       ],
       "requirements": [],
       "hints": [
@@ -50981,7 +50981,7 @@
         "fix_summary": "Remove the unintended native VLAN setting or match both sides intentionally.",
         "verification": [
           "show interfaces trunk",
-          "show running-config interface Ethernet0/0"
+          "show running-config interface Gi0/0"
         ]
       },
       "qa_status": "reviewed",
@@ -51154,12 +51154,12 @@
           "device": "SW1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "interface range Ethernet0/1-2\n channel-group 1 mode on\n!\ninterface Port-channel1\n switchport mode access\n switchport access vlan 10"
+          "value": "interface range Gi0/1-2\n channel-group 1 mode on\n!\ninterface Port-channel1\n switchport mode access\n switchport access vlan 10"
         }
       ],
       "verification": [
         "show etherchannel summary",
-        "show running-config interface Ethernet0/1",
+        "show running-config interface Gi0/1",
         "show running-config interface Port-channel1"
       ],
       "requirements": [],
@@ -51178,7 +51178,7 @@
         "fix_summary": "Use compatible LACP modes such as active/passive or active/active.",
         "verification": [
           "show etherchannel summary",
-          "show running-config interface Ethernet0/1",
+          "show running-config interface Gi0/1",
           "show running-config interface Port-channel1"
         ]
       },
@@ -51358,8 +51358,8 @@
         }
       ],
       "verification": [
-        "show spanning-tree interface Ethernet0/1 detail",
-        "show running-config interface Ethernet0/1"
+        "show spanning-tree interface Gi0/1 detail",
+        "show running-config interface Gi0/1"
       ],
       "requirements": [],
       "hints": [
@@ -51376,8 +51376,8 @@
         "root_cause": "PortFast is missing on an endpoint-facing access port.",
         "fix_summary": "Enable PortFast on the endpoint-facing access port.",
         "verification": [
-          "show spanning-tree interface Ethernet0/1 detail",
-          "show running-config interface Ethernet0/1"
+          "show spanning-tree interface Gi0/1 detail",
+          "show running-config interface Gi0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -52914,7 +52914,7 @@
       "faults": [
         {
           "device": "R2",
-          "fault": "Ethernet0/1 is configured as passive under OSPF.",
+          "fault": "Gi0/1 is configured as passive under OSPF.",
           "fix": "Remove the passive-interface setting from the transit link."
         }
       ],
@@ -52923,11 +52923,11 @@
           "device": "R2",
           "action": "append",
           "path": "vars.ospf_processes.0.lines",
-          "value": "passive-interface Ethernet0/1"
+          "value": "passive-interface Gi0/1"
         }
       ],
       "verification": [
-        "show ip ospf interface Ethernet0/1",
+        "show ip ospf interface Gi0/1",
         "show ip ospf neighbor",
         "show running-config | section router ospf"
       ],
@@ -52943,10 +52943,10 @@
         "Endpoint reachability works where required."
       ],
       "answer_key": {
-        "root_cause": "Ethernet0/1 is configured as passive under OSPF.",
+        "root_cause": "Gi0/1 is configured as passive under OSPF.",
         "fix_summary": "Remove the passive-interface setting from the transit link.",
         "verification": [
-          "show ip ospf interface Ethernet0/1",
+          "show ip ospf interface Gi0/1",
           "show ip ospf neighbor",
           "show running-config | section router ospf"
         ]
@@ -53145,8 +53145,8 @@
       ],
       "verification": [
         "show ip nat statistics",
-        "show running-config interface Ethernet0/0",
-        "show running-config interface Ethernet0/1",
+        "show running-config interface Gi0/0",
+        "show running-config interface Gi0/1",
         "ping 198.51.100.100"
       ],
       "requirements": [],
@@ -53165,8 +53165,8 @@
         "fix_summary": "Set inside on the LAN interface and outside on the ISP-facing interface.",
         "verification": [
           "show ip nat statistics",
-          "show running-config interface Ethernet0/0",
-          "show running-config interface Ethernet0/1",
+          "show running-config interface Gi0/0",
+          "show running-config interface Gi0/1",
           "ping 198.51.100.100"
         ]
       },
@@ -53335,7 +53335,7 @@
           "device": "EDGE",
           "action": "set",
           "path": "vars.extra_config.1",
-          "value": "ip nat inside source list NAT_INSIDE interface Ethernet0/1"
+          "value": "ip nat inside source list NAT_INSIDE interface Gi0/1"
         }
       ],
       "verification": [
@@ -55470,7 +55470,7 @@
         {
           "device": "R1",
           "fault": "R1 is missing the VLAN 99 subinterface.",
-          "fix": "Configure Ethernet0/0.99 with dot1Q 99 and the management gateway IP."
+          "fix": "Configure Gi0/0.99 with dot1Q 99 and the management gateway IP."
         }
       ],
       "data_patches": [
@@ -55485,7 +55485,7 @@
       ],
       "verification": [
         "show ip interface brief",
-        "show running-config interface Ethernet0/0.99",
+        "show running-config interface Gi0/0.99",
         "ping 192.168.99.1"
       ],
       "requirements": [],
@@ -55501,10 +55501,10 @@
       ],
       "answer_key": {
         "root_cause": "R1 is missing the VLAN 99 subinterface.",
-        "fix_summary": "Configure Ethernet0/0.99 with dot1Q 99 and the management gateway IP.",
+        "fix_summary": "Configure Gi0/0.99 with dot1Q 99 and the management gateway IP.",
         "verification": [
           "show ip interface brief",
-          "show running-config interface Ethernet0/0.99",
+          "show running-config interface Gi0/0.99",
           "ping 192.168.99.1"
         ]
       },
@@ -55694,8 +55694,8 @@
       ],
       "verification": [
         "show interfaces status err-disabled",
-        "show spanning-tree interface Ethernet0/1 detail",
-        "show running-config interface Ethernet0/1"
+        "show spanning-tree interface Gi0/1 detail",
+        "show running-config interface Gi0/1"
       ],
       "requirements": [],
       "hints": [
@@ -55713,8 +55713,8 @@
         "fix_summary": "Correct the port role or remove BPDU Guard from non-edge links.",
         "verification": [
           "show interfaces status err-disabled",
-          "show spanning-tree interface Ethernet0/1 detail",
-          "show running-config interface Ethernet0/1"
+          "show spanning-tree interface Gi0/1 detail",
+          "show running-config interface Gi0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -57261,13 +57261,13 @@
           "device": "EDGE",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "ip access-list extended USER_FILTER\n deny tcp any any eq 23\n permit ip any any\ninterface Ethernet0/0\n ip access-group USER_FILTER out"
+          "value": "ip access-list extended USER_FILTER\n deny tcp any any eq 23\n permit ip any any\ninterface Gi0/0\n ip access-group USER_FILTER out"
         }
       ],
       "verification": [
         "show access-lists",
-        "show ip interface Ethernet0/0",
-        "show running-config interface Ethernet0/0"
+        "show ip interface Gi0/0",
+        "show running-config interface Gi0/0"
       ],
       "requirements": [],
       "hints": [
@@ -57285,8 +57285,8 @@
         "fix_summary": "Apply the ACL in the correct direction closest to the source.",
         "verification": [
           "show access-lists",
-          "show ip interface Ethernet0/0",
-          "show running-config interface Ethernet0/0"
+          "show ip interface Gi0/0",
+          "show running-config interface Gi0/0"
         ]
       },
       "qa_status": "reviewed",
@@ -57487,9 +57487,9 @@
         }
       ],
       "verification": [
-        "show port-security interface Ethernet0/1",
+        "show port-security interface Gi0/1",
         "show interfaces status err-disabled",
-        "show running-config interface Ethernet0/1"
+        "show running-config interface Gi0/1"
       ],
       "requirements": [],
       "hints": [
@@ -57506,9 +57506,9 @@
         "root_cause": "Port security maximum is too low or the wrong MAC was learned.",
         "fix_summary": "Correct the port-security settings and recover the interface.",
         "verification": [
-          "show port-security interface Ethernet0/1",
+          "show port-security interface Gi0/1",
           "show interfaces status err-disabled",
-          "show running-config interface Ethernet0/1"
+          "show running-config interface Gi0/1"
         ]
       },
       "qa_status": "reviewed",
@@ -57681,13 +57681,13 @@
           "device": "SW1",
           "action": "append",
           "path": "vars.extra_config",
-          "value": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface Ethernet0/0\n no ip dhcp snooping trust"
+          "value": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface Gi0/0\n no ip dhcp snooping trust"
         }
       ],
       "verification": [
         "show ip dhcp snooping",
         "show ip dhcp snooping binding",
-        "show running-config interface Ethernet0/0"
+        "show running-config interface Gi0/0"
       ],
       "requirements": [],
       "hints": [
@@ -57706,7 +57706,7 @@
         "verification": [
           "show ip dhcp snooping",
           "show ip dhcp snooping binding",
-          "show running-config interface Ethernet0/0"
+          "show running-config interface Gi0/0"
         ]
       },
       "qa_status": "reviewed",
@@ -58090,7 +58090,7 @@
       ],
       "verification": [
         "show interfaces status",
-        "show running-config interface Ethernet0/3"
+        "show running-config interface Gi0/3"
       ],
       "requirements": [],
       "hints": [
@@ -58108,7 +58108,7 @@
         "fix_summary": "Shut down unused ports and optionally place them in an unused VLAN.",
         "verification": [
           "show interfaces status",
-          "show running-config interface Ethernet0/3"
+          "show running-config interface Gi0/3"
         ]
       },
       "qa_status": "reviewed",

@@ -159,5 +159,7 @@ export const finishLab = (id: string, notes: string, completed: boolean) =>
 
 /** The track page with only the labs that have steps for Guided mode. */
 export const guidedLabsAddress = (track: string) => `/tracks/${track}?show=guided#labs`;
+export const discardLab = (id: string) => request<void>(fetch, 'POST', `sessions/${id}/discard`);
+
 export const itemAddress = (item: Item) => `/${item.kind}s/${item.id}`;
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));

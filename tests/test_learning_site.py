@@ -242,6 +242,20 @@ class AnswersStayHiddenTests(SiteTestCase):
         self.assertEqual(answer.status_code, 409)
 
 
+class DiscardTests(SiteTestCase):
+    def test_discarding_removes_the_lab_and_keeps_nothing(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        self.assertEqual(client.patch(address, json={"notes": "half done"}).status_code, 200)
+
+        self.assertEqual(client.post(f"{address}/discard").status_code, 204)
+
+        self.assertEqual(client.get(address).status_code, 404)
+        self.assertEqual(client.get("/api/sessions").json(), [])
+        self.assertEqual(client.post(f"{address}/discard").status_code, 404)
+
+
 class PagesTests(SiteTestCase):
     def test_the_track_says_which_labs_have_steps(self):
         client = self.open_site()

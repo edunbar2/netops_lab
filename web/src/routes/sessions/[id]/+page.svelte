@@ -86,6 +86,9 @@
       >
     </div>
     <ThemeButton />
+    {#if session.status !== 'removed'}
+      <button class="button" type="button" onclick={() => finishDialog.open(true)}>Discard</button>
+    {/if}
     <button class="button primary" type="button" onclick={() => finishDialog.open()}>Finish lab</button>
     <div class="choice panes" role="group" aria-label="View">
       <button type="button" aria-pressed={pane === 'steps'} onclick={() => (pane = 'steps')}>

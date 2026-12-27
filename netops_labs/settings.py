@@ -62,7 +62,3 @@ def load_settings() -> Dict[str, Any]:
     settings.update(read_json(LOCAL_SETTINGS))
     return settings
 
-
-def save_settings(settings: Dict[str, Any]) -> None:
-    LOCAL_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
-    LOCAL_SETTINGS.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")

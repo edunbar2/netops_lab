@@ -9,8 +9,6 @@
 !web/
 **/__pycache__/
 **/*.local.json
-netops_labs/desktop/
-netops_labs/legacy_tk/
 web/.svelte-kit/
 web/build/
 web/node_modules/

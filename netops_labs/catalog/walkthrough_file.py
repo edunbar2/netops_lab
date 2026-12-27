@@ -46,7 +46,7 @@ def parse_walkthrough(text: str) -> List[Dict[str, Any]]:
     """Return the steps in order.
 
     `command_groups` keeps which commands belong to which devices. `commands` and `devices`
-    list the same things without that link, for the desktop app and the catalog checks.
+    list the same things without that link, for the files in the lab folder and the catalog checks.
     """
     steps: List[Dict[str, Any]] = []
     current: List[str] = []

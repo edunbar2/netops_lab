@@ -23,55 +23,6 @@ TEMPLATE_OVERRIDES_LOCAL = CONFIG_DIR / "template_overrides.local.json"
 LOCAL_TEMPLATES_RAW = APP_DIR / "local_templates_raw.json"
 LOCAL_TEMPLATES_SUMMARY = APP_DIR / "local_templates_summary.json"
 
-THEME_OPTIONS = [
-    "darkly",
-    "superhero",
-    "cyborg",
-    "solar",
-    "vapor",
-    "minty",
-    "sandstone",
-    "morph",
-    "mist",
-    "sage",
-    "parchment",
-    "twilight_parchment",
-    "woodland",
-    "twilight_forest",
-    "deep_earth",
-    "evergreen",
-]
-
-
-def print_numbered_columns(items: list[str], columns: int = 3) -> None:
-    rows = (len(items) + columns - 1) // columns
-    for row in range(rows):
-        parts = []
-        for col in range(columns):
-            idx = row + col * rows
-            if idx < len(items):
-                parts.append(f"{idx + 1:>2}. {items[idx]:<14}")
-        print("  ".join(parts).rstrip())
-
-
-def prompt_choice(text: str, options: list[str], default: str) -> str:
-    print(f"\n{text}:")
-    print_numbered_columns(options)
-    while True:
-        value = input(f"Select a number or name [{default}]: ").strip()
-        if not value:
-            return default
-        if value.isdigit():
-            idx = int(value) - 1
-            if 0 <= idx < len(options):
-                return options[idx]
-        lowered = value.lower()
-        matches = [option for option in options if option.lower() == lowered]
-        if matches:
-            return matches[0]
-        print(f"Invalid selection. Choose 1-{len(options)} or one of: {', '.join(options)}")
-
-
 def prompt(text: str, default: str = "") -> str:
     suffix = f" [{default}]" if default else ""
     value = input(f"{text}{suffix}: ").strip()
@@ -192,7 +143,7 @@ def generate_mapping(templates: list[dict]) -> dict:
     return output
 
 
-def write_app_config(server: str, host_type: str, output_dir: str, theme: str, overwrite: bool) -> None:
+def write_app_config(server: str, host_type: str, output_dir: str, overwrite: bool) -> None:
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     if APP_CONFIG_LOCAL.exists() and not overwrite:
         print(f"Leaving existing config unchanged: {APP_CONFIG_LOCAL}")
@@ -207,10 +158,8 @@ def write_app_config(server: str, host_type: str, output_dir: str, theme: str, o
         {
             "gns3_server": server,
             "catalog_path": "catalogs",
-            "generator_path": "netops_labs",
             "output_dir": output_dir,
             "host_type": host_type,
-            "theme": theme,
             "auto_config": True,
             "push_config": True,
             "push_endpoints": True,
@@ -270,7 +219,6 @@ def main() -> None:
     parser.add_argument("--server", default=None, help="GNS3 server URL, for example http://gns3.local")
     parser.add_argument("--host-type", default=None, choices=["alpine", "rhel9", "vpcs"])
     parser.add_argument("--output-dir", default=None)
-    parser.add_argument("--theme", default=None)
     parser.add_argument(
         "--overwrite", action="store_true", help="Overwrite existing local config/template override files."
     )
@@ -286,18 +234,11 @@ def main() -> None:
     if host_type not in {"alpine", "rhel9", "vpcs"}:
         raise SystemExit("Invalid host type.")
     output_dir = args.output_dir or prompt("Generated lab output directory", "generated_labs")
-    if args.theme:
-        theme = args.theme
-        if theme not in THEME_OPTIONS:
-            raise SystemExit(f"Invalid theme. Choose one of: {', '.join(THEME_OPTIONS)}")
-    else:
-        theme = prompt_choice("GUI theme", THEME_OPTIONS, "darkly")
-
     overwrite = args.overwrite
     if not overwrite and (APP_CONFIG_LOCAL.exists() or TEMPLATE_OVERRIDES_LOCAL.exists()):
         overwrite = prompt_yes_no("Local config files already exist. Overwrite them?", False)
 
-    write_app_config(server, host_type, output_dir, theme, overwrite)
+    write_app_config(server, host_type, output_dir, overwrite)
 
     if not args.no_template_discovery:
         try:

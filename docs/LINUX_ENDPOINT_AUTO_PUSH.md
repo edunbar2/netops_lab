@@ -57,18 +57,6 @@ python3 -m netops_labs \
 
 Without a password, RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template, and Rocky 9 nodes those of `rocky9`. The setup script needs `sudo`, so the app enters the same password for it once.
 
-## GUI usage
-
-The GUI includes:
-
-```text
-Push supported endpoints
-Linux endpoint user
-Linux endpoint password
-```
-
-Enable endpoint push, select `alpine` or `rhel9` as the host type, and provide credentials if the image requires them.
-
 ## Verification commands on Linux endpoints
 
 After endpoint push, open the endpoint console and run:

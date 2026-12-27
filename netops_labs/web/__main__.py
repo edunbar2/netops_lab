@@ -36,7 +36,7 @@ from netops_labs.learning.backup import (
     finish_restore,
     restore_once,
 )
-from netops_labs.paths import APP_DIR, USER_APP_DIR
+from netops_labs.paths import APP_DIR
 from netops_labs.settings import load_settings
 
 # A page that is waiting keeps its console open, and proxies close connections that stay silent.
@@ -68,7 +68,7 @@ def read_options(arguments: Optional[Sequence[str]] = None) -> argparse.Namespac
     parser.add_argument(
         "--data-dir",
         type=Path,
-        default=env.get("NETOPS_DATA_DIR") or USER_APP_DIR / "data",
+        default=env.get("NETOPS_DATA_DIR") or APP_DIR / "data",
         help="Where progress is kept. [NETOPS_DATA_DIR]",
     )
     parser.add_argument(

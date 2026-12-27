@@ -8,7 +8,6 @@
 python3 -m netops_labs --list-study-plan encor-skill-checks
 ```
 
-The plan is also visible in the GUI study-plan selector.
 
 ## ENCOR skill checks
 

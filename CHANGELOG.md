@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased - The desktop app is gone
+
+- The Qt and Tk windows, their launchers, installer builds, symbols and tests are removed. Use the learning site, or the command line: `python -m netops_labs`.
+- `install/requirements.txt` no longer installs PySide6 or ttkbootstrap, and `install/install.py` and `install/setup_environment.py` no longer take `--theme`, `--launch-gui` or `--legacy-tk`.
+- Lab folders and settings files from earlier versions still work. Settings that only the windows used are ignored.
+
 ## Unreleased - Build labs that can be followed
 
 Found by following the written steps on a real GNS3 server:

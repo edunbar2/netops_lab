@@ -272,6 +272,31 @@ extend
 }
 ```
 
+## Build labs
+
+A scenario with `"lab_type": "build"` starts without a feature, and the learner adds it. It uses two patch lists. Both start from the unmodified topology:
+
+```text
+data_patches            the state the learner starts from
+solution_data_patches   the finished state, used for answer_key_configs/
+```
+
+Put a change that both states need, such as a test route, in both lists. The two states must differ.
+
+Write the guided steps in `walkthrough_steps`. The app shows them on the Guided Practice page in this order:
+
+```json
+{
+  "title": "Create the VLANs",
+  "instructions": "Create VLANs 10, 20 and 999 on all four switches.",
+  "commands": ["show vlan brief"],
+  "devices": ["DIST1", "DIST2", "ACC1", "ACC2"],
+  "done_when": "All three VLANs are listed as active."
+}
+```
+
+A step can also be plain text. Every name in `devices` and `faults` must be a node in the topology. `tools/validate_catalog.py` checks these rules.
+
 ## Text patches
 
 Use text patches only when the Jinja data model cannot express the fault.

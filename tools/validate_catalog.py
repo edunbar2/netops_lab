@@ -256,6 +256,8 @@ class CatalogValidator:
                 self.report.add("warning", f"{path}.exam_alignment", "Missing exam_alignment/exam_blueprints compatibility metadata.")
 
             self.check_student_facing_leakage(scenario_id, scenario)
+            if lab_type == "build" and isinstance(topology, dict):
+                self.validate_build_lab(path, scenario, topology)
 
         self.report.stats.update(
             {
@@ -265,6 +267,29 @@ class CatalogValidator:
                 "derived_platform_values": derived_platform_count,
             }
         )
+
+    def validate_build_lab(self, path: str, scenario: Dict[str, Any], topology: Dict[str, Any]) -> None:
+        """Check that a build lab leaves something to build, on devices that exist."""
+        starting_patches = as_list(scenario.get("data_patches")) + as_list(scenario.get("config_patches"))
+        solution_patches = as_list(scenario.get("solution_data_patches"))
+        if starting_patches == solution_patches:
+            self.report.add(
+                "error",
+                path,
+                "Build lab starts in its finished state.",
+                "Use data_patches to remove the feature from the starting state, or solution_data_patches to add it to the finished state.",
+            )
+        steps = as_list(scenario.get("walkthrough_steps"))
+        if not steps:
+            self.report.add("error", f"{path}.walkthrough_steps", "Build lab has no walkthrough_steps.")
+
+        nodes = topology.get("nodes", {})
+        named_devices = [item.get("device") for item in as_list(scenario.get("faults")) + starting_patches + solution_patches if isinstance(item, dict)]
+        for step in steps:
+            if isinstance(step, dict):
+                named_devices.extend(as_list(step.get("devices")))
+        for device in sorted({str(name) for name in named_devices if name not in nodes}):
+            self.report.add("error", path, f"Build lab names device '{device}', which is not in its topology.")
 
     def validate_topology_templates(self, topology_id: str, topology: Any, path: str) -> None:
         if not isinstance(topology, dict):

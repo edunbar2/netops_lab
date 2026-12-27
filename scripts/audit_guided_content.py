@@ -59,7 +59,7 @@ def audit_scenario(sid: str, scenario: Dict[str, Any]) -> List[str]:
     for section in REQUIRED_ANSWER_SECTIONS:
         if section not in answer:
             issues.append(f"{sid}: answer key missing section {section}")
-    if not observed.lower().startswith(("users", "operators", "the help desk", "network users")):
+    if not generator.is_build_lab(scenario) and not observed.lower().startswith(("users", "operators", "the help desk", "network users")):
         issues.append(f"{sid}: observed symptom is not framed as a user/operator report")
     return issues
 

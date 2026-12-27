@@ -1,0 +1,81 @@
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import gns3_ccnp_lab_generator as generator
+
+APP_DIR = Path(generator.__file__).resolve().parent
+
+
+def fake_gns3_api(method, base, path, **kwargs):
+    if path == "/v2/projects":
+        return {"project_id": "project-1", "name": "test"}
+    if path.endswith("/links"):
+        return {"link_id": "link-1"}
+    return {"node_id": f"node-{path}", "console": 5000, "console_host": "127.0.0.1"}
+
+
+class BuildLabTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = generator.load_catalog(str(APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"))
+        cls.env = generator.make_jinja_env([APP_DIR / "config_templates"])
+        cls.build_labs = {sid: s for sid, s in cls.catalog["scenarios"].items() if generator.is_build_lab(s)}
+
+    def generate(self, scenario_id, out_dir):
+        args = SimpleNamespace(
+            server="http://gns3.example:3080", host_type="alpine", name="lab", out=str(out_dir),
+            skip_template_port_check=True, start=False, push_config=False, push_endpoints=False, verify=False,
+        )
+        with patch.object(generator, "api", side_effect=fake_gns3_api), contextlib.redirect_stdout(io.StringIO()):
+            generator.build_project(args, self.catalog, self.env, scenario_id, self.catalog["scenarios"][scenario_id])
+        return Path(out_dir) / "lab"
+
+    def test_every_build_lab_generates_an_unfinished_lab_with_its_walkthrough(self):
+        self.assertEqual(len(self.build_labs), 25)
+        for scenario_id, scenario in self.build_labs.items():
+            with self.subTest(scenario=scenario_id), tempfile.TemporaryDirectory() as tmp:
+                lab_dir = self.generate(scenario_id, tmp)
+                fault_device = scenario["faults"][0]["device"]
+                starter = (lab_dir / "starter_configs" / f"{fault_device}.cfg").read_text(encoding="utf-8")
+                answer = (lab_dir / "answer_key_configs" / f"{fault_device}.cfg").read_text(encoding="utf-8")
+                self.assertNotEqual(starter, answer)
+
+                steps = json.loads((lab_dir / "content" / "guided_steps.json").read_text(encoding="utf-8"))
+                self.assertEqual([s["title"] for s in steps], [s["title"] for s in scenario["walkthrough_steps"]])
+                step_ids = {step["id"] for step in steps}
+                hints = json.loads((lab_dir / "content" / "hints.json").read_text(encoding="utf-8"))
+                self.assertTrue(all(hint["step_id"] in step_ids for hint in hints))
+                self.assertNotIn("Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8"))
+
+    def test_rhel9_labs_run_on_a_rhel9_server(self):
+        rhel9_labs = {sid: s for sid, s in self.build_labs.items() if sid.startswith("rhel9_")}
+        self.assertEqual(len(rhel9_labs), 8)
+        for scenario_id, scenario in rhel9_labs.items():
+            nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]
+            self.assertEqual(nodes[scenario["faults"][0]["device"]]["template"], "rhel9", scenario_id)
+
+    def test_plain_text_steps_are_supported(self):
+        steps = generator.build_guided_steps_data("x", {"walkthrough_steps": ["Create the VLANs."]})
+        self.assertEqual(steps[0]["title"], "Create the VLANs")
+        self.assertEqual(steps[0]["instructions"], "Create the VLANs.")
+
+    def test_subinterface_encapsulation_comes_before_the_address(self):
+        topology = self.catalog["topologies"]["ccna_router_on_a_stick"]
+        config = generator.render_configs(self.env, topology, "alpine")["R1"]
+        self.assertLess(config.index("encapsulation dot1Q 10"), config.index("ip address 192.168.10.1"))
+        self.assertEqual(config.count("encapsulation dot1Q 10"), 1)
+
+    def test_asav_port_names_skip_the_management_port(self):
+        template = self.catalog["templates"]["asav"]
+        names = [generator.interface_name_for_topology_endpoint({}, template, idx) for idx in (0, 1, 2)]
+        self.assertEqual(names, ["Management0/0", "Gi0/0", "Gi0/1"])
+
+
+if __name__ == "__main__":
+    unittest.main()

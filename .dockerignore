@@ -1,0 +1,18 @@
+# Only what the Dockerfile copies. Everything else, such as local settings, stays out of the image.
+*
+!VERSION
+!catalogs/
+!config/
+!config_templates/
+!install/requirements-web.txt
+!netops_labs/
+!web/
+**/__pycache__/
+**/*.local.json
+netops_labs/desktop/
+netops_labs/legacy_tk/
+web/.svelte-kit/
+web/build/
+web/node_modules/
+web/test-results/
+web/tests/

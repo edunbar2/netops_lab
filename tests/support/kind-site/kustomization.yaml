@@ -1,0 +1,22 @@
+# The example site on a throwaway kind cluster, with the built image and a disk for the backups.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../deploy/kubernetes/example-site
+images:
+  - name: ghcr.io/edunbar2/netops-labs
+    newTag: test
+patches:
+  - patch: |-
+      apiVersion: v1
+      kind: PersistentVolume
+      metadata: {name: netops-labs-backup-home}
+      $patch: delete
+  - target: {kind: PersistentVolumeClaim, name: netops-labs-backup}
+    patch: |-
+      - {op: replace, path: /spec/accessModes, value: [ReadWriteOnce]}
+      - {op: remove, path: /spec/volumeName}
+      - {op: remove, path: /spec/storageClassName}
+  - target: {kind: PersistentVolumeClaim, name: netops-labs-data}
+    patch: |-
+      - {op: remove, path: /spec/storageClassName}

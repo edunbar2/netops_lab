@@ -19,6 +19,9 @@
     return `You’re on step ${session.step + 1} of ${session.step_count}. The lab is still running.`;
   }
 
+  const lastBackup = $derived(data.status.backups?.last);
+  const day = (time: string) => new Date(time).toLocaleDateString('en', { dateStyle: 'long' });
+
   const EXAMPLE: Diagram = {
     devices: [
       { name: 'R1', x: 0, y: 50, kind: 'router', console: '' },
@@ -37,6 +40,13 @@
 <svelte:head><title>NetOps Labs</title></svelte:head>
 
 <main class="page">
+  {#if data.status.backups?.working === false}
+    <p class="notice" role="status">
+      <strong>Backups have stopped working.</strong>
+      {lastBackup ? `The last one is from ${day(lastBackup)}.` : 'There are none yet.'}
+      Labs still work. Please tell the person who runs this site.
+    </p>
+  {/if}
   <section class="banner" id="running">
     <div class="words">
       {#if running}
@@ -79,6 +89,13 @@
 <style>
   main {
     padding-top: 28px;
+  }
+  .notice {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-left: 4px solid var(--bad);
+    border-radius: 6px;
+    background: var(--surface);
   }
   .banner {
     display: grid;

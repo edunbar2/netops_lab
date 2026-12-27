@@ -1,0 +1,8 @@
+# What every site has in common. Don't edit this for one site: see ../example-site.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 20-pvc-data.yaml
+  - 30-deployment.yaml
+  - 40-service.yaml
+  - 50-ingress.yaml

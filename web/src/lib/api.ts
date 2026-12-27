@@ -26,6 +26,11 @@ export interface TrackSummary {
   lab_count: number;
   labs_done: number;
 }
+export interface Status {
+  instance: string;
+  /** Null when the site has no backup folder. */
+  backups: { last: string | null; working: boolean } | null;
+}
 export interface Module {
   title: string;
   goal: string;

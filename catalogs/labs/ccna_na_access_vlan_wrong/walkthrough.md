@@ -39,12 +39,12 @@ Start at the device with the symptom. Ruling it out tells you to look at the nex
 
 ## Find the PC’s port on the switch
 
-List the ports on SW1. The Name column says what each one connects to.
+List the ports on SW1. The switch has 32, so the part after “|” keeps only the heading and the first four. The Name column says what each one connects to.
 
 On SW1:
 
 ```
-show interfaces status
+show interfaces status | include Port|Et0/
 ```
 
 ### What you should see

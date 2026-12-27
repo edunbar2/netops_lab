@@ -33,9 +33,9 @@
     "show running-config interface"
   ],
   "hints": [
-    "Marking and queuing are separate tasks.",
-    "The trust boundary should be as close to the edge as possible.",
-    "Voice priority should be explicit in the WAN policy."
+    "Split the work by device. ACCESS1 decides whose marks count, and DIST1 decides who goes first toward the WAN.",
+    "On ACCESS1, “show running-config interface” shows what each port trusts. On DIST1, “show policy-map interface” must show a policy that is attached to the WAN port, with a line for each class.",
+    "Marking and queuing are two steps. The mark is accepted or removed as close to the endpoint as possible, and the queue at the slow WAN link then uses it. Only voice gets strict priority."
   ],
   "expected_results": [
     "Trusted and untrusted ports are configured appropriately.",

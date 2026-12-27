@@ -32,9 +32,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Ping 203.0.113.50 from the ISP router, then look at the static entry in show ip nat translations on EDGE.",
-    "Compare the intended NAT behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The public address 203.0.113.50 should lead to INSIDE_PC. Find out to which inside address EDGE really sends that traffic.",
+    "On EDGE, run “show ip nat translations” and read the static entry. Compare the “Inside local” column with the address of INSIDE_PC, which you get with “ip addr show eth0” on the PC.",
+    "A static rule ties one public address to one private address. “Inside local” is the real address of the PC, and “Inside global” is what the outside world sees."
   ],
   "expected_results": [
     "The ISP router can ping 203.0.113.50.",

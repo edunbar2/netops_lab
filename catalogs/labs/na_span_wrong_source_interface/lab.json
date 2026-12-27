@@ -35,9 +35,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended SPAN behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "SW1 copies the traffic of one port to the port of LOCAL_ANALYZER. Find out which port it copies.",
+    "On SW1, run “show monitor session 1” and read the source and the destination. Then find the port that leads to R1 with “show cdp neighbors” or “show interfaces description”.",
+    "A SPAN session copies exactly what you name as the source. If the source is the port of another device, the analyzer gets traffic, but not the traffic that you want to see."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

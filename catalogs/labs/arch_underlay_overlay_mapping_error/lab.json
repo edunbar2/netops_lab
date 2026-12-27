@@ -34,9 +34,9 @@
     "Architecture"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Overlay Concepts behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The question is about design. Separate two things on WAN1: the links between the routers, and the networks where users and servers live.",
+    "On WAN1, run “show ip ospf neighbor” to check the links. Then run “show ip route 10.100.30.0” on DIST1 to check the network where REMOTE_APP lives. Which of the two tells you something about REMOTE_APP?",
+    "The underlay is the transport between routers, and the overlay is the service that runs across it. A healthy neighbor only proves the first. Test the second one separately, for example with a ping from DIST1 to 10.100.30.100."
   ],
   "expected_results": [
     "The symptom is resolved.",

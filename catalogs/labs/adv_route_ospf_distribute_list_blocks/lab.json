@@ -37,9 +37,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Route Filtering behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1_CORE hears about the branch network but doesn’t use what it hears. So look for something on R1_CORE that comes between OSPF and the routing table.",
+    "On R1_CORE, run “show ip protocols” and look for a line about a filter for incoming updates. Then run “show ip prefix-list” and compare the entries with 10.140.200.0/24.",
+    "The OSPF database and the routing table are two different things. A distribute-list for incoming routes leaves the database as it is, and only stops routes on their way into the table."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -44,9 +44,9 @@
     "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md."
   ],
   "hints": [
-    "Identify the parent NIC with nmcli device status before creating VLAN profiles.",
-    "Set both vlan.id and vlan.parent correctly; a valid profile on the wrong parent will not pass tagged traffic.",
-    "Use nmcli connection up followed by ip -d link show to confirm the kernel created the VLAN device."
+    "One cable carries three networks. The untagged one already works, and the other two need an interface of their own on top of the same network card.",
+    "Find the name of the card with “nmcli device status”. After you create the profiles, “ip -d link show type vlan” shows the VLAN number and the parent of each new interface. Then ping 10.150.60.1 and 10.150.70.1.",
+    "Each VLAN profile needs the right parent and the right number. A server should have only one default route, so tell the new profiles not to add one, and give only VLAN 70 the extra route."
   ],
   "expected_results": [
     "Both VLAN interfaces are up, with IDs 60 and 70 on the right parent.",

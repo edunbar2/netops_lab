@@ -35,9 +35,9 @@
     "Architecture"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended HSRP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Two switches share one gateway address for VLAN 10, and one of them is active. Find out what decides whether a switch may take that role back.",
+    "Run “show standby brief” on DIST1 and DIST2. Compare the Pri column, and look for the letter P next to it. To repeat the failure, shut the Vlan10 interface on DIST1, wait a few seconds and bring it back.",
+    "A higher priority wins only when both switches start an election. A switch that comes back later leaves the active one alone, unless it is told that it may take over."
   ],
   "expected_results": [
     "The symptom is resolved.",

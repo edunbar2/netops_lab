@@ -33,9 +33,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended GRE behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Each end of the tunnel sends from one address and expects answers from another. Check whether the two ends fit together.",
+    "Run “show interface tunnel0” on HQ and BRANCH. The source on one side has to be the destination on the other side, in both directions. Which one doesn’t fit?",
+    "The packets of the tunnel travel through the provider, so they have to come from the port that faces the provider. Which port on BRANCH is that? “show ip interface brief” helps."
   ],
   "expected_results": [
     "HQ_PC and BRANCH_PC can ping each other.",

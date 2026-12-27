@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Errdisable behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A port that breaks a security rule turns itself off. Find out what ACCESS1 does after that.",
+    "Run “show errdisable recovery”. It lists every reason for turning a port off and whether the timer for that reason is on. Look for the lines about port security and BPDU Guard.",
+    "Without a timer, a port stays off until somebody turns it off and on again by hand. The timer is enabled separately for each reason, and the interval is the waiting time in seconds."
   ],
   "expected_results": [
     "The symptom is resolved.",

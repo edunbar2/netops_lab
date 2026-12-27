@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Layer 2 Trunking behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The message names a link between two switches. Look at both ends of that trunk, not only the switch that shows the message.",
+    "Run “show interfaces trunk” on DIST1 and ACC1, and compare the “Native vlan” column for the link between them. “show spanning-tree inconsistentports” shows whether a VLAN is blocked because of it.",
+    "Frames of the native VLAN cross a trunk without a VLAN number. The receiving switch puts them into its own native VLAN, so both ends have to use the same one."
   ],
   "expected_results": [
     "The symptom is resolved.",

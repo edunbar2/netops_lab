@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended PBR behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "On COMPA_CORE, a policy can overrule the routing table for traffic that comes from A_PC1. Check where that policy sends the packets.",
+    "On COMPA_CORE, run “show ip policy” to see on which port the policy works, and “show route-map” to see its next hop. Then compare that address with “show ip route connected” and ping it.",
+    "A next hop has to be a neighbor on a directly connected network, and somebody has to have that address. Which addresses do the two edge routers use on their links to COMPA_CORE?"
   ],
   "expected_results": [
     "The symptom is resolved.",

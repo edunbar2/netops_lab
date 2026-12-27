@@ -36,9 +36,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The public address 203.0.113.100 leads to a server in the DMZ. Find out to which one.",
+    "On ASAV1, run “show nat detail” and read the real address behind 203.0.113.100. Then run “ip addr show eth0” on DMZ_WEB and compare.",
+    "An object on the ASA holds the real address of a server, and the translation uses whatever is in it. The access rule names the real address too, so both have to be the same."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

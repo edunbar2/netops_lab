@@ -35,9 +35,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended AAA behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "EDGE1 asks another server to check logins. Find out what happens when that server doesn’t answer.",
+    "On EDGE1, run “show running-config | section aaa” and read the lines for VTY_AUTH from left to right. How many methods are there? Then ping the address of the TACACS+ server.",
+    "The router tries the methods in order, and goes to the next one only if the server doesn’t answer. The user accounts on the router itself are such a method, but only if the list names them."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

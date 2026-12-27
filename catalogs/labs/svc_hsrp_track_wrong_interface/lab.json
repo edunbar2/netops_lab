@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended HSRP behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "DIST1 should give up its role when its link toward the core fails. Find out which link it is really watching.",
+    "On DIST1, run “show track” to see which interface the object follows. Then run “show interfaces description” and compare it with the port that leads to the core.",
+    "A tracked object only reacts to the interface that it names. If that is a different link, the important one can fail without any change in the priority."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -34,9 +34,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "There is a rule for HTTPS, but it never counts a hit. Compare the address in the rule with the addresses in the translation.",
+    "On ASAV1, run “show access-list OUTSIDE_IN” and look at the address and at “hitcnt”. Then run “show nat detail” and see which address is the real one and which is the public one.",
+    "The ASA undoes the translation first and checks the access rules after that. By then, the packet has the real address of the server."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

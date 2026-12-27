@@ -37,9 +37,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Flexible NetFlow behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R1 collects flows, so the counting works. The problem is on the way from R1 to COLLECTOR.",
+    "On R1, run “show flow exporter” and compare the destination address with the address of COLLECTOR. “ip addr show eth0” on COLLECTOR shows it.",
+    "An exporter sends its data and never checks whether anybody receives it. So R1 shows no error, even if the address is wrong."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

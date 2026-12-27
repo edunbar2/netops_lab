@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended QoS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The phone marks its own voice packets. Find out where on the way that mark gets lost, starting at the port to IP_PHONE.",
+    "On ACCESS1, run “show running-config interface” for the port to IP_PHONE and for the port to VIDEO_ENDPOINT. Which kind of line does one have and the other lack?",
+    "Once QoS is on, a switch port resets marks unless it is told to trust them. A phone sends its mark in the VLAN tag of the frame, which is called CoS."
   ],
   "expected_results": [
     "The symptom is resolved.",

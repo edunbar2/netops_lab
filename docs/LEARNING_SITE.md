@@ -92,7 +92,7 @@ Challenge mode opens the three `hints` of `lab.json` one at a time. Each one sug
 2. A command, and what to notice in its output.
 3. The idea that explains it, without the exact fix.
 
-Say “the port to PC1” instead of a port name, because copies of the lab on other devices share the hints.
+Say “the port to PC1” instead of a port name, because copies of the lab on other devices share the hints. `tools/validate_catalog.py` refuses a lab without three hints, and the old sentences that fit any lab.
 
 The steps for Guided mode are in the lab's `walkthrough.md`. See [the authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
 

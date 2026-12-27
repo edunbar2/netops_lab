@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "One receiver side works and the other doesn’t. Compare R2_RECEIVER, which works, with R4_REMOTE.",
+    "Run “show ip igmp groups” on both routers and look for 239.1.1.1 on the port to the receiver.",
+    "Multicast goes only where somebody asked for it. In this lab, the router’s own port asks in place of the PC, so check how that is set up on the side that works."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

@@ -32,9 +32,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended VRF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "USERS and SERVERS both need the shared network 10.30.30.0/24, which is in another VRF. Compare what the two tables know about it.",
+    "On VRF_RTR, run “show running-config | include ip route vrf” and compare the lines for USERS and SERVERS. Which network does only one of them have a route to? After your change, run the command again and check that both have it.",
+    "VRFs don’t see each other’s networks. A static route can build a bridge from one to another, and it is needed in both directions, for the request and for the answer."
   ],
   "expected_results": [
     "The symptom is resolved.",

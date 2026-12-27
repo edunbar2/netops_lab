@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPFv3 behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "R2 and R4 have IPv6 addresses on their link, but R2 finds no neighbor there. Ask whether R2 sends hello messages on that port.",
+    "On R2, run “show ipv6 ospf interface” and compare the port to R4 with the port to R1. Look for the words “No Hellos”.",
+    "A passive interface announces its network but stays silent, so it never finds a neighbor. That is useful on ports to PCs, but not on a link between two routers."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

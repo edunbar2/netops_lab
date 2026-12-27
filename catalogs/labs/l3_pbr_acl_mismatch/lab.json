@@ -33,9 +33,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended PBR behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A policy on COMPA_CORE should send user traffic a special way. Find out whether that policy ever catches a packet.",
+    "Send a ping from A_PC1 to 10.255.10.1. Then run “show route-map” on COMPA_CORE and look at the counter “Policy routing matches”. “show access-lists” shows which source addresses it looks for.",
+    "The policy asks an access list which traffic it applies to. If the source network in that list isn’t the network of A_PC1, all packets just follow the routing table."
   ],
   "expected_results": [
     "The symptom is resolved.",

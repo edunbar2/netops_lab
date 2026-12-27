@@ -37,9 +37,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended DHCP Snooping behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "DHCP snooping has to be turned on in two places: once for the whole device, and once for each VLAN. Check both on ACCESS1.",
+    "Run “show ip dhcp snooping” and find the line that says on which VLANs it is configured. Then run “show vlan brief” and see which VLAN USER_PC is in.",
+    "Turning the feature on for the device protects nothing by itself. Only the VLANs on the list are watched, and both users and phones should be on it."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

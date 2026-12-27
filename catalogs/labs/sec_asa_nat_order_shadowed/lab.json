@@ -34,9 +34,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Trace a connection from DMZ_WEB to 198.51.100.100 on port 443, and note which address it is translated to.",
-    "Compare the sections in show nat detail. The ASA tries manual rules before object rules.",
-    "Among object rules, the ASA tries static rules before dynamic ones."
+    "Two translation rules fit traffic from DMZ_WEB to the outside. Find out which one the ASA takes, and why.",
+    "On ASAV1, run “packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443” and see which address it is translated to. Then run “show nat detail” and note in which section each rule is listed.",
+    "The ASA goes through the sections in order and uses the first rule that fits. Rules that were written by hand are in section 1. Rules inside an object are in section 2, so they come later."
   ],
   "expected_results": [
     "Connections from DMZ_WEB to the outside are translated to 203.0.113.100.",

@@ -29,9 +29,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Python behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The script finds nothing, although the file has serious events. Compare the words that it looks for with the words in the file.",
+    "On AUTO_WS, run “cat /root/lab/scripts/correlate_events.py” and find the line that starts with “if”. Then look at the severity in “cat /root/lab/api/events.json”.",
+    "For Python, “Warning” and “warning” are two different words. Either write the words the way they appear in the file, or turn both into small letters before you compare them."
   ],
   "expected_results": [
     "Structured data validates successfully.",

@@ -39,9 +39,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Check that a local user with privilege 15 exists before you change the VTY lines.",
-    "The order in the method list decides what is tried first. IOS moves to the next method only when the server does not answer, not when it rejects the login.",
-    "Use debug aaa authentication and debug tacacs to watch the fallback."
+    "Before you change any login, make sure that EDGE1 has a user account of its own with level 15, and leave the console as it is. That is your way back in.",
+    "Build the server, then the group, then the two lists, and attach them to the remote login lines last. Test with a new SSH login while “debug aaa authentication” is on. What does the router try first, and how long does it wait?",
+    "The router moves on to the next method only if the server gives no answer. If the server answers and refuses the password, that is final. So a fallback helps in an outage, but it is no second chance."
   ],
   "expected_results": [
     "show tacacs lists LAB-TAC with failed connection attempts after a login.",

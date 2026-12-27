@@ -36,9 +36,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "DIST1 has two links to the core. Find out which one has no OSPF neighbor, and look at the settings of that link only.",
+    "On DIST1, run “show ip ospf neighbor” to see who is missing, and then “show ip ospf interface brief”. Compare the Area column of its interfaces. Run the second command on CORE1 as well.",
+    "Two routers become OSPF neighbors only if both put their shared link into the same area. A setting on the interface wins over a “network” line in the OSPF process."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

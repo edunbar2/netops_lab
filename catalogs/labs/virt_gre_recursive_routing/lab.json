@@ -33,9 +33,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended GRE behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The tunnel comes up and goes down again and again. Before you look at the tunnel itself, ask how HQ reaches the other end of it.",
+    "On HQ, run “show ip route 100.64.0.6” several times and look at the interface that the route uses. “show logging | include TUN” shows the router’s own explanation.",
+    "A tunnel puts packets inside other packets, and those have to travel over the real network. If the way to the far end leads into the tunnel itself, the tunnel can’t work."
   ],
   "expected_results": [
     "HQ_PC and BRANCH_PC can ping each other.",

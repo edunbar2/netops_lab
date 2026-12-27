@@ -31,9 +31,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Syslog behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Only the most serious messages of BR1 arrive. Find out which level BR1 thinks is worth sending.",
+    "Run “show logging” on BR1 and look at the line “Trap logging: level”. Do the same on EDGE1 and DIST1. Then compare it with the level in the message about a lost OSPF neighbor, the number after “OSPF-”.",
+    "Levels go from 0, the most serious, to 7. A device sends the level that is set and all lower numbers. “Critical” is 2, so think about which number has to be included."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

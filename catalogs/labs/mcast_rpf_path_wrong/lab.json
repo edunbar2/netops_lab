@@ -40,9 +40,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "For multicast, a router asks: which port would I use to reach the source? Find out what R2_RECEIVER answers, and whether it’s the path that you expect.",
+    "On R2_RECEIVER, run “show ip rpf 10.120.30.100” and note the interface and the neighbor. Then count the paths in “show ip route 10.120.30.0”. With normal costs there are two equal ones. “show ip ospf interface brief” on R2_RECEIVER and R4_REMOTE shows which cost is unusual.",
+    "The multicast path follows the normal route back to the source. If somebody changes an OSPF cost, the multicast path moves with it, and packets that come in on any other port are dropped."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

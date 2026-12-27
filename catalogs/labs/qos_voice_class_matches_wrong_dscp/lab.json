@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended QoS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Voice packets carry the mark EF. Find out which mark the class for voice on DIST1 is looking for.",
+    "On DIST1, run “show class-map” and compare the match lines of VOICE and VIDEO. Then run “show policy-map interface” and see which class counts packets.",
+    "A class only catches packets with the mark that it names, and everything else falls through to the next class. EF is the usual mark for voice, and AF41 is the usual mark for video."
   ],
   "expected_results": [
     "The symptom is resolved.",

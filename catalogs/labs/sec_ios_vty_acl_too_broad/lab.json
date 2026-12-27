@@ -33,9 +33,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Device Access behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Only the management network should be able to log in to EDGE_R. Find out who may do it now.",
+    "On EDGE_R, run “show running-config | section line vty” to see which list guards remote logins, and then “show access-lists” for its content. Compare it with the network of MGMT_PC.",
+    "The list is attached correctly, so only its content matters. “Any” means every address in the world. Everything that isn’t permitted is refused automatically."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

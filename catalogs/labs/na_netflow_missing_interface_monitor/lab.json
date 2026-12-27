@@ -36,9 +36,9 @@
     "Network Assurance"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Flexible NetFlow behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The record, the exporter and the monitor are all there. Ask where R1 is really looking at traffic.",
+    "On R1, run “show flow interface”. It lists each port that has a monitor, and the direction. Which port do COLLECTOR and its neighbors use to reach R1?",
+    "A monitor counts nothing until it is attached to an interface, and it sees only the traffic of that one. So traffic from the management network is missing if its port isn’t on the list."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

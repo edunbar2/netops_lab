@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended EtherChannel behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The bundle between ACC1 and ACC2 has two ends. The cable is fine, so compare how each end tries to build the bundle.",
+    "Run “show etherchannel summary” on both switches. Compare the Protocol column and the letter after the port. (P) means that the port is in the bundle, and other letters mean that it isn’t.",
+    "With LACP, the two switches talk to each other before they build a bundle. If one end is fixed to “on”, it sends no LACP messages, and the other end waits for an answer that never comes."
   ],
   "expected_results": [
     "The symptom is resolved.",

@@ -37,9 +37,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Port Security behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The rule itself is fine. The question is what the port to USER_PC does when somebody breaks it.",
+    "On ACCESS1, run “show port-security interface” with the name of the port to USER_PC, and read the line “Violation Mode”. Compare it with what the ticket asks for.",
+    "There are three reactions. Shutdown turns the whole port off, restrict drops the unknown device and counts it, and protect drops it silently. If nothing is configured, the strictest one is used."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

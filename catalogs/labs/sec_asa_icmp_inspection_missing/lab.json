@@ -35,9 +35,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ASAv behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Web traffic comes back but a ping doesn’t. Find out why the firewall treats the two answers differently.",
+    "On ASAV1, run “show service-policy” and read the list of protocols that are inspected. Is ICMP, the protocol of ping, on it? Ping OUTSIDE_CLIENT from USER_PC to test it.",
+    "For TCP, the ASA always remembers who started a connection and lets the answers back in. For ping, it does so only if it is told to inspect that protocol."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

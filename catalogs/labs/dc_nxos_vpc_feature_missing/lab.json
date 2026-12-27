@@ -32,9 +32,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended NX-OS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "On a Nexus switch, many functions are off until you turn them on. Compare which ones run on NX1 and on NX2.",
+    "Run “show feature | include vpc” on both switches. Then try “show vpc brief” on both. What does NX1 say?",
+    "As long as a feature is off, the switch doesn’t know its commands and refuses them. So after you turn it on, check with “show running-config vpc” whether the settings are there, and compare them with NX2."
   ],
   "expected_results": [
     "The symptom is resolved.",

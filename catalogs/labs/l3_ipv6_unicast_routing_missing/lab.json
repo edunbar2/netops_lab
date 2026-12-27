@@ -37,9 +37,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended IPv6 behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "IPv4 works on R3, so its cables and ports are fine. Compare what R3 does with IPv6 with what the other routers do.",
+    "Run “show ipv6 ospf neighbor” on R1. R3 is missing there. Then run “show running-config | include ^ipv6” on R1 and on R3. It shows the IPv6 lines for the whole router. Which line does only R1 have?",
+    "A Cisco router can have IPv6 addresses and still not forward IPv6 for others. That has to be turned on once for the whole router. The router may refuse OSPFv3 commands before that, so check afterwards that they are there."
   ],
   "expected_results": [
     "The symptom is resolved.",

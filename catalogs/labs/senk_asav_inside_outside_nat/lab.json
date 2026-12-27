@@ -42,9 +42,9 @@
     "NetOps Labs does not push ASAv configurations. Paste endpoint_setup/ASAV1.sh into the ASAv console before you start."
   ],
   "hints": [
-    "Validate interface roles (inside/outside) before NAT configuration.",
-    "Confirm object network subnet mask accuracy; /24 vs /25 mistakes are common.",
-    "Generate traffic before checking xlate/conn tables."
+    "Check the sides first: which port of ASAV1 is inside, which is outside, and what are their addresses? Every rule that you write uses these names.",
+    "Use “show nameif” and “show ip address” for that. After you add the rule, ping 198.51.100.100 from USER_PC and look at “show xlate” right away, because entries disappear when the traffic stops.",
+    "Private addresses can’t be answered from the internet. With dynamic translation, all inside machines share the outside address of the firewall. The network object decides which machines that covers, so check its mask."
   ],
   "expected_results": [
     "USER_PC can ping 198.51.100.100.",

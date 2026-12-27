@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended QoS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "A PC can mark its own packets as important. Check whether ACCESS1 believes such a mark when it comes from USER_PC.",
+    "On ACCESS1, run “show running-config interface” for the port to USER_PC and for the port to IP_PHONE. Compare the lines that start with “mls qos”. Which devices should be believed?",
+    "The trust boundary is the point from which marks count as true. A phone that you manage can be inside it. A user’s PC should be outside, so its marks are set back to zero."
   ],
   "expected_results": [
     "The symptom is resolved.",

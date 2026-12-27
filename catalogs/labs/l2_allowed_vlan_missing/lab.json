@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Layer 2 Trunking behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "PC2 is in VLAN 20. Follow that VLAN from ACC2 toward DIST2, link by link, and find the place where it isn’t carried.",
+    "Run “show interfaces trunk” on DIST2 and on ACC2. Compare the “Vlans allowed on trunk” lists for the two ends of the same cable. Which number is on one side only?",
+    "A trunk carries only the VLANs on its allowed list, and both ends need the same list. The network has a second path between the access switches, so a ping can still work while this link is wrong."
   ],
   "expected_results": [
     "The symptom is resolved.",

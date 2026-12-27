@@ -31,9 +31,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended JSON behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "No tool can load the list of devices, so the file itself may be damaged. Let Python show you where.",
+    "On AUTO_WS, run “python3 -m json.tool /root/lab/api/devices.json”. The error names a line and a column. Look at that place and just before it with “cat -n”.",
+    "In JSON, a comma stands only between two items. After the last item of a list or an object, the closing bracket has to come next."
   ],
   "expected_results": [
     "Structured data validates successfully.",

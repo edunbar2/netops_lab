@@ -34,9 +34,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended OSPF behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The two routers can ping each other but don’t become neighbors. Compare the OSPF settings on both ends of the link between R1_ABR and R2_AREA0.",
+    "On both routers, run “show ip ospf interface” and look at the authentication lines for that port. Then run “show running-config interface” with the port’s name. Compare the key number and the key itself.",
+    "With authentication, a router ignores every OSPF message that isn’t signed with the same key. The type, the number and the key all have to be the same on both ends."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

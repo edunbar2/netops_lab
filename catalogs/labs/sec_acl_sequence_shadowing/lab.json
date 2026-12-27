@@ -32,9 +32,9 @@
     "Security"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended ACLs behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "An access list on CORE1 has a line that permits HTTPS to the server. Find out whether a packet ever gets as far as that line.",
+    "On CORE1, run “show access-lists USER_TO_SERVER” and read it from the top. Take a packet from 10.80.10.100 to 10.80.20.100 on port 443, and stop at the first line that fits.",
+    "The first line that fits decides, and the rest isn’t read. So the narrow lines have to come before the broad ones. The numbers at the start of the lines let you remove or insert a single one."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

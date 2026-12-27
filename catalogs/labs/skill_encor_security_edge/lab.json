@@ -34,9 +34,9 @@
     "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
   ],
   "hints": [
-    "The ASA checks access lists against the real address of a server, also when static NAT publishes it.",
-    "Confirm access-group placement before rewriting ACLs.",
-    "Separate IOS management-plane policy from ASA data-plane policy."
+    "Two devices have two different jobs. EDGE_R controls who may manage it and what users may send out. ASAV1 controls what comes in from the internet. Do one device at a time.",
+    "On EDGE_R, check with “show access-lists” and “show running-config | section line vty”. On ASAV1, use “packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443” to see every step that a packet goes through.",
+    "Every rule needs two things: the right content, and a place where it is applied. On the ASA, also remember that access rules look at the real address of a server, not at its public one."
   ],
   "expected_results": [
     "IOS management access is limited to the management subnet.",

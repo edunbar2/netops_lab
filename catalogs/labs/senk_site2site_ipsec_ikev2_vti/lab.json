@@ -40,9 +40,9 @@
   ],
   "prerequisites": [],
   "hints": [
-    "Use placeholder pre-shared keys such as <ipsec-key>; never write real secrets into the lab.",
-    "Verify underlay reachability between tunnel endpoints before troubleshooting IKEv2.",
-    "Check show crypto ikev2 sa and show crypto ipsec sa after sending interesting traffic across the routed VTI."
+    "The tunnel runs across the provider, so check the road first. From COMPB_EDGE1, ping 198.51.100.14, the outside address of BRANCH2.",
+    "Build the same settings on both routers, and then send traffic between B_PC1 and BR2_PC. “show crypto ikev2 sa” should say READY. After that, both packet counters in “show crypto ipsec sa” should rise.",
+    "The two routers first agree on how to trust each other, which is IKEv2, and then on how to encrypt, which is IPsec. Every algorithm and the key have to match. The static route decides which traffic uses the tunnel."
   ],
   "expected_results": [
     "The IKEv2 SA is in the READY state on both routers.",

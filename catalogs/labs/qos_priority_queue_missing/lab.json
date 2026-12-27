@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended QoS behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "Voice reaches the right class, so the sorting works. Look at what the policy on DIST1 then does with that class.",
+    "On DIST1, run “show policy-map WAN-EDGE-OUT” and compare the line under class VOICE with the lines under the other classes. Does voice get anything that they don’t?",
+    "A guaranteed share of bandwidth doesn’t mean that a packet is sent first. Voice needs a queue that is always emptied before the others, because a late voice packet is useless."
   ],
   "expected_results": [
     "The symptom is resolved.",

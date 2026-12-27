@@ -38,9 +38,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the symptom and confirm the failure with the listed verification commands.",
-    "Compare the intended Multicast behavior against the running configuration on the named device.",
-    "Check interface status, addressing, routing/control-plane state, and policy attachment before changing configuration."
+    "The core is fine, but traffic never gets into it. Look at the place where it enters: the port of R3_SOURCE toward SOURCE_A.",
+    "On R3_SOURCE, run “show ip pim interface” and check which ports are listed. Then run “ping -t 10 239.1.1.1” on SOURCE_A, and look at “show ip mroute 239.1.1.1” on R3_SOURCE. The -t 10 lets the packets cross several routers. Without it, they stop at the first one.",
+    "The router next to the source has to pick up the packets and tell the rendezvous point about them. It does that only on ports where PIM runs."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

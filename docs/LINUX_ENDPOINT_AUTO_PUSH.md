@@ -32,7 +32,7 @@ endpoint_push_logs/
 Alpine:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type alpine \
@@ -45,7 +45,7 @@ python3 ./gns3_ccnp_lab_generator.py \
 RHEL9:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type rhel9 \

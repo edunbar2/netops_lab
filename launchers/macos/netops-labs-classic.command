@@ -17,13 +17,13 @@ else
   exit 1
 fi
 
-if [[ ! -f "$APP_DIR/gns3_ccnp_lab_gui.py" ]]; then
-  echo "Could not find gns3_ccnp_lab_gui.py in: $APP_DIR"
+if [[ ! -d "$APP_DIR/legacy_tk" ]]; then
+  echo "Could not find legacy_tk in: $APP_DIR"
   read -r -p "Press Enter to close..."
   exit 1
 fi
 
-"$PYTHON" "$APP_DIR/gns3_ccnp_lab_gui.py" "$@"
+"$PYTHON" -m legacy_tk "$@"
 APP_RC=$?
 if [[ $APP_RC -ne 0 ]]; then
   echo

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased - Code reorganization
+
+What the app does is unchanged. The code moved from three large files into directories by function:
+
+- `netops_labs/`: the generator (`catalog`, `gns3`, `consoles`, `labs`, `workspace`) and the desktop window (`desktop`).
+- `legacy_tk/`: the older Tk window.
+- `launchers/`: one set of start files each for macOS, Linux and Windows.
+- `install/`: first-run setup and the requirements files.
+- `tools/`: catalog checks and package builds. The former `scripts/` directory is gone, and its `validate_catalog.py` is now `tools/audit_catalog_filters.py`.
+- Start the generator with `python3 -m netops_labs`, the desktop window with `python3 -m netops_labs.desktop`, and the Tk window with `python3 -m legacy_tk`. The old `gns3_ccnp_lab_*.py` files are gone. Existing settings files keep working.
+
 ## Unreleased - Guided build labs
 
 - Gave all 25 guided build labs a starting state without the feature, a separate finished state for the answer key, and a specific walkthrough.

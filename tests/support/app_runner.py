@@ -32,8 +32,8 @@ def load_catalog(app_dir: Path) -> Dict[str, Any]:
 
 
 def command_line(app_dir: Path) -> List[str]:
-    if (app_dir / "netops_labs" / "cli.py").exists():
-        return [sys.executable, "-m", "netops_labs.cli"]
+    if (app_dir / "netops_labs" / "__main__.py").exists():
+        return [sys.executable, "-m", "netops_labs"]
     return [sys.executable, "gns3_ccnp_lab_generator.py"]
 
 

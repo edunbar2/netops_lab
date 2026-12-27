@@ -15,7 +15,7 @@ RHEL9
 Use VPCS when you want the simplest endpoint auto-push behavior:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type vpcs \
@@ -37,7 +37,7 @@ Alpine and RHEL9 endpoint setup is now supported through Linux shell console pus
 Example:
 
 ```bash
-python3 ./gns3_ccnp_lab_generator.py \
+python3 -m netops_labs \
   --server http://gns3.example.local \
   --scenario skill_encor_eigrp_advanced \
   --host-type alpine \

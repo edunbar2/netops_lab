@@ -7,7 +7,7 @@ They are designed to assess whether the learner can build a working configuratio
 ## Current study plan
 
 ```bash
-./gns3_ccnp_lab_generator.py --list-study-plan skill-checks
+python3 -m netops_labs --list-study-plan skill-checks
 ```
 
 ## Included skill checks
@@ -66,7 +66,7 @@ The starter/faulty generated configs are intentionally incomplete and are the co
 0.18.0 adds a dedicated ENCOR skill-check plan:
 
 ```bash
-./gns3_ccnp_lab_generator.py --list-study-plan encor-skill-checks
+python3 -m netops_labs --list-study-plan encor-skill-checks
 ```
 
 New ENCOR checks:

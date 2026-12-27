@@ -35,7 +35,7 @@ def require_server_url(args: argparse.Namespace) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate fully modular CCNP ENCOR troubleshooting GNS3 labs.")
+    parser = argparse.ArgumentParser(prog="netops-lab-generator", description="Generate fully modular CCNP ENCOR troubleshooting GNS3 labs.")
     parser.add_argument("--version", action="store_true", help="Print application version and exit.")
     parser.add_argument("--server", default=None, help="GNS3 server URL. Can also be set in config/app_config.local.json or GNS3_SERVER.")
     parser.add_argument("--config", default=None, help="Path to app config JSON. Default search: config/app_config.local.json.")
@@ -218,7 +218,3 @@ def main() -> int:
     scenario_id, scenario = choose_scenario(catalog, args)
     build_project(args, catalog, env, scenario_id, scenario)
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

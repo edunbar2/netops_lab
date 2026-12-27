@@ -19,7 +19,7 @@ On tag builds, the workflow uploads all artifacts to the GitHub release as relea
 Install runtime and build dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r install/requirements.txt
 python -m pip install -r packaging/requirements-build.txt
 ```
 

@@ -22,7 +22,8 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-APP_VERSION = "4.0.1"
+from netops_labs.paths import APP_DIR, DEFAULT_CATALOG
+from netops_labs.version import APP_VERSION
 
 try:
     import tkinter as tk
@@ -41,9 +42,7 @@ except Exception:
     Y = "y"
 
 
-APP_DIR = Path(__file__).resolve().parent
-DEFAULT_CATALOG = APP_DIR / "catalogs" / "ccnp_encor_lab_catalog.json"
-DEFAULT_GENERATOR = APP_DIR / "gns3_ccnp_lab_generator.py"
+DEFAULT_GENERATOR = "netops_labs"
 SETTINGS_FILE = APP_DIR / "config" / "app_config.local.json"
 EXAMPLE_SETTINGS_FILE = APP_DIR / "config" / "app_config.example.json"
 
@@ -300,7 +299,7 @@ class LabGeneratorGUI:
 
         self.theme_name = tk.StringVar(value=normalize_theme_name(self.settings.get("theme", "darkly")))
         self.catalog_path = tk.StringVar(value=self.settings.get("catalog_path", str(DEFAULT_CATALOG)))
-        self.generator_path = tk.StringVar(value=self.settings.get("generator_path", str(DEFAULT_GENERATOR)))
+        self.generator_path = tk.StringVar(value=self.settings.get("generator_path", DEFAULT_GENERATOR))
         self.output_dir = tk.StringVar(value=self.settings.get("output_dir", str(APP_DIR / "generated_labs")))
         self.server_url = tk.StringVar(value=self.settings.get("gns3_server", self.settings.get("server_url", "")))
         self.host_type = tk.StringVar(value=self.settings.get("host_type", "alpine"))
@@ -1233,12 +1232,18 @@ Node names
 
     # ---------- Command execution ----------
 
-    def base_command(self) -> List[str]:
-        generator = Path(self.generator_path.get())
+    def generator_command(self) -> List[str]:
+        """Return the start of the command, using a custom generator script if one is set."""
         python_exe = sys.executable or "python3"
+        custom_generator = APP_DIR / self.generator_path.get().strip()
+        if custom_generator.is_file():
+            return [python_exe, str(custom_generator)]
+        # Older settings name a generator script that no longer exists.
+        return [python_exe, "-m", "netops_labs"]
+
+    def base_command(self) -> List[str]:
         cmd = [
-            python_exe,
-            str(generator),
+            *self.generator_command(),
             "--server", self.server_url.get().strip(),
             "--config", str(SETTINGS_FILE),
             "--catalog", self.catalog_path.get().strip(),
@@ -1397,8 +1402,7 @@ Collect verification: {'yes' if self.verify.get() else 'no'}
 
     def run_qa_report(self) -> None:
         cmd = [
-            sys.executable,
-            self.generator_path.get().strip(),
+            *self.generator_command(),
             "--catalog", self.catalog_path.get().strip(),
             "--qa-report",
         ]
@@ -1534,7 +1538,3 @@ def main() -> None:
         root = tk.Tk()
     _app = LabGeneratorGUI(root)
     root.mainloop()
-
-
-if __name__ == "__main__":
-    main()

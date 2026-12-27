@@ -4,13 +4,13 @@
 The 3.0 alpha line uses the PySide6/Qt GUI as the primary interface. Start it with:
 
 ```bash
-python3 gns3_ccnp_lab_gui_qt.py
+python3 -m netops_labs.desktop
 ```
 
 The legacy Tk GUI remains available during the transition:
 
 ```bash
-python3 gns3_ccnp_lab_gui.py
+python3 -m legacy_tk
 ```
 
 The Qt GUI is intended to become the foundation for guided learning, richer Lab Workspace views, topology-map tables, config inspection, validation reporting, and future side-by-side config comparison.
@@ -24,7 +24,7 @@ The Qt GUI is intended to become the foundation for guided learning, richer Lab 
 Run:
 
 ```bash
-python3 scripts/setup_environment.py
+python3 install/setup_environment.py
 ```
 
 The script asks for:
@@ -76,7 +76,7 @@ Then update template IDs and settings to match your GNS3 server.
 If you only want to discover templates and generate override mappings:
 
 ```bash
-python3 scripts/discover_gns3_templates.py \
+python3 install/discover_gns3_templates.py \
   --server http://your-gns3-server \
   --out-dir .
 ```
@@ -84,7 +84,7 @@ python3 scripts/discover_gns3_templates.py \
 Then:
 
 ```bash
-python3 scripts/generate_template_mapping.py \
+python3 install/generate_template_mapping.py \
   --templates local_templates_raw.json \
   --out config/template_overrides.local.json
 ```
@@ -94,7 +94,7 @@ The mapping script creates `config/template_overrides.local.json`; you do not ne
 ## Print lab requirements
 
 ```bash
-python3 scripts/print_lab_requirements.py \
+python3 tools/print_lab_requirements.py \
   --catalog catalogs/ccnp_encor_lab_catalog.json \
   --scenario ccna_ip_static_route_missing
 ```
@@ -102,7 +102,7 @@ python3 scripts/print_lab_requirements.py \
 ## Check environment readiness
 
 ```bash
-python3 scripts/check_environment_readiness.py \
+python3 install/check_environment_readiness.py \
   --catalog catalogs/ccnp_encor_lab_catalog.json \
   --template-overrides config/template_overrides.local.json
 ```
@@ -138,9 +138,9 @@ The setup helper now lists the expanded GUI theme set in numbered columns. Users
 
 ## 1.7.1 setup, themes, and validation
 
-Use `scripts/setup_environment.py` for first-run configuration. The script displays the curated 1.7 theme list in numbered columns and accepts either a number or theme name.
+Use `install/setup_environment.py` for first-run configuration. The script displays the curated 1.7 theme list in numbered columns and accepts either a number or theme name.
 
-The GUI Settings tab also includes **Validate Catalog**, which runs `scripts/validate_catalog.py` against the selected catalog before a release or local catalog edit.
+The GUI Settings tab also includes **Validate Catalog**, which runs `tools/audit_catalog_filters.py` against the selected catalog before a release or local catalog edit.
 
 
 ## 1.7.1 generated learner artifacts
@@ -159,7 +159,7 @@ The GUI now applies the selected installer/setup theme during startup, including
 The recommended first-run path is now the root-level installer:
 
 ```bash
-python3 install.py
+python3 install/install.py
 ```
 
 The installer can install Python requirements, run the setup wizard, create `config/app_config.local.json`, discover templates from the configured GNS3 server, create `config/template_overrides.local.json`, run the readiness check, and optionally launch the GUI.
@@ -167,14 +167,14 @@ The installer can install Python requirements, run the setup wizard, create `con
 For non-interactive or scripted use:
 
 ```bash
-python3 install.py --server http://localhost:3080 --host-type alpine --theme darkly --yes
+python3 install/install.py --server http://localhost:3080 --host-type alpine --theme darkly --yes
 ```
 
 Endpoint push is now enabled by default. Normal generation starts nodes, pushes Cisco device configs, and pushes supported endpoint configs where a console driver exists. To generate endpoint setup files without pushing them automatically, use either spelling:
 
 ```bash
-python3 gns3_ccnp_lab_generator.py --scenario <scenario_id> --no-push-endpoints
-python3 gns3_ccnp_lab_generator.py --scenario <scenario_id> --skip-endpoints
+python3 -m netops_labs --scenario <scenario_id> --no-push-endpoints
+python3 -m netops_labs --scenario <scenario_id> --skip-endpoints
 ```
 
 ## 1.8.0 readiness and generation feedback
@@ -195,7 +195,7 @@ The workspace also includes a read-only config viewer. Use the config set select
 
 Blank topology generation remains available for advanced users under **Advanced Tools**. Blank topology output now includes `topology_map.md`, `generation_summary.md`, and `metadata.json`, but does not pretend to be a guided troubleshooting lab.
 
-The Settings area includes **Audit Labs**, which runs `scripts/audit_labs.py` to check catalog/topology/interface consistency without contacting GNS3.
+The Settings area includes **Audit Labs**, which runs `tools/audit_labs.py` to check catalog/topology/interface consistency without contacting GNS3.
 
 
 ## 3.0 alpha4 lifecycle highlights

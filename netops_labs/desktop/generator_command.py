@@ -30,4 +30,4 @@ def generator_command() -> List[str]:
     packaged_generator = packaged_generator_path()
     if packaged_generator:
         return [str(packaged_generator)]
-    return [sys.executable, "-u", "-m", "netops_labs.cli"]
+    return [sys.executable, "-u", "-m", "netops_labs"]

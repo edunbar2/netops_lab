@@ -165,18 +165,20 @@ def create_app(
     def unknown_api_path(path: str) -> None:
         raise HTTPException(404, f"There is nothing at /api/{path}.")
 
+    # Requests only choose from this list. A path that someone sends never reaches the disk.
+    pages = {file.relative_to(pages_dir).as_posix(): file for file in pages_dir.rglob("*") if file.is_file()}
+
     @app.get("/{path:path}", include_in_schema=False)
     def read_page(path: str) -> Response:
         """Serve the built site. Its pages are all drawn by index.html."""
-        root = pages_dir.resolve()
-        file = (root / path).resolve()
-        if path and file.is_relative_to(root) and file.is_file():
-            # Files under _app/immutable have their version in their name.
-            keep = "public, max-age=31536000, immutable" if "/immutable/" in f"/{path}" else "no-cache"
-            return FileResponse(file, headers={"cache-control": keep})
-        if (root / "index.html").is_file():
-            return FileResponse(root / "index.html", headers={"cache-control": "no-cache"})
-        return PlainTextResponse("The site has not been built yet. Run 'npm ci' and 'npm run build' in web/.", 503)
+        file = pages.get(path) or pages.get("index.html")
+        if file is None:
+            return PlainTextResponse(
+                "The site has not been built yet. Run 'npm ci' and 'npm run build' in web/, then start it again.", 503
+            )
+        # Files under _app/immutable have their version in their name.
+        keep = "public, max-age=31536000, immutable" if path.startswith("_app/immutable/") and path in pages else "no-cache"
+        return FileResponse(file, headers={"cache-control": keep})
 
     return app
 

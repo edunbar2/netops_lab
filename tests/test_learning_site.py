@@ -241,13 +241,34 @@ class PagesTests(SiteTestCase):
             with self.subTest(path):
                 self.assertEqual(client.get(f"/api/{path}").status_code, 404)
 
+    def test_explains_that_the_site_is_not_built(self):
+        self.assertEqual(self.open_site().get("/").status_code, 503)
+
     def test_serves_the_built_site_and_nothing_next_to_it(self):
+        build = self.folder / "build"
+        (build / "_app" / "immutable").mkdir(parents=True)
+        (build / "index.html").write_text("the site", encoding="utf-8")
+        (build / "_app" / "immutable" / "page.1.js").write_text("code", encoding="utf-8")
+        (self.folder / "secret.txt").write_text("secret", encoding="utf-8")
         client = self.open_site()
-        self.assertEqual(client.get("/").status_code, 503)
-        (self.folder / "build").mkdir()
-        (self.folder / "build" / "index.html").write_text("the site", encoding="utf-8")
-        self.assertEqual(client.get("/tracks/ccna-foundations").text, "the site")
-        self.assertEqual(client.get("/..%2flearning.sqlite3").text, "the site")
+
+        script = client.get("/_app/immutable/page.1.js")
+        self.assertEqual(script.text, "code")
+        self.assertIn("immutable", script.headers["cache-control"])
+        secret = (self.folder / "secret.txt").as_posix()
+        for path in (
+            "tracks/ccna-foundations",
+            "..%2fsecret.txt",
+            "%2e%2e%2fsecret.txt",
+            "_app%2f..%2f..%2fsecret.txt",
+            "..%5csecret.txt",
+            secret.replace("/", "%2f"),
+            "%2f" + secret.replace("/", "%2f"),
+            "a%00b",
+        ):
+            with self.subTest(path):
+                answer = client.get(f"/{path}")
+                self.assertEqual((answer.status_code, answer.text), (200, "the site"))
 
     def test_other_websites_cannot_use_the_service(self):
         client = self.open_site()

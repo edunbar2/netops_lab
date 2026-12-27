@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r install/requirements-web.txt httpx
+          python -m pip install -r install/requirements.txt -r install/requirements-web.txt httpx
 
       - name: Validate catalog metadata (strict)
         run: python tools/validate_catalog.py --strict

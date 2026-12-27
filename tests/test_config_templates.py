@@ -263,6 +263,19 @@ class RenderedConfigTests(unittest.TestCase):
                 )
                 self.assertEqual(applied, ["10.80.10.1"], scenario_id)
 
+    def test_switch_global_commands_leave_interface_mode(self):
+        for scenario_id, states in self.labs.items():
+            nodes = self.catalog["topologies"][self.catalog["scenarios"][scenario_id]["topology"]]["nodes"]
+            for configs in states:
+                for device, config in configs.items():
+                    if nodes[device].get("config_template") != "ios_l2_switch_campus.j2":
+                        continue
+                    for match in re.finditer(r"^ip dhcp snooping$", config, re.MULTILINE):
+                        before = config[: match.start()]
+                        self.assertGreater(
+                            before.rfind("\nexit\n"), before.rfind("\ninterface "), f"{scenario_id} {device}"
+                        )
+
 
 if __name__ == "__main__":
     unittest.main()

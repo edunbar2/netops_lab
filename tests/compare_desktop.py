@@ -25,7 +25,9 @@ from support.fake_gns3 import FakeGns3Server  # noqa: E402
 
 APP_DIR = Path(__file__).resolve().parents[1]
 FIRST_PORT = 38080
-NOT_COPIED = shutil.ignore_patterns(".git", ".venv", "build", "dist", "generated_labs", "__pycache__", "*.local.json")
+NOT_COPIED = shutil.ignore_patterns(
+    ".git", ".venv", "build", "dist", "data", "generated_labs", "node_modules", "__pycache__", "*.local.json"
+)
 
 
 def run_tour(app_dir: Path, folder: Path) -> Tuple[List[Dict[str, Any]], List[Any], Dict[str, bytes]]:

@@ -56,6 +56,7 @@ def create_nodes(
         template_key = resolve_node_template_key(node, host_type)
         if template_key not in catalog["templates"]:
             raise SystemExit(f"Unknown template key {template_key!r} for node {name}")
+        progress.device(name, "creating")
         progress.detail(f"Creating node {name} from template {template_key}")
         template = catalog["templates"][template_key]
         created_nodes[name] = create_node(server_url, project_id, name, template, int(node["x"]), int(node["y"]))
@@ -92,6 +93,7 @@ def create_links(
 def start_nodes(server_url: str, project_id: str, created_nodes: Dict[str, Any], progress: ProgressReporter) -> None:
     progress.step(f"Starting {len(created_nodes)} GNS3 node(s)")
     for name, node in created_nodes.items():
+        progress.device(name, "starting")
         progress.detail(f"Starting {name}")
         try:
             start_node(server_url, project_id, node["node_id"])

@@ -6,7 +6,7 @@ import asyncio
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
@@ -18,6 +18,7 @@ from netops_labs.consoles.telnet import (
     wait_for_console_port,
     write_line,
 )
+from netops_labs.labs.progress import ProgressReporter
 
 
 async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: int = 240) -> str:
@@ -143,9 +144,11 @@ def push_cisco_configs(
     out_dir: Path,
     timeout: int,
     server_url: str,
+    progress: Optional[ProgressReporter] = None,
 ) -> List[str]:
     """Push each device's config and return the problems found, as lines to show the user."""
     require_telnetlib3()
+    progress = progress or ProgressReporter(1)
     problems: List[str] = []
     push_dir = out_dir / project_name / "push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
@@ -163,6 +166,7 @@ def push_cisco_configs(
             continue
 
         print(f"Pushing config to {device} at {host}:{port}")
+        progress.device(device, "configuring")
         try:
             wait_for_console_port(host, port, timeout)
             log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout))
@@ -171,10 +175,12 @@ def push_cisco_configs(
             console_log = getattr(exc, "console_log", "")
             (push_dir / f"{device}_push.log").write_text(console_log, encoding="utf-8", errors="ignore")
             problems.append(f"{device}: the config was not pushed completely. {exc}")
+            progress.device(device, "problem")
             continue
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")
         rejected = find_rejected_commands(log)
         if rejected:
             print(f"{device} rejected {len(rejected)} command(s)")
         problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)
+        progress.device(device, "problem" if rejected else "ready")
     return problems

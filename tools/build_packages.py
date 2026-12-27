@@ -324,7 +324,7 @@ def create_portable_zip(gui_bundle: Path, version: str) -> Path:
 
 def create_source_zip(version: str) -> Path:
     output = RELEASE_DIR / f"NetOpsLabs-{version}-source.zip"
-    exclude_dirs = {".git", ".venv", "__pycache__", "build", "dist", "generated_labs"}
+    exclude_dirs = {".git", ".venv", "__pycache__", "build", "dist", "generated_labs", "data", "node_modules", ".svelte-kit"}
     exclude_files = {"config/app_config.local.json", "config/template_overrides.local.json"}
     exclude_suffixes = {".pyc", ".pyo"}
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:

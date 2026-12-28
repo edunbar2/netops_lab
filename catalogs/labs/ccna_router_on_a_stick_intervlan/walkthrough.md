@@ -36,7 +36,7 @@ All three VLANs are active.
 
 ## Build the trunk
 
-On SW1 Ethernet0/0, set dot1q encapsulation, set trunk mode, and allow only VLANs 10, 20 and 99.
+On SW1 Ethernet0/0, set dot1q encapsulation, set trunk mode, and allow only VLANs 10, 20 and 99. The port can take up to a minute to come up again, and until then the trunk list is empty.
 
 On SW1:
 
@@ -79,7 +79,7 @@ Ethernet0/1 is in VLANs 10 and 20, and Ethernet0/2 is in VLAN 99.
 
 ## Test each gateway
 
-Ping the local gateway from each PC before you test between VLANs.
+Wait about a minute after the last change, so that spanning tree opens the ports. Then ping the local gateway from each PC before you test between VLANs.
 
 On USER_PC:
 

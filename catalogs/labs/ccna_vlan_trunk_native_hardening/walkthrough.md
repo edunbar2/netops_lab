@@ -45,7 +45,7 @@ Gi0/3 on the DIST switches and Gi0/0 on the ACC switches are trunking.
 
 ## Set the native VLAN
 
-Set native VLAN 999 on both ends of each new trunk. You may see native VLAN mismatch messages until the second end is done.
+Set native VLAN 999 on both ends of each new trunk. Until the second end is done, you may see spanning tree messages about an inconsistent VLAN, and the port is blocked. It is unblocked when both ends match.
 
 On DIST1, DIST2, ACC1, ACC2:
 
@@ -56,7 +56,7 @@ show logging
 
 ### What you should see
 
-Both ends of each trunk show native VLAN 999 and no new mismatch messages appear.
+Both ends of each trunk show native VLAN 999 and no new spanning tree messages about an inconsistent VLAN appear.
 
 ## Restrict the allowed VLANs
 

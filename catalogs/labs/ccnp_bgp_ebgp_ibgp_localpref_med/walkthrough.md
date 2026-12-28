@@ -70,7 +70,7 @@ ISP1 and ISP2 receive the prefix.
 
 ## Set local preference
 
-Create an inbound route map for each ISP neighbor: 200 on COMPA_EDGE1 and 100 on COMPA_EDGE2. Request a route refresh to apply it. The new value can take about 20 seconds to show, so repeat the second command if you still see the old one.
+Create an inbound route map for each ISP neighbor: 200 on COMPA_EDGE1 and 100 on COMPA_EDGE2. Request a route refresh to apply it. The new value can take up to a minute to show, so repeat the second command if you still see the old one.
 
 On COMPA_EDGE1, COMPA_EDGE2:
 

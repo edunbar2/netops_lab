@@ -44,3 +44,5 @@ row says what that lab is to explain.
 `ccna_na_access_vlan_wrong` was written first, as the sample of the style. Once the two labs above are written,
 shorten what it repeats from them. What is new in it: VLANs on a switch port, `show interfaces status`,
 the `| include` filter, `show vlan brief`, `switchport access vlan`.
+
+Recordings that a walkthrough is written from are kept in `docs/recordings/`.

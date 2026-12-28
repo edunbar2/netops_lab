@@ -115,11 +115,11 @@ show ip route
 From `show ip interface brief`, leaving out the unused ports between `Ethernet0/2` and `Loopback0`:
 
 ```text
-Interface              IP-Address      OK? Method Status                Protocol
-Ethernet0/0            10.12.12.1      YES manual administratively down down
-Ethernet0/1            192.168.10.1    YES manual up                    up
-Ethernet0/2            unassigned      YES NVRAM  administratively down down
-Loopback0              1.1.1.1         YES manual up                    up
+Interface    IP-Address    Status                 Protocol
+Ethernet0/0  10.12.12.1    administratively down  down
+Ethernet0/1  192.168.10.1  up                     up
+Ethernet0/2  unassigned    administratively down  down
+Loopback0    1.1.1.1       up                     up
 ```
 
 - `Status` is the state of the port itself (power, cable, or whether someone turned it off).
@@ -196,11 +196,8 @@ The prompt changes as you move down the levels and then returns to `R1#`:
 ```text
 R1#configure terminal
 Enter configuration commands, one per line.  End with CNTL/Z.
-R1(config)#
 R1(config)#interface Ethernet0/0
-R1(config-if)#
 R1(config-if)#no shutdown
-R1(config-if)#
 R1(config-if)#end
 R1#
 ```
@@ -247,11 +244,11 @@ ping 10.12.12.2
 From `show ip interface brief`, leaving out the unused ports between `Ethernet0/2` and `Loopback0`:
 
 ```text
-Interface              IP-Address      OK? Method Status                Protocol
-Ethernet0/0            10.12.12.1      YES manual up                    up
-Ethernet0/1            192.168.10.1    YES manual up                    up
-Ethernet0/2            unassigned      YES NVRAM  administratively down down
-Loopback0              1.1.1.1         YES manual up                    up
+Interface    IP-Address    Status                 Protocol
+Ethernet0/0  10.12.12.1    up                     up
+Ethernet0/1  192.168.10.1  up                     up
+Ethernet0/2  unassigned    administratively down  down
+Loopback0    1.1.1.1       up                     up
 ```
 
 `Ethernet0/0` now shows `up` in both `Status` and `Protocol`.

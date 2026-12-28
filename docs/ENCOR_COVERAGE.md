@@ -288,7 +288,6 @@ DAI trust missing on uplink
 Port security maximum too low
 Port security violation mode shutdown
 BPDU Guard missing on access port
-Storm control missing
 Errdisable recovery missing
 HSRP tracks wrong interface
 HSRP decrement too low

@@ -545,7 +545,9 @@ class MyTracksTests(SiteTestCase):
         client = self.open_site()
         session = self.start_without_setup(client)
         (track,) = client.get("/api/my-tracks").json()
-        self.assertEqual((track["id"], track["last"]["id"], track["running"]), ("ccna-foundations", LAB, [session["id"]]))
+        self.assertEqual(
+            (track["id"], track["last"]["id"], track["running"]), ("ccna-foundations", LAB, [session["id"]])
+        )
         client.post(f"/api/sessions/{session['id']}/finish", json={"completed": True})
         client.put(f"/api/my-tracks/{self.SECOND}")
         second, first = client.get("/api/my-tracks").json()

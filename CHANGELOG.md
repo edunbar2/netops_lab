@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased - Build lab wording from the server tests
+
+- Steps that need a wait now say so: the IP SLA, BGP local preference, IPsec, router-on-a-stick and rsyslog labs. The NetFlow lab says to read the cache within 15 seconds, and no longer asks for tcpdump, which the collector does not have.
+- The VLAN trunk lab names the spanning tree messages that a half-finished trunk really shows.
+- Both ASAv NAT labs now say how to enter the starting configuration of ASAV1, and list it as the first step. It has to be typed into a graphical console.
+
 ## Unreleased - SSH answers in the access list lab
 
 - The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.

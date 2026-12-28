@@ -39,7 +39,7 @@
     "Policy Verification"
   ],
   "prerequisites": [
-    "NetOps Labs does not push ASAv configurations. Paste endpoint_setup/ASAV1.sh into the ASAv console before you start."
+    "NetOps Labs can’t configure the ASAv, so you enter its starting configuration yourself. The console of ASAV1 is a graphical window where pasting may not work, so plan to type it. Type enable (if it asks for a new password, choose one) and configure terminal, and answer N if it asks about anonymous error reporting. Then type the lines from the first guided step, or from endpoint_setup/ASAV1.sh without its password and login lines."
   ],
   "hints": [
     "Check the sides first: which port of ASAV1 is inside, which is outside, and what are their addresses? Every rule that you write uses these names.",

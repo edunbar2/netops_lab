@@ -57,7 +57,7 @@ DIST1 is active for VLAN 10 and DIST2 is active for VLAN 20.
 
 ## Track the uplink
 
-On both switches, create track object 10 for the Gi0/0 line protocol. Reference it in both groups with a decrement of 30, which moves 110 below the peer's 90.
+On both switches, create track object 10 for the Gi0/0 line protocol. Add it to both groups with a decrement of 30, which moves 110 below the peer's 90.
 
 On DIST1, DIST2:
 

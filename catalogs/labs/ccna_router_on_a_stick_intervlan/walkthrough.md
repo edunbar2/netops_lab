@@ -2,7 +2,7 @@
 
 ## Find the router uplink
 
-Use the topology to identify the SW1 port that faces R1, and confirm that neither side carries VLANs yet.
+Use the topology to find the SW1 port that faces R1, and check that neither side carries VLANs yet.
 
 On SW1:
 
@@ -18,7 +18,7 @@ show ip interface brief
 
 ### What you should see
 
-You know that SW1 Ethernet0/0 connects to R1 Ethernet0/0, and that no trunk is listed.
+You can see that SW1 Ethernet0/0 connects to R1 Ethernet0/0, and that no trunk is listed.
 
 ## Create the VLANs
 
@@ -99,7 +99,7 @@ Each PC reaches its own gateway.
 
 ## Test between VLANs
 
-Ping MGMT_PC from USER_PC, then confirm the connected routes on R1.
+Ping MGMT_PC from USER_PC, then check the connected routes on R1.
 
 On USER_PC:
 

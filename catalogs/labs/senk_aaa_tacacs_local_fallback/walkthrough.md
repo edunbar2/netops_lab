@@ -18,7 +18,7 @@ show running-config | include username
 
 ### What you should see
 
-The login works, and you know which local user is the fallback.
+The login works, and you can see which local user is the fallback.
 
 ## Enable AAA
 
@@ -103,7 +103,7 @@ undebug all
 
 ### What you should see
 
-The debug shows the TACACS+ attempt and its timeout. Then the login works with the local user.
+The debug shows the try against TACACS+ fail, at once here because nothing listens on the TACACS+ port. Then the login works with the local user. In show tacacs, the server can still say Alive with no failed connection attempts, so trust the debug.
 
 ## Think through the reject case
 

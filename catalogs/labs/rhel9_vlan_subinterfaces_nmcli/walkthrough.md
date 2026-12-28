@@ -13,7 +13,7 @@ ip route
 
 ### What you should see
 
-You know the parent interface name and the current default route.
+You can see the parent interface name and the current default route.
 
 ## Create the VLAN 60 profile
 
@@ -61,7 +61,7 @@ The VLAN 70 address and the route are listed.
 
 ## Check the paths
 
-Ping the gateway and the remote network, and confirm which interface the kernel picks.
+Ping the gateway and the remote network, and check which interface the kernel picks.
 
 On RHEL9_SRV:
 

@@ -2,7 +2,7 @@
 
 ## Test the underlay
 
-Confirm that the two WAN addresses reach each other and that the two PCs do not. Right after the lab is built, the route to the other WAN address can be missing. If it is, wait a minute for BGP.
+Make sure that the two WAN addresses reach each other and that the two PCs do not. Right after the lab is built, the route to the other WAN address can be missing. If it is, wait a minute for BGP.
 
 On COMPB_EDGE1:
 

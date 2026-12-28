@@ -95,5 +95,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "“R1 and R2 are neighbors on the old addresses, not the new”"
+  }
 }

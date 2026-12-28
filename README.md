@@ -70,7 +70,7 @@ The catalog supports multiple image families. The current recommended baseline i
 
 ```text
 iol2_64    Layer 2 switching (64-bit), 8 Ethernet adapters
-iol2       Older 32-bit switch, used only by the access edge, QoS and assurance networks
+iol2       Older 32-bit switch; no bundled lab uses it
 iol3       Routing, at least 8 Ethernet adapters for large/capstone labs
 iosv       Legacy router fallback, 4 adapters
 iosvl2     Switching with HSRP, port-channels or DHCP snooping, 16 adapters

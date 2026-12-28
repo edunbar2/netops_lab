@@ -78,24 +78,37 @@ class StudentView:
         self.host_type = host_type
         self._places = self._find_places()
 
-    def _find_places(self) -> Dict[tuple, Dict[str, Any]]:
-        """Work out where each lesson and lab sits in a track, and what comes after it."""
-        places: Dict[tuple, Dict[str, Any]] = {}
+    def _find_places(self) -> Dict[tuple, List[Dict[str, Any]]]:
+        """Work out where each lesson and lab sits in the tracks, and what comes after it."""
+        places: Dict[tuple, List[Dict[str, Any]]] = {}
         for track_id, track in self.catalog["tracks"].items():
-            items = [
-                (kind, item_id, module["title"])
-                for module in track.get("modules", [])
-                for item in module["items"]
-                for kind, item_id in item.items()
-            ]
+            items = self._path(track)
             for index, (kind, item_id, module_title) in enumerate(items):
                 following = items[index + 1][:2] if index + 1 < len(items) else None
                 place = {"track": track_id, "track_name": track["name"], "module": module_title, "next": following}
-                places.setdefault((kind, item_id), place)
+                places.setdefault((kind, item_id), []).append(place)
         return places
 
+    @staticmethod
+    def _path(track: Dict[str, Any]) -> List[tuple]:
+        """List what a track's path holds, in order, as (kind, id, module title)."""
+        return [
+            (kind, item_id, module["title"])
+            for module in track.get("modules", [])
+            for item in module["items"]
+            for kind, item_id in item.items()
+        ]
+
+    def _choose_place(self, kind: str, item_id: str, mine: List[str]) -> Optional[Dict[str, Any]]:
+        """Pick a track for something that is in several: the joined one used last, else the first."""
+        places = self._places.get((kind, item_id))
+        if not places:
+            return None
+        rank = {track_id: index for index, track_id in enumerate(mine)}
+        return min(places, key=lambda place: rank.get(place["track"], len(rank)))
+
     def _place(self, kind: str, item_id: str) -> Optional[Dict[str, Any]]:
-        place = self._places.get((kind, item_id))
+        place = self._choose_place(kind, item_id, self.store.my_tracks())
         if not place:
             return None
         return {**place, "next": self._item(*place["next"]) if place["next"] else None}
@@ -142,6 +155,7 @@ class StudentView:
             "color": track["color"],
             "leads_to": track.get("leads_to", []),
             "has_path": bool(path_labs),
+            "mine": track_id in self.store.my_tracks(),
             "lab_count": len(path_labs or all_labs),
             "labs_done": len(self.store.completed_labs().intersection(path_labs)),
         }
@@ -169,6 +183,61 @@ class StudentView:
             ],
             "extra_practice": [self._item("lab", lab_id) for lab_id in track.get("extra_practice", [])],
         }
+
+    # ---------- My tracks ----------
+
+    def my_tracks(self) -> List[Dict[str, Any]]:
+        """Describe each joined track, with where the learner left off. The one used last comes first."""
+        done = {("lab", lab_id) for lab_id in self.store.completed_labs()}
+        done |= {("lesson", lesson_id) for lesson_id in self.store.finished_lessons()}
+        activity = self.store.activity()
+        running = self.store.current_sessions()
+        found = []
+        for track_id in self.store.my_tracks():
+            # A track can be renamed or lose its path while it is joined.
+            path = self._path(self.catalog["tracks"].get(track_id, {}))
+            if not path:
+                continue
+            following = next((entry for entry in path if entry[:2] not in done), None)
+            used = [entry for entry in path if entry[:2] in activity]
+            last = max(used, key=lambda entry: activity[entry[:2]], default=None)
+            labs = {item_id for kind, item_id, _module in path if kind == "lab"}
+            found.append(
+                {
+                    **self._track_summary(track_id),
+                    "next": self._item(*following[:2]) if following else None,
+                    "module": following[2] if following else "",
+                    "last": self._item(*last[:2]) if last else None,
+                    "running": [session["id"] for session in running if session["lab_id"] in labs],
+                }
+            )
+        return found
+
+    def has_path(self, track_id: str) -> bool:
+        return bool(self._path(self.catalog["tracks"][track_id]))
+
+    def use_item(self, kind: str, item_id: str) -> None:
+        """A learner worked on a lab or lesson. Keep its track at the front, or join it."""
+        places = self._places.get((kind, item_id))
+        if not places:
+            return
+        mine = self.store.my_tracks()
+        track_id = self._choose_place(kind, item_id, mine)["track"]
+        if track_id in mine:
+            self.store.use_track(track_id)
+        else:
+            self.store.join_track(track_id)
+
+    def join_tracks_in_use(self) -> None:
+        """Join the tracks with progress from before tracks could be joined, the latest one last."""
+        activity = self.store.activity()
+        latest = {}
+        for track_id, track in self.catalog["tracks"].items():
+            times = [activity[entry[:2]] for entry in self._path(track) if entry[:2] in activity]
+            if times:
+                latest[track_id] = max(times)
+        for track_id in sorted(latest, key=latest.get):
+            self.store.join_track(track_id)
 
     def lesson(self, lesson_id: str) -> Dict[str, Any]:
         return {"id": lesson_id, **self.catalog["lessons"][lesson_id], "place": self._place("lesson", lesson_id)}
@@ -304,6 +373,7 @@ class StudentView:
         if wanted_type and wanted_type not in {_lab_type(lab.get("lab_type")) for _, lab in labs}:
             raise ValueError(f"There is no lab type called {type}.")
         done = self.store.completed_labs()
+        mine = self.store.my_tracks()
         results: List[Dict[str, Any]] = []
         for lab_id, lab in labs:
             lab_difficulty = _difficulty(lab.get("difficulty"))
@@ -318,7 +388,7 @@ class StudentView:
             text = self._search_text(lab)
             if any(not _starts_a_word(word, text) for word in words):
                 continue
-            place = self._places.get(("lab", lab_id))
+            place = self._choose_place("lab", lab_id, mine)
             results.append(
                 {
                     "kind": "lab",

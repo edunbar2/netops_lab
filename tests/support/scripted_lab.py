@@ -114,6 +114,9 @@ class ScriptedConsoles(LabConsoles):
     def __init__(self, devices: Dict[str, ScriptedDevice]):
         self.devices = devices
 
+    def _system(self, device: str) -> str:
+        return "ios"
+
     def _type(self, device: str, commands: List[str]) -> str:
         prompt = self.devices[device].prompt
         answers = ["\n".join([f"{prompt}{line}", *self.devices[device].run(line)]) for line in commands]

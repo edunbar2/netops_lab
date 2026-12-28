@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from netops_labs.consoles.nxos import SECONDS_TO_LOG_IN as NXOS_SECONDS_TO_LOG_IN
+from netops_labs.consoles.nxos import prepare_nxos_console
 from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
     TelnetPushError,
@@ -16,6 +18,7 @@ from netops_labs.consoles.telnet import (
     resolve_console_host,
     run_on_console,
     telnetlib3,
+    type_line,
     wait_for_console_port,
     write_line,
 )
@@ -35,7 +38,8 @@ SETUP_DIALOGS = (
 
 # What a device prints when it crashes or restarts. None of it belongs to a config push.
 RESTART = re.compile(
-    r"CPU exception occurred|Unexpected exception to CPU|Reload requested|enter the initial configuration dialog",
+    r"CPU exception occurred|Unexpected exception to CPU|Reload requested|enter the initial configuration dialog"
+    r"|Abort Power On Auto Provisioning",
     re.IGNORECASE,
 )
 LAST_PROMPT = re.compile(r"[\r\n]([A-Za-z0-9_.-]+)(?:\([^)\r\n]*\))?[#>]\s*$")
@@ -94,6 +98,27 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
     raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt", buffer)
 
 
+async def prepare_console(reader: Any, writer: Any, hostname: str, device_os: str, timeout: int = 240) -> str:
+    """Bring a console to its privileged prompt, whatever the switch or router runs."""
+    if device_os == "nxos":
+        return await prepare_nxos_console(reader, writer, hostname, timeout=max(timeout, NXOS_SECONDS_TO_LOG_IN))
+    return await prepare_ios_console(reader, writer, hostname, timeout=timeout)
+
+
+async def read_until_prompt(reader: Any, timeout: float = 30) -> str:
+    """Read until the prompt is back, so that the next line is not typed too early."""
+    deadline = time.time() + timeout
+    buffer = ""
+    while time.time() < deadline:
+        out = await read_some(reader, 0.3)
+        buffer += out
+        if re.search(r"#\s*$", buffer) and not out.endswith("\n"):
+            break
+        if not out:
+            await asyncio.sleep(0.1)
+    return buffer
+
+
 def raise_if_restarted(text: str) -> None:
     sign = RESTART.search(text)
     if sign:
@@ -136,6 +161,9 @@ async def find_lost_config(host: str, port: int, name: str, timeout: int = 60) -
             seen += await read_some(reader, 3.0)
             if RESTART.search(seen):
                 return "it crashed or restarted after its config was pushed"
+            login = re.search(r"([A-Za-z0-9_.-]+) login:\s*$", seen)
+            if login and login.group(1) == "switch":
+                return "it asks for a login under its factory name, so it restarted and lost its config"
             prompt = LAST_PROMPT.search(seen)
             if prompt:
                 shown = prompt.group(1)
@@ -157,32 +185,47 @@ def seconds_to_type(config_text: str) -> float:
 
 
 async def push_ios_config_to_console(
-    host: str, port: int, hostname: str, config_text: str, chunk_lines: int = 15, login_timeout: int = 240
+    host: str,
+    port: int,
+    hostname: str,
+    config_text: str,
+    chunk_lines: int = 15,
+    login_timeout: int = 240,
+    device_os: str = "ios",
 ) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     log = []
     try:
-        log.append(await prepare_ios_console(reader, writer, hostname, timeout=login_timeout))
+        log.append(await prepare_console(reader, writer, hostname, device_os, timeout=login_timeout))
         # A wide terminal keeps long commands whole in the log.
+        # NX-OS takes the "\r\n" of `write_line` as two presses of Enter, as Linux does.
+        type_command = type_line if device_os == "nxos" else write_line
         for command in ["terminal length 0", "terminal width 511", "configure terminal"]:
-            await write_line(writer, command, 0.3)
+            await type_command(writer, command, 0.3)
             log.append(await read_some(reader, 0.8))
 
+        save = "copy running-config startup-config" if device_os == "nxos" else "write memory"
         lines = []
         for raw in config_text.splitlines():
             line = raw.rstrip()
-            if not line or line.lower() == "end":
+            if not line or line.lower() in ("end", "copy running-config startup-config"):
                 continue
             lines.append(line)
 
-        for i in range(0, len(lines), chunk_lines):
-            for line in lines[i : i + chunk_lines]:
-                await write_line(writer, line, 0.03)
-            log.append(await read_some(reader, 0.8))
+        if device_os == "nxos":
+            # NX-OS can take seconds over a line, such as "feature", and drops what is typed meanwhile.
+            for line in lines:
+                await type_command(writer, line, 0.03)
+                log.append(await read_until_prompt(reader))
+        else:
+            for i in range(0, len(lines), chunk_lines):
+                for line in lines[i : i + chunk_lines]:
+                    await write_line(writer, line, 0.03)
+                log.append(await read_some(reader, 0.8))
 
-        for command in ["end", "write memory"]:
-            await write_line(writer, command, 0.8)
+        for command in ["end", save]:
+            await type_command(writer, command, 0.8)
             log.append(await read_some(reader, 3.0))
         raise_if_restarted("".join(log[1:]))
         log.append(await read_until_finished(reader, writer))
@@ -197,12 +240,14 @@ async def push_ios_config_to_console(
     return "".join(log)
 
 
-async def run_ios_commands_on_console(host: str, port: int, hostname: str, commands: List[str]) -> str:
+async def run_ios_commands_on_console(
+    host: str, port: int, hostname: str, commands: List[str], device_os: str = "ios"
+) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     log = []
     try:
-        log.append(await prepare_ios_console(reader, writer, hostname))
+        log.append(await prepare_console(reader, writer, hostname, device_os))
         await write_line(writer, "terminal length 0", 0.3)
         log.append(await read_some(reader, 0.8))
         for command in commands:
@@ -251,12 +296,17 @@ def push_cisco_configs(
             continue
 
         print(f"Pushing config to {device} at {host}:{port}")
+        device_os = node_def.get("device_os", "ios")
+        # A Nexus switch takes far longer to reach its login, and is typed into one line at a time.
+        login_seconds = max(timeout, NXOS_SECONDS_TO_LOG_IN) if device_os == "nxos" else timeout
         progress.device(device, "configuring")
         try:
             wait_for_console_port(host, port, timeout)
             log = run_on_console(
-                push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout),
-                timeout + seconds_to_type(configs[device]) + SECONDS_TO_FINISH + 60,
+                push_ios_config_to_console(
+                    host, port, device, configs[device], login_timeout=login_seconds, device_os=device_os
+                ),
+                login_seconds + seconds_to_type(configs[device]) + SECONDS_TO_FINISH + 60,
             )
         except (TelnetPushError, OSError) as exc:
             print(f"Config push to {device} failed: {exc}")
@@ -269,7 +319,7 @@ def push_cisco_configs(
         # A router that is still starting prints its startup file, with complaints of its own.
         # Only what follows the first command of the push can be a refused line.
         start = log.find("configure terminal")
-        rejected = find_rejected_commands(log[max(start, 0) :])
+        rejected = find_rejected_commands(log[max(start, 0) :], device_os)
         if rejected:
             print(f"{device} rejected {len(rejected)} command(s)")
         problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)

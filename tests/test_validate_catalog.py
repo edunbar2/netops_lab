@@ -53,6 +53,34 @@ class ValidateCatalogTests(unittest.TestCase):
         validator.load()
         return validator.run()
 
+    def track_catalog(self):
+        data = self.minimal_catalog()
+        data["scenarios"]["other"] = {**data["scenarios"]["good"], "title": "Another Check"}
+        data["tracks"] = {
+            "ccna-foundations": {
+                "name": "CCNA Foundations",
+                "summary": "Switching and routing.",
+                "color": "#00a7b5",
+                "modules": [{"title": "Switching", "goal": "Fix a switch.", "items": [{"lab": "good"}]}],
+                "extra_practice": ["other"],
+            }
+        }
+        return data
+
+    def test_labs_in_a_module_or_in_extra_practice_have_a_place(self):
+        self.assertEqual(self.validate(self.track_catalog()).errors, [])
+
+    def test_a_lab_without_a_place_is_an_error(self):
+        data = self.track_catalog()
+        data["tracks"]["ccna-foundations"]["extra_practice"] = []
+        errors = [(issue.path, issue.message) for issue in self.validate(data).errors]
+        self.assertEqual(errors, [("scenarios.other", "The lab has no place in any track.")])
+
+    def test_a_module_needs_a_goal(self):
+        data = self.track_catalog()
+        del data["tracks"]["ccna-foundations"]["modules"][0]["goal"]
+        self.assertEqual([issue.message for issue in self.validate(data).errors], ["A module has no goal."])
+
     def build_lab_catalog(self):
         data = self.minimal_catalog()
         data["scenarios"]["good"].update(

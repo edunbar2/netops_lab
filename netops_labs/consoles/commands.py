@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional
 
-from netops_labs.consoles.cisco import prepare_ios_console, read_until_finished, should_push_node
+from netops_labs.consoles.cisco import prepare_console, read_until_finished, should_push_node
 from netops_labs.consoles.endpoints import (
     ANSI_ESCAPE,
     choose_linux_login,
@@ -84,7 +84,7 @@ class LabConsoles:
     def enter(self, device: str, commands: List[str]) -> str:
         """Type several commands, such as a configuration change. Raise CommandError if one is refused."""
         text = self._type(device, commands)
-        rejected = find_rejected_commands(text.replace("\r", ""))
+        rejected = find_rejected_commands(text.replace("\r", ""), self._system(device))
         if rejected:
             raise CommandError("\n".join(f"{device} rejected `{line}`: {message}" for line, message in rejected))
         return text
@@ -114,9 +114,11 @@ class LabConsoles:
         finally:
             writer.close()
 
-    @staticmethod
-    async def _type_on_cisco(reader: Any, writer: Any, device: str, commands: List[str]) -> str:
-        await prepare_ios_console(reader, writer, device)
+    def _system(self, device: str) -> str:
+        return self.topology["nodes"][device].get("device_os", "ios")
+
+    async def _type_on_cisco(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:
+        await prepare_console(reader, writer, device, self._system(device))
         # A wide terminal keeps long commands whole.
         for command in ("terminal length 0", "terminal width 511", *commands):
             await write_line(writer, command, 0.3)

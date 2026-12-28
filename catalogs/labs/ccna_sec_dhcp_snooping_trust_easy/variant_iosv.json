@@ -1,6 +1,6 @@
 {
   "title": "CCNA Security: DHCP Snooping Trust (IOSv Legacy)",
-  "topology": "ccna_small_switched_lan_iosv",
+  "topology": "ccna_dhcp_lan_iosv",
   "legacy_variant": true,
   "progression_rank": [
     5,

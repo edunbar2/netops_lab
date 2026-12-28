@@ -152,21 +152,21 @@
       "a_adapter": 0,
       "b": "R2",
       "b_adapter": 0,
-      "label": "R1 E0/0 <-> R2 E0/0"
+      "label": "R1 Gi0/0 <-> R2 Gi0/0"
     },
     {
       "a": "R1",
       "a_adapter": 1,
       "b": "PC1",
       "b_adapter": 0,
-      "label": "R1 E0/1 <-> PC1"
+      "label": "R1 Gi0/1 <-> PC1"
     },
     {
       "a": "R2",
       "a_adapter": 1,
       "b": "PC2",
       "b_adapter": 0,
-      "label": "R2 E0/1 <-> PC2"
+      "label": "R2 Gi0/1 <-> PC2"
     }
   ]
 }

@@ -29,18 +29,18 @@
             ]
           },
           {
-            "name": "Gi0/2",
-            "description": "collector LAN",
-            "ip": "192.168.51.1/24",
-            "lines": []
-          },
-          {
             "name": "Gi0/1",
             "description": "outside ISP",
             "ip": "203.0.113.2/30",
             "lines": [
               "ip nat outside"
             ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "collector LAN",
+            "ip": "192.168.51.1/24",
+            "lines": []
           },
           {
             "name": "Loopback0",
@@ -158,28 +158,28 @@
       "a_adapter": 0,
       "b": "USER",
       "b_adapter": 0,
-      "label": "EDGE E0/0 <-> USER"
+      "label": "EDGE Gi0/0 <-> USER"
     },
     {
       "a": "EDGE",
       "a_adapter": 1,
       "b": "ISP",
       "b_adapter": 0,
-      "label": "EDGE E0/1 <-> ISP E0/0"
+      "label": "EDGE Gi0/1 <-> ISP Gi0/0"
     },
     {
       "a": "EDGE",
       "a_adapter": 2,
       "b": "COLLECTOR",
       "b_adapter": 0,
-      "label": "EDGE E0/2? logical collector access"
+      "label": "EDGE Gi0/2? logical collector access"
     },
     {
       "a": "ISP",
       "a_adapter": 1,
       "b": "INTERNET",
       "b_adapter": 0,
-      "label": "ISP E0/1 <-> INTERNET"
+      "label": "ISP Gi0/1 <-> INTERNET"
     }
   ]
 }

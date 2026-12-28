@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_sec_dhcp_snooping_trust_easy",
   "title": "CCNA Security: DHCP Snooping Trust",
-  "topology": "ccna_small_switched_lan_iosvl2",
+  "topology": "ccna_dhcp_lan_iosvl2",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -11,12 +11,12 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "Clients cannot obtain DHCP leases through the uplink because DHCP Snooping does not trust the correct port.",
+  "symptom": "PC1 and PC2 get no address from R1, the DHCP server.",
   "faults": [
     {
       "device": "SW1",
       "fault": "The uplink toward the DHCP server/gateway is not trusted.",
-      "fix": "Trust only the correct uplink port for DHCP Snooping."
+      "fix": "Trust only the port on SW1 that leads to R1, then have each PC ask for an address again."
     }
   ],
   "verification": [
@@ -37,7 +37,7 @@
   ],
   "answer_key": {
     "root_cause": "The uplink toward the DHCP server/gateway is not trusted.",
-    "fix_summary": "Trust only the correct uplink port for DHCP Snooping.",
+    "fix_summary": "Trust only the port on SW1 that leads to R1, then have each PC ask for an address again.",
     "verification": [
       "show ip dhcp snooping",
       "show ip dhcp snooping binding",

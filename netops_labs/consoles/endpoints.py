@@ -241,6 +241,8 @@ def vpcs_ip_command(node_def: Dict[str, Any]) -> Optional[str]:
     vars_ = node_def.get("vars", {})
     ip = vars_.get("ip")
     gateway = vars_.get("gateway")
+    if ip == "dhcp":
+        return "ip dhcp"
     if not ip or not gateway:
         return None
     return f"ip {ip} {gateway}"

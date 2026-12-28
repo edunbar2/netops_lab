@@ -70,7 +70,7 @@ Two lines that start with “spanning-tree”. One turns on PortFast and the oth
 
 ### Why this matters
 
-A loop is a circle of cables between switches. Traffic can go round it again and again until the whole network stops working. Switches send each other small messages called BPDUs to find loops and block them. Regular PCs never send them.
+A loop is a circle of cables between switches. Traffic can go round it again and again until the whole network stops working. Switches send each other small messages called BPDUs to find loops and block them. Regular PCs don’t normally send them.
 
 PortFast is for ports with a PC: the port works at once and skips the wait for the loop check. Skipping the check is safe only if no switch is connected. BPDU Guard makes sure of that: if a BPDU arrives, there must be a switch on the other end, so BPDU Guard turns the port off.
 

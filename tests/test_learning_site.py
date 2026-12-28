@@ -268,6 +268,43 @@ class DiscardTests(SiteTestCase):
         self.assertEqual(client.post(f"{address}/discard").status_code, 404)
 
 
+class TrackPathTests(SiteTestCase):
+    TROUBLE = "network-troubleshooting"
+
+    def shared_lab(self):
+        """A lab that is on a CCNP path and on the troubleshooting path."""
+        tracks = self.catalog["tracks"]
+        labs = {
+            name: [item["lab"] for module in track.get("modules", []) for item in module["items"] if "lab" in item]
+            for name, track in tracks.items()
+        }
+        return next(lab for lab in labs[self.TROUBLE] if lab in labs["ccnp-encor"] + labs["ccnp-enarsi"])
+
+    def test_a_shared_lab_leads_back_to_the_track_looked_at(self):
+        client = self.open_site()
+        lab = self.shared_lab()
+        self.assertEqual(client.post(f"/api/my-tracks/{self.TROUBLE}/used").status_code, 204)
+
+        self.assertEqual(client.get(f"/api/labs/{lab}").json()["place"]["track"], self.TROUBLE)
+
+    def test_the_troubleshooting_track_names_no_topic_before_the_lab_is_finished(self):
+        client = self.open_site()
+        lab = self.shared_lab()
+        client.post(f"/api/my-tracks/{self.TROUBLE}/used")
+
+        items = [
+            item for module in client.get(f"/api/tracks/{self.TROUBLE}").json()["modules"] for item in module["items"]
+        ]
+        self.assertEqual({item["topic"] for item in items}, {""})
+        before = client.get(f"/api/labs/{lab}").json()
+        self.assertEqual((before["topic"], before["teaches"], before["lesson"]), ("", "", None))
+
+        session = self.start_without_setup(client, lab, "challenge")
+        client.post(f"/api/sessions/{session['id']}/finish", json={"completed": True})
+
+        self.assertTrue(client.get(f"/api/labs/{lab}").json()["topic"])
+
+
 class SearchTests(SiteTestCase):
     RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
     DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}

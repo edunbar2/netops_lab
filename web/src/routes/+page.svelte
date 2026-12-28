@@ -1,8 +1,8 @@
 <script lang="ts">
   import LabDiagram from '#lib/components/LabDiagram.svelte';
-  import MyTracks from '#lib/components/MyTracks.svelte';
+  import MyTracksSummary from '#lib/components/MyTracksSummary.svelte';
   import TrackMap from '#lib/components/TrackMap.svelte';
-  import { itemAddress, type Diagram, type Session } from '#lib/api.ts';
+  import { itemAddress, useTrack, type Diagram, type Session } from '#lib/api.ts';
 
   let { data } = $props();
 
@@ -71,7 +71,7 @@
         <h1>{leading.next.title}</h1>
         <p>{leading.name}, {leading.module}. {leading.labs_done} of {leading.lab_count} labs done.</p>
         <div class="buttons">
-          <a class="light" href={itemAddress(leading.next)}>
+          <a class="light" href={itemAddress(leading.next)} onclick={() => useTrack(leading.id)}>
             {leading.next.kind === 'lab' ? 'Go to the lab' : 'Read the lesson'}
           </a>
           <a class="outline" href="/tracks/{leading.id}">See the track</a>
@@ -93,7 +93,7 @@
   </section>
 
   {#if data.myTracks.length}
-    <MyTracks tracks={data.myTracks} sessions={data.sessions} />
+    <MyTracksSummary tracks={data.myTracks} />
   {/if}
 
   <h2>Choose a track</h2>

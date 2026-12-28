@@ -1,6 +1,19 @@
 {
-  "data_patches": [],
+  "data_patches": [
+    {
+      "device": "CORE2",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "crypto key generate rsa modulus 2048"
+    }
+  ],
   "solution_data_patches": [
+    {
+      "device": "CORE2",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "crypto key generate rsa modulus 2048"
+    },
     {
       "device": "DIST1",
       "action": "append",

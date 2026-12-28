@@ -6,11 +6,14 @@
 - The RESTCONF lab turns the HTTPS server off, because the Catalyst 8000V has it on by default. It is now titled "The router refuses my API requests".
 - The NETCONF lab blocks port 830 with an access list, because closing the VTY lines never affected NETCONF. It is renamed to "My script cannot connect to the router" (`auto_workflow_netconf_no_session`).
 - Removed the IOSv copies of those two labs, which IOSv is not expected to support.
+## Unreleased - SSH answers in the access list lab
+
+- The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.
+- The same for CORE1 in the lab where an access list blocks the administrator, so that SSH works once the list is fixed.
 
 ## Unreleased - Slow-starting routers
 
 - A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.
-
 
 ## Unreleased - Search for a lab
 

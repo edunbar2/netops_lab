@@ -10,11 +10,12 @@ from unittest.mock import patch
 
 from support.fake_gns3 import FakeGns3Server
 from support.scripted_lab import ANSWERS, ScriptedConsoles, scripted_consoles, scripted_devices
+from support.simulated_devices import Device, SimulatedConsole
 
 from netops_labs.catalog.checks_file import ChecksError, parse_checks
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.storage import CatalogError, read_catalog
-from netops_labs.consoles.commands import CommandError, answer_to
+from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer, answer_to
 from netops_labs.gns3.client import create_project
 from netops_labs.labs.trial import TrialFailed, confirm_fault
 from netops_labs.paths import DEFAULT_CATALOG
@@ -97,6 +98,39 @@ class AnswerTests(unittest.TestCase):
             answer_to("R1#\r\nR1#", "show version")
 
 
+class RouterThatGoesSilent(Device):
+    prompt = "R1#"
+
+    def run(self, command):
+        return []
+
+
+class ConsoleThatGoesSilent(SimulatedConsole):
+    """Answers `configure terminal`, shows the prompt again, and nothing from then on."""
+
+    silent = False
+
+    def _show(self, text):
+        if not self.silent:
+            super()._show(text)
+
+    def _enter(self):
+        last = self._line == "configure terminal"
+        super()._enter()
+        self.silent = self.silent or last
+
+
+class SilentDeviceTests(unittest.TestCase):
+    def test_an_old_prompt_does_not_count_as_an_answer(self):
+        with ConsoleThatGoesSilent(RouterThatGoesSilent("R1", None)) as console:
+            self.addCleanup(console.shutdown)
+            node = {"console": console.port, "console_host": "127.0.0.1"}
+            topology = {"nodes": {"R1": {"device_os": "ios"}}}
+            consoles = LabConsoles(topology, {"R1": node}, {}, "http://127.0.0.1", "alpine")
+            with self.assertRaisesRegex(NoAnswer, "`end` did not appear"):
+                consoles.enter("R1", ["configure terminal", "end"])
+
+
 class LabTrialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -130,8 +164,7 @@ class LabTrialTests(unittest.TestCase):
             left = [project["name"] for project in server.respond("GET", "/v2/projects", None)]
             return exit_code, json.loads(results.read_text(encoding="utf-8")), printed.getvalue(), left
 
-    def test_every_lab_with_checks_passes_with_its_fault_and_solution(self):
-        self.assertEqual(set(ANSWERS), set(try_labs.labs_with_checks(self.catalog)))
+    def test_labs_pass_with_their_fault_and_solution(self):
         for lab_id in ANSWERS:
             with self.subTest(lab_id):
                 exit_code, report, printed, left = self.try_labs(lab_id)

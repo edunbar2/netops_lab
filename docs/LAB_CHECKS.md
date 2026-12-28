@@ -48,7 +48,22 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 - A variant needs its own file, such as `checks_iosv.json`, because its port names can differ.
 - Checks can ask Cisco IOS devices and Linux computers. ASAv and NX-OS are not supported yet.
 
-`python tools/validate_catalog.py --strict` finds mistakes in the file.
+`python tools/validate_catalog.py --strict` finds mistakes in the file's form.
+
+## Review the checks without a server
+
+```bash
+python tools/review_checks.py ccna_nf_interface_shutdown
+```
+
+It works out the configurations that the lab builder would push, and reports when:
+
+- the solution, typed on the starting lab, doesn't give the finished lab: a wrong device, port or value, something missing, or something extra
+- a fault that is proved from the running configuration isn't there at the start, or is still there at the end
+- a ping goes to an address that the lab doesn't have, or its pattern can't match what that device prints
+- a check reads the configuration, or no check has `passes_at_start`
+
+The unit tests review every `checks.json` in the catalog, so a wrong one also fails on its pull request. The review understands Cisco IOS configurations only roughly. It says what it could not judge, such as commands typed on a computer. It can't tell whether the fault really breaks the network, how a `show` command looks, or how long the network needs. Only a trial on a server does.
 
 ## Try a lab
 
@@ -57,6 +72,24 @@ python tools/try_labs.py --server http://gns3.example:3080 ccna_nf_interface_shu
 ```
 
 It builds the lab, confirms the fault, applies the solution, confirms that everything works, and removes the project, also when something fails. It only removes projects that it made. Labs run one at a time, and none is started while the server uses more than 80% of its memory. Before each lab, it looks whether another lab is being built, because GNS3 can mix up IOL devices that are created at the same moment. It waits while an open project with stopped devices keeps changing, for up to 4 minutes. Projects where nothing changes delay a run by 20 seconds at most. `--all` tries every lab that has checks.
+
+## Try every lab, night after night
+
+```bash
+python tools/nightly_labs.py --server http://gns3.example:3080 --owner night --minutes 360 --state night/
+```
+
+It tries the labs one after the other and needs nobody to watch it.
+
+- It starts with the labs that were never tried, then those that waited longest. So it goes on where the last run stopped.
+- A lab that fails doesn't stop the others. After three labs in a row that could not be tested, the run ends, because then the server is the problem.
+- When the server is full or away, it waits and tries again every 5 minutes.
+- When the minutes are over, it removes the lab in progress and stops. It starts no lab that would probably need longer.
+- A lab that takes more than 45 minutes is given up as "not tested", and the run goes on with the next one.
+- A lab counts as working only if everything went through, including its removal. If the server or a device stops answering, or the run is cut off, it is "not tested", also if it worked before.
+- It removes only the project whose exact name it wrote down before it made it. After a crash, the next run removes that one first. The lab gets one more try, and then waits its turn. Other projects are never touched, and the summary names those that look like leftovers.
+
+The `--state` folder has to be kept between the runs, and only one run at a time may use it. It holds `summary.md` with the latest result of every lab, and in `logs` the full log of each lab that did not work the last time.
 
 ## Test a pull request
 

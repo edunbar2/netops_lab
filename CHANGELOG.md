@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - Slow-starting routers
+
+- A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.
+
 
 ## Unreleased - Search for a lab
 

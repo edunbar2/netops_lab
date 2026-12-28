@@ -56,7 +56,7 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 python tools/try_labs.py --server http://gns3.example:3080 ccna_nf_interface_shutdown
 ```
 
-It builds the lab, confirms the fault, applies the solution, confirms that everything works, and removes the project, also when something fails. It only removes projects that it made. Labs run one at a time, and none is started while the server uses more than 80% of its memory. `--all` tries every lab that has checks.
+It builds the lab, confirms the fault, applies the solution, confirms that everything works, and removes the project, also when something fails. It only removes projects that it made. Labs run one at a time, and none is started while the server uses more than 80% of its memory. Before each lab, it waits up to 4 minutes for other open projects whose devices are not all running, because GNS3 can mix up IOL devices that are created at the same moment. `--all` tries every lab that has checks.
 
 ## Test a pull request
 

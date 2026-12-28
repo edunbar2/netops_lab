@@ -38,6 +38,9 @@ from netops_labs.settings import load_app_config  # noqa: E402
 
 PROJECT_PREFIX = "NetOpsLabsTrial"
 PASSED, FAILED, NOT_TRIED = 0, 1, 2
+# How long another lab gets to finish being built.
+SECONDS_FOR_OTHER_BUILDS = 240
+SECONDS_BETWEEN_LOOKS = 5
 # A change to one of these can break any lab.
 SHARED_FILES = (
     "catalogs/catalog.json",
@@ -105,6 +108,48 @@ def remove_leftovers(server_url: str, owner: str) -> None:
         if project["name"].startswith(f"{PROJECT_PREFIX}_{owner}_"):
             print(f"Removing {project['name']}, left behind by an earlier run", flush=True)
             delete_project(server_url, project["project_id"])
+
+
+def projects_being_built(server_url: str) -> Dict[str, str]:
+    """Return the open projects that have devices which are not running, as names by project id."""
+    unfinished = {}
+    for project in request_json("GET", server_url, "/v2/projects"):
+        if project.get("status") != "opened":
+            continue
+        try:
+            nodes = request_json("GET", server_url, f"/v2/projects/{project['project_id']}/nodes")
+        except requests.HTTPError as exc:
+            if exc.response.status_code in (403, 404):  # It was closed or removed in the meantime.
+                continue
+            raise
+        if any(node["status"] != "started" for node in nodes):
+            unfinished[project["project_id"]] = project["name"]
+    return unfinished
+
+
+def wait_for_other_builds(server_url: str, ignored: Set[str]) -> None:
+    """Wait while somebody else builds a lab. GNS3 can give two IOL devices the same id if they are made together.
+
+    A project that stays unfinished was probably stopped on purpose. It is added to `ignored`, so that the
+    next labs don't wait for it again.
+    """
+    deadline = time.monotonic() + SECONDS_FOR_OTHER_BUILDS
+    announced = False
+    while True:
+        try:
+            others = {key: name for key, name in projects_being_built(server_url).items() if key not in ignored}
+        except (requests.RequestException, ValueError) as exc:
+            raise CannotTry(explain_request_error(exc)) from exc
+        if not others:
+            return
+        if time.monotonic() >= deadline:
+            print("Going on, although these projects still have stopped devices.", flush=True)
+            ignored.update(others)
+            return
+        if not announced:
+            print(f"Waiting for devices to start in: {', '.join(others.values())}", flush=True)
+            announced = True
+        time.sleep(SECONDS_BETWEEN_LOOKS)
 
 
 def try_one(options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str) -> Dict[str, Any]:
@@ -202,7 +247,9 @@ def main(arguments: List[str] | None = None) -> int:
             check_server(options.server, options.memory_limit)
             if options.remove_leftovers:
                 remove_leftovers(options.server, options.owner)
+        stopped_projects: Set[str] = set()
         for lab_id in lab_ids:
+            wait_for_other_builds(options.server, stopped_projects)
             check_server(options.server, options.memory_limit)
             results.append(try_one(options, catalog, lab_id))
         exit_code = PASSED if all(result["passed"] for result in results) else FAILED

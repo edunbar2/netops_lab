@@ -191,6 +191,38 @@ class LabTrialTests(unittest.TestCase):
         self.assertEqual(exit_code, 0, printed)
         self.assertEqual(left, ["NetOpsLabsTrial_manual_other", "NetOpsLabs_vlan", "Eric"])
 
+    def test_waits_while_somebody_else_builds_a_lab(self):
+        started = []
+
+        def other_build(server):
+            project = create_project(server.url, "Other")["project_id"]
+            node = server.respond("POST", f"/v2/projects/{project}/nodes", {"name": "R1"})
+
+            def start_other(_seconds):
+                started.append(len([p for p in server.respond("GET", "/v2/projects", None)]))
+                node["status"] = "started"
+
+            stack.enter_context(patch("tools.try_labs.time.sleep", side_effect=start_other))
+
+        with contextlib.ExitStack() as stack:
+            exit_code, _report, printed, left = self.try_labs(before=other_build)
+        self.assertEqual((exit_code, left), (0, ["Other"]), printed)
+        self.assertIn("Waiting for devices to start in: Other", printed)
+        self.assertEqual(started[0], 1, "the lab was created before the other one was ready")
+
+    def test_waits_only_once_for_a_project_that_stays_stopped(self):
+        server = FakeGns3Server(self.catalog)
+        self.addCleanup(server.close)
+        project = create_project(server.url, "Eric")["project_id"]
+        server.respond("POST", f"/v2/projects/{project}/nodes", {"name": "R1"})
+        ignored = set()
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            with patch("tools.try_labs.SECONDS_FOR_OTHER_BUILDS", 0):
+                try_labs.wait_for_other_builds(server.url, ignored)
+            try_labs.wait_for_other_builds(server.url, ignored)
+        self.assertEqual(ignored, {project})
+        self.assertEqual(printed.getvalue().count("Going on"), 1)
+
     def test_waits_for_nobody_when_the_server_is_full_or_away(self):
         original = FakeGns3Server.respond
 

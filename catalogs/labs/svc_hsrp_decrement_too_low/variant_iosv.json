@@ -6,7 +6,7 @@
       "device": "DIST1",
       "action": "set",
       "path": "vars.extra_config.1",
-      "value": "interface Gi0/1\n standby 10 ip 10.130.10.1\n standby 10 priority 110\n standby 10 preempt\n standby 10 track 10 decrement 5"
+      "value": "interface Gi0/1.10\n standby 10 ip 10.130.10.1\n standby 10 priority 110\n standby 10 preempt\n standby 10 track 10 decrement 5"
     }
   ],
   "legacy_variant": true,

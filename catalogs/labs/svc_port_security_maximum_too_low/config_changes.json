@@ -5,12 +5,13 @@
       "action": "set",
       "path": "vars.interfaces.4.lines",
       "value": [
-        "switchport mode access",
-        "switchport access vlan 10",
-        "switchport voice vlan 20",
+        "switchport trunk encapsulation dot1q",
+        "switchport trunk native vlan 10",
+        "switchport trunk allowed vlan 10,20",
+        "switchport mode trunk",
         "switchport port-security",
         "switchport port-security maximum 1",
-        "spanning-tree portfast",
+        "spanning-tree portfast trunk",
         "spanning-tree bpduguard enable"
       ]
     }

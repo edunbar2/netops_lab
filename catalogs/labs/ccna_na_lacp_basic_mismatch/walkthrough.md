@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-PC1 is on SW1 and PC2 is on SW2, so their traffic has to cross the link between the switches. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+PC1 is on SW1 and PC2 is on SW2, so their traffic has to cross the link between the switches. Try pinging PC2 first. When a ping gets no reply, it takes a few seconds to time out, so wait for the prompt to return before moving on.
 
 On PC1:
 
@@ -12,15 +12,15 @@ ping -c 4 192.168.10.102
 
 ### What you should see
 
-100% packet loss. Nothing answered.
+100% packet loss, with no replies from PC2.
 
 ### Why this matters
 
-Always repeat the failure before you fix it. Later, the same test proves that your fix worked.
+Always confirm the problem yourself before changing anything. Later, running the same ping will prove your fix actually worked.
 
 ## Look at the link from SW1
 
-Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Ask SW1 how its side is doing. The part after “|” keeps only the lines you need. Don’t put spaces around the second “|”.
+Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Check how SW1 sees its side of that link. The part after the first “|” keeps only the lines you need, and make sure there are no spaces around the second “|”.
 
 On SW1:
 
@@ -30,15 +30,15 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-One line for Po1, the joined link. The Protocol column says LACP. The letters in brackets show the state: Po1 has SD. The S only says that this is a normal switch link, and the D means down. Both ports have a small s, for suspended: SW1 has stopped using them.
+You’ll see one line for Po1, the joined link, with LACP in the Protocol column. Next to Po1, the letters in brackets show its state: SD, where S just means it’s a normal switch link and D means it’s down. Both ports show a lowercase s for suspended, meaning SW1 has stopped using them.
 
 ### Why this matters
 
-LACP is how two switches agree to join their cables. SW1 is asking for that agreement and gets no answer. Until it does, it doesn’t send anything over these cables.
+LACP (Link Aggregation Control Protocol) is how two switches agree to join their cables. Right now, SW1 is asking SW2 to agree and getting no answer, so it refuses to send traffic over either cable.
 
 ## Look at the same link from SW2
 
-Run the same command on the other switch.
+Now run the same command on the other switch.
 
 On SW2:
 
@@ -48,17 +48,17 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-SW2 tells a different story. Po1 has SU, where the U means that it’s up. Both ports have a P, for part of the joined link.
+From SW2, everything looks fine. Po1 shows SU, and the U means the link is up. Both ports have a P, which means they’re part of the joined link.
 
-But the Protocol column shows a dash instead of LACP.
+Now check the Protocol column. Instead of LACP, SW2 only shows a dash.
 
 ### Why this matters
 
-A link has two ends, so always look at both. If you had only checked SW2, you’d think that all was well. SW2 joined the cables without asking SW1, so it can’t know that SW1 has stopped using them.
+Every link has two ends, so always check both. If you had only looked at SW2, everything would have seemed fine. Because SW2 joined the cables without asking SW1, it has no way to know that SW1 has stopped using them.
 
 ## Compare the settings
 
-Look at the first of the two ports, on SW1 first and then on SW2. Gi0/1 is short for GigabitEthernet0/1.
+To see why the two switches disagree, check the configuration on the first port, Gi0/1 (short for GigabitEthernet0/1). Run this on SW1 first, then on SW2.
 
 On SW1, SW2:
 
@@ -68,17 +68,17 @@ show running-config interface Gi0/1
 
 ### What you should see
 
-Find the line that starts with “channel-group”. It’s different on the two switches. SW1 has “channel-group 1 mode active”, and SW2 has “channel-group 1 mode on”.
+Look for the line starting with “channel-group” on each switch. You’ll see they don’t match: SW1 has “channel-group 1 mode active”, while SW2 has “channel-group 1 mode on”.
 
 ### Why this matters
 
-“Active” means: use LACP and ask the other side to join. “On” means: join the cables without asking anyone. The two don’t work together, so SW1 suspends its ports and nothing gets across. LACP is the better choice, because it notices when the two ends don’t match.
+“Active” tells the switch to use LACP and ask the other side to join, while “on” joins the cables without asking anyone. Those two modes don’t work together, so SW1 suspends its ports and nothing gets across. LACP is the better choice because it notices when the two ends don’t match.
 
 ## Rebuild the link on SW2
 
-SW1 is set up correctly, so change only SW2. The two cables use its ports Gi0/1 and Gi0/2. “interface range Gi0/1 - 2” selects both, so you type each setting only once.
+SW1 is already set up correctly, so you only need to change SW2. The two cables connect to ports Gi0/1 and Gi0/2, and “interface range Gi0/1 - 2” lets you configure both together instead of typing every command twice.
 
-Turn the ports off, take them out of the old group, add them again with LACP, and turn them back on.
+Next, shut the ports down, remove them from the old group, add them back with LACP, and bring them back up.
 
 On SW2:
 
@@ -94,15 +94,15 @@ end
 
 ### What you should see
 
-The prompt changes to SW2(config-if-range)# while you are on the ports, then returns to SW2#. Lines that start with % report ports that go down and come up. That’s what you asked for.
+The prompt changes to SW2(config-if-range)# while you’re configuring the ports, then returns to SW2# when you finish. You’ll also see status messages starting with % as the ports go down and come back up, which is normal.
 
 ### Why this matters
 
-Turning the ports off first means that no traffic crosses a half-finished link. Do that whenever you change how cables are joined.
+Shutting the ports down first keeps traffic from crossing a half-finished link. It’s a good habit whenever you change how cables are joined.
 
 ## Check both sides
 
-Give the switches about 30 seconds to agree. Then look at the joined link again, on SW1 first and then on SW2.
+Give the switches about 30 seconds to agree on the link, then check SW1 followed by SW2.
 
 On SW1, SW2:
 
@@ -112,11 +112,11 @@ show etherchannel summary | include Group|Po1
 
 ### What you should see
 
-The same on both switches: Po1(SU), LACP, and a P after both ports. SU means that the joined link is up. P means that the port is part of it.
+Both switches should now match, showing Po1(SU), LACP, and a P after each port. SU means the joined link is up, and P means the port is part of it.
 
 ### Why this matters
 
-Now two cables work as one link. If one of them breaks, the other carries on.
+Now the two cables work as one link. If one of them breaks, the other carries on.
 
 ## Prove that it’s fixed
 
@@ -130,10 +130,10 @@ ping -c 4 192.168.10.102
 
 ### What you should see
 
-Four replies and 0% packet loss. If there are none yet, wait 30 seconds and try again.
+Four replies and 0% packet loss. If you don’t get replies yet, wait 30 seconds and try again.
 
 ### Why this matters
 
-The switches agree, and now you know that traffic really crosses the link.
+Now both switches agree, and the ping confirms that real traffic is making it across the link.
 
-A ping can’t show the extra speed. Each conversation still uses one cable, so the gain comes when many people use the link at the same time.
+A single ping won’t show the extra speed. Each conversation still uses one cable, so the real benefit shows up when many people use the link at the same time.

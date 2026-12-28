@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import io
+import re
 import tempfile
 import threading
 import time
@@ -11,6 +12,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from netops_labs.catalog.loader import load_catalog
+from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.gns3.servers import ServerList
 from netops_labs.learning.backup import Backups, BackupSchedule
 from netops_labs.learning.store import FAILED, REMOVED, LearningStore
@@ -254,6 +256,159 @@ class DiscardTests(SiteTestCase):
         self.assertEqual(client.get(address).status_code, 404)
         self.assertEqual(client.get("/api/sessions").json(), [])
         self.assertEqual(client.post(f"{address}/discard").status_code, 404)
+
+
+class SearchTests(SiteTestCase):
+    RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
+    DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}
+
+    def search(self, **filters):
+        client = self.open_site()
+        answer = client.get("/api/search", params=filters)
+        self.assertEqual(answer.status_code, 200, answer.text)
+        return answer.json()
+
+    def ids(self, **filters):
+        return {result["id"] for result in self.search(**filters)}
+
+    def labs(self):
+        return {lab_id: lab for lab_id, lab in self.catalog["scenarios"].items() if not is_legacy_scenario(lab_id, lab)}
+
+    def test_no_parameters_returns_every_lab_that_is_not_a_legacy_variant(self):
+        expected = self.labs()
+        found = self.search()
+        self.assertEqual(len(found), len(expected))
+        self.assertEqual({result["id"] for result in found}, set(expected))
+
+    def test_legacy_variants_are_never_found(self):
+        legacy = {lab_id for lab_id, lab in self.catalog["scenarios"].items() if is_legacy_scenario(lab_id, lab)}
+        self.assertTrue(legacy)
+        self.assertFalse(self.ids() & legacy)
+        legacy_id, legacy_lab = next(
+            (lab_id, lab)
+            for lab_id, lab in self.catalog["scenarios"].items()
+            if is_legacy_scenario(lab_id, lab) and lab.get("title")
+        )
+        word = max(legacy_lab["title"].replace(":", " ").split(), key=len)
+        self.assertNotIn(legacy_id, self.ids(q=word))
+
+    def test_difficulty_filter_takes_both_vocabularies(self):
+        found = self.search(difficulty="intro")
+        self.assertTrue(found)
+        self.assertEqual({result["difficulty"] for result in found}, {"intro"})
+        expected = {
+            lab_id
+            for lab_id, lab in self.labs().items()
+            if self.DIFFICULTY_ALIASES.get(lab["difficulty"], lab["difficulty"]) == "intro"
+        }
+        self.assertEqual({result["id"] for result in found}, expected)
+        # A lab written with the catalog's own word for the same level.
+        beginners = {lab_id for lab_id, lab in self.labs().items() if lab["difficulty"] == "beginner"}
+        self.assertTrue(beginners)
+        self.assertEqual(self.ids(difficulty="beginner"), {result["id"] for result in found})
+
+    def test_type_filter_shows_design_interpretation_as_interpretation(self):
+        found = self.search(type="interpretation")
+        self.assertTrue(found)
+        self.assertEqual({result["type"] for result in found}, {"interpretation"})
+        designs = {lab_id for lab_id, lab in self.labs().items() if lab.get("lab_type") == "design-interpretation"}
+        self.assertTrue(designs)
+        self.assertLessEqual(designs, {result["id"] for result in found})
+        expected = {
+            lab_id
+            for lab_id, lab in self.labs().items()
+            if lab.get("lab_type") in ("interpretation", "design-interpretation")
+        }
+        self.assertEqual({result["id"] for result in found}, expected)
+        self.assertEqual(self.ids(type="design-interpretation"), {result["id"] for result in found})
+
+    def test_guided_filter_keeps_only_labs_with_written_steps(self):
+        found = self.search(guided="true")
+        self.assertTrue(found)
+        self.assertTrue(all(result["guided"] for result in found))
+        expected = {lab_id for lab_id, lab in self.labs().items() if lab.get("walkthrough_steps")}
+        self.assertTrue(expected)
+        self.assertEqual({result["id"] for result in found}, expected)
+        without_steps = self.search(guided="false")
+        self.assertTrue(without_steps)
+        self.assertFalse(any(result["guided"] for result in without_steps))
+        self.assertEqual(len(found) + len(without_steps), len(self.labs()))
+
+    def test_guided_takes_the_words_the_address_uses(self):
+        client = self.open_site()
+        with_steps = self.ids(guided="yes")
+        self.assertTrue(with_steps)
+        for word in ("yes", "true", "on", "1", "YES"):
+            with self.subTest(word=word):
+                self.assertEqual(self.ids(guided=word), with_steps)
+        without_steps = self.ids(guided="no")
+        self.assertTrue(without_steps)
+        for word in ("no", "false", "off", "0", "No"):
+            with self.subTest(word=word):
+                self.assertEqual(self.ids(guided=word), without_steps)
+        self.assertEqual(len(with_steps) + len(without_steps), len(self.labs()))
+
+    def test_an_empty_guided_filter_is_the_same_as_leaving_it_out(self):
+        client = self.open_site()
+        everything = client.get("/api/search")
+        self.assertEqual(everything.status_code, 200, everything.text)
+        for address in ("/api/search?guided=", "/api/search?q=&difficulty=&type=&guided="):
+            with self.subTest(address):
+                answer = client.get(address)
+                self.assertEqual(answer.status_code, 200, answer.text)
+                self.assertEqual(answer.json(), everything.json())
+
+    def test_every_word_of_a_query_must_match(self):
+        vlan_and_gateway = self.ids(q="vlan gateway")
+        self.assertIn(LAB, vlan_and_gateway)
+        self.assertEqual(self.ids(q="gateway vlan"), vlan_and_gateway)
+        only_vlan = self.ids(q="vlan")
+        self.assertLess(vlan_and_gateway, only_vlan)
+        self.assertFalse(self.ids(q="vlan nosuchword"))
+        # One word in the title, the other in the situation.
+        self.assertIn(LAB, self.ids(q="nothing gateway"))
+
+    def test_lan_does_not_match_inside_vlan(self):
+        self.assertIn(LAB, self.ids(q="vlan"))
+        self.assertNotIn(LAB, self.ids(q="lan"))
+        self.assertTrue(self.ids(q="lan"))
+
+    def test_a_title_match_sorts_first_and_easier_labs_next(self):
+        order = {"intro": 0, "easy": 1, "medium": 2, "hard": 3}
+        found = self.search(q="ospf")
+        self.assertTrue(found)
+
+        def in_title(result):
+            return re.search(r"(?<![0-9a-z])ospf", result["title"], re.IGNORECASE) is not None
+
+        marks = [in_title(result) for result in found]
+        self.assertTrue(marks[0])
+        self.assertEqual(marks, sorted(marks, reverse=True))
+        for is_title_match in (True, False):
+            group = [result for result, mark in zip(found, marks) if mark == is_title_match]
+            keys = [(order[result["difficulty"]], result["title"].casefold()) for result in group]
+            self.assertEqual(keys, sorted(keys))
+
+    def test_a_result_holds_only_what_the_site_shows(self):
+        client = self.open_site()
+        answer = client.get("/api/search", params={"q": "vlan"})
+        for result in answer.json():
+            self.assertEqual(set(result), self.RESULT_KEYS)
+        for giveaway in ('"topic"', '"tags"', '"symptom"', '"hints"', '"steps"', '"verification"', '"situation"'):
+            self.assertNotIn(giveaway, answer.text)
+
+    def test_a_lab_on_a_path_names_its_track_and_module(self):
+        found = {result["id"]: result for result in self.search()}
+        self.assertEqual((found[LAB]["track"], found[LAB]["module"]), ("ccna-foundations", "Network Access"))
+        off_path = [result for result in found.values() if result["track"] is None]
+        self.assertTrue(off_path)
+        self.assertTrue(all(result["module"] is None for result in off_path))
+
+    def test_unknown_filters_are_refused(self):
+        client = self.open_site()
+        for params in ({"difficulty": "expert"}, {"type": "nonsense"}, {"guided": "maybe"}):
+            with self.subTest(params):
+                self.assertEqual(client.get("/api/search", params=params).status_code, 422)
 
 
 class PagesTests(SiteTestCase):

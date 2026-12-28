@@ -124,6 +124,32 @@ def create_app(
         require("scenarios", lab_id, "lab")
         return student_view.lab(lab_id)
 
+    @app.get("/api/search")
+    def search_labs(
+        q: str = "",
+        difficulty: Optional[str] = None,
+        type: Optional[str] = None,
+        guided: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Search the labs a learner may see.
+
+        Response body: a JSON list, like /api/tracks, of:
+          {"kind": "lab", "id": str, "title": str, "minutes": int, "guided": bool,
+           "difficulty": "intro"|"easy"|"medium"|"hard", "type": str, "done": bool,
+           "track": str|null, "module": str|null}
+        `track` is the track id from /api/tracks and `module` is its module title; both are null
+        when the lab is not on a track path. Every word of `q` must match the start of a word in
+        the title, situation, topic or tags. A result never holds the topic, tags, situation,
+        hints, steps or verification commands. Unknown `difficulty`, `type` or `guided` values
+        are refused with 422, as unknown values elsewhere in this file are. `guided` is a yes or
+        no answer: `yes`, `true`, `on` or `1` keeps only labs with written steps; `no`, `false`,
+        `off` or `0` keeps the rest; a `guided` that is empty or left out keeps both.
+        """
+        try:
+            return student_view.search_labs(q=q, difficulty=difficulty, type=type, guided=guided)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     @app.get("/api/sessions")
     def list_sessions() -> List[Dict[str, Any]]:
         return [describe(session) for session in store.current_sessions()]

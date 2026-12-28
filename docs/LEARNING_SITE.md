@@ -79,11 +79,15 @@ npm run build && npm test               # The whole path in a browser.
 
 `npm test` needs Playwright's browser (`npx playwright install chromium`), or the path of another Chromium in `CHROMIUM_PATH`.
 
+## Search for a lab
+
+The header of every page has a search box, which opens `/search?q=…`. The page lists the labs whose title, ticket, topic or tags start with every word you typed, and can be narrowed by difficulty, kind and “Guided steps only”. The words and the filters are in the address, so a reload or Back shows the same list again. A result holds only what the site already shows; the topic, the tags, the ticket, the hints and the steps are left out by `netops_labs/learning/student_view.py`, not by the page. `GET /api/search` returns that list.
+
 ## Where things are
 
 | Folder | What it holds |
 | --- | --- |
-| `web/src/routes/` | The pages: home, track, lesson, lab start, and the lab itself. |
+| `web/src/routes/` | The pages: home, track, lesson, lab start, search, and the lab itself. |
 | `web/src/lib/components/` | The parts that the pages are made of. |
 | `web/src/lib/api.ts` | What the pages can ask the service. |
 | `netops_labs/web/` | The service: addresses, live consoles, and checks on who may connect. |

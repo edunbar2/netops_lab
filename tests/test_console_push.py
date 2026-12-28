@@ -10,10 +10,12 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest import mock
 from unittest.mock import AsyncMock, Mock
 
 from support.fake_gns3 import HOST, TELNET_NEGOTIATION
 
+from netops_labs.consoles import cisco
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import (
     choose_linux_login,
@@ -217,6 +219,41 @@ class LinuxEndpointTests(unittest.TestCase):
         self.assertEqual(endpoint_push_driver(node, "vpcs"), "vpcs")
 
 
+def starting_router(seconds):
+    """A router that is still starting: it repeats the setup question whatever is typed."""
+    state = {"at": "question", "ready": time.time() + seconds}
+    question = "\r\nWould you like to enter the initial configuration dialog? [yes/no]: "
+
+    def answer(line):
+        if state["at"] == "question":
+            if line != "no" or time.time() < state["ready"]:
+                return f"{line}\r\n% Please answer 'yes' or 'no'.{question}"
+            state["at"] = "exec"
+            return "\r\n\r\nPress RETURN to get started!\r\n"
+        if line == "enable":
+            state["at"] = "privileged"
+        return f"{line}\r\nRouter{'#' if state['at'] == 'privileged' else '>'}"
+
+    return ScriptedConsole(question, answer)
+
+
+class StartingRouterTests(unittest.TestCase):
+    def test_does_not_answer_the_setup_question_over_and_over(self):
+        async def log_in(console):
+            reader, writer = await cisco.telnetlib3.open_connection(
+                host=HOST, port=console.server_address[1], connect_minwait=0.5, shell=None
+            )
+            try:
+                return await cisco.prepare_ios_console(reader, writer, "EDGE1", timeout=40)
+            finally:
+                writer.close()
+
+        with starting_router(seconds=8) as console, mock.patch.object(cisco, "DIALOG_RETRY_SECONDS", 5):
+            self.assertIn("Router#", asyncio.run(log_in(console)))
+            # One answer that came too early, and one retry.
+            self.assertEqual(console.typed.count("no"), 2, console.typed)
+
+
 class RejectedCommandTests(unittest.TestCase):
     def test_push_reports_what_the_router_refused(self):
         def answer(line):
@@ -233,6 +270,27 @@ class RejectedCommandTests(unittest.TestCase):
                     5,
                     "http://gns3.example",
                 )
+        self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
+
+    def test_complaints_printed_during_start_up_are_not_rejections(self):
+        boot = "\r\ninterface Serial2/0\r\n" + REJECTION + "R1#"
+
+        def answer(line):
+            return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
+
+        with ScriptedConsole(boot, answer) as console, tempfile.TemporaryDirectory() as folder:
+            with redirect_stdout(StringIO()):
+                problems = push_cisco_configs(
+                    "LAB",
+                    {"nodes": {"R1": {"device_os": "ios"}}},
+                    {"R1": console.node},
+                    {"R1": "hostname R1\nbad command\nend\n"},
+                    Path(folder),
+                    5,
+                    "http://gns3.example",
+                )
+            log = (Path(folder) / "LAB" / "push_logs" / "R1_push.log").read_text(encoding="utf-8")
+        self.assertIn("Serial2/0", log)
         self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
 
     def test_log_messages_and_remarks_are_not_rejections(self):

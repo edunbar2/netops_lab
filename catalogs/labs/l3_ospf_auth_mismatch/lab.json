@@ -91,5 +91,8 @@
     "CCNA",
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“R1_ABR and R2_AREA0 can’t become neighbors”"
+  }
 }

@@ -87,5 +87,8 @@
   "exam_alignment": [
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My PC can’t reach anything beyond our own network”"
+  }
 }

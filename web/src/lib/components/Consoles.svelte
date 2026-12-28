@@ -8,8 +8,10 @@
     devices: Device[];
     selected: string;
     onselect: (device: string) => void;
+    /** Devices that are being started over, which have no console for now. */
+    starting?: string[];
   }
-  let { session, devices, selected, onselect }: Props = $props();
+  let { session, devices, selected, onselect, starting = [] }: Props = $props();
 
   // A console connects when it is first shown, and then stays.
   let opened = $state<string[]>([]);
@@ -25,6 +27,7 @@
     onselect(device);
     // The terminal may only just be appearing.
     const send = () => {
+      if (starting.includes(device)) return;
       const terminal = terminals[device];
       if (terminal) terminal.run(commands);
       else requestAnimationFrame(send);
@@ -42,8 +45,13 @@
     {/each}
   </div>
   <div class="screens">
+    <!-- A device that was started over gets a new terminal, so nothing of the old one stays. -->
     {#each opened as device (device)}
-      <Terminal bind:this={terminals[device]} {session} {device} visible={device === selected} />
+      {#if !starting.includes(device)}
+        <Terminal bind:this={terminals[device]} {session} {device} visible={device === selected} />
+      {:else if device === selected}
+        <p>{device} is starting over. Its console opens again when it is ready.</p>
+      {/if}
     {/each}
   </div>
 </section>
@@ -84,5 +92,9 @@
   .screens {
     flex: 1;
     min-height: 0;
+  }
+  p {
+    padding: 24px;
+    color: #dbe4e7;
   }
 </style>

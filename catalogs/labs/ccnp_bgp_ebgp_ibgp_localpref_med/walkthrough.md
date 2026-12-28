@@ -2,7 +2,7 @@
 
 ## Check the foundation
 
-iBGP between loopbacks depends on OSPF. Confirm that the edges reach each other's Loopback0, reach their ISP peers, and learn 10.10.10.0/24 from COMPA_CORE.
+iBGP between loopbacks depends on OSPF. Make sure that the edges reach each other's Loopback0, reach their ISP peers, and learn 10.10.10.0/24 from COMPA_CORE.
 
 On COMPA_EDGE1:
 

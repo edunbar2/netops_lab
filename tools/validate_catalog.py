@@ -233,7 +233,7 @@ class CatalogValidator:
                     "warning",
                     f"{path}.lab_type",
                     f"Unrecognized lab_type '{lab_type}'.",
-                    "Normalize to a supported 4.x lab type.",
+                    "Normalize to a supported lab type.",
                 )
             elif lab_type != normalized_lab_type:
                 normalized_lab_type_count += 1

@@ -1,6 +1,6 @@
 # Lab checks
 
-A lab with a `checks.json` can be tested automatically on a real GNS3 server. The same file is meant for "Check My Work" on the learning site in 5.1, so the checks are written once.
+A lab with a `checks.json` can be tested automatically on a real GNS3 server. The same file is meant for "Check My Work" on the learning site in 0.5.1, so the checks are written once.
 
 ## Write the checks
 

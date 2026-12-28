@@ -2,7 +2,7 @@
 
 ## Confirm that the gateway is missing
 
-The PCs use 10.10.10.1 and 10.10.20.1 as gateways. Check that no device owns those addresses yet.
+The PCs rely on 10.10.10.1 and 10.10.20.1 as their default gateways. Before configuring HSRP, make sure no device is using those addresses yet.
 
 On DIST1, DIST2:
 
@@ -25,11 +25,11 @@ ping -c 4 10.10.20.1
 
 ### What you should see
 
-No HSRP groups are listed and both gateway pings fail.
+Neither switch lists any HSRP groups, and pings to both gateway addresses time out.
 
 ## Configure DIST1
 
-Add group 10 to Vlan10 with priority 110, and group 20 to Vlan20 with priority 90. Set the virtual addresses and enable preemption.
+Set up group 10 on Vlan10 with priority 110, and group 20 on Vlan20 with priority 90. Assign the virtual IP addresses and enable preemption so DIST1 takes over when it has the higher priority.
 
 On DIST1:
 
@@ -39,11 +39,11 @@ show standby brief
 
 ### What you should see
 
-DIST1 lists both groups with the right virtual addresses.
+DIST1 shows both standby groups configured with their virtual addresses.
 
 ## Configure DIST2
 
-Use the same groups and virtual addresses, with priority 90 for group 10 and 110 for group 20. Enable preemption.
+Configure the same groups and virtual addresses on DIST2, but swap the priorities: give group 10 priority 90 and group 20 priority 110. Enable preemption here as well.
 
 On DIST2:
 
@@ -53,11 +53,11 @@ show standby brief
 
 ### What you should see
 
-DIST1 is active for VLAN 10 and DIST2 is active for VLAN 20.
+DIST1 is active for VLAN 10, while DIST2 takes over as active for VLAN 20.
 
 ## Track the uplink
 
-On both switches, create track object 10 for the Gi0/0 line protocol. Reference it in both groups with a decrement of 30, which moves 110 below the peer's 90.
+On both switches, create track object 10 to watch the Gi0/0 line protocol. Link it to both groups with a decrement of 30, which drops priority 110 below the peer's 90 during an outage.
 
 On DIST1, DIST2:
 
@@ -68,11 +68,11 @@ show standby
 
 ### What you should see
 
-Track 10 is up and both groups list it.
+Track 10 shows an up state and both standby groups show that tracking is enabled.
 
 ## Force a failover
 
-Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done.
+Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 to trigger a failover and inspect both switches. Press Ctrl+C on PC1 when you’re done.
 
 On PC1:
 
@@ -89,11 +89,11 @@ show track
 
 ### What you should see
 
-DIST2 becomes active for group 10 and the ping recovers after a few lost packets at most.
+DIST2 becomes active for group 10, and the pings on PC1 recover after dropping only a packet or two.
 
 ## Restore the uplink
 
-Bring Gi0/0 back up on DIST1 and watch preemption return the role.
+Bring Gi0/0 back up on DIST1 and watch preemption return the active role to DIST1.
 
 On DIST1, DIST2:
 
@@ -103,4 +103,4 @@ show standby brief
 
 ### What you should see
 
-DIST1 is active for group 10 again with priority 110.
+DIST1 is active for group 10 again with its full priority of 110.

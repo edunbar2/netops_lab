@@ -89,5 +89,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My tool’s admin login is refused every time”"
+  }
 }

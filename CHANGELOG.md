@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased - SSH answers in the access list lab
+
+- The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.
+- The same for CORE1 in the lab where an access list blocks the administrator, so that SSH works once the list is fixed.
+
 
 ## Unreleased - Discard a lab
 

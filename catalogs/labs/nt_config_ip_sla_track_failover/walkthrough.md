@@ -2,7 +2,7 @@
 
 ## Check the starting state
 
-Confirm that ISP1 and COMPA_EDGE2 answer, and that the test address does not.
+Make sure that ISP1 and COMPA_EDGE2 answer, and that the test address does not.
 
 On COMPA_EDGE1:
 

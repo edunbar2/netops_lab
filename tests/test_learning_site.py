@@ -439,6 +439,17 @@ class ScreenTests(SiteTestCase):
         self.assertEqual((closed["code"], closed["reason"].count("not a screen")), (4000, 1))
 
 
+class RequirementTests(SiteTestCase):
+    def test_a_build_lab_says_what_to_build_and_a_troubleshooting_lab_says_nothing(self):
+        client = self.open_site()
+
+        build = client.get("/api/labs/ccnp_ospf_multi_area_abrs_filtering").json()
+        fault = client.get(f"/api/labs/{LAB}").json()
+
+        self.assertIn("router ID 1.1.1.1", build["requirements"][0])
+        self.assertEqual(fault["requirements"], [])
+
+
 class SearchTests(SiteTestCase):
     RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
     DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}

@@ -90,6 +90,8 @@ export interface Diagram {
 export interface Lab extends Item {
   place: Place | null;
   situation: string;
+  /** What a build or skill-check lab asks for. */
+  requirements: string[];
   rewritten: boolean;
   teaches: string;
   outcomes: string[];

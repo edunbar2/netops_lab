@@ -6,6 +6,7 @@
   import FinishDialog from '#lib/components/FinishDialog.svelte';
   import LabDiagram from '#lib/components/LabDiagram.svelte';
   import Logo from '#lib/components/Logo.svelte';
+  import Requirements from '#lib/components/Requirements.svelte';
   import ResetDialog from '#lib/components/ResetDialog.svelte';
   import StepList from '#lib/components/StepList.svelte';
   import ThemeButton from '#lib/components/ThemeButton.svelte';
@@ -160,6 +161,7 @@
     {#each lab.notes as note}<p class="muted">{note}</p>{/each}
     {#if session.mode === 'guided'}
       <p class="situation">{lab.situation}</p>
+      <Requirements requirements={lab.requirements} />
       <StepList
         steps={session.steps}
         reached={session.step}

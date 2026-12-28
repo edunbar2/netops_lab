@@ -39,4 +39,17 @@
     gap: 8px;
     padding-left: 22px;
   }
+  /* Examples of what a device shows. They wrap, so that nothing is hidden in a narrow panel. */
+  div :global(pre) {
+    padding: 10px 12px;
+    border-left: 4px solid var(--line);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  div :global(pre + p),
+  div :global(pre + ul),
+  div :global(p + pre) {
+    margin-top: 10px;
+  }
 </style>

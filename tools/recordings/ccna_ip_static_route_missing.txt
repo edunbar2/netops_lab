@@ -1,0 +1,19 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.20.100
+== Find how far you get
+PC1> ping -c 4 192.168.10.1
+PC2> ping -c 4 192.168.20.1
+PC1> traceroute -n -w 2 -q 1 -m 4 192.168.20.100
+== Look at the routing tables
+R1> show ip route
+R2> show ip route
+R1> ping 192.168.20.100
+== Add the missing route
+R1> configure terminal
+R1> ip route 192.168.20.0 255.255.255.0 10.12.12.2
+R1> end
+R1> show ip route
+== Prove that it's fixed
+PC1> ping -c 4 192.168.20.100
+PC2> ping -c 4 192.168.10.100
+PC1> traceroute -n -w 2 -q 1 -m 4 192.168.20.100

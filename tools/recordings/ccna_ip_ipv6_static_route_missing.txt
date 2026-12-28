@@ -1,0 +1,17 @@
+== Check that IPv4 works
+PC1> ping -c 4 192.168.20.100
+== See the IPv6 problem
+R1> ping ipv6 2001:db8:20::1
+== Look at the router's IPv6 addresses and routes
+R1> show ipv6 interface brief
+R1> show ipv6 route
+R2> show ipv6 route
+R1> ping ipv6 2001:db8:12::2
+== Add the missing route
+R1> configure terminal
+R1> ipv6 route 2001:db8:20::/64 2001:db8:12::2
+R1> end
+R1> show ipv6 route
+== Prove that it's fixed
+R1> ping ipv6 2001:db8:20::1
+R1> ping ipv6 2001:db8:20::1 source Ethernet0/1

@@ -1,8 +1,12 @@
 # {{ hostname }} Alpine Linux Docker host notes
 # Docker nodes are lightweight endpoints. Configure from console if needed.
 
+{% if ip == "dhcp" %}
+udhcpc -i eth0 -n -q -t 3 -T 2
+{% else %}
 ip addr add {{ ip }} dev eth0 2>/dev/null || true
 ip route replace default via {{ gateway }}
+{% endif %}
 {% if ipv6 is defined %}ip -6 addr add {{ ipv6 }} dev eth0 2>/dev/null || true
 {% endif -%}
 {% if gateway_v6 is defined %}ip -6 route replace default via {{ gateway_v6 }}
@@ -12,6 +16,7 @@ ip route replace default via {{ gateway }}
 ip addr show eth0
 ip route
 ip -6 route
-ping -c 1 -W 1 {{ gateway }}
+{% if gateway is defined %}ping -c 1 -W 1 {{ gateway }}
+{% endif -%}
 {% if gateway_v6 is defined %}ping -6 -c 1 -W 1 {{ gateway_v6 }}
 {% endif -%}

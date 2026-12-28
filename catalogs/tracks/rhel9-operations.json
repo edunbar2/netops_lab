@@ -10,6 +10,9 @@
       "goal": "Give a server a fixed address and DNS with nmcli, then connect it to several VLANs.",
       "items": [
         {
+          "lesson": "how-a-linux-server-gets-its-network-settings"
+        },
+        {
           "lab": "rhel9_nmcli_static_ip_dns"
         },
         {

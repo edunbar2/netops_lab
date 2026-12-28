@@ -84,5 +84,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Why can’t our tools load the saved device list?"
+  }
 }

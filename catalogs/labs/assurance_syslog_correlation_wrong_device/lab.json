@@ -82,5 +82,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Which router actually had the outage in these logs?"
+  }
 }

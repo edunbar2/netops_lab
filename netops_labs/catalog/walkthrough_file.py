@@ -24,11 +24,7 @@ Each step is a second-level heading, followed by what to do:
 
     A connected port rules out a bad cable.
 
-    ### Try it too
-
-    - `show interfaces trunk` lists the links that carry several VLANs.
-
-The commands, "How it works", "Why this matters" and "Try it too" are optional. One step can have commands for several
+The commands, "How it works" and "Why this matters" are optional. One step can have commands for several
 groups of devices, and one group can name several devices: "On DIST1, DIST2:".
 The site shows the text as Markdown, so it can have lists and `code`. A block that names a
 language, such as ```text, is an example to read, not commands to type.
@@ -45,9 +41,8 @@ SECTION_HEADING = "### "
 SEE_SECTION = "What you should see"
 WHY_SECTION = "Why this matters"
 HOW_SECTION = "How it works"
-TRY_SECTION = "Try it too"
 # Sections a step can leave out, and the fields that hold them.
-OPTIONAL_SECTIONS = {HOW_SECTION: "how", WHY_SECTION: "why", TRY_SECTION: "try"}
+OPTIONAL_SECTIONS = {HOW_SECTION: "how", WHY_SECTION: "why"}
 DEVICES_LINE = re.compile(r"^On (?P<devices>[^:]+):$")
 FENCE = "```"
 
@@ -175,7 +170,6 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
         if step.get("how"):
             parts += [f"{SECTION_HEADING}{HOW_SECTION}", step["how"]]
         parts += [f"{SECTION_HEADING}{SEE_SECTION}", step["done_when"]]
-        for name, field in ((WHY_SECTION, "why"), (TRY_SECTION, "try")):
-            if step.get(field):
-                parts += [f"{SECTION_HEADING}{name}", step[field]]
+        if step.get("why"):
+            parts += [f"{SECTION_HEADING}{WHY_SECTION}", step["why"]]
     return "\n\n".join(parts) + "\n"

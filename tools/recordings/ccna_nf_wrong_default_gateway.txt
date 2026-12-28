@@ -7,7 +7,6 @@ PC2> ping -c 4 192.168.20.1
 PC1> ip addr show eth0
 PC1> ip route
 PC1> ping -c 4 192.168.10.254
-PC1> ip neigh
 == Compare with the router
 R1> show ip interface brief
 == Set the right gateway

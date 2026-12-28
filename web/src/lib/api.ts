@@ -152,7 +152,6 @@ export interface Step {
   how: string;
   see: string;
   why: string;
-  try: string;
 }
 export interface Session {
   id: string;

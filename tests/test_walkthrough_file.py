@@ -31,9 +31,9 @@ Et0/2  MGMT_PC
 
 Both ports.
 
-### Try it too
+### Why this matters
 
-- `show vlan brief`
+A port can be in only one access VLAN.
 """
 
 
@@ -46,8 +46,7 @@ class WalkthroughSectionTests(unittest.TestCase):
             step["how"], "- `show` displays something and changes nothing.\n- `status` is one line per port."
         )
         self.assertEqual(step["done_when"], "```text\nEt0/1  USER_PC\n\nEt0/2  MGMT_PC\n```\n\nBoth ports.")
-        self.assertEqual(step["try"], "- `show vlan brief`")
-        self.assertNotIn("why", step)
+        self.assertEqual(step["why"], "A port can be in only one access VLAN.")
 
     def test_what_is_written_reads_back_the_same(self):
         steps = parse_walkthrough(TEXT)

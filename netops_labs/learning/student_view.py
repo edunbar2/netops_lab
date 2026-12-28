@@ -365,7 +365,6 @@ class StudentView:
             "how": step.get("how", ""),
             "see": step["done_when"],
             "why": step.get("why", ""),
-            "try": step.get("try", ""),
         }
 
     # ---------- Search ----------

@@ -30,10 +30,6 @@ Read the last line first. Four messages went out and none came back.
 
 You now have a test that fails. After your fix, the same test should pass. That is how you know you fixed the problem the user had, and not something else.
 
-### Try it too
-
-- `ping -c 1 192.168.10.100` pings the PC’s own address. It answers even now, because the message never leaves the PC.
-
 ## Check the PC’s own settings
 
 A PC needs an address of its own and, to reach other networks, the address of a gateway. Look at both.
@@ -77,10 +73,6 @@ Both the address and the gateway are right, so the PC’s settings are not the p
 
 Start at the device with the symptom and work outwards. You have ruled out the PC, so the next suspect is the next device on the path: the switch.
 
-### Try it too
-
-- `ip neigh` lists the neighbors whose hardware addresses the PC has learned. Run it right after the failed ping and look for `192.168.10.1`. If no hardware address is shown beside it, the PC asked for the gateway and nothing answered.
-
 ## Find the PC’s port on the switch
 
 Every cable from a device ends in one port on the switch. Find out which one belongs to USER_PC.
@@ -120,10 +112,6 @@ This switch is virtual, so it says `connected` for every port that is turned on,
 
 A switch knows its ports by name, not by who uses them. Once you have the port name, you can look at that port’s settings, and later change the right one.
 
-### Try it too
-
-- `show running-config interface Ethernet0/1` shows only the settings of this port. The running config is what the switch is doing right now. Look for the line that sets the VLAN.
-
 ## Check which VLAN the port is in
 
 A VLAN (virtual LAN) splits one switch into separate networks. Devices in one VLAN can’t talk to devices in another unless a router passes the messages between them. List the VLANs and find `Et0/1`.
@@ -159,11 +147,6 @@ You will also see VLAN 1, the one every port starts in, and VLANs 1002 to 1005, 
 ### Why this matters
 
 The gateway `192.168.10.1` lives in VLAN 10. A PC in VLAN 99 can’t reach it, even though its own settings are perfect. You have found the cause.
-
-### Try it too
-
-- `show interfaces Ethernet0/1 switchport` shows how this one port handles VLANs. Find the line `Access Mode VLAN`.
-- `show interfaces trunk` shows which VLANs travel on the link to the router. VLAN 10 has to be on that list for the PC to reach its gateway.
 
 ## Move the port to the right VLAN
 
@@ -233,8 +216,3 @@ This is the ping from the first step, sent the same way. Only the switch has cha
 ### Why this matters
 
 The user cares that their PC works, not that the switch looks right. Test what they would notice.
-
-### Try it too
-
-- On SW1, `show mac address-table` shows which hardware address the switch has learned on which port and VLAN. The PC’s address should now be listed on `Et0/1` in VLAN 10.
-- On MGMT_PC, `ping -c 4 192.168.99.1` checks that the PC next door still works. It is in VLAN 99, and you did not touch its port.

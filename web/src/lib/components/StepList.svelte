@@ -66,12 +66,6 @@
               <div class="muted"><LessonText text={step.why} /></div>
             </div>
           {/if}
-          {#if step.try}
-            <div>
-              <h3>Try it too</h3>
-              <LessonText text={step.try} />
-            </div>
-          {/if}
           <div>
             <button class="button primary" type="button" onclick={() => advance(index)}>
               {index === steps.length - 1 ? 'Finish lab' : 'I see it, next step'}

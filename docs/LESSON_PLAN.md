@@ -1,6 +1,6 @@
 # Lessons the tracks still need
 
-The paths in `catalogs/tracks/` need these 38 lessons. They are not in the path files yet, so the site shows no link to a lesson that doesn't exist. When a lesson is written, add `{"lesson": "<file name>"}` to its module, just before the lab named here, and remove its row.
+The paths in `catalogs/tracks/` need these 35 lessons. They are not in the path files yet, so the site shows no link to a lesson that doesn't exist. When a lesson is written, add `{"lesson": "<file name>"}` to its module, just before the lab named here, and remove its row.
 
 A lesson with no lab goes last in its module. It explains an exam topic that has no lab yet, or one whose labs are extra practice.
 
@@ -10,9 +10,6 @@ The lessons still planned for CCNA Foundations are not in this list. Those on NA
 
 | Lesson | Module | Before this lab |
 | --- | --- | --- |
-| How two routers share one gateway | Redundant Gateways and Campus Design | `svc_hsrp_track_wrong_interface` |
-| What SD-WAN and SD-Access change | Redundant Gateways and Campus Design | No lab |
-| How routers become OSPF neighbors | OSPF and BGP Basics | `l3_ospf_passive_interface` |
 | How networks trade routes with BGP | OSPF and BGP Basics | `bgp_wrong_remote_as` |
 | How OSPF works for IPv6 | IPv6 Routing | `l3_ospfv3_missing_interface_enable` |
 | Why some traffic goes first | Quality of Service | `qos_phone_port_not_trusting_cos` |

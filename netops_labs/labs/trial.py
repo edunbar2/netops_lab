@@ -1,0 +1,168 @@
+"""Try a lab on GNS3: is its fault there, and does its solution work?
+
+A trial builds the lab, looks for the fault, applies the solution, looks again, and removes the lab.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import time
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Optional
+
+from netops_labs.consoles.commands import CommandError, LabConsoles
+from netops_labs.gns3.client import delete_project, request_json
+from netops_labs.labs.builder import build_project
+from netops_labs.labs.progress import ProgressReporter
+
+SECONDS_BETWEEN_ROUNDS = 10
+# The network may need longer than usual, but not forever.
+PATIENCE = 3
+
+
+class TrialFailed(Exception):
+    """The lab does not work as it should. The message says how."""
+
+
+@dataclass
+class Answer:
+    proof: Dict[str, Any]
+    text: str
+    found: bool
+    """Whether the device showed what the check asks for."""
+
+
+def ask(consoles: LabConsoles, proof: Dict[str, Any]) -> Answer:
+    text = consoles.ask(proof["device"], proof["command"])
+    found = bool(text.strip())  # Silence proves nothing, also not that something is missing.
+    if "shows" in proof:
+        found = found and bool(re.search(proof["shows"], text, re.MULTILINE))
+    if "lacks" in proof:
+        found = found and not re.search(proof["lacks"], text, re.MULTILINE)
+    return Answer(proof, text, found)
+
+
+def ask_all(consoles: LabConsoles, proofs: List[Dict[str, Any]]) -> List[Answer]:
+    """Ask in the given order, because one check can depend on the traffic of the one before."""
+    answers = []
+    for proof in proofs:
+        answer = ask(consoles, proof)
+        print(f"\n{proof['device']}> {proof['command']}\n{answer.text}", flush=True)
+        print(f"[{'found' if answer.found else 'not found'}] {_wanted(proof)}", flush=True)
+        answers.append(answer)
+    return answers
+
+
+def _wanted(proof: Dict[str, Any]) -> str:
+    patterns = " and ".join(f"{field} /{proof[field]}/" for field in ("shows", "lacks") if field in proof)
+    return f"{proof.get('title') or 'The fault'}: {proof['device']} {patterns}"
+
+
+def _wait_for_all(consoles: LabConsoles, proofs: List[Dict[str, Any]], seconds: float, problem: str) -> None:
+    """Ask until everything is found in the same round."""
+    deadline = time.monotonic() + seconds
+    while True:
+        missing = [answer for answer in ask_all(consoles, proofs) if not answer.found]
+        if not missing:
+            return
+        if time.monotonic() >= deadline:
+            raise TrialFailed(f"{problem}: " + "; ".join(_wanted(answer.proof) for answer in missing))
+        print(f"\nThe network may still be settling. Next try in {SECONDS_BETWEEN_ROUNDS} seconds.", flush=True)
+        time.sleep(SECONDS_BETWEEN_ROUNDS)
+
+
+def confirm_fault(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
+    working = [check for check in checks["checks"] if check["passes_at_start"]]
+    patience = checks["settle_seconds"] * PATIENCE
+    _wait_for_all(consoles, checks["fault"] + working, patience, "The lab does not start as described")
+    # In a network that is still starting, everything fails. That would look like a fault that works.
+    time.sleep(checks["settle_seconds"])
+    faults, answers = [], []
+    for answer in ask_all(consoles, checks["fault"] + checks["checks"]):
+        (answers if "title" in answer.proof else faults).append(answer)
+    gone = [_wanted(answer.proof) for answer in faults if not answer.found]
+    if gone:
+        raise TrialFailed(f"The fault disappeared by itself: {'; '.join(gone)}")
+    solved = [a.proof["title"] for a in answers if a.found and not a.proof["passes_at_start"]]
+    if solved:
+        raise TrialFailed(f"The fault has no effect. This works before the solution: {'; '.join(solved)}")
+    broken = [a.proof["title"] for a in answers if not a.found and a.proof["passes_at_start"]]
+    if broken:
+        raise TrialFailed(f"This worked and then stopped, before the solution: {'; '.join(broken)}")
+
+
+def apply_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
+    for part in checks["solution"]:
+        try:
+            print(consoles.enter(part["device"], part["commands"]), flush=True)
+        except CommandError as exc:
+            raise TrialFailed(f"The solution could not be entered. {exc}") from exc
+
+
+def confirm_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
+    patience = checks["settle_seconds"] * PATIENCE
+    _wait_for_all(consoles, checks["checks"], patience, "The solution does not solve the lab")
+
+
+class _RememberProject(ProgressReporter):
+    project_id = ""
+
+    def project_created(self, project_id: str) -> None:
+        self.project_id = project_id
+
+
+def try_lab(
+    args: argparse.Namespace,
+    catalog: Dict[str, Any],
+    template_environment: Any,
+    lab_id: str,
+    report_stage: Optional[Callable[[str], None]] = None,
+) -> None:
+    """Raise TrialFailed if the lab does not work. The project is removed in every case.
+
+    args are the options of the lab generator. The project's name must not be used by anything else.
+    """
+    report_stage = report_stage or (lambda stage: None)
+    lab = catalog["scenarios"][lab_id]
+    checks = lab["automatic_checks"]
+    progress = _RememberProject(1)
+    try:
+        report_stage("building the lab")
+        try:
+            built = build_project(args, catalog, template_environment, lab_id, lab, progress)
+        except SystemExit as exc:
+            # The generator stops with a message, or prints one and stops with a number.
+            raise TrialFailed(f"The lab could not be built. {exc.code if isinstance(exc.code, str) else ''}") from exc
+        if built.problems:
+            raise TrialFailed("The lab was built with problems: " + "; ".join(built.problems))
+        consoles = LabConsoles(
+            catalog["topologies"][lab["topology"]],
+            built.nodes,
+            catalog["templates"],
+            args.server,
+            args.host_type,
+            args.linux_endpoint_username,
+            args.linux_endpoint_password or "",
+        )
+        try:
+            report_stage("looking for the fault")
+            confirm_fault(consoles, checks)
+            report_stage("applying the solution")
+            apply_solution(consoles, checks)
+            report_stage("checking the solved lab")
+            confirm_solution(consoles, checks)
+        except CommandError as exc:
+            raise TrialFailed(f"A device did not answer a check. {exc}") from exc
+    finally:
+        report_stage("removing the lab")
+        _remove(args.server, progress.project_id, args.name)
+
+
+def _remove(server_url: str, project_id: str, project_name: str) -> None:
+    if not project_id:
+        # The trial may have been stopped right after GNS3 made the project.
+        projects = request_json("GET", server_url, "/v2/projects")
+        project_id = next((project["project_id"] for project in projects if project["name"] == project_name), "")
+    if project_id:
+        delete_project(server_url, project_id)

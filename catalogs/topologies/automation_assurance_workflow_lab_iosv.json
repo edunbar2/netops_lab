@@ -49,7 +49,7 @@
         "extra_config": [
           "logging host 10.160.99.50\nlogging source-interface Gi0/1\nlogging trap informational",
           "snmp-server community LABRO RO",
-          "ip http secure-server\nip http authentication local\nrestconf\nnetconf-yang",
+          "ip http secure-server\nip http authentication local",
           "username admin privilege 15 secret admin"
         ]
       }

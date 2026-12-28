@@ -1,0 +1,94 @@
+{
+  "concept_id": "auto_workflow_netconf_no_session",
+  "title": "NETCONF Blocked by an Access List",
+  "topology": "automation_assurance_api_lab",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "domain": "Automation",
+  "topic": "NETCONF",
+  "difficulty": "medium",
+  "lab_type": "troubleshooting",
+  "estimated_minutes": 20,
+  "symptom": "You can SSH to EDGE1, but your automation script on AUTO_WS cannot open a NETCONF session to it.",
+  "faults": [
+    {
+      "device": "EDGE1",
+      "fault": "An access list on EDGE1’s link to AUTO_WS drops TCP port 830, the NETCONF port.",
+      "fix": "Remove the deny entry for port 830, or permit that port, and keep the rest of the access list working."
+    }
+  ],
+  "verification": [
+    "show ip interface GigabitEthernet2",
+    "show ip access-lists",
+    "show running-config | include netconf",
+    "show platform software yang-management process",
+    "show ip interface brief"
+  ],
+  "curriculum_track": "ENCOR",
+  "skills": [
+    "NETCONF",
+    "Automation"
+  ],
+  "prerequisites": [],
+  "hints": [
+    "SSH to EDGE1 and NETCONF use different TCP ports. From AUTO_WS, try both and compare what comes back.",
+    "On EDGE1, run “show ip access-lists” and see which entry counts up each time you try NETCONF. Which link is the list applied to?",
+    "NETCONF listens on TCP port 830. A service can be switched on and healthy while a filter on the way in still drops everything sent to it."
+  ],
+  "expected_results": [
+    "Structured data validates successfully.",
+    "Workflow scripts produce the expected parsed output."
+  ],
+  "answer_key": {
+    "root_cause": "An access list on EDGE1’s link to AUTO_WS drops TCP port 830, the NETCONF port.",
+    "fix_summary": "Remove the deny entry for port 830, or permit that port, and keep the rest of the access list working.",
+    "verification": [
+      "show ip interface GigabitEthernet2",
+      "show ip access-lists",
+      "show running-config | include netconf",
+      "show platform software yang-management process",
+      "show ip interface brief"
+    ]
+  },
+  "qa_status": "reviewed",
+  "qa_notes": [],
+  "learner_artifacts": [
+    "student_brief.md",
+    "requirements.md",
+    "hints.md",
+    "expected_results.md",
+    "verification.md",
+    "answer_key.md"
+  ],
+  "primary_exam": "ENCOR",
+  "tags": [
+    "automation",
+    "device-access",
+    "encor",
+    "netconf",
+    "security",
+    "troubleshooting"
+  ],
+  "progression_rank": [
+    6,
+    3,
+    2,
+    "NETCONF",
+    "NETCONF Blocked by an Access List",
+    "auto_workflow_netconf_no_session"
+  ],
+  "study_paths": [
+    "ccnp-enterprise"
+  ],
+  "platforms": [
+    "gns3",
+    "cisco-iosxe"
+  ],
+  "exam_alignment": [
+    "ENCOR"
+  ],
+  "learner": {
+    "title": "“My script can’t connect to the router”"
+  }
+}

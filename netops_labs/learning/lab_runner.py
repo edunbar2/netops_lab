@@ -187,6 +187,11 @@ class LabRunner:
             problem = explain_request_error(exc)
         else:
             nodes = {name: node["node_id"] for name, node in lab.nodes.items()}
+            # Some devices get no config typed in, such as the ASAv. Nothing else will mark them.
+            states = self._device_states.get(session_id, {})
+            for name in nodes:
+                if states.get(name) != "problem":
+                    states[name] = "ready"
             self.store.update_session(
                 session_id, only_if_status=BUILDING, status=READY, nodes=nodes, problems=lab.problems
             )

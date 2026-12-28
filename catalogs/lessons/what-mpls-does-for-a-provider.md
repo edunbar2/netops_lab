@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-When a service provider carries traffic for thousands of businesses, its backbone routers face two big challenges: scaling to millions of routes and keeping customer traffic completely separate. Multiprotocol Label Switching, or MPLS, solves both by steering packets using short numbers called labels—small tags placed in front of each IP packet.
+When a service provider carries traffic for thousands of businesses, its backbone routers face two big challenges: scaling to millions of routes and keeping customer traffic completely separate. Multiprotocol Label Switching, or MPLS, solves both by steering packets using short numbers called labels, which are small tags placed in front of each IP packet.
 
 Think of an MPLS network like an express parcel courier. When a customer drops off a package at a local branch, the intake clerk does not ask drivers to read the full handwritten street address inside. Instead, the clerk slaps a small color-coded routing sticker onto the outside of the box. Transfer sorters along the transit route only read that exterior sticker. When the package reaches the destination town, the local agent peels off the sticker and delivers the original package to the customer’s door.
 
@@ -22,7 +22,7 @@ Provider Core Link 1 | 10.0.23.0/30 | Router PE1 .1 | Router P1 .2
 Provider Core Link 2 | 10.0.34.0/30 | Router P1 .1 | Router PE2 .2
 Site 2 Provider Link | 10.0.45.0/30 | Router PE2 .1 | Router CE2 .2
 Customer Site 2 | 192.168.20.0/24 | Router CE2 .1 | SERVER .10
-caption: Inbound PE1 pushes labels, core P1 swaps labels, and outbound PE2 pops labels.
+caption: PE1 adds labels, P1 forwards on the outer label, and PE2 delivers a plain IP packet.
 ```
 
 An old myth suggests providers use MPLS simply because label switching is faster. Decades ago, matching fixed tags was simpler for early hardware, but modern router chips process IP packets at full wire speed (known as line rate). Providers use MPLS because labels separate (decouple) core forwarding from customer routing so the core stays simple and independent. Core P routers never need to learn customer routes or carry full internet routing tables.

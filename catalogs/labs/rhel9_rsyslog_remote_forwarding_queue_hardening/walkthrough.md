@@ -124,12 +124,17 @@ Files that start with lab_forward exist.
 
 ## Restore the collector
 
-Start the listener again, wait about 30 seconds for the retry, and then run grep.
+Start the listener again with the first box. Wait about 30 seconds for the retry, and then send the second box.
 
 On COLLECTOR:
 
 ```
 nc -lk -p 514 -e sh -c 'cat >> /tmp/lab-syslog.log' &
+```
+
+On COLLECTOR:
+
+```
 grep outage /tmp/lab-syslog.log
 ```
 

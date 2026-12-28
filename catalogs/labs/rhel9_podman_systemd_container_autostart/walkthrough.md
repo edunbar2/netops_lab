@@ -66,6 +66,7 @@ On RHEL9_SRV:
 sudo podman rm -f LABAPP
 sudo systemctl daemon-reload
 sudo systemctl enable --now container-LABAPP.service
+sudo podman ps
 ```
 
 ### What you should see

@@ -99,4 +99,4 @@ sudo ausearch -m AVC -ts recent
 
 ### What you should see
 
-The page loads, the second relabel prints nothing, and there are no new denials.
+The page loads and the second relabel prints nothing. The search can still list the old denials from before your fix. Compare their times: none is newer.

@@ -84,16 +84,21 @@ chronyc tracking
 
 ### What you should see
 
-10.150.50.1 is marked ^* and the leap status is normal.
+GW1 (10.150.50.1) is marked ^* and the leap status is normal. The list can show GW1 by its name, gw1.lab.local.
 
 ## Test a restart
 
-Restart the service, and reboot if you have time. Check the source and offset again.
+Restart the service, and reboot if you have time. Wait up to a minute, then check the source and offset again. Right after the restart, the source still shows ^?.
 
 On RHEL9_SRV:
 
 ```
 sudo systemctl restart chronyd
+```
+
+On RHEL9_SRV:
+
+```
 chronyc sources
 timedatectl status
 ```

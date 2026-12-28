@@ -72,6 +72,7 @@ RuntimeDirectory=labapp
 Restart=on-failure
 RestartSec=5
 EOF
+sudo systemctl daemon-reload
 ```
 
 ### What you should see
@@ -88,6 +89,7 @@ On RHEL9_SRV:
 sudo systemctl daemon-reload
 sudo systemctl reset-failed LABAPP.service
 sudo systemctl restart LABAPP.service
+sleep 2
 curl -s http://localhost:8080/
 ```
 

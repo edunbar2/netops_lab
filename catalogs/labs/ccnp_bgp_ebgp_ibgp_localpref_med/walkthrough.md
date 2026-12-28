@@ -2,7 +2,7 @@
 
 ## Check the foundation
 
-iBGP between loopbacks depends on OSPF. Make sure that the edges reach each other's Loopback0, reach their ISP peers, and learn 10.10.10.0/24 from COMPA_CORE.
+iBGP between loopbacks depends on OSPF. Make sure that the edges reach each other's Loopback0, reach their ISP peers, and learn 10.10.10.0/24 from COMPA_CORE. Right after the lab is built, OSPF can still be starting. If a ping or a route is missing, wait a minute and repeat it.
 
 On COMPA_EDGE1:
 

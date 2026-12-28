@@ -2,7 +2,7 @@
 
 ## Check the traffic path
 
-Ping COLLECTOR from APP_HOST. The request enters R1 on Ethernet0/0 and the reply enters on Ethernet0/2.
+Ping COLLECTOR from APP_HOST. The request enters R1 on Ethernet0/0 and the reply enters on Ethernet0/2. Right after the lab is built, the network can still be starting. If the ping fails, wait a minute and repeat it.
 
 On APP_HOST:
 

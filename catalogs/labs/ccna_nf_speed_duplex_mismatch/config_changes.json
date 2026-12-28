@@ -4,6 +4,12 @@
       "device": "SW1",
       "action": "append",
       "path": "vars.interfaces.1.lines",
+      "value": "no negotiation auto"
+    },
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
       "value": "speed 10"
     },
     {

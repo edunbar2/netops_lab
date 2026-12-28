@@ -6,11 +6,12 @@ GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off th
 
 - A new device template, IOL2-64 (`iol2_64`), is the default layer 2 switch. Add it to your GNS3 server before you build these labs; the settings are in the README.
 - The router-on-a-stick, small switched LAN, desk switch, security hardening, RHEL9 operations and dual-core campus networks use it. Port names do not change.
-- The two labs that need DHCP snooping, “DHCP Snooping Trust” and “DAI Without DHCP Snooping”, run on an IOSvL2 switch, because the new image does not enforce snooping. Their ports are named Gi0/0 to Gi0/3, and the switch takes about 4 minutes to start.
+- The two labs that need DHCP snooping, “DHCP Snooping Trust” and “DAI Without DHCP Snooping”, also run on an IOSvL2 switch, because the new image does not enforce snooping. Their ports are named Gi0/0 to Gi0/3, and the switch takes about 4 minutes to start.
 - The access edge, QoS and network assurance networks still use IOL2 for now.
 - The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
 - “Port Security Shutdown” now has a real violation: the port only allows the MAC address of another computer. Before, the port was simply shut down.
 - The BPDU Guard lab makes the small desk switch the spanning tree root. Without this, the new switch never disabled the port.
+- “Speed/Duplex Mismatch” runs on an IOSvL2 switch, because the new image has no speed setting. It no longer says that the PC is slow, which could not be felt.
 - The CCNA walkthroughs no longer mention duplex mismatch messages, which the new switch does not print.
 
 ## Unreleased - SSH answers in the access list lab

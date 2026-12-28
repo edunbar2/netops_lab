@@ -11,7 +11,7 @@ export const FOUNDATION_ROWS: [string, string][] = [
   ['troubleshooting-foundations', 'network-troubleshooting'],
   ['security-foundations', 'secure-enclave-networking']
 ];
-export const NETWORKING_ROW: [string, string] = ['ccna-foundations', 'ccnp-enterprise'];
+export const NETWORKING_ROW: [string, string, string] = ['ccna-foundations', 'ccnp-encor', 'ccnp-enarsi'];
 export const NETWORKING_EXTRA = 'network-automation';
 
 export const ON_THE_MAP = [START_HERE, ...FOUNDATION_ROWS.flat(), ...NETWORKING_ROW, NETWORKING_EXTRA];

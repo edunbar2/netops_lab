@@ -23,9 +23,9 @@ A first version of [the learning site](LEARNING_SITE.md) works: eleven labs on i
 
 | Step | Today on the site | Missing |
 | --- | --- | --- |
-| Pick a track | CCNA Foundations opens as an ordered path of six modules | Paths for the other four existing tracks, and all content for the five new ones |
-| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice. A search page finds any of the 237 labs | Paths to browse outside CCNA |
-| Read a lesson | Four CCNA lessons, with quick questions | The rest of the CCNA lessons, and lessons for the other tracks |
+| Pick a track | Six ordered paths: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations | All content for the five new tracks |
+| Choose a lab | Each path shows what comes next. Of the 237 labs, 199 are in a path and the other 38 are extra practice. A search page finds any of them | Titles that don't give away the fault, for the labs that still have old ones |
+| Read a lesson | Four CCNA lessons, with quick questions | The rest of the CCNA lessons, and the [47 lessons](LESSON_PLAN.md) for the other tracks |
 | Build the lab | One Start button, with progress for each device | Faster starts |
 | Follow the steps | 31 of the 237 labs have their own steps, but only 6 of the 55 on the CCNA path, plus the 5 extra practice labs. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
 | Use the consoles | Live terminals, a clickable diagram, and commands to copy or send | The ASAv firewall's screen |
@@ -53,7 +53,7 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 - **Interface:** a new design, built around learning paths. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. The page designs were approved on December 27, 2026.
 - **Front end:** SvelteKit, talking to a Python service that reuses the existing lab-building code.
 - **Servers:** the app keeps a list of GNS3 servers and records where each lab runs. It uses one at first, but never assumes there is only one.
-- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a mix of lessons and labs, estimated times and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 237 labs, so the other 63 need a place in a path or in an "extra practice" list.
+- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a mix of lessons and labs, estimated times and a clear next step. Search across all labs stays. Labs that repeat a topic, or wait for a repair, are listed as extra practice.
 - **My tracks:** a learner can join several tracks at once. Each shows where they left off and what's next, the home page leads with the last one used, and a lab that is in two tracks counts as done in both.
 - **Two CCNP paths:** CCNP Enterprise is split into an ENCOR path and an ENARSI path.
 - **Lessons without a lab:** introductory ideas such as IP addressing and VLANs get a lesson page of their own. Each sits just before the first lab that needs it and ends with a few quick questions. Labs link back to the lesson instead of repeating it. Lessons need no devices on the server, and they get the same writing review as walkthroughs.
@@ -164,7 +164,7 @@ The five existing tracks stay: CCNA Foundations, CCNP Enterprise, Secure Enclave
 | 3. Troubleshooting Foundations (new) | A repeatable method, practiced on small broken setups that mix Linux and networking, including packet captures | Network Troubleshooting |
 | 4. Security Foundations (new) | SSH keys, firewalls, least privilege, patching, spotting suspicious activity in logs and captures | Secure Enclave Networking |
 
-Each track opens with lessons, and labs begin once there is something to practice. Troubleshooting labs read like a real ticket, such as "I can't open the intranet". The first two tracks are finished before students join at 0.5.3, and the other two before 1.0.0. RHEL9 Operations (8 labs) and Secure Enclave Networking (14) also need more labs.
+Each track opens with lessons, and labs begin once there is something to practice. Troubleshooting labs read like a real ticket, such as "I can't open the intranet". The first two tracks are finished before students join at 0.5.3, and the other two before 1.0.0. RHEL9 Operations (8 labs) also needs more labs, and CCNP ENARSI has only one for EIGRP and none for MPLS or DMVPN.
 
 **Network Automation (new):** the first labs use Ansible to configure RHEL servers and Cisco switches. Later labs add configuration backup, checks before and after a change, Python and device APIs. The catalog has 29 automation labs, but nearly all ask the student to find a fault or read output, so this track needs new guided builds.
 

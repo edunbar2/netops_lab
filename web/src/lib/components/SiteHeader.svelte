@@ -27,7 +27,7 @@
     <nav aria-label="Main">
       <a class="quiet" href="/" aria-current={current('/')}>Tracks</a>
       {#if joined}
-        <a class="quiet" href="/#my-tracks">My tracks</a>
+        <a class="quiet" href="/my-tracks" aria-current={current('/my-tracks')}>My tracks</a>
       {/if}
     </nav>
     {#if showSearch}

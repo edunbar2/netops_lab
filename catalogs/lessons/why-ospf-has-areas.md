@@ -12,13 +12,13 @@ All districts connect to one highway ring: **Area 0**, the **backbone**. Sitting
 title: Multi-area OSPF connecting districts through Area 0
 Area 1 (Branch) | 10.10.0.0/24 to 10.10.3.0/24 | ABR R1 summarizes to 10.10.0.0/22
 Area 0 (Backbone) | Central transit area | ABR R1 and ABR R2 connect areas
-Area 2 (Stub) | Internal routes only | ABR R2 blocks external routes, sends 0.0.0.0/0
+Area 2 (Stub) | A branch with one way out | ABR R2 blocks external routes, sends 0.0.0.0/0
 caption: ABRs keep raw link details inside each area and share condensed updates across Area 0.
 ```
 
 At an area border, an ABR can also **summarize** contiguous networks into one entry, just as an atlas lists “Downtown, Exit 4” instead of every alley. Turning `10.10.0.0/24` through `10.10.3.0/24` into `10.10.0.0/22` shrinks routing tables and hides single-link flaps inside Area 1 so distant routers avoid unnecessary work.
 
-Some branch areas only have one way out anyway, so they do not need the full atlas. A **stub area** blocks **external LSAs** (Type 5), which carry routes brought into OSPF from outside routing protocols. Instead, the ABR advertises a single **default route** (`0.0.0.0/0`) for outside destinations, while still passing summary LSAs for other OSPF areas. A **totally stubby area** (a Cisco extension supported by other vendors too) goes further: the ABR also blocks other areas’ summary LSAs, leaving internal routers with only local routes plus that one default route.
+Some branch areas only have one way out anyway, so they do not need the full atlas. A **stub area** blocks **external LSAs** (Type 5), which carry routes brought into OSPF from outside routing protocols. Instead, the ABR advertises a single **default route** (`0.0.0.0/0`) for outside destinations, while still passing summary LSAs for other OSPF areas. A **totally stubby area** (a Cisco extension supported by other vendors too) goes further: the ABR also blocks other areas’ summary LSAs, leaving internal routers with only the routes from their own area plus that one default route.
 
 One rule matters for every stub design: all routers inside a stub area must agree that it is a stub area. OSPF marks that setting as a flag inside **Hello** packets. If one neighbor is set as a stub area and the other is still a normal area, they reject each other’s Hellos and never form an adjacency.
 

@@ -29,13 +29,14 @@ To send data, a device checks the destination prefix:
 - Inside the same network (like `PC1` printing to `PRINTER`), it sends traffic straight across the switch, like walking to a neighbor on the same street.
 - Outside its network (like `PC1` reaching `PC2`), it sends traffic to its default gateway, the router leading out of the neighborhood.
 
-IPv6 devices also have a link-local address, starting with `fe80`. Every IPv6 interface creates one automatically. It works only on the local link, and routers never forward it. Because every neighbor has one, the default gateway on an IPv6 computer is often the router’s link-local address (like `fe80::1`).
+IPv6 devices also have a link-local address, starting with `fe80`. Every IPv6 interface creates one automatically. It works only on the local link, and routers never forward it. The local link is the stretch of network a device can reach without going through a router: its cable or Wi-Fi, plus any switches in between. In the street picture, it is your own street. Because every neighbor has one, the default gateway on an IPv6 computer is often the router’s link-local address (like `fe80::1`).
 
 With IPv6, it is normal to have several addresses at once, such as a link-local address for local neighbors and a global address, which is an address that works across the internet. A device can keep its IPv4 address on the same wire as well.
 
 ## Words to know
 
 - **Prefix length:** the number after the slash, like `/64`, that tells how much of the address is the network part.
+- **Local link:** the part of the network a device can reach without going through a router.
 - **Link-local address:** an automatic address starting with `fe80` that works only on the local link.
 - **Global address:** an address that works across the internet.
 - **Default gateway:** the local router address a device uses to reach other networks.

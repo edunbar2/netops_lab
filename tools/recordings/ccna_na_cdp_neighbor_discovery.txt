@@ -1,0 +1,15 @@
+== Ask the switch for its neighbors
+SW1> show cdp neighbors
+== Find out why it has none to show
+SW1> show cdp
+SW1> show running-config | include cdp
+== Turn CDP on
+SW1> configure terminal
+SW1> cdp run
+SW1> end
+# A neighbor announces itself once a minute.
+wait 90
+== Find the router
+SW1> show cdp neighbors
+SW1> show cdp neighbors detail
+SW1> show cdp

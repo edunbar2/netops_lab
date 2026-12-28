@@ -1,0 +1,19 @@
+== See the problem for yourself
+R1> ping ipv6 2001:db8:12::2
+== Check the link without IPv6
+R1> ping 10.12.12.2
+== Compare the two ends of the link
+R1> show ipv6 interface brief
+R2> show ipv6 interface brief
+R1> show ipv6 neighbors
+== Give R2 the right address
+R2> configure terminal
+R2> interface Ethernet0/0
+R2> no ipv6 address 2001:db8:21::2/64
+R2> ipv6 address 2001:db8:12::2/64
+R2> end
+wait 20
+R2> show ipv6 interface brief
+== Prove that it's fixed
+R1> ping ipv6 2001:db8:12::2
+R1> show ipv6 neighbors

@@ -1,0 +1,30 @@
+== Read the port's spanning tree settings
+SW1> show spanning-tree interface Ethernet0/1 detail
+SW1> show spanning-tree interface Ethernet0/2 detail
+SW1> show running-config interface Ethernet0/1
+== Watch the port come up without PortFast
+SW1> configure terminal
+SW1> interface Ethernet0/1
+SW1> shutdown
+SW1> no shutdown
+SW1> end
+# Straight away, while the port is still on its way up.
+SW1> show spanning-tree interface Ethernet0/1
+wait 15
+SW1> show spanning-tree interface Ethernet0/1
+wait 20
+SW1> show spanning-tree interface Ethernet0/1
+== Turn PortFast on
+SW1> configure terminal
+SW1> interface Ethernet0/1
+SW1> spanning-tree portfast
+SW1> end
+== Prove that it's fixed
+SW1> configure terminal
+SW1> interface Ethernet0/1
+SW1> shutdown
+SW1> no shutdown
+SW1> end
+SW1> show spanning-tree interface Ethernet0/1
+SW1> show spanning-tree interface Ethernet0/1 detail
+PC1> ping -c 4 192.168.10.1

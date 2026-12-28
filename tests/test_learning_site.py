@@ -268,6 +268,43 @@ class DiscardTests(SiteTestCase):
         self.assertEqual(client.post(f"{address}/discard").status_code, 404)
 
 
+class TrackPathTests(SiteTestCase):
+    TROUBLE = "network-troubleshooting"
+
+    def shared_lab(self):
+        """A lab that is on a CCNP path and on the troubleshooting path."""
+        tracks = self.catalog["tracks"]
+        labs = {
+            name: [item["lab"] for module in track.get("modules", []) for item in module["items"] if "lab" in item]
+            for name, track in tracks.items()
+        }
+        return next(lab for lab in labs[self.TROUBLE] if lab in labs["ccnp-encor"] + labs["ccnp-enarsi"])
+
+    def test_a_shared_lab_leads_back_to_the_track_looked_at(self):
+        client = self.open_site()
+        lab = self.shared_lab()
+        self.assertEqual(client.post(f"/api/my-tracks/{self.TROUBLE}/used").status_code, 204)
+
+        self.assertEqual(client.get(f"/api/labs/{lab}").json()["place"]["track"], self.TROUBLE)
+
+    def test_the_troubleshooting_track_names_no_topic_before_the_lab_is_finished(self):
+        client = self.open_site()
+        lab = self.shared_lab()
+        client.post(f"/api/my-tracks/{self.TROUBLE}/used")
+
+        items = [
+            item for module in client.get(f"/api/tracks/{self.TROUBLE}").json()["modules"] for item in module["items"]
+        ]
+        self.assertEqual({item["topic"] for item in items}, {""})
+        before = client.get(f"/api/labs/{lab}").json()
+        self.assertEqual((before["topic"], before["teaches"], before["lesson"]), ("", "", None))
+
+        session = self.start_without_setup(client, lab, "challenge")
+        client.post(f"/api/sessions/{session['id']}/finish", json={"completed": True})
+
+        self.assertTrue(client.get(f"/api/labs/{lab}").json()["topic"])
+
+
 class SearchTests(SiteTestCase):
     RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
     DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}
@@ -502,6 +539,67 @@ class PagesTests(SiteTestCase):
                     ):
                         pass
         self.assertEqual(client.get("/api/tracks", headers={"origin": SITE}).status_code, 200)
+
+
+class MyTracksTests(SiteTestCase):
+    SECOND = "network-troubleshooting"
+
+    def setUp(self):
+        super().setUp()
+        # A second path that shares the VLAN lab, whatever paths the real catalog has.
+        path = [{"title": "Sample", "goal": "A sample.", "items": [{"lab": LAB}, {"lab": UNWRITTEN_LAB}]}]
+        second = {**self.catalog["tracks"][self.SECOND], "modules": path}
+        self.catalog = {**self.catalog, "tracks": {**self.catalog["tracks"], self.SECOND: second}}
+
+    def mine(self, client):
+        return [track["id"] for track in client.get("/api/my-tracks").json()]
+
+    def test_tracks_can_be_joined_and_left_and_the_one_used_last_comes_first(self):
+        client = self.open_site()
+        self.assertEqual(self.mine(client), [])
+        for track in ("ccna-foundations", self.SECOND):
+            self.assertEqual(client.put(f"/api/my-tracks/{track}").status_code, 204)
+        self.assertEqual(self.mine(client), [self.SECOND, "ccna-foundations"])
+        client.post("/api/my-tracks/ccna-foundations/used")
+        self.assertEqual(self.mine(client), ["ccna-foundations", self.SECOND])
+        self.assertTrue(client.get(f"/api/tracks/{self.SECOND}").json()["mine"])
+        # A lab in both tracks belongs to the one used last.
+        self.assertEqual(client.get(f"/api/labs/{LAB}").json()["place"]["track"], "ccna-foundations")
+        client.post(f"/api/my-tracks/{self.SECOND}/used")
+        self.assertEqual(client.get(f"/api/labs/{LAB}").json()["place"]["track"], self.SECOND)
+
+        client.delete(f"/api/my-tracks/{self.SECOND}")
+        self.assertEqual(self.mine(client), ["ccna-foundations"])
+        client.post(f"/api/my-tracks/{self.SECOND}/used")
+        self.assertEqual(self.mine(client), ["ccna-foundations"])
+
+    def test_a_track_without_a_path_cannot_be_joined(self):
+        client = self.open_site()
+        self.assertEqual(client.put("/api/my-tracks/it-foundations").status_code, 409)
+        self.assertEqual(client.put("/api/my-tracks/nonsense").status_code, 404)
+
+    def test_working_on_a_lab_joins_its_track_and_it_counts_as_done_in_both(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        (track,) = client.get("/api/my-tracks").json()
+        self.assertEqual(
+            (track["id"], track["last"]["id"], track["running"]), ("ccna-foundations", LAB, [session["id"]])
+        )
+        client.post(f"/api/sessions/{session['id']}/finish", json={"completed": True})
+        client.put(f"/api/my-tracks/{self.SECOND}")
+        second, first = client.get("/api/my-tracks").json()
+        self.assertEqual((first["labs_done"], second["labs_done"]), (1, 1))
+        self.assertEqual(second["next"]["id"], UNWRITTEN_LAB)
+
+    def test_progress_from_before_is_joined_once(self):
+        store = LearningStore(self.folder / "learning.sqlite3")
+        store.finish_lesson("what-a-vlan-does")
+        with contextlib.closing(store._connect()) as connection, connection:
+            connection.execute("DROP TABLE my_tracks")
+        client = self.open_site()
+        self.assertEqual(self.mine(client), ["ccna-foundations"])
+        client.delete("/api/my-tracks/ccna-foundations")
+        self.assertEqual(self.mine(self.open_site()), [])
 
 
 class ServerListTests(unittest.TestCase):

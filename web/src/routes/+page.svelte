@@ -1,11 +1,14 @@
 <script lang="ts">
   import LabDiagram from '#lib/components/LabDiagram.svelte';
+  import MyTracksSummary from '#lib/components/MyTracksSummary.svelte';
   import TrackMap from '#lib/components/TrackMap.svelte';
-  import type { Diagram, Session } from '#lib/api.ts';
+  import { itemAddress, useTrack, type Diagram, type Session } from '#lib/api.ts';
 
   let { data } = $props();
 
   const running = $derived(data.sessions[0]);
+  // The track used last leads the page, unless a lab is running.
+  const leading = $derived(data.myTracks.find((track) => track.next));
   const started = $derived(data.tracks.find((track) => track.labs_done && track.has_path));
   const first = $derived(started ?? data.tracks.find((track) => track.has_path));
 
@@ -58,11 +61,21 @@
         </p>
         <div class="buttons">
           <a class="light" href={labAddress(running)}>{running.status === 'ready' ? 'Resume lab' : 'Go to the lab'}</a>
-          {#if running.lab.place}<a class="outline" href="/tracks/{running.lab.place.track}">See my track</a>{/if}
+          {#if running.lab.place}<a class="outline" href="/tracks/{running.lab.place.track}">See the track</a>{/if}
         </div>
         {#each data.sessions.slice(1) as session (session.id)}
           <p>Also running: <a href={labAddress(session)}>{session.lab.title}</a></p>
         {/each}
+      {:else if leading?.next}
+        <p class="eyebrow">{leading.last ? 'Pick up where you left off' : 'Ready when you are'}</p>
+        <h1>{leading.next.title}</h1>
+        <p>{leading.name}, {leading.module}. {leading.labs_done} of {leading.lab_count} labs done.</p>
+        <div class="buttons">
+          <a class="light" href={itemAddress(leading.next)} onclick={() => useTrack(leading.id)}>
+            {leading.next.kind === 'lab' ? 'Go to the lab' : 'Read the lesson'}
+          </a>
+          <a class="outline" href="/tracks/{leading.id}">See the track</a>
+        </div>
       {:else}
         <h1>Learn IT by fixing real things</h1>
         <p>
@@ -78,6 +91,10 @@
     </div>
     <div class="picture"><LabDiagram diagram={running?.lab.diagram ?? EXAMPLE} /></div>
   </section>
+
+  {#if data.myTracks.length}
+    <MyTracksSummary tracks={data.myTracks} />
+  {/if}
 
   <h2>Choose a track</h2>
   <p class="muted introduction">

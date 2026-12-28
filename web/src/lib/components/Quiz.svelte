@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { invalidate } from '$app/navigation';
   import { finishLesson, itemAddress, messageOf, type Lesson } from '#lib/api.ts';
 
   let { lesson }: { lesson: Lesson } = $props();
@@ -17,6 +18,8 @@
     if (isLast) {
       try {
         await finishLesson(lesson.id);
+        // Finishing can join a track, and the header and the track page show that.
+        await invalidate('tracks:mine');
       } catch (error) {
         problem = messageOf(error);
         return;

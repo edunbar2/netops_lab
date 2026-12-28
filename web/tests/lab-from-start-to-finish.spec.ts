@@ -102,7 +102,8 @@ test('leaving a lab and coming back keeps its place and its console', async ({ p
 
   await page.getByRole('link', { name: 'NetOps Labs home' }).click();
   await expect(page.getByText(/You’re on step 2 of 6/)).toBeVisible();
-  await page.getByRole('link', { name: 'Resume lab' }).click();
+  // The joined track offers the same lab again further down.
+  await page.locator('#running').getByRole('link', { name: 'Resume lab' }).click();
   await expect(page.getByText('Step 2 of 6')).toBeVisible();
   await page.getByRole('button', { name: 'Open the SW1 console' }).click();
   await expect(screenOf(page)).toContainText('show vlan brief');

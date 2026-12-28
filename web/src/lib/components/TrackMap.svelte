@@ -48,8 +48,10 @@
 <div class="map">
   <div class="cell" style:grid-area="1 / 1">{@render card(NETWORKING_ROW[0], false, true)}</div>
   <div class="cell joint" style:grid-area="1 / 2">{@render cable(byId.get(NETWORKING_ROW[0])?.color)}</div>
-  <div class="cell" style:grid-area="1 / 3">{@render card(NETWORKING_ROW[1], true, false)}</div>
-  <div class="cell" style:grid-area="1 / 5">{@render card(NETWORKING_EXTRA, true, false)}</div>
+  <div class="cell" style:grid-area="1 / 3">{@render card(NETWORKING_ROW[1], true, true)}</div>
+  <div class="cell joint" style:grid-area="1 / 4">{@render cable(byId.get(NETWORKING_ROW[1])?.color)}</div>
+  <div class="cell" style:grid-area="1 / 5">{@render card(NETWORKING_ROW[2], true, false)}</div>
+  <div class="cell" style:grid-area="2 / 1">{@render card(NETWORKING_EXTRA, false, false)}</div>
 </div>
 
 {#if others.length}

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from netops_labs.catalog.scenarios import is_legacy_scenario  # noqa: E402
 from netops_labs.catalog.storage import CatalogError, read_catalog  # noqa: E402
 
 REQUIRED_TOP_LEVEL_KEYS = ("templates", "topologies", "scenarios", "study_paths")
@@ -233,7 +234,7 @@ class CatalogValidator:
                     "warning",
                     f"{path}.lab_type",
                     f"Unrecognized lab_type '{lab_type}'.",
-                    "Normalize to a supported 4.x lab type.",
+                    "Normalize to a supported lab type.",
                 )
             elif lab_type != normalized_lab_type:
                 normalized_lab_type_count += 1
@@ -327,6 +328,8 @@ class CatalogValidator:
         """Check that the site's learning paths only name labs, lessons and tracks that exist."""
         tracks = self.catalog.get("tracks", {})
         lessons = self.catalog.get("lessons", {})
+        placed: set[str] = set()
+        untitled: set[str] = set()
         for track_id, track in tracks.items():
             path = f"tracks.{track_id}"
             for field_name in ("name", "summary", "color"):
@@ -337,6 +340,10 @@ class CatalogValidator:
                     self.report.add("error", f"{path}.leads_to", f"Unknown track '{next_track}'.")
             items = [item for module in as_list(track.get("modules")) for item in as_list(module.get("items"))]
             items += [{"lab": lab_id} for lab_id in as_list(track.get("extra_practice"))]
+            for module in as_list(track.get("modules")):
+                for field_name in ("title", "goal", "items"):
+                    if not module.get(field_name):
+                        self.report.add("error", path, f"A module has no {field_name}.")
             seen: set[str] = set()
             for item in items:
                 ((kind, item_id),) = item.items() if len(item) == 1 else (("", ""),)
@@ -344,11 +351,22 @@ class CatalogValidator:
                     self.report.add("error", path, f"Unknown item {item}.", 'Use {"lab": id} or {"lesson": id}.')
                 elif item_id in seen:
                     self.report.add("error", path, f"The {kind} '{item_id}' is listed twice.")
-                elif kind == "lab" and not self.scenarios[item_id].get("learner"):
-                    self.report.add(
-                        "error", f"scenarios.{item_id}.learner", "A lab in a track needs a title and topic."
-                    )
+                elif kind == "lab":
+                    placed.add(item_id)
+                    if not self.scenarios[item_id].get("learner"):
+                        untitled.add(item_id)
                 seen.add(item_id)
+        # The site shows the catalog title of these labs, which often names the fault.
+        self.report.stats["track_labs_without_learner_title"] = len(untitled)
+        if placed:
+            for lab_id, lab in self.scenarios.items():
+                if lab_id not in placed and not is_legacy_scenario(lab_id, lab):
+                    self.report.add(
+                        "error",
+                        f"scenarios.{lab_id}",
+                        "The lab has no place in any track.",
+                        "Add it to a module or to extra_practice in catalogs/tracks.",
+                    )
         for lab_id, lab in self.scenarios.items():
             lesson = (lab.get("learner") or {}).get("lesson")
             if lesson and lesson not in lessons:

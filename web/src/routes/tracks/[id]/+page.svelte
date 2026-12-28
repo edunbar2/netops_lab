@@ -1,6 +1,17 @@
 <script lang="ts">
+  import { invalidate } from '$app/navigation';
   import { page } from '$app/state';
-  import { guidedLabsAddress, itemAddress, type Item, type Module, type PathItem } from '#lib/api.ts';
+  import {
+    guidedLabsAddress,
+    itemAddress,
+    joinTrack,
+    leaveTrack,
+    messageOf,
+    useTrack,
+    type Item,
+    type Module,
+    type PathItem
+  } from '#lib/api.ts';
 
   let { data } = $props();
 
@@ -14,6 +25,28 @@
     return minutes < 90 ? `about ${minutes} minutes left` : `about ${Math.round(minutes / 60)} hours left`;
   });
 
+  // Tells the site which track this is, so a lab that is in several leads back here.
+  // Looking at a joined track also puts it first on the home page.
+  const visited = $derived(track.id);
+  $effect(() => {
+    if (visited) useTrack(visited).catch(() => {});
+  });
+
+  let busy = $state(false);
+  let problem = $state('');
+  async function change(action: (id: string) => Promise<void>) {
+    busy = true;
+    problem = '';
+    try {
+      await action(track.id);
+      await invalidate('tracks:mine');
+    } catch (error) {
+      problem = messageOf(error);
+    } finally {
+      busy = false;
+    }
+  }
+
   const guidedCount = $derived(items.filter((item) => item.guided).length);
   const onlyGuided = $derived(page.url.searchParams.get('show') === 'guided');
   const shownIn = (module: Module) => module.items.filter((item) => item.guided || !onlyGuided);
@@ -26,8 +59,17 @@
     if (isDone(module)) return 'Done';
     const labs = labsIn(module);
     const done = labs.filter((lab) => lab.done).length;
-    return done ? `${done} of ${labs.length} labs` : `${labs.length} labs`;
+    const count = done ? `${done} of ${labs.length} labs` : `${labs.length} labs`;
+    const minutes = module.items.reduce((total, item) => total + item.minutes, 0);
+    return `${count}, ${minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} h`}`;
   }
+
+  // A long list of extra labs starts short.
+  const EXTRA_AT_FIRST = 6;
+  let allExtraFor = $state('');
+  const extra = $derived(
+    allExtraFor === track.id ? track.extra_practice : track.extra_practice.slice(0, EXTRA_AT_FIRST)
+  );
   const percentOf = (module: Module) =>
     (100 * module.items.filter((item) => item.done).length) / Math.max(module.items.length, 1);
 
@@ -69,6 +111,15 @@
         {#each track.modules as module}<span style:--done="{percentOf(module)}%"></span>{/each}
       </div>
       <p>{track.labs_done} of {track.lab_count} labs done, {timeLeft}</p>
+      <div class="mine">
+        {#if track.mine}
+          <span>In <a href="/my-tracks">my tracks</a></span>
+          <button type="button" disabled={busy} onclick={() => change(leaveTrack)}>Leave this track</button>
+        {:else}
+          <button type="button" class="join" disabled={busy} onclick={() => change(joinTrack)}>Add to my tracks</button>
+        {/if}
+      </div>
+      {#if problem}<p role="alert">{problem}</p>{/if}
     {/if}
   </div>
 </div>
@@ -146,10 +197,15 @@
     {#if track.extra_practice.length}
       <section>
         <h2>Extra practice</h2>
-        <p class="muted">Build these from scratch when you want more.</p>
+        <p class="muted">More labs for this track. Do them in any order.</p>
         <ul class="plain-list">
-          {#each track.extra_practice as item (item.id)}<li><a href={itemAddress(item)}><span>{item.title}{#if item.guided}{@render guidedTag()}{/if}</span></a></li>{/each}
+          {#each extra as item (item.id)}<li><a href={itemAddress(item)}><span>{item.title}{#if item.guided}{@render guidedTag()}{/if}</span></a></li>{/each}
         </ul>
+        {#if extra.length < track.extra_practice.length}
+          <button type="button" class="button" onclick={() => (allExtraFor = track.id)}>
+            Show all {track.extra_practice.length}
+          </button>
+        {/if}
       </section>
     {/if}
   </aside>
@@ -180,6 +236,30 @@
     max-width: 60ch;
     margin-top: 12px;
     font-size: 18px;
+  }
+  .mine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 18px;
+  }
+  .mine button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #6ea6ab;
+    border-radius: 9px;
+    background: none;
+    color: #fff;
+    font-weight: 650;
+  }
+  .mine button:hover {
+    border-color: #fff;
+  }
+  .mine .join {
+    border-color: #fff;
+    background: #fff;
+    color: var(--banner);
   }
   .progress {
     display: grid;
@@ -382,6 +462,7 @@
     display: flex;
     align-items: center;
     min-height: 44px;
+    padding: 4px 0;
   }
   @media (max-width: 860px) {
     main {

@@ -1,0 +1,190 @@
+{
+  "name": "CCNP ENARSI",
+  "summary": "Advanced routing: OSPF, EIGRP and BGP policy, redistribution, and VRFs.",
+  "color": "#00a7b5",
+  "leads_to": [],
+  "introduction": "Take routing further: several areas, several protocols, and policy that decides which way traffic goes. It covers the topics of Cisco’s 300-410 exam that the labs can show, and is best started after CCNP ENCOR.",
+  "modules": [
+    {
+      "title": "OSPF in Depth",
+      "goal": "Get stubborn neighbors to agree, and control what one area tells another.",
+      "items": [
+        {
+          "lab": "l3_ospf_auth_mismatch"
+        },
+        {
+          "lab": "l3_ospf_network_type_mismatch"
+        },
+        {
+          "lab": "l3_ospf_stub_area_mismatch"
+        },
+        {
+          "lab": "l3_ospf_summary_too_broad"
+        },
+        {
+          "lab": "igp_ospf_to_edge_passive"
+        },
+        {
+          "lab": "ccnp_ospf_multi_area_abrs_filtering"
+        }
+      ]
+    },
+    {
+      "title": "OSPF for IPv6",
+      "goal": "Find neighbor problems that show up only on the new addresses.",
+      "items": [
+        {
+          "lab": "l3_ospfv3_passive_interface"
+        },
+        {
+          "lab": "l3_ospfv3_router_id_duplicate"
+        },
+        {
+          "lab": "l3_ospfv3_network_type_mismatch"
+        }
+      ]
+    },
+    {
+      "title": "EIGRP",
+      "goal": "Configure named EIGRP from a list of requirements.",
+      "items": [
+        {
+          "lesson": "how-eigrp-picks-a-path"
+        },
+        {
+          "lab": "skill_encor_eigrp_advanced"
+        }
+      ]
+    },
+    {
+      "title": "Redistribution and Route Filtering",
+      "goal": "Pass routes between protocols, and decide which ones get through.",
+      "items": [
+        {
+          "lab": "adv_route_default_originate_missing"
+        },
+        {
+          "lab": "l3_ospf_redistribution_missing_subnets"
+        },
+        {
+          "lab": "adv_route_redistribution_missing_subnets"
+        },
+        {
+          "lab": "adv_route_metric_type_wrong"
+        },
+        {
+          "lab": "adv_route_prefix_list_too_specific"
+        },
+        {
+          "lab": "adv_route_redistribution_route_map_denies"
+        },
+        {
+          "lab": "adv_route_ospf_distribute_list_blocks"
+        },
+        {
+          "lab": "adv_route_summary_mask_wrong"
+        }
+      ]
+    },
+    {
+      "title": "Choosing the Path",
+      "goal": "Make traffic take the path you want, and a backup when that one fails.",
+      "items": [
+        {
+          "lab": "adv_route_floating_static_ad_wrong"
+        },
+        {
+          "lab": "l3_pbr_acl_mismatch"
+        },
+        {
+          "lab": "na_ipsla_wrong_target"
+        },
+        {
+          "lab": "na_ipsla_track_wrong_object"
+        },
+        {
+          "lab": "nt_config_ip_sla_track_failover"
+        }
+      ]
+    },
+    {
+      "title": "BGP",
+      "goal": "Advertise the right networks, and control how traffic enters and leaves.",
+      "items": [
+        {
+          "lab": "adv_route_bgp_network_mask_wrong"
+        },
+        {
+          "lab": "bgp_next_hop_unreachable"
+        },
+        {
+          "lab": "bgp_redistribution_missing"
+        },
+        {
+          "lab": "adv_route_bgp_redistribute_ospf_missing"
+        },
+        {
+          "lab": "ccnp_bgp_ebgp_ibgp_localpref_med"
+        },
+        {
+          "lab": "skill_enarsi_advanced_routing"
+        }
+      ]
+    },
+    {
+      "title": "VRFs and Tunnels",
+      "goal": "Keep customers or departments apart on shared routers, and share only what they need.",
+      "items": [
+        {
+          "lab": "virt_vrf_rd_duplicate"
+        },
+        {
+          "lab": "virt_vrf_route_leak_missing"
+        },
+        {
+          "lab": "ccnp_vrf_lite_mp_bgp_leak"
+        },
+        {
+          "lab": "virt_gre_recursive_routing"
+        },
+        {
+          "lesson": "what-mpls-does-for-a-provider"
+        }
+      ]
+    },
+    {
+      "title": "Router Security and Services",
+      "goal": "Protect routers, and fix the services that administrators depend on.",
+      "items": [
+        {
+          "lab": "l3_ipv6_acl_blocks_traffic"
+        },
+        {
+          "lab": "sec_copp_blocks_bgp"
+        },
+        {
+          "lab": "na_snmp_acl_blocks_collector"
+        },
+        {
+          "lab": "na_syslog_trap_level_wrong"
+        },
+        {
+          "lab": "na_netflow_exporter_wrong_destination"
+        },
+        {
+          "lab": "senk_aaa_tacacs_local_fallback"
+        }
+      ]
+    }
+  ],
+  "extra_practice": [
+    "bgp_prefix_filter_blocks_route",
+    "bgp_bestpath_local_pref_wrong",
+    "l3_pbr_wrong_next_hop",
+    "svc_dhcp_relay_missing",
+    "sec_copp_blocks_ospf",
+    "sec_ios_urpf_strict_breaks_asymmetry",
+    "skill_encor_ospf_multi_area_advanced",
+    "skill_encor_enterprise_wan_capstone"
+  ]
+}

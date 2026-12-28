@@ -1,0 +1,346 @@
+{
+  "name": "CCNP ENCOR",
+  "summary": "The core of an enterprise network, from campus switching to automation.",
+  "color": "#00a7b5",
+  "leads_to": [
+    "ccnp-enarsi"
+  ],
+  "introduction": "Go from fixing one switch to running a whole enterprise network. The order follows how a network is built up, and it covers the topics of Cisco’s 350-401 exam that can be practiced on GNS3.",
+  "modules": [
+    {
+      "title": "Campus Switching",
+      "goal": "Keep VLANs, trunks and bundled links working between several switches, and choose which one leads spanning tree.",
+      "items": [
+        {
+          "lab": "l2_native_vlan_mismatch"
+        },
+        {
+          "lab": "l2_allowed_vlan_missing"
+        },
+        {
+          "lab": "l2_etherchannel_lacp_mismatch"
+        },
+        {
+          "lab": "svc_bpduguard_missing_on_access"
+        },
+        {
+          "lab": "l2_stp_root_wrong"
+        }
+      ]
+    },
+    {
+      "title": "Redundant Gateways and Campus Design",
+      "goal": "Keep users online when a switch or an uplink fails, and judge where a design is weak.",
+      "items": [
+        {
+          "lab": "svc_hsrp_track_wrong_interface"
+        },
+        {
+          "lab": "svc_hsrp_decrement_too_low"
+        },
+        {
+          "lab": "fhrp_hsrp_no_preempt"
+        },
+        {
+          "lab": "arch_wrong_default_gateway_placement"
+        },
+        {
+          "lab": "arch_single_point_of_failure_access"
+        }
+      ]
+    },
+    {
+      "title": "OSPF and BGP Basics",
+      "goal": "Bring routing neighbors up, steer traffic with cost, and exchange routes with a provider.",
+      "items": [
+        {
+          "lab": "l3_ospf_passive_interface"
+        },
+        {
+          "lab": "l3_ospf_area_mismatch"
+        },
+        {
+          "lab": "l3_ospf_cost_suboptimal"
+        },
+        {
+          "lab": "arch_wan_path_selection_suboptimal"
+        },
+        {
+          "lab": "bgp_wrong_remote_as"
+        },
+        {
+          "lab": "bgp_missing_network_statement"
+        },
+        {
+          "lab": "skill_encor_bgp_edge"
+        }
+      ]
+    },
+    {
+      "title": "IPv6 Routing",
+      "goal": "Run IPv6 next to IPv4, and find out why only one of them works.",
+      "items": [
+        {
+          "lab": "l3_dual_stack_ipv4_works_ipv6_fails"
+        },
+        {
+          "lab": "l3_ipv6_unicast_routing_missing"
+        },
+        {
+          "lab": "l3_ospfv3_missing_interface_enable"
+        },
+        {
+          "lab": "l3_ospfv3_area_mismatch"
+        }
+      ]
+    },
+    {
+      "title": "Internet Edge and NAT",
+      "goal": "Get private addresses out to the internet, and let the right visitors in.",
+      "items": [
+        {
+          "lab": "svc_edge_default_route_wrong"
+        },
+        {
+          "lab": "svc_nat_inside_outside_reversed"
+        },
+        {
+          "lab": "svc_nat_acl_wrong_source"
+        },
+        {
+          "lab": "svc_pat_missing_overload"
+        },
+        {
+          "lab": "svc_static_nat_wrong_inside_local"
+        }
+      ]
+    },
+    {
+      "title": "Quality of Service",
+      "goal": "Mark voice where it enters the network, and give it priority where the link is full.",
+      "items": [
+        {
+          "lab": "qos_phone_port_not_trusting_cos"
+        },
+        {
+          "lab": "qos_access_port_trust_boundary_wrong"
+        },
+        {
+          "lab": "qos_wan_policy_missing"
+        },
+        {
+          "lab": "qos_voice_class_matches_wrong_dscp"
+        },
+        {
+          "lab": "qos_priority_queue_missing"
+        },
+        {
+          "lab": "arch_qos_marking_at_wrong_layer"
+        },
+        {
+          "lab": "ccnp_qos_classification_marking_policy"
+        },
+        {
+          "lab": "skill_encor_qos_trust_boundary"
+        },
+        {
+          "lab": "skill_encor_campus_routing_intermediate"
+        }
+      ]
+    },
+    {
+      "title": "Tunnels and VRFs",
+      "goal": "Run separate networks over the same devices, and connect sites through a network you don’t control.",
+      "items": [
+        {
+          "lab": "virt_gre_tunnel_destination_wrong"
+        },
+        {
+          "lab": "virt_gre_tunnel_source_wrong"
+        },
+        {
+          "lab": "virt_gre_recursive_routing"
+        },
+        {
+          "lab": "virt_vrf_interface_wrong"
+        },
+        {
+          "lab": "virt_vrf_route_leak_missing"
+        },
+        {
+          "lab": "senk_site2site_ipsec_ikev2_vti"
+        }
+      ]
+    },
+    {
+      "title": "Network Assurance",
+      "goal": "Make devices report what they do, and use the reports to find a problem.",
+      "items": [
+        {
+          "lab": "na_syslog_wrong_host"
+        },
+        {
+          "lab": "na_syslog_trap_level_wrong"
+        },
+        {
+          "lab": "na_snmp_community_wrong"
+        },
+        {
+          "lab": "na_snmp_acl_blocks_collector"
+        },
+        {
+          "lab": "na_ntp_wrong_server"
+        },
+        {
+          "lab": "na_span_wrong_source_interface"
+        },
+        {
+          "lab": "na_rspan_vlan_not_remote_span"
+        },
+        {
+          "lab": "na_netflow_missing_interface_monitor"
+        },
+        {
+          "lab": "na_netflow_exporter_wrong_destination"
+        },
+        {
+          "lab": "ccnp_netflow_flexible_monitor_export"
+        },
+        {
+          "lab": "na_ipsla_wrong_target"
+        },
+        {
+          "lab": "na_ipsla_track_wrong_object"
+        },
+        {
+          "lab": "nt_config_ip_sla_track_failover"
+        }
+      ]
+    },
+    {
+      "title": "Device and Network Security",
+      "goal": "Control who can log in, filter traffic, and protect the router itself.",
+      "items": [
+        {
+          "lab": "sec_vty_transport_telnet_enabled"
+        },
+        {
+          "lab": "sec_local_user_privilege_low"
+        },
+        {
+          "lab": "sec_ios_vty_acl_too_broad"
+        },
+        {
+          "lab": "sec_aaa_method_list_wrong"
+        },
+        {
+          "lab": "sec_aaa_no_local_fallback_deep"
+        },
+        {
+          "lab": "sec_acl_wrong_direction_deep"
+        },
+        {
+          "lab": "sec_acl_sequence_shadowing"
+        },
+        {
+          "lab": "sec_copp_blocks_bgp"
+        }
+      ]
+    },
+    {
+      "title": "Data and Scripts",
+      "goal": "Read JSON and Python, and fix small tools that work with network data.",
+      "items": [
+        {
+          "lab": "auto_json_inventory_invalid"
+        },
+        {
+          "lab": "auto_workflow_invalid_api_json"
+        },
+        {
+          "lab": "auto_workflow_inventory_wrong_key"
+        },
+        {
+          "lab": "auto_python_parse_show_output_bug"
+        },
+        {
+          "lab": "auto_workflow_filter_logic_wrong"
+        },
+        {
+          "lab": "auto_workflow_event_correlation_severity_case"
+        },
+        {
+          "lab": "assurance_netflow_json_wrong_field"
+        },
+        {
+          "lab": "assurance_syslog_correlation_wrong_device"
+        }
+      ]
+    },
+    {
+      "title": "APIs and Automation",
+      "goal": "Talk to routers through RESTCONF and NETCONF, and let a router react to events by itself.",
+      "items": [
+        {
+          "lab": "auto_restconf_disabled"
+        },
+        {
+          "lab": "auto_restconf_auth_missing_local_user"
+        },
+        {
+          "lab": "auto_rest_status_401_auth_failure"
+        },
+        {
+          "lab": "auto_rest_status_404_wrong_endpoint"
+        },
+        {
+          "lab": "auto_yang_interface_payload_interpret"
+        },
+        {
+          "lab": "auto_netconf_yang_disabled"
+        },
+        {
+          "lab": "auto_workflow_restconf_http_disabled"
+        },
+        {
+          "lab": "auto_workflow_netconf_no_session"
+        },
+        {
+          "lab": "auto_eem_wrong_syslog_pattern"
+        },
+        {
+          "lab": "auto_eem_missing_enable_action"
+        },
+        {
+          "lab": "skill_encor_automation_assurance"
+        }
+      ]
+    }
+  ],
+  "extra_practice": [
+    "mcast_multicast_routing_disabled",
+    "mcast_pim_missing_on_transit",
+    "mcast_receiver_lan_missing_pim",
+    "mcast_igmp_join_wrong_group",
+    "mcast_wrong_rp_address",
+    "mcast_remote_receiver_lan_missing_join",
+    "mcast_source_lan_missing_pim",
+    "mcast_multicast_boundary_blocks_group",
+    "mcast_rp_loopback_not_pim_enabled",
+    "mcast_rpf_path_wrong",
+    "assurance_snmp_community_mismatch_workflow",
+    "assurance_syslog_severity_too_high",
+    "na_syslog_wrong_source_interface",
+    "auto_eem_interface_event",
+    "fhrp_hsrp_wrong_virtual_ip",
+    "arch_underlay_overlay_mapping_error",
+    "sec_ios_acl_permit_any_shadow",
+    "sec_ios_missing_explicit_deny_log",
+    "sec_acl_wrong_direction",
+    "sec_aaa_no_local_fallback",
+    "skill_encor_ipv6_foundation",
+    "skill_encor_dual_stack_campus",
+    "dc_nxos_vpc_feature_missing",
+    "dc_nxos_peer_link_vlan_missing"
+  ]
+}

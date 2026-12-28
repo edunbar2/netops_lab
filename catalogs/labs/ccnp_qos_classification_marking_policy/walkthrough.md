@@ -2,7 +2,7 @@
 
 ## Check the test traffic
 
-DIST1 already sends one probe for each traffic type. Probe 102 reports a failure because nothing listens on TCP 443. That is fine, because its packets still leave the interface.
+DIST1 already sends one probe for each traffic type. Probe 102 shows “Socket connect error”, because nothing listens on TCP 443. That is expected and you don’t have to fix it, because its packets still leave the interface.
 
 On DIST1:
 

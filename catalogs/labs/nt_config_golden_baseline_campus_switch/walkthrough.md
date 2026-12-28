@@ -180,15 +180,23 @@ end
 
 The log host and NTP server are listed. After about 15 minutes, an asterisk in front of the NTP server shows that ACCESS1 uses its time.
 
-## Test from the network and save evidence
+## Test SSH from the network
 
-From DHCP_SERVER, test ports 22 and 23 on 10.130.99.2, one at a time. Leave the first connection, as described below, before you try the second. Then run the commands on ACCESS1 and save their output in a text file as your evidence.
+From DHCP_SERVER, open port 22 on 10.130.99.2.
 
 On DHCP_SERVER:
 
 ```
 telnet 10.130.99.2 22
 ```
+
+### What you should see
+
+Port 22 opens and answers with a line that starts with "SSH-2.0". The connection stays open. Leave it before the next step: click in the console of DHCP_SERVER, press Ctrl+Shift+6, then x. Type `disconnect` and press Enter, and press Enter again to confirm.
+
+## Test Telnet and save evidence
+
+Check that your first connection is closed, or the next command goes into it. From DHCP_SERVER, try port 23. Then run the commands on ACCESS1 and save their output in a text file as your evidence.
 
 On DHCP_SERVER:
 
@@ -208,4 +216,4 @@ show logging
 
 ### What you should see
 
-Port 22 opens and answers with a line that starts with "SSH-2.0". Port 23 is refused. Press Ctrl+Shift+6, then x, to leave an open connection, and end it with `disconnect`.
+Port 23 is refused.

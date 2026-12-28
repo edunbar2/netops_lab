@@ -339,6 +339,12 @@ class ResetTests(SiteTestCase):
         self.assertEqual(len(self.gns3.respond("GET", "/v2/projects", None)), 1)
         self.assertNotEqual(self.nodes(), before)
 
+    def test_a_device_without_a_config_to_type_is_ready_once_the_lab_is(self):
+        client = self.open_site()
+        session = self.start_without_setup(client, "sec_asav_nat_missing", "challenge")
+
+        self.assertEqual(set(session["device_states"].values()), {"ready"})
+
     def test_one_device_starts_over_and_the_others_stay(self):
         client = self.open_site()
         session = self.start_without_setup(client)

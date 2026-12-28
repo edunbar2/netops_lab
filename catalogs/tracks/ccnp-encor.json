@@ -24,6 +24,9 @@
           "lab": "l2_etherchannel_lacp_mismatch"
         },
         {
+          "lesson": "how-spanning-tree-prevents-loops"
+        },
+        {
           "lab": "svc_bpduguard_missing_on_access"
         },
         {

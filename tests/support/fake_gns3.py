@@ -153,6 +153,9 @@ class FakeGns3Server:
             self._projects = [project for project in self._projects if project["project_id"] != project_id]
             self._nodes = [node for node in self._nodes if node["project_id"] != project_id]
             return None
+        if method == "DELETE" and "/nodes/" in path:
+            self._nodes.remove(self._find_node(path))
+            return None
         if method == "GET" and path.endswith("/nodes"):
             return [node for node in self._nodes if node["project_id"] == project_id]
         if method == "GET" and "/nodes/" in path:

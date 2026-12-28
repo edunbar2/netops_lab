@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import requests
 
@@ -85,6 +85,15 @@ def create_node(
     return send_gns3_request(
         "POST", server_url, f"/v2/projects/{project_id}/templates/{template['template_id']}", json=payload
     )
+
+
+def list_nodes(server_url: str, project_id: str) -> List[Dict[str, Any]]:
+    return send_gns3_request("GET", server_url, f"/v2/projects/{project_id}/nodes")
+
+
+def delete_node(server_url: str, project_id: str, node_id: str) -> None:
+    """Remove a device and its cables. GNS3 stops it first."""
+    send_gns3_request("DELETE", server_url, f"/v2/projects/{project_id}/nodes/{node_id}")
 
 
 def create_link(

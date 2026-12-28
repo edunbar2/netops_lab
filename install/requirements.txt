@@ -1,3 +1,4 @@
 requests
 telnetlib3
 Jinja2
+pycdlib

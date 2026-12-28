@@ -265,9 +265,9 @@ python3 -m netops_labs --list-study-plan encor-skill-checks
 
 ### The ASAv console
 
-A new ASAv shows its console on its screen, so its telnet console stays silent. The app switches the ASAv nodes it creates to VNC. Open them from GNS3 or with a VNC viewer.
+A new ASAv shows its console on its screen, and nothing typed there can be checked. So the app puts the lab's configuration on a small CD in the ASAv's drive before its first start, as the file `day0-config`. The configuration also turns on the serial console, so the ASAv has a normal text console. A lab is ready once the ASAv shows its host name, about three minutes after it starts. Its enable password is `admin`.
 
-If your ASAv image already uses the serial port (the file `disk0:/use_ttyS0` exists), keep telnet by adding `"node_console_type": "telnet"` to `asav` in `config/template_overrides.local.json`.
+The CD images are named `netops-day0-*.iso` and stay in the GNS3 server's QEMU images folder, because GNS3 2.2 can't delete images. The same configuration reuses the same file.
 
 ### Linux endpoint push does not complete
 

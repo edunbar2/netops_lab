@@ -91,6 +91,10 @@ The header of every page has a search box, which opens `/search?q=…`. The page
 A replaced device is deleted in GNS3 and created anew, so what was saved on it goes too. The other
 devices are not touched. Notes are kept. Starting the whole lab over also goes back to the first step.
 
+## Labs with an ASAv
+
+The ASAv gets its configuration from a CD in its drive at the first start, and has a text console like the other devices (see "The ASAv console" in the README). The lab is built once the ASAv shows its host name.
+
 ## Where things are
 
 | Folder | What it holds |

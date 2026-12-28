@@ -345,6 +345,21 @@ class ResetTests(SiteTestCase):
 
         self.assertEqual(set(session["device_states"].values()), {"ready"})
 
+    def test_the_firewall_gets_its_config_on_a_disk_and_again_when_started_over(self):
+        client = self.open_site()
+        started = client.post("/api/sessions", json={"lab_id": "sec_asav_nat_missing", "mode": "challenge"}).json()
+        session = self.wait_until_built(client, started["id"])
+        self.assertEqual((session["problems"], session["device_states"]["ASAV1"]), ([], "ready"))
+        self.assertEqual(len(self.gns3.images), 1)
+
+        client.post(f"/api/sessions/{session['id']}/reset", json={"device": "ASAV1"})
+
+        self.assertEqual(self.wait_for_device(client, session["id"], "ASAV1")["problems"], [])
+        # The same config is not uploaded twice.
+        self.assertEqual(len(self.gns3.images), 1)
+        disks = [r["body"] for r in self.gns3.requests if r["method"] == "PUT" and "properties" in r["body"]]
+        self.assertEqual([d["properties"]["cdrom_image"] for d in disks], list(self.gns3.images) * 2)
+
     def test_one_device_starts_over_and_the_others_stay(self):
         client = self.open_site()
         session = self.start_without_setup(client)

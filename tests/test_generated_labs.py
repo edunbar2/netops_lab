@@ -50,18 +50,17 @@ class GeneratedLabTests(unittest.TestCase):
         # This line tells the user where the finished lab is.
         self.assertIn("Local files: <output>/LAB", self.lab.printed.replace("\\", "/"))
 
-    def test_asav_console_is_switched_to_its_screen(self):
+    def test_an_asav_gets_its_config_on_a_disk_and_a_serial_console(self):
         lab = run_command(
             APP_DIR,
             self.catalog,
             ["--scenario", "senk_asav_inside_outside_nat", "--name", "LAB", "--no-auto-config", "--no-push-endpoints"],
         )
-        changes = [request["body"] for request in lab.requests if request["method"] == "PUT"]
-        self.assertEqual(changes, [{"console_type": "vnc"}])
+        # The server's template already has a telnet console, so only the disk is set.
+        (disk,) = [request["body"] for request in lab.requests if request["method"] == "PUT"]
+        self.assertRegex(disk["properties"]["cdrom_image"], r"^netops-day0-[0-9a-f]{16}\.iso$")
         nodes = json.loads(lab.files["LAB/metadata.json"])["deployment"]["nodes"]
-        self.assertEqual(nodes["ASAV1"]["console_type"], "vnc")
-        self.assertGreater(nodes["ASAV1"]["console"], 5900)
-        self.assertEqual(nodes["EDGE1"]["console_type"], "telnet")
+        self.assertEqual(nodes["ASAV1"]["console_type"], "telnet")
 
 
 if __name__ == "__main__":

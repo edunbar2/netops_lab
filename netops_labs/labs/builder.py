@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from netops_labs.consoles.asa import attach_day0_disks, wait_for_asa_configs
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
 from netops_labs.consoles.verification import collect_verification
@@ -116,6 +117,8 @@ def build_project(
         encoding="utf-8",
     )
 
+    attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
+
     if args.start or args.push_config or args.push_endpoints or args.verify:
         start_nodes(args.server, project_id, created_nodes, progress)
 
@@ -154,6 +157,9 @@ def push_configs(
         problems += push_cisco_configs(
             project_name, topology, node_map, configs, out_dir, args.console_timeout, args.server, progress
         )
+
+    if args.push_config:
+        problems += wait_for_asa_configs(project_name, topology, node_map, configs, out_dir, args.server, progress)
 
     if args.push_endpoints:
         progress.step("Waiting for supported endpoint consoles and pushing endpoint configs")
@@ -216,6 +222,7 @@ def rebuild_device(
         if device in (link["a"], link["b"]):
             create_catalog_link(args.server, project_id, catalog, topology, args.host_type, nodes, link)
     created = refresh_created_nodes(args.server, project_id, created, progress)
+    attach_day0_disks(args.server, project_id, topology, created, configs)
     start_nodes(args.server, project_id, created, progress)
     return push_configs(args, catalog, args.name, topology, created, configs, Path(args.out), progress)
 

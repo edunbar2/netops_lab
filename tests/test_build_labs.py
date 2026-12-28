@@ -18,6 +18,8 @@ from netops_labs.workspace.walkthrough import build_guided_steps_data
 
 
 def fake_gns3_api(method, base, path, **kwargs):
+    if path == "/v2/compute/qemu/images":
+        return []
     if path == "/v2/projects":
         return {"project_id": "project-1", "name": "test"}
     if path.endswith("/links"):

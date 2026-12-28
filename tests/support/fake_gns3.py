@@ -78,7 +78,9 @@ class _ApiHandler(BaseHTTPRequestHandler):
 
     def _handle(self) -> None:
         length = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(length) or b"null")
+        raw = self.rfile.read(length)
+        # An uploaded image is sent as it is.
+        body = raw if "/qemu/images/" in self.path else json.loads(raw or b"null")
         try:
             self._reply(self.server.gns3.respond(self.command, self.path, body))
         except NotFound:
@@ -113,6 +115,7 @@ class FakeGns3Server:
         self._project_numbers = itertools.count(1)
         self._projects: List[Dict[str, Any]] = []
         self._nodes: List[Dict[str, Any]] = []
+        self.images: Dict[str, bytes] = {}
         self._http = ThreadingHTTPServer((HOST, self._take_port()), _ApiHandler)
         self._http.gns3 = self
         threading.Thread(target=self._http.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
@@ -144,6 +147,11 @@ class FakeGns3Server:
             return {"version": "2.2.0"}
         if method == "GET" and path == "/v2/templates":
             return [self._template(key, item) for key, item in self.catalog["templates"].items()]
+        if method == "GET" and path == "/v2/compute/qemu/images":
+            return [{"filename": name} for name in self.images]
+        if method == "POST" and path.startswith("/v2/compute/qemu/images/"):
+            self.images[path.rsplit("/", 1)[1]] = body
+            return {}
         if method == "GET" and path == "/v2/projects":
             return self._projects
         project_id = path.split("/")[3] if path.startswith("/v2/projects/") else ""
@@ -164,6 +172,9 @@ class FakeGns3Server:
             return {}
         if method == "PUT":
             node = self._find_node(path)
+            if "console_type" not in body:
+                node.update(body)
+                return node
             node.update(body, console=node["console"] + 900)
             return node
         if method == "POST" and path == "/v2/projects":

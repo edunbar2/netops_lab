@@ -1,5 +1,5 @@
 {
-  "description": "ASAv firewall edge topology with outside, inside, and DMZ networks. ASAv configs are generated but not pushed by default.",
+  "description": "ASAv firewall edge topology with outside, inside, and DMZ networks.",
   "vars": {},
   "nodes": {
     "OUTSIDE_R": {

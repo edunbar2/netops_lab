@@ -31,6 +31,7 @@ from support.simulated_devices import simulated_consoles
 
 LAB = "ccna_na_access_vlan_wrong"
 UNWRITTEN_LAB = "ccna_na_portfast_missing"
+CHECKED_LAB = "ccna_nf_interface_shutdown"
 ANSWER = "switchport access vlan 10"
 SITE = "http://localhost"
 CONSOLES = "ws://localhost"
@@ -225,6 +226,15 @@ class AnswersStayHiddenTests(SiteTestCase):
         self.assertEqual(len(one_hint["hints"]), 1)
         self.assertNotIn("topic", one_hint["lab"])
         self.assertIn(ANSWER, client.patch(address, json={"mode": "guided"}).text)
+
+    def test_automatic_checks_never_reach_the_page(self):
+        client = self.open_site()
+        session = self.start_without_setup(client, CHECKED_LAB, mode="challenge")
+        shown = client.get(f"/api/sessions/{session['id']}").text + client.get(f"/api/labs/{CHECKED_LAB}").text
+        checks = self.catalog["scenarios"][CHECKED_LAB]["automatic_checks"]
+        self.assertTrue(checks["fault"])
+        for giveaway in ("automatic_checks", "passes_at_start", "no shutdown", "show ip interface brief"):
+            self.assertNotIn(giveaway, shown)
 
     def test_faults_and_answers_never_reach_the_page_before_a_lab(self):
         client = self.open_site()

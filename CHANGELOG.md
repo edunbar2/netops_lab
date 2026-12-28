@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased - Labs that test themselves
+
+- A lab can have a `checks.json`: how to see its fault, what works once it is solved, and the commands that solve it. The first five labs have one. `docs/LAB_CHECKS.md` describes the format.
+- `tools/try_labs.py` tries such labs on a real GNS3 server. It builds the lab, confirms the fault, applies the solution, confirms that it helps, and removes the lab, also when something fails.
+- The label `lab-test` on a pull request asks for a trial of the labs that it changes. A machine next to the GNS3 server has to look for these requests.
 
 ## Unreleased - Discard a lab
 

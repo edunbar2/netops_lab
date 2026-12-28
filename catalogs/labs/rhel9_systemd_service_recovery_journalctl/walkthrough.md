@@ -28,7 +28,7 @@ ls -ld /run/labapp
 
 ### What you should see
 
-You can name the missing directory.
+You can see the missing directory.
 
 ## Read the unit
 

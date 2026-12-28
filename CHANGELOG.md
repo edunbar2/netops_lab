@@ -7,12 +7,6 @@
 - The NETCONF lab blocks port 830 with an access list, because closing the VTY lines never affected NETCONF. It is renamed to "NETCONF Blocked by an Access List" (`auto_workflow_netconf_no_session`), and learners see it as “My script can’t connect to the router”.
 - Removed the IOSv copies of those two labs, which IOSv is not expected to support.
 
-## Unreleased - QoS network
-
-- The hosts have gateways, and IP_PHONE is a router on a trunk that carries the voice VLAN, because neither switch image has a voice VLAN command.
-- The input policies are on DIST1, one for each VLAN. The switch image accepts a policy on its ports but does not change the marks of traffic that it only switches.
-- Three troubleshooting labs have titles written as a user would report the problem.
-
 ## Unreleased - SSH answers in the access list lab
 
 - The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.

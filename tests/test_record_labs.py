@@ -1,0 +1,64 @@
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from support.fake_gns3 import FakeGns3Server
+from support.simulated_devices import simulated_consoles
+
+from netops_labs.catalog.loader import load_catalog
+from netops_labs.paths import DEFAULT_CATALOG
+from tools import record_labs
+
+LAB = "ccna_na_access_vlan_wrong"
+
+
+class RecordLabsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = load_catalog(str(DEFAULT_CATALOG))
+
+    def test_every_list_names_devices_of_its_lab(self):
+        for file in record_labs.COMMAND_LISTS.glob("*.txt"):
+            with self.subTest(file.stem):
+                lab = self.catalog["scenarios"][file.stem]
+                nodes = self.catalog["topologies"][lab["topology"]]["nodes"]
+                items = record_labs.commands_of(file.stem, lab, record_labs.COMMAND_LISTS)
+                self.assertLessEqual({item.device for item in items if item.kind == "command"}, set(nodes))
+
+    def test_refuses_a_line_it_does_not_understand(self):
+        with self.assertRaisesRegex(ValueError, "line 2"):
+            record_labs.parse_commands("== Look\nshow vlan brief\n")
+
+    def test_a_lab_without_a_list_gets_the_commands_of_its_walkthrough(self):
+        with tempfile.TemporaryDirectory() as empty:
+            items = record_labs.commands_of(LAB, self.catalog["scenarios"][LAB], Path(empty))
+        self.assertIn(("SW1", "show vlan brief"), [(item.device, item.text) for item in items])
+
+    def test_records_what_the_devices_show_and_removes_the_lab(self):
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            FakeGns3Server(self.catalog, open_console=simulated_consoles()) as server,
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+            patch("netops_labs.labs.builder.push_cisco_configs", return_value=[]),
+            patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]),
+        ):
+            folder = Path(temporary)
+            (folder / f"{LAB}.txt").write_text(
+                "== Look\nUSER_PC> ip route\nSW1> show vlan brief\nSW1> show nonsense\n", encoding="utf-8"
+            )
+            arguments = [LAB, "--server", server.url, "--settle", "0"]
+            arguments += ["--commands", temporary, "--out", str(folder / "out"), "--work", temporary]
+            exit_code = record_labs.main(arguments)
+            recording = (folder / "out" / f"{LAB}.txt").read_text(encoding="utf-8")
+            left = server.respond("GET", "/v2/projects", None)
+        self.assertEqual((exit_code, left), (1, []), printed.getvalue())
+        self.assertIn("/ # ip route\ndefault via 192.168.10.1", recording)
+        self.assertIn("SW1#show vlan brief\n", recording)
+        self.assertIn("[problem] SW1 did not understand `show nonsense`", recording)
+
+
+if __name__ == "__main__":
+    unittest.main()

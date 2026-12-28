@@ -3,4 +3,4 @@
 The VERSION file in the top folder must match.
 """
 
-APP_VERSION = "0.4.1"
+APP_VERSION = "0.5.0"

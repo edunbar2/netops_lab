@@ -426,5 +426,68 @@ class RejectedCommandTests(unittest.TestCase):
         )
 
 
+def nexus(password=""):
+    """A Nexus switch: a new one without a password, or one that was set up before."""
+    state = {"at": "question" if not password else "login", "name": "switch"}
+
+    def answer(line):
+        at = state["at"]
+        if at == "question":
+            if line == "skip":
+                state["at"] = "login"
+                return "\r\nswitch login: "
+            return "\r\nAbort Power On Auto Provisioning (yes/skip/no)[no]: "
+        if at == "login":
+            if line:
+                state["at"] = "password"
+                return "Password: "
+            return f"\r\n{state['name']} login: "
+        if at == "password":
+            state["at"] = "prompt" if line == password else "login"
+            return f"\r\n{state['name']}# " if line == password else f"\r\nLogin incorrect\r\n{state['name']} login: "
+        if line.startswith("hostname "):
+            state["name"] = line.split()[1]
+        refused = "% Invalid command at '^' marker.\r\n" if line.startswith("no such") else ""
+        return f"{line}\r\n{refused}{state['name']}# "
+
+    return answer
+
+
+class NexusTests(unittest.TestCase):
+    def push(self, console, config):
+        topology = {"nodes": {"NX1": {"device_os": "nxos", "push_config": True}}}
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            return push_cisco_configs("lab", topology, {"NX1": console.node}, {"NX1": config}, Path(folder), 5, "")
+
+    def test_a_new_switch_is_taken_through_its_first_boot(self):
+        config = "hostname NX1\nfeature vpc\nno such command\ncopy running-config startup-config\n"
+        with ScriptedConsole("", nexus()) as console:
+            problems = self.push(console, config)
+            typed = [line for line in console.typed if line]
+        self.assertEqual(typed[:2], ["skip", "admin"])
+        self.assertEqual(typed.count("skip"), 1)
+        self.assertNotIn("write memory", typed)
+        # Saved once, after leaving configuration mode.
+        self.assertEqual(typed.count("copy running-config startup-config"), 1)
+        self.assertLess(typed.index("end"), typed.index("copy running-config startup-config"))
+        self.assertEqual(problems, ["NX1 rejected `no such command`: % Invalid command at '^' marker."])
+
+    def test_a_switch_that_was_set_up_before_takes_the_lab_password(self):
+        with ScriptedConsole("", nexus(password="admin")) as console:
+            problems = self.push(console, "hostname NX1\n")
+        self.assertEqual(problems, [])
+
+    def test_a_switch_that_never_logs_in_is_a_problem(self):
+        with (
+            mock.patch.object(cisco, "NXOS_SECONDS_TO_LOG_IN", 3),
+            mock.patch.object(cisco, "prepare_nxos_console") as prepare,
+        ):
+            prepare.side_effect = TelnetPushError("NX1: console did not get through first boot and log in")
+            with ScriptedConsole("", lambda line: "") as console:
+                problems = self.push(console, "hostname NX1\n")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("did not get through first boot", problems[0])
+
+
 if __name__ == "__main__":
     unittest.main()

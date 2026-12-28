@@ -1,6 +1,17 @@
 <script lang="ts">
+  import { invalidate } from '$app/navigation';
   import { page } from '$app/state';
-  import { guidedLabsAddress, itemAddress, type Item, type Module, type PathItem } from '#lib/api.ts';
+  import {
+    guidedLabsAddress,
+    itemAddress,
+    joinTrack,
+    leaveTrack,
+    messageOf,
+    useTrack,
+    type Item,
+    type Module,
+    type PathItem
+  } from '#lib/api.ts';
 
   let { data } = $props();
 
@@ -13,6 +24,27 @@
     if (!minutes) return 'all done';
     return minutes < 90 ? `about ${minutes} minutes left` : `about ${Math.round(minutes / 60)} hours left`;
   });
+
+  // Looking at a joined track puts it first on the home page.
+  const visited = $derived(track.mine ? track.id : undefined);
+  $effect(() => {
+    if (visited) useTrack(visited).catch(() => {});
+  });
+
+  let busy = $state(false);
+  let problem = $state('');
+  async function change(action: (id: string) => Promise<void>) {
+    busy = true;
+    problem = '';
+    try {
+      await action(track.id);
+      await invalidate('tracks:mine');
+    } catch (error) {
+      problem = messageOf(error);
+    } finally {
+      busy = false;
+    }
+  }
 
   const guidedCount = $derived(items.filter((item) => item.guided).length);
   const onlyGuided = $derived(page.url.searchParams.get('show') === 'guided');
@@ -69,6 +101,15 @@
         {#each track.modules as module}<span style:--done="{percentOf(module)}%"></span>{/each}
       </div>
       <p>{track.labs_done} of {track.lab_count} labs done, {timeLeft}</p>
+      <div class="mine">
+        {#if track.mine}
+          <span>In <a href="/#my-tracks">my tracks</a></span>
+          <button type="button" disabled={busy} onclick={() => change(leaveTrack)}>Leave this track</button>
+        {:else}
+          <button type="button" class="join" disabled={busy} onclick={() => change(joinTrack)}>Add to my tracks</button>
+        {/if}
+      </div>
+      {#if problem}<p role="alert">{problem}</p>{/if}
     {/if}
   </div>
 </div>
@@ -180,6 +221,30 @@
     max-width: 60ch;
     margin-top: 12px;
     font-size: 18px;
+  }
+  .mine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 18px;
+  }
+  .mine button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #6ea6ab;
+    border-radius: 9px;
+    background: none;
+    color: #fff;
+    font-weight: 650;
+  }
+  .mine button:hover {
+    border-color: #fff;
+  }
+  .mine .join {
+    border-color: #fff;
+    background: #fff;
+    color: var(--banner);
   }
   .progress {
     display: grid;

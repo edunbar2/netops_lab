@@ -1,11 +1,11 @@
 # ENCOR Coverage Matrix
 
-Counts below are computed from `catalogs/ccnp_encor_lab_catalog.json`. Scenario entries include platform/legacy variants; unique concepts deduplicate entries by `concept_id`.
+Counts below are computed from `catalogs/`. Scenario entries include platform/legacy variants; unique concepts deduplicate entries by `concept_id`.
 
 ## Summary
 
-- Templates: 14
-- Topologies: 55
+- Templates: 16
+- Topologies: 66
 - Scenario entries: 443
 - Unique lab concepts: 237
 - Explicit guided study plans: 9
@@ -23,7 +23,7 @@ Counts below are computed from `catalogs/ccnp_encor_lab_catalog.json`. Scenario 
 | Domain | Unique concepts |
 |---|---:|
 | Infrastructure | 72 |
-| Security | 38 |
+| Security | 37 |
 | Automation | 25 |
 | Network Assurance | 17 |
 | Network Access | 13 |
@@ -77,7 +77,7 @@ Additional one- and two-concept topics are intentionally retained in the catalog
 | Difficulty | Unique concepts |
 |---|---:|
 | medium | 88 |
-| easy | 80 |
+| easy | 79 |
 | intro | 26 |
 | hard | 18 |
 | intermediate | 13 |

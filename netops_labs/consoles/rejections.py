@@ -26,11 +26,12 @@ REMARKS = re.compile(
 )
 
 
-def find_rejected_commands(log: str) -> List[Tuple[str, str]]:
+def find_rejected_commands(log: str, device_os: str = "ios") -> List[Tuple[str, str]]:
     """Return (command, device message) for every error in the log, in order.
 
-    IOS starts an error with % and prints it below the command it refused.
+    IOS starts an error with % and prints it below the command it refused. NX-OS also uses "ERROR:".
     """
+    errors = ("%", "ERROR:") if device_os == "nxos" else ("%",)
     rejected: List[Tuple[str, str]] = []
     command = "unknown command"
     for raw_line in re.split(r"[\r\n]+", log):
@@ -38,6 +39,6 @@ def find_rejected_commands(log: str) -> List[Tuple[str, str]]:
         typed = PROMPT.match(line)
         if typed:
             command = typed.group(1).strip()
-        elif line.startswith("%") and not LOG_MESSAGE.match(line) and not REMARKS.match(line):
+        elif line.startswith(errors) and not LOG_MESSAGE.match(line) and not REMARKS.match(line):
             rejected.append((command, line))
     return rejected

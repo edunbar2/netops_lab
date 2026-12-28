@@ -1,0 +1,157 @@
+{
+  "description": "CCNA switched LAN where R1 is the DHCP server and both PCs ask it for their addresses, with an IOSv router and IOSvL2 switch (legacy variant).",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Network Fundamentals",
+    "Network Access"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "R1": {
+      "template": "iosv",
+      "role": "gateway_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": -250,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to SW1 access VLAN 10",
+            "ip": "192.168.10.1/24",
+            "lines": []
+          }
+        ],
+        "static_routes": [],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": [
+          "ip dhcp excluded-address 192.168.10.1 192.168.10.20\nip dhcp pool USERS\n network 192.168.10.0 255.255.255.0\n default-router 192.168.10.1"
+        ]
+      }
+    },
+    "SW1": {
+      "template": "iosvl2",
+      "role": "switch",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 0,
+      "y": 0,
+      "config_template": "ios_l2_switch_campus.j2",
+      "vars": {
+        "vlans": [
+          {
+            "id": 10,
+            "name": "USERS"
+          },
+          {
+            "id": 20,
+            "name": "VOICE"
+          },
+          {
+            "id": 99,
+            "name": "MGMT"
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to R1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10"
+            ]
+          },
+          {
+            "name": "Gi0/1",
+            "description": "PC1",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Gi0/2",
+            "description": "PC2",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 10",
+              "spanning-tree portfast"
+            ]
+          },
+          {
+            "name": "Gi0/3",
+            "description": "unused",
+            "lines": [
+              "shutdown"
+            ]
+          }
+        ],
+        "port_channels": [],
+        "extra_config": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -250,
+      "y": 220,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "dhcp"
+      }
+    },
+    "PC2": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 250,
+      "y": 220,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "dhcp"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "SW1",
+      "b_adapter": 0,
+      "label": "R1 Gi0/0 <-> SW1 Gi0/0"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 1,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/1 <-> PC1"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 2,
+      "b": "PC2",
+      "b_adapter": 0,
+      "label": "SW1 Gi0/2 <-> PC2"
+    }
+  ]
+}

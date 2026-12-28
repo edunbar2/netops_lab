@@ -166,21 +166,21 @@
       "a_adapter": 0,
       "b": "SW1",
       "b_adapter": 0,
-      "label": "R1 E0/0 <-> SW1 E0/0 trunk"
+      "label": "R1 Gi0/0 <-> SW1 Gi0/0 trunk"
     },
     {
       "a": "SW1",
       "a_adapter": 1,
       "b": "USER_PC",
       "b_adapter": 0,
-      "label": "SW1 E0/1 <-> USER_PC"
+      "label": "SW1 Gi0/1 <-> USER_PC"
     },
     {
       "a": "SW1",
       "a_adapter": 2,
       "b": "MGMT_PC",
       "b_adapter": 0,
-      "label": "SW1 E0/2 <-> MGMT_PC"
+      "label": "SW1 Gi0/2 <-> MGMT_PC"
     }
   ]
 }

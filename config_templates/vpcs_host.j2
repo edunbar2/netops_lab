@@ -1,2 +1,6 @@
+{% if ip == "dhcp" %}
+ip dhcp
+{% else %}
 ip {{ ip }} {{ gateway }}
+{% endif %}
 save

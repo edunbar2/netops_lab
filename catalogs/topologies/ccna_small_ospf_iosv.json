@@ -192,28 +192,28 @@
       "a_adapter": 0,
       "b": "R2",
       "b_adapter": 0,
-      "label": "R1 E0/0 <-> R2 E0/0"
+      "label": "R1 Gi0/0 <-> R2 Gi0/0"
     },
     {
       "a": "R2",
       "a_adapter": 1,
       "b": "R3",
       "b_adapter": 0,
-      "label": "R2 E0/1 <-> R3 E0/0"
+      "label": "R2 Gi0/1 <-> R3 Gi0/0"
     },
     {
       "a": "R1",
       "a_adapter": 1,
       "b": "PC1",
       "b_adapter": 0,
-      "label": "R1 E0/1 <-> PC1"
+      "label": "R1 Gi0/1 <-> PC1"
     },
     {
       "a": "R3",
       "a_adapter": 1,
       "b": "PC3",
       "b_adapter": 0,
-      "label": "R3 E0/1 <-> PC3"
+      "label": "R3 Gi0/1 <-> PC3"
     }
   ]
 }

@@ -6,7 +6,7 @@ import asyncio
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
@@ -14,6 +14,7 @@ from netops_labs.consoles.telnet import (
     read_some,
     require_telnetlib3,
     resolve_console_host,
+    run_on_console,
     telnetlib3,
     wait_for_console_port,
     write_line,
@@ -25,11 +26,20 @@ from netops_labs.labs.progress import ProgressReporter
 DIALOG_RETRY_SECONDS = 30
 QUIET_SECONDS = 3  # Press Enter again after the console has said nothing for this long.
 NUDGE_SECONDS = 15  # ... or after this long, if log messages keep arriving.
+SECONDS_TO_FINISH = 180  # For the device to work through its config, after everything is typed.
 
 SETUP_DIALOGS = (
     ("would you like to enter the initial configuration dialog", "no"),
     ("would you like to terminate autoinstall", "yes"),
 )
+
+# What a device prints when it crashes or restarts. None of it belongs to a config push.
+RESTART = re.compile(
+    r"CPU exception occurred|Unexpected exception to CPU|Reload requested|enter the initial configuration dialog",
+    re.IGNORECASE,
+)
+LAST_PROMPT = re.compile(r"[\r\n]([A-Za-z0-9_.-]+)(?:\([^)\r\n]*\))?[#>]\s*$")
+LOGIN_PROMPT = re.compile(r"(?:username|password|login):\s*$", re.IGNORECASE)
 
 
 async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: int = 240) -> str:
@@ -84,7 +94,13 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
     raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt", buffer)
 
 
-async def read_until_finished(reader: Any, writer: Any, timeout: int = 60) -> str:
+def raise_if_restarted(text: str) -> None:
+    sign = RESTART.search(text)
+    if sign:
+        raise TelnetPushError(f"It crashed or restarted. Its console said: {sign.group()}")
+
+
+async def read_until_finished(reader: Any, writer: Any, timeout: int = SECONDS_TO_FINISH) -> str:
     """Read until the device has worked through everything typed so far and shows its prompt again."""
     deadline = time.time() + timeout
     buffer = ""
@@ -94,16 +110,50 @@ async def read_until_finished(reader: Any, writer: Any, timeout: int = 60) -> st
         if out:
             buffer += out
             quiet_reads = 0
+            if RESTART.search(buffer):
+                return buffer
             continue
         quiet_reads += 1
         if quiet_reads >= 5 and re.search(r"[\r\n][A-Za-z0-9_.-]+#\s*$", buffer):
-            break
+            return buffer
         if reader.at_eof():
             raise TelnetPushError("the console closed the connection", buffer)
         if quiet_reads % 25 == 0:
             # A log message can hide the prompt, so ask for a new one.
             await write_line(writer, "", 0.0)
-    return buffer
+    raise TelnetPushError("Its prompt did not come back", buffer)
+
+
+async def find_lost_config(host: str, port: int, name: str, timeout: int = 60) -> str:
+    """Look at a device that was configured before. Return what is wrong, or nothing if it still has its name."""
+    require_telnetlib3()
+    reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
+    seen = ""
+    deadline = time.time() + timeout
+    try:
+        while time.time() < deadline and not reader.at_eof():
+            await write_line(writer, "", 0.3)
+            seen += await read_some(reader, 3.0)
+            if RESTART.search(seen):
+                return "it crashed or restarted after its config was pushed"
+            prompt = LAST_PROMPT.search(seen)
+            if prompt:
+                shown = prompt.group(1)
+                # IOS cuts long names off.
+                if shown == name or (len(shown) >= 20 and name.startswith(shown)):
+                    return ""
+                return f"it calls itself {shown}, so it restarted or lost its config"
+            if LOGIN_PROMPT.search(seen):
+                return ""  # A device without a config doesn't ask who you are.
+            await asyncio.sleep(1)
+    finally:
+        writer.close()
+    return "it no longer answers on its console"
+
+
+def seconds_to_type(config_text: str) -> float:
+    """Return a generous estimate, for a console that is slow to take each line."""
+    return 0.5 * len(config_text.splitlines())
 
 
 async def push_ios_config_to_console(
@@ -134,10 +184,14 @@ async def push_ios_config_to_console(
         for command in ["end", "write memory"]:
             await write_line(writer, command, 0.8)
             log.append(await read_some(reader, 3.0))
+        raise_if_restarted("".join(log[1:]))
         log.append(await read_until_finished(reader, writer))
+        raise_if_restarted("".join(log[1:]))
     except TelnetPushError as exc:
         exc.console_log = "".join(log) + exc.console_log
         raise
+    except asyncio.CancelledError as exc:
+        raise TelnetPushError("The console was stuck, so it was given up", "".join(log)) from exc
     finally:
         writer.close()
     return "".join(log)
@@ -180,6 +234,7 @@ def push_cisco_configs(
     problems: List[str] = []
     push_dir = out_dir / project_name / "push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
+    configured: List[Tuple[str, str, int]] = []
 
     for device in sorted(node_map):
         node_def = topology["nodes"].get(device, {})
@@ -191,13 +246,18 @@ def push_cisco_configs(
         port = int(node.get("console") or 0)
         if not port:
             print(f"Skipping {device}: no console port")
+            problems.append(f"{device}: the config was not pushed, because GNS3 gave it no console port")
+            progress.device(device, "problem")
             continue
 
         print(f"Pushing config to {device} at {host}:{port}")
         progress.device(device, "configuring")
         try:
             wait_for_console_port(host, port, timeout)
-            log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout))
+            log = run_on_console(
+                push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout),
+                timeout + seconds_to_type(configs[device]) + SECONDS_TO_FINISH + 60,
+            )
         except (TelnetPushError, OSError) as exc:
             print(f"Config push to {device} failed: {exc}")
             console_log = getattr(exc, "console_log", "")
@@ -214,4 +274,19 @@ def push_cisco_configs(
             print(f"{device} rejected {len(rejected)} command(s)")
         problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)
         progress.device(device, "problem" if rejected else "ready")
+        configured.append((device, host, port))
+
+    # A device can also crash while the ones after it are configured.
+    for device, host, port in configured:
+        name = re.search(r"^hostname (\S+)", configs[device], re.MULTILINE)
+        if not name:
+            continue
+        try:
+            lost = run_on_console(find_lost_config(host, port, name.group(1)), 90)
+        except (TelnetPushError, OSError) as exc:
+            lost = f"its console can't be reached any more. {exc}"
+        if lost:
+            print(f"{device} has a problem: {lost}")
+            problems.append(f"{device}: {lost}")
+            progress.device(device, "problem")
     return problems

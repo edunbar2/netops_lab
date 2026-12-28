@@ -79,8 +79,8 @@
       {:else}
         <h1>Learn IT by fixing real things</h1>
         <p>
-          Each lab gives you real machines, a problem from the job, and steps that explain what to type and why. You
-          can’t break anything that matters.
+          Each lab gives you real machines and a problem from the job, with hints when you want them. Labs with
+          Guided steps also explain what to type and why. You can’t break anything that matters.
         </p>
         {#if first}
           <div class="buttons">

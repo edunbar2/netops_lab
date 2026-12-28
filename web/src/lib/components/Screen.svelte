@@ -79,7 +79,14 @@
     else rfb.focus();
   }
 
+  /** Keep Shift+Tab from the device, so that someone using the keyboard can get out of the screen. */
+  function leave(event: KeyboardEvent) {
+    if (event.key === 'Tab' && event.shiftKey) event.stopPropagation();
+  }
+
   onMount(() => {
+    // Before noVNC sees the key, which it would otherwise keep.
+    screen.addEventListener('keydown', leave, true);
     connect();
     return () => rfb?.disconnect();
   });

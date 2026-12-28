@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import random
 import sys
 import threading
+import time
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
@@ -54,7 +56,10 @@ def create_catalog_link(
 # number to devices of two projects that are created at the same moment, and then the devices of one
 # of them do not run. So one lab at a time has its devices created.
 _CREATING_DEVICES = threading.Lock()
-NUMBER_ATTEMPTS = 3
+# Looks at the numbers, and how many of them a lab waits for the other project to move before it
+# moves a device itself, although it is not its turn.
+NUMBER_ATTEMPTS = 8
+NUMBER_PATIENCE = 3
 
 
 class SharedDeviceNumber(RuntimeError):
@@ -75,25 +80,50 @@ def create_nodes(
     with _CREATING_DEVICES:
         for name, node in topology["nodes"].items():
             created_nodes[name] = _create_one(server_url, project_id, catalog, name, node, host_type, progress)
-        # Something else on the server, such as another site, may have created devices meanwhile.
-        for attempt in range(1, NUMBER_ATTEMPTS + 1):
-            shared = shared_numbers(server_url, project_id, created_nodes)
-            if not shared:
-                break
-            if attempt == NUMBER_ATTEMPTS:
-                name, number, other = shared[0]
-                raise SharedDeviceNumber(
-                    f"{name} got the same device number ({number}) from GNS3 as a device in the project "
-                    f"'{other}', also after trying again. Something else is creating labs on this server. "
-                    "Try again in a few minutes."
-                )
-            for name, number, other in shared:
-                progress.detail(f"{name} shares device number {number} with project {other}; creating it again")
-                delete_node(server_url, project_id, created_nodes[name]["node_id"])
-                created_nodes[name] = _create_one(
-                    server_url, project_id, catalog, name, topology["nodes"][name], host_type, progress
-                )
+        _give_own_numbers(server_url, project_id, catalog, topology, host_type, created_nodes, progress)
     return created_nodes
+
+
+def _give_own_numbers(
+    server_url: str,
+    project_id: str,
+    catalog: Dict[str, Any],
+    topology: Dict[str, Any],
+    host_type: str,
+    created_nodes: Dict[str, Any],
+    progress: ProgressReporter,
+) -> None:
+    """Create devices again until none shares its number with a device of another open project.
+
+    Something else on the server, such as another site, may have created devices meanwhile. If both
+    sides replaced theirs at once, they would get the same new numbers again. So the project with the
+    lowest id keeps its devices and the others give way, after pauses of random, growing length. A
+    project that waited in vain gives way too, because the other side may not look at all.
+    """
+    for attempt in range(1, NUMBER_ATTEMPTS + 1):
+        shared = _shared(server_url, project_id, created_nodes)
+        if not shared:
+            return
+        if attempt == NUMBER_ATTEMPTS:
+            break
+        _pause(attempt)
+        for name, number, other_id, other in shared:
+            if project_id < other_id and attempt < NUMBER_PATIENCE:
+                continue
+            progress.detail(f"{name} shares device number {number} with project {other}; creating it again")
+            delete_node(server_url, project_id, created_nodes[name]["node_id"])
+            created_nodes[name] = _create_one(
+                server_url, project_id, catalog, name, topology["nodes"][name], host_type, progress
+            )
+    name, number, _other_id, other = shared[0]
+    raise SharedDeviceNumber(
+        f"{name} got the same device number ({number}) from GNS3 as a device in the project '{other}', "
+        "also after trying again. Something else is creating labs on this server. Try again in a few minutes."
+    )
+
+
+def _pause(attempt: int) -> None:
+    time.sleep(random.uniform(0.2, 1.0) * min(attempt, 4))
 
 
 def _create_one(
@@ -132,19 +162,26 @@ def _device_number(node: Dict[str, Any]) -> Optional[Tuple[str, int]]:
 
 
 def shared_numbers(server_url: str, project_id: str, nodes: Dict[str, Any]) -> List[Tuple[str, int, str]]:
-    """Return (device, number, other project) for each device that has another open project's number.
+    """Return (device, number, other project) for each device that has another open project's number."""
+    return [(name, number, other) for name, number, _id, other in _shared(server_url, project_id, nodes)]
+
+
+def _shared(server_url: str, project_id: str, nodes: Dict[str, Any]) -> List[Tuple[str, int, str, str]]:
+    """Return (device, number, other project's id and name) for each shared number.
+
+    Of several projects with one number, the one with the lowest id is named.
 
     This only looks for trouble, so a server that does not answer is not a reason to stop.
     """
     own = {name: number for name, node in nodes.items() if (number := _device_number(node))}
     if not own:
         return []
-    others: Dict[Tuple[str, int], str] = {}
+    others: Dict[Tuple[str, int], Tuple[str, str]] = {}
     try:
         projects = request_json("GET", server_url, "/v2/projects")
     except requests.RequestException:
         return []
-    for project in projects:
+    for project in sorted(projects, key=lambda item: item["project_id"], reverse=True):
         if project["project_id"] == project_id or project.get("status") != "opened":
             continue
         try:
@@ -154,8 +191,8 @@ def shared_numbers(server_url: str, project_id: str, nodes: Dict[str, Any]) -> L
         for node in theirs:
             number = _device_number(node)
             if number:
-                others[number] = project.get("name", project["project_id"])
-    return [(name, number[1], others[number]) for name, number in own.items() if number in others]
+                others[number] = (project["project_id"], project.get("name", project["project_id"]))
+    return [(name, number[1], *others[number]) for name, number in own.items() if number in others]
 
 
 def create_links(

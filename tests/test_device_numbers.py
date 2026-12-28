@@ -1,6 +1,7 @@
 import contextlib
 import io
 import itertools
+import random
 import tempfile
 import threading
 import time
@@ -53,7 +54,8 @@ class DeviceNumberTests(unittest.TestCase):
                 return next(given)
 
             server.device_number = number
-            project_id, second = self.create(server, "second")
+            with patch.object(projects, "_pause"):
+                project_id, second = self.create(server, "second")
             self.assertNotIn(taken, self.numbers(second).values())
             on_server = [node["name"] for node in server.respond("GET", f"/v2/projects/{project_id}/nodes", None)]
             self.assertEqual(sorted(on_server), sorted(self.topology["nodes"]))
@@ -62,8 +64,9 @@ class DeviceNumberTests(unittest.TestCase):
         with FakeGns3Server(self.catalog) as server:
             server.device_number = lambda _project, _name: 7
             self.create(server, "the-other-lab")
-            with self.assertRaisesRegex(projects.SharedDeviceNumber, "'the-other-lab'.*Try again"):
-                self.create(server, "second")
+            with patch.object(projects, "_pause"), contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(projects.SharedDeviceNumber, "'the-other-lab'.*Try again"):
+                    self.create(server, "second")
 
     def test_a_failed_setup_names_a_number_that_was_shared_later(self):
         lab_id = "ccna_na_access_vlan_wrong"
@@ -87,6 +90,38 @@ class DeviceNumberTests(unittest.TestCase):
                 )
             self.assertEqual(len(built.problems), 2, built.problems)
             self.assertIn("same device number (1) as a device in the project 'the-other-lab'", built.problems[1])
+
+    def test_two_sites_that_start_together_do_not_stay_in_step(self):
+        # Each site is a program of its own, so the lock of one does not hold back the other.
+        with FakeGns3Server(self.catalog) as server:
+
+            def lowest_free(_project, _name):
+                used = {node.get("properties", {}).get("application_id") for node in server._nodes}
+                time.sleep(0.05)  # GNS3 tells nobody about the number until the device exists.
+                return next(number for number in itertools.count(1) if number not in used)
+
+            server.device_number = lowest_free
+            built, failures = [], []
+
+            def site(name):
+                try:
+                    built.append(self.create(server, name))
+                except Exception as exc:
+                    failures.append(exc)
+
+            with (
+                patch.object(projects, "_CREATING_DEVICES", contextlib.nullcontext()),
+                patch.object(projects, "_pause", lambda attempt: time.sleep(random.uniform(0, 0.05) * attempt)),
+            ):
+                threads = [threading.Thread(target=site, args=(name,)) for name in ("one", "two")]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    for thread in threads:
+                        thread.start()
+                    for thread in threads:
+                        thread.join()
+            self.assertEqual(failures, [])
+            numbers = [number for _, nodes in built for number in self.numbers(nodes).values()]
+            self.assertEqual(len(numbers), len(set(numbers)), numbers)
 
     def test_one_lab_at_a_time_has_its_devices_created(self):
         order = []

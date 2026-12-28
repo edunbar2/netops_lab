@@ -94,5 +94,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "“The ISP never sees our internal networks”"
+  }
 }

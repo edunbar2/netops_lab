@@ -92,5 +92,8 @@
   "exam_alignment": [
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The branch LAN shows up, but nothing gets to it”"
+  }
 }

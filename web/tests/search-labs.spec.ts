@@ -46,7 +46,7 @@ test('search from the header, narrow it with a filter, and open a lab', async ({
     'track',
     'type'
   ]);
-  const row = page.locator('a.result', { hasText: 'OSPF Area Mismatch' });
+  const row = page.locator('a.result[href="/labs/l3_ospf_area_mismatch"]');
   await expect(row).toHaveAttribute('href', '/labs/l3_ospf_area_mismatch');
   await expect(row).toContainText('Troubleshooting');
   await expect(row).toContainText('Easy');
@@ -73,9 +73,11 @@ test('search from the header, narrow it with a filter, and open a lab', async ({
   await expect(found(page)).toHaveText(foundText(hard.length));
 
   // Open a lab from the list.
-  await page.locator('a.result', { hasText: 'BGP Missing OSPF Redistribution' }).click();
+  await page.locator('a.result[href="/labs/adv_route_bgp_redistribute_ospf_missing"]').click();
   await expect(page).toHaveURL('/labs/adv_route_bgp_redistribute_ospf_missing');
-  await expect(page.getByRole('heading', { name: 'BGP Missing OSPF Redistribution' })).toBeVisible();
+  const opened = ospf.find((lab) => lab.id === 'adv_route_bgp_redistribute_ospf_missing');
+  expect(opened, 'the API result must list the lab this test opens').toBeDefined();
+  await expect(page.getByRole('heading', { name: String(opened?.title) })).toBeVisible();
   // The header search is back on the lab page.
   await expect(searchBox(page)).toHaveCount(1);
   expect(errors).toEqual([]);

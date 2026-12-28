@@ -92,5 +92,8 @@
     "CCNA",
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The core can’t reach one of our edge devices directly”"
+  }
 }

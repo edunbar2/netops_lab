@@ -19,10 +19,19 @@ DMZ_WEB listens on port 443.
 
 Try the published address from OUTSIDE_CLIENT, and check which rules exist on ASAV1.
 
+The commands on ASAV1 work after enable. If its prompt ends in >, send enable and admin first. admin is the enable password.
+
 On OUTSIDE_CLIENT:
 
 ```
 nc -vz -w 3 203.0.113.100 443
+```
+
+On ASAV1:
+
+```
+enable
+admin
 ```
 
 On ASAV1:

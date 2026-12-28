@@ -17,6 +17,15 @@
   // These need Shift on a US keyboard, which is what the device thinks it has.
   const SHIFTED = /[A-Z~!@#$%^&*()_+{}|:"<>?]/;
   const pause = (milliseconds: number) => new Promise((done) => setTimeout(done, milliseconds));
+  // A screen can't be read, and keys typed while a command still runs are lost. So wait for as long as
+  // the command can take: a ping that gets no answer runs for ten seconds.
+  const timeFor = (command: string) => {
+    if (/^ping\b/.test(command)) return 12000;
+    if (/^traceroute\b/.test(command)) return 30000;
+    if (/^(write|copy)\b/.test(command)) return 5000;
+    return 500;
+  };
+  let busy = $state(0);
 
   let typing = Promise.resolve();
   async function type(commands: string[]) {
@@ -30,12 +39,13 @@
         await pause(10);
       }
       rfb?.sendKey(ENTER, 'Enter');
-      await pause(300);
+      await pause(timeFor(command));
     }
   }
 
   function send(commands: string[]) {
-    typing = typing.then(() => type(commands));
+    busy += 1;
+    typing = typing.then(() => type(commands)).finally(() => (busy -= 1));
   }
 
   function connect() {
@@ -86,7 +96,15 @@
       <p role="alert">{problem}</p>
       <button type="button" onclick={connect}>Connect again</button>
     {:else}
-      <p>{connected ? 'Click in the screen to type. Press Enter if it is blank.' : `Connecting to ${device}…`}</p>
+      <p aria-live="polite">
+        {#if !connected}
+          Connecting to {device}…
+        {:else if busy}
+          Typing your commands. Wait until this is done before you type.
+        {:else}
+          Click in the screen to type. Press Enter if it is blank.
+        {/if}
+      </p>
     {/if}
   </div>
 </div>

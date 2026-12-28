@@ -157,6 +157,7 @@
         {#each session.problems as text}<p>{text}</p>{/each}
       </div>
     {/if}
+    {#each lab.notes as note}<p class="muted">{note}</p>{/each}
     {#if session.mode === 'guided'}
       <p class="situation">{lab.situation}</p>
       <StepList

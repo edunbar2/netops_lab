@@ -4,6 +4,15 @@
 
 Check names, security levels and addresses on ASAV1, and ping both neighbors.
 
+The commands on ASAV1 work after enable. If its prompt ends in >, send enable and admin first. admin is the enable password.
+
+On ASAV1:
+
+```
+enable
+admin
+```
+
 On ASAV1:
 
 ```

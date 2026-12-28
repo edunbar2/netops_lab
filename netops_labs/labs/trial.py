@@ -19,6 +19,10 @@ from netops_labs.labs.builder import build_project
 from netops_labs.labs.progress import ProgressReporter
 
 SECONDS_BETWEEN_ROUNDS = 10
+# Stages of a trial. Until STARTING, GNS3 is still creating the devices.
+BUILDING = "building the lab"
+STARTING = "starting and configuring the devices"
+REMOVING = "removing the lab"
 # The network may need longer than usual, but not forever.
 PATIENCE = 3
 
@@ -113,8 +117,15 @@ def confirm_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
     _wait_for_all(consoles, checks["checks"], patience, "The solution does not solve the lab")
 
 
-class _RememberProject(ProgressReporter):
+class _TrialProgress(ProgressReporter):
     project_id = ""
+
+    def __init__(self, report_stage: Callable[[str], None]):
+        super().__init__(1)
+        self.report_stage = report_stage
+
+    def devices_created(self) -> None:
+        self.report_stage(STARTING)
 
     def project_created(self, project_id: str) -> None:
         self.project_id = project_id
@@ -134,9 +145,9 @@ def try_lab(
     report_stage = report_stage or (lambda stage: None)
     lab = catalog["scenarios"][lab_id]
     checks = lab["automatic_checks"]
-    progress = _RememberProject(1)
+    progress = _TrialProgress(report_stage)
     try:
-        report_stage("building the lab")
+        report_stage(BUILDING)
         try:
             built = build_project(args, catalog, template_environment, lab_id, lab, progress)
         except SystemExit as exc:
@@ -167,8 +178,10 @@ def try_lab(
         except CommandError as exc:
             raise TrialFailed(f"A check could not be asked. {exc}") from exc
     finally:
-        report_stage("removing the lab")
-        _remove(args.server, progress.project_id, args.name)
+        try:
+            report_stage(REMOVING)
+        finally:
+            _remove(args.server, progress.project_id, args.name)
 
 
 def _remove(server_url: str, project_id: str, project_name: str) -> None:

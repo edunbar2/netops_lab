@@ -40,12 +40,12 @@
   "prerequisites": [],
   "hints": [
     "Before you change any login, make sure that EDGE1 has a user account of its own with level 15, and leave the console as it is. That is your way back in.",
-    "Build the server, then the group, then the two lists, and attach them to the remote login lines last. Test with a new SSH login while “debug aaa authentication” is on. What does the router try first, and how long does it wait?",
+    "Build the server, then the group, then the two lists, and attach them to the remote login lines last. Test with a new SSH login while “debug aaa authentication” is on. What does the router try first, and what happens to that try?",
     "The router moves on to the next method only if the server gives no answer. If the server answers and refuses the password, that is final. So a fallback helps in an outage, but it is no second chance."
   ],
   "expected_results": [
-    "show tacacs lists LAB-TAC with failed connection attempts after a login.",
-    "An SSH login from CORE1 with the local user works after a short delay.",
+    "debug tacacs shows the try against LAB-TAC fail during a login. show tacacs lists the server, but can still say it is alive and count no failed connection attempts.",
+    "An SSH login from CORE1 with the local user works.",
     "The user reaches privilege 15.",
     "The console login works as before."
   ],

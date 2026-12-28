@@ -21,6 +21,9 @@
           "lab": "ccna_nf_wrong_subnet_mask"
         },
         {
+          "lesson": "what-an-ipv6-address-does"
+        },
+        {
           "lab": "ccna_ipv6_address_wrong_prefix"
         },
         {

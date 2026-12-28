@@ -1,6 +1,7 @@
 {
   "name": "Network Troubleshooting",
   "summary": "Incidents across switching, routing, services and security.",
+  "hide_topics": true,
   "color": "#d8438c",
   "leads_to": [],
   "introduction": "Work through tickets the way they reach a help desk: somebody reports a problem, and nobody tells you which part of the network it is in. Best after CCNA Foundations.",

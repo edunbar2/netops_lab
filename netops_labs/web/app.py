@@ -133,6 +133,7 @@ def create_app(
     @app.post("/api/my-tracks/{track_id}/used", status_code=204)
     def use_track(track_id: str) -> Response:
         store.use_track(track_id)
+        student_view.viewed = track_id
         return Response(status_code=204)
 
     @app.get("/api/lessons/{lesson_id}")

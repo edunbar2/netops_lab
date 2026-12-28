@@ -1,18 +1,17 @@
 <script lang="ts">
-  import { itemAddress, type MyTrack, type Session } from '#lib/api.ts';
+  import { itemAddress, useTrack, type MyTrack, type Session } from '#lib/api.ts';
 
   let { tracks, sessions }: { tracks: MyTrack[]; sessions: Session[] } = $props();
 
   const runningIn = (track: MyTrack) => sessions.find((session) => track.running.includes(session.id));
 </script>
 
-<section id="my-tracks" aria-labelledby="my-tracks-title">
-  <h2 id="my-tracks-title">My tracks</h2>
+<section aria-label="My tracks">
   <ul class="plain-list">
     {#each tracks as track (track.id)}
       {const session = $derived(runningIn(track))}
       <li style:--color={track.color}>
-        <h3><a href="/tracks/{track.id}">{track.name}</a></h3>
+        <h2><a href="/tracks/{track.id}">{track.name}</a></h2>
         <div
           class="progress"
           role="img"
@@ -33,7 +32,7 @@
             Resume lab
           </a>
         {:else if track.next}
-          <a class="button primary" href={itemAddress(track.next)}>
+          <a class="button primary" href={itemAddress(track.next)} onclick={() => useTrack(track.id)}>
             {track.next.kind === 'lab' ? 'Go to the lab' : 'Read the lesson'}
           </a>
         {:else}
@@ -45,14 +44,6 @@
 </section>
 
 <style>
-  section {
-    margin-top: 40px;
-    scroll-margin-top: 16px;
-  }
-  h2 {
-    margin-bottom: 16px;
-    font-size: 32px;
-  }
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -67,14 +58,14 @@
     border-left: 9px solid var(--color);
     border-radius: 12px;
   }
-  h3 {
+  h2 {
     font-size: 21px;
   }
-  h3 a {
+  h2 a {
     color: var(--ink);
     text-decoration: none;
   }
-  h3 a:hover {
+  h2 a:hover {
     text-decoration: underline;
   }
   .progress {

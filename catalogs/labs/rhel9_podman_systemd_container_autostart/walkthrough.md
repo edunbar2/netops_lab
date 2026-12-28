@@ -40,6 +40,18 @@ On RHEL9_SRV:
 cat /etc/systemd/system/container-LABAPP.service
 ```
 
+### Commands to enter
+
+With --new, the unit creates a fresh container at each start. --files writes it into the current directory.
+
+On RHEL9_SRV:
+
+```
+cd /etc/systemd/system
+sudo podman generate systemd --new --files --name LABAPP
+cd
+```
+
 ### What you should see
 
 The unit contains a podman run line with your port, volume and memory limit.

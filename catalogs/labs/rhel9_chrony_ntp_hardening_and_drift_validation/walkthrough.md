@@ -40,6 +40,17 @@ On RHEL9_SRV:
 grep -E '^(server|pool)' /etc/chrony.conf
 ```
 
+### Commands to enter
+
+The first command deletes every source line, and the second adds the only approved one.
+
+On RHEL9_SRV:
+
+```
+sudo sed -i -E '/^(pool|server) /d' /etc/chrony.conf
+echo 'server 10.150.50.1 iburst' | sudo tee -a /etc/chrony.conf
+```
+
 ### What you should see
 
 Exactly one source line is left.

@@ -33,6 +33,64 @@ show crypto ikev2 policy
 show crypto ikev2 profile
 ```
 
+### Commands to enter
+
+IKEv2 is how the two routers prove who they are and agree on keys. Each one names the address of the other.
+
+On COMPB_EDGE1:
+
+```
+configure terminal
+crypto ikev2 proposal LAB-PROPOSAL
+encryption aes-cbc-256
+integrity sha256
+group 14
+exit
+crypto ikev2 policy LAB-POLICY
+proposal LAB-PROPOSAL
+exit
+crypto ikev2 keyring LAB-KEYRING
+peer BRANCH2
+address 198.51.100.14
+pre-shared-key LAB-ONLY-PSK
+exit
+exit
+crypto ikev2 profile LAB-IKEV2
+match identity remote address 198.51.100.14 255.255.255.255
+identity local address 198.51.100.10
+authentication remote pre-share
+authentication local pre-share
+keyring local LAB-KEYRING
+end
+```
+
+On BRANCH2:
+
+```
+configure terminal
+crypto ikev2 proposal LAB-PROPOSAL
+encryption aes-cbc-256
+integrity sha256
+group 14
+exit
+crypto ikev2 policy LAB-POLICY
+proposal LAB-PROPOSAL
+exit
+crypto ikev2 keyring LAB-KEYRING
+peer COMPB
+address 198.51.100.10
+pre-shared-key LAB-ONLY-PSK
+exit
+exit
+crypto ikev2 profile LAB-IKEV2
+match identity remote address 198.51.100.10 255.255.255.255
+identity local address 198.51.100.14
+authentication remote pre-share
+authentication local pre-share
+keyring local LAB-KEYRING
+end
+```
+
 ### What you should see
 
 Both routers show the same proposal, and each profile names the other router.
@@ -46,6 +104,23 @@ On COMPB_EDGE1, BRANCH2:
 ```
 show crypto ipsec transform-set
 show crypto ipsec profile
+```
+
+### Commands to enter
+
+The transform set says how the traffic is encrypted and checked.
+
+On COMPB_EDGE1, BRANCH2:
+
+```
+configure terminal
+crypto ipsec transform-set LAB-TS esp-aes 256 esp-sha256-hmac
+mode tunnel
+exit
+crypto ipsec profile LAB-IPSEC
+set transform-set LAB-TS
+set ikev2-profile LAB-IKEV2
+end
 ```
 
 ### What you should see
@@ -72,6 +147,36 @@ show crypto ikev2 sa
 ping 172.16.0.1
 ```
 
+### Commands to enter
+
+A tunnel interface is encrypted as a whole, so routing decides what goes into it.
+
+On COMPB_EDGE1:
+
+```
+configure terminal
+interface Tunnel0
+ip address 172.16.0.1 255.255.255.252
+tunnel source Ethernet0/0
+tunnel mode ipsec ipv4
+tunnel destination 198.51.100.14
+tunnel protection ipsec profile LAB-IPSEC
+end
+```
+
+On BRANCH2:
+
+```
+configure terminal
+interface Tunnel0
+ip address 172.16.0.2 255.255.255.252
+tunnel source Ethernet0/0
+tunnel mode ipsec ipv4
+tunnel destination 198.51.100.10
+tunnel protection ipsec profile LAB-IPSEC
+end
+```
+
 ### What you should see
 
 Tunnel0 is up/up on both routers and the IKEv2 SA is READY.
@@ -84,6 +189,26 @@ On COMPB_EDGE1, BRANCH2:
 
 ```
 show ip route static
+```
+
+### Commands to enter
+
+Each router sends the other office’s network into the tunnel.
+
+On COMPB_EDGE1:
+
+```
+configure terminal
+ip route 10.32.32.0 255.255.255.0 Tunnel0
+end
+```
+
+On BRANCH2:
+
+```
+configure terminal
+ip route 10.20.20.0 255.255.255.0 Tunnel0
+end
 ```
 
 ### What you should see

@@ -358,13 +358,16 @@ class StudentView:
 
     @staticmethod
     def _step(step: Dict[str, Any]) -> Dict[str, Any]:
-        return {
+        view = {
             "title": step["title"],
             "instructions": step["instructions"],
             "command_groups": step.get("command_groups", []),
             "see": step["done_when"],
             "why": step.get("why", ""),
         }
+        if step.get("solution"):
+            view["solution"] = step["solution"]
+        return view
 
     # ---------- Search ----------
 

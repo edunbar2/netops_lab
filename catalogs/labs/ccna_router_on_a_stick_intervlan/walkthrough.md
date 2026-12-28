@@ -30,6 +30,23 @@ On SW1:
 show vlan brief
 ```
 
+### Commands to enter
+
+A VLAN has to exist on the switch before a port can carry it.
+
+On SW1:
+
+```
+configure terminal
+vlan 10
+name USERS
+vlan 20
+name VOICE
+vlan 99
+name MGMT
+end
+```
+
 ### What you should see
 
 All three VLANs are active.
@@ -42,6 +59,21 @@ On SW1:
 
 ```
 show interfaces trunk
+```
+
+### Commands to enter
+
+One cable to R1 carries all three VLANs, each frame tagged with its VLAN number.
+
+On SW1:
+
+```
+configure terminal
+interface Ethernet0/0
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 10,20,99
+end
 ```
 
 ### What you should see
@@ -59,6 +91,26 @@ show ip interface brief
 show running-config interface Ethernet0/0.10
 ```
 
+### Commands to enter
+
+Each subinterface is the gateway of one VLAN. The encapsulation line says which tag it listens for.
+
+On R1:
+
+```
+configure terminal
+interface Ethernet0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+interface Ethernet0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+interface Ethernet0/0.99
+encapsulation dot1Q 99
+ip address 192.168.99.1 255.255.255.0
+end
+```
+
 ### What you should see
 
 All three subinterfaces are up/up with the right addresses.
@@ -71,6 +123,24 @@ On SW1:
 
 ```
 show vlan brief
+```
+
+### Commands to enter
+
+Each host port joins its VLAN. PortFast lets the port forward at once, which is safe where only an end device is connected.
+
+On SW1:
+
+```
+configure terminal
+interface Ethernet0/1
+switchport access vlan 10
+switchport voice vlan 20
+spanning-tree portfast
+interface Ethernet0/2
+switchport access vlan 99
+spanning-tree portfast
+end
 ```
 
 ### What you should see

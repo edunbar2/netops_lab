@@ -35,6 +35,32 @@ show ip bgp summary
 show ip bgp neighbors | include hold time
 ```
 
+### Commands to enter
+
+Each edge peers with its own provider. The short timers make a dead neighbor show after 30 seconds.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+router bgp 65100
+bgp log-neighbor-changes
+neighbor 198.51.100.5 remote-as 65000
+neighbor 198.51.100.5 timers 10 30
+end
+```
+
+On COMPA_EDGE2:
+
+```
+configure terminal
+router bgp 65100
+bgp log-neighbor-changes
+neighbor 198.51.100.17 remote-as 65000
+neighbor 198.51.100.17 timers 10 30
+end
+```
+
 ### What you should see
 
 Each edge has an Established eBGP session with a hold time of 30 seconds.
@@ -48,6 +74,32 @@ On COMPA_EDGE1, COMPA_EDGE2:
 ```
 show ip bgp summary
 show ip bgp
+```
+
+### Commands to enter
+
+The edges tell each other what they learned from their provider, and name themselves as the next hop.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+router bgp 65100
+neighbor 10.255.10.2 remote-as 65100
+neighbor 10.255.10.2 update-source Loopback0
+neighbor 10.255.10.2 next-hop-self
+end
+```
+
+On COMPA_EDGE2:
+
+```
+configure terminal
+router bgp 65100
+neighbor 10.255.10.1 remote-as 65100
+neighbor 10.255.10.1 update-source Loopback0
+neighbor 10.255.10.1 next-hop-self
+end
 ```
 
 ### What you should see
@@ -64,6 +116,19 @@ On ISP1, ISP2:
 show ip bgp 10.10.10.0
 ```
 
+### Commands to enter
+
+BGP only advertises a network that you name and that is in the route table with the same mask.
+
+On COMPA_EDGE1, COMPA_EDGE2:
+
+```
+configure terminal
+router bgp 65100
+network 10.10.10.0 mask 255.255.255.0
+end
+```
+
 ### What you should see
 
 ISP1 and ISP2 receive the prefix.
@@ -77,6 +142,32 @@ On COMPA_EDGE1, COMPA_EDGE2:
 ```
 clear ip bgp * soft in
 show ip bgp 10.20.20.0
+```
+
+### Commands to enter
+
+Local preference decides which way traffic leaves your company. The higher value wins.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+route-map FROM-ISP1 permit 10
+set local-preference 200
+router bgp 65100
+neighbor 198.51.100.5 route-map FROM-ISP1 in
+end
+```
+
+On COMPA_EDGE2:
+
+```
+configure terminal
+route-map FROM-ISP2 permit 10
+set local-preference 100
+router bgp 65100
+neighbor 198.51.100.17 route-map FROM-ISP2 in
+end
 ```
 
 ### What you should see
@@ -99,6 +190,32 @@ On ISP1, ISP2:
 show ip bgp 10.10.10.0
 ```
 
+### Commands to enter
+
+MED suggests to the providers which way to send traffic back. The lower value wins.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+route-map TO-ISP1 permit 10
+set metric 50
+router bgp 65100
+neighbor 198.51.100.5 route-map TO-ISP1 out
+end
+```
+
+On COMPA_EDGE2:
+
+```
+configure terminal
+route-map TO-ISP2 permit 10
+set metric 100
+router bgp 65100
+neighbor 198.51.100.17 route-map TO-ISP2 out
+end
+```
+
 ### What you should see
 
 Both ISP routers choose the path with metric 50.
@@ -106,6 +223,36 @@ Both ISP routers choose the path with metric 50.
 ## Test failover and recovery
 
 Trace from A_PC1 to 10.20.20.101. Shut down Ethernet0/0 on COMPA_EDGE1, wait about 40 seconds and trace again. ISP1 can’t see that the port is down, so it keeps sending the replies to COMPA_EDGE1 until the hold time of 30 seconds ends. Then turn the interface on again, wait a minute and trace once more.
+
+On A_PC1:
+
+```
+traceroute 10.20.20.101
+```
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+interface Ethernet0/0
+shutdown
+end
+```
+
+On A_PC1:
+
+```
+traceroute 10.20.20.101
+```
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+interface Ethernet0/0
+no shutdown
+end
+```
 
 On A_PC1:
 

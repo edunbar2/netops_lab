@@ -30,6 +30,25 @@ On R1:
 show flow record IPV4-FLOW
 ```
 
+### Commands to enter
+
+The match lines decide what makes one flow different from another. The collect lines say what to count.
+
+On R1:
+
+```
+configure terminal
+flow record IPV4-FLOW
+match ipv4 source address
+match ipv4 destination address
+match ipv4 protocol
+match transport source-port
+match transport destination-port
+collect counter bytes long
+collect counter packets long
+end
+```
+
 ### What you should see
 
 The record lists five key fields and two counters.
@@ -42,6 +61,21 @@ On R1:
 
 ```
 show flow exporter COLLECTOR
+```
+
+### Commands to enter
+
+The exporter says where R1 sends its flow data.
+
+On R1:
+
+```
+configure terminal
+flow exporter COLLECTOR
+destination 10.70.100.50
+source Ethernet0/2
+transport udp 2055
+end
 ```
 
 ### What you should see
@@ -58,6 +92,20 @@ On R1:
 show flow monitor IPV4-MON
 ```
 
+### Commands to enter
+
+The monitor is the cache that joins the record and the exporter.
+
+On R1:
+
+```
+configure terminal
+flow monitor IPV4-MON
+record IPV4-FLOW
+exporter COLLECTOR
+end
+```
+
 ### What you should see
 
 The monitor lists both parts.
@@ -70,6 +118,21 @@ On R1:
 
 ```
 show flow interface
+```
+
+### Commands to enter
+
+Nothing is counted until the monitor is on an interface.
+
+On R1:
+
+```
+configure terminal
+interface Ethernet0/0
+ip flow monitor IPV4-MON input
+interface Ethernet0/2
+ip flow monitor IPV4-MON input
+end
 ```
 
 ### What you should see

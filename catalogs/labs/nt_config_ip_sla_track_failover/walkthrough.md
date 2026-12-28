@@ -27,6 +27,24 @@ On COMPA_EDGE1:
 show ip sla statistics
 ```
 
+### Commands to enter
+
+The probe tests whether ISP1 really answers, not only whether the cable is up.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+ip sla 10
+icmp-echo 198.51.100.5 source-interface Ethernet0/0
+threshold 2000
+timeout 2000
+frequency 10
+exit
+ip sla schedule 10 life forever start-time now
+end
+```
+
 ### What you should see
 
 The success count increases.
@@ -39,6 +57,18 @@ On COMPA_EDGE1:
 
 ```
 show track
+```
+
+### Commands to enter
+
+A route can follow a track object, but not a probe directly.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+track 10 ip sla 10 reachability
+end
 ```
 
 ### What you should see
@@ -56,6 +86,18 @@ show ip route 0.0.0.0
 ping 192.0.2.1 source Loopback0
 ```
 
+### Commands to enter
+
+The router removes this route while track 10 is down.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 10
+end
+```
+
 ### What you should see
 
 The default route is installed and the test address answers.
@@ -71,6 +113,18 @@ show ip route 0.0.0.0
 show running-config | include ip route
 ```
 
+### Commands to enter
+
+The distance of 250 makes this route the second choice.
+
+On COMPA_EDGE1:
+
+```
+configure terminal
+ip route 0.0.0.0 0.0.0.0 10.100.0.2 250
+end
+```
+
 ### What you should see
 
 Only the primary route is installed.
@@ -78,6 +132,15 @@ Only the primary route is installed.
 ## Force a failover
 
 Shut down Ethernet0/1 on ISP1 and wait about 15 seconds, so that the probe can fail. The interface on COMPA_EDGE1 can stay up, which is why the probe is needed.
+
+On ISP1:
+
+```
+configure terminal
+interface Ethernet0/1
+shutdown
+end
+```
 
 On ISP1:
 
@@ -100,6 +163,15 @@ Track 10 is down, the default route uses 10.100.0.2, and the test address answer
 ## Verify recovery
 
 Enable the ISP1 interface again and wait about 20 seconds for the probe.
+
+On ISP1:
+
+```
+configure terminal
+interface Ethernet0/1
+no shutdown
+end
+```
 
 On ISP1:
 

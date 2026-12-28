@@ -25,6 +25,21 @@ On DIST1:
 show access-lists
 ```
 
+### Commands to enter
+
+The lists describe each kind of traffic by its protocol and port.
+
+On DIST1:
+
+```
+configure terminal
+ip access-list extended VOICE-TRAFFIC
+permit udp any any range 16384 32767
+ip access-list extended CRITICAL-TRAFFIC
+permit tcp any any eq 443
+end
+```
+
 ### What you should see
 
 Both access lists exist with the right ports.
@@ -37,6 +52,21 @@ On DIST1:
 
 ```
 show class-map
+```
+
+### Commands to enter
+
+A policy works with classes, not with access lists.
+
+On DIST1:
+
+```
+configure terminal
+class-map match-any VOICE
+match access-group name VOICE-TRAFFIC
+class-map match-any CRITICAL-DATA
+match access-group name CRITICAL-TRAFFIC
+end
 ```
 
 ### What you should see
@@ -53,6 +83,27 @@ On DIST1:
 show policy-map
 ```
 
+### Commands to enter
+
+Voice goes first with a limit, important data gets a guaranteed share, and the rest shares what is left.
+
+On DIST1:
+
+```
+configure terminal
+policy-map WAN-EDGE-OUT
+class VOICE
+priority percent 20
+set dscp ef
+class CRITICAL-DATA
+bandwidth percent 30
+set dscp af31
+class class-default
+fair-queue
+set dscp default
+end
+```
+
 ### What you should see
 
 The policy map shows the three classes with the required actions.
@@ -65,6 +116,19 @@ On DIST1:
 
 ```
 show policy-map interface Ethernet0/0
+```
+
+### Commands to enter
+
+The policy does nothing until it is on an interface.
+
+On DIST1:
+
+```
+configure terminal
+interface Ethernet0/0
+service-policy output WAN-EDGE-OUT
+end
 ```
 
 ### What you should see

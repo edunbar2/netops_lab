@@ -46,6 +46,20 @@ On RHEL9_SRV:
 cat /etc/rsyslog.d/50-lab-forward.conf
 ```
 
+### Commands to enter
+
+The queue holds messages while the collector is away, and the retry count of -1 means that rsyslog never gives up.
+
+On RHEL9_SRV:
+
+```
+sudo tee /etc/rsyslog.d/50-lab-forward.conf >/dev/null <<'EOF'
+local0.notice;authpriv.warning action(type="omfwd" target="10.150.50.50" port="514" protocol="tcp"
+  queue.type="LinkedList" queue.filename="lab_forward" queue.maxDiskSpace="100m" queue.saveOnShutdown="on"
+  action.resumeRetryCount="-1" action.resumeInterval="10")
+EOF
+```
+
 ### What you should see
 
 The file contains one action with all of the required settings.

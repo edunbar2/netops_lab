@@ -44,6 +44,46 @@ On CORE1, CORE2, DIST1, DIST2:
 show ip protocols
 ```
 
+### Commands to enter
+
+A router ID that you set yourself stays the same when addresses change. Each device needs its own.
+
+On CORE1:
+
+```
+configure terminal
+router ospf 10
+router-id 1.1.1.1
+end
+```
+
+On CORE2:
+
+```
+configure terminal
+router ospf 10
+router-id 2.2.2.2
+end
+```
+
+On DIST1:
+
+```
+configure terminal
+router ospf 10
+router-id 11.11.11.11
+end
+```
+
+On DIST2:
+
+```
+configure terminal
+router ospf 10
+router-id 22.22.22.22
+end
+```
+
 ### What you should see
 
 Each device shows its required router ID.
@@ -56,6 +96,19 @@ On CORE1, CORE2, DIST1, DIST2:
 
 ```
 show ip ospf interface brief
+```
+
+### Commands to enter
+
+One network statement turns OSPF on for every interface whose address starts with 10.0.0.
+
+On CORE1, CORE2, DIST1, DIST2:
+
+```
+configure terminal
+router ospf 10
+network 10.0.0.0 0.0.0.255 area 0
+end
 ```
 
 ### What you should see
@@ -72,6 +125,29 @@ On CORE1, CORE2, DIST1, DIST2:
 show ip ospf interface brief
 ```
 
+### Commands to enter
+
+The other routers can only reach these networks if OSPF advertises them.
+
+On CORE1, CORE2:
+
+```
+configure terminal
+router ospf 10
+network 10.255.0.0 0.0.255.255 area 0
+end
+```
+
+On DIST1, DIST2:
+
+```
+configure terminal
+router ospf 10
+network 10.10.10.0 0.0.0.255 area 0
+network 10.10.20.0 0.0.0.255 area 0
+end
+```
+
 ### What you should see
 
 Loopback0, Vlan10 and Vlan20 appear in area 0.
@@ -85,6 +161,30 @@ On CORE1, CORE2, DIST1, DIST2:
 ```
 show ip protocols
 show ip ospf neighbor
+```
+
+### Commands to enter
+
+A passive interface is still advertised but sends no hellos, so no user or stray device can become a neighbor.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+router ospf 10
+passive-interface default
+no passive-interface GigabitEthernet0/0
+no passive-interface GigabitEthernet0/1
+end
+```
+
+On CORE1, CORE2:
+
+```
+configure terminal
+router ospf 10
+passive-interface Loopback0
+end
 ```
 
 ### What you should see

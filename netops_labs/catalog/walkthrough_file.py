@@ -16,9 +16,24 @@ Each step is a second-level heading, followed by what to do:
 
     USER_PC is on Et0/1 and the port says "connected".
 
+    ### Commands to enter
+
+    A short reason for these commands.
+
+    On SW1:
+
+    ```
+    configure terminal
+    ...
+    end
+    ```
+
     ### Why this matters
 
     A connected port rules out a bad cable.
+
+"Commands to enter" holds what the learner is asked to configure. The site keeps it closed until the
+learner opens it, so the commands above it are the ones that are shown at once.
 
 The commands and "Why this matters" are optional. One step can have commands for several
 groups of devices, and one group can name several devices: "On DIST1, DIST2:".
@@ -34,6 +49,7 @@ STEP_HEADING = "## "
 SECTION_HEADING = "### "
 SEE_SECTION = "What you should see"
 WHY_SECTION = "Why this matters"
+SOLUTION_SECTION = "Commands to enter"
 DEVICES_LINE = re.compile(r"^On (?P<devices>[^:]+):$")
 FENCE = "```"
 
@@ -72,13 +88,15 @@ def parse_walkthrough(text: str) -> List[Dict[str, Any]]:
 def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
     text: Dict[str, List[str]] = {"": []}
     groups: List[Dict[str, List[str]]] = []
+    solution: List[Dict[str, List[str]]] = []
     section = ""
     devices: Optional[List[str]] = None
     commands: Optional[List[str]] = None
     for line in lines:
         if commands is not None:
             if line.startswith(FENCE):
-                groups.append({"devices": devices or [], "commands": commands})
+                target = solution if section == SOLUTION_SECTION else groups
+                target.append({"devices": devices or [], "commands": commands})
                 devices = commands = None
             elif line.strip():
                 commands.append(line.rstrip())
@@ -88,7 +106,7 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
             commands = []
         elif line.startswith(SECTION_HEADING):
             section = line[len(SECTION_HEADING) :].strip()
-            if section not in (SEE_SECTION, WHY_SECTION):
+            if section not in (SEE_SECTION, WHY_SECTION, SOLUTION_SECTION):
                 raise WalkthroughError(f"step '{title}' has an unknown section '{section}'")
             text[section] = []
         elif DEVICES_LINE.match(line):
@@ -105,12 +123,16 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
         "title": title,
         "instructions": _as_text(text[""]),
         "commands": [command for group in groups for command in group["commands"]],
-        "devices": list(dict.fromkeys(device for group in groups for device in group["devices"])),
+        "devices": list(dict.fromkeys(device for group in groups + solution for device in group["devices"])),
         "done_when": _as_text(text.get(SEE_SECTION, [])),
         "command_groups": groups,
     }
     if WHY_SECTION in text:
         step["why"] = _as_text(text[WHY_SECTION])
+    if SOLUTION_SECTION in text:
+        if not solution:
+            raise WalkthroughError(f"step '{title}' has '{SOLUTION_SECTION}' but no commands under it")
+        step["solution"] = {"why": _as_text(text[SOLUTION_SECTION]), "command_groups": solution}
     for name, field in ((SEE_SECTION, "done_when"), ("description of what to do", "instructions")):
         if not step[field]:
             raise WalkthroughError(f"step '{title}' has no {name}")
@@ -128,10 +150,23 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
     parts = [f"# {heading}"]
     for step in steps:
         parts += [f"{STEP_HEADING}{step['title']}", step["instructions"]]
-        groups = step.get("command_groups") or [{"devices": step["devices"], "commands": step["commands"]}]
-        for group in groups:
-            parts += [f"On {', '.join(group['devices'])}:", "\n".join([FENCE, *group["commands"], FENCE])]
+        groups = step.get("command_groups")
+        if groups is None:
+            groups = [{"devices": step["devices"], "commands": step["commands"]}]
+        parts += _write_groups(groups)
+        if step.get("solution"):
+            parts.append(f"{SECTION_HEADING}{SOLUTION_SECTION}")
+            if step["solution"]["why"]:
+                parts.append(step["solution"]["why"])
+            parts += _write_groups(step["solution"]["command_groups"])
         parts += [f"{SECTION_HEADING}{SEE_SECTION}", step["done_when"]]
         if step.get("why"):
             parts += [f"{SECTION_HEADING}{WHY_SECTION}", step["why"]]
     return "\n\n".join(parts) + "\n"
+
+
+def _write_groups(groups: List[Dict[str, List[str]]]) -> List[str]:
+    parts: List[str] = []
+    for group in groups:
+        parts += [f"On {', '.join(group['devices'])}:", "\n".join([FENCE, *group["commands"], FENCE])]
+    return parts

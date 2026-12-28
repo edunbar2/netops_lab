@@ -47,18 +47,31 @@ You see that there is no runtime directory, restart policy or ordering.
 
 ## Create the drop-in
 
-Use systemctl edit to add the ordering in the Unit section, and the runtime directory and restart settings in the Service section. The first command opens an editor. Save and close it before you run the second.
-
-On RHEL9_SRV:
-
-```
-sudo systemctl edit LABAPP.service
-```
+Run sudo systemctl edit LABAPP.service, and add the ordering in a Unit section, and the runtime directory and restart settings in a Service section. It opens an editor, so save and close it before you check your work. The commands below write the same drop-in file without an editor.
 
 On RHEL9_SRV:
 
 ```
 systemctl cat LABAPP.service --no-pager
+```
+
+### Commands to enter
+
+A drop-in adds settings to a unit and leaves the original file as it is.
+
+On RHEL9_SRV:
+
+```
+sudo mkdir -p /etc/systemd/system/LABAPP.service.d
+sudo tee /etc/systemd/system/LABAPP.service.d/override.conf >/dev/null <<'EOF'
+[Unit]
+Wants=network-online.target
+After=network-online.target
+[Service]
+RuntimeDirectory=labapp
+Restart=on-failure
+RestartSec=5
+EOF
 ```
 
 ### What you should see

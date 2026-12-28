@@ -27,6 +27,7 @@
   {#if cableIn}<span class="plug in"></span>{/if}
   {#if cableOut}<span class="plug out"></span>{/if}
   <h3>{track.name}</h3>
+  {#if track.mine}<span class="joined">In my tracks</span>{/if}
   <p class="summary">{track.summary}</p>
   {#if topics}
     <ul>
@@ -72,6 +73,16 @@
   }
   h3 {
     font-size: 19px;
+  }
+  .joined {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
   }
   .large h3 {
     font-size: 26px;

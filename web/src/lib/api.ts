@@ -25,8 +25,19 @@ export interface TrackSummary {
   color: string;
   leads_to: string[];
   has_path: boolean;
+  /** The learner has joined this track. */
+  mine: boolean;
   lab_count: number;
   labs_done: number;
+}
+/** A joined track, with where the learner left off in it. */
+export interface MyTrack extends Omit<TrackSummary, 'leads_to'> {
+  /** Null when everything in the path is done. */
+  next: Item | null;
+  module: string;
+  last: Item | null;
+  /** The labs of this track that are running, as session ids. */
+  running: string[];
 }
 export interface Status {
   instance: string;
@@ -225,6 +236,9 @@ export const labFilters = (params: URLSearchParams): LabFilters => {
 };
 
 export const finishLesson = (id: string) => request<void>(fetch, 'POST', `lessons/${id}/finish`);
+export const joinTrack = (id: string) => request<void>(fetch, 'PUT', `my-tracks/${id}`);
+export const leaveTrack = (id: string) => request<void>(fetch, 'DELETE', `my-tracks/${id}`);
+export const useTrack = (id: string) => request<void>(fetch, 'POST', `my-tracks/${id}/used`);
 export const startLab = (lab: string, mode: Mode) =>
   request<Session>(fetch, 'POST', 'sessions', { lab_id: lab, mode });
 export const readSession = (id: string) => request<Session>(fetch, 'GET', `sessions/${id}`);

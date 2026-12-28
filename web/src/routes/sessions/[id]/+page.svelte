@@ -1,11 +1,12 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { changeSession, guidedLabsAddress, messageOf, type Mode, type Session } from '#lib/api.ts';
+  import { changeSession, guidedLabsAddress, messageOf, readSession, type Mode, type Session } from '#lib/api.ts';
   import ChallengePanel from '#lib/components/ChallengePanel.svelte';
   import Consoles from '#lib/components/Consoles.svelte';
   import FinishDialog from '#lib/components/FinishDialog.svelte';
   import LabDiagram from '#lib/components/LabDiagram.svelte';
   import Logo from '#lib/components/Logo.svelte';
+  import ResetDialog from '#lib/components/ResetDialog.svelte';
   import StepList from '#lib/components/StepList.svelte';
   import ThemeButton from '#lib/components/ThemeButton.svelte';
 
@@ -27,12 +28,36 @@
   let askingForGuided = $state(false);
   let problem = $state('');
   let finishDialog: FinishDialog;
+  let resetDialog: ResetDialog;
   let consoles = $state<Consoles>();
 
   const where = $derived.by(() => {
     if (session.mode === 'challenge') return `Challenge, ${session.hints.length} of ${session.hint_count} hints opened`;
     if (session.step >= session.step_count) return 'All steps done';
     return `Step ${session.step + 1} of ${session.step_count}`;
+  });
+
+  // Devices that are being started over. Their consoles open again once they are ready.
+  const starting = $derived(
+    session.status === 'ready'
+      ? Object.entries(session.device_states)
+          .filter(([, state]) => state !== 'ready' && state !== 'problem')
+          .map(([name]) => name)
+      : []
+  );
+  const polling = $derived(starting.length > 0);
+  $effect(() => {
+    if (!polling) return;
+    const id = data.session.id;
+    const timer = setInterval(async () => {
+      try {
+        changed = await readSession(id);
+        problem = '';
+      } catch (error) {
+        problem = messageOf(error);
+      }
+    }, 2000);
+    return () => clearInterval(timer);
   });
 
   async function show(now: Session) {
@@ -87,6 +112,9 @@
     </div>
     <ThemeButton />
     {#if session.status !== 'removed'}
+      <button class="button" type="button" disabled={polling} onclick={() => resetDialog.open(device)}>
+        Start over
+      </button>
       <button class="button" type="button" onclick={() => finishDialog.open(true)}>Discard</button>
     {/if}
     <button class="button primary" type="button" onclick={() => finishDialog.open()}>Finish lab</button>
@@ -120,6 +148,9 @@
       </div>
     {/if}
     {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+    {#if polling}
+      <p class="starting" role="status">Starting {starting.join(', ')} over. You can keep using the other devices.</p>
+    {/if}
     {#if session.problems.length}
       <div class="problem">
         <h3>This lab started with a problem</h3>
@@ -150,7 +181,14 @@
   <div class="work">
     <LabDiagram diagram={lab.diagram} selected={device} onselect={openConsole} />
     {#if session.status === 'ready'}
-      <Consoles bind:this={consoles} session={session.id} {devices} selected={device} onselect={openConsole} />
+      <Consoles
+        bind:this={consoles}
+        session={session.id}
+        {devices}
+        {starting}
+        selected={device}
+        onselect={openConsole}
+      />
     {:else}
       <div class="gone">
         {#if session.status === 'removed'}
@@ -163,6 +201,7 @@
   </div>
 </div>
 <FinishDialog bind:this={finishDialog} {session} onfinished={show} />
+<ResetDialog bind:this={resetDialog} {session} ondevice={show} />
 
 <style>
   .lab {
@@ -239,8 +278,14 @@
   .situation {
     margin-bottom: 18px;
   }
-  .problem {
+  .problem,
+  .starting {
     margin-bottom: 16px;
+  }
+  .starting {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--accent-soft);
   }
   .question {
     display: grid;

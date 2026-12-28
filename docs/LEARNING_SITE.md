@@ -85,6 +85,12 @@ npm run build && npm test               # The whole path in a browser.
 
 The header of every page has a search box, which opens `/search?q=…`. The page lists the labs whose title, ticket, topic or tags start with every word you typed, and can be narrowed by difficulty, kind and “Guided steps only”. The words and the filters are in the address, so a reload or Back shows the same list again. A result holds only what the site already shows; the topic, the tags, the ticket, the hints and the steps are left out by `netops_labs/learning/student_view.py`, not by the page. `GET /api/search` returns that list.
 
+## Start a lab or a device over
+
+**Start over** on the lab page replaces one device, or builds the whole lab again, without finishing it.
+A replaced device is deleted in GNS3 and created anew, so what was saved on it goes too. The other
+devices are not touched. Notes are kept. Starting the whole lab over also goes back to the first step.
+
 ## Where things are
 
 | Folder | What it holds |

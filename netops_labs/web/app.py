@@ -44,6 +44,10 @@ class Finish(BaseModel):
     completed: bool
 
 
+class Reset(BaseModel):
+    device: Optional[str] = None
+
+
 class Activity:
     """When somebody last started, changed or finished a lab, or typed into one of its devices."""
 
@@ -89,7 +93,12 @@ def create_app(
         return JSONResponse({"detail": str(error)}, status_code=409)
 
     def describe(session: Dict[str, Any]) -> Dict[str, Any]:
-        return student_view.session(session, runner.device_states(session))
+        view = student_view.session(session, runner.device_states(session))
+        device = runner.resetting(session["id"])
+        if device:
+            # Saved in case the site restarts. While the reset runs, it is not a problem yet.
+            view["problems"] = [each for each in view["problems"] if not each.startswith(f"{device}:")]
+        return view
 
     def find_session(session_id: str) -> Dict[str, Any]:
         try:
@@ -216,6 +225,19 @@ def create_app(
         await consoles.close_session(session_id)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
 
+    @app.post("/api/sessions/{session_id}/reset", status_code=202)
+    async def reset_session(session_id: str, reset: Reset) -> Dict[str, Any]:
+        """Start the whole lab over, or with `device`, only that one."""
+        await asyncio.to_thread(find_session, session_id)
+        activity.note()
+        if reset.device:
+            await asyncio.to_thread(runner.reset_device, session_id, reset.device)
+            await consoles.close_device(session_id, reset.device)
+        else:
+            await asyncio.to_thread(runner.reset, session_id)
+            await consoles.close_session(session_id)
+        return await asyncio.to_thread(lambda: describe(find_session(session_id)))
+
     @app.post("/api/sessions/{session_id}/discard", status_code=204)
     async def discard_session(session_id: str) -> None:
         await asyncio.to_thread(find_session, session_id)
@@ -229,6 +251,8 @@ def create_app(
             raise LabError("This lab is not running.")
         if device not in session["nodes"]:
             raise LabError(f"This lab has no device called {device}.")
+        if runner.resetting(session_id) == device:
+            raise LabError(f"{device} is being started over.")
         server = servers.get(session["server_id"])
         node = request_json("GET", server.url, f"/v2/projects/{session['project_id']}/nodes/{session['nodes'][device]}")
         if node.get("console_type") != "telnet":

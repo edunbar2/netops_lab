@@ -129,6 +129,11 @@ class ConsoleHub:
         for key in [key for key in self._consoles if key[0] == session_id]:
             await self._consoles.pop(key).close()
 
+    async def close_device(self, session_id: str, device: str) -> None:
+        console = self._consoles.pop((session_id, device), None)
+        if console:
+            await console.close()
+
     async def close_all(self) -> None:
         for session_id in {session_id for session_id, _device in self._consoles}:
             await self.close_session(session_id)

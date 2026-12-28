@@ -1,6 +1,7 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
   import { discardLab, finishLab, itemAddress, messageOf, type Session } from '#lib/api.ts';
+  import { whySuggested } from '#lib/progress.ts';
 
   let { session, onfinished }: { session: Session; onfinished: (session: Session) => Promise<void> } = $props();
 
@@ -64,9 +65,9 @@
     {/if}
     {#if next && session.lab.place}
       <a class="next" href={itemAddress(next)}>
-        <span class="muted">Next in {session.lab.place.track_name}</span>
+        <span class="muted">Suggested next in {session.lab.place.track_name}</span>
         <b>{next.title}</b>
-        <span>About {next.minutes} minutes</span>
+        <span>{whySuggested(next)} About {next.minutes} minutes.</span>
       </a>
     {/if}
     <div class="buttons">

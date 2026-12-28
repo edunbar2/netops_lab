@@ -144,8 +144,15 @@ class LearningStore:
         self._write("DELETE FROM my_tracks WHERE track_id = ?", track_id)
 
     def activity(self) -> Dict[tuple, str]:
-        """Say when each lab was last started and each lesson finished."""
-        labs = self._query("SELECT lab_id, MAX(started_at) AS at FROM lab_sessions GROUP BY lab_id")
+        """Say when each lab was last started or finished, and each lesson finished.
+
+        A lab that was removed before its devices were ready does not count.
+        """
+        labs = self._query(
+            "SELECT lab_id, MAX(COALESCE(removed_at, started_at)) AS at FROM lab_sessions "
+            "WHERE status != ? OR completed OR nodes != '{}' GROUP BY lab_id",
+            REMOVED,
+        )
         lessons = self._query("SELECT lesson_id, finished_at AS at FROM finished_lessons")
         return {
             **{("lab", row["lab_id"]): row["at"] for row in labs},
@@ -154,6 +161,15 @@ class LearningStore:
 
     def completed_labs(self) -> Set[str]:
         return {row["lab_id"] for row in self._query("SELECT DISTINCT lab_id FROM lab_sessions WHERE completed")}
+
+    def tried_labs(self) -> Set[str]:
+        """Return the labs that were taken and removed again without being solved. A running one is not among them."""
+        rows = self._query(
+            "SELECT lab_id FROM lab_sessions GROUP BY lab_id "
+            "HAVING MAX(completed) = 0 AND MIN(status = ?) = 1 AND MAX(nodes != '{}') = 1",
+            REMOVED,
+        )
+        return {row["lab_id"] for row in rows}
 
     def finish_lesson(self, lesson_id: str) -> None:
         self._write("INSERT OR IGNORE INTO finished_lessons VALUES (?, ?)", lesson_id, _now())

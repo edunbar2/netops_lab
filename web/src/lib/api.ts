@@ -11,12 +11,23 @@ export interface Item {
 }
 export interface PathItem extends Item {
   done: boolean;
+  /** A lab that was taken and finished without being solved. */
+  tried: boolean;
+}
+/** What to do next on a track. */
+export interface Suggestion extends Item {
+  /** Empty for extra practice. */
+  module: string;
+  /** Start: nothing is done yet. Retry: a lab that was not solved. Skipped: from earlier in the path.
+   *  Extra: the path is done, and this is from its extra practice. */
+  reason: 'start' | 'next' | 'retry' | 'skipped' | 'extra';
 }
 export interface Place {
   track: string;
   track_name: string;
   module: string;
-  next: Item | null;
+  /** What to do after this. Null when nothing else is left on the track. */
+  next: Suggestion | null;
 }
 export interface TrackSummary {
   id: string;
@@ -30,11 +41,24 @@ export interface TrackSummary {
   lab_count: number;
   labs_done: number;
 }
+export interface ModuleProgress {
+  title: string;
+  /** Labs and lessons together. */
+  count: number;
+  done: number;
+}
+export interface TrackProgress {
+  lesson_count: number;
+  lessons_done: number;
+  minutes_left: number;
+  module_progress: ModuleProgress[];
+  /** Null when the path and its extra practice are done. */
+  next: Suggestion | null;
+  /** The tracks with a path that this one prepares for. */
+  leads_to: { id: string; name: string }[];
+}
 /** A joined track, with where the learner left off in it. */
-export interface MyTrack extends Omit<TrackSummary, 'leads_to'> {
-  /** Null when everything in the path is done. */
-  next: Item | null;
-  module: string;
+export interface MyTrack extends Omit<TrackSummary, 'leads_to'>, TrackProgress {
   last: Item | null;
   /** The labs of this track that are running, as session ids. */
   running: string[];
@@ -50,11 +74,10 @@ export interface Module {
   goal: string;
   items: PathItem[];
 }
-export interface Track extends Omit<TrackSummary, 'leads_to'> {
+export interface Track extends Omit<TrackSummary, 'leads_to'>, TrackProgress {
   introduction: string;
-  leads_to: { id: string; name: string }[];
   modules: Module[];
-  extra_practice: Item[];
+  extra_practice: PathItem[];
 }
 export interface Question {
   question: string;

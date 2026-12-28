@@ -38,7 +38,14 @@ CREATE TABLE lab_sessions (
 CREATE TABLE finished_lessons (lesson_id TEXT PRIMARY KEY, finished_at TEXT NOT NULL);
 """
 SCHEMA_VERSION = 1
+# Added after the first release, without a new version number, so that an older site still opens the database.
+MY_TRACKS = "CREATE TABLE my_tracks (track_id TEXT PRIMARY KEY, used_at TEXT NOT NULL)"
 JSON_FIELDS = ("nodes", "problems")
+
+
+def _moment() -> str:
+    """A time that also tells apart two clicks in the same second."""
+    return datetime.now(timezone.utc).isoformat()
 
 
 def _now() -> str:
@@ -57,6 +64,11 @@ class LearningStore:
                 raise RuntimeError(f"{path} was written by a newer version of NetOps Labs.")
             if version == 0:
                 connection.executescript(f"{SCHEMA} PRAGMA user_version = {SCHEMA_VERSION};")
+            found = connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'my_tracks'").fetchone()
+            # True once, when tracks can first be joined. The site then joins the ones already in use.
+            self.new_to_tracks = not found
+            if not found:
+                connection.execute(MY_TRACKS)
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=10)
@@ -115,6 +127,30 @@ class LearningStore:
     def forget_session(self, session_id: str) -> None:
         """Drop a session with everything it saved. Earlier runs of the same lab stay."""
         self._write("DELETE FROM lab_sessions WHERE id = ?", session_id)
+
+    def my_tracks(self) -> List[str]:
+        """Return the joined tracks, the one used last first."""
+        rows = self._query("SELECT track_id FROM my_tracks ORDER BY used_at DESC, rowid DESC")
+        return [row["track_id"] for row in rows]
+
+    def join_track(self, track_id: str) -> None:
+        self._write("INSERT OR REPLACE INTO my_tracks VALUES (?, ?)", track_id, _moment())
+
+    def use_track(self, track_id: str) -> None:
+        """Note that a joined track was used. Other tracks stay as they are."""
+        self._write("UPDATE my_tracks SET used_at = ? WHERE track_id = ?", _moment(), track_id)
+
+    def leave_track(self, track_id: str) -> None:
+        self._write("DELETE FROM my_tracks WHERE track_id = ?", track_id)
+
+    def activity(self) -> Dict[tuple, str]:
+        """Say when each lab was last started and each lesson finished."""
+        labs = self._query("SELECT lab_id, MAX(started_at) AS at FROM lab_sessions GROUP BY lab_id")
+        lessons = self._query("SELECT lesson_id, finished_at AS at FROM finished_lessons")
+        return {
+            **{("lab", row["lab_id"]): row["at"] for row in labs},
+            **{("lesson", row["lesson_id"]): row["at"] for row in lessons},
+        }
 
     def completed_labs(self) -> Set[str]:
         return {row["lab_id"] for row in self._query("SELECT DISTINCT lab_id FROM lab_sessions WHERE completed")}

@@ -20,38 +20,66 @@ from netops_labs.consoles.telnet import (
 )
 from netops_labs.labs.progress import ProgressReporter
 
+# A router that is still starting keeps what is typed and works through it later. A "no" too many
+# then lands at the "Router>" prompt, where IOS looks it up as a host name, one slow lookup each.
+DIALOG_RETRY_SECONDS = 30
+QUIET_SECONDS = 3  # Press Enter again after the console has said nothing for this long.
+NUDGE_SECONDS = 15  # ... or after this long, if log messages keep arriving.
+
+SETUP_DIALOGS = (
+    ("would you like to enter the initial configuration dialog", "no"),
+    ("would you like to terminate autoinstall", "yes"),
+)
+
 
 async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: int = 240) -> str:
     deadline = time.time() + timeout
     buffer = ""
-    while time.time() < deadline:
-        await write_line(writer, "", 0.3)
-        out = await read_some(reader, 1.0)
-        buffer += out
-        lowered = buffer.lower()
+    answered: Dict[str, float] = {}
+    heard = typed = 0.0
 
-        if "would you like to enter the initial configuration dialog" in lowered:
-            await write_line(writer, "no", 0.5)
-            buffer = ""
+    async def type_line(line: str) -> None:
+        nonlocal typed
+        await write_line(writer, line, 0.5)
+        typed = time.time()
+
+    await type_line("")
+    while time.time() < deadline:
+        out = await read_some(reader, 1.0)
+        now = time.time()
+        if now - typed >= NUDGE_SECONDS or (not out and now - max(heard, typed) >= QUIET_SECONDS):
+            await type_line("")
+        if not out:
+            # read_some returns at once when there is nothing to read.
+            await asyncio.sleep(0.1)
             continue
-        if "would you like to terminate autoinstall" in lowered:
-            await write_line(writer, "yes", 0.5)
-            buffer = ""
-            continue
-        if "press return to get started" in lowered:
-            await write_line(writer, "", 0.5)
-            buffer = ""
-            continue
-        if "password:" in lowered:
-            await write_line(writer, "admin", 0.5)
-            buffer = ""
-            continue
-        if re.search(r"[\r\n][A-Za-z0-9_.-]+>\s*$", buffer):
-            await write_line(writer, "enable", 0.5)
-            buffer = ""
-            continue
+        heard = now
+        buffer += out
+
         if re.search(r"[\r\n][A-Za-z0-9_.-]+#\s*$", buffer):
             return buffer
+        if re.search(r"[\r\n][A-Za-z0-9_.-]+>\s*$", buffer):
+            await type_line("enable")
+            buffer = ""
+            continue
+
+        lowered = buffer.lower()
+        dialog = next((item for item in SETUP_DIALOGS if item[0] in lowered), None)
+        if dialog:
+            question, answer = dialog
+            if now - answered.get(question, 0.0) >= DIALOG_RETRY_SECONDS:
+                await type_line(answer)
+                answered[question] = time.time()
+                buffer = ""
+            else:
+                # Asked again because of an Enter. The answer is already on its way.
+                buffer = buffer[lowered.rfind(question) + len(question) :]
+        elif "press return to get started" in lowered:
+            await type_line("")
+            buffer = ""
+        elif "password:" in lowered:
+            await type_line("admin")
+            buffer = ""
 
     raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt", buffer)
 
@@ -178,7 +206,10 @@ def push_cisco_configs(
             progress.device(device, "problem")
             continue
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")
-        rejected = find_rejected_commands(log)
+        # A router that is still starting prints its startup file, with complaints of its own.
+        # Only what follows the first command of the push can be a refused line.
+        start = log.find("configure terminal")
+        rejected = find_rejected_commands(log[max(start, 0) :])
         if rejected:
             print(f"{device} rejected {len(rejected)} command(s)")
         problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)

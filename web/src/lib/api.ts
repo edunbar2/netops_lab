@@ -86,6 +86,50 @@ export interface Lab extends Item {
   notes: string[];
   diagram: Diagram;
 }
+export type Difficulty = 'intro' | 'easy' | 'medium' | 'hard';
+export type LabType = 'troubleshooting' | 'build' | 'interpretation' | 'skill-check' | 'hardening';
+
+/** One line of GET /api/search. It holds only what the site already shows: never the topic, the
+ *  tags, the situation, the hints, the steps or anything about the fault. */
+export interface SearchResult {
+  kind: 'lab';
+  id: string;
+  title: string;
+  minutes: number;
+  /** A lab with written steps for Guided mode. */
+  guided: boolean;
+  difficulty: Difficulty;
+  type: LabType;
+  done: boolean;
+  /** The id of the track it sits on, or null when it is not on a track path. */
+  track: string | null;
+  /** The title of its module on that track. */
+  module: string | null;
+}
+
+/** What /search asks for. An empty word, difficulty or type, and a false guided, are left out. */
+export interface LabFilters {
+  q: string;
+  difficulty: Difficulty | '';
+  type: LabType | '';
+  /** True asks only for labs that have written steps. */
+  guided: boolean;
+}
+
+export const DIFFICULTY_CHOICES: { value: Difficulty; label: string }[] = [
+  { value: 'intro', label: 'Intro' },
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' }
+];
+export const TYPE_CHOICES: { value: LabType; label: string }[] = [
+  { value: 'troubleshooting', label: 'Troubleshooting' },
+  { value: 'build', label: 'Build' },
+  { value: 'interpretation', label: 'Interpretation' },
+  { value: 'skill-check', label: 'Skill check' },
+  { value: 'hardening', label: 'Hardening' }
+];
+
 export type Mode = 'guided' | 'challenge';
 export type DeviceState = 'waiting' | 'creating' | 'starting' | 'configuring' | 'ready' | 'problem';
 export interface Step {
@@ -145,6 +189,40 @@ async function request<T>(fetch: Fetch, method: string, path: string, body?: unk
 
 /** Pages pass in the fetch function that SvelteKit gives them. */
 export const read = <T>(fetch: Fetch, path: string) => request<T>(fetch, 'GET', path);
+
+const searchQuery = (filters: LabFilters) => {
+  const params = new URLSearchParams();
+  const words = filters.q.trim();
+  if (words) params.set('q', words);
+  if (filters.difficulty) params.set('difficulty', filters.difficulty);
+  if (filters.type) params.set('type', filters.type);
+  if (filters.guided) params.set('guided', 'yes');
+  return params.toString();
+};
+
+/** The address of the search page, which keeps the words and the filters so reload and Back work. */
+export const searchAddress = (filters: LabFilters) => {
+  const query = searchQuery(filters);
+  return query ? `/search?${query}` : '/search';
+};
+
+export const searchLabs = (fetch: Fetch, filters: LabFilters) => {
+  const query = searchQuery(filters);
+  return read<SearchResult[]>(fetch, query ? `search?${query}` : 'search');
+};
+
+/** What the address asks for. Words the site no longer knows are left out, as the track page does. */
+export const labFilters = (params: URLSearchParams): LabFilters => {
+  const read = (name: string) => (params.get(name) ?? '').trim();
+  const difficulty = read('difficulty');
+  const type = read('type');
+  return {
+    q: read('q'),
+    difficulty: DIFFICULTY_CHOICES.find((choice) => choice.value === difficulty)?.value ?? '',
+    type: TYPE_CHOICES.find((choice) => choice.value === type)?.value ?? '',
+    guided: ['yes', 'true', 'on', '1'].includes(read('guided').toLowerCase())
+  };
+};
 
 export const finishLesson = (id: string) => request<void>(fetch, 'POST', `lessons/${id}/finish`);
 export const startLab = (lab: string, mode: Mode) =>

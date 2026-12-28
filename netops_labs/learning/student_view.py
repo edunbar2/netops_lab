@@ -6,6 +6,7 @@ here pass anything on to the site, so that Challenge mode never gives the answer
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional
 
 from netops_labs.catalog.scenarios import is_legacy_scenario
@@ -14,6 +15,60 @@ from netops_labs.learning.store import REMOVED, LearningStore
 
 GUIDED = "guided"
 CHALLENGE = "challenge"
+
+# What search shows and accepts. The catalog mixes two sets of words for difficulty and one
+# odd lab type; these are mapped here so the catalog itself stays as it is.
+DIFFICULTIES = ("intro", "easy", "medium", "hard")
+DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}
+TYPE_ALIASES = {"design-interpretation": "interpretation"}
+
+# How the address says yes or no. The search page's checkbox sends guided=yes, and the other words
+# are the ones a link or a person may write for the same answer.
+YES = ("yes", "true", "on", "1")
+NO = ("no", "false", "off", "0")
+
+
+def _guided(value: Any) -> Optional[bool]:
+    """Read the guided filter: `None`, `True`, `False`, or the word from the address.
+
+    A missing, blank or `None` answer means the reader did not ask, so both kinds of lab stay.
+    Anything that is not one of the words above is refused, as an unknown difficulty or type is.
+    """
+    if value is None or isinstance(value, bool):
+        return value
+    answer = str(value).strip().lower()
+    if not answer:
+        return None
+    if answer in YES:
+        return True
+    if answer in NO:
+        return False
+    raise ValueError(f"There is no yes or no answer for guided called {value}.")
+
+
+def _difficulty(value: Any) -> str:
+    name = str(value or "").strip().lower()
+    return DIFFICULTY_ALIASES.get(name, name)
+
+
+def _lab_type(value: Any) -> str:
+    name = str(value or "").strip().lower()
+    return TYPE_ALIASES.get(name, name)
+
+
+def _starts_a_word(term: str, text: str) -> bool:
+    """True when `term` matches the start of a word in `text`, ignoring case."""
+    return re.search(r"(?<![0-9a-z])" + re.escape(term), text, re.IGNORECASE) is not None
+
+
+def _title_match(title: str, words: List[str]) -> bool:
+    """A lab is a title match when every word of the query matches the start of a word in its title."""
+    return bool(words) and all(_starts_a_word(word, title) for word in words)
+
+
+def _difficulty_rank(name: str) -> int:
+    """Easier labs sort first. A word outside the four is kept, after all of them."""
+    return DIFFICULTIES.index(name) if name in DIFFICULTIES else len(DIFFICULTIES)
 
 
 class StudentView:
@@ -203,3 +258,87 @@ class StudentView:
             "see": step["done_when"],
             "why": step.get("why", ""),
         }
+
+    # ---------- Search ----------
+
+    @staticmethod
+    def _shown_title(lab: Dict[str, Any]) -> str:
+        learner = lab.get("learner", {})
+        return learner.get("title") or lab.get("title", "")
+
+    @classmethod
+    def _search_text(cls, lab: Dict[str, Any]) -> str:
+        """The words search reads. The id, the fault and anything an answer needs stay out."""
+        learner = lab.get("learner", {})
+        texts = [
+            cls._shown_title(lab),
+            learner.get("situation") or lab.get("symptom", ""),
+            learner.get("topic") or lab.get("topic", ""),
+            *lab.get("tags", []),
+        ]
+        return "\n".join(str(text) for text in texts if text)
+
+    def search_labs(
+        self,
+        q: str = "",
+        difficulty: Optional[str] = None,
+        type: Optional[str] = None,
+        guided: Optional[bool | str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Find the labs a learner may see, by words and by difficulty, type and written steps.
+
+        Every word of `q` must match the start of a word in the title, situation, topic or tags.
+        A result holds only what the site shows: never the topic, the tags, the situation, the
+        hints, the steps or anything about the fault. `guided` is a yes or no answer, given as a
+        bool or as the word the address uses; blank or `None` keeps both kinds of lab.
+        """
+        words = str(q or "").split()
+        wanted_difficulty = _difficulty(difficulty) if difficulty else None
+        wanted_guided = _guided(guided)
+        if wanted_difficulty and wanted_difficulty not in DIFFICULTIES:
+            raise ValueError(f"There is no difficulty called {difficulty}.")
+        wanted_type = _lab_type(type) if type else None
+        labs = [
+            (lab_id, lab) for lab_id, lab in self.catalog["scenarios"].items() if not is_legacy_scenario(lab_id, lab)
+        ]
+        if wanted_type and wanted_type not in {_lab_type(lab.get("lab_type")) for _, lab in labs}:
+            raise ValueError(f"There is no lab type called {type}.")
+        done = self.store.completed_labs()
+        results: List[Dict[str, Any]] = []
+        for lab_id, lab in labs:
+            lab_difficulty = _difficulty(lab.get("difficulty"))
+            lab_type = _lab_type(lab.get("lab_type"))
+            has_steps = bool(lab.get("walkthrough_steps"))
+            if wanted_difficulty and lab_difficulty != wanted_difficulty:
+                continue
+            if wanted_type and lab_type != wanted_type:
+                continue
+            if wanted_guided is not None and wanted_guided != has_steps:
+                continue
+            text = self._search_text(lab)
+            if any(not _starts_a_word(word, text) for word in words):
+                continue
+            place = self._places.get(("lab", lab_id))
+            results.append(
+                {
+                    "kind": "lab",
+                    "id": lab_id,
+                    "title": self._shown_title(lab),
+                    "minutes": lab["estimated_minutes"],
+                    "guided": has_steps,
+                    "difficulty": lab_difficulty,
+                    "type": lab_type,
+                    "done": lab_id in done,
+                    "track": place["track"] if place else None,
+                    "module": place["module"] if place else None,
+                }
+            )
+        return sorted(
+            results,
+            key=lambda result: (
+                not _title_match(result["title"], words),
+                _difficulty_rank(result["difficulty"]),
+                result["title"].casefold(),
+                result["id"],
+            ),
+        )

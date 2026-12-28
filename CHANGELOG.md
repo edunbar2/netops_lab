@@ -6,6 +6,16 @@
 - `tools/try_labs.py` tries such labs on a real GNS3 server. It builds the lab, confirms the fault, applies the solution, confirms that it helps, and removes the lab, also when something fails.
 - The label `lab-test` on a pull request asks for a trial of the labs that it changes. A machine next to the GNS3 server has to look for these requests.
 
+## Unreleased - Slow-starting routers
+
+- A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.
+
+## Unreleased - Search for a lab
+
+- The site has a search box in its header that opens a new page at `/search`. It lists the labs whose title, ticket, topic or tags start with every word you type, and can be narrowed by difficulty, kind and “Guided steps only”.
+- A result links to the lab and holds only what the site already shows: its title, how long it takes, its difficulty and kind, whether it has Guided steps, and the track and module it sits on. The topic, the tags, the ticket, the hints and the steps stay out of the answer, so Challenge mode keeps its secret.
+- The words and the filters stay in the address, so a reload or Back shows the same list again. `GET /api/search` serves it.
+
 ## Unreleased - Discard a lab
 
 - A “Discard” button removes a lab from the server and keeps nothing from it: no notes, no result and no place in the steps. Earlier runs of the lab stay as they were.

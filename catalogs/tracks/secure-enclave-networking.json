@@ -2,5 +2,169 @@
   "name": "Secure Enclave Networking",
   "summary": "Access controls, management restrictions and audit readiness.",
   "color": "#7f56e3",
-  "leads_to": []
+  "leads_to": [],
+  "introduction": "Protect a network that holds something worth protecting. You start at the ports people plug into, and finish with firewalls, encrypted links and logs that stand up to an audit. Best after CCNA Foundations.",
+  "modules": [
+    {
+      "title": "Protect the Access Ports",
+      "goal": "Stop unknown devices and false servers at the switch port, without locking out the people who belong there.",
+      "items": [
+        {
+          "lab": "svc_bpduguard_missing_on_access"
+        },
+        {
+          "lab": "svc_port_security_maximum_too_low"
+        },
+        {
+          "lab": "svc_port_security_violation_shutdown"
+        },
+        {
+          "lab": "svc_errdisable_recovery_missing"
+        },
+        {
+          "lab": "svc_dhcp_snooping_vlan_missing"
+        },
+        {
+          "lab": "svc_dhcp_snooping_untrusted_uplink"
+        },
+        {
+          "lab": "svc_dai_trust_missing_on_uplink"
+        }
+      ]
+    },
+    {
+      "title": "Control Who Manages Devices",
+      "goal": "Allow only the right people, from the right place, over an encrypted connection.",
+      "items": [
+        {
+          "lab": "sec_vty_transport_telnet_enabled"
+        },
+        {
+          "lab": "sec_ios_vty_acl_too_broad"
+        },
+        {
+          "lab": "sec_vty_acl_blocks_admin"
+        },
+        {
+          "lab": "sec_local_user_privilege_low"
+        },
+        {
+          "lab": "sec_aaa_method_list_wrong"
+        },
+        {
+          "lab": "sec_aaa_no_local_fallback_deep"
+        },
+        {
+          "lab": "senk_aaa_tacacs_local_fallback"
+        }
+      ]
+    },
+    {
+      "title": "Filter Traffic on Routers",
+      "goal": "Write access lists that stop what they should and nothing else.",
+      "items": [
+        {
+          "lab": "sec_acl_wrong_direction_deep"
+        },
+        {
+          "lab": "sec_acl_sequence_shadowing"
+        },
+        {
+          "lab": "l3_ipv6_acl_blocks_traffic"
+        },
+        {
+          "lab": "sec_copp_blocks_bgp"
+        }
+      ]
+    },
+    {
+      "title": "Firewall Basics",
+      "goal": "Get traffic through a Cisco ASAv firewall, and see how it decides what to drop.",
+      "items": [
+        {
+          "lab": "sec_asav_default_route_wrong"
+        },
+        {
+          "lab": "sec_asav_nat_missing"
+        },
+        {
+          "lab": "senk_asav_inside_outside_nat"
+        },
+        {
+          "lab": "sec_asav_security_level_wrong"
+        },
+        {
+          "lab": "sec_asav_acl_blocks_icmp"
+        },
+        {
+          "lab": "sec_asa_icmp_inspection_missing"
+        },
+        {
+          "lab": "sec_asa_management_ssh_wrong_interface"
+        }
+      ]
+    },
+    {
+      "title": "Publish a Service Safely",
+      "goal": "Let the outside reach one server, and nothing behind it.",
+      "items": [
+        {
+          "lab": "sec_asav_static_nat_wrong_object"
+        },
+        {
+          "lab": "sec_asav_outside_acl_missing_https"
+        },
+        {
+          "lab": "sec_asa_access_group_wrong_interface"
+        },
+        {
+          "lab": "sec_asa_acl_real_vs_mapped_ip"
+        },
+        {
+          "lab": "senk_asav_static_nat_dmz_publishing"
+        },
+        {
+          "lab": "sec_asa_nat_order_shadowed"
+        },
+        {
+          "lab": "sec_asa_twice_nat_destination_wrong"
+        }
+      ]
+    },
+    {
+      "title": "Separate and Encrypt",
+      "goal": "Keep groups apart on shared routers, and encrypt traffic between sites.",
+      "items": [
+        {
+          "lab": "virt_vrf_interface_wrong"
+        },
+        {
+          "lab": "senk_site2site_ipsec_ikev2_vti"
+        }
+      ]
+    },
+    {
+      "title": "Ready for an Audit",
+      "goal": "Prove what happened and when, with correct clocks, central logs and a standard configuration.",
+      "items": [
+        {
+          "lab": "na_ntp_wrong_server"
+        },
+        {
+          "lab": "na_syslog_wrong_host"
+        },
+        {
+          "lab": "nt_config_golden_baseline_campus_switch"
+        },
+        {
+          "lab": "skill_encor_security_edge"
+        }
+      ]
+    }
+  ],
+  "extra_practice": [
+    "sec_ios_missing_explicit_deny_log",
+    "sec_ios_acl_permit_any_shadow",
+    "na_syslog_wrong_source_interface"
+  ]
 }

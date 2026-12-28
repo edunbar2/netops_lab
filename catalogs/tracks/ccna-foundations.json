@@ -3,7 +3,9 @@
   "summary": "Switching, routing, services and security from the ground up.",
   "color": "#00a7b5",
   "leads_to": [
-    "ccnp-enterprise"
+    "ccnp-encor",
+    "network-troubleshooting",
+    "secure-enclave-networking"
   ],
   "introduction": "Learn how switches and routers move traffic. Short lessons explain each idea, then you fix small networks that don’t work.",
   "modules": [
@@ -226,6 +228,7 @@
     "ccna_vlan_trunk_native_hardening",
     "ccna_ospf_single_area_baseline",
     "ccna_fhrp_hsrp_gateway_redundancy",
-    "ccna_standard_extended_acl_placement"
+    "ccna_standard_extended_acl_placement",
+    "skill_ccna_access_edge_basic"
   ]
 }

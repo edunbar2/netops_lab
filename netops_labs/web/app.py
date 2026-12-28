@@ -67,6 +67,8 @@ def create_app(
     store = LearningStore(data_dir / DATABASE_NAME)
     runner = LabRunner(catalog, servers, store, settings, data_dir / "labs", instance)
     student_view = StudentView(catalog, store, settings.get("host_type") or "alpine")
+    if store.new_to_tracks:
+        student_view.join_tracks_in_use()
     consoles = ConsoleHub()
     activity = Activity()
 
@@ -108,6 +110,31 @@ def create_app(
         require("tracks", track_id, "track")
         return student_view.track(track_id)
 
+    def require_path(track_id: str) -> None:
+        require("tracks", track_id, "track")
+        if not student_view.has_path(track_id):
+            raise HTTPException(409, "This track has no path to follow yet.")
+
+    @app.get("/api/my-tracks")
+    def list_my_tracks() -> List[Dict[str, Any]]:
+        return student_view.my_tracks()
+
+    @app.put("/api/my-tracks/{track_id}", status_code=204)
+    def join_track(track_id: str) -> Response:
+        require_path(track_id)
+        store.join_track(track_id)
+        return Response(status_code=204)
+
+    @app.delete("/api/my-tracks/{track_id}", status_code=204)
+    def leave_track(track_id: str) -> Response:
+        store.leave_track(track_id)
+        return Response(status_code=204)
+
+    @app.post("/api/my-tracks/{track_id}/used", status_code=204)
+    def use_track(track_id: str) -> Response:
+        store.use_track(track_id)
+        return Response(status_code=204)
+
     @app.get("/api/lessons/{lesson_id}")
     def read_lesson(lesson_id: str) -> Dict[str, Any]:
         require("lessons", lesson_id, "lesson")
@@ -117,6 +144,7 @@ def create_app(
     def finish_lesson(lesson_id: str) -> Response:
         require("lessons", lesson_id, "lesson")
         store.finish_lesson(lesson_id)
+        student_view.use_item("lesson", lesson_id)
         return Response(status_code=204)
 
     @app.get("/api/labs/{lab_id}")
@@ -160,7 +188,9 @@ def create_app(
         if new.mode == GUIDED and not catalog["scenarios"][new.lab_id].get("walkthrough_steps"):
             raise LabError("This lab has no written steps yet. Take it as a challenge.")
         activity.note()
-        return describe(runner.start(new.lab_id, new.mode))
+        session = runner.start(new.lab_id, new.mode)
+        student_view.use_item("lab", new.lab_id)
+        return describe(session)
 
     @app.get("/api/sessions/{session_id}")
     def read_session(session_id: str) -> Dict[str, Any]:

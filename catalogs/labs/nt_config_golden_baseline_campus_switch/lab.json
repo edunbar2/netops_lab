@@ -104,5 +104,8 @@
   ],
   "coaching_notes": [
     "Golden baseline work is about repeatability; keep config structured and template-friendly."
-  ]
+  ],
+  "learner": {
+    "title": "Build a secure campus switch baseline"
+  }
 }

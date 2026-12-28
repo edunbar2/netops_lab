@@ -94,5 +94,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“PC2’s traffic can’t use one of the two paths”"
+  }
 }

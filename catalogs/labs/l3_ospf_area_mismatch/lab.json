@@ -95,5 +95,8 @@
     "CCNA",
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“DIST1 and CORE1 can’t become full neighbors”"
+  }
 }

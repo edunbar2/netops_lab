@@ -2,7 +2,7 @@
 
 ## Check the addressing
 
-OSPF needs working links first. Confirm that every transit interface is up, and ping across each link. The pings from the two CORE routers cover all five links. The first ping on a link can lose a packet or two.
+OSPF needs working links first. Make sure that every transit interface is up, and ping across each link. The pings from the two CORE routers cover all five links. The first ping on a link can lose a packet or two.
 
 On CORE1:
 

@@ -10,6 +10,9 @@ GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off th
 - The access edge, QoS and network assurance networks still use IOL2 for now.
 - The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
 
+## Unreleased - Slow-starting routers
+
+- A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.
 
 ## Unreleased - Search for a lab
 

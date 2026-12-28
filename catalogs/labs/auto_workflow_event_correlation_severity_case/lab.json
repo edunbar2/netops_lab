@@ -79,5 +79,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The event script prints nothing despite real alerts”"
+  }
 }

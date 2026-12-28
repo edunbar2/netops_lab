@@ -86,5 +86,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“A tracked link fails, but the same router stays active”"
+  }
 }

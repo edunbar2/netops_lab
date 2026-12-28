@@ -92,5 +92,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Valid ARP traffic from upstream keeps getting dropped”"
+  }
 }

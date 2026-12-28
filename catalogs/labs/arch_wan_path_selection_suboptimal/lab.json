@@ -94,5 +94,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "“WAN traffic keeps going through the backup router”"
+  }
 }

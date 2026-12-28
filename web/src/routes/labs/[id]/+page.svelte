@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Requirements from '#lib/components/Requirements.svelte';
   import { goto, invalidate } from '$app/navigation';
   import { finishLab, guidedLabsAddress, itemAddress, messageOf, readSession, startLab, type Mode, type Session } from '#lib/api.ts';
   import BuildProgress from '#lib/components/BuildProgress.svelte';
@@ -74,6 +75,7 @@
     {#if lab.place}<a href="/tracks/{lab.place.track}">{lab.place.track_name}, {lab.place.module}</a>{/if}
     <h1>{lab.title}</h1>
     <p>{lab.situation}</p>
+    <Requirements requirements={lab.requirements} />
     {#if !lab.rewritten}
       <p class="muted">This lab still has its older, shorter description. A full rewrite is on its way.</p>
     {/if}

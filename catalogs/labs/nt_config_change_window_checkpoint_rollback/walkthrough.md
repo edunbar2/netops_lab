@@ -78,12 +78,17 @@ Two neighbors are FULL and the route uses 10.0.0.5.
 
 ## Rehearse the rollback
 
-Pretend that a check failed. Run configure replace with the checkpoint file name, and check that the old cost returns. This takes about a minute.
+Pretend that a check failed. Run configure replace with the checkpoint file name, and check that the old cost returns. Type the first command yourself, with your file name in place of <checkpoint-file>. The router asks whether to go on: type y. It takes about a minute, and then you can run the second command.
 
 On DIST1:
 
 ```
 configure replace flash0:<checkpoint-file> list
+```
+
+On DIST1:
+
+```
 show ip ospf interface brief
 ```
 

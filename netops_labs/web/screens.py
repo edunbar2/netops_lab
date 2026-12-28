@@ -37,8 +37,18 @@ async def relay_screen(
     finally:
         for task in tasks:
             task.cancel()
-        # What ended them only says that one side is gone.
-        await asyncio.gather(*tasks, return_exceptions=True)
-        writer.close()
+        try:
+            # Not gather: when the site cancels this while it waits, gather raises a new CancelledError,
+            # which whoever cancelled does not know as theirs.
+            await asyncio.wait(tasks)
+        finally:
+            for task in tasks:
+                if task.done() and not task.cancelled():
+                    # What ended them only says that one side is gone.
+                    task.exception()
+            writer.close()
+        # A device that dropped the connection is no error either.
+        with suppress(OSError):
+            await writer.wait_closed()
         with suppress(RuntimeError, WebSocketDisconnect):
             await socket.close()

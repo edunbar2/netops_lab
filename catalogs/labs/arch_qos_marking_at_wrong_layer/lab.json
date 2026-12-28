@@ -10,20 +10,19 @@
   "difficulty": "medium",
   "lab_type": "design-interpretation",
   "estimated_minutes": 20,
-  "symptom": "The design marks all traffic at the WAN edge instead of classifying/trusting traffic at the appropriate access boundary.",
+  "symptom": "The design marks all traffic as voice on the WAN router instead of checking the marks where the traffic enters the network.",
   "faults": [
     {
-      "device": "DIST1",
-      "fault": "QoS marking is pushed to the WAN edge rather than using a proper access-layer trust boundary.",
-      "fix": "Classify/mark at the access edge or trust known devices, then queue at the WAN edge."
+      "device": "DIST1/WAN1",
+      "fault": "WAN1 marks everything that comes from DIST1 as EF. DIST1 checks no marks in the user, voice and video VLANs, although it is the first router and can still tell them apart.",
+      "fix": "Remove `service-policy input MARK-VOICE` from the port to DIST1 on WAN1. On DIST1, apply `service-policy input FROM-USERS`, `FROM-PHONE` and `FROM-VIDEO` to the subinterfaces of VLAN 10, 20 and 30."
     }
   ],
   "verification": [
     "show policy-map interface",
     "show class-map",
     "show policy-map",
-    "show running-config | section policy-map",
-    "show running-config interface Ethernet0/1"
+    "show running-config | section policy-map"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 10,
@@ -34,23 +33,22 @@
     "Architecture"
   ],
   "hints": [
-    "A marking says how important a packet is. Find out where in this network the marks are written, and whether that device can still tell a phone from a PC.",
-    "On DIST1, run “show policy-map interface” and look at the port toward ACCESS1. Which class does its policy use, and which mark does it give to that traffic?",
-    "Traffic is easiest to sort at the port where it enters the network, because the switch knows what is connected there. Further in, a rule for all traffic gives a file download the same mark as a phone call."
+    "A mark says how important a packet is. Find out which router writes the marks here, and whether it can still tell a phone from a PC.",
+    "Run “show policy-map interface” on WAN1 and on DIST1. Which mark does WAN1 give to all traffic? Then run “show policy-map” on DIST1 and look for policies that no port uses.",
+    "Traffic is easiest to sort where it enters the network, because each VLAN still stands for one kind of device. Further in, a rule for all traffic gives a file download the same mark as a phone call. It also comes too late for the queue before it."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "WAN1 has no policy that changes marks.",
+    "On DIST1, the VLANs for users, voice and video each have their own input policy."
   ],
   "answer_key": {
-    "root_cause": "QoS marking is pushed to the WAN edge rather than using a proper access-layer trust boundary.",
-    "fix_summary": "Classify/mark at the access edge or trust known devices, then queue at the WAN edge.",
+    "root_cause": "WAN1 marks everything that comes from DIST1 as EF. DIST1 checks no marks in the user, voice and video VLANs, although it is the first router and can still tell them apart.",
+    "fix_summary": "Remove `service-policy input MARK-VOICE` from the port to DIST1 on WAN1. On DIST1, apply `service-policy input FROM-USERS`, `FROM-PHONE` and `FROM-VIDEO` to the subinterfaces of VLAN 10, 20 and 30.",
     "verification": [
       "show policy-map interface",
       "show class-map",
       "show policy-map",
-      "show running-config | section policy-map",
-      "show running-config interface Ethernet0/1"
+      "show running-config | section policy-map"
     ]
   },
   "qa_status": "reviewed",
@@ -88,5 +86,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Calls get no better treatment than anything else”"
+  }
 }

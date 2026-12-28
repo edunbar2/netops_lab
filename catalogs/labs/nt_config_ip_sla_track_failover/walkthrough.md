@@ -99,7 +99,7 @@ Track 10 is down, the default route uses 10.100.0.2, and the test address answer
 
 ## Verify recovery
 
-Enable the ISP1 interface again and wait for the probe.
+Enable the ISP1 interface again and wait about 20 seconds for the probe.
 
 On ISP1:
 

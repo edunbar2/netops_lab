@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_sec_dhcp_snooping_trust_easy",
   "title": "CCNA Security: DHCP Snooping Trust",
-  "topology": "ccna_small_switched_lan",
+  "topology": "ccna_small_switched_lan_iosvl2",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -22,7 +22,7 @@
   "verification": [
     "show ip dhcp snooping",
     "show ip dhcp snooping binding",
-    "show running-config interface Ethernet0/0"
+    "show running-config interface Gi0/0"
   ],
   "requirements": [],
   "hints": [
@@ -41,7 +41,7 @@
     "verification": [
       "show ip dhcp snooping",
       "show ip dhcp snooping binding",
-      "show running-config interface Ethernet0/0"
+      "show running-config interface Gi0/0"
     ]
   },
   "qa_status": "reviewed",
@@ -60,7 +60,9 @@
     "DHCP Snooping",
     "Security Fundamentals"
   ],
-  "prerequisites": [],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
   "tags": [
     "ccna",
     "dhcp",
@@ -83,7 +85,8 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol"
+    "cisco-iol",
+    "cisco-iosv"
   ],
   "exam_alignment": [
     "CCNA"

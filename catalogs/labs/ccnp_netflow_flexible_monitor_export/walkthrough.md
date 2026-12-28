@@ -78,7 +78,7 @@ Both interfaces show the monitor in the input direction.
 
 ## Generate and read flows
 
-Ping COLLECTOR from APP_HOST again, then read the cache.
+Ping COLLECTOR from APP_HOST again, then read the cache within 15 seconds. After that the flows expire and the cache is empty.
 
 On APP_HOST:
 
@@ -98,18 +98,12 @@ Both directions of the ping are in the cache.
 
 ## Check the export
 
-Wait for the flows to expire, then check the exporter statistics. On COLLECTOR, tcpdump can show the packets if it is installed.
+Wait for the flows to expire, then check the exporter statistics.
 
 On R1:
 
 ```
 show flow exporter COLLECTOR statistics
-```
-
-On COLLECTOR:
-
-```
-tcpdump -ni eth0 udp port 2055
 ```
 
 ### What you should see

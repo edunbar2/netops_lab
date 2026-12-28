@@ -10,18 +10,18 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "User-facing access ports are trusting endpoint markings that should be reset at the edge.",
+  "symptom": "A user PC can mark its own packets as voice, and the network believes it. Such marks should be reset where the traffic enters the first router.",
   "faults": [
     {
-      "device": "ACCESS1",
-      "fault": "USER_PC port trusts DSCP instead of resetting/untrusted behavior.",
-      "fix": "Remove trust from untrusted data access ports and preserve trust only where appropriate, such as IP phone ports."
+      "device": "DIST1",
+      "fault": "The VLAN 10 subinterface on DIST1 has no input policy, so DIST1 believes whatever USER_PC writes into its packets.",
+      "fix": "On the VLAN 10 subinterface of DIST1, apply `service-policy input FROM-USERS`. That policy sets DSCP back to 0."
     }
   ],
   "verification": [
-    "show running-config interface Ethernet1/0",
-    "show mls qos interface Ethernet1/0",
-    "show mls qos"
+    "show policy-map interface",
+    "show policy-map",
+    "show running-config | section interface"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 30,
@@ -34,21 +34,21 @@
     "Infrastructure"
   ],
   "hints": [
-    "A PC can mark its own packets as important. Check whether ACCESS1 believes such a mark when it comes from USER_PC.",
-    "On ACCESS1, run “show running-config interface” for the port to USER_PC and for the port to IP_PHONE. Compare the lines that start with “mls qos”. Which devices should be believed?",
-    "The trust boundary is the point from which marks count as true. A phone that you manage can be inside it. A user’s PC should be outside, so its marks are set back to zero."
+    "A PC can mark its own packets as important. Check whether DIST1, the first router that they reach, believes such a mark when it comes from USER_PC.",
+    "On DIST1, run “show policy-map interface” and compare the subinterfaces toward ACCESS1. Each VLAN should have an input policy. To test it, run “traceroute -t 184 -n 10.100.30.100” on USER_PC and see whether the class VOICE on the WAN port counts packets.",
+    "The trust boundary is the point from which marks count as true. A phone that you manage can be believed. A user’s PC can’t, so its marks are set back to zero."
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "The VLAN 10 subinterface on DIST1 has the input policy FROM-USERS.",
+    "`traceroute -t 184 -n 10.100.30.100` on USER_PC claims to be voice, but class VOICE on the WAN port of DIST1 no longer counts it."
   ],
   "answer_key": {
-    "root_cause": "USER_PC port trusts DSCP instead of resetting/untrusted behavior.",
-    "fix_summary": "Remove trust from untrusted data access ports and preserve trust only where appropriate, such as IP phone ports.",
+    "root_cause": "The VLAN 10 subinterface on DIST1 has no input policy, so DIST1 believes whatever USER_PC writes into its packets.",
+    "fix_summary": "On the VLAN 10 subinterface of DIST1, apply `service-policy input FROM-USERS`. That policy sets DSCP back to 0.",
     "verification": [
-      "show running-config interface Ethernet1/0",
-      "show mls qos interface Ethernet1/0",
-      "show mls qos"
+      "show policy-map interface",
+      "show policy-map",
+      "show running-config | section interface"
     ]
   },
   "qa_status": "reviewed",
@@ -85,5 +85,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our calls break up when one PC is busy”"
+  }
 }

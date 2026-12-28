@@ -22,7 +22,7 @@ To send data, a device compares the destination address with its own:
 - Inside the same network (like `PC1` printing to `PRINTER`), it sends the traffic straight across the local switch, like walking to a neighbor on the same street.
 - Outside its network (like `PC1` reaching `PC2` or a website), it sends the traffic to its default gateway.
 
-The default gateway—the local router—is the way out of the neighborhood. In the office network above, that gateway is `192.168.50.1`. Because a device must reach the router directly, the gateway’s address has to be inside the device’s own network. With the wrong gateway, a PC can still talk to local neighbors, but cannot leave its neighborhood to reach the internet or other offices.
+The default gateway, which is your local router, is the way out of the neighborhood. In the office network above, that gateway is `192.168.50.1`. Because a device must reach the router directly, the gateway’s address has to be inside the device’s own network. With the wrong gateway, a PC can still talk to local neighbors, but cannot leave its neighborhood to reach the internet or other offices.
 
 ## Words to know
 

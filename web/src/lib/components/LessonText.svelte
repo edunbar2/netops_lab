@@ -28,7 +28,10 @@
 </div>
 
 <style>
-  div > :global(p + p) {
+  div > :global(p + p),
+  div :global(p + ul),
+  div :global(ul + p),
+  div > :global(div + p) {
     margin-top: 16px;
   }
   div :global(ul) {

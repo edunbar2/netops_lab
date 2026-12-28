@@ -71,6 +71,13 @@ class SlowPing(Computer):
         return super().run(command)
 
 
+class SlowSwitch(CiscoDevice):
+    def run(self, command):
+        if "running-config" in command:
+            time.sleep(1.5)
+        return super().run(command)
+
+
 class Chatty(CiscoDevice):
     def run(self, command):
         rows = super().run(command)
@@ -121,6 +128,18 @@ class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
         shown = await self.screen(console)
         self.assertNotIn("packet loss", shown)
         self.assertIn("/ # echo hello\r\nhello\r\n", shown)
+
+    async def test_what_is_typed_while_a_switch_is_read_arrives_whole(self):
+        console = await self.open(SlowSwitch("SW1", SimulatedLab()))
+        await console.run(["configure terminal", "interface Ethernet0/1"])
+        await self.screen(console)
+        asking = asyncio.create_task(console.ask("show running-config", "SW1", is_cisco=True))
+        await asyncio.sleep(0.8)
+        for key in "description test\r":
+            await console.type(key)
+        self.assertNotIn("description test", await asking)
+        self.assertTrue((await self.screen(console)).endswith("SW1(config-if)#description test\r\nSW1(config-if)#"))
+        self.assertEqual(self.server.device.config["Ethernet0/1"], ["description test"])
 
     async def test_nothing_is_typed_while_a_command_runs(self):
         console = await self.open(SlowPing("USER_PC", SimulatedLab()))
@@ -405,6 +424,31 @@ class CheckMyWorkTests(SiteTestCase):
         self.assertEqual((result["state"], result["hint"]), ("unclear", None))
         self.assertEqual(result["results"][1]["note"], "USER_PC is busy.")
         self.assertEqual(self.check(client, address).json()["check"]["hint"]["level"], 1)
+
+    def test_a_switch_that_cannot_be_read_is_named_beside_the_hint(self):
+        client = self.open_site()
+        address = self.start_lab(client)
+        self.type(client, address, "SW1", "disable")
+        result = self.check(client, address).json()["check"]
+        self.assertEqual(result["state"], "failed")
+        self.assertEqual(len(result["hint"]["not_read"]), 1)
+        self.assertRegex(result["hint"]["not_read"][0], "^SW1 did not accept .* Type “enable” on its console")
+        self.assertIn("it is admin", str(client.get(address).json()["lab"]["notes"]))
+        self.type(client, address, "SW1", "enable")
+        self.assertEqual(self.check(client, address).json()["check"]["hint"]["not_read"], [])
+
+        # The same for a console that waits at --More--.
+        advice = "SW1 is waiting to show more text."
+        ask = consoles.DeviceConsole.ask
+
+        async def more_on_the_switch(console, command, device, is_cisco):
+            if device == "SW1":
+                raise ConsoleBusy(advice)
+            return await ask(console, command, device, is_cisco)
+
+        with unittest.mock.patch.object(consoles.DeviceConsole, "ask", more_on_the_switch):
+            result = self.check(client, address).json()["check"]
+        self.assertEqual(result["hint"]["not_read"], [advice])
 
     def test_a_lab_can_be_removed_or_started_over_during_a_check(self):
         client = self.open_site()

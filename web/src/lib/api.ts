@@ -164,7 +164,8 @@ export interface WorkCheck {
   settling_seconds: number;
   minutes_left: number;
   /** `step` is the step to go back to in Guided mode, counted from 0. */
-  hint: { text: string; level: number; last_level: number; step: number | null } | null;
+  /** `not_read` says which devices could not be compared for the hint, and what to do about it. */
+  hint: { text: string; level: number; last_level: number; step: number | null; not_read: string[] } | null;
 }
 export interface Session {
   id: string;

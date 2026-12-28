@@ -297,11 +297,16 @@ class StudentView:
 
     def _login_notes(self, topology_id: str) -> List[str]:
         """What the user needs to type to get into a device that comes with a password."""
-        return [
+        nodes = self.catalog["topologies"][topology_id]["nodes"]
+        notes = [
             f"{name} starts with its configuration. If enable asks for a password, it is admin."
-            for name, node in self.catalog["topologies"][topology_id]["nodes"].items()
+            for name, node in nodes.items()
             if is_asa(node)
         ]
+        # The default in config_templates/ios_common_header.j2.
+        if any(node.get("device_os") == "ios" for node in nodes.values()):
+            notes.append("If enable asks for a password on a router or switch, it is admin.")
+        return notes
 
     def _diagram(self, topology_id: str) -> Dict[str, Any]:
         topology = self.catalog["topologies"][topology_id]
@@ -382,6 +387,7 @@ class StudentView:
         if last.get("hint"):
             hint = {
                 "text": last["hint"],
+                "not_read": last.get("not_read", []),
                 "level": last["level"],
                 "last_level": LAST_HINT,
                 "step": self._repairing_step(session) if last["lab_fault"] else None,

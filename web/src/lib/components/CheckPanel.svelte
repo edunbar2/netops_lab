@@ -60,6 +60,9 @@
     <div class="hint">
       <h3>Where to look</h3>
       <p>{check.hint.text}</p>
+      {#if check.hint.not_read.length}
+        <p>This hint is less exact, because not every device could be read. {check.hint.not_read.join(' ')}</p>
+      {/if}
       {#if step != null}
         <button class="button" type="button" onclick={() => onstep(step)}>Go back to step {step + 1}</button>
       {:else if check.hint.level < check.hint.last_level}

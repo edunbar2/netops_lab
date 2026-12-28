@@ -93,17 +93,23 @@ class CiscoDevice(Device):
         super().__init__(name, lab)
         self.mode = ""
         self.interface = ""
+        self.enabled = True
         # The running configuration: what was typed, by interface.
         self.config: Dict[str, List[str]] = {"": []}
 
     @property
     def prompt(self) -> str:
-        return f"{self.name}{self.mode}#"
+        return f"{self.name}{self.mode}{'#' if self.enabled else '>'}"
 
     def run(self, command: str) -> List[str]:
         words = command.lower().split()
         if not words or words[0].startswith("!"):
             return []
+        if words[0] in ("enable", "disable"):
+            self.enabled = words[0] == "enable"
+            return []
+        if not self.enabled and (words[0].startswith("conf") or re.match(r"sh\w* run", command)):
+            return ["                ^", "% Invalid input detected at '^' marker.", ""]
         if words[0].startswith("conf"):
             self.mode = "(config)"
             return ["Enter configuration commands, one per line.  End with CNTL/Z."]

@@ -8,7 +8,7 @@ import time
 import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Awaitable, Callable, Dict, List, Optional, Set
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Set, Tuple
 
 import requests
 
@@ -108,7 +108,7 @@ class WorkChecks:
             session = await asyncio.to_thread(self.store.session, session_id)
             if "automatic_checks" not in self.catalog["scenarios"][session["lab_id"]]:
                 return
-            settings = await self._read_settings(session, devices)
+            settings, _ = await self._read_settings(session, devices)
             for device, text in settings.items():
                 await asyncio.to_thread(self.store.save_first_settings, session_id, device, text)
         except KeyError:
@@ -183,7 +183,7 @@ class WorkChecks:
         lab = self.catalog["scenarios"][session["lab_id"]]
         topology = self.catalog["topologies"][lab["topology"]]
         devices = [device for device in topology["nodes"] if self._kind(topology, device)]
-        now = await self._read_settings(session, devices)
+        now, not_read = await self._read_settings(session, devices)
         finding = find_cause(
             rendered=await asyncio.to_thread(self.runner.start_and_finish, session),
             before=await asyncio.to_thread(self.store.first_settings, session["id"]),
@@ -210,6 +210,8 @@ class WorkChecks:
             hint=write_hint(finding, level, lab["hints"], results[failed]["title"], works, len(now) == len(devices)),
             # For Guided mode, which may point to the step that makes the repair.
             lab_fault=bool(finding and not finding.changed_by_learner),
+            # A check that asked the same device already says why it could not be asked.
+            not_read=[why for why in not_read if why not in {each.get("note") for each in results}],
         )
         return outcome
 
@@ -237,20 +239,24 @@ class WorkChecks:
             raise ConsoleBusy(f"The console of {device} can’t be reached. Check again in a moment.") from exc
         return await console.ask(command, device, kind == "cisco")
 
-    async def _read_settings(self, session: Dict[str, Any], devices: List[str]) -> Dict[str, str]:
-        """Read the settings of several devices at once. One that can't be asked is left out."""
+    async def _read_settings(self, session: Dict[str, Any], devices: List[str]) -> Tuple[Dict[str, str], List[str]]:
+        """Read the settings of several devices at once. For each one that can't be asked, say why."""
         topology = self.catalog["topologies"][self.catalog["scenarios"][session["lab_id"]]["topology"]]
 
-        async def read(device: str) -> Optional[str]:
+        not_read: Dict[str, str] = {}
+
+        async def read(device: str) -> str:
             kind = self._kind(topology, device)
             commands = ["show running-config"] if kind == "cisco" else ["ip addr show", "ip route"]
             try:
                 return "\n".join([await self._ask(session, device, command) for command in commands])
-            except ConsoleBusy:
-                return None
+            except ConsoleBusy as exc:
+                not_read[device] = str(exc)
+                return ""
 
         texts = await asyncio.gather(*(read(device) for device in devices))
-        return {device: text for device, text in zip(devices, texts) if text}
+        settings = {device: text for device, text in zip(devices, texts) if text}
+        return settings, [not_read[device] for device in devices if device in not_read]
 
 
 def _now() -> str:

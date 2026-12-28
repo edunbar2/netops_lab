@@ -282,6 +282,8 @@ class StudentView:
             "rewritten": bool(learner.get("situation")),
             "teaches": learner.get("teaches") or learner.get("topic") or lab["topic"],
             "outcomes": learner.get("outcomes", []),
+            # What a build lab asks for. A troubleshooting lab's would say what to fix.
+            "requirements": [] if lab["lab_type"] == "troubleshooting" else lab.get("requirements", []),
             "lesson": self._item("lesson", lesson_id) if lesson_id else None,
             "notes": [*lab["prerequisites"], *self._login_notes(lab["topology"])],
             "diagram": self._diagram(lab["topology"]),

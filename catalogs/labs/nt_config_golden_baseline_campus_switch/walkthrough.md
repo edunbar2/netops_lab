@@ -92,12 +92,17 @@ The log host and NTP server are listed. After about 15 minutes, an asterisk in f
 
 ## Test from the network and save evidence
 
-From DHCP_SERVER, test ports 22 and 23 on 10.130.99.2. Then run the commands on ACCESS1 and save their output in a text file as your evidence.
+From DHCP_SERVER, test ports 22 and 23 on 10.130.99.2, one at a time. Leave the first connection, as described below, before you try the second. Then run the commands on ACCESS1 and save their output in a text file as your evidence.
 
 On DHCP_SERVER:
 
 ```
 telnet 10.130.99.2 22
+```
+
+On DHCP_SERVER:
+
+```
 telnet 10.130.99.2 23
 ```
 

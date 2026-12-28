@@ -75,6 +75,8 @@ SECONDS_FOR_A_COMMAND = 180
 QUIET_BEFORE_ENTER = 8
 # The end of an IOS or NX-OS console that is ready for more, in any mode or with a question.
 CISCO_READY = re.compile(r"(?:[\r\n][A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#|\[confirm\]|\][?:]) ?$")
+# A line that is only a prompt. The console adds one when it takes the end of a line as a second Enter.
+EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#\s*")
 COMMAND_LINE = re.compile(r"^(?P<device>[A-Za-z0-9_.-]+)>(?: (?P<command>.*))?$")
 WAIT_LINE = re.compile(r"^wait (?P<seconds>\d+)$")
 
@@ -105,6 +107,11 @@ def parse_commands(text: str) -> List[Item]:
         else:
             raise ValueError(f"line {number} is not a heading, a wait or a command such as 'SW1> show clock': {line}")
     return items
+
+
+def without_empty_prompts(lines: List[str]) -> List[str]:
+    """Drop the lines that are only a prompt after the typed command. A learner does not see them."""
+    return lines[:1] + [line for line in lines[1:] if not EMPTY_PROMPT.fullmatch(line)]
 
 
 def commands_of(lab_id: str, lab: Dict[str, Any], folder: Path) -> List[Item]:
@@ -290,7 +297,7 @@ class LabSession:
         lines = ANSI_ESCAPE.sub("", answer).replace("\r", "").split("\n")
         # What was typed follows the prompt that the console showed before.
         space = " " if isinstance(device, LinuxDevice) else ""
-        recording.add(device.prompt + space + "\n".join(lines[:-1]))
+        recording.add(device.prompt + space + "\n".join(without_empty_prompts(lines[:-1])))
         device.prompt = lines[-1].strip() or device.prompt
         seconds = time.monotonic() - started
         if seconds >= 5:

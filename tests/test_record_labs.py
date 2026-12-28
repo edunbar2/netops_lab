@@ -32,6 +32,13 @@ class RecordLabsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "line 2"):
             record_labs.parse_commands("== Look\nshow vlan brief\n")
 
+    def test_leaves_out_lines_that_are_only_a_prompt(self):
+        lines = ["configure terminal", "Enter configuration commands.", "R1(config)#", "R1#", "! a line #"]
+        self.assertEqual(
+            record_labs.without_empty_prompts(lines),
+            ["configure terminal", "Enter configuration commands.", "! a line #"],
+        )
+
     def test_a_lab_without_a_list_gets_the_commands_of_its_walkthrough(self):
         with tempfile.TemporaryDirectory() as empty:
             items = record_labs.commands_of(LAB, self.catalog["scenarios"][LAB], Path(empty))

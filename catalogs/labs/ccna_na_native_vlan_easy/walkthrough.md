@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Ask MGMT_PC to contact its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+Ask MGMT_PC to ping its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
 
 On MGMT_PC:
 
@@ -20,7 +20,7 @@ Always repeat the failure before you fix it. Later, the same test proves that yo
 
 ## Test a PC that works
 
-MGMT_PC is in VLAN 99 and USER_PC is in VLAN 10. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+MGMT_PC is in VLAN 99 and USER_PC is in VLAN 10. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when plugged into the same switch.
 
 USER_PC uses the same switch, the same cable to the router and the same router.
 
@@ -36,7 +36,7 @@ Four replies and 0% packet loss.
 
 ### Why this matters
 
-One working PC rules out a lot. The switch, the router and the cable between them all work. So look for something that MGMT_PC doesn’t share with USER_PC: its own port, or the way VLAN 99 is handled.
+One working PC rules out a lot. The switch, the router, and the cable between them all work. So look for something that MGMT_PC doesn’t share with USER_PC: its own port, or the way VLAN 99 is handled.
 
 ## Check the ports on the switch
 
@@ -72,7 +72,7 @@ In the first lines, Et0/0 is trunking and its “Native vlan” is 99. The usual
 
 ### Why this matters
 
-On a trunk, the switch adds a small label to the traffic. The label is called a tag, and it holds the VLAN number. The other end reads it to know which VLAN the traffic belongs to. One VLAN is the exception: the native VLAN travels without a tag. Here, that’s VLAN 99.
+On a trunk, the switch adds a small label to the traffic. That label is called a tag, and it holds the VLAN number. The other end reads it to know which VLAN the traffic belongs to. One VLAN is the exception: the native VLAN travels without a tag. Here, that’s VLAN 99.
 
 ## See what the router expects
 
@@ -90,7 +90,7 @@ The line “encapsulation dot1Q 99”. It means: this part takes the traffic tha
 
 ### Why this matters
 
-Now you have the cause. SW1 sends VLAN 99 without a tag, and R1 only accepts it with one. Both ends of a trunk must agree on the native VLAN.
+Now you have the cause. SW1 sends VLAN 99 without a tag, but R1 only accepts it with one. Both ends of a trunk must agree on the native VLAN.
 
 ## Undo the change on the trunk
 

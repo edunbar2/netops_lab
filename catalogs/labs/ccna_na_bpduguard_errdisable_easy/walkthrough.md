@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Ask PC1 to contact its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+Ask PC1 to ping its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
 
 On PC1:
 
@@ -34,11 +34,11 @@ Four replies and 0% packet loss.
 
 ### Why this matters
 
-SW1, the router and the link between them work. That leaves the path from PC1 through the small switch, DESK_SW, to SW1.
+SW1, the router, and the link between them all work. That leaves the path from PC1 through the small switch, DESK_SW, to SW1.
 
 ## Look for a port that was turned off
 
-A switch can turn off one of its own ports when it sees something it was told not to allow. It calls such a port “err-disabled”, short for “error-disabled”. Ask SW1 whether it has any.
+A switch can turn off one of its own ports when it sees something it was told not to allow. It calls that state “err-disabled”, short for “error-disabled”. Ask SW1 whether it has any.
 
 On SW1:
 
@@ -48,7 +48,7 @@ show interfaces status err-disabled
 
 ### What you should see
 
-Et0/1, short for Ethernet0/1, is in the list. It’s the port to DESK_SW. The reason is “bpduguard”.
+Et0/1, short for Ethernet0/1, is in the list. It’s the port to DESK_SW, and the reason shown is “bpduguard”.
 
 ### Why this matters
 
@@ -70,15 +70,15 @@ Two lines that start with “spanning-tree”. One turns on PortFast and the oth
 
 ### Why this matters
 
-A loop is a circle of cables between switches. Traffic can go round it again and again until the whole network stops working. Switches send each other small messages called BPDUs to find loops and block them. PCs don’t normally send them.
+A loop is a circle of cables between switches. Traffic can go round it again and again until the whole network stops working. Switches send each other small messages called BPDUs to find loops and block them. Regular PCs don’t normally send them.
 
-PortFast is for ports with a PC: the port works at once and skips the wait for the loop check. Skipping the check is only safe if no switch is connected. BPDU Guard makes sure of that. If a BPDU arrives, there must be a switch on the other end, so BPDU Guard turns the port off.
+PortFast is for ports with a PC: the port works at once and skips the wait for the loop check. Skipping the check is safe only if no switch is connected. BPDU Guard makes sure of that: if a BPDU arrives, there must be a switch on the other end, so BPDU Guard turns the port off.
 
 That’s exactly what happened when DESK_SW was plugged in. BPDU Guard did its job.
 
 ## Set the port up for a switch
 
-IT approved DESK_SW, so this is no longer a port for a PC. Remove the two PC settings. Then type “shutdown” and “no shutdown”. The port is already off, but an err-disabled port only comes back after you reset it with these two commands.
+IT approved DESK_SW, so this is no longer a port for a PC. Remove the two PC settings. Then type “shutdown” and “no shutdown”. The port is already off, but an err-disabled port only comes back after you reset it with those two commands.
 
 On SW1:
 
@@ -94,7 +94,7 @@ end
 
 ### What you should see
 
-The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A few seconds later, lines that start with % say that Ethernet0/1 came up. That’s what you asked for.
+The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A few seconds later, lines that start with % say that Ethernet0/1 came back up. That’s what you asked for.
 
 ### Why this matters
 
@@ -122,7 +122,7 @@ DESK_SW is still connected, but BPDU Guard no longer watches this port. BPDUs ar
 
 ## Prove that it’s fixed
 
-Wait about 45 seconds. Without PortFast, the port checks for loops before it carries traffic. Then run your first test again.
+Wait about 45 seconds. Without PortFast, the port checks for loops before it carries traffic. Once that wait is up, run your first test again.
 
 On PC1:
 

@@ -1,6 +1,6 @@
 # Lessons the tracks still need
 
-The paths in `catalogs/tracks/` need these 44 lessons. They are not in the path files yet, so the site shows no link to a lesson that doesn't exist. When a lesson is written, add `{"lesson": "<file name>"}` to its module, just before the lab named here, and remove its row.
+The paths in `catalogs/tracks/` need these 41 lessons. They are not in the path files yet, so the site shows no link to a lesson that doesn't exist. When a lesson is written, add `{"lesson": "<file name>"}` to its module, just before the lab named here, and remove its row.
 
 A lesson with no lab goes last in its module. It explains an exam topic that has no lab yet, or one whose labs are extra practice.
 
@@ -10,7 +10,6 @@ The lessons still planned for CCNA Foundations are not in this list. Those on NA
 
 | Lesson | Module | Before this lab |
 | --- | --- | --- |
-| How several links act as one | Campus Switching | `l2_etherchannel_lacp_mismatch` |
 | How spanning tree prevents loops | Campus Switching | `svc_bpduguard_missing_on_access` |
 | How two routers share one gateway | Redundant Gateways and Campus Design | `svc_hsrp_track_wrong_interface` |
 | What SD-WAN and SD-Access change | Redundant Gateways and Campus Design | No lab |
@@ -51,7 +50,6 @@ The lessons still planned for CCNA Foundations are not in this list. Those on NA
 
 | Lesson | Module | Before this lab |
 | --- | --- | --- |
-| A method for finding any fault | One Person Can’t Work | `l2_access_vlan_wrong` |
 | Following a packet hop by hop | The Office Can’t Get Out | `svc_edge_default_route_wrong` |
 | Planning a change you can undo | Change It Without Breaking It | `nt_config_golden_baseline_campus_switch` |
 
@@ -59,7 +57,6 @@ The lessons still planned for CCNA Foundations are not in this list. Those on NA
 
 | Lesson | Module | Before this lab |
 | --- | --- | --- |
-| How a switch port protects itself | Protect the Access Ports | `svc_bpduguard_missing_on_access` |
 | How a switch spots false servers | Protect the Access Ports | `svc_dhcp_snooping_vlan_missing` |
 | How a firewall decides | Firewall Basics | `sec_asav_default_route_wrong` |
 | What a firewall does to addresses | Publish a Service Safely | `sec_asav_static_nat_wrong_object` |

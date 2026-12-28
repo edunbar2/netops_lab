@@ -91,6 +91,14 @@ The header of every page has a search box, which opens `/search?q=…`. The page
 A replaced device is deleted in GNS3 and created anew, so what was saved on it goes too. The other
 devices are not touched. Notes are kept. Starting the whole lab over also goes back to the first step.
 
+## Devices with a screen instead of a text console
+
+The ASAv firewall only shows its console on a VNC screen. GNS3 2.2 hands text consoles to a browser but
+not screens, so the site connects to the screen's port on the GNS3 server itself and draws it with noVNC.
+The computer that runs the site must be able to reach those ports, as it already does for text consoles.
+
+The ASAv gets its configuration from a CD in its drive at the first start (see "The ASAv console" in the README). A router next to it then pings it, and the lab is built once it answers.
+
 ## Where things are
 
 | Folder | What it holds |

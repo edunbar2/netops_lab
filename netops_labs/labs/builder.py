@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from netops_labs.consoles.asa import attach_day0_disks, wait_for_asa_configs
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
 from netops_labs.consoles.verification import collect_verification
@@ -116,6 +117,8 @@ def build_project(
         encoding="utf-8",
     )
 
+    attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
+
     if args.start or args.push_config or args.push_endpoints or args.verify:
         start_nodes(args.server, project_id, created_nodes, progress)
 
@@ -146,6 +149,7 @@ def push_configs(
     configs: Dict[str, str],
     out_dir: Path,
     progress: ProgressReporter,
+    lab_nodes: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> List[str]:
     """Type the configs of the devices in node_map into their consoles. Return what did not work."""
     problems: List[str] = []
@@ -153,6 +157,11 @@ def push_configs(
         progress.step("Waiting for Cisco consoles and pushing faulty configs")
         problems += push_cisco_configs(
             project_name, topology, node_map, configs, out_dir, args.console_timeout, args.server, progress
+        )
+
+    if args.push_config:
+        problems += wait_for_asa_configs(
+            project_name, topology, node_map, configs, out_dir, args.server, progress, lab_nodes
         )
 
     if args.push_endpoints:
@@ -216,8 +225,11 @@ def rebuild_device(
         if device in (link["a"], link["b"]):
             create_catalog_link(args.server, project_id, catalog, topology, args.host_type, nodes, link)
     created = refresh_created_nodes(args.server, project_id, created, progress)
+    attach_day0_disks(args.server, project_id, topology, created, configs)
     start_nodes(args.server, project_id, created, progress)
-    return push_configs(args, catalog, args.name, topology, created, configs, Path(args.out), progress)
+    # An ASAv is checked from a router next to it, which may not be the device being redone.
+    lab_nodes = {node["name"]: node for node in list_nodes(args.server, project_id)}
+    return push_configs(args, catalog, args.name, topology, created, configs, Path(args.out), progress, lab_nodes)
 
 
 def print_result(

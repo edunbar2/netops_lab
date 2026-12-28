@@ -103,5 +103,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Restrict IOS access and publish an ASAv DMZ server"
+  }
 }

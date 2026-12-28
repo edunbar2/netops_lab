@@ -94,5 +94,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our console keeps warning about a link between two switches”"
+  }
 }

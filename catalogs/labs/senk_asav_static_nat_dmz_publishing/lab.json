@@ -37,9 +37,7 @@
     "ASAv NAT",
     "Configuration"
   ],
-  "prerequisites": [
-    "NetOps Labs can’t configure the ASAv, so you enter its starting configuration yourself. The console of ASAV1 is a graphical window where pasting may not work, so plan to type it. Type enable (if it asks for a new password, choose one) and configure terminal, and answer N if it asks about anonymous error reporting. Then type the lines from the first guided step, or from endpoint_setup/ASAV1.sh without its password and login lines."
-  ],
+  "prerequisites": [],
   "hints": [
     "There are two jobs: give the server a public address, and let only HTTPS through to it. Finish and check the first one before you start the second.",
     "“show nat detail” shows the translation. For the rule, run “packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443”, and then the same with port 22. The first should be allowed and the second dropped.",
@@ -104,5 +102,8 @@
     "NAT success without a matching access rule still leaves the service unreachable.",
     "Overly broad outside ACLs can pass the lab ping test while violating the enclave boundary.",
     "Use lab-only placeholder addresses and service objects; do not embed real public services or credentials."
-  ]
+  ],
+  "learner": {
+    "title": "Publish a DMZ web server with ASAv static NAT"
+  }
 }

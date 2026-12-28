@@ -45,6 +45,10 @@ class ReviewTests(unittest.TestCase):
                     if following.startswith(" ") and not line.startswith(" "):
                         self.assertRegex(line, review_checks.SECTION, lab_id)
 
+    def test_an_exit_only_leaves_the_section(self):
+        config = review_checks.read_config("interface Ethernet0/0\n shutdown\nexit\nip dhcp snooping")
+        self.assertEqual(config, {"interface Ethernet0/0": ["shutdown"], "": ["ip dhcp snooping"]})
+
     def test_finds_mistakes(self):
         def commands(*lines):
             return lambda c: c["solution"][0].update(commands=["configure terminal", *lines, "end"])

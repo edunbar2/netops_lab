@@ -35,7 +35,7 @@ HOST_TYPE = "alpine"
 GLOBAL = ""
 # Commands that open a section. What follows belongs to it.
 SECTION = re.compile(
-    r"(?:interface|(?:ipv6 )?router|ip vrf(?! forwarding)|vrf definition|line|ip access-list|ipv6 access-list|class-map|policy-map"
+    r"(?:interface|(?:ipv6 )?router|ip vrf(?! forwarding)|vrf definition|line|(?:ip|ipv6|arp) access-list|class-map|policy-map"
     r"|route-map|vlan|ip dhcp pool|crypto (?:ikev2|ipsec|isakmp|map)|flow (?:record|exporter|monitor)|event manager applet"
     r"|control-plane|aaa group server|(?:tacacs|radius) server|ip sla(?! schedule)|key chain|archive|spanning-tree mst configuration|monitor session \d+ type)(?=\s|$)"
 )
@@ -67,6 +67,9 @@ def read_config(text: str) -> Config:
         if not line or line.startswith("!") or line == "end":
             continue
         indented = raw.startswith(" ")
+        if line == "exit":
+            section = section.rpartition(" / ")[0] if indented else GLOBAL
+            continue
         if not indented and not SECTION.match(line) and line not in ("shutdown", "no shutdown"):
             section = GLOBAL
         section = _enter(config, section, line)
@@ -161,7 +164,7 @@ def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
         if section and (section in actual) != (section in wanted):
             found.append(f"the section `{section}` is {'left over' if section in actual else 'missing'}")
         # The order decides what an access list or a policy does.
-        if sorted(have) == sorted(want) and have != want and re.match(r"(?:ip|ipv6) access-list", section):
+        if sorted(have) == sorted(want) and have != want and re.match(r"(?:ip|ipv6|arp) access-list", section):
             found.append(f"the lines{where} are in another order")
     return found
 

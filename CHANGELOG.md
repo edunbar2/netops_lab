@@ -11,6 +11,12 @@ GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off th
 - The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
 
 
+## Unreleased - Search for a lab
+
+- The site has a search box in its header that opens a new page at `/search`. It lists the labs whose title, ticket, topic or tags start with every word you type, and can be narrowed by difficulty, kind and “Guided steps only”.
+- A result links to the lab and holds only what the site already shows: its title, how long it takes, its difficulty and kind, whether it has Guided steps, and the track and module it sits on. The topic, the tags, the ticket, the hints and the steps stay out of the answer, so Challenge mode keeps its secret.
+- The words and the filters stay in the address, so a reload or Back shows the same list again. `GET /api/search` serves it.
+
 ## Unreleased - Discard a lab
 
 - A “Discard” button removes a lab from the server and keeps nothing from it: no notes, no result and no place in the steps. Earlier runs of the lab stay as they were.

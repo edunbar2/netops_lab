@@ -1,0 +1,54 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "USER",
+      "command": "ip addr show eth0",
+      "shows": "inet 192\\.168\\.50\\.(?:[1-9]|1\\d|20)/24"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER has an address that is not reserved for equipment",
+      "device": "USER",
+      "command": "ip addr show eth0",
+      "shows": "inet 192\\.168\\.50\\.(?:2[1-9]|[3-9]\\d|[12]\\d\\d)/24"
+    },
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "ip dhcp excluded-address 192.168.50.1 192.168.50.20",
+        "end"
+      ]
+    },
+    {
+      "device": "EDGE",
+      "commands": [
+        "clear ip dhcp binding *"
+      ]
+    },
+    {
+      "device": "USER",
+      "commands": [
+        "udhcpc -i eth0 -n -q -t 3 -T 2"
+      ]
+    }
+  ]
+}

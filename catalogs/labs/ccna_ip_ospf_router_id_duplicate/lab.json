@@ -10,12 +10,12 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "OSPF adjacency is unstable because two routers use the same router ID.",
+  "symptom": "PC1 cannot reach PC3 in the branch office. R2 and R3 are connected, but never become OSPF neighbors.",
   "faults": [
     {
       "device": "R3",
       "fault": "R3 uses the same OSPF router ID as R2.",
-      "fix": "Configure a unique router ID and reset the OSPF process if required."
+      "fix": "Give R3 a router ID that no other router has, such as 3.3.3.3, and restart its OSPF process if it does not take effect."
     }
   ],
   "verification": [
@@ -30,13 +30,13 @@
     "Every OSPF router needs an ID that no other router has. Routers ignore a neighbor that seems to have their own ID. A new ID only counts after OSPF restarts: “clear ip ospf process”."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "The relevant show commands match the intended state.",
-    "Endpoint reachability works where required."
+    "Every router has its own OSPF router ID.",
+    "R2 and R3 are OSPF neighbors.",
+    "PC1 reaches PC3."
   ],
   "answer_key": {
     "root_cause": "R3 uses the same OSPF router ID as R2.",
-    "fix_summary": "Configure a unique router ID and reset the OSPF process if required.",
+    "fix_summary": "Give R3 a router ID that no other router has, such as 3.3.3.3, and restart its OSPF process if it does not take effect.",
     "verification": [
       "show ip ospf",
       "show ip ospf neighbor",
@@ -88,7 +88,7 @@
     "CCNA"
   ],
   "learner": {
-    "title": "“The connection to the branch keeps coming and going”",
+    "title": "“Nobody can reach the branch office”",
     "topic": "OSPF"
   }
 }

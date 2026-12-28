@@ -1,0 +1,42 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include logging trap",
+      "shows": "critical"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE reaches the log server",
+      "device": "EDGE",
+      "command": "ping 192.168.51.200",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE sends its messages to COLLECTOR",
+      "device": "EDGE",
+      "command": "show logging",
+      "shows": "Logging to 192\\.168\\.51\\.200\\b",
+      "passes_at_start": true
+    },
+    {
+      "title": "COLLECTOR gets everything except debugging messages",
+      "device": "EDGE",
+      "command": "show logging",
+      "shows": "Trap logging: level informational"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "logging trap informational",
+        "end"
+      ]
+    }
+  ]
+}

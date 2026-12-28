@@ -1,6 +1,6 @@
 {
   "title": "CCNA IP Connectivity: Floating Static AD Wrong (IOSv Legacy)",
-  "topology": "ccna_two_router_lan_iosv",
+  "topology": "ccna_two_router_backup_link_iosv",
   "legacy_variant": true,
   "progression_rank": [
     3,

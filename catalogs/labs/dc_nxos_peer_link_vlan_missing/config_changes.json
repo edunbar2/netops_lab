@@ -2,9 +2,9 @@
   "data_patches": [
     {
       "device": "NX2",
-      "action": "append",
-      "path": "vars.interfaces.0.lines",
-      "value": "switchport trunk allowed vlan 10"
+      "action": "set",
+      "path": "vars.extra_config.1",
+      "value": "interface port-channel10\n  switchport\n  switchport mode trunk\n  switchport trunk allowed vlan 10\n  vpc peer-link"
     }
   ]
 }

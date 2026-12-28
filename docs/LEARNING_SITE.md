@@ -4,7 +4,7 @@ The learning site runs in a browser. A learner picks a track, reads a lesson, st
 
 Six tracks have a path: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations. Every lab is in a path or in a track’s extra practice. So far 31 of the 237 labs have written steps. The others start in Challenge mode.
 
-A learner can join several tracks under **My tracks** and leave them again. Starting a lab or finishing a lesson joins its track too. The home page leads with the track used last, and a lab that is in two tracks counts as done in both. Leaving a track keeps the progress.
+A learner can join several tracks under **My tracks** and leave them again. Starting a lab or finishing a lesson joins its track too. **My tracks** in the header shows where each one stands. The home page leads with the track used last, lists only the three used last, and a lab that is in two tracks counts as done in both. Leaving a track keeps the progress.
 
 ## Start it
 

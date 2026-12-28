@@ -25,8 +25,9 @@
     return minutes < 90 ? `about ${minutes} minutes left` : `about ${Math.round(minutes / 60)} hours left`;
   });
 
-  // Looking at a joined track puts it first on the home page.
-  const visited = $derived(track.mine ? track.id : undefined);
+  // Tells the site which track this is, so a lab that is in several leads back here.
+  // Looking at a joined track also puts it first on the home page.
+  const visited = $derived(track.id);
   $effect(() => {
     if (visited) useTrack(visited).catch(() => {});
   });
@@ -58,8 +59,17 @@
     if (isDone(module)) return 'Done';
     const labs = labsIn(module);
     const done = labs.filter((lab) => lab.done).length;
-    return done ? `${done} of ${labs.length} labs` : `${labs.length} labs`;
+    const count = done ? `${done} of ${labs.length} labs` : `${labs.length} labs`;
+    const minutes = module.items.reduce((total, item) => total + item.minutes, 0);
+    return `${count}, ${minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} h`}`;
   }
+
+  // A long list of extra labs starts short.
+  const EXTRA_AT_FIRST = 6;
+  let allExtraFor = $state('');
+  const extra = $derived(
+    allExtraFor === track.id ? track.extra_practice : track.extra_practice.slice(0, EXTRA_AT_FIRST)
+  );
   const percentOf = (module: Module) =>
     (100 * module.items.filter((item) => item.done).length) / Math.max(module.items.length, 1);
 
@@ -103,7 +113,7 @@
       <p>{track.labs_done} of {track.lab_count} labs done, {timeLeft}</p>
       <div class="mine">
         {#if track.mine}
-          <span>In <a href="/#my-tracks">my tracks</a></span>
+          <span>In <a href="/my-tracks">my tracks</a></span>
           <button type="button" disabled={busy} onclick={() => change(leaveTrack)}>Leave this track</button>
         {:else}
           <button type="button" class="join" disabled={busy} onclick={() => change(joinTrack)}>Add to my tracks</button>
@@ -187,10 +197,15 @@
     {#if track.extra_practice.length}
       <section>
         <h2>Extra practice</h2>
-        <p class="muted">Build these from scratch when you want more.</p>
+        <p class="muted">More labs for this track. Do them in any order.</p>
         <ul class="plain-list">
-          {#each track.extra_practice as item (item.id)}<li><a href={itemAddress(item)}><span>{item.title}{#if item.guided}{@render guidedTag()}{/if}</span></a></li>{/each}
+          {#each extra as item (item.id)}<li><a href={itemAddress(item)}><span>{item.title}{#if item.guided}{@render guidedTag()}{/if}</span></a></li>{/each}
         </ul>
+        {#if extra.length < track.extra_practice.length}
+          <button type="button" class="button" onclick={() => (allExtraFor = track.id)}>
+            Show all {track.extra_practice.length}
+          </button>
+        {/if}
       </section>
     {/if}
   </aside>
@@ -447,6 +462,7 @@
     display: flex;
     align-items: center;
     min-height: 44px;
+    padding: 4px 0;
   }
   @media (max-width: 860px) {
     main {

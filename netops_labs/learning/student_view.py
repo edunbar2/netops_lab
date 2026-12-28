@@ -77,6 +77,8 @@ class StudentView:
         self.store = store
         self.host_type = host_type
         self._places = self._find_places()
+        # The track whose page was looked at last. A lab in several tracks belongs to that one then.
+        self.viewed = ""
 
     def _find_places(self) -> Dict[tuple, List[Dict[str, Any]]]:
         """Work out where each lesson and lab sits in the tracks, and what comes after it."""
@@ -100,18 +102,29 @@ class StudentView:
         ]
 
     def _choose_place(self, kind: str, item_id: str, mine: List[str]) -> Optional[Dict[str, Any]]:
-        """Pick a track for something that is in several: the joined one used last, else the first."""
+        """Pick a track for something that is in several.
+
+        That is the one looked at last, else the joined one used last, else the first.
+        """
         places = self._places.get((kind, item_id))
         if not places:
             return None
         rank = {track_id: index for index, track_id in enumerate(mine)}
+        rank[self.viewed] = -1
         return min(places, key=lambda place: rank.get(place["track"], len(rank)))
 
     def _place(self, kind: str, item_id: str) -> Optional[Dict[str, Any]]:
         place = self._choose_place(kind, item_id, self.store.my_tracks())
         if not place:
             return None
-        return {**place, "next": self._item(*place["next"]) if place["next"] else None}
+        following = self._item(*place["next"]) if place["next"] else None
+        if following and self._hides_topics(place["track"]) and place["next"][1] not in self.store.completed_labs():
+            following["topic"] = ""
+        return {**place, "next": following}
+
+    def _hides_topics(self, track_id: str) -> bool:
+        """Some tracks name a lab's topic only once it is finished, because it gives the cause away."""
+        return bool(self.catalog["tracks"].get(track_id, {}).get("hide_topics"))
 
     def _item(self, kind: str, item_id: str) -> Dict[str, Any]:
         if kind == "lesson":
@@ -163,6 +176,14 @@ class StudentView:
     def track(self, track_id: str) -> Dict[str, Any]:
         track = self.catalog["tracks"][track_id]
         done = {"lab": self.store.completed_labs(), "lesson": self.store.finished_lessons()}
+        hidden = self._hides_topics(track_id)
+
+        def entry(kind: str, item_id: str) -> Dict[str, Any]:
+            item = {**self._item(kind, item_id), "done": item_id in done[kind]}
+            if hidden and not item["done"]:
+                item["topic"] = ""
+            return item
+
         return {
             **self._track_summary(track_id),
             "introduction": track.get("introduction") or track["summary"],
@@ -173,15 +194,11 @@ class StudentView:
                 {
                     "title": module["title"],
                     "goal": module["goal"],
-                    "items": [
-                        {**self._item(kind, item_id), "done": item_id in done[kind]}
-                        for item in module["items"]
-                        for kind, item_id in item.items()
-                    ],
+                    "items": [entry(kind, item_id) for item in module["items"] for kind, item_id in item.items()],
                 }
                 for module in track.get("modules", [])
             ],
-            "extra_practice": [self._item("lab", lab_id) for lab_id in track.get("extra_practice", [])],
+            "extra_practice": [entry("lab", lab_id) for lab_id in track.get("extra_practice", [])],
         }
 
     # ---------- My tracks ----------
@@ -202,12 +219,18 @@ class StudentView:
             used = [entry for entry in path if entry[:2] in activity]
             last = max(used, key=lambda entry: activity[entry[:2]], default=None)
             labs = {item_id for kind, item_id, _module in path if kind == "lab"}
+            upcoming = self._item(*following[:2]) if following else None
+            latest = self._item(*last[:2]) if last else None
+            if self._hides_topics(track_id):
+                for item in (upcoming, latest):
+                    if item and (item["kind"], item["id"]) not in done:
+                        item["topic"] = ""
             found.append(
                 {
                     **self._track_summary(track_id),
-                    "next": self._item(*following[:2]) if following else None,
+                    "next": upcoming,
                     "module": following[2] if following else "",
-                    "last": self._item(*last[:2]) if last else None,
+                    "last": latest,
                     "running": [session["id"] for session in running if session["lab_id"] in labs],
                 }
             )
@@ -244,14 +267,15 @@ class StudentView:
 
     # ---------- Labs ----------
 
-    def lab(self, lab_id: str) -> Dict[str, Any]:
-        """Describe a lab before it starts."""
+    def lab(self, lab_id: str, reveal: bool = False) -> Dict[str, Any]:
+        """Describe a lab before it starts. `reveal` names the topic even on a track that hides it."""
         lab = self.catalog["scenarios"][lab_id]
         learner = lab.get("learner", {})
         lesson_id = learner.get("lesson")
-        return {
+        place = self._place("lab", lab_id)
+        view = {
             **self._item("lab", lab_id),
-            "place": self._place("lab", lab_id),
+            "place": place,
             "situation": learner.get("situation") or lab["symptom"],
             # Until a lab is rewritten for the site, its old description may name the cause.
             "rewritten": bool(learner.get("situation")),
@@ -261,6 +285,9 @@ class StudentView:
             "notes": lab["prerequisites"],
             "diagram": self._diagram(lab["topology"]),
         }
+        if not reveal and place and self._hides_topics(place["track"]) and lab_id not in self.store.completed_labs():
+            view.update(topic="", teaches="", outcomes=[], lesson=None)
+        return view
 
     def _diagram(self, topology_id: str) -> Dict[str, Any]:
         topology = self.catalog["topologies"][topology_id]
@@ -294,7 +321,7 @@ class StudentView:
         """Describe a started lab. What it holds depends on the mode and on the hints opened so far."""
         lab = self.catalog["scenarios"][session["lab_id"]]
         learner = lab.get("learner", {})
-        view = self.lab(session["lab_id"])
+        view = self.lab(session["lab_id"], reveal=True)
         hints = lab["hints"]
         steps = lab.get("walkthrough_steps", [])
         answers_open = session["mode"] == GUIDED or session["status"] == REMOVED

@@ -5,11 +5,13 @@ from __future__ import annotations
 import asyncio
 import re
 import time
+from functools import partial
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from netops_labs.consoles.nxos import SECONDS_TO_LOG_IN as NXOS_SECONDS_TO_LOG_IN
 from netops_labs.consoles.nxos import prepare_nxos_console
+from netops_labs.consoles.parallel import run_at_once
 from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
     TelnetPushError,
@@ -276,25 +278,19 @@ def push_cisco_configs(
     """Push each device's config and return the problems found, as lines to show the user."""
     require_telnetlib3()
     progress = progress or ProgressReporter(1)
-    problems: List[str] = []
     push_dir = out_dir / project_name / "push_logs"
     push_dir.mkdir(parents=True, exist_ok=True)
-    configured: List[Tuple[str, str, int]] = []
 
-    for device in sorted(node_map):
-        node_def = topology["nodes"].get(device, {})
-        if not should_push_node(node_def) or device not in configs:
-            continue
-
+    def push(device: str) -> Tuple[List[str], Optional[Tuple[str, str, int]]]:
+        """Configure one device. Return its problems, and how to look at it again if it took the config."""
+        node_def = topology["nodes"][device]
         node = node_map[device]
         host = resolve_console_host(node, server_url)
         port = int(node.get("console") or 0)
         if not port:
             print(f"Skipping {device}: no console port")
-            problems.append(f"{device}: the config was not pushed, because GNS3 gave it no console port")
             progress.device(device, "problem")
-            continue
-
+            return [f"{device}: the config was not pushed, because GNS3 gave it no console port"], None
         print(f"Pushing config to {device} at {host}:{port}")
         device_os = node_def.get("device_os", "ios")
         # A Nexus switch takes far longer to reach its login, and is typed into one line at a time.
@@ -312,9 +308,8 @@ def push_cisco_configs(
             print(f"Config push to {device} failed: {exc}")
             console_log = getattr(exc, "console_log", "")
             (push_dir / f"{device}_push.log").write_text(console_log, encoding="utf-8", errors="ignore")
-            problems.append(f"{device}: the config was not pushed completely. {exc}")
             progress.device(device, "problem")
-            continue
+            return [f"{device}: the config was not pushed completely. {exc}"], None
         (push_dir / f"{device}_push.log").write_text(log, encoding="utf-8", errors="ignore")
         # A router that is still starting prints its startup file, with complaints of its own.
         # Only what follows the first command of the push can be a refused line.
@@ -322,21 +317,31 @@ def push_cisco_configs(
         rejected = find_rejected_commands(log[max(start, 0) :], device_os)
         if rejected:
             print(f"{device} rejected {len(rejected)} command(s)")
-        problems.extend(f"{device} rejected `{command}`: {message}" for command, message in rejected)
         progress.device(device, "problem" if rejected else "ready")
-        configured.append((device, host, port))
+        refused = [f"{device} rejected `{command}`: {message}" for command, message in rejected]
+        return refused, (device, host, port)
 
-    # A device can also crash while the ones after it are configured.
-    for device, host, port in configured:
+    def look_again(device: str, host: str, port: int) -> List[str]:
         name = re.search(r"^hostname (\S+)", configs[device], re.MULTILINE)
         if not name:
-            continue
+            return []
         try:
             lost = run_on_console(find_lost_config(host, port, name.group(1)), 90)
         except (TelnetPushError, OSError) as exc:
             lost = f"its console can't be reached any more. {exc}"
-        if lost:
-            print(f"{device} has a problem: {lost}")
-            problems.append(f"{device}: {lost}")
-            progress.device(device, "problem")
-    return problems
+        if not lost:
+            return []
+        print(f"{device} has a problem: {lost}")
+        progress.device(device, "problem")
+        return [f"{device}: {lost}"]
+
+    wanted = [
+        device
+        for device in sorted(node_map)
+        if should_push_node(topology["nodes"].get(device, {})) and device in configs
+    ]
+    pushed = run_at_once([partial(push, device) for device in wanted])
+    problems = [problem for found, _configured in pushed for problem in found]
+    # A device can also crash while the others are configured.
+    looked = run_at_once([partial(look_again, *configured) for _found, configured in pushed if configured])
+    return problems + [problem for found in looked for problem in found]

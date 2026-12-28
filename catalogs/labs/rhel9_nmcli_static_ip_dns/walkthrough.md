@@ -13,7 +13,7 @@ nmcli connection show
 
 ### What you should see
 
-You know the interface name, and that LAB-RHEL9_SRV belongs to it.
+You can see the interface name, and that LAB-RHEL9_SRV belongs to it.
 
 ## Look at the current settings
 

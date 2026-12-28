@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from support.fake_gns3 import FakeGns3Server
@@ -229,21 +230,59 @@ class LabTrialTests(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             exit_code, _report, printed, left = self.try_labs(before=other_build)
         self.assertEqual((exit_code, left), (0, ["Other"]), printed)
-        self.assertIn("Waiting for devices to start in: Other", printed)
+        self.assertIn("Looking whether a lab is being built in: Other", printed)
         self.assertEqual(started[0], 1, "the lab was created before the other one was ready")
 
-    def test_waits_only_once_for_a_project_that_stays_stopped(self):
+    def wait_for_other_builds(self, server, at_rest, on_look=lambda: None):
+        """Wait on a clock that only moves when the runner sleeps. Return the seconds and what was printed."""
+        clock = [1000.0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+            on_look()
+
+        with (
+            patch("tools.try_labs.time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep)),
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+        ):
+            try_labs.wait_for_other_builds(server.url, at_rest)
+        return clock[0] - 1000, printed.getvalue()
+
+    def server_with_stopped_devices(self):
         server = FakeGns3Server(self.catalog)
         self.addCleanup(server.close)
-        project = create_project(server.url, "Eric")["project_id"]
-        server.respond("POST", f"/v2/projects/{project}/nodes", {"name": "R1"})
-        ignored = set()
-        with contextlib.redirect_stdout(io.StringIO()) as printed:
-            with patch("tools.try_labs.SECONDS_FOR_OTHER_BUILDS", 0):
-                try_labs.wait_for_other_builds(server.url, ignored)
-            try_labs.wait_for_other_builds(server.url, ignored)
-        self.assertEqual(ignored, {project})
-        self.assertEqual(printed.getvalue().count("Going on"), 1)
+        nodes = f"/v2/projects/{create_project(server.url, 'Eric')['project_id']}/nodes"
+        server.respond("POST", nodes, {"name": "R1"})
+        return server, nodes
+
+    def test_waits_only_briefly_and_once_for_a_project_where_nothing_happens(self):
+        server, nodes = self.server_with_stopped_devices()
+        at_rest = {}
+        self.assertEqual(self.wait_for_other_builds(server, at_rest)[0], try_labs.SECONDS_WITHOUT_CHANGE)
+        self.assertEqual(self.wait_for_other_builds(server, at_rest)[0], 0)
+        server.respond("POST", nodes, {"name": "R2"})
+        self.assertEqual(self.wait_for_other_builds(server, at_rest)[0], try_labs.SECONDS_WITHOUT_CHANGE)
+
+    def test_waits_for_a_build_as_long_as_it_makes_progress(self):
+        server, nodes = self.server_with_stopped_devices()
+        looks = []
+
+        def build():
+            looks.append(1)
+            if len(looks) % 3 == 0 and len(looks) <= 30:
+                server.respond("POST", nodes, {"name": f"R{len(looks)}"})
+
+        seconds, _printed = self.wait_for_other_builds(server, {}, build)
+        self.assertEqual(seconds, 30 * try_labs.SECONDS_BETWEEN_LOOKS + try_labs.SECONDS_WITHOUT_CHANGE)
+
+    def test_does_not_wait_for_ever(self):
+        server, nodes = self.server_with_stopped_devices()
+        at_rest = {}
+        seconds, printed = self.wait_for_other_builds(
+            server, at_rest, lambda: server.respond("POST", nodes, {"name": "again"})
+        )
+        self.assertEqual((seconds, at_rest), (try_labs.SECONDS_FOR_OTHER_BUILDS, {}))
+        self.assertIn("still changing: Eric", printed)
 
     def test_waits_for_nobody_when_the_server_is_full_or_away(self):
         original = FakeGns3Server.respond

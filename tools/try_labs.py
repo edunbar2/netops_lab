@@ -40,6 +40,8 @@ PROJECT_PREFIX = "NetOpsLabsTrial"
 PASSED, FAILED, NOT_TRIED = 0, 1, 2
 # How long another lab gets to finish being built.
 SECONDS_FOR_OTHER_BUILDS = 240
+# A project where nothing changes for this long is not being built. Its devices were stopped on purpose.
+SECONDS_WITHOUT_CHANGE = 20
 SECONDS_BETWEEN_LOOKS = 5
 # A change to one of these can break any lab.
 SHARED_FILES = (
@@ -110,44 +112,61 @@ def remove_leftovers(server_url: str, owner: str) -> None:
             delete_project(server_url, project["project_id"])
 
 
-def projects_being_built(server_url: str) -> Dict[str, str]:
-    """Return the open projects that have devices which are not running, as names by project id."""
+def unfinished_projects(server_url: str) -> Dict[str, Dict[str, Any]]:
+    """Return the open projects that have devices which are not running, by project id."""
     unfinished = {}
     for project in request_json("GET", server_url, "/v2/projects"):
         if project.get("status") != "opened":
             continue
+        path = f"/v2/projects/{project['project_id']}"
         try:
-            nodes = request_json("GET", server_url, f"/v2/projects/{project['project_id']}/nodes")
+            nodes = request_json("GET", server_url, f"{path}/nodes")
+            if all(node["status"] == "started" for node in nodes):
+                continue
+            links = request_json("GET", server_url, f"{path}/links")
         except requests.HTTPError as exc:
             if exc.response.status_code in (403, 404):  # It was closed or removed in the meantime.
                 continue
             raise
-        if any(node["status"] != "started" for node in nodes):
-            unfinished[project["project_id"]] = project["name"]
+        unfinished[project["project_id"]] = {
+            "name": project["name"],
+            "devices": {node["node_id"]: node["status"] for node in nodes},
+            "links": len(links),
+        }
     return unfinished
 
 
-def wait_for_other_builds(server_url: str, ignored: Set[str]) -> None:
+def wait_for_other_builds(server_url: str, at_rest: Dict[str, Dict[str, Any]]) -> None:
     """Wait while somebody else builds a lab. GNS3 can give two IOL devices the same id if they are made together.
 
-    A project that stays unfinished was probably stopped on purpose. It is added to `ignored`, so that the
-    next labs don't wait for it again.
+    `at_rest` remembers projects with stopped devices where nothing happens, as they were seen last. The next
+    labs don't wait for them again, unless something in them has changed since.
     """
-    deadline = time.monotonic() + SECONDS_FOR_OTHER_BUILDS
+    start = time.monotonic()
+    last_change: Dict[str, float] = {}
+    seen: Dict[str, Dict[str, Any]] = {}
     announced = False
     while True:
         try:
-            others = {key: name for key, name in projects_being_built(server_url).items() if key not in ignored}
+            unfinished = unfinished_projects(server_url)
         except (requests.RequestException, ValueError) as exc:
             raise CannotTry(explain_request_error(exc)) from exc
-        if not others:
+        now = time.monotonic()
+        others = {key: project for key, project in unfinished.items() if at_rest.get(key) != project}
+        for key, project in others.items():
+            if seen.get(key) != project:
+                last_change[key] = now
+        seen = others
+        quiet = {key: project for key, project in others.items() if now - last_change[key] >= SECONDS_WITHOUT_CHANGE}
+        at_rest.update(quiet)
+        building = [project["name"] for key, project in others.items() if key not in quiet]
+        if not building:
             return
-        if time.monotonic() >= deadline:
-            print("Going on, although these projects still have stopped devices.", flush=True)
-            ignored.update(others)
+        if now - start >= SECONDS_FOR_OTHER_BUILDS:
+            print(f"Going on, although these projects are still changing: {', '.join(building)}", flush=True)
             return
         if not announced:
-            print(f"Waiting for devices to start in: {', '.join(others.values())}", flush=True)
+            print(f"Looking whether a lab is being built in: {', '.join(building)}", flush=True)
             announced = True
         time.sleep(SECONDS_BETWEEN_LOOKS)
 
@@ -250,9 +269,9 @@ def main(arguments: List[str] | None = None) -> int:
             check_server(options.server, options.memory_limit)
             if options.remove_leftovers:
                 remove_leftovers(options.server, options.owner)
-        stopped_projects: Set[str] = set()
+        projects_at_rest: Dict[str, Dict[str, Any]] = {}
         for lab_id in lab_ids:
-            wait_for_other_builds(options.server, stopped_projects)
+            wait_for_other_builds(options.server, projects_at_rest)
             check_server(options.server, options.memory_limit)
             results.append(try_one(options, catalog, lab_id))
         exit_code = PASSED if all(result["passed"] for result in results) else FAILED

@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Every device on a network needs an address of its own. In IPv4, addresses have run short because the world has billions more phones and computers than IPv4 addresses. To give every device room to connect, network engineers created IPv6.
+Every device on a network needs an address of its own. IPv4 has run short of addresses: there are now far more phones and computers than IPv4 has room for. To give every device room to connect, network engineers created IPv6.
 
 Think of an IPv6 address like a street address. It combines a network part (the neighborhood or street) and a device part (the house number). Instead of four numbers separated by dots, an IPv6 address has eight groups separated by colons, written with digits 0–9 and letters a–f:
 
@@ -27,16 +27,17 @@ caption: Devices reach each other directly only inside the same prefix.
 To send data, a device checks the destination prefix:
 
 - Inside the same network (like `PC1` printing to `PRINTER`), it sends traffic straight across the switch, like walking to a neighbor on the same street.
-- Outside its network (like `PC1` reaching `PC2`), it sends traffic to its default gateway—the router leading out of the neighborhood.
+- Outside its network (like `PC1` reaching `PC2`), it sends traffic to its default gateway, the router leading out of the neighborhood.
 
 IPv6 devices also have a link-local address, starting with `fe80`. Every IPv6 interface creates one automatically. It works only on the local link, and routers never forward it. Because every neighbor has one, the default gateway on an IPv6 computer is often the router’s link-local address (like `fe80::1`).
 
-Unlike IPv4, a device routinely carries several IPv6 addresses at once—such as a link-local address for local neighbors and a global address for the internet—and it can keep its IPv4 address on the same wire as well.
+With IPv6, it is normal to have several addresses at once, such as a link-local address for local neighbors and a global address, which is an address that works across the internet. A device can keep its IPv4 address on the same wire as well.
 
 ## Words to know
 
-- **Prefix length:** the number after the slash, like `/64`, that names the network part.
+- **Prefix length:** the number after the slash, like `/64`, that tells how much of the address is the network part.
 - **Link-local address:** an automatic address starting with `fe80` that works only on the local link.
+- **Global address:** an address that works across the internet.
 - **Default gateway:** the local router address a device uses to reach other networks.
 
 ## Check yourself
@@ -69,6 +70,6 @@ Every interface creates one automatically, but routers never forward it outside 
 
 - [ ] 2001:db8:60::10
 - [x] 2001:db8:50::20
-- [ ] fe80::50:1
+- [ ] 2001:db8:5::20
 
 Devices on the same network must share the same /64 prefix. Both addresses start with 2001:db8:50.

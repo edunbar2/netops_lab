@@ -1,6 +1,6 @@
 # Lessons the tracks still need
 
-The paths in `catalogs/tracks/` need these 47 lessons. They are not in the path files yet, so the site shows no link to a lesson that doesn't exist. When a lesson is written, add `{"lesson": "<file name>"}` to its module, just before the lab named here, and remove its row.
+The paths in `catalogs/tracks/` need these 46 lessons. They are not in the path files yet, so the site shows no link to a lesson that doesn't exist. When a lesson is written, add `{"lesson": "<file name>"}` to its module, just before the lab named here, and remove its row.
 
 A lesson with no lab goes last in its module. It explains an exam topic that has no lab yet, or one whose labs are extra practice.
 
@@ -39,7 +39,6 @@ The lessons still planned for CCNA Foundations are not in this list. Those on NA
 | Lesson | Module | Before this lab |
 | --- | --- | --- |
 | Why OSPF has areas | OSPF in Depth | `l3_ospf_stub_area_mismatch` |
-| How EIGRP picks a path | EIGRP | `skill_encor_eigrp_advanced` |
 | Passing routes between protocols | Redistribution and Route Filtering | `adv_route_default_originate_missing` |
 | How prefix lists and route maps decide | Redistribution and Route Filtering | `adv_route_prefix_list_too_specific` |
 | Which route wins, and how to overrule it | Choosing the Path | `adv_route_floating_static_ad_wrong` |

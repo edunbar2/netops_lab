@@ -49,6 +49,9 @@
       "goal": "Configure named EIGRP from a list of requirements.",
       "items": [
         {
+          "lesson": "how-eigrp-picks-a-path"
+        },
+        {
           "lab": "skill_encor_eigrp_advanced"
         }
       ]

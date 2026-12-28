@@ -91,5 +91,8 @@
   "exam_alignment": [
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our PCs don’t take the special path we set up”"
+  }
 }

@@ -97,5 +97,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "“Only the core site can’t reach the branch LAN”"
+  }
 }

@@ -90,5 +90,8 @@
   "exam_alignment": [
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our provider connection is up, but nothing goes through it”"
+  }
 }

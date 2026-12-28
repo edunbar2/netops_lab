@@ -85,5 +85,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The provider’s sessions dropped at once, but traffic flows”"
+  }
 }

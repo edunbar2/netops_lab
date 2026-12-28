@@ -8,8 +8,8 @@
   "faults": [
     {
       "device": "NX2",
-      "fault": "NX2 peer-link member is not trunking all required VLANs.",
-      "fix": "Allow VLANs 10,20,4094 on NX2 Ethernet1/1/port-channel10."
+      "fault": "The peer link on NX2 carries only VLAN 10, so VLAN 20 cannot cross it.",
+      "fix": "Set `switchport trunk allowed vlan 10,20` on port-channel10 of NX2."
     }
   ],
   "verification": [
@@ -26,7 +26,9 @@
   "curriculum_track": "ENCOR",
   "domain_order": 20,
   "difficulty_order": 3,
-  "prerequisites": [],
+  "prerequisites": [
+    "The two Nexus switches take about 8 minutes to start. Log in as admin with the password admin."
+  ],
   "skills": [
     "NX-OS",
     "Virtualization"
@@ -41,8 +43,8 @@
     "Suggested verification commands show the intended state."
   ],
   "answer_key": {
-    "root_cause": "NX2 peer-link member is not trunking all required VLANs.",
-    "fix_summary": "Allow VLANs 10,20,4094 on NX2 Ethernet1/1/port-channel10.",
+    "root_cause": "The peer link on NX2 carries only VLAN 10, so VLAN 20 cannot cross it.",
+    "fix_summary": "Set `switchport trunk allowed vlan 10,20` on port-channel10 of NX2.",
     "verification": [
       "show vlan brief",
       "show interface trunk",
@@ -86,5 +88,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The application server can’t reach the database”"
+  }
 }

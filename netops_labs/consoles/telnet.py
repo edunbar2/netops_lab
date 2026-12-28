@@ -92,6 +92,17 @@ async def write_line(writer: Any, line: str, delay: float = 0.1) -> None:
     await asyncio.sleep(delay)
 
 
+async def type_line(writer: Any, line: str, delay: float = 0.1) -> None:
+    """Type a line on a Linux or NX-OS console and press Enter.
+
+    Enter is a carriage return only. They take the "\\r\\n" of `write_line` as pressing Enter
+    twice, which puts an empty line after every line of a here-document.
+    """
+    writer.write(line + "\r")
+    await writer.drain()
+    await asyncio.sleep(delay)
+
+
 def gns3_server_host(server_url: str) -> str:
     parsed = urlparse(server_url)
     if parsed.hostname:

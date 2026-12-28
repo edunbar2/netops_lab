@@ -1,12 +1,12 @@
 {
-  "description": "Two-node NX-OSv data-center pair for NX-OS VLAN/SVI, vPC-style, and underlay routing practice. NX-OS configs are generated but not pushed by default.",
+  "description": "Two-node NX-OSv data-center pair for NX-OS VLAN/SVI, vPC-style, and underlay routing practice. A new switch takes about 8 minutes to start and be configured.",
   "vars": {},
   "nodes": {
     "NX1": {
       "template": "nxosv9000",
       "role": "nxos_leaf",
       "device_os": "nxos",
-      "push_config": false,
+      "push_config": true,
       "x": -200,
       "y": 0,
       "config_template": "nxos_switch.j2",
@@ -25,10 +25,6 @@
           {
             "id": 20,
             "name": "DB"
-          },
-          {
-            "id": 4094,
-            "name": "VPC_PEER_KEEPALIVE"
           }
         ],
         "interfaces": [
@@ -68,7 +64,8 @@
           }
         ],
         "extra_config": [
-          "interface port-channel10\n  switchport\n  switchport mode trunk\n  vpc peer-link\n!\nvpc domain 10\n  peer-keepalive destination 10.200.0.2 source 10.200.0.1"
+          "vpc domain 10\n  peer-keepalive destination 10.200.0.2 source 10.200.0.1 vrf default",
+          "interface port-channel10\n  switchport\n  switchport mode trunk\n  switchport trunk allowed vlan 10,20\n  vpc peer-link"
         ]
       }
     },
@@ -76,7 +73,7 @@
       "template": "nxosv9000",
       "role": "nxos_leaf",
       "device_os": "nxos",
-      "push_config": false,
+      "push_config": true,
       "x": 200,
       "y": 0,
       "config_template": "nxos_switch.j2",
@@ -95,10 +92,6 @@
           {
             "id": 20,
             "name": "DB"
-          },
-          {
-            "id": 4094,
-            "name": "VPC_PEER_KEEPALIVE"
           }
         ],
         "interfaces": [
@@ -138,7 +131,8 @@
           }
         ],
         "extra_config": [
-          "interface port-channel10\n  switchport\n  switchport mode trunk\n  vpc peer-link\n!\nvpc domain 10\n  peer-keepalive destination 10.200.0.1 source 10.200.0.2"
+          "vpc domain 10\n  peer-keepalive destination 10.200.0.1 source 10.200.0.2 vrf default",
+          "interface port-channel10\n  switchport\n  switchport mode trunk\n  switchport trunk allowed vlan 10,20\n  vpc peer-link"
         ]
       }
     },

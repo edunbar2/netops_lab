@@ -88,6 +88,7 @@
     "CCNA"
   ],
   "learner": {
+    "lesson": "what-an-ipv6-address-does",
     "title": "“The two sites can’t reach each other over IPv6”",
     "topic": "IPv6"
   }

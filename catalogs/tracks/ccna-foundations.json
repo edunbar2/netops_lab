@@ -206,6 +206,9 @@
       "goal": "Read the data and APIs that network tools use, and spot when they don’t match reality.",
       "items": [
         {
+          "lesson": "how-programs-talk-to-network-devices"
+        },
+        {
           "lab": "ccna_auto_ai_ml_ops_interpretation"
         },
         {

@@ -20,6 +20,8 @@ catalogs/
     walkthrough.md                the steps, if they have been written
     variant_<name>.json           only what differs on other device images
     walkthrough_<name>.md         the steps for that variant, because its port names can differ
+    checks.json                   how to test the lab automatically, see LAB_CHECKS.md
+    checks_<name>.json            the same for that variant
 ```
 
 To add a lab, add a directory. The directory name is the scenario ID, and a variant gets the ID `<lab>_<name>`,

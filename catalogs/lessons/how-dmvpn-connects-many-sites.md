@@ -6,7 +6,7 @@ Connecting multiple branch offices across the internet can quickly become compli
 
 Think of connecting offices like giving employees telephone access. If every desk required a dedicated wire running directly to every other colleague’s desk, an office building would quickly choke on cables. Instead, everyone plugs into a shared phone system and uses a central company directory to find each other.
 
-Dynamic Multipoint VPN (DMVPN) brings that same shared system to enterprise routing. Instead of configuring dozens of separate tunnel interfaces, each router uses a single multipoint GRE (mGRE) interface. Multipoint GRE acts like a single telephone line that can reach anyone, allowing one virtual interface to communicate with many remote destinations over a shared tunnel network. The headquarters router acts as the central hub, and remote branch routers act as spokes.
+Dynamic Multipoint VPN (DMVPN) brings that same shared system to enterprise routing. It relies on Generic Routing Encapsulation (GRE), which wraps a packet inside another packet so it can travel through a tunnel. Instead of configuring dozens of separate tunnel interfaces, each router uses a single multipoint GRE (mGRE) interface. Multipoint GRE acts like a single telephone line that can reach anyone, allowing one virtual interface to communicate with many remote destinations over a shared tunnel network. The headquarters router acts as the central hub, and remote branch routers act as spokes.
 
 ```networks
 title: A central hub router connecting branch office spokes
@@ -16,11 +16,11 @@ Branch B LAN | 192.168.20.0/24 | Spoke Router B .1 | PC2 .10
 caption: Spokes register with the hub and can form direct tunnels across the public network.
 ```
 
-To call someone, you need their number. Branch routers connect to the internet through public outside addresses that may change or be unknown in advance. DMVPN uses Next Hop Resolution Protocol (NHRP) as its address directory. When a spoke router powers on, it registers its public address with the hub. When Branch A needs to send traffic to Branch B, it queries the hub’s NHRP directory to discover Branch B’s public outside address.
+To call someone, you need their number. The hub needs a fixed public address, like a published main office number, and each spoke is configured with it so it knows how to reach headquarters. Only the spokes’ public outside addresses can change or be unknown in advance. DMVPN uses Next Hop Resolution Protocol (NHRP) as its address directory. When a spoke router powers on, it contacts the hub and registers its current public address.
 
-Once Branch A knows that address, it builds a temporary spoke-to-spoke tunnel directly across the internet. Traffic flows straight to Branch B without wasting bandwidth at headquarters, and the dynamic tunnel tears down automatically when traffic stops.
+How traffic travels between branches differs across DMVPN phases. In Phase 1, spokes can only talk directly to the hub, so all traffic between branches must travel through headquarters like calls routed through a central switchboard operator. Phase 2 and Phase 3 allow spokes to ask the hub’s NHRP directory for another spoke’s public outside address and build a direct tunnel on demand.
 
-How traffic travels between branches differs across DMVPN phases. In Phase 1, spokes can only talk directly to the hub, so all traffic between branches must travel through headquarters like calls routed through a central switchboard operator. Later versions, including Phase 2 and Phase 3, allow spokes to resolve each other’s addresses and build dynamic shortcut tunnels straight to each other on demand.
+In Phase 2 and Phase 3, the first packets between Branch A and Branch B can still travel through the hub while Branch A looks up Branch B’s address. Once Branch A knows that address, it builds a temporary spoke-to-spoke tunnel directly across the internet. Traffic then flows straight to Branch B without wasting bandwidth at headquarters, and the dynamic tunnel tears down automatically when traffic stops.
 
 Finally, an ordinary phone call across public wires can be overheard. Multipoint GRE sends data across the internet in plain text. To protect company data from eavesdroppers, network engineers add IPsec. IPsec wraps the tunnels in strong encryption, ensuring that private business traffic stays confidential as it travels across the public internet.
 

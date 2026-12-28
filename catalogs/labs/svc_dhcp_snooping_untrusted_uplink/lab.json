@@ -98,5 +98,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My PC on VLAN 10 can’t get a DHCP lease”"
+  }
 }

@@ -7,13 +7,20 @@ import copy
 import random
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
+from netops_labs.consoles.asa import attach_day0_disks, wait_for_asa_configs
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
 from netops_labs.consoles.verification import collect_verification
-from netops_labs.gns3.client import create_project
-from netops_labs.gns3.projects import create_links, create_nodes, refresh_created_nodes, start_nodes
+from netops_labs.gns3.client import create_project, delete_node, list_nodes
+from netops_labs.gns3.projects import (
+    create_catalog_link,
+    create_links,
+    create_nodes,
+    refresh_created_nodes,
+    start_nodes,
+)
 from netops_labs.gns3.templates import validate_topology_ports_against_live_templates
 from netops_labs.labs.config_rendering import render_configs
 from netops_labs.labs.faults import apply_data_patches, apply_text_patches
@@ -67,10 +74,9 @@ def build_project(
         progress.step("Skipping live GNS3 template port readiness check")
 
     progress.step("Rendering clean and faulty device configurations")
-    solution_topology = apply_data_patches(clean_topology, scenario, "solution_data_patches")
-    clean_configs = render_configs(template_environment, solution_topology, args.host_type)
-    faulty_configs = render_configs(template_environment, faulty_topology, args.host_type)
-    faulty_configs = apply_text_patches(faulty_configs, scenario)
+    faulty_topology, clean_configs, faulty_configs = render_lab(
+        template_environment, clean_topology, scenario, args.host_type
+    )
 
     project_name = args.name or f"CCNP_{scenario_id}_{random.randint(1000, 9999)}"
     out_dir = Path(args.out)
@@ -112,40 +118,14 @@ def build_project(
         encoding="utf-8",
     )
 
+    attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
+
     if args.start or args.push_config or args.push_endpoints or args.verify:
         start_nodes(args.server, project_id, created_nodes, progress)
 
-    problems: List[str] = []
-    if args.push_config:
-        progress.step("Waiting for Cisco consoles and pushing faulty configs")
-        problems += push_cisco_configs(
-            project_name,
-            faulty_topology,
-            created_nodes,
-            faulty_configs,
-            out_dir,
-            args.console_timeout,
-            args.server,
-            progress,
-        )
-
-    if args.push_endpoints:
-        progress.step("Waiting for supported endpoint consoles and pushing endpoint configs")
-        problems += push_endpoint_configs(
-            project_name,
-            faulty_topology,
-            created_nodes,
-            faulty_configs,
-            out_dir,
-            args.endpoint_timeout,
-            args.server,
-            args.host_type,
-            catalog["templates"],
-            linux_username=args.linux_endpoint_username,
-            linux_password=args.linux_endpoint_password or "",
-            linux_login_timeout=args.linux_endpoint_login_timeout,
-            progress=progress,
-        )
+    problems = push_configs(
+        args, catalog, project_name, faulty_topology, created_nodes, faulty_configs, out_dir, progress
+    )
 
     if args.verify:
         progress.step("Collecting verification output")
@@ -159,6 +139,98 @@ def build_project(
         )
     print_result(args, project_name, project_id, out_dir / project_name, problems)
     return BuiltLab(project_id, project_name, created_nodes, problems)
+
+
+def push_configs(
+    args: argparse.Namespace,
+    catalog: Dict[str, Any],
+    project_name: str,
+    topology: Dict[str, Any],
+    node_map: Dict[str, Dict[str, Any]],
+    configs: Dict[str, str],
+    out_dir: Path,
+    progress: ProgressReporter,
+    lab_nodes: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> List[str]:
+    """Type the configs of the devices in node_map into their consoles. Return what did not work."""
+    problems: List[str] = []
+    if args.push_config:
+        progress.step("Waiting for Cisco consoles and pushing faulty configs")
+        problems += push_cisco_configs(
+            project_name, topology, node_map, configs, out_dir, args.console_timeout, args.server, progress
+        )
+
+    if args.push_config:
+        problems += wait_for_asa_configs(
+            project_name, topology, node_map, configs, out_dir, args.server, progress, lab_nodes
+        )
+
+    if args.push_endpoints:
+        progress.step("Waiting for supported endpoint consoles and pushing endpoint configs")
+        problems += push_endpoint_configs(
+            project_name,
+            topology,
+            node_map,
+            configs,
+            out_dir,
+            args.endpoint_timeout,
+            args.server,
+            args.host_type,
+            catalog["templates"],
+            linux_username=args.linux_endpoint_username,
+            linux_password=args.linux_endpoint_password or "",
+            linux_login_timeout=args.linux_endpoint_login_timeout,
+            progress=progress,
+        )
+    return problems
+
+
+def render_lab(
+    template_environment: Any, clean_topology: Dict[str, Any], scenario: Dict[str, Any], host_type: str
+) -> Tuple[Dict[str, Any], Dict[str, str], Dict[str, str]]:
+    """Return the lab's topology with its fault, then the working configs and the faulty ones."""
+    faulty_topology = apply_data_patches(clean_topology, scenario)
+    solution_topology = apply_data_patches(clean_topology, scenario, "solution_data_patches")
+    clean_configs = render_configs(template_environment, solution_topology, host_type)
+    faulty_configs = render_configs(template_environment, faulty_topology, host_type)
+    return faulty_topology, clean_configs, apply_text_patches(faulty_configs, scenario)
+
+
+def rebuild_device(
+    args: argparse.Namespace,
+    catalog: Dict[str, Any],
+    template_environment: Any,
+    scenario: Dict[str, Any],
+    project_id: str,
+    node_ids: Dict[str, str],
+    device: str,
+    progress: ProgressReporter,
+) -> List[str]:
+    """Replace one device of a running lab with a new one, set up as the lab first had it.
+
+    A new device is the only way to also lose what was saved on the old one. Its node id is
+    reported through node_ids as soon as it exists.
+    """
+    topology, _clean, configs = render_lab(
+        template_environment, catalog["topologies"][scenario["topology"]], scenario, args.host_type
+    )
+    # By name, so that a device left over from a failed attempt goes too.
+    for node in list_nodes(args.server, project_id):
+        if node["name"] == device:
+            delete_node(args.server, project_id, node["node_id"])
+    only = {**topology, "nodes": {device: topology["nodes"][device]}}
+    created = create_nodes(args.server, project_id, catalog, only, args.host_type, progress)
+    node_ids[device] = created[device]["node_id"]
+    nodes = {name: {"node_id": node_id} for name, node_id in node_ids.items()}
+    for link in topology.get("links", []):
+        if device in (link["a"], link["b"]):
+            create_catalog_link(args.server, project_id, catalog, topology, args.host_type, nodes, link)
+    created = refresh_created_nodes(args.server, project_id, created, progress)
+    attach_day0_disks(args.server, project_id, topology, created, configs)
+    start_nodes(args.server, project_id, created, progress)
+    # An ASAv is checked from a router next to it, which may not be the device being redone.
+    lab_nodes = {node["name"]: node for node in list_nodes(args.server, project_id)}
+    return push_configs(args, catalog, args.name, topology, created, configs, Path(args.out), progress, lab_nodes)
 
 
 def print_result(

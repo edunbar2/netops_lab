@@ -10,6 +10,9 @@
       "goal": "Stop unknown devices and false servers at the switch port, without locking out the people who belong there.",
       "items": [
         {
+          "lesson": "how-a-switch-port-protects-itself"
+        },
+        {
           "lab": "svc_bpduguard_missing_on_access"
         },
         {

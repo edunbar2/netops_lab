@@ -109,5 +109,8 @@
     "The rollback point must be captured before the risky change, not after the outage is observed.",
     "Operational change control values evidence and timestamps as much as the final configuration.",
     "A rollback procedure should be tested in the lab so it is not improvised during an incident."
-  ]
+  ],
+  "learner": {
+    "title": "Archive a switch change and rehearse the rollback"
+  }
 }

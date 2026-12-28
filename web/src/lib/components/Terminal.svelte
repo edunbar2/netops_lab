@@ -64,6 +64,8 @@
     fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(screen);
+    // Tab completes commands on the device, so Shift+Tab is the way out for someone using the keyboard.
+    terminal.attachCustomKeyEventHandler((event) => !(event.key === 'Tab' && event.shiftKey));
     terminal.onData((text) => {
       // Keys pressed after the connection closed are lost, as the notice on screen explains.
       if (socket.readyState !== WebSocket.CLOSED) send({ type: text });

@@ -40,9 +40,7 @@
     "NetworkManager",
     "nmcli"
   ],
-  "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md."
-  ],
+  "prerequisites": [],
   "hints": [
     "The server waits for an address from the network, but nobody there gives one out. Look at the connection profile, where the address settings are stored.",
     "Run “nmcli connection show LAB-RHEL9_SRV | grep ipv4” and look at the method, the address, the gateway and the DNS entries. “ip addr” shows what is really in use.",
@@ -108,5 +106,8 @@
   "coaching_notes": [
     "Most nmcli failures are profile-name mismatches, not syntax errors.",
     "If DNS appears unchanged, check whether another service is managing resolv.conf."
-  ]
+  ],
+  "learner": {
+    "title": "Set a static IP address and DNS with nmcli"
+  }
 }

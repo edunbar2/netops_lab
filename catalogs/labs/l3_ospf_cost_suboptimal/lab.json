@@ -97,5 +97,8 @@
     "CCNA",
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Traffic from DIST1 takes the long way to CORE1”"
+  }
 }

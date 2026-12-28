@@ -10,6 +10,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from netops_labs.catalog.scenarios import is_legacy_scenario
+from netops_labs.consoles.asa import is_asa
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
 from netops_labs.learning.store import REMOVED, LearningStore
 
@@ -281,13 +282,23 @@ class StudentView:
             "rewritten": bool(learner.get("situation")),
             "teaches": learner.get("teaches") or learner.get("topic") or lab["topic"],
             "outcomes": learner.get("outcomes", []),
+            # What a build lab asks for. A troubleshooting lab's would say what to fix.
+            "requirements": [] if lab["lab_type"] == "troubleshooting" else lab.get("requirements", []),
             "lesson": self._item("lesson", lesson_id) if lesson_id else None,
-            "notes": lab["prerequisites"],
+            "notes": [*lab["prerequisites"], *self._login_notes(lab["topology"])],
             "diagram": self._diagram(lab["topology"]),
         }
         if not reveal and place and self._hides_topics(place["track"]) and lab_id not in self.store.completed_labs():
             view.update(topic="", teaches="", outcomes=[], lesson=None)
         return view
+
+    def _login_notes(self, topology_id: str) -> List[str]:
+        """What the user needs to type to get into a device that comes with a password."""
+        return [
+            f"{name} starts with its configuration. If enable asks for a password, it is admin."
+            for name, node in self.catalog["topologies"][topology_id]["nodes"].items()
+            if is_asa(node)
+        ]
 
     def _diagram(self, topology_id: str) -> Dict[str, Any]:
         topology = self.catalog["topologies"][topology_id]

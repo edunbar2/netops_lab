@@ -16,6 +16,9 @@
           "lab": "l3_ospf_network_type_mismatch"
         },
         {
+          "lesson": "why-ospf-has-areas"
+        },
+        {
           "lab": "l3_ospf_stub_area_mismatch"
         },
         {
@@ -149,6 +152,9 @@
         },
         {
           "lesson": "what-mpls-does-for-a-provider"
+        },
+        {
+          "lesson": "how-dmvpn-connects-many-sites"
         }
       ]
     },

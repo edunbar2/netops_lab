@@ -85,6 +85,20 @@ npm run build && npm test               # The whole path in a browser.
 
 The header of every page has a search box, which opens `/search?q=…`. The page lists the labs whose title, ticket, topic or tags start with every word you typed, and can be narrowed by difficulty, kind and “Guided steps only”. The words and the filters are in the address, so a reload or Back shows the same list again. A result holds only what the site already shows; the topic, the tags, the ticket, the hints and the steps are left out by `netops_labs/learning/student_view.py`, not by the page. `GET /api/search` returns that list.
 
+## Start a lab or a device over
+
+**Start over** on the lab page replaces one device, or builds the whole lab again, without finishing it.
+A replaced device is deleted in GNS3 and created anew, so what was saved on it goes too. The other
+devices are not touched. Notes are kept. Starting the whole lab over also goes back to the first step.
+
+## Devices with a screen instead of a text console
+
+The ASAv firewall only shows its console on a VNC screen. GNS3 2.2 hands text consoles to a browser but
+not screens, so the site connects to the screen's port on the GNS3 server itself and draws it with noVNC.
+The computer that runs the site must be able to reach those ports, as it already does for text consoles.
+
+The ASAv gets its configuration from a CD in its drive at the first start (see "The ASAv console" in the README). A router next to it then pings it, and the lab is built once it answers.
+
 ## Where things are
 
 | Folder | What it holds |

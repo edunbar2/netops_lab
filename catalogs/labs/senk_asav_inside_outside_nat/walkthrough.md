@@ -1,48 +1,17 @@
 # SENK Guided Build: ASAv Inside-Outside Dynamic NAT Baseline
 
-## Set up ASAV1
+## Confirm the interfaces
 
-ASAV1 starts empty. Open its console, which is a graphical window where pasting may not work. Type enable (if it asks for a new password, choose one), then configure terminal. Answer N if it asks about anonymous error reporting. Then type the starting configuration below.
+Check names, security levels and addresses on ASAV1, and ping both neighbors.
+
+The commands on ASAV1 work after enable. If its prompt ends in >, send enable and admin first. admin is the enable password.
 
 On ASAV1:
 
 ```
-hostname ASAV1
-interface GigabitEthernet0/1
- nameif outside
- security-level 0
- ip address 203.0.113.2 255.255.255.252
- no shutdown
-interface GigabitEthernet0/2
- nameif inside
- security-level 100
- ip address 10.80.254.2 255.255.255.252
- no shutdown
-interface GigabitEthernet0/3
- nameif dmz
- security-level 50
- ip address 10.80.30.1 255.255.255.0
- no shutdown
-route outside 0.0.0.0 0.0.0.0 203.0.113.1
-route inside 10.80.0.0 255.255.0.0 10.80.254.1
-object network DMZ_WEB
- host 10.80.30.100
- nat (dmz,outside) static 203.0.113.100
-access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443
-access-list OUTSIDE_IN extended permit icmp any any
-access-group OUTSIDE_IN in interface outside
-end
-write memory
-show interface ip brief
+enable
+admin
 ```
-
-### What you should see
-
-The three configured interfaces are up with their addresses.
-
-## Confirm the interfaces
-
-Check names, security levels and addresses on ASAV1, and ping both neighbors.
 
 On ASAV1:
 

@@ -40,7 +40,6 @@
     "restorecon"
   ],
   "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: httpd, policycoreutils-python-utils."
   ],
   "hints": [
@@ -109,5 +108,8 @@
   "coaching_notes": [
     "Temporary chcon changes are insufficient for durable operations workflows.",
     "Always validate both labeling state and application behavior."
-  ]
+  ],
+  "learner": {
+    "title": "Restore SELinux file contexts for a web directory"
+  }
 }

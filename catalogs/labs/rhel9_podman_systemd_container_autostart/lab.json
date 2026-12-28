@@ -41,7 +41,6 @@
     "systemd"
   ],
   "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: podman.",
     "Pull the container image as root before you start: sudo podman pull registry.access.redhat.com/ubi9/httpd-24"
   ],
@@ -112,5 +111,8 @@
     "Podman marks podman generate systemd as deprecated in favor of Quadlet, but RHEL9 still ships it. Try a Quadlet file in /etc/containers/systemd as an extra exercise.",
     "Without --new, the unit depends on one existing container and fails when that container is removed.",
     "Run systemctl daemon-reload after every change to a unit file."
-  ]
+  ],
+  "learner": {
+    "title": "Run a Podman container with systemd autostart"
+  }
 }

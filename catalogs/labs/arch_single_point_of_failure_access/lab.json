@@ -90,5 +90,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Will the access layer survive an uplink failure?"
+  }
 }

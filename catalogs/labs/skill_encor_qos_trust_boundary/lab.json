@@ -98,5 +98,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Set QoS trust boundaries and WAN egress queuing"
+  }
 }

@@ -40,7 +40,6 @@
     "operations"
   ],
   "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: rsyslog."
   ],
   "hints": [
@@ -109,5 +108,8 @@
   "coaching_notes": [
     "Queue settings are action-specific; global defaults can be misleading.",
     "Treat rsyslog syntax validation as a required checkpoint."
-  ]
+  ],
+  "learner": {
+    "title": "Forward logs with rsyslog and a disk-assisted queue"
+  }
 }

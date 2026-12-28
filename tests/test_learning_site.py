@@ -305,6 +305,151 @@ class TrackPathTests(SiteTestCase):
         self.assertTrue(client.get(f"/api/labs/{lab}").json()["topic"])
 
 
+class ResetTests(SiteTestCase):
+    def wait_for_device(self, client, session_id, device):
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            session = client.get(f"/api/sessions/{session_id}").json()
+            if session["device_states"][device] in ("ready", "problem"):
+                return session
+            time.sleep(0.05)
+        self.fail("the device was not started over in time")
+
+    def nodes(self):
+        project = self.gns3.respond("GET", "/v2/projects", None)[0]["project_id"]
+        found = self.gns3.respond("GET", f"/v2/projects/{project}/nodes", None)
+        return {node["name"]: node["node_id"] for node in found}
+
+    def test_the_whole_lab_starts_over_and_keeps_the_notes(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        client.patch(address, json={"step": 3, "notes": "half way"})
+        before = self.nodes()
+
+        with (
+            patch("netops_labs.labs.builder.push_cisco_configs", return_value=[]),
+            patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]),
+        ):
+            answer = client.post(f"{address}/reset", json={})
+            self.assertEqual(answer.status_code, 202, answer.text)
+            after = self.wait_until_built(client, session["id"])
+
+        self.assertEqual((after["status"], after["step"], after["notes"]), ("ready", 0, "half way"))
+        self.assertEqual(len(self.gns3.respond("GET", "/v2/projects", None)), 1)
+        self.assertNotEqual(self.nodes(), before)
+
+    def test_a_device_without_a_config_to_type_is_ready_once_the_lab_is(self):
+        client = self.open_site()
+        session = self.start_without_setup(client, "sec_asav_nat_missing", "challenge")
+
+        self.assertEqual(set(session["device_states"].values()), {"ready"})
+
+    def test_the_firewall_gets_its_config_on_a_disk_and_again_when_started_over(self):
+        client = self.open_site()
+        started = client.post("/api/sessions", json={"lab_id": "sec_asav_nat_missing", "mode": "challenge"}).json()
+        session = self.wait_until_built(client, started["id"])
+        self.assertEqual((session["problems"], session["device_states"]["ASAV1"]), ([], "ready"))
+        self.assertEqual(len(self.gns3.images), 1)
+
+        client.post(f"/api/sessions/{session['id']}/reset", json={"device": "ASAV1"})
+
+        self.assertEqual(self.wait_for_device(client, session["id"], "ASAV1")["problems"], [])
+        # The same config is not uploaded twice.
+        self.assertEqual(len(self.gns3.images), 1)
+        disks = [r["body"] for r in self.gns3.requests if r["method"] == "PUT" and "properties" in r["body"]]
+        self.assertEqual([d["properties"]["cdrom_image"] for d in disks], list(self.gns3.images) * 2)
+
+    def test_one_device_starts_over_and_the_others_stay(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        before = self.nodes()
+
+        self.assertEqual(client.post(f"{address}/reset", json={"device": "SW1"}).status_code, 202)
+        after = self.wait_for_device(client, session["id"], "SW1")
+
+        self.assertEqual((after["status"], after["problems"]), ("ready", []))
+        now = self.nodes()
+        self.assertNotEqual(now.pop("SW1"), before.pop("SW1"))
+        self.assertEqual(now, before)
+        # The console that opens now belongs to the new device.
+        with client.websocket_connect(f"{CONSOLES}{address}/consoles/SW1") as switch:
+            switch.send_json({"run": ["show vlan brief"]})
+            self.read_until(switch, b"SW1")
+
+    def test_a_device_that_cannot_be_set_up_says_so_and_can_be_tried_again(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+
+        with patch("netops_labs.labs.builder.push_cisco_configs", return_value=["SW1: the config was not pushed."]):
+            client.post(f"{address}/reset", json={"device": "SW1"})
+            failed = self.wait_for_device(client, session["id"], "SW1")
+        self.assertEqual(
+            (failed["device_states"]["SW1"], failed["problems"]), ("problem", ["SW1: the config was not pushed."])
+        )
+
+        client.post(f"{address}/reset", json={"device": "SW1"})
+        self.assertEqual(self.wait_for_device(client, session["id"], "SW1")["problems"], [])
+
+    def test_only_a_running_lab_and_a_known_device_start_over(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        self.assertEqual(client.post(f"{address}/reset", json={"device": "R9"}).status_code, 409)
+        client.post(f"{address}/finish", json={"completed": False})
+        self.assertEqual(client.post(f"{address}/reset", json={}).status_code, 409)
+        self.assertEqual(client.post("/api/sessions/nothing/reset", json={}).status_code, 404)
+
+
+class ScreenTests(SiteTestCase):
+    FIREWALL_LAB = "sec_asav_nat_missing"
+
+    def firewall(self):
+        topology = self.catalog["topologies"][self.catalog["scenarios"][self.FIREWALL_LAB]["topology"]]
+        return next(name for name, node in topology["nodes"].items() if node["template"] == "asav")
+
+    def test_the_browser_talks_to_the_screen_of_the_firewall(self):
+        client = self.open_site()
+        session = self.start_without_setup(client, self.FIREWALL_LAB, "challenge")
+        device = self.firewall()
+
+        address = f"{CONSOLES}/api/sessions/{session['id']}/screens/{device}"
+        with client.websocket_connect(address) as screen:
+            self.assertEqual(self.read_until(screen, b"\n"), b"RFB 003.008\n")
+            screen.send_bytes(b"RFB 003.008\n")
+            self.assertEqual(self.read_until(screen, b"\x01\x01"), b"\x01\x01")
+            screen.send_bytes(b"\x01")
+            self.read_until(screen, bytes(4))
+            screen.send_bytes(b"\x01")
+            self.assertIn(b"stand-in screen", self.read_until(screen, b"stand-in screen"))
+            screen.send_bytes(b"\x04\x01\x00\x00" + (ord("a")).to_bytes(4, "big"))
+            deadline = time.time() + 5
+            while not self.gns3.consoles[device].keys and time.time() < deadline:
+                time.sleep(0.02)
+        self.assertEqual(self.gns3.consoles[device].keys, [ord("a")])
+
+    def test_a_device_with_a_text_console_has_no_screen(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+
+        with client.websocket_connect(f"{CONSOLES}/api/sessions/{session['id']}/screens/SW1") as screen:
+            closed = screen.receive()
+        self.assertEqual((closed["code"], closed["reason"].count("not a screen")), (4000, 1))
+
+
+class RequirementTests(SiteTestCase):
+    def test_a_build_lab_says_what_to_build_and_a_troubleshooting_lab_says_nothing(self):
+        client = self.open_site()
+
+        build = client.get("/api/labs/ccnp_ospf_multi_area_abrs_filtering").json()
+        fault = client.get(f"/api/labs/{LAB}").json()
+
+        self.assertIn("router ID 1.1.1.1", build["requirements"][0])
+        self.assertEqual(fault["requirements"], [])
+
+
 class SearchTests(SiteTestCase):
     RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
     DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}

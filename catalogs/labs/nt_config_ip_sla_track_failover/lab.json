@@ -104,5 +104,8 @@
     "A scheduled but unsourced SLA can test the wrong path and give misleading failover results.",
     "If the backup route has the same or better distance, traffic may bypass the tracked primary route.",
     "Failback should be verified too; passing only the failure test misses recovery behavior."
-  ]
+  ],
+  "learner": {
+    "title": "Fail over to a backup path with IP SLA"
+  }
 }

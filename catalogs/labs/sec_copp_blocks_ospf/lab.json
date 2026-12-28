@@ -95,5 +95,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "“Our edge device keeps losing its neighbor”"
+  }
 }

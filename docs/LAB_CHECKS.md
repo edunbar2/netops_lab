@@ -64,6 +64,10 @@ It builds the lab, confirms the fault, applies the solution, confirms that every
 2. GitHub marks the newest commit with the pending status `lab-test`, and takes the label off again.
 3. A machine that can reach the GNS3 server looks for that status, runs `tools/try_labs.py --changed-files`, and sets the result.
 
+Reload the page before you add the label: it stands for the newest commit at that moment, which can be newer than the one on your screen.
+
 A later push is a new commit without the status, so it is not tested until the label is added again. Only the repository's owner can ask for a test, and only for branches of this repository. The code of a pull request from a fork would run inside the network of the lab server, so copy such a branch into the repository after you have read it.
+
+A machine that looks for requests has to check that `github-actions[bot]` set the status and that the branch is in this repository, and it has to test exactly that commit. Run its tests in a place without tokens or other secrets.
 
 GitHub never connects to the lab server. Without a machine that looks for requests, the status stays pending.

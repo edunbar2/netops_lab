@@ -78,7 +78,12 @@ def confirm_fault(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
     _wait_for_all(consoles, checks["fault"] + working, patience, "The lab does not start as described")
     # In a network that is still starting, everything fails. That would look like a fault that works.
     time.sleep(checks["settle_seconds"])
-    answers = ask_all(consoles, checks["checks"])
+    faults, answers = [], []
+    for answer in ask_all(consoles, checks["fault"] + checks["checks"]):
+        (answers if "title" in answer.proof else faults).append(answer)
+    gone = [_wanted(answer.proof) for answer in faults if not answer.found]
+    if gone:
+        raise TrialFailed(f"The fault disappeared by itself: {'; '.join(gone)}")
     solved = [a.proof["title"] for a in answers if a.found and not a.proof["passes_at_start"]]
     if solved:
         raise TrialFailed(f"The fault has no effect. This works before the solution: {'; '.join(solved)}")

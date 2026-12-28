@@ -15,6 +15,7 @@ from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.storage import CatalogError, read_catalog
 from netops_labs.consoles.commands import CommandError, answer_to
 from netops_labs.gns3.client import create_project
+from netops_labs.labs.trial import TrialFailed, confirm_fault
 from netops_labs.paths import DEFAULT_CATALOG
 from tools import try_labs
 from tools.validate_catalog import CatalogValidator
@@ -153,6 +154,22 @@ class LabTrialTests(unittest.TestCase):
         self.assertEqual((exit_code, left), (1, []))
         self.assertIn("does not start as described", report["labs"][0]["problem"])
 
+    def test_a_fault_that_disappears_while_the_network_settles_fails(self):
+        devices = scripted_devices(self.catalog, LAB)
+
+        def lose_the_fault(_seconds):
+            devices["R1"].lab.answers = {
+                **ANSWERS[LAB],
+                ("R1", "show ip interface brief"): (["Ethernet0/0  10.12.12.1  YES manual up  up"],) * 2,
+            }
+
+        with (
+            patch("netops_labs.labs.trial.time.sleep", side_effect=lose_the_fault),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertRaisesRegex(TrialFailed, "The fault disappeared by itself"),
+        ):
+            confirm_fault(ScriptedConsoles(devices), self.catalog["scenarios"][LAB]["automatic_checks"])
+
     def test_a_solution_that_does_not_help_fails(self):
         exit_code, report, _printed, left = self.try_labs(can_be_solved=False)
         self.assertEqual((exit_code, left), (1, []))
@@ -190,6 +207,11 @@ class LabTrialTests(unittest.TestCase):
         exit_code, _report, printed, left = self.try_labs(arguments=arguments, before=add_projects)
         self.assertEqual(exit_code, 0, printed)
         self.assertEqual(left, ["NetOpsLabsTrial_manual_other", "NetOpsLabs_vlan", "Eric"])
+
+    def test_leftovers_are_not_removed_for_the_default_owner(self):
+        with contextlib.redirect_stderr(io.StringIO()) as printed, self.assertRaises(SystemExit):
+            try_labs.main([LAB, "--server", "http://127.0.0.1:1", "--remove-leftovers"])
+        self.assertIn("needs an --owner", printed.getvalue())
 
     def test_waits_while_somebody_else_builds_a_lab(self):
         started = []
@@ -262,10 +284,14 @@ class AffectedLabsTests(unittest.TestCase):
 
     def test_shared_code_affects_every_lab_with_checks(self):
         every_lab = try_labs.labs_with_checks(self.catalog)
-        self.assertEqual(self.affected("config_templates/ios_router.j2"), (every_lab, []))
+        for file in ("config_templates/ios_router.j2", "netops_labs/settings.py", "netops_labs/workspace/writer.py"):
+            self.assertEqual(self.affected(file), (every_lab, []), file)
 
     def test_pages_texts_and_removed_labs_affect_nothing(self):
-        self.assertEqual(self.affected("web/src/app.css", "README.md", "catalogs/labs/gone/lab.json"), ([], []))
+        self.assertEqual(
+            self.affected("web/src/app.css", "netops_labs/web/app.py", "README.md", "catalogs/labs/gone/lab.json"),
+            ([], []),
+        )
 
 
 if __name__ == "__main__":

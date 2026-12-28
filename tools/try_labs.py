@@ -46,13 +46,13 @@ SHARED_FILES = (
     "catalogs/catalog.json",
     "catalogs/device_templates.json",
     "config_templates/",
-    "netops_labs/catalog/",
-    "netops_labs/cli.py",
-    "netops_labs/consoles/",
-    "netops_labs/gns3/",
-    "netops_labs/labs/",
+    "install/requirements.txt",
+    "netops_labs/",
     "tools/try_labs.py",
 )
+# Only the learning site uses these.
+SITE_FILES = ("netops_labs/learning/", "netops_labs/web/")
+DEFAULT_OWNER = "manual"
 
 
 class CannotTry(Exception):
@@ -70,7 +70,7 @@ def affected_labs(catalog: Dict[str, Any], changed_files: Iterable[str]) -> Tupl
     changed: Set[str] = set()
     for file in changed_files:
         parts = file.split("/")
-        if file.startswith(SHARED_FILES):
+        if file.startswith(SHARED_FILES) and not file.startswith(SITE_FILES):
             affected.update(labs)
         elif parts[:2] == ["catalogs", "topologies"]:
             affected.update(lab_id for lab_id, lab in labs.items() if lab["topology"] == Path(file).stem)
@@ -198,7 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
     what.add_argument("--changed-files", type=Path, help="A file with one changed path per line.")
     parser.add_argument(
         "--owner",
-        default="manual",
+        default=DEFAULT_OWNER,
         help="Part of the project names. Give each place that runs this a name of its own. Default: manual.",
     )
     parser.add_argument(
@@ -223,6 +223,9 @@ def main(arguments: List[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     if not re.fullmatch(r"[A-Za-z0-9-]+", options.owner):
         parser.error("--owner can only have letters, digits and hyphens.")
+    if options.remove_leftovers and options.owner == DEFAULT_OWNER:
+        # Several people can be using the default at the same time.
+        parser.error("--remove-leftovers needs an --owner of its own.")
     signal.signal(signal.SIGTERM, _stop)
     catalog = load_catalog(None)
     apply_template_overrides(catalog, None)

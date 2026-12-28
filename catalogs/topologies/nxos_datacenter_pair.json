@@ -1,5 +1,5 @@
 {
-  "description": "Two-node NX-OSv data-center pair for NX-OS VLAN/SVI, vPC-style, and underlay routing practice. A new switch takes about 8 minutes to start and be configured.",
+  "description": "Two-node NX-OSv data-center pair for NX-OS VLAN/SVI, vPC-style, and underlay routing practice. Building a lab on it takes about 13 minutes, because a new switch is slow to start.",
   "vars": {},
   "nodes": {
     "NX1": {

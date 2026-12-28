@@ -9,7 +9,7 @@ from typing import Any
 
 from netops_labs.consoles.telnet import TelnetPushError, read_some, type_line
 
-# A fresh NX-OSv 9000 asks its first question 5 to 7 minutes after power-on, then needs about a minute more.
+# A fresh NX-OSv 9000 needs about 11 minutes from power-on until it is configured (server test, 2026-12-28).
 SECONDS_TO_LOG_IN = 900
 RETRY_SECONDS = 30  # Don't answer the same question again sooner than this.
 BUSY_SECONDS = 5  # A console that never goes quiet is answered after this long anyway.

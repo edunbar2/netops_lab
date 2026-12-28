@@ -27,7 +27,7 @@
   "domain_order": 20,
   "difficulty_order": 2,
   "prerequisites": [
-    "The two Nexus switches take about 8 minutes to start. Log in as admin with the password admin."
+    "The lab takes about 13 minutes to build, because new Nexus switches are slow to start. Log in as admin with the password admin."
   ],
   "skills": [
     "NX-OS",

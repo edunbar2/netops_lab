@@ -5,6 +5,8 @@ feature interface-vlan
 feature {{ feature }}
 {% endfor %}
 !
+{# The lab password is as simple as on the other devices, so the strength check has to be off. #}
+no password strength-check
 username {{ username | default("admin") }} password {{ password | default("admin") }} role network-admin
 !
 {% for vlan in vlans | default([]) %}

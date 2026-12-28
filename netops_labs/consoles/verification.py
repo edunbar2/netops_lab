@@ -46,5 +46,9 @@ def collect_verification(
 
         print(f"Collecting verification from {device}")
         wait_for_console_port(host, port, timeout)
-        output = run_on_console(run_ios_commands_on_console(host, port, device, commands), 300 + 10 * len(commands))
+        device_os = node_def.get("device_os", "ios")
+        login_seconds = 900 if device_os == "nxos" else 300
+        output = run_on_console(
+            run_ios_commands_on_console(host, port, device, commands, device_os), login_seconds + 10 * len(commands)
+        )
         (verify_dir / f"{device}_verification.txt").write_text(output, encoding="utf-8", errors="ignore")

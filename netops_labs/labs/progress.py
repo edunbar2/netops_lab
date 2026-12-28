@@ -20,5 +20,8 @@ class ProgressReporter:
     def project_created(self, project_id: str) -> None:
         """Called as soon as the GNS3 project exists, so that it can be removed if the rest fails."""
 
+    def devices_created(self) -> None:
+        """Called when GNS3 has created every device, before they are linked and started."""
+
     def device(self, name: str, state: str) -> None:
         """Called when a device is `creating`, `starting`, `configuring`, `ready` or has a `problem`."""

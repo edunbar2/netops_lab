@@ -88,6 +88,7 @@ def build_project(
     progress.project_created(project_id)
 
     created_nodes = create_nodes(args.server, project_id, catalog, faulty_topology, args.host_type, progress)
+    progress.devices_created()
     create_links(args.server, project_id, catalog, faulty_topology, args.host_type, created_nodes, progress)
 
     progress.step("Refreshing node runtime metadata")

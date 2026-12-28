@@ -6,7 +6,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Iterable, List, Literal, Optional
+from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Iterable, List, Literal, Optional, Set
 
 import anyio
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
@@ -20,9 +20,10 @@ from netops_labs.learning.backup import BackupSchedule
 from netops_labs.learning.lab_runner import LabError, LabRunner
 from netops_labs.learning.store import BUILDING, DATABASE_NAME, READY, LearningStore
 from netops_labs.learning.student_view import GUIDED, StudentView
-from netops_labs.web.consoles import Address, ConsoleHub, DeviceConsole
+from netops_labs.web.consoles import CONNECT_TIMEOUT, Address, ConsoleHub, DeviceConsole
 from netops_labs.web.pages import Pages
 from netops_labs.web.request_guard import HEALTH_PATH, RequestGuard
+from netops_labs.web.screens import relay_screen
 
 Mode = Literal["guided", "challenge"]
 
@@ -74,6 +75,8 @@ def create_app(
     if store.new_to_tracks:
         student_view.join_tracks_in_use()
     consoles = ConsoleHub()
+    # The screens that browsers show now.
+    screens: Set[WebSocket] = set()
     activity = Activity()
 
     @asynccontextmanager
@@ -245,7 +248,8 @@ def create_app(
         await asyncio.to_thread(runner.discard, session_id)
         await consoles.close_session(session_id)
 
-    def find_console(session_id: str, device: str) -> Address:
+    def find_console(session_id: str, device: str, kind: str = "telnet") -> Address:
+        """Return where a device's text console, or with "vnc" its screen, can be reached."""
         session = store.session(session_id)
         if session["status"] != READY:
             raise LabError("This lab is not running.")
@@ -255,8 +259,9 @@ def create_app(
             raise LabError(f"{device} is being started over.")
         server = servers.get(session["server_id"])
         node = request_json("GET", server.url, f"/v2/projects/{session['project_id']}/nodes/{session['nodes'][device]}")
-        if node.get("console_type") != "telnet":
-            raise LabError(f"{device} has a screen instead of a text console. The site cannot show it yet.")
+        if node.get("console_type") != kind:
+            found, wanted = node.get("console_type"), "a screen" if kind == "vnc" else "a text console"
+            raise LabError(f"{device} has a {found} console, not {wanted}.")
         return resolve_console_host(node, server.url), int(node["console"])
 
     @app.websocket("/api/sessions/{session_id}/consoles/{device}")
@@ -272,6 +277,23 @@ def create_app(
             await socket.close()
             return
         await _share_console(socket, console, activity)
+
+    @app.websocket("/api/sessions/{session_id}/screens/{device}")
+    async def open_screen(socket: WebSocket, session_id: str, device: str) -> None:
+        """Pass a device's VNC screen through to the browser, which draws it with noVNC."""
+        await socket.accept()
+        try:
+            host, port = await asyncio.to_thread(find_console, session_id, device, "vnc")
+            reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port), CONNECT_TIMEOUT)
+        except Exception as exc:
+            # The reason travels with the close, because everything else is read as screen data.
+            await socket.close(4000, _explain_console_error(device, exc)[:120])
+            return
+        screens.add(socket)
+        try:
+            await relay_screen(socket, reader, writer, activity.note)
+        finally:
+            screens.discard(socket)
 
     @app.get(HEALTH_PATH, include_in_schema=False)
     def report_health() -> Dict[str, str]:
@@ -292,7 +314,7 @@ def create_app(
             "backups": backups.status() if backups else None,
             "activity": {
                 "labs_building": sum(session["status"] == BUILDING for session in store.current_sessions()),
-                "open_consoles": consoles.open_windows(),
+                "open_consoles": consoles.open_windows() + len(screens),
                 "last_active": activity.last and activity.last.isoformat(timespec="seconds"),
             },
         }

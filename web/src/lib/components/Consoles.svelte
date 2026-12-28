@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Device } from '#lib/api.ts';
+  import Screen from './Screen.svelte';
   import Terminal from './Terminal.svelte';
 
   interface Props {
@@ -15,7 +16,7 @@
 
   // A console connects when it is first shown, and then stays.
   let opened = $state<string[]>([]);
-  const terminals: Record<string, Terminal | undefined> = $state({});
+  const terminals: Record<string, Terminal | Screen | undefined> = $state({});
   $effect(() => {
     const device = selected;
     untrack(() => {
@@ -48,7 +49,8 @@
     <!-- A device that was started over gets a new terminal, so nothing of the old one stays. -->
     {#each opened as device (device)}
       {#if !starting.includes(device)}
-        <Terminal bind:this={terminals[device]} {session} {device} visible={device === selected} />
+        {const Console = $derived(devices.find((each) => each.name === device)?.console === 'vnc' ? Screen : Terminal)}
+        <Console bind:this={terminals[device]} {session} {device} visible={device === selected} />
       {:else if device === selected}
         <p>{device} is starting over. Its console opens again when it is ready.</p>
       {/if}

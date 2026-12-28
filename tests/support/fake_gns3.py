@@ -10,6 +10,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional
 
+from tests.support.fake_screen import FakeScreen
+
 HOST = "127.0.0.1"
 TELNET_NEGOTIATION = re.compile(rb"\xff[\xfb-\xfe].|\xff\xfa.*?\xff\xf0", re.DOTALL)
 
@@ -165,6 +167,9 @@ class FakeGns3Server:
         if method == "PUT":
             node = self._find_node(path)
             node.update(body, console=node["console"] + 900)
+            if body.get("console_type") == "vnc" and self.with_consoles:
+                self.consoles[node["name"]] = FakeScreen(self._take_port())
+                node["console"] = self.consoles[node["name"]].port
             return node
         if method == "POST" and path == "/v2/projects":
             self._projects.append(

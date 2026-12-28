@@ -25,6 +25,13 @@ class RenderedConfigTests(unittest.TestCase):
                 render_configs(environment, finished, "alpine"),
             )
 
+    def test_each_mirror_session_copies_a_port_of_its_own(self):
+        for suffix in ("", "_iosv"):
+            start, finished = (s["SW1"] for s in self.labs[f"na_span_wrong_source_interface{suffix}"])
+            sources = re.findall(r"^monitor session (\d) source interface (\S+)$", finished, re.MULTILINE)
+            self.assertEqual(len({port for _, port in sources}), 2, finished)
+            self.assertNotEqual(start, finished)
+
     def test_no_command_is_hidden_in_a_comment(self):
         for scenario_id, lab in self.labs.items():
             for configs in lab:

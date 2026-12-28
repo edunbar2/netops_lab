@@ -9,7 +9,7 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "The analyzer is connected to the destination port, but it does not see the expected R1 uplink traffic.",
+  "symptom": "LOCAL_ANALYZER should get a copy of R1’s traffic to the switch, but it receives almost nothing.",
   "faults": [
     {
       "device": "SW1",
@@ -21,7 +21,9 @@
     "show monitor session all",
     "show vlan brief",
     "show interfaces trunk",
-    "show running-config | section monitor session"
+    "show running-config | section monitor session",
+    "ping 10.70.100.60 size 1000 repeat 100",
+    "cat /sys/class/net/eth0/statistics/rx_bytes"
   ],
   "concept_id": "na_span_wrong_source_interface",
   "curriculum_track": "ENCOR",
@@ -35,13 +37,12 @@
     "Network Assurance"
   ],
   "hints": [
-    "SW1 copies the traffic of one port to the port of LOCAL_ANALYZER. Find out which port it copies.",
+    "Measure first: run “cat /sys/class/net/eth0/statistics/rx_bytes” on LOCAL_ANALYZER, then “ping 10.70.100.60 size 1000 repeat 100” on R1, then look again. Then find out which port SW1 copies.",
     "On SW1, run “show monitor session 1” and read the source and the destination. Then find the port that leads to R1 with “show cdp neighbors” or “show interfaces description”.",
     "A SPAN session copies exactly what you name as the source. If the source is the port of another device, the analyzer gets traffic, but not the traffic that you want to see."
   ],
   "expected_results": [
-    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
-    "The observed event/output matches the root cause."
+    "After the fix, the received byte count on LOCAL_ANALYZER grows by more than 200,000 during the ping from R1."
   ],
   "answer_key": {
     "root_cause": "SPAN session 1 sources the wrong interface.",
@@ -50,7 +51,9 @@
       "show monitor session all",
       "show vlan brief",
       "show interfaces trunk",
-      "show running-config | section monitor session"
+      "show running-config | section monitor session",
+      "ping 10.70.100.60 size 1000 repeat 100",
+      "cat /sys/class/net/eth0/statistics/rx_bytes"
     ]
   },
   "qa_status": "reviewed",

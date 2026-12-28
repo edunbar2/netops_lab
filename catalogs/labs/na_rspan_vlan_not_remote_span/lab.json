@@ -9,7 +9,7 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "The RSPAN analyzer on SW2 does not receive remote mirrored traffic from SW1.",
+  "symptom": "RSPAN_ANALYZER on SW2 should get a copy of the time server’s traffic from SW1, but it receives almost nothing.",
   "faults": [
     {
       "device": "SW2",
@@ -22,7 +22,9 @@
     "show vlan brief",
     "show interfaces trunk",
     "show running-config | section monitor session",
-    "show vlan remote-span"
+    "show vlan remote-span",
+    "ping 10.70.100.60 size 1000 repeat 100",
+    "cat /sys/class/net/eth0/statistics/rx_bytes"
   ],
   "concept_id": "na_rspan_vlan_not_remote_span",
   "curriculum_track": "ENCOR",
@@ -36,13 +38,12 @@
     "Network Assurance"
   ],
   "hints": [
-    "The copied traffic travels from SW1 to SW2 in a VLAN of its own, number 999. Check whether both switches treat that VLAN the same way.",
+    "Measure first: run “cat /sys/class/net/eth0/statistics/rx_bytes” on RSPAN_ANALYZER, then “ping 10.70.100.60 size 1000 repeat 100” on R1, then look again. The copies travel in VLAN 999.",
     "Run “show vlan remote-span” on SW1 and on SW2. Then check with “show interfaces trunk” that VLAN 999 is allowed between them.",
     "A normal VLAN and a remote-span VLAN aren’t the same. The second kind carries copies only and has to be marked as such, on every switch that the copies pass through."
   ],
   "expected_results": [
-    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
-    "The observed event/output matches the root cause."
+    "After the fix, the received byte count on RSPAN_ANALYZER grows by more than 200,000 during the ping from R1."
   ],
   "answer_key": {
     "root_cause": "VLAN 999 exists but is not configured as a remote-span VLAN on SW2.",
@@ -52,7 +53,9 @@
       "show vlan brief",
       "show interfaces trunk",
       "show running-config | section monitor session",
-      "show vlan remote-span"
+      "show vlan remote-span",
+      "ping 10.70.100.60 size 1000 repeat 100",
+      "cat /sys/class/net/eth0/statistics/rx_bytes"
     ]
   },
   "qa_status": "reviewed",

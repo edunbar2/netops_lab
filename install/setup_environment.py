@@ -65,6 +65,7 @@ def summarize_template(t):
 
 
 CATALOG_KEYS = {
+    "iol2_64": ["iol2-64", "iol2_64"],
     "iol2": ["iol2", "iol-l2", "ioll2", "l2"],
     "iol3": ["iol3", "iol-l3", "ioll3", "l3"],
     "iosv": ["iosv ", "iosv"],
@@ -86,6 +87,8 @@ CATALOG_KEYS = {
 def template_score(key: str, template: dict) -> int:
     name = str(template.get("name", "")).lower()
     ttype = str(template.get("template_type", "")).lower()
+    if key == "iol2" and ("iol2-64" in name or "iol2_64" in name):
+        return 0  # The 64-bit image has its own key.
     score = 0
     for needle in CATALOG_KEYS[key]:
         if needle in name:

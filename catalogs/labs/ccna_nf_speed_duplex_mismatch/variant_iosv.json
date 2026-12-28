@@ -1,20 +1,6 @@
 {
   "title": "CCNA Fundamentals: Speed/Duplex Mismatch (IOSv Legacy)",
   "topology": "ccna_small_switched_lan_iosv",
-  "verification": [
-    "show interfaces Gi0/1",
-    "show interfaces status",
-    "show running-config interface Gi0/1"
-  ],
-  "answer_key": {
-    "root_cause": "The access port has hard-coded speed/duplex settings that do not match the expected auto negotiation.",
-    "fix_summary": "Restore appropriate speed/duplex settings or make both sides consistent.",
-    "verification": [
-      "show interfaces Gi0/1",
-      "show interfaces status",
-      "show running-config interface Gi0/1"
-    ]
-  },
   "legacy_variant": true,
   "progression_rank": [
     1,

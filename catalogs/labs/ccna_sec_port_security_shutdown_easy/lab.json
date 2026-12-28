@@ -11,12 +11,12 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "A user access port is shut down by a port-security violation.",
+  "symptom": "PC1 lost its connection after the computer on its desk was replaced. A port-security violation has shut down its switch port.",
   "faults": [
     {
       "device": "SW1",
-      "fault": "Port security maximum is too low or the wrong MAC was learned.",
-      "fix": "Correct the port-security settings and recover the interface."
+      "fault": "The port to PC1 only allows one MAC address, and the one saved there belongs to another computer.",
+      "fix": "Remove the old MAC address from the port, then recover it with shutdown and no shutdown."
     }
   ],
   "verification": [
@@ -28,7 +28,7 @@
   "hints": [
     "PC1 is cut off and PC2 still works. Start with the port to PC1 on SW1.",
     "On SW1, run “show interfaces status”. What does the Status column say for PC1’s port, compared with PC2’s? Then run “show port-security” to see which ports limit the devices that may connect.",
-    "Port security counts the devices on a port and reacts when there are too many. Does the limit suit this desk? A port that is off also stays off after you correct the settings, until you turn it on again."
+    "Port security only lets known MAC addresses use a port. Compare the address saved on the port with the address of the PC that is plugged in. A port that a violation has shut down stays off after you correct the settings, until you turn it off and on again."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -36,8 +36,8 @@
     "Endpoint or workflow verification succeeds where applicable."
   ],
   "answer_key": {
-    "root_cause": "Port security maximum is too low or the wrong MAC was learned.",
-    "fix_summary": "Correct the port-security settings and recover the interface.",
+    "root_cause": "The port to PC1 only allows one MAC address, and the one saved there belongs to another computer.",
+    "fix_summary": "Remove the old MAC address from the port, then recover it with shutdown and no shutdown.",
     "verification": [
       "show port-security interface Ethernet0/1",
       "show interfaces status err-disabled",

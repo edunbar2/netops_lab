@@ -2,10 +2,15 @@
   "schema_version": 1,
   "description": "Optional local template overrides. Copy to config/template_overrides.local.json and update template IDs/settings for your GNS3 server.",
   "templates": {
+    "iol2_64": {
+      "template_id": "",
+      "ethernet_adapters": 8,
+      "notes": "Preferred L2 template. Set to your local IOL2-64 template_id."
+    },
     "iol2": {
       "template_id": "",
       "ethernet_adapters": 8,
-      "notes": "Preferred L2 template. Set to your local IOL2 template_id."
+      "notes": "Older 32-bit L2 template. Set to your local IOL2 template_id."
     },
     "iol3": {
       "template_id": "",

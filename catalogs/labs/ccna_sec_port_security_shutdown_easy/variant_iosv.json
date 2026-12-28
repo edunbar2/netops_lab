@@ -7,8 +7,8 @@
     "show running-config interface Gi0/1"
   ],
   "answer_key": {
-    "root_cause": "Port security maximum is too low or the wrong MAC was learned.",
-    "fix_summary": "Correct the port-security settings and recover the interface.",
+    "root_cause": "The port to PC1 only allows one MAC address, and the one saved there belongs to another computer.",
+    "fix_summary": "Remove the old MAC address from the port, then recover it with shutdown and no shutdown.",
     "verification": [
       "show port-security interface Gi0/1",
       "show interfaces status err-disabled",

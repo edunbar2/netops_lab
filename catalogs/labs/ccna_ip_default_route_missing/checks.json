@@ -1,0 +1,42 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include route",
+      "lacks": "0\\.0\\.0\\.0 0\\.0\\.0\\.0 203\\.0\\.113\\.1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "COLLECTOR reaches its gateway",
+      "device": "COLLECTOR",
+      "command": "ping -c 4 192.168.51.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+        "end"
+      ]
+    }
+  ]
+}

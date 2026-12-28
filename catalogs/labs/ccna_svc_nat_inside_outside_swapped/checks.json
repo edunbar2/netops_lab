@@ -1,0 +1,48 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip nat outside"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE reaches 198.51.100.100",
+      "device": "EDGE",
+      "command": "ping 198.51.100.100",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip nat outside",
+        "ip nat inside",
+        "exit",
+        "interface Ethernet0/1",
+        "no ip nat inside",
+        "ip nat outside",
+        "end"
+      ]
+    }
+  ]
+}

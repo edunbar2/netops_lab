@@ -16,7 +16,7 @@
       "device": "SW1",
       "action": "append",
       "path": "vars.interfaces.1.lines",
-      "value": "shutdown"
+      "value": "switchport port-security mac-address 0000.1111.2222"
     }
   ]
 }

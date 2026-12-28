@@ -1,28 +1,6 @@
 {
   "title": "CCNA Security: DHCP Snooping Trust (IOSv Legacy)",
   "topology": "ccna_small_switched_lan_iosv",
-  "data_patches": [
-    {
-      "device": "SW1",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "ip dhcp snooping\nip dhcp snooping vlan 10\ninterface Gi0/0\n no ip dhcp snooping trust"
-    }
-  ],
-  "verification": [
-    "show ip dhcp snooping",
-    "show ip dhcp snooping binding",
-    "show running-config interface Gi0/0"
-  ],
-  "answer_key": {
-    "root_cause": "The uplink toward the DHCP server/gateway is not trusted.",
-    "fix_summary": "Trust only the correct uplink port for DHCP Snooping.",
-    "verification": [
-      "show ip dhcp snooping",
-      "show ip dhcp snooping binding",
-      "show running-config interface Gi0/0"
-    ]
-  },
   "legacy_variant": true,
   "progression_rank": [
     5,

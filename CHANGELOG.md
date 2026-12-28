@@ -10,6 +10,7 @@ GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off th
 - The access edge, QoS and network assurance networks still use IOL2 for now.
 - The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
 - “Port Security Shutdown” now has a real violation: the port only allows the MAC address of another computer. Before, the port was simply shut down.
+- The BPDU Guard lab makes the small desk switch the spanning tree root. Without this, the new switch never disabled the port.
 - The CCNA walkthroughs no longer mention duplex mismatch messages, which the new switch does not print.
 
 ## Unreleased - SSH answers in the access list lab

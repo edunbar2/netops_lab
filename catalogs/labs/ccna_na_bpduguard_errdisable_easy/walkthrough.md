@@ -122,7 +122,7 @@ DESK_SW is still connected, but BPDU Guard no longer watches this port. BPDUs ar
 
 ## Prove that it’s fixed
 
-Wait about 40 seconds. Without PortFast, the port checks for loops before it carries traffic. Then run your first test again.
+Wait about 45 seconds. Without PortFast, the port checks for loops before it carries traffic. Then run your first test again.
 
 On PC1:
 

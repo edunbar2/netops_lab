@@ -130,7 +130,9 @@
           }
         ],
         "port_channels": [],
-        "extra_config": []
+        "extra_config": [
+          "spanning-tree vlan 10 priority 4096"
+        ]
       }
     },
     "PC1": {

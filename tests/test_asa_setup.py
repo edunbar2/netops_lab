@@ -1,24 +1,19 @@
 import io
-import socketserver
-import threading
 import unittest
-from unittest import mock
 
 try:
     from pycdlib import PyCdlib
 except ImportError:
     PyCdlib = None
 
-from netops_labs.consoles import asa
-from netops_labs.consoles.asa import day0_config, day0_disk, read_until_configured
-from netops_labs.consoles.telnet import TelnetPushError, run_on_console, telnetlib3
+from netops_labs.consoles.asa import day0_config, day0_disk, neighbors_of
 
 
 class Day0Tests(unittest.TestCase):
-    def test_the_config_turns_on_the_serial_console_and_leaves_out_saving(self):
+    def test_the_config_leaves_out_saving(self):
         text = day0_config("hostname ASAV1\n!\nwrite memory\n")
 
-        self.assertEqual(text, "console serial\nhostname ASAV1\n!\n")
+        self.assertEqual(text, "hostname ASAV1\n!\n")
 
     @unittest.skipIf(PyCdlib is None, "needs pycdlib")
     def test_the_disk_holds_the_file_under_the_name_an_asav_looks_for(self):
@@ -32,34 +27,24 @@ class Day0Tests(unittest.TestCase):
         self.assertEqual(found.getvalue(), b"hostname ASAV1\n")
 
 
-@unittest.skipIf(telnetlib3 is None, "needs telnetlib3")
-class BootTests(unittest.TestCase):
-    def console(self, prompt: str) -> int:
-        class Answer(socketserver.BaseRequestHandler):
-            def handle(self):
-                while self.request.recv(1024):
-                    self.request.sendall(f"\r\n{prompt}> ".encode("ascii"))
+class NeighborTests(unittest.TestCase):
+    def test_only_routers_on_a_shared_network_are_asked_to_ping(self):
+        topology = {
+            "nodes": {
+                "ASAV1": {"device_os": "asa"},
+                "EDGE": {"device_os": "ios"},
+                "FAR": {"device_os": "ios"},
+                "PC": {"device_os": "linux"},
+            }
+        }
+        configs = {
+            "ASAV1": "interface GigabitEthernet0/2\n ip address 10.0.0.1 255.255.255.0\n",
+            "EDGE": "interface Ethernet0/0\n ip address 10.0.0.2 255.255.255.0\n",
+            "FAR": "interface Ethernet0/0\n ip address 10.9.0.2 255.255.255.0\n",
+            "PC": "ip address 10.0.0.3 255.255.255.0\n",
+        }
 
-        server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Answer)
-        server.daemon_threads = True
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
-        return server.server_address[1]
-
-    def test_the_firewall_is_ready_once_it_shows_its_name(self):
-        port = self.console("ASAV1")
-
-        log = run_on_console(read_until_configured("127.0.0.1", port, "ASAV1", timeout=10), 20)
-
-        self.assertIn("ASAV1>", log)
-
-    def test_a_firewall_that_stays_blank_is_reported(self):
-        port = self.console("ciscoasa")
-
-        with mock.patch.object(asa, "UNCONFIGURED_SECONDS", 1), mock.patch.object(asa, "NUDGE_SECONDS", 0.5):
-            with self.assertRaisesRegex(TelnetPushError, "without its configuration"):
-                run_on_console(read_until_configured("127.0.0.1", port, "ASAV1", timeout=20), 30)
+        self.assertEqual(neighbors_of("ASAV1", topology, configs), [("EDGE", ["10.0.0.1"])])
 
 
 if __name__ == "__main__":

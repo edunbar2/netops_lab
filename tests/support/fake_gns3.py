@@ -10,6 +10,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional
 
+from tests.support.fake_screen import FakeScreen
+
 HOST = "127.0.0.1"
 TELNET_NEGOTIATION = re.compile(rb"\xff[\xfb-\xfe].|\xff\xfa.*?\xff\xf0", re.DOTALL)
 
@@ -33,6 +35,9 @@ class _ConsoleHandler(socketserver.BaseRequestHandler):
             if not data:
                 break
             received += data
+            # A router that pings gets its replies.
+            if b"ping " in data:
+                self.request.sendall(b"\r\nSuccess rate is 100 percent (3/3)")
             self.request.sendall(self.server.prompt * _line_ends(data).count(b"\n"))
         typed = _line_ends(TELNET_NEGOTIATION.sub(b"", received)).replace(b"\x00", b"")
         # A bare connection is only the readiness check, so it is not recorded.
@@ -176,6 +181,9 @@ class FakeGns3Server:
                 node.update(body)
                 return node
             node.update(body, console=node["console"] + 900)
+            if body.get("console_type") == "vnc" and self.with_consoles:
+                self.consoles[node["name"]] = FakeScreen(self._take_port())
+                node["console"] = self.consoles[node["name"]].port
             return node
         if method == "POST" and path == "/v2/projects":
             self._projects.append(

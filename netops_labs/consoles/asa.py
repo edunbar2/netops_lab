@@ -2,41 +2,38 @@
 
 The ASAv shows its console on a VNC screen, where nothing can be read back and typing can't be
 checked. So its config is not typed in. It is on a small CD instead, in the file `day0-config`,
-which an ASAv reads at its first boot. The config also turns on the serial console, so afterwards
-the firewall has a text console like the other devices.
+which an ASAv reads at its first boot. Nothing can be read from it afterwards either, so a
+neighboring router pings it: an ASAv only answers once it has started with its addresses.
 """
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import io
+import ipaddress
 import re
 import time
 from functools import partial
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
+from netops_labs.consoles.cisco import prepare_ios_console, read_until_prompt, should_push_node
 from netops_labs.consoles.parallel import run_at_once
 from netops_labs.consoles.telnet import (
     TelnetPushError,
-    read_some,
     require_telnetlib3,
     resolve_console_host,
     run_on_console,
     telnetlib3,
-    wait_for_console_port,
     write_line,
 )
 from netops_labs.gns3.client import set_node_properties, upload_missing_image
 from netops_labs.labs.progress import ProgressReporter
 
 SECONDS_TO_BOOT = 600  # A first boot takes about three minutes on a free server.
-NUDGE_SECONDS = 10
-# An ASAv that shows this name for this long is not going to take its config any more.
-UNCONFIGURED = "ciscoasa"
-UNCONFIGURED_SECONDS = 120
-REFUSED = re.compile(r"^.*(?:% Invalid|ERROR: %).*$", re.MULTILINE)
+SECONDS_BETWEEN_PINGS = 10
+ADDRESS = re.compile(r"^\s*ip address (\d[\d.]+) ([\d.]+)", re.MULTILINE)
+ANSWERED = re.compile(r"Success rate is [1-9]")
 
 
 def is_asa(node: Dict[str, Any]) -> bool:
@@ -47,7 +44,7 @@ def day0_config(config: str) -> str:
     """Turn a rendered config into the file an ASAv reads at its first boot."""
     # Saving is a command for somebody logged in, not a setting.
     lines = [line for line in config.splitlines() if line.strip() != "write memory"]
-    return "\n".join(["console serial", *lines]) + "\n"
+    return "\n".join(lines) + "\n"
 
 
 def day0_disk(text: str) -> bytes:
@@ -86,33 +83,34 @@ def attach_day0_disks(
         set_node_properties(server_url, project_id, node["node_id"], {"cdrom_image": name})
 
 
-async def read_until_configured(host: str, port: int, hostname: str, timeout: int = SECONDS_TO_BOOT) -> str:
-    """Follow the boot until the prompt carries the lab's name for this firewall."""
+def neighbors_of(device: str, topology: Dict[str, Any], configs: Dict[str, str]) -> List[Tuple[str, List[str]]]:
+    """Return each router that shares a network with the firewall, with the addresses it can ping there."""
+    own = [ipaddress.ip_interface(f"{address}/{mask}") for address, mask in ADDRESS.findall(configs[device])]
+    found = []
+    for name, config in sorted(configs.items()):
+        if name == device or not should_push_node(topology["nodes"][name]):
+            continue
+        theirs = [ipaddress.ip_address(address) for address, _mask in ADDRESS.findall(config)]
+        reachable = [str(mine.ip) for mine in own if any(a in mine.network and a != mine.ip for a in theirs)]
+        if reachable:
+            found.append((name, reachable))
+    return found
+
+
+async def ping_from_router(host: str, port: int, hostname: str, addresses: List[str]) -> Tuple[bool, str]:
+    """Ping the addresses from a router's console. Stop at the first one that answers."""
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
-    ready = re.compile(rf"[\r\n]{re.escape(hostname)}(?:/\w+)?[>#] ?$")
     log = ""
-    typed = 0.0
-    unconfigured_since = 0.0
-    deadline = time.time() + timeout
     try:
-        while time.time() < deadline:
-            if time.time() - typed >= NUDGE_SECONDS:
-                await write_line(writer, "", 0.3)
-                typed = time.time()
-            out = await read_some(reader, 1.0)
-            if not out:
-                await asyncio.sleep(0.2)
-                continue
-            log += out
-            end = log[-200:].rstrip(" ")
-            if ready.search(end):
-                return log
-            if re.search(rf"[\r\n]{UNCONFIGURED}[>#]$", end):
-                unconfigured_since = unconfigured_since or time.time()
-                if time.time() - unconfigured_since >= UNCONFIGURED_SECONDS:
-                    raise TelnetPushError("It started without its configuration.", log)
-        raise TelnetPushError(f"It was not ready after {timeout} seconds.", log)
+        log += await prepare_ios_console(reader, writer, hostname, timeout=60)
+        for address in addresses:
+            await write_line(writer, f"ping {address} repeat 3 timeout 1", 0.3)
+            answer = await read_until_prompt(reader, 30)
+            log += answer
+            if ANSWERED.search(answer):
+                return True, log
+        return False, log
     finally:
         writer.close()
 
@@ -125,33 +123,45 @@ def wait_for_asa_configs(
     out_dir: Path,
     server_url: str,
     progress: Optional[ProgressReporter] = None,
+    lab_nodes: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> List[str]:
-    """Wait for each ASAv and return the problems found, as lines to show the user."""
+    """Wait for each ASAv in node_map and return the problems found, as lines to show the user.
+
+    lab_nodes are all the nodes of the lab, where node_map only holds some of them.
+    """
     progress = progress or ProgressReporter(1)
+    lab_nodes = lab_nodes or node_map
     push_dir = out_dir / project_name / "push_logs"
 
+    def answers(device: str) -> Tuple[bool, str]:
+        neighbors = [(name, ips) for name, ips in neighbors_of(device, topology, configs) if name in lab_nodes]
+        deadline = time.time() + SECONDS_TO_BOOT
+        log = ""
+        while neighbors and time.time() < deadline:
+            for name, addresses in neighbors:
+                host = resolve_console_host(lab_nodes[name], server_url)
+                port = int(lab_nodes[name].get("console") or 0)
+                try:
+                    answered, log = run_on_console(ping_from_router(host, port, name, addresses), 180)
+                except (TelnetPushError, OSError) as exc:
+                    answered, log = False, f"{name}: {exc}"
+                if answered:
+                    return True, log
+            time.sleep(SECONDS_BETWEEN_PINGS)
+        return False, log
+
     def wait(device: str) -> List[str]:
-        node = node_map[device]
-        host = resolve_console_host(node, server_url)
-        port = int(node.get("console") or 0)
-        name = re.search(r"^hostname (\S+)", configs[device], re.MULTILINE)
-        hostname = name.group(1) if name else device
         progress.device(device, "configuring")
         print(f"Waiting for {device} to start with its config")
-        try:
-            wait_for_console_port(host, port, 60)
-            log = run_on_console(read_until_configured(host, port, hostname), SECONDS_TO_BOOT + 60)
-            refused = [line.strip() for line in REFUSED.findall(log)]
-            problems = [f"{device} rejected part of its config: {line}" for line in refused[:3]]
-        except (TelnetPushError, OSError) as exc:
-            log = getattr(exc, "console_log", "")
-            problems = [f"{device}: {exc}"]
+        answered, log = answers(device)
         push_dir.mkdir(parents=True, exist_ok=True)
         (push_dir / f"{device}_boot.log").write_text(log, encoding="utf-8", errors="ignore")
-        for problem in problems:
-            print(problem)
-        progress.device(device, "problem" if problems else "ready")
-        return problems
+        progress.device(device, "ready" if answered else "problem")
+        if answered:
+            return []
+        problem = f"{device}: no router next to it got an answer from it in {SECONDS_TO_BOOT} seconds."
+        print(problem)
+        return [problem]
 
     wanted = [device for device in sorted(node_map) if device in configs and is_asa(topology["nodes"].get(device, {}))]
     return [problem for found in run_at_once([partial(wait, device) for device in wanted]) for problem in found]

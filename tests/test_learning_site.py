@@ -403,6 +403,42 @@ class ResetTests(SiteTestCase):
         self.assertEqual(client.post("/api/sessions/nothing/reset", json={}).status_code, 404)
 
 
+class ScreenTests(SiteTestCase):
+    FIREWALL_LAB = "sec_asav_nat_missing"
+
+    def firewall(self):
+        topology = self.catalog["topologies"][self.catalog["scenarios"][self.FIREWALL_LAB]["topology"]]
+        return next(name for name, node in topology["nodes"].items() if node["template"] == "asav")
+
+    def test_the_browser_talks_to_the_screen_of_the_firewall(self):
+        client = self.open_site()
+        session = self.start_without_setup(client, self.FIREWALL_LAB, "challenge")
+        device = self.firewall()
+
+        address = f"{CONSOLES}/api/sessions/{session['id']}/screens/{device}"
+        with client.websocket_connect(address) as screen:
+            self.assertEqual(self.read_until(screen, b"\n"), b"RFB 003.008\n")
+            screen.send_bytes(b"RFB 003.008\n")
+            self.assertEqual(self.read_until(screen, b"\x01\x01"), b"\x01\x01")
+            screen.send_bytes(b"\x01")
+            self.read_until(screen, bytes(4))
+            screen.send_bytes(b"\x01")
+            self.assertIn(b"stand-in screen", self.read_until(screen, b"stand-in screen"))
+            screen.send_bytes(b"\x04\x01\x00\x00" + (ord("a")).to_bytes(4, "big"))
+            deadline = time.time() + 5
+            while not self.gns3.consoles[device].keys and time.time() < deadline:
+                time.sleep(0.02)
+        self.assertEqual(self.gns3.consoles[device].keys, [ord("a")])
+
+    def test_a_device_with_a_text_console_has_no_screen(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+
+        with client.websocket_connect(f"{CONSOLES}/api/sessions/{session['id']}/screens/SW1") as screen:
+            closed = screen.receive()
+        self.assertEqual((closed["code"], closed["reason"].count("not a screen")), (4000, 1))
+
+
 class SearchTests(SiteTestCase):
     RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
     DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}

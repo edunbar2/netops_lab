@@ -89,7 +89,7 @@
     "role": "firewall",
     "adapters": 8,
     "console_type": "telnet",
-    "node_console_type": "telnet",
+    "node_console_type": "vnc",
     "port_name_format": "Gi0/{0}",
     "first_port_name": "Management0/0",
     "hda_disk_interface": "virtio",

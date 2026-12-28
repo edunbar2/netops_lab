@@ -17,7 +17,7 @@
         <PathBar {track} />
         <p class="count">{countDone(track)}, {timeLeft(track)}</p>
         <dl>
-          {#if track.last}
+          {#if track.last && track.last.id !== (session?.lab.id ?? track.next?.id)}
             <dt>Left off at</dt>
             <dd>{track.last.title}</dd>
           {/if}

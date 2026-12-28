@@ -99,6 +99,8 @@ The `--state` folder has to be kept between the runs, and only one run at a time
 2. GitHub marks the newest commit with the pending status `lab-test`, and takes the label off again.
 3. A machine that can reach the GNS3 server looks for that status, runs `tools/try_labs.py --changed-files`, and sets the result.
 
+If the label stays on and no status appears, look at **Lab test request** on the Actions page. "Startup failure" means that the setting below is missing.
+
 Reload the page before you add the label: it stands for the newest commit at that moment, which can be newer than the one on your screen.
 
 A later push is a new commit without the status, so it is not tested until the label is added again. Only the repository's owner can ask for a test, and only for branches of this repository. The code of a pull request from a fork would run inside the network of the lab server, so copy such a branch into the repository after you have read it.
@@ -106,3 +108,15 @@ A later push is a new commit without the status, so it is not tested until the l
 A machine that looks for requests has to check that `github-actions[bot]` set the status and that the branch is in this repository, and it has to test exactly that commit. Run its tests in a place without tokens or other secrets.
 
 GitHub never connects to the lab server. Without a machine that looks for requests, the status stays pending.
+
+### Allow the label's workflow on GitHub
+
+Since 2 December 2026, GitHub blocks the event `pull_request_target` in public repositories, and `lab-test-request.yml` needs it to set the status. The owner has to allow it once, also in a public copy of this repository:
+
+1. On the repository's page, open **Settings**, and under **Actions** choose **Policies**.
+2. Create a policy with a name such as `Lab test label`, and set its enforcement status to **Active**.
+3. Let it apply only to the workflow `.github/workflows/lab-test-request.yml`.
+4. Under **Restrict events**, allow `pull_request_target`.
+5. Save it, and add the label `lab-test` again. A run that was blocked doesn't start by itself.
+
+The event is risky when a workflow runs the code of a pull request, because it has a token that can write. This workflow never checks that code out. Keep it that way, and don't allow the event for all workflows. GitHub describes the setting in [Governing execution of GitHub Actions workflows](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution), and the risk in [Securely using pull_request_target](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target).

@@ -9,11 +9,17 @@
   ],
   "checks": [
     {
+      "title": "USER reaches EDGE at 5.5.5.5",
+      "device": "USER",
+      "command": "ping -c 4 5.5.5.5",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
       "title": "USER reaches its gateway",
       "device": "USER",
       "command": "ping -c 4 192.168.50.1",
-      "shows": "[1-9]\\d* packets received",
-      "passes_at_start": true
+      "shows": "[1-9]\\d* packets received"
     },
     {
       "title": "EDGE reaches 198.51.100.100",

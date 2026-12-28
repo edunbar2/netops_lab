@@ -10,8 +10,7 @@
         "switchport port-security",
         "switchport port-security maximum 2",
         "switchport port-security violation restrict",
-        "spanning-tree portfast",
-        "storm-control broadcast level 5.00"
+        "spanning-tree portfast"
       ]
     }
   ]

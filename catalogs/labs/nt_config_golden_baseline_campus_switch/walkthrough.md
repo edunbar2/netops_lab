@@ -18,7 +18,7 @@ You have a list of the missing items.
 
 ## Add the local administrator
 
-Create the netops user with a secret, not a password, and turn on password encryption. Do this before you change remote access.
+Create the netops user with privilege 15 and a secret, not a password, and turn on password encryption. Do this before you change remote access.
 
 On ACCESS1:
 
@@ -47,7 +47,7 @@ Vlan99 is up/up and the ping works.
 
 ## Allow only SSH
 
-Generate the key, set SSH version 2, limit the VTY lines to SSH, and turn off the HTTP server.
+Generate the key, set SSH version 2, limit the VTY lines to SSH with a 10 minute timeout, and turn off the HTTP server.
 
 On ACCESS1:
 
@@ -62,7 +62,7 @@ SSH version 2 is enabled and the VTY lines accept only SSH.
 
 ## Protect the host ports
 
-Use an interface range to add PortFast and BPDU Guard to the three host ports.
+Add PortFast and BPDU Guard to the three host ports. The port to PHONE is a trunk, so it needs `spanning-tree portfast trunk` instead of `spanning-tree portfast`.
 
 On ACCESS1:
 
@@ -88,7 +88,7 @@ show ntp associations
 
 ### What you should see
 
-The log host and NTP server are listed.
+The log host and NTP server are listed. After about 15 minutes, an asterisk in front of the NTP server shows that ACCESS1 uses its time.
 
 ## Test from the network and save evidence
 
@@ -97,8 +97,8 @@ From DHCP_SERVER, test ports 22 and 23 on 10.130.99.2. Then run the commands on 
 On DHCP_SERVER:
 
 ```
-nc -vz 10.130.99.2 22
-nc -vz 10.130.99.2 23
+telnet 10.130.99.2 22
+telnet 10.130.99.2 23
 ```
 
 On ACCESS1:
@@ -113,4 +113,4 @@ show logging
 
 ### What you should see
 
-Port 22 is open and port 23 is refused.
+Port 22 opens and answers with a line that starts with "SSH-2.0". Port 23 is refused. Press Ctrl+Shift+6, then x, to leave an open connection, and end it with `disconnect`.

@@ -11,12 +11,12 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "The IP phone port fails when a phone and downstream PC are both connected.",
+  "symptom": "PHONE reaches the user network gateway, but not the voice network gateway.",
   "faults": [
     {
       "device": "ACCESS1",
-      "fault": "The phone-facing port allows only one secure MAC address.",
-      "fix": "Increase port-security maximum to support the phone plus attached PC."
+      "fault": "The port to PHONE allows only one secure address. The phone needs one in each of its two VLANs, so traffic in the voice VLAN is dropped without a violation.",
+      "fix": "Raise the port security maximum on the port to PHONE to 3, so that each VLAN of the phone has room."
     }
   ],
   "verification": [
@@ -25,7 +25,7 @@
     "show port-security interface",
     "show errdisable recovery",
     "show spanning-tree interface detail",
-    "show running-config interface Ethernet1/0"
+    "show running-config interface Gi1/0"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 50,
@@ -38,24 +38,24 @@
     "Security"
   ],
   "hints": [
-    "A phone often has a PC plugged into it, so one switch port sees more than one device. Look at the limit on the port to PHONE.",
-    "On ACCESS1, run “show port-security”. Compare the MaxSecureAddr column of the port to PHONE with the port to USER_PC, and look at the counter for violations.",
-    "Port security counts the MAC addresses behind a port. The phone has one, the PC has another, and the phone can show up a second time in the voice VLAN."
+    "Only one of the two VLANs of PHONE works. Look at what the port to PHONE allows, and compare it with the port to USER_PC.",
+    "On ACCESS1, run “show port-security”. Compare MaxSecureAddr and CurrentAddr on the port to PHONE. Don’t expect the violation count to go up.",
+    "Port security counts an address once for each VLAN in which it appears. A phone port carries a data VLAN and a voice VLAN, so it needs room for more than one."
   ],
   "expected_results": [
-    "The intended security policy matches traffic correctly.",
-    "Unintended broad access or exposure is removed."
+    "PHONE pings both 10.130.10.1 and 10.130.20.1.",
+    "Port security stays enabled on the port to PHONE."
   ],
   "answer_key": {
-    "root_cause": "The phone-facing port allows only one secure MAC address.",
-    "fix_summary": "Increase port-security maximum to support the phone plus attached PC.",
+    "root_cause": "The port to PHONE allows only one secure address. The phone needs one in each of its two VLANs, so traffic in the voice VLAN is dropped without a violation.",
+    "fix_summary": "Raise the port security maximum on the port to PHONE to 3, so that each VLAN of the phone has room.",
     "verification": [
       "show ip dhcp snooping",
       "show ip arp inspection",
       "show port-security interface",
       "show errdisable recovery",
       "show spanning-tree interface detail",
-      "show running-config interface Ethernet1/0"
+      "show running-config interface Gi1/0"
     ]
   },
   "qa_status": "reviewed",
@@ -96,5 +96,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My desk phone can’t make calls”"
+  }
 }

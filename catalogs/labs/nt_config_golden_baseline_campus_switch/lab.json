@@ -16,7 +16,7 @@
     "On ACCESS1, add a local administrator named netops with privilege 15 and a lab-only secret, and enable password encryption.",
     "Give interface Vlan99 the address 10.130.99.2/24, and set the default gateway to 10.130.99.1.",
     "Generate a 2048-bit RSA key, use SSH version 2, and accept only SSH on the VTY lines with a 10 minute timeout. Turn off the HTTP server.",
-    "Enable PortFast and BPDU Guard on Ethernet0/2, Ethernet0/3 and Ethernet1/0.",
+    "Enable PortFast and BPDU Guard on Gi0/2, Gi0/3 and Gi1/0. Gi1/0 is a trunk, so it needs the trunk form of PortFast.",
     "Send logs and point NTP to DHCP_SERVER (10.130.99.50), sourced from Vlan99, and keep a 64000-byte log buffer.",
     "Save the verification output as compliance evidence."
   ],
@@ -50,7 +50,7 @@
     "ACCESS1 can ping 10.130.99.50.",
     "From DHCP_SERVER, TCP port 22 on 10.130.99.2 is open and port 23 is refused.",
     "All three host ports show PortFast and BPDU Guard.",
-    "show logging lists 10.130.99.50 as a log host. NTP stays unsynchronized, because the lab host does not run a time service."
+    "show logging lists 10.130.99.50 as a log host. After about 15 minutes, show ntp associations marks 10.130.99.50 with an asterisk."
   ],
   "answer_key": {
     "root_cause": "ACCESS1 runs without the management and port baseline.",

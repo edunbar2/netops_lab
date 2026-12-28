@@ -106,5 +106,8 @@
   "coaching_notes": [
     "ABR filtering mistakes can blackhole large route sets; validate incrementally.",
     "Use controlled baseline snapshots to prove policy effect."
-  ]
+  ],
+  "learner": {
+    "title": "Summarize and filter routes on an OSPF ABR"
+  }
 }

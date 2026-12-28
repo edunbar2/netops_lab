@@ -102,5 +102,8 @@
     "Method-list order is the lesson: local first bypasses TACACS, while no fallback can lock out the lab.",
     "A reachable server with a bad key behaves differently from an unreachable server; inspect server status and debug output.",
     "Keep secrets as placeholders in curriculum content and lab configs."
-  ]
+  ],
+  "learner": {
+    "title": "Set up TACACS+ login with local fallback"
+  }
 }

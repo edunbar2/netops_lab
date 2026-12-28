@@ -97,5 +97,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Build campus OSPF, VLANs, and WAN QoS policy"
+  }
 }

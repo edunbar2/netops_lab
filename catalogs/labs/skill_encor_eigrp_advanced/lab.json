@@ -103,5 +103,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Configure named EIGRP for HQ and branch routing"
+  }
 }

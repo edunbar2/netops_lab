@@ -109,5 +109,8 @@
   "coaching_notes": [
     "Source reachability can lag briefly after restart—recheck before concluding failure.",
     "Capture both source list and tracking output for complete evidence."
-  ]
+  ],
+  "learner": {
+    "title": "Restrict chrony to one time source and verify sync"
+  }
 }

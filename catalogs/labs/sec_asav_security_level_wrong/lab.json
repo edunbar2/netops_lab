@@ -91,5 +91,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Users can’t get to the web server in the DMZ”"
+  }
 }

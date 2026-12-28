@@ -2,7 +2,7 @@
 
 The learning site runs in a browser. A learner picks a track, reads a lesson, starts a lab, works in its consoles, and removes it from GNS3 again, all on one site. It is the start of release 0.5.0.
 
-So far the CCNA Foundations track has a path. Eleven of its labs have written steps: six on the path, starting with “My PC is plugged in, but nothing loads”, and five in extra practice. The others start in Challenge mode.
+Six tracks have a path: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations. Every lab is in a path or in a track’s extra practice. So far 31 of the 237 labs have written steps. The others start in Challenge mode.
 
 A learner can join several tracks under **My tracks** and leave them again. Starting a lab or finishing a lesson joins its track too. The home page leads with the track used last, and a lab that is in two tracks counts as done in both. Leaving a track keeps the progress.
 

@@ -50,8 +50,6 @@ show interfaces status err-disabled
 
 Et0/1, short for Ethernet0/1, is in the list. It’s the port to DESK_SW. The reason is “bpduguard”.
 
-About once a minute, SW1 may print a line about a “duplex mismatch”. It comes from the virtual devices and has nothing to do with this problem. Ignore it, and press Enter if you want a clean prompt.
-
 ### Why this matters
 
 Nobody typed a command to turn this port off, and the cable isn’t broken. The switch did it to protect the network, and it tells you why.

@@ -73,8 +73,6 @@ In the first list, MGMT_PC is on Et0/2, short for Ethernet0/2, in VLAN 99, and E
 
 The second command prints several short blocks. Find the one with the heading “Vlans allowed on trunk”. Et0/0 has 10,20,99 there.
 
-About once a minute, SW1 may print a line about a “duplex mismatch”. It comes from the virtual devices and has nothing to do with this problem. Ignore it, and press Enter if you want a clean prompt.
-
 ### Why this matters
 
 A trunk is a link that carries several VLANs over one cable. SW1 does its part for VLAN 99, so only R1 is left.

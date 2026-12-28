@@ -39,7 +39,9 @@ class _ConsoleHandler(socketserver.BaseRequestHandler):
         if typed:
             # Blank lines depend on timing: they are sent until a prompt appears.
             lines = [line for line in typed.decode("utf-8", "replace").split("\n") if line]
-            self.server.sessions.append(lines)
+            # Only Enter was pressed, to see whether the device still answers.
+            if lines:
+                self.server.sessions.append(lines)
         self.server.idle.set()
 
 
@@ -101,7 +103,9 @@ class FakeGns3Server:
         """
         self.catalog = catalog
         self.with_consoles = with_consoles or open_console is not None
-        self._open_console = open_console or (lambda _project_id, _name: FakeConsole(self._take_port()))
+        self._open_console = open_console or (
+            lambda _project_id, name: FakeConsole(self._take_port(), f"\r\n{name}# ".encode())
+        )
         self.requests: List[Dict[str, Any]] = []
         self.consoles: Dict[str, FakeConsole] = {}
         self._next_port = first_port

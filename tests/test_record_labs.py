@@ -1,6 +1,8 @@
 import contextlib
 import io
+import itertools
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -65,6 +67,56 @@ class RecordLabsTests(unittest.TestCase):
         self.assertIn("/ # ip route\ndefault via 192.168.10.1", recording)
         self.assertIn("SW1#show vlan brief\n", recording)
         self.assertIn("[problem] SW1 did not understand `show nonsense`", recording)
+
+    def record(self, labs, extra=(), wait=None):
+        """Record labs on the stand-in server. Return the exit code, what stayed, what was made and the text."""
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            FakeGns3Server(self.catalog, open_console=simulated_consoles()) as server,
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+            patch("netops_labs.labs.builder.push_cisco_configs", return_value=[]),
+            patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]),
+        ):
+            folder = Path(temporary)
+            for lab_id in labs:
+                topology = self.catalog["topologies"][self.catalog["scenarios"][lab_id]["topology"]]
+                device = next(iter(topology["nodes"]))
+                (folder / f"{lab_id}.txt").write_text(f"{device}> show clock\n", encoding="utf-8")
+            made = []
+            respond = server.respond
+
+            def watch(method, path, body):
+                if method == "POST" and path.endswith(("/nodes", "/links")):
+                    made.append(path.split("/")[3])
+                return respond(method, path, body)
+
+            server.respond = watch
+            arguments = [*labs, "--server", server.url, "--settle", "0", *extra]
+            arguments += ["--commands", temporary, "--out", str(folder / "out"), "--work", temporary]
+            with patch.object(record_labs.Recordings, "_wait", wait or record_labs.Recordings._wait):
+                exit_code = record_labs.main(arguments)
+            recorded = sorted(file.stem for file in (folder / "out").glob("*.txt"))
+            left = respond("GET", "/v2/projects", None)
+        return exit_code, left, made, recorded, printed.getvalue()
+
+    def test_several_labs_at_once_have_their_devices_made_one_lab_at_a_time(self):
+        labs = [LAB, "ccna_nf_interface_shutdown", "ccna_nf_mac_table_learning"]
+        exit_code, left, made, recorded, printed = self.record(labs)
+        # 1 means only that the pretend device doesn't know a command.
+        self.assertIn(exit_code, (0, 1), printed)
+        self.assertEqual((left, recorded), ([], sorted(labs)), printed)
+        # Each project's devices and links are made in one go.
+        self.assertEqual(len([key for key, _ in itertools.groupby(made)]), len(labs), made)
+
+    def test_stopping_removes_every_lab(self):
+        def interrupt(run, threads):
+            while len(run.names) < 2:
+                time.sleep(0.05)
+            raise KeyboardInterrupt
+
+        labs = [LAB, "ccna_nf_interface_shutdown"]
+        exit_code, left, _, _, printed = self.record(labs, ["--settle", "2"], interrupt)
+        self.assertEqual((exit_code, left), (2, []), printed)
 
 
 if __name__ == "__main__":

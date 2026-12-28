@@ -13,7 +13,7 @@ show interfaces trunk
 
 ### What you should see
 
-You can name the finished trunk on each switch and the ports that still need work.
+You can see the finished trunk on each switch and the ports that still need work.
 
 ## Create the VLANs
 

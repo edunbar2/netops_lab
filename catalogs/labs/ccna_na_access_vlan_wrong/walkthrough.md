@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Ask the PC to contact its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+Ask the PC to ping its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
 
 On USER_PC:
 
@@ -35,11 +35,11 @@ The address is 192.168.10.100/24 and the default route points to 192.168.10.1. B
 
 ### Why this matters
 
-Start at the device with the symptom. Once you know that the PC is fine, move on to the next device on the path, the switch.
+Start at the device with the symptom. Once you know the PC is set up correctly, move on to the next device on the path: the switch.
 
 ## Find the PC’s port on the switch
 
-List the ports on SW1. The switch has 32 ports, so the part after “|” keeps only the heading and the first four. Don’t put spaces around the second “|”. The Name column says what each one connects to.
+List the ports on SW1. The switch has 32 ports, so the part after “|” keeps only the heading and the first four ports. Don’t put spaces around the second “|”. The Name column says what each one connects to.
 
 On SW1:
 
@@ -49,7 +49,7 @@ show interfaces status | include Port|Et0/
 
 ### What you should see
 
-USER_PC is on Et0/1, short for Ethernet0/1. Its Vlan column says 99. In the next step, you’ll find out whether that’s right.
+USER_PC is on Et0/1, short for Ethernet0/1. Its Vlan column says 99. In the next step, you’ll check whether that’s the right VLAN.
 
 This virtual switch says “connected” for every port that is turned on, even without a cable. On a real switch, that word tells you that the cable and the device at the other end work.
 
@@ -59,7 +59,7 @@ A switch knows its ports by name, not by who uses them. With the name Et0/1, you
 
 ## Check which VLAN the port is in
 
-A VLAN splits one switch into separate networks. List them and find Et0/1.
+A VLAN (short for Virtual LAN) splits one switch into separate networks. List the VLANs and find Et0/1.
 
 On SW1:
 
@@ -69,11 +69,11 @@ show vlan brief
 
 ### What you should see
 
-Et0/1 is listed next to VLAN 99, MGMT. The user’s PC belongs in VLAN 10, USERS, and that row has no ports.
+Et0/1 is listed next to VLAN 99, MGMT. The user’s PC belongs in VLAN 10, USERS, but that row has no ports at all.
 
 ### Why this matters
 
-Devices in different VLANs can’t talk directly. The gateway 192.168.10.1 is in VLAN 10, so a PC in VLAN 99 can’t reach it.
+Devices in different VLANs can’t talk directly. The gateway 192.168.10.1 is in VLAN 10, so a PC in VLAN 99 cannot reach it.
 
 ## Move the port to the right VLAN
 
@@ -90,7 +90,7 @@ end
 
 ### What you should see
 
-The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A line that starts with %SYS-5-CONFIG_I only says that someone changed the configuration. You can ignore it.
+The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A message starting with %SYS-5-CONFIG_I only says that someone changed the configuration. You can safely ignore it.
 
 ### Why this matters
 

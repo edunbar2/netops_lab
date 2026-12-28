@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-The management tools run on MGMT_PC. Ask USER_PC to contact it. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+The management tools run on MGMT_PC. Try to ping it from USER_PC. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
 
 On USER_PC:
 
@@ -20,9 +20,9 @@ You now have a test that fails. When the same test works, you’re done.
 
 ## Check the first stop
 
-USER_PC is in VLAN 10 and MGMT_PC is in VLAN 99. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+USER_PC is in VLAN 10 and MGMT_PC is in VLAN 99. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when plugged into the same switch.
 
-Their traffic has to pass through a router. A PC sends all traffic for other networks to its gateway. For USER_PC, that’s router R1, at its address in VLAN 10.
+Their traffic has to pass through a router. A PC sends all traffic for other networks to its gateway. For USER_PC, that’s router R1 at its address in VLAN 10.
 
 On USER_PC:
 
@@ -36,7 +36,7 @@ Four replies and 0% packet loss.
 
 ### Why this matters
 
-USER_PC, its switch port and the cable from the switch to R1 all work. The problem is further along.
+USER_PC, its switch port, and the cable from the switch to R1 all work. The problem is further along the path.
 
 ## Check from the other side
 
@@ -54,7 +54,7 @@ ping -c 4 192.168.99.1
 
 ### Why this matters
 
-You have made the search much smaller. The problem is in VLAN 99: either on the way from MGMT_PC to R1, or on R1 itself.
+That narrows the search: the problem is in VLAN 99, either on the way from MGMT_PC to R1, or on R1 itself.
 
 ## Rule out the switch
 
@@ -75,7 +75,7 @@ The second command prints several short blocks. Find the one with the heading �
 
 ### Why this matters
 
-A trunk is a link that carries several VLANs over one cable. SW1 does its part for VLAN 99, so only R1 is left.
+A trunk is a link that carries several VLANs over one cable. SW1 carries VLAN 99 properly, so only R1 is left.
 
 ## Look at the router’s addresses
 
@@ -93,7 +93,7 @@ Ethernet0/0.10 has 192.168.10.1 and Ethernet0/0.20 has 192.168.20.1. There is no
 
 ### Why this matters
 
-This is the cause, and it breaks both directions. A router knows the networks that it has an address in. R1 has no address in VLAN 99, so when USER_PC’s traffic arrives, R1 doesn’t know where to send it. MGMT_PC is stuck too: its gateway should be 192.168.99.1, and no device has that address.
+This is the cause, and it breaks both directions. A router knows only the networks it has an address in. R1 has no address in VLAN 99, so when USER_PC’s traffic arrives, R1 doesn’t know where to send it. MGMT_PC is stuck too: its gateway should be 192.168.99.1, but no device has that address.
 
 ## See how a working one is set up
 
@@ -107,7 +107,7 @@ show running-config interface Ethernet0/0.10
 
 ### What you should see
 
-Two lines matter. “encapsulation dot1Q 10” says that this part handles VLAN 10. SW1 adds a small label with the VLAN number to the traffic, called a tag, and R1 reads it. “ip address 192.168.10.1 255.255.255.0” is the gateway address for that VLAN.
+Two lines matter. “encapsulation dot1Q 10” says that this part handles VLAN 10. SW1 adds a small label with the VLAN number to the traffic, called a tag, and R1 reads that tag. The second line, “ip address 192.168.10.1 255.255.255.0”, is the gateway address for that VLAN.
 
 ### Why this matters
 
@@ -115,7 +115,7 @@ Copying a pattern that works on the same device is quicker and safer than writin
 
 ## Add the missing subinterface
 
-Create the same thing for VLAN 99. If you type the name of a subinterface that doesn’t exist yet, the router creates it. So check the number before you press Enter: it’s 0/0.99.
+Create the same thing for VLAN 99. If you type the name of a subinterface that doesn’t exist yet, the router creates it automatically. Check the number before you press Enter: it’s 0/0.99.
 
 On R1:
 
@@ -134,7 +134,7 @@ The prompt changes to R1(config-subif)# while you are on the subinterface, then 
 
 ### Why this matters
 
-The order counts. Type the “encapsulation” line before the “ip address” line. The router refuses an address on a subinterface that has no VLAN yet.
+The order counts. Type the “encapsulation” line before the “ip address” line. The router refuses an address on a subinterface until you assign its VLAN.
 
 ## Check the router again
 

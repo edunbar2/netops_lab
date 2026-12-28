@@ -16,7 +16,8 @@ Configuring routers and switches one box at a time works in a small office. Acro
 - **Catalyst SD-WAN Manager** (vManage): the dashboard for templates, policies, and monitoring.
 - **Catalyst SD-WAN Controller** (vSmart): the control plane sharing routes and policy rules.
 - **Catalyst SD-WAN Validator** (vBond): the orchestrator that authenticates devices and introduces them to Manager and Controllers.
-- **WAN Edge routers** sit at each site and carry data plane traffic.
+
+At each site, **WAN Edge routers** carry the data plane traffic.
 
 ```networks
 title: Controller-based roles across WAN and campus

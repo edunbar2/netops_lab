@@ -18,7 +18,7 @@ configMapGenerator:
 images:
   - name: netops-labs
     # The tag that you gave the image when you built it.
-    newTag: "5.0.0"
+    newTag: "0.4.1"
     # Where the cluster finds it. Leave this out for an image that is loaded onto the nodes by hand.
     # newName: registry.example.com/netops-labs
 

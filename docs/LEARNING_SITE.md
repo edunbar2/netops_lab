@@ -1,8 +1,8 @@
 # The learning site
 
-The learning site runs in a browser. A learner picks a track, reads a lesson, starts a lab, works in its consoles, and removes it from GNS3 again, all on one site. It is the start of release 5.0.
+The learning site runs in a browser. A learner picks a track, reads a lesson, starts a lab, works in its consoles, and removes it from GNS3 again, all on one site. It is the start of release 0.5.0.
 
-So far the CCNA Foundations track has a path. Six of its labs have written steps, starting with “My PC is plugged in, but nothing loads”. The others start in Challenge mode.
+So far the CCNA Foundations track has a path. Eleven of its labs have written steps: six on the path, starting with “My PC is plugged in, but nothing loads”, and five in extra practice. The others start in Challenge mode.
 
 ## Start it
 

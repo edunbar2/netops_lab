@@ -13,9 +13,9 @@ NetOps Labs uses strict `major.minor.patch` versioning and develops every releas
 
 Recommended branch names:
 
-- `patch/v4.0.1-short-topic`
-- `minor/v4.1.0-short-topic`
-- `major/v5.0.0-short-topic`
+- `patch/v0.4.2-short-topic`
+- `minor/v0.5.0-short-topic`
+- `major/v1.0.0-short-topic`
 
 Assistant-generated branches may use the local `codex/` prefix when the branch name still clearly identifies the target release and purpose.
 

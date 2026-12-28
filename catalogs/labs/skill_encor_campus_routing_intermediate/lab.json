@@ -13,9 +13,9 @@
   "symptom": "Build a working campus/WAN edge from partial starter configs.",
   "requirements": [
     "Configure OSPF between distribution and WAN routers.",
-    "Configure the access layer with data, voice, video, and management VLAN behavior.",
+    "Configure the access layer: USER_PC in VLAN 10, VIDEO_ENDPOINT in VLAN 30, and the port to IP_PHONE as a trunk that carries VLAN 10 untagged and VLAN 20 tagged.",
     "Configure a WAN QoS policy that gives EF voice strict priority.",
-    "Preserve appropriate trust boundaries for phone/video/user ports.",
+    "Set the trust boundary on DIST1, with an input policy on the subinterface of each VLAN: keep EF from voice and AF41 from video, and set everything else to DSCP 0.",
     "Verify routing, basic reachability, and QoS policy attachment."
   ],
   "faults": [
@@ -29,7 +29,6 @@
     "show ip ospf neighbor",
     "show ip route",
     "show policy-map interface",
-    "show mls qos interface",
     "show interfaces trunk"
   ],
   "curriculum_track": "ENCOR",
@@ -40,8 +39,8 @@
   "prerequisites": [],
   "hints": [
     "There are two separate jobs here. Do the routing between DIST1, DIST2 and WAN1 first, and the quality settings after it, because QoS can only be tested when traffic flows.",
-    "Use “show ip ospf neighbor” on each router to prove the first job. For the second, “show policy-map interface” on DIST1 must list your policy. “show vlan brief” on ACCESS1 must show the port to USER_PC in the data VLAN, the port to VIDEO_ENDPOINT in the video VLAN, and the port to IP_PHONE in both data and voice.",
-    "Think of QoS as a chain: trust the mark at the access port, keep it on the uplink, and use it for the queue at the WAN. If one part is missing, voice gets no advantage."
+    "Use “show ip ospf neighbor” on each router to prove the first job. For the second, “show policy-map interface” on DIST1 must list your policies. On ACCESS1, “show vlan brief” must show the port to USER_PC in the data VLAN and the port to VIDEO_ENDPOINT in the video VLAN, and “show interfaces trunk” must list the port to IP_PHONE.",
+    "Think of QoS as a chain: check the mark where the traffic enters the first router, keep it from there on, and use it for the queue at the WAN. If one part is missing, voice gets no advantage."
   ],
   "expected_results": [
     "All stated requirements are configured.",
@@ -55,7 +54,6 @@
       "show ip ospf neighbor",
       "show ip route",
       "show policy-map interface",
-      "show mls qos interface",
       "show interfaces trunk"
     ]
   },

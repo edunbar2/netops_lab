@@ -4,7 +4,7 @@
       "device": "EDGE1",
       "action": "set",
       "path": "vars.extra_config.2",
-      "value": "ip http authentication local\nrestconf\nnetconf-yang"
+      "value": "no ip http secure-server\nip http authentication local\nrestconf\nnetconf-yang"
     }
   ]
 }

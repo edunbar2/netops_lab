@@ -31,6 +31,19 @@ class RenderedConfigTests(unittest.TestCase):
                 for device, config in configs.items():
                     self.assertIsNone(re.search(r"^!\S", config, re.MULTILINE), f"{scenario_id} {device}")
 
+    def test_restconf_runs_only_where_the_image_has_it(self):
+        for scenario_id in ("auto_workflow_restconf_http_disabled", "auto_workflow_netconf_no_session"):
+            topology = self.catalog["topologies"][self.catalog["scenarios"][scenario_id]["topology"]]
+            self.assertEqual(topology["nodes"]["EDGE1"]["template"], "cat8000v")
+            self.assertIn("\nrestconf\nnetconf-yang\n", self.labs[scenario_id][1]["EDGE1"])
+        # The image turns the HTTPS server on by itself, so the fault has to turn it off.
+        start = self.labs["auto_workflow_restconf_http_disabled"][0]["EDGE1"]
+        self.assertIn("\nno ip http secure-server\n", start)
+        start, finished = (states["EDGE1"] for states in self.labs["auto_workflow_netconf_no_session"])
+        self.assertIn("\n deny tcp any any eq 830\n", start)
+        self.assertIn("\n ip access-group MGMT-IN in\n", start)
+        self.assertNotIn("MGMT-IN", finished)
+
     def test_cef_is_on_for_iol3_only_and_off_in_the_vti_lab(self):
         for scenario_id, scenario in self.catalog["scenarios"].items():
             nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]

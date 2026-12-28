@@ -55,6 +55,7 @@ class ValidateCatalogTests(unittest.TestCase):
 
     def track_catalog(self):
         data = self.minimal_catalog()
+        data["scenarios"]["good"]["learner"] = {"title": "My PC is offline"}
         data["scenarios"]["other"] = {**data["scenarios"]["good"], "title": "Another Check"}
         data["tracks"] = {
             "ccna-foundations": {
@@ -75,6 +76,12 @@ class ValidateCatalogTests(unittest.TestCase):
         data["tracks"]["ccna-foundations"]["extra_practice"] = []
         errors = [(issue.path, issue.message) for issue in self.validate(data).errors]
         self.assertEqual(errors, [("scenarios.other", "The lab has no place in any track.")])
+
+    def test_a_lab_in_a_track_needs_a_learner_title(self):
+        data = self.track_catalog()
+        data["scenarios"]["other"]["learner"] = {}
+        errors = [(issue.path, issue.message) for issue in self.validate(data).errors]
+        self.assertEqual(errors, [("scenarios.other.learner", "A lab in a track needs a learner title.")])
 
     def test_a_module_needs_a_goal(self):
         data = self.track_catalog()

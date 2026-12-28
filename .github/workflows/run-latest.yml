@@ -22,6 +22,9 @@ on:
       - web/package-lock.json
       - .github/workflows/run-latest.yml
 
+permissions:
+  contents: read
+
 jobs:
   run-latest-on-a-mac:
     runs-on: macos-latest

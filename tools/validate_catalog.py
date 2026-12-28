@@ -329,7 +329,6 @@ class CatalogValidator:
         tracks = self.catalog.get("tracks", {})
         lessons = self.catalog.get("lessons", {})
         placed: set[str] = set()
-        untitled: set[str] = set()
         for track_id, track in tracks.items():
             path = f"tracks.{track_id}"
             for field_name in ("name", "summary", "color"):
@@ -353,11 +352,10 @@ class CatalogValidator:
                     self.report.add("error", path, f"The {kind} '{item_id}' is listed twice.")
                 elif kind == "lab":
                     placed.add(item_id)
-                    if not self.scenarios[item_id].get("learner"):
-                        untitled.add(item_id)
+                    if not (self.scenarios[item_id].get("learner") or {}).get("title"):
+                        # Without one the site shows the catalog title, which often names the fault.
+                        self.report.add("error", f"scenarios.{item_id}.learner", "A lab in a track needs a learner title.")
                 seen.add(item_id)
-        # The site shows the catalog title of these labs, which often names the fault.
-        self.report.stats["track_labs_without_learner_title"] = len(untitled)
         if placed:
             for lab_id, lab in self.scenarios.items():
                 if lab_id not in placed and not is_legacy_scenario(lab_id, lab):

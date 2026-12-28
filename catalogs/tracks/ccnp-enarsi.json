@@ -146,6 +146,9 @@
         },
         {
           "lab": "virt_gre_recursive_routing"
+        },
+        {
+          "lesson": "what-mpls-does-for-a-provider"
         }
       ]
     },

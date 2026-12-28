@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Diagram } from '#lib/api.ts';
-  import { placeDevices, placePort } from '#lib/diagram.ts';
+  import { placeDevices, placePort, TALL } from '#lib/diagram.ts';
   import DeviceIcon from './DeviceIcon.svelte';
 
   interface Props {
@@ -13,12 +13,15 @@
   let { diagram, selected, onselect }: Props = $props();
 
   const placed = $derived(placeDevices(diagram));
-  const SMALLEST = 0.7;
+  const SMALLEST = 0.55;
+  const tall = $derived(!!onselect && placed.rows >= TALL);
   const crowded = $derived(diagram.devices.length > 6);
   // The room between neighbors that leaves their port names clear of both boxes.
   const needed = $derived({
-    width: ((placed.columns - 1) * (crowded ? 150 : 180)) / 0.76,
-    height: ((placed.rows - 1) * (crowded ? 84 : 116)) / 0.64
+    width: ((placed.columns - 1) * (crowded || tall ? 150 : 180)) / 0.76,
+    height: tall
+      ? ((placed.rows - 1) * 52) / 0.76
+      : ((placed.rows - 1) * (crowded ? 84 : 116)) / 0.64
   });
   let panelWidth = $state(0);
   let panelHeight = $state(0);
@@ -35,7 +38,11 @@
   });
   const ports = $derived(
     placed.cables.flatMap(({ a, b, a_port, b_port }) => {
-      const box = crowded ? { width: 84, height: 58 } : { width: 112, height: 84 };
+      const box = tall
+        ? { width: 112, height: 34 }
+        : crowded
+          ? { width: 84, height: 58 }
+          : { width: 112, height: 84 };
       return [
         ...(a_port ? [placePort(a, b, a_port, canvas, box, -1)] : []),
         ...(b_port ? [placePort(b, a, b_port, canvas, box, 1)] : [])
@@ -48,7 +55,7 @@
 </script>
 
 <div
-  class={['diagram', { picture: !onselect, crowded }]}
+  class={['diagram', { picture: !onselect, crowded, tall }]}
   role={onselect ? 'group' : 'img'}
   aria-label={description}
   bind:clientWidth={panelWidth}
@@ -150,6 +157,22 @@
     height: 22px;
   }
   .crowded .port {
+    font-size: 11px;
+  }
+  .tall .device {
+    flex-direction: row;
+    gap: 5px;
+    width: auto;
+    min-height: 34px;
+    padding: 3px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tall .device :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .tall .port {
     font-size: 11px;
   }
   /* On the dark banner of the home page. */

@@ -19,6 +19,9 @@ function lineUp(values: number[]) {
   return { of: (value: number) => places.get(value)!, count: place + 1 };
 }
 
+/** From this many rows on, the devices are drawn flat, so that the lab still fits its panel. */
+export const TALL = 4;
+
 /** Catalog positions this close are one row or column. */
 const SAME_PLACE = 60;
 
@@ -60,7 +63,7 @@ export function placeDevices({ devices, links }: Diagram) {
     return { device, column, row };
   });
   for (const { device, column, row } of cells) {
-    placed.push({ ...device, left: spread(column, across.count, 12, 88), top: spread(row, rows, 18, 82) });
+    placed.push({ ...device, left: spread(column, across.count, 12, 88), top: rows < TALL ? spread(row, rows, 18, 82) : spread(row, rows, 12, 88) });
   }
 
   const byName = new Map(placed.map((device) => [device.name, device]));

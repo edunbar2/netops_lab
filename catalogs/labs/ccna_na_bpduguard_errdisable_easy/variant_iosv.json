@@ -5,7 +5,7 @@
     {
       "device": "SW1",
       "fault": "BPDU Guard and PortFast are enabled on Gi0/1, which now connects to an approved switch. That switch sends BPDUs, so SW1 err-disabled the port.",
-      "fix": "On Gi0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 30 seconds before the final ping."
+      "fix": "On Gi0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 45 seconds before the final ping."
     }
   ],
   "verification": [
@@ -15,7 +15,7 @@
   ],
   "answer_key": {
     "root_cause": "BPDU Guard and PortFast are enabled on Gi0/1, which now connects to an approved switch. That switch sends BPDUs, so SW1 err-disabled the port.",
-    "fix_summary": "On Gi0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 30 seconds before the final ping.",
+    "fix_summary": "On Gi0/1, enter no spanning-tree bpduguard enable and no spanning-tree portfast, then shutdown and no shutdown. Wait about 45 seconds before the final ping.",
     "verification": [
       "show interfaces status err-disabled",
       "show running-config interface Gi0/1",

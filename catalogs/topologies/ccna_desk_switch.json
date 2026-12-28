@@ -35,7 +35,7 @@
       }
     },
     "SW1": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "switch",
       "device_os": "ios",
       "push_config": true,
@@ -96,7 +96,7 @@
       }
     },
     "DESK_SW": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "switch",
       "device_os": "ios",
       "push_config": true,
@@ -130,7 +130,9 @@
           }
         ],
         "port_channels": [],
-        "extra_config": []
+        "extra_config": [
+          "spanning-tree vlan 10 priority 4096"
+        ]
       }
     },
     "PC1": {

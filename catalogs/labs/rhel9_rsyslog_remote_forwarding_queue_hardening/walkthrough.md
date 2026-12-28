@@ -110,7 +110,7 @@ Files that start with lab_forward exist.
 
 ## Restore the collector
 
-Start the listener again and wait for the retry.
+Start the listener again, wait about 30 seconds for the retry, and then run grep.
 
 On COLLECTOR:
 

@@ -237,7 +237,7 @@ Rules:
 - Preserve exact template_id values.
 - Include useful QEMU, IOU/IOL, Docker, VPCS, NAT, Cloud, and Ethernet switch templates.
 - Omit disk/image/RAM/CPU details unless needed as notes.
-- Use stable lowercase keys: iosv, iosvl2, iol3, iol2, csr1000v, cat8000v, asav, nxosv9000, alpine, rhel9, vpcs, nat, cloud, ethernet_switch.
+- Use stable lowercase keys: iosv, iosvl2, iol3, iol2_64, iol2, csr1000v, cat8000v, asav, nxosv9000, alpine, rhel9, vpcs, nat, cloud, ethernet_switch.
 - Add a role field using the recommended role names from this guide.
 - Mark license-dependent or environment-dependent templates with `"optional": true` only if they are not guaranteed to be available.
 - Return valid JSON only.

@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-The two PCs belong to different departments. Ask USER_PC to contact MGMT_PC. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+The two PCs belong to different departments. Try to ping MGMT_PC from USER_PC. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
 
 On USER_PC:
 
@@ -20,9 +20,9 @@ You now have a test that fails. When the same test works, you’re done.
 
 ## Find out how far each PC gets
 
-The two PCs are in different VLANs. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+The two PCs are in different VLANs. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when plugged into the same switch.
 
-To reach another network, a PC first sends its traffic to its gateway. That’s the router R1, which has one address in each VLAN. Check whether each PC gets that far.
+To reach another network, a PC first sends its traffic to its gateway. That’s the router R1, which has an address in each VLAN. Check whether each PC gets that far.
 
 On USER_PC:
 
@@ -42,7 +42,7 @@ ping -c 4 192.168.99.1
 
 ### Why this matters
 
-Two PCs rarely break at the same moment. When several users fail together, look for something they share. Here that’s the switch SW1, the router R1 and the cable between them.
+Two PCs rarely break at the same moment. When several users fail together, look for something they share. Here that’s the switch SW1, the router R1, and the cable between them.
 
 ## Look at the ports on the switch
 
@@ -62,7 +62,7 @@ Now look at Et0/0, the port to R1. Its Vlan column says 10. For a port that carr
 
 ### Why this matters
 
-An access port belongs to one VLAN and is meant for a single device, such as a PC. A trunk carries many VLANs over one cable. The port to R1 has to be a trunk, because R1 is the gateway for every VLAN.
+An access port belongs to one VLAN and is meant for a single device, such as a PC. A trunk carries many VLANs over one cable. The port to R1 has to be a trunk, because R1 is the gateway for each VLAN.
 
 ## Make sure that there is no trunk
 
@@ -104,7 +104,7 @@ Now you can see why both PCs fail. The port to R1 is an access port in VLAN 10. 
 
 ## Turn the port into a trunk
 
-Choose the port to R1 and change it. The first “switchport” line picks the standard way to write tags, called 802.1Q or dot1q. The second makes the port a trunk. The third lists the VLANs that may use the trunk. Type the numbers without spaces.
+Choose the port to R1 and change it. The first “switchport” line picks the standard way to write tags, called 802.1Q or dot1q. The second makes the port a trunk. The third lists the VLANs that may use the trunk. Type the numbers with commas and no spaces.
 
 On SW1:
 

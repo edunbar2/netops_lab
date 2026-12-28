@@ -24,10 +24,10 @@ A first version of [the learning site](LEARNING_SITE.md) works: six labs can be 
 | Step | Today on the site | Missing |
 | --- | --- | --- |
 | Pick a track | CCNA Foundations opens as an ordered path of six modules | Paths for the other four existing tracks, and all content for the five new ones |
-| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice | A way to browse and search all 238 labs. The command line can list them |
+| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice | A way to browse and search all 237 labs. The command line can list them |
 | Read a lesson | One lesson, with quick questions | Seven of the eight planned CCNA lessons, and lessons for the other tracks |
 | Build the lab | One Start button, with progress for each device | Faster starts |
-| Follow the steps | 31 of the 238 labs have their own steps, but only 6 of the 55 on the CCNA path. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
+| Follow the steps | 31 of the 237 labs have their own steps, but only 6 of the 55 on the CCNA path. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
 | Use the consoles | Live terminals, a clickable diagram, and commands to copy or send | The ASAv firewall's screen |
 | Check the work | Nothing automatic | Pass or fail for each lab |
 | Clean up | Finish saves notes and removes the lab from GNS3 | Reset without finishing |
@@ -53,7 +53,7 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 - **Interface:** a new design, built around learning paths. A home page resumes where the learner left off, and track pages and lessons are easy to read. It has light and dark themes, keyboard access, and layouts for laptop and tablet widths. The page designs were approved on December 27, 2026.
 - **Front end:** SvelteKit, talking to a Python service that reuses the existing lab-building code.
 - **Servers:** the app keeps a list of GNS3 servers and records where each lab runs. It uses one at first, but never assumes there is only one.
-- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a mix of lessons and labs, estimated times and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 238 labs, so the other 64 need a place in a path or in an "extra practice" list.
+- **Guided tracks:** each track opens as a path instead of a filtered list. Modules come in order, each with a short introduction, its goals, a mix of lessons and labs, estimated times and a clear next step. Search across all labs stays. The nine study plans are the starting point. They cover 174 of the 237 labs, so the other 63 need a place in a path or in an "extra practice" list.
 - **Lessons without a lab:** introductory ideas such as IP addressing and VLANs get a lesson page of their own. Each sits just before the first lab that needs it and ends with a few quick questions. Labs link back to the lesson instead of repeating it. Lessons need no devices on the server, and they get the same writing review as walkthroughs.
 - **Lab page:** one Start button, steps beside a real terminal, the ASAv screen in the page, reset, and a Finish button that saves notes and removes the lab from GNS3.
 - **Two ways to take a lab:** Guided explains every step. Challenge gives hints that open one at a time, with the full walkthrough at the end.
@@ -75,7 +75,7 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 
 ## 5.1 Checked work and progress
 
-- **Check My Work:** reads the devices and explains what still fails without giving the answer away. The catalog describes expected results in sentences, so each lab needs checks the app can run. Checks test the outcome, such as a route or a ping, so that any valid solution passes.
+- **Check My Work:** reads the devices and explains what still fails without giving the answer away. The catalog describes expected results in sentences, so each lab needs [checks the app can run](LAB_CHECKS.md). Checks test the outcome, such as a route or a ping, so that any valid solution passes.
 - **Progress:** kept for each track, with a suggested next lab.
 - **Checkpoints:** undo a mistake or reset one device without rebuilding the lab. GNS3's own snapshots need the whole lab stopped first, so checkpoints save and restore device configurations instead.
 - **Skill check:** a short test lab for each track that suggests where to start.
@@ -93,11 +93,11 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 
 Every existing walkthrough, lab and lesson is finished and verified before any student gets access.
 
-**Scope:** the 238 labs in the five existing tracks, and the lessons those tracks need. The new foundation tracks are not part of it, because they belong to 5.3 and later.
+**Scope:** the 237 labs in the five existing tracks, and the lessons those tracks need. The new foundation tracks are not part of it, because they belong to 5.3 and later.
 
 **Done when:**
 
-- Each of the 238 labs meets every point under "A lab is done when" below, including both reviews and automatic checks. A lab that isn't worth finishing is removed, if the maintainer agrees.
+- Each of the 237 labs meets every point under "A lab is done when" below, including both reviews and automatic checks. A lab that isn't worth finishing is removed, if the maintainer agrees.
 - Each existing track has a written list of the lessons it needs. All of them are written, have quick questions and have passed the writing review.
 - Each track has been taken on the site from its first item to its last, in order, on a real server.
 - A report lists every lab and lesson with what it still lacks, and shows nothing missing.
@@ -135,7 +135,7 @@ Build, change and save any topology in NetOps Labs, and turn one into a lab.
 
 ## Lab content, alongside every release
 
-Every lab should walk the student through all the steps it takes, in plain language. Today 26 of the 238 distinct labs have their own steps, and most of those have not had both reviews.
+Every lab should walk the student through all the steps it takes, in plain language. Today 26 of the 237 distinct labs have their own steps, and most of those have not had both reviews.
 
 - **Modular labs:** each lab has its own folder with its description, walkthrough, starting and finished configuration, and later its checks. Topologies, lessons and track paths are separate files. Adding a lab should need no change to the app's code.
 - **Full walkthroughs:** each step says what to do, why, on which device, which commands to use and what the student should see. Troubleshooting labs walk through the diagnosis as well as the fix. New tracks are written this way from the start. Existing labs are rewritten track by track, starting with CCNA Foundations.

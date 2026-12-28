@@ -24,7 +24,7 @@ A first version of [the learning site](LEARNING_SITE.md) works: eleven labs on i
 | Step | Today on the site | Missing |
 | --- | --- | --- |
 | Pick a track | Six ordered paths: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations | All content for the five new tracks |
-| Choose a lab | Each path shows what comes next. Of the 237 labs, 199 are in a path and the other 38 are extra practice. A search page finds any of them | Titles that don't give away the fault, for 107 labs |
+| Choose a lab | Each path shows what comes next. Of the 237 labs, 199 are in a path and the other 38 are extra practice. A search page finds any of them | Titles that don't give away the fault, for the labs that still have old ones |
 | Read a lesson | Four CCNA lessons, with quick questions | The rest of the CCNA lessons, and the [47 lessons](LESSON_PLAN.md) for the other tracks |
 | Build the lab | One Start button, with progress for each device | Faster starts |
 | Follow the steps | 31 of the 237 labs have their own steps, but only 6 of the 55 on the CCNA path, plus the 5 extra practice labs. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |

@@ -25,7 +25,7 @@ from netops_labs.consoles.endpoints import (
     shell_is_ready,
 )
 from netops_labs.consoles.rejections import find_rejected_commands
-from netops_labs.consoles.telnet import TelnetPushError
+from netops_labs.consoles.telnet import TelnetPushError, run_on_console
 
 RHEL9 = {"default_username": "cloud-user", "default_password": "redhat"}
 REJECTION = "               ^\r\n% Invalid input detected at '^' marker.\r\n\r\n"
@@ -321,6 +321,36 @@ class LostConfigTests(unittest.TestCase):
         reader = Mock(read=silence, at_eof=lambda: False)
         with self.assertRaisesRegex(TelnetPushError, "Its prompt did not come back"):
             asyncio.run(cisco.read_until_finished(reader, Mock(drain=AsyncMock()), timeout=1))
+
+    def test_a_stuck_console_is_given_up(self):
+        async def stuck_and_polite():
+            await asyncio.sleep(60)
+
+        async def stuck_and_deaf():
+            time.sleep(6)  # Nothing can cancel this.
+
+        for work in (stuck_and_polite, stuck_and_deaf):
+            with self.subTest(work.__name__):
+                started = time.monotonic()
+                with self.assertRaisesRegex(TelnetPushError, "The console was stuck"):
+                    run_on_console(work(), 0.5, grace=0.5)
+                self.assertLess(time.monotonic() - started, 4)
+
+    def test_a_console_that_takes_no_more_input_does_not_stop_the_build(self):
+        original = cisco.write_line
+
+        async def write_line(writer, line, delay=0.1):
+            if line == "ip domain name lab.local":
+                await asyncio.sleep(60)
+            await original(writer, line, delay)
+
+        limits = {"seconds_to_type": lambda _config: -60, "SECONDS_TO_FINISH": 0}  # Leaves the 5 seconds of push().
+        with self.switch() as console, mock.patch.multiple(cisco, write_line=write_line, **limits):
+            problems = self.push(SW1=console)
+        self.assertEqual(
+            problems, ["SW1: the config was not pushed completely. The console was stuck, so it was given up"]
+        )
+        self.assertIn("configure terminal", self.logs["SW1_push.log"])
 
     def test_a_device_without_a_console_is_reported(self):
         self.assertIn("no console port", self.push(SW1=None)[0])

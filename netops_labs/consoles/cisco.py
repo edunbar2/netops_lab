@@ -14,6 +14,7 @@ from netops_labs.consoles.telnet import (
     read_some,
     require_telnetlib3,
     resolve_console_host,
+    run_on_console,
     telnetlib3,
     wait_for_console_port,
     write_line,
@@ -25,6 +26,7 @@ from netops_labs.labs.progress import ProgressReporter
 DIALOG_RETRY_SECONDS = 30
 QUIET_SECONDS = 3  # Press Enter again after the console has said nothing for this long.
 NUDGE_SECONDS = 15  # ... or after this long, if log messages keep arriving.
+SECONDS_TO_FINISH = 180  # For the device to work through its config, after everything is typed.
 
 SETUP_DIALOGS = (
     ("would you like to enter the initial configuration dialog", "no"),
@@ -98,7 +100,7 @@ def raise_if_restarted(text: str) -> None:
         raise TelnetPushError(f"It crashed or restarted. Its console said: {sign.group()}")
 
 
-async def read_until_finished(reader: Any, writer: Any, timeout: int = 180) -> str:
+async def read_until_finished(reader: Any, writer: Any, timeout: int = SECONDS_TO_FINISH) -> str:
     """Read until the device has worked through everything typed so far and shows its prompt again."""
     deadline = time.time() + timeout
     buffer = ""
@@ -149,6 +151,11 @@ async def find_lost_config(host: str, port: int, name: str, timeout: int = 60) -
     return "it no longer answers on its console"
 
 
+def seconds_to_type(config_text: str) -> float:
+    """Return a generous estimate, for a console that is slow to take each line."""
+    return 0.5 * len(config_text.splitlines())
+
+
 async def push_ios_config_to_console(
     host: str, port: int, hostname: str, config_text: str, chunk_lines: int = 15, login_timeout: int = 240
 ) -> str:
@@ -183,6 +190,8 @@ async def push_ios_config_to_console(
     except TelnetPushError as exc:
         exc.console_log = "".join(log) + exc.console_log
         raise
+    except asyncio.CancelledError as exc:
+        raise TelnetPushError("The console was stuck, so it was given up", "".join(log)) from exc
     finally:
         writer.close()
     return "".join(log)
@@ -245,7 +254,10 @@ def push_cisco_configs(
         progress.device(device, "configuring")
         try:
             wait_for_console_port(host, port, timeout)
-            log = asyncio.run(push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout))
+            log = run_on_console(
+                push_ios_config_to_console(host, port, device, configs[device], login_timeout=timeout),
+                timeout + seconds_to_type(configs[device]) + SECONDS_TO_FINISH + 60,
+            )
         except (TelnetPushError, OSError) as exc:
             print(f"Config push to {device} failed: {exc}")
             console_log = getattr(exc, "console_log", "")
@@ -270,8 +282,8 @@ def push_cisco_configs(
         if not name:
             continue
         try:
-            lost = asyncio.run(find_lost_config(host, port, name.group(1)))
-        except OSError as exc:
+            lost = run_on_console(find_lost_config(host, port, name.group(1)), 90)
+        except (TelnetPushError, OSError) as exc:
             lost = f"its console can't be reached any more. {exc}"
         if lost:
             print(f"{device} has a problem: {lost}")

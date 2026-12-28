@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-import asyncio
 from pathlib import Path
 from typing import Any, Dict
 
 from netops_labs.consoles.cisco import run_ios_commands_on_console, should_push_node
-from netops_labs.consoles.telnet import require_telnetlib3, resolve_console_host, wait_for_console_port
+from netops_labs.consoles.telnet import (
+    require_telnetlib3,
+    resolve_console_host,
+    run_on_console,
+    wait_for_console_port,
+)
 
 
 def collect_verification(
@@ -42,5 +46,5 @@ def collect_verification(
 
         print(f"Collecting verification from {device}")
         wait_for_console_port(host, port, timeout)
-        output = asyncio.run(run_ios_commands_on_console(host, port, device, commands))
+        output = run_on_console(run_ios_commands_on_console(host, port, device, commands), 300 + 10 * len(commands))
         (verify_dir / f"{device}_verification.txt").write_text(output, encoding="utf-8", errors="ignore")

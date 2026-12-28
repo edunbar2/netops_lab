@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - A lesson on IP addresses
+
+- CCNA Foundations now starts with a short lesson, “What an IP address does”, with four quick questions. The two labs that follow it link back to it.
+
 ## Unreleased - SSH answers in the access list lab
 
 - The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.

@@ -12,6 +12,9 @@
       "goal": "Give devices the right addresses, and find out why two of them can’t talk.",
       "items": [
         {
+          "lesson": "what-an-ip-address-does"
+        },
+        {
           "lab": "ccna_nf_wrong_default_gateway"
         },
         {

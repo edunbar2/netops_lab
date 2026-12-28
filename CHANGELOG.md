@@ -1,6 +1,8 @@
 # Changelog
 
-## 4.1.0 - Reliable labs
+## 0.4.1 - Reliable labs
+
+Version numbers restart with this release, because no earlier version was tagged. Entries below this one keep the numbers they had.
 
 Labs that could not work as described are repaired, the guided build labs were followed on a real GNS3 server, and the first part of the learning site is in. The desktop app is removed.
 
@@ -18,7 +20,7 @@ Before you upgrade:
 
 ### The learning site
 
-- A site for the browser, the start of release 5.0: the CCNA Foundations track, lessons, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`.
+- A site for the browser, the start of release 0.5.0: the CCNA Foundations track, lessons, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`.
 - The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
 - The track page marks the labs that have Guided steps and can show only those. In a lab without steps, the Guided button stays and says that they aren't written yet.
 - `tools/run_latest.sh` gets the newest version of the site, or a pull request, and runs it on a Mac or Linux computer.

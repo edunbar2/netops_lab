@@ -1,0 +1,25 @@
+# The commands of the walkthrough, then the ones it suggests to try.
+== See the problem for yourself
+USER_PC> ping -c 4 192.168.10.1
+== Check the PC's own settings
+USER_PC> ip addr show eth0
+USER_PC> ip route
+USER_PC> ip neigh
+== Find the PC's port on the switch
+SW1> show interfaces status | include Port|Et0/
+SW1> show running-config interface Ethernet0/1
+== Check which VLAN the port is in
+SW1> show vlan brief
+SW1> show interfaces Ethernet0/1 switchport
+SW1> show interfaces trunk
+== Move the port to the right VLAN
+SW1> configure terminal
+SW1> interface Ethernet0/1
+SW1> switchport access vlan 10
+SW1> end
+wait 10
+== Prove that it's fixed
+USER_PC> ping -c 4 192.168.10.1
+USER_PC> ip neigh
+SW1> show mac address-table
+MGMT_PC> ping -c 4 192.168.99.1

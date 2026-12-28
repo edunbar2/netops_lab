@@ -1,101 +1,26 @@
 # Changelog
 
-## Unreleased - 64-bit layer 2 switch
+## 0.4.1 - Reliable labs
 
-GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off the IOL2 switch.
+Version numbers restart with this release, because no earlier version was tagged. Entries below this one keep the numbers they had.
 
-- A new device template, IOL2-64 (`iol2_64`), is the default layer 2 switch. Add it to your GNS3 server before you build these labs; the settings are in the README.
-- The router-on-a-stick, small switched LAN, desk switch, security hardening, RHEL9 operations and dual-core campus networks use it. Port names do not change.
-- The two labs that need DHCP snooping, “DHCP Snooping Trust” and “DAI Without DHCP Snooping”, also run on an IOSvL2 switch, because the new image does not enforce snooping. Their ports are named Gi0/0 to Gi0/3, and the switch takes about 4 minutes to start.
-- The access edge, QoS and network assurance networks still use IOL2 for now.
-- The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
-- “Port Security Shutdown” now has a real violation: the port only allows the MAC address of another computer. Before, the port was simply shut down.
-- The BPDU Guard lab makes the small desk switch the spanning tree root. Without this, the new switch never disabled the port.
-- “Speed/Duplex Mismatch” runs on an IOSvL2 switch, because the new image has no speed setting. It no longer says that the PC is slow, which could not be felt.
-- The CCNA walkthroughs no longer mention duplex mismatch messages, which the new switch does not print.
+Labs that could not work as described are repaired, the guided build labs were followed on a real GNS3 server, and the first part of the learning site is in. The desktop app is removed.
 
-## Unreleased - Automation workflow network
+Before you upgrade:
 
-- IOL and IOSv have no RESTCONF or NETCONF, so the two labs about them use a Catalyst 8000V as EDGE1, in the new `automation_assurance_api_lab` topology. The other labs no longer send those commands.
-- The RESTCONF lab turns the HTTPS server off, because the Catalyst 8000V has it on by default. Learners see it as “The router refuses my API requests”.
-- The NETCONF lab blocks port 830 with an access list, because closing the VTY lines never affected NETCONF. It is renamed to "NETCONF Blocked by an Access List" (`auto_workflow_netconf_no_session`), and learners see it as “My script can’t connect to the router”.
-- Removed the IOSv copies of those two labs, which IOSv is not expected to support.
+- Add the IOL2-64 template to your GNS3 server. Some labs also need IOSvL2, Catalyst 8000V, NX-OSv or Rocky 9. The README lists the templates.
+- The storm control lab, and the IOSv copies of the RESTCONF and NETCONF workflow labs, are removed. The lab `auto_workflow_netconf_blocked_by_vty` is now `auto_workflow_netconf_no_session`. Anything saved under the old ids no longer matches.
+- Labs that were already built keep their old cabling and configuration. Build them again to get the repairs.
 
-## Unreleased - SSH answers in the access list lab
+### The desktop app is gone
 
-- The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.
-- The same for CORE1 in the lab where an access list blocks the administrator, so that SSH works once the list is fixed.
+- The Qt and Tk windows are removed, with their launchers, requirements and symbol files. Lab folders that the app generated, and the settings files in `config/`, still work. Use the learning site or the command line.
+- `install/install.py` and `install/setup_environment.py` no longer take `--theme`, `--launch-gui` or `--legacy-tk`.
+- There are no Windows, macOS or Linux installers. GitHub Actions no longer builds them, and `tools/build_packages.py` is removed.
 
-## Unreleased - Slow-starting routers
+### The learning site
 
-- A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.
-
-## Unreleased - Search for a lab
-
-- The site has a search box in its header that opens a new page at `/search`. It lists the labs whose title, ticket, topic or tags start with every word you type, and can be narrowed by difficulty, kind and “Guided steps only”.
-- A result links to the lab and holds only what the site already shows: its title, how long it takes, its difficulty and kind, whether it has Guided steps, and the track and module it sits on. The topic, the tags, the ticket, the hints and the steps stay out of the answer, so Challenge mode keeps its secret.
-- The words and the filters stay in the address, so a reload or Back shows the same list again. `GET /api/search` serves it.
-
-## Unreleased - Discard a lab
-
-- A “Discard” button removes a lab from the server and keeps nothing from it: no notes, no result and no place in the steps. Earlier runs of the lab stay as they were.
-
-## Unreleased - Repairs to shared lab networks
-
-Several networks that many labs share had a mistake of their own, so their labs could not work as described.
-
-- Advanced routing: the core router no longer has a static route that hides the branch network. The branch networks reach OSPF only by redistribution, so the redistribution labs lose routes as they say. BGP passes the branch networks on to the provider. The summary now stands between two OSPF areas, so its mask has an effect.
-- ISP WAN: the two provider routers now pass on routes that the other one can use, so customers of different providers reach each other. The lab about an unreachable next hop now has that fault, instead of a session that never starts.
-- VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
-- The Challenge hints of three labs match their repaired faults: the unreachable BGP next hop, the missing VRF route leak and the duplicate RD.
-- Security hardening: the servers and the management PC have a cable to their gateway. In the two labs about the USER_TO_SERVER access list, the finished state applies the list where users enter. The ticket of the wrong-direction lab now says what a learner sees.
-- Two labs had a fault that newer IOS removes by itself: it adds the word `subnets` to `redistribute`. “Redistribution Missing Subnets” is now “Branch Networks Missing From OSPF”, and “OSPF Redistribution Missing Subnets” is now “Static Route Not Learned by Neighbors”.
-- The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
-
-## Unreleased - Build labs that can be followed
-
-Found by following the written steps on a real GNS3 server:
-
-- The steps of all build labs say which command goes on which device. Pings on the Linux computers stop by themselves.
-- IP SLA lab: the probe has a threshold of 2000 ms. The router refused to start it, because the default threshold is higher than the timeout.
-- OSPF single-area lab: the first step pings only directly connected neighbors.
-- BGP local preference lab: the edges use timers of 10 and 30 seconds with the ISP routers, so a failover no longer takes up to three minutes.
-- ASAv static NAT lab: the test listener on DMZ_WEB keeps running after it goes to the background.
-- Golden baseline lab: it no longer asks to turn off HTTPS, which the switch image does not have.
-
-## Unreleased - Hints that help
-
-- Challenge mode has new hints for all 238 labs. The first one says where to look, the second names a command and what to notice in its output, and the third explains the idea. Most labs used to share the same three general sentences.
-- `tools/validate_catalog.py` refuses those general sentences, and labs that do not have three hints.
-- The site and the desktop app now read the same hints. Six labs had a second set for the site.
-
-## Unreleased - Five more CCNA walkthroughs
-
-- Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that cuts off the first (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).
-- The BPDU Guard lab started without a fault: its port was up and connected to a PC, which sends no BPDUs. It now has a second switch, in the new `ccna_desk_switch` topology, so SW1 really turns the port off.
-- The router in the lab about a missing subinterface really starts without it. It used to have one without a VLAN, and the router rejected its address.
-
-## Unreleased - Ports that are shut down stay down
-
-- The router and switch templates turned every port on, even one that the lab shuts down. So the lab about an interface that is down (`ccna_nf_interface_shutdown`) started without its fault, and so did the port that the port security lab turns off (`ccna_sec_port_security_shutdown_easy`).
-- Ports marked "unused" are now off in the labs on the `ccna_small_switched_lan` and `ccna_router_on_a_stick` topologies.
-
-## Unreleased - Linux labs on Rocky 9
-
-- The server in the eight RHEL9 Operations labs now runs Rocky Linux 9, with the new `rocky9` template. `docs/ROCKY9_LAB_IMAGE.md` describes how to make the image. A RHEL 9 image still works: enter its template ID under `rocky9` in `config/template_overrides.local.json`.
-- Fixed the setup of Linux nodes, which got an extra empty line after every line. This broke the files that the setup writes, such as the start script in the systemd lab.
-- The app now waits for each Linux command to finish before it types the next one. Newer versions of sudo discard what is typed while a command runs, so commands got lost. A command that does not finish within two minutes is reported.
-- A kernel message right after the password prompt no longer stops the login.
-- chrony lab: GW1 now offers its time as soon as it starts. It used to need about 15 minutes, and chrony refused it until then.
-- rsyslog lab: the listener on COLLECTOR used to stop as soon as a message arrived. It now keeps running in the background and takes new connections after the simulated outage.
-
-## Unreleased - No more automatic installers
-
-- GitHub Actions no longer builds the Windows and Linux installers or the source zip, and no longer attaches them to releases, because the app is moving to a website that runs in a container. `tools/build_packages.py` can still build them by hand.
-
-## Unreleased - First working part of the learning site
-
-- A site for the browser, the start of release 5.0: the CCNA Foundations track, a lesson about VLANs, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`. The desktop app is unchanged.
+- A site for the browser, the start of release 0.5.0: the CCNA Foundations track, lessons, and labs with live consoles. Finishing a lab removes it from GNS3. See `docs/LEARNING_SITE.md`.
 - The lab “My PC is plugged in, but nothing loads” (`ccna_na_access_vlan_wrong`) has a full walkthrough. All CCNA labs have titles in the user's words, which the site shows.
 - The track page marks the labs that have Guided steps and can show only those. In a lab without steps, the Guided button stays and says that they aren't written yet.
 - `tools/run_latest.sh` gets the newest version of the site, or a pull request, and runs it on a Mac or Linux computer.
@@ -106,16 +31,111 @@ Found by following the written steps on a real GNS3 server:
 - Settings can hold a list of GNS3 servers in `gns3_servers`, for the site.
 - GNS3 2.2 refused the simple VPCS computers because the app did not say where to run them. They now run on the server itself.
 - Linux computers in a lab are marked ready once their setup has finished. Its last ping could still run when you opened the console, and mix with your first command. That ping is also shorter.
-- The desktop app shows the reason that GNS3 gives when it refuses a request.
 
-## Unreleased - One folder per lab
+### Cisco Nexus labs
 
-- The lab catalog is now a folder, `catalogs/`, with one directory per lab instead of a single 2 MB file. Adding or editing a lab touches only its own files. What the labs contain is unchanged.
-- The copies of a lab for other device images hold only what differs, so a fix to a lab also reaches its copies.
-- The steps of the 25 guided build labs are in `walkthrough.md` files, which can be read and edited as normal text.
-- Settings that still point to `ccnp_encor_lab_catalog.json` use the folder instead. A single catalog file of your own still works, and `tools/split_catalog.py` turns one into a folder.
+- The app now configures Cisco NX-OSv switches, including the first boot of a new switch. Until now it sent them nothing.
+- The NX-OS data center pair and its two labs, about vPC, are repaired, and both labs have titles worded as a user would report the problem. Both passed on a real GNS3 server.
+- Building one of these labs takes about 13 minutes, most of it the first boot.
 
-## Unreleased - Port names that match the devices
+### Search for a lab
+
+- The site has a search box in its header that opens a new page at `/search`. It lists the labs whose title, ticket, topic or tags start with every word you type, and can be narrowed by difficulty, kind and “Guided steps only”.
+- A result links to the lab and holds only what the site already shows: its title, how long it takes, its difficulty and kind, whether it has Guided steps, and the track and module it sits on. The topic, the tags, the ticket, the hints and the steps stay out of the answer, so Challenge mode keeps its secret.
+- The words and the filters stay in the address, so a reload or Back shows the same list again. `GET /api/search` serves it.
+
+### Discard a lab
+
+- A “Discard” button removes a lab from the server and keeps nothing from it: no notes, no result and no place in the steps. Earlier runs of the lab stay as they were.
+
+### Lessons, walkthroughs and lab titles
+
+- CCNA Foundations has four short lessons with quick questions: “What an IP address does”, “What an IPv6 address does”, “What a VLAN does” and “How routers pick a route”. The labs that follow each one link back to it.
+- Sixty more labs have titles written as a user would report the problem, so the title does not give the fault away.
+- The wording of the VLAN lesson and of many walkthroughs is easier to read.
+
+### Five more CCNA walkthroughs
+
+- Full walkthroughs for the five Network Access labs after the VLAN lab: a second link that cuts off the first (EtherChannel), management tools out of reach (routing between VLANs), a desk port that died (BPDU Guard), management PCs that dropped off (native VLAN), and a floor that is cut off (trunks).
+- The BPDU Guard lab started without a fault: its port was up and connected to a PC, which sends no BPDUs. It now has a second switch, in the new `ccna_desk_switch` topology, so SW1 really turns the port off.
+- The router in the lab about a missing subinterface really starts without it. It used to have one without a VLAN, and the router rejected its address.
+
+### Hints that help
+
+- Challenge mode has new hints for every lab. The first one says where to look, the second names a command and what to notice in its output, and the third explains the idea. Most labs used to share the same three general sentences.
+- `tools/validate_catalog.py` refuses those general sentences, and labs that do not have three hints.
+- Six labs had a second set of hints for the site. There is now one set.
+
+### Labs that test themselves
+
+- A lab can have a `checks.json`: how to see its fault, what works once it is solved, and the commands that solve it. The first five labs have one. `docs/LAB_CHECKS.md` describes the format.
+- `tools/try_labs.py` tries such labs on a real GNS3 server. It builds the lab, confirms the fault, applies the solution, confirms that it helps, and removes the lab, also when something fails.
+- `tools/nightly_labs.py` tries every lab that has checks, a part of them each night. It carries on after a failure, goes on the next night where it stopped, and writes one summary.
+- `tools/review_checks.py` finds wrong checks without a server, by comparing them with the configurations that the lab builder makes.
+- The label `lab-test` on a pull request asks for a trial of the labs that it changes. A machine next to the GNS3 server has to look for these requests.
+
+### 64-bit layer 2 switch
+
+GNS3 VM 2.2.59 and later no longer runs 32-bit images, so the labs have moved off the IOL2 switch.
+
+- A new device template, IOL2-64 (`iol2_64`), is the default layer 2 switch. Add it to your GNS3 server before you build these labs; the settings are in the README.
+- The router-on-a-stick, small switched LAN, desk switch, security hardening, RHEL9 operations and dual-core campus networks use it. Port names do not change.
+- The two labs that need DHCP snooping, “DHCP Snooping Trust” and “DAI Without DHCP Snooping”, also run on an IOSvL2 switch, because the new image does not enforce snooping. Their ports are named Gi0/0 to Gi0/3, and the switch takes about 4 minutes to start.
+- No bundled lab uses the old IOL2 switch any more. The access edge network now needs IOSvL2 (see the repairs to shared lab networks).
+- The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
+- “Port Security Shutdown” now has a real violation: the port only allows the MAC address of another computer. Before, the port was simply shut down.
+- The BPDU Guard lab makes the small desk switch the spanning tree root. Without this, the new switch never disabled the port.
+- “Speed/Duplex Mismatch” runs on an IOSvL2 switch, because the new image has no speed setting. It no longer says that the PC is slow, which could not be felt.
+- The CCNA walkthroughs no longer mention duplex mismatch messages, which the new switch does not print.
+
+### Linux labs on Rocky 9
+
+- The server in the eight RHEL9 Operations labs now runs Rocky Linux 9, with the new `rocky9` template. `docs/ROCKY9_LAB_IMAGE.md` describes how to make the image. A RHEL 9 image still works: enter its template ID under `rocky9` in `config/template_overrides.local.json`.
+- Fixed the setup of Linux nodes, which got an extra empty line after every line. This broke the files that the setup writes, such as the start script in the systemd lab.
+- The app now waits for each Linux command to finish before it types the next one. Newer versions of sudo discard what is typed while a command runs, so commands got lost. A command that does not finish within two minutes is reported.
+- A kernel message right after the password prompt no longer stops the login.
+- chrony lab: GW1 now offers its time as soon as it starts. It used to need about 15 minutes, and chrony refused it until then.
+- rsyslog lab: the listener on COLLECTOR used to stop as soon as a message arrived. It now keeps running in the background and takes new connections after the simulated outage.
+
+### Repairs to shared lab networks
+
+Several networks that many labs share had a mistake of their own, so their labs could not work as described.
+
+- Advanced routing: the core router no longer has a static route that hides the branch network. The branch networks reach OSPF only by redistribution, so the redistribution labs lose routes as they say. BGP passes the branch networks on to the provider. The summary now stands between two OSPF areas, so its mask has an effect.
+- ISP WAN: the two provider routers now pass on routes that the other one can use, so customers of different providers reach each other. The lab about an unreachable next hop now has that fault, instead of a session that never starts.
+- VRF-Lite: the VRFs exist before the interfaces join them, and shared services are reached with route targets and BGP. The old static routes pointed to addresses that no device had. IOS refuses a route distinguisher that another VRF has, so the lab about that now starts with SERVERS having none, and its answer brings the servers back.
+- The Challenge hints of three labs match their repaired faults: the unreachable BGP next hop, the missing VRF route leak and the duplicate RD.
+- Security hardening: the servers and the management PC have a cable to their gateway. In the two labs about the USER_TO_SERVER access list, the finished state applies the list where users enter. The ticket of the wrong-direction lab now says what a learner sees.
+- Two labs had a fault that newer IOS removes by itself: it adds the word `subnets` to `redistribute`. “Redistribution Missing Subnets” is now “Branch Networks Missing From OSPF”, and “OSPF Redistribution Missing Subnets” is now “Static Route Not Learned by Neighbors”.
+- The router template attaches a QoS policy or a flow monitor to an interface only after it is defined, because IOS refuses it before that.
+- QoS: the hosts have gateways, and IP_PHONE is a router on a trunk that carries the voice VLAN, because neither switch image has a voice VLAN command. The input policies are on DIST1, one for each VLAN. The switch image accepts a policy on its ports but does not change the marks of traffic that it only switches. Three of these labs have titles written as a user would report the problem.
+- Network assurance: NTP_SERVER has a cable and is a router that offers the time, and R2 no longer asks for a flow monitor that exists only on R1. The switches are IOL2-64, which copies traffic for SPAN and RSPAN. The RSPAN session now copies the port of the time server, which carries traffic that a learner can make. The SPAN and RSPAN labs say to look for the copies in the analyzer’s received byte counter.
+- Access edge: the hosts have gateways, ACCESS1 is an IOSvL2 switch, and the phone is a router on a trunk that carries the voice VLAN. The port security lab about a limit that is too low says what really happens, and the switch baseline build lab has steps that match the new switch.
+- Removed the storm control lab and its IOSv copy, because neither switch image has storm control.
+
+### Automation workflow network
+
+- IOL and IOSv have no RESTCONF or NETCONF, so the two labs about them use a Catalyst 8000V as EDGE1, in the new `automation_assurance_api_lab` topology. The other labs no longer send those commands.
+- The RESTCONF lab turns the HTTPS server off, because the Catalyst 8000V has it on by default. Learners see it as “The router refuses my API requests”.
+- The NETCONF lab blocks port 830 with an access list, because closing the VTY lines never affected NETCONF. It is renamed to "NETCONF Blocked by an Access List" (`auto_workflow_netconf_no_session`), and learners see it as “My script can’t connect to the router”.
+- Removed the IOSv copies of those two labs, which IOSv is not expected to support.
+
+### DHCP snooping lab
+
+- “DHCP Snooping Trust” now has a network of its own: R1 hands out addresses and both PCs ask for them, so the fault and the fix can be seen. Before, the PCs had fixed addresses and there was no DHCP server.
+- The legacy IOSv networks label their links Gi0/x, like their ports.
+
+### SSH answers in the access list lab
+
+- The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.
+- The same for CORE1 in the lab where an access list blocks the administrator, so that SSH works once the list is fixed.
+
+### Ports that are shut down stay down
+
+- The router and switch templates turned every port on, even one that the lab shuts down. So the lab about an interface that is down (`ccna_nf_interface_shutdown`) started without its fault, and so did the port that the port security lab turns off (`ccna_sec_port_security_shutdown_easy`).
+- Ports marked "unused" are now off in the labs on the `ccna_small_switched_lan` and `ccna_router_on_a_stick` topologies.
+
+### Port names that match the devices
 
 - Labs on IOL used `Gi0/x` names in tunnel sources, NAT rules, policy routing, logging and IP SLA. IOL only has `Ethernet` ports, so it rejected those commands. Faults, answer keys and verification commands now use the right names too.
 - The IOSv copies of the CCNA labs used `Ethernet0/x` in faults, answer keys and verification commands. They now use `Gi0/x`.
@@ -141,7 +161,45 @@ Found by following the written steps on a real GNS3 server:
 - `--console-timeout` now also covers the time a router or switch needs to reach its prompt. That wait was fixed at 240 seconds, which is close to what IOSvL2 needs.
 - The notice that an OSPF router ID applies after a restart is no longer listed as a rejected command.
 
-## Unreleased - Faults found on a real GNS3 server
+### Build labs that can be followed
+
+Found by following the written steps on a real GNS3 server:
+
+- The steps of all build labs say which command goes on which device. Pings on the Linux computers stop by themselves.
+- IP SLA lab: the probe has a threshold of 2000 ms. The router refused to start it, because the default threshold is higher than the timeout.
+- OSPF single-area lab: the first step pings only directly connected neighbors.
+- BGP local preference lab: the edges use timers of 10 and 30 seconds with the ISP routers, so a failover no longer takes up to three minutes.
+- ASAv static NAT lab: the test listener on DMZ_WEB keeps running after it goes to the background.
+- Golden baseline lab: it no longer asks to turn off HTTPS, which the switch image does not have.
+- Steps that need a wait now say so: the IP SLA, BGP local preference, IPsec, router-on-a-stick and rsyslog labs. The NetFlow lab says to read the cache within 15 seconds, and no longer asks for tcpdump, which the collector does not have.
+- The VLAN trunk lab names the spanning tree messages that a half-finished trunk really shows.
+- Both ASAv NAT labs say how to enter the starting configuration of ASAV1, and list it as the first step. It has to be typed into a graphical console.
+- The TACACS+ lab no longer says that the login waits for a timeout or that `show tacacs` counts the failed connection.
+
+### Guided build labs
+
+- Gave all 25 guided build labs a starting state without the feature, a separate finished state for the answer key, and a specific walkthrough.
+- Added `solution_data_patches`, so a build lab's answer key can differ from the shared topology.
+- Added the `rhel9_operations_lab` topology with a dedicated RHEL9 server, and moved the eight RHEL9 build labs to it.
+- Moved the router-on-a-stick, BGP policy and IPsec VTI build labs to topologies that contain the devices they need.
+- Fixed `campus_dual_core`: the DIST switches used Gi interface names, so OSPF stayed passive on their uplinks.
+- Fixed `enterprise_wan_isp`: the COMPA edge-to-core links were in mismatched and overlapping subnets.
+- Fixed `security_hardening_lab`: ASAv links were cabled one port off, and the DMZ access rule matched the translated address.
+- Fixed `ios_router.j2`: subinterfaces now set their encapsulation before their IP address.
+- Topology maps now name ports correctly on templates with a management port, such as ASAv.
+- Catalog validation now rejects build labs that start finished, have no walkthrough, or name unknown devices.
+
+### Slow-starting routers
+
+- A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.
+
+### Devices that crash while a lab is built
+
+- A switch that crashed in the middle of its configuration was left without it, and the build still ended with “Done”. The app now reports a device that crashes, restarts or doesn’t come back.
+- Once every Cisco device has its configuration, the app looks at each one again. A device that no longer shows its own name, because it restarted in the meantime, is reported too. So is a device without a console.
+- A console that is stuck no longer holds up the build. It is given up after a time limit, and reported.
+
+### Faults found on a real GNS3 server
 
 - Fixed `ios_router.j2`: the command after a list of static routes was written into a comment, so routers skipped it. This affected OSPF, BGP, NAT and access list commands, and IPv6 routes.
 - IOL3 routers now start with `ip cef`, which VRFs and next-hop static routes need. A lab can set `ip_cef` to false, and the IPsec VTI lab does.
@@ -152,51 +210,33 @@ Found by following the written steps on a real GNS3 server:
 - Labs create 2048-bit RSA keys for SSH, because IOL3 rejects 1024.
 - Fixed `advanced_routing_lab`: the ISP loopback overlapped the ISP's own test network, so the router rejected it.
 - ASAv nodes are created with a VNC console, because the image shows nothing on telnet.
-- Commands that a Cisco device rejects, and devices that could not be set up, are listed after generation, in `push_problems.md`, and in the desktop window. One unreachable device no longer stops the rest.
+- Commands that a Cisco device rejects, and devices that could not be set up, are listed after generation and in `push_problems.md`. One unreachable device no longer stops the rest.
 
-## Unreleased - Password display and practice notes
+### Endpoint password
 
-- The Linux endpoint password no longer appears in the command shown in the output pane, or in the computer's process list. Both windows now leave it to the generator to read from the settings file.
-- Opening a lab now shows its saved practice notes, session status and summary.
-- Edited notes are saved when another lab is opened, the workspace is refreshed, or the window is closed.
-- Notes that cannot be read are left unchanged instead of being replaced by an empty page.
+- The Linux endpoint password no longer appears in the command that runs the generator, or in the computer’s process list.
 
-## Unreleased - Code reorganization
+### One folder per lab
 
-What the app does is unchanged. The code moved from three large files into directories by function:
+- The lab catalog is now a folder, `catalogs/`, with one directory per lab instead of a single 2 MB file. Adding or editing a lab touches only its own files. What the labs contain is unchanged.
+- The copies of a lab for other device images hold only what differs, so a fix to a lab also reaches its copies.
+- The steps of the 25 guided build labs are in `walkthrough.md` files, which can be read and edited as normal text.
+- Settings that still point to `ccnp_encor_lab_catalog.json` use the folder instead. A single catalog file of your own still works, and `tools/split_catalog.py` turns one into a folder.
 
-- `netops_labs/`: the generator (`catalog`, `gns3`, `consoles`, `labs`, `workspace`) and the desktop window (`desktop`).
-- `netops_labs/legacy_tk/`: the older Tk window.
-- `launchers/`: one set of start files each for macOS, Linux and Windows.
+### Code reorganization
+
+What the app does is unchanged by this. The code moved from three large files into directories by function:
+
+- `netops_labs/`: the lab generator (`catalog`, `gns3`, `consoles`, `labs`, `workspace`).
+- `launchers/`: start files for the command line on macOS, Linux and Windows.
 - `install/`: first-run setup and the requirements files.
-- `tools/`: catalog checks and package builds. The former `scripts/` directory is gone, and its `validate_catalog.py` is now `tools/audit_catalog_filters.py`.
-- Start the generator with `python3 -m netops_labs`, the desktop window with `python3 -m netops_labs.desktop`, and the Tk window with `python3 -m netops_labs.legacy_tk`. The old `gns3_ccnp_lab_*.py` files are gone. Existing settings files keep working.
+- `tools/`: catalog checks. The former `scripts/` directory is gone, and its `validate_catalog.py` is now `tools/audit_catalog_filters.py`.
+- Start the generator with `python3 -m netops_labs`. The old `gns3_ccnp_lab_*.py` files are gone. Existing settings files keep working.
 
-## Unreleased - Guided build labs
-
-- Gave all 25 guided build labs a starting state without the feature, a separate finished state for the answer key, and a specific walkthrough.
-- Added `solution_data_patches`, so a build lab's answer key can differ from the shared topology.
-- Guided Practice now shows a scenario's written `walkthrough_steps`. Build labs also show their prerequisites and coaching notes.
-- Added the `rhel9_operations_lab` topology with a dedicated RHEL9 server, and moved the eight RHEL9 build labs to it.
-- Moved the router-on-a-stick, BGP policy and IPsec VTI build labs to topologies that contain the devices they need.
-- Fixed `campus_dual_core`: the DIST switches used Gi interface names, so OSPF stayed passive on their uplinks.
-- Fixed `enterprise_wan_isp`: the COMPA edge-to-core links were in mismatched and overlapping subnets.
-- Fixed `security_hardening_lab`: ASAv links were cabled one port off, and the DMZ access rule matched the translated address.
-- Fixed `ios_router.j2`: subinterfaces now set their encapsulation before their IP address.
-- Topology maps now name ports correctly on templates with a management port, such as ASAv.
-- Catalog validation now rejects build labs that start finished, have no walkthrough, or name unknown devices.
-
-## Unreleased - Packaging automation
+### Catalog checks and study paths
 
 - Added `tools/validate_catalog.py` for standalone catalog metadata/reference validation with JSON output, strict mode, legacy normalization, study-path coverage checks, CI integration, and tests.
 - Seeded the Secure Enclave Networking and Network Troubleshooting study paths using existing mature scenarios so the study-path filter exposes meaningful content without adding placeholder labs.
-- Added a GitHub Actions packaging workflow for Windows, macOS, Linux, and source zip artifacts.
-- Added a PyInstaller-based packaging script that builds the Qt GUI and bundled generator executable.
-- Added native packaging outputs for Inno Setup, macOS DMG, and Linux `.deb` where platform tools are available.
-- Made packaged Qt builds use a bundled generator executable and per-user settings/output paths.
-- Added post-copy macOS app bundle signing and verification so DMGs do not ship with invalid nested binary signatures.
-- Reduced packaged build size by avoiding full PySide6 collection and keeping the bundled generator free of Qt/data duplication.
-- Added packaging documentation and unit tests for packaging helpers.
 
 ## 4.0.1 - GNS3 generation visibility and release guardrails
 

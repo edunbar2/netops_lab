@@ -16,6 +16,7 @@ from netops_labs.consoles.telnet import (
     resolve_console_host,
     run_on_console,
     telnetlib3,
+    type_line,
     wait_for_console_port,
     write_line,
 )
@@ -83,17 +84,6 @@ def clean_shell_lines(script_text: str) -> List[str]:
             continue
         lines.append(line)
     return lines
-
-
-async def type_line(writer: Any, line: str, delay: float = 0.1) -> None:
-    """Type a line on a Linux console and press Enter.
-
-    Enter is a carriage return only. Linux takes the "\\r\\n" of `write_line` as pressing Enter
-    twice, which puts an empty line after every line of a here-document.
-    """
-    writer.write(line + "\r")
-    await writer.drain()
-    await asyncio.sleep(delay)
 
 
 def shell_is_ready(console_text: str, prompt: str) -> bool:

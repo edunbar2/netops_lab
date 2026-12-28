@@ -4,6 +4,17 @@
       "device": "NX1",
       "action": "delete",
       "path": "vars.features.3"
+    },
+    {
+      "device": "NX1",
+      "action": "delete",
+      "path": "vars.extra_config.0"
+    },
+    {
+      "device": "NX1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "interface port-channel10\n  switchport\n  switchport mode trunk\n  switchport trunk allowed vlan 10,20"
     }
   ]
 }

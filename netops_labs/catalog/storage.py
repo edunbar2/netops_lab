@@ -13,6 +13,8 @@ The folder has one directory per lab, so a lab can be added or edited on its own
     labs/<lab>/walkthrough.md       the steps, if they have been written
     labs/<lab>/variant_<name>.json  only what differs when the lab runs on other device images
     labs/<lab>/walkthrough_<name>.md  the steps for that variant, because its port names can differ
+    labs/<lab>/checks.json          how to find out whether the lab is solved, see checks_file.py
+    labs/<lab>/checks_<name>.json   the same for that variant
 
 `read_catalog` joins these into one dictionary. It still reads a catalog kept in a single JSON file.
 """
@@ -23,6 +25,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
+from netops_labs.catalog.checks_file import ChecksError, parse_checks
 from netops_labs.catalog.lesson_file import LessonError, parse_lesson
 from netops_labs.catalog.walkthrough_file import WalkthroughError, parse_walkthrough
 
@@ -42,6 +45,10 @@ class CatalogError(ValueError):
 
 def walkthrough_file(variant: str = "") -> str:
     return f"walkthrough_{variant}.md" if variant else "walkthrough.md"
+
+
+def checks_file(variant: str = "") -> str:
+    return f"checks_{variant}.json" if variant else "checks.json"
 
 
 def is_catalog_folder(path: Path) -> bool:
@@ -103,19 +110,33 @@ def _read_labs(folder: Path) -> Dict[str, Any]:
         lab = _read_object(lab_folder / LAB_FILE)
         if (lab_folder / CONFIG_CHANGES_FILE).exists():
             lab.update(_read_object(lab_folder / CONFIG_CHANGES_FILE))
-        found = {lab_id: {**lab, **_read_walkthrough(lab_folder / walkthrough_file())}}
+        found = {lab_id: _with_own_files(lab, lab_folder)}
         for file in sorted(lab_folder.glob(f"{VARIANT_PREFIX}*.json")):
             name = file.stem[len(VARIANT_PREFIX) :]
-            found[f"{lab_id}_{name}"] = {
-                **lab,
-                **_read_object(file),
-                **_read_walkthrough(lab_folder / walkthrough_file(name)),
-            }
+            found[f"{lab_id}_{name}"] = _with_own_files({**lab, **_read_object(file)}, lab_folder, name)
         repeated = labs.keys() & found.keys()
         if repeated:
             raise CatalogError(f"{lab_folder} repeats the lab {sorted(repeated)[0]}")
         labs.update(found)
     return labs
+
+
+def _with_own_files(lab: Dict[str, Any], folder: Path, variant: str = "") -> Dict[str, Any]:
+    """Add the files that a variant does not share with its lab."""
+    return {
+        **lab,
+        **_read_walkthrough(folder / walkthrough_file(variant)),
+        **_read_checks(folder / checks_file(variant)),
+    }
+
+
+def _read_checks(file: Path) -> Dict[str, Any]:
+    if not file.exists():
+        return {}
+    try:
+        return {"automatic_checks": parse_checks(_read_object(file))}
+    except ChecksError as exc:
+        raise CatalogError(f"{file}: {exc}") from exc
 
 
 def _read_walkthrough(file: Path) -> Dict[str, Any]:

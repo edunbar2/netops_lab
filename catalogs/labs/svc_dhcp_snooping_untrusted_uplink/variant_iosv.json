@@ -1,27 +1,7 @@
 {
   "title": "DHCP Snooping Uplink Not Trusted (IOSv Legacy)",
   "topology": "access_edge_services_lab_iosv",
-  "verification": [
-    "show ip dhcp snooping",
-    "show ip arp inspection",
-    "show port-security interface",
-    "show errdisable recovery",
-    "show spanning-tree interface detail",
-    "show running-config interface Gi0/0"
-  ],
   "legacy_variant": true,
-  "answer_key": {
-    "root_cause": "The DIST1 uplink is missing `ip dhcp snooping trust`.",
-    "fix_summary": "Restore DHCP snooping trust on the trusted uplink.",
-    "verification": [
-      "show ip dhcp snooping",
-      "show ip arp inspection",
-      "show port-security interface",
-      "show errdisable recovery",
-      "show spanning-tree interface detail",
-      "show running-config interface Gi0/0"
-    ]
-  },
   "progression_rank": [
     5,
     2,

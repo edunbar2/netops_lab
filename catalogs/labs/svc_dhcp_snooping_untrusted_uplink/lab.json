@@ -25,7 +25,7 @@
     "show port-security interface",
     "show errdisable recovery",
     "show spanning-tree interface detail",
-    "show running-config interface Ethernet0/0"
+    "show running-config interface Gi0/0"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 50,
@@ -55,7 +55,7 @@
       "show port-security interface",
       "show errdisable recovery",
       "show spanning-tree interface detail",
-      "show running-config interface Ethernet0/0"
+      "show running-config interface Gi0/0"
     ]
   },
   "qa_status": "reviewed",

@@ -11,7 +11,7 @@
     {
       "device": "EDGE",
       "action": "set",
-      "path": "vars.interfaces.2.lines",
+      "path": "vars.interfaces.1.lines",
       "value": [
         "ip nat inside"
       ]

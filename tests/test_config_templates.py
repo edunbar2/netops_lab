@@ -25,11 +25,70 @@ class RenderedConfigTests(unittest.TestCase):
                 render_configs(environment, finished, "alpine"),
             )
 
+    def test_each_mirror_session_copies_a_port_of_its_own(self):
+        for suffix in ("", "_iosv"):
+            start, finished = (s["SW1"] for s in self.labs[f"na_span_wrong_source_interface{suffix}"])
+            sources = re.findall(r"^monitor session (\d) source interface (\S+)$", finished, re.MULTILINE)
+            self.assertEqual(len({port for _, port in sources}), 2, finished)
+            self.assertNotEqual(start, finished)
+
     def test_no_command_is_hidden_in_a_comment(self):
         for scenario_id, lab in self.labs.items():
             for configs in lab:
                 for device, config in configs.items():
                     self.assertIsNone(re.search(r"^!\S", config, re.MULTILINE), f"{scenario_id} {device}")
+
+    def test_every_computer_has_a_cable_and_a_gateway(self):
+        labs = {scenario["topology"]: scenario_id for scenario_id, scenario in self.catalog["scenarios"].items()}
+        for topology_id, scenario_id in labs.items():
+            topology = self.catalog["topologies"][topology_id]
+            if not topology["links"]:
+                continue  # A lab about reading output, without a network.
+            network = "\n".join(self.labs[scenario_id][1].values())
+            cabled = {link[side] for link in topology["links"] for side in "ab"}
+            for name, node in topology["nodes"].items():
+                self.assertIn(name, cabled, topology_id)
+                if node["template"] == "host" and node["vars"].get("gateway"):
+                    gateway = re.escape(node["vars"]["gateway"])
+                    self.assertRegex(
+                        network, rf"(?m)^ +(ip address|standby \d+ ip) {gateway}\b", f"{topology_id} {name}"
+                    )
+
+    def test_trunk_routers_give_each_vlan_a_shared_gateway(self):
+        for scenario_id, lab in self.labs.items():
+            topology = self.catalog["scenarios"][scenario_id]["topology"]
+            if not topology.startswith(("access_edge_services_lab", "qos_architecture_lab")):
+                continue
+            for configs in lab:
+                active = re.findall(r"^ standby (\d+) ip (\S+)$", configs["DIST1"], re.MULTILINE)
+                standby = re.findall(r"^ standby (\d+) ip (\S+)$", configs["DIST2"], re.MULTILINE)
+                self.assertGreaterEqual(len(active), 3, scenario_id)
+                self.assertEqual(active, standby, scenario_id)
+
+    def test_switches_get_only_commands_that_their_image_has(self):
+        """IOL2 and IOSvL2 both refuse these, and IOL2 also refuses ARP access lists."""
+        for scenario_id, scenario in self.catalog["scenarios"].items():
+            nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]
+            for device, config in self.labs[scenario_id][0].items():
+                if nodes[device]["template"] in {"iol2", "iosvl2"}:
+                    self.assertNotRegex(config, r"(?m)^ *(mls qos|storm-control)\b", f"{scenario_id} {device}")
+                if nodes[device]["template"] == "iol2":
+                    self.assertNotIn("\narp access-list ", config, f"{scenario_id} {device}")
+
+    def test_every_attached_policy_is_defined(self):
+        """IOS refuses to attach a policy that does not exist."""
+        for scenario_id, states in self.labs.items():
+            for configs in states:
+                for device, config in configs.items():
+                    defined = set(re.findall(r"^policy-map (?:type \S+ (?:\S+ )?)?(\S+)$", config, re.MULTILINE))
+                    for name in re.findall(r"^ service-policy (?:input|output) (\S+)$", config, re.MULTILINE):
+                        self.assertIn(name, defined, f"{scenario_id} {device}")
+
+    def test_wrong_gateway_placement_lab_moves_one_vlan(self):
+        for scenario_id in ("arch_wrong_default_gateway_placement", "arch_wrong_default_gateway_placement_iosv"):
+            starting, finished = (configs["DIST1"] for configs in self.labs[scenario_id])
+            self.assertIn("\n standby 10 priority 90\n", starting)
+            self.assertIn("\n standby 10 priority 110\n", finished)
 
     def test_restconf_runs_only_where_the_image_has_it(self):
         for scenario_id in ("auto_workflow_restconf_http_disabled", "auto_workflow_netconf_no_session"):
@@ -288,6 +347,13 @@ class RenderedConfigTests(unittest.TestCase):
                     r"^ ip address (\S+) .*\n ip access-group USER_TO_SERVER in$", config, re.MULTILINE
                 )
                 self.assertEqual(applied, ["10.80.10.1"], scenario_id)
+
+    def test_dhcp_hosts_ask_for_their_address(self):
+        configs = self.labs["ccna_sec_dhcp_snooping_trust_easy"][0]
+        self.assertIn("\nip dhcp pool USERS\n", configs["R1"])
+        for host in ("PC1", "PC2"):
+            self.assertIn("udhcpc -i eth0", configs[host])
+            self.assertNotIn("ip addr add", configs[host])
 
     def test_switch_global_commands_leave_interface_mode(self):
         for scenario_id, states in self.labs.items():

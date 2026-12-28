@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show ip interface brief",
+      "shows": "^Ethernet0/0 .*administratively down"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC2 reaches its gateway",
+      "device": "PC2",
+      "command": "ping -c 4 192.168.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.20.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no shutdown",
+        "end"
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@ show ip ospf interface brief
 
 ### What you should see
 
-You can say which router is the ABR and which side of it is unconfigured.
+You can see which router is the ABR and which side of it is unconfigured.
 
 ## Join area 0
 

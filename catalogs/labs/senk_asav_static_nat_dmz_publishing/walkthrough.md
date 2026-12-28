@@ -41,7 +41,7 @@ The three configured interfaces are up with their addresses.
 
 ## Start a test service
 
-On DMZ_WEB, start a listener on port 443. With -e, it hands each connection to a small command, so it keeps running in the background and accepts more than one test. Confirm that it runs before you test the firewall.
+On DMZ_WEB, start a listener on port 443. With -e, it hands each connection to a small command, so it keeps running in the background and accepts more than one test. Make sure that it runs before you test the firewall.
 
 On DMZ_WEB:
 

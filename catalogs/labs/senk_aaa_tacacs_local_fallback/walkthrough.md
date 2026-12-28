@@ -18,7 +18,7 @@ show running-config | include username
 
 ### What you should see
 
-The login works, and you know which local user is the fallback.
+The login works, and you can see which local user is the fallback.
 
 ## Enable AAA
 

@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_nf_speed_duplex_mismatch",
   "title": "CCNA Fundamentals: Speed/Duplex Mismatch",
-  "topology": "ccna_small_switched_lan",
+  "topology": "ccna_small_switched_lan_iosvl2",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -10,24 +10,24 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "A user reports poor performance and interface errors on an access port.",
+  "symptom": "The switch port to PC1 runs at 10 Mb/s half duplex, although the cable and both ends can do more.",
   "faults": [
     {
       "device": "SW1",
-      "fault": "The access port has hard-coded speed/duplex settings that do not match the expected auto negotiation.",
-      "fix": "Restore appropriate speed/duplex settings or make both sides consistent."
+      "fault": "The port to PC1 has automatic negotiation turned off and speed and duplex fixed by hand, at 10 Mb/s and half duplex.",
+      "fix": "On the port to PC1, enter no speed, no duplex and negotiation auto, in that order."
     }
   ],
   "verification": [
-    "show interfaces Ethernet0/1",
+    "show interfaces Gi0/1",
     "show interfaces status",
-    "show running-config interface Ethernet0/1"
+    "show running-config interface Gi0/1"
   ],
   "requirements": [],
   "hints": [
-    "The PC is connected, but slow. Look at how SW1 is set up on the port to PC1, compared with the port to PC2.",
+    "The PC still gets through, but its port isn’t running as it should. Look at how SW1 is set up on the port to PC1, compared with the port to PC2.",
     "On SW1, run “show interfaces status” and compare the Duplex and Speed columns of the two ports. “show running-config interface” with the port’s name shows whether somebody set them by hand.",
-    "Normally, both ends of a cable agree on the best speed by themselves. If one end is fixed by hand and the other isn’t, they can end up with settings that don’t match."
+    "Normally, both ends of a cable agree on the best speed by themselves. Look for the line that turns this off, and for the lines that replace it. On this switch, remove the fixed values before you turn it on again."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -35,12 +35,12 @@
     "Endpoint reachability works where required."
   ],
   "answer_key": {
-    "root_cause": "The access port has hard-coded speed/duplex settings that do not match the expected auto negotiation.",
-    "fix_summary": "Restore appropriate speed/duplex settings or make both sides consistent.",
+    "root_cause": "The port to PC1 has automatic negotiation turned off and speed and duplex fixed by hand, at 10 Mb/s and half duplex.",
+    "fix_summary": "On the port to PC1, enter no speed, no duplex and negotiation auto, in that order.",
     "verification": [
-      "show interfaces Ethernet0/1",
+      "show interfaces Gi0/1",
       "show interfaces status",
-      "show running-config interface Ethernet0/1"
+      "show running-config interface Gi0/1"
     ]
   },
   "qa_status": "reviewed",
@@ -59,7 +59,9 @@
     "Interfaces",
     "Network Fundamentals"
   ],
-  "prerequisites": [],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
   "primary_exam": "CCNA",
   "tags": [
     "ccna",
@@ -81,13 +83,14 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol"
+    "cisco-iol",
+    "cisco-iosv"
   ],
   "exam_alignment": [
     "CCNA"
   ],
   "learner": {
-    "title": "“Everything is painfully slow at my desk”",
+    "title": "“My desk connection is stuck at an old speed”",
     "topic": "Speed and duplex"
   }
 }

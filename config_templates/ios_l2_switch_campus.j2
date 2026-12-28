@@ -23,6 +23,11 @@ interface Port-channel{{ port_channel.id }}
 {% endfor -%}
 !
 {% endfor %}
+{# "!" does not leave interface or VLAN mode. Without this, IOS reads a global command such as
+   "ip dhcp snooping" as the interface command of that name and refuses it. #}
+{% if extra_config | default([]) and (vlans | default([]) or interfaces | default([]) or port_channels | default([])) %}
+exit
+{% endif %}
 {% for block in extra_config | default([]) %}
 {{ block }}
 {% endfor %}

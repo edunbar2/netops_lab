@@ -1,5 +1,5 @@
 {
-  "description": "Two-core, two-distribution, two-access campus topology for L2, OSPF, HSRP, services, and security labs. IOL-default variant using IOL3 routers and IOL2 switches.",
+  "description": "Two-core, two-distribution, two-access campus topology for L2, OSPF, HSRP, services, and security labs. IOL-default variant using IOL3 routers and IOL2-64 switches.",
   "vars": {
     "site": "Campus"
   },
@@ -103,7 +103,7 @@
       }
     },
     "DIST1": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "campus_distribution",
       "device_os": "ios",
       "push_config": true,
@@ -218,7 +218,7 @@
       }
     },
     "DIST2": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "campus_distribution",
       "device_os": "ios",
       "push_config": true,
@@ -333,7 +333,7 @@
       }
     },
     "ACC1": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "campus_access",
       "device_os": "ios",
       "push_config": true,
@@ -404,7 +404,7 @@
       }
     },
     "ACC2": {
-      "template": "iol2",
+      "template": "iol2_64",
       "role": "campus_access",
       "device_os": "ios",
       "push_config": true,

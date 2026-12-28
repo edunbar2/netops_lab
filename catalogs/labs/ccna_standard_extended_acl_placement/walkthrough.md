@@ -2,7 +2,7 @@
 
 ## Record the open state
 
-Before you filter anything, prove what works now. From PC1, test ICMP and TCP ports 22 and 23 to the server. From PC2, open port 23 on DIST1.
+Before you filter anything, see what works now. From PC1, test ICMP and TCP ports 22 and 23 to the server. From PC2, test port 23 on DIST1.
 
 On PC1:
 
@@ -84,7 +84,7 @@ Only the port 23 test fails.
 
 ## Test management access and check counters
 
-From PC1, open port 23 on DIST1 at 10.10.10.2. From PC2, use 10.10.20.2. Then read the counters and the log on DIST1.
+From PC1, test port 23 on DIST1 at 10.10.10.2. From PC2, use 10.10.20.2. Then read the counters and the log on DIST1.
 
 On PC1:
 

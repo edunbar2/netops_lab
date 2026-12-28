@@ -1,15 +1,9 @@
 {
   "data_patches": [
     {
-      "device": "ACCESS1",
-      "action": "set",
-      "path": "vars.interfaces.4.lines",
-      "value": [
-        "switchport mode access",
-        "switchport access vlan 10",
-        "mls qos trust dscp",
-        "spanning-tree portfast"
-      ]
+      "device": "DIST1",
+      "action": "delete",
+      "path": "vars.interfaces.4.lines.4"
     }
   ]
 }

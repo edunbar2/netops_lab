@@ -1,15 +1,10 @@
 {
   "data_patches": [
     {
-      "device": "ACCESS1",
+      "device": "DIST1",
       "action": "set",
-      "path": "vars.interfaces.2.lines",
-      "value": [
-        "switchport mode access",
-        "switchport access vlan 10",
-        "switchport voice vlan 20",
-        "spanning-tree portfast"
-      ]
+      "path": "vars.interfaces.5.lines.4",
+      "value": "service-policy input FROM-USERS"
     }
   ]
 }

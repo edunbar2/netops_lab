@@ -1,25 +1,13 @@
 {
-  "title": "Phone Port Not Trusting CoS (IOSv Legacy)",
+  "title": "Phone Port Not Trusting Voice Marks (IOSv Legacy)",
   "topology": "qos_architecture_lab_iosv",
-  "verification": [
-    "show running-config interface Gi0/2",
-    "show mls qos interface Gi0/2"
-  ],
   "legacy_variant": true,
-  "answer_key": {
-    "root_cause": "The phone-facing access port lacks `mls qos trust cos`.",
-    "fix_summary": "Restore trust CoS on the trusted phone port.",
-    "verification": [
-      "show running-config interface Gi0/2",
-      "show mls qos interface Gi0/2"
-    ]
-  },
   "progression_rank": [
     3,
     2,
     2,
     "QoS",
-    "Phone Port Not Trusting CoS (IOSv Legacy)",
+    "Phone Port Not Trusting Voice Marks (IOSv Legacy)",
     "qos_phone_port_not_trusting_cos_iosv"
   ]
 }

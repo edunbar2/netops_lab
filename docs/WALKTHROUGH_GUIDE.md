@@ -1,0 +1,45 @@
+# How to write a walkthrough
+
+Readers are students and interns. Write the way you would explain it beside them: friendly, plain and short sentences.
+The format of the file is described at the top of `netops_labs/catalog/walkthrough_file.py`.
+
+## Where the facts come from
+
+Commands and output come from a recording made with `tools/record_labs.py`. Don't invent output, and don't
+change a command, an address, a device name or a number from the recording.
+
+## Explain each thing once
+
+A learner works through a track in order, so explain a command or an idea where the path first uses it.
+
+- **First time:** what the command does, what each part of it means, how it works, and how to read its output.
+- **Later:** don't explain the command again. Say why you are running it here and what this output shows.
+- **A new part of a known command** (a new option, a new filter, a new column): explain only that part.
+- A learner may start in the middle. A short pointer is fine, such as "`ping` is explained in
+  “I can print, but no websites open”." Never repeat the explanation itself.
+- A lesson earlier on the path also counts. Don't teach again what it taught.
+
+Before you write, read the table below. After you write, add what your walkthrough explained for the first time.
+
+## Each step
+
+1. Why you are doing this, in a sentence or two.
+2. The commands.
+3. `How it works`, only if there is something new to explain.
+4. `What you should see`: the lines that matter, and what they tell you.
+5. `Why this matters`.
+6. `Try it too`, only if a related command teaches something more.
+
+## What has been explained, in path order
+
+The order of labs is in `catalogs/tracks/ccna-foundations.json`. Where a walkthrough isn't written yet, the
+row says what that lab is to explain.
+
+| Lab | Explains for the first time |
+| --- | --- |
+| `ccna_nf_wrong_default_gateway` (to write) | `ping` and `-c`; reading ping replies and loss; `ip addr show`; `ip route` and the default route; `ip neigh`; `show` commands; `show ip interface brief`; the `#` prompt |
+| `ccna_nf_interface_shutdown` (to write) | `traceroute`; `show interfaces` for one interface; up, down and administratively down; `show ip route`; `ping` from a router; configuration levels and their prompts; `interface`; `no` in front of a command; `end`; running and saved settings |
+
+`ccna_na_access_vlan_wrong` was written first, as the sample of the style. Once the two labs above are written,
+shorten what it repeats from them. What is new in it: VLANs on a switch port, `show interfaces status`,
+the `| include` filter, `show vlan brief`, `switchport access vlan`, `show mac address-table`.

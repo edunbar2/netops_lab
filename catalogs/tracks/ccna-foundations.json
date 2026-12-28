@@ -87,6 +87,9 @@
       "goal": "Teach routers where to send traffic, first by hand and then with OSPF.",
       "items": [
         {
+          "lesson": "how-routers-pick-a-route"
+        },
+        {
           "lab": "ccna_ip_static_route_missing"
         },
         {

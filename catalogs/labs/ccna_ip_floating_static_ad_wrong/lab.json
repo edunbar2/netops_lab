@@ -86,6 +86,7 @@
     "CCNA"
   ],
   "learner": {
+    "lesson": "how-routers-pick-a-route",
     "title": "“Why is all our traffic on the slow link?”",
     "topic": "Floating routes"
   }

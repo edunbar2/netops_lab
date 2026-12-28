@@ -87,6 +87,7 @@
     "CCNA"
   ],
   "learner": {
+    "lesson": "how-routers-pick-a-route",
     "title": "“We can’t reach the other office”",
     "topic": "Static routes"
   }

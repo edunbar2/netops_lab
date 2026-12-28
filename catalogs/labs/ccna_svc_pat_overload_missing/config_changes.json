@@ -3,7 +3,7 @@
     {
       "device": "EDGE",
       "action": "set",
-      "path": "vars.interfaces.1.lines",
+      "path": "vars.interfaces.2.lines",
       "value": [
         "ip nat inside"
       ]
@@ -31,7 +31,7 @@
     {
       "device": "EDGE",
       "action": "set",
-      "path": "vars.interfaces.1.lines",
+      "path": "vars.interfaces.2.lines",
       "value": [
         "ip nat inside"
       ]

@@ -88,6 +88,7 @@
     "CCNA"
   ],
   "learner": {
+    "lesson": "how-routers-pick-a-route",
     "title": "“Internal sites work, but the internet doesn’t”",
     "topic": "Default routes"
   }

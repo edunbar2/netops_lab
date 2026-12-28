@@ -10,8 +10,7 @@
         "switchport port-security",
         "switchport port-security maximum 2",
         "spanning-tree portfast",
-        "spanning-tree bpduguard enable",
-        "storm-control broadcast level 5.00"
+        "spanning-tree bpduguard enable"
       ]
     }
   ]

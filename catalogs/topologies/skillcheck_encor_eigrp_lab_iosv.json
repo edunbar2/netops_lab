@@ -175,35 +175,35 @@
       "a_adapter": 0,
       "b": "DIST_R2",
       "b_adapter": 0,
-      "label": "HQ_R1 E0/0 <-> DIST_R2 E0/0"
+      "label": "HQ_R1 Gi0/0 <-> DIST_R2 Gi0/0"
     },
     {
       "a": "HQ_R1",
       "a_adapter": 1,
       "b": "BR_R3",
       "b_adapter": 0,
-      "label": "HQ_R1 E0/1 <-> BR_R3 E0/0"
+      "label": "HQ_R1 Gi0/1 <-> BR_R3 Gi0/0"
     },
     {
       "a": "DIST_R2",
       "a_adapter": 1,
       "b": "BR_R3",
       "b_adapter": 1,
-      "label": "DIST_R2 E0/1 <-> BR_R3 E0/1"
+      "label": "DIST_R2 Gi0/1 <-> BR_R3 Gi0/1"
     },
     {
       "a": "HQ_R1",
       "a_adapter": 2,
       "b": "HQ_USER",
       "b_adapter": 0,
-      "label": "HQ_R1 E0/2 <-> HQ_USER"
+      "label": "HQ_R1 Gi0/2 <-> HQ_USER"
     },
     {
       "a": "BR_R3",
       "a_adapter": 2,
       "b": "BR_USER",
       "b_adapter": 0,
-      "label": "BR_R3 E0/2 <-> BR_USER"
+      "label": "BR_R3 Gi0/2 <-> BR_USER"
     }
   ]
 }

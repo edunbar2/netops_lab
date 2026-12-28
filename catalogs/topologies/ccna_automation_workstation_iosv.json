@@ -63,7 +63,7 @@
       "a_adapter": 0,
       "b": "AUTO_WS",
       "b_adapter": 0,
-      "label": "R1 E0/0 <-> AUTO_WS"
+      "label": "R1 Gi0/0 <-> AUTO_WS"
     }
   ]
 }

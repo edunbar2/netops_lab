@@ -14,8 +14,10 @@ A line that starts with `==` is a heading in the recording. `DEVICE>` without a 
 `wait 40` waits that many seconds, for the network to catch up with a change. Lines that start with `#`
 are notes. A lab without such a file gets the commands of its walkthrough, in their order.
 
-Each recording is written to `recordings/<lab>.txt`, also while it is still going on. The labs run one
-after the other, and each is removed, also when something goes wrong.
+Each recording is written to `recordings/<lab>.txt`, also while it is still going on. Three labs run side
+by side (`--at-once`), and each is removed, also when something goes wrong. Only one of them has its devices
+made at a time, because GNS3 can give two IOL devices the same id if they are made together. Start one
+command with all the labs, not one command per lab: two commands don't know of each other.
 
 Exit code: 0 if every command was recorded, 1 if some lab needs a look, 2 if the labs could not be recorded.
 """
@@ -24,16 +26,18 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import collections
 import datetime
 import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 import traceback
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -71,10 +75,14 @@ RECORDED, NEEDS_A_LOOK, NOT_RECORDED = 0, 1, 2
 # Own name, so that --remove-leftovers never touches a test of the labs.
 DEFAULT_OWNER = "recording"
 SECONDS_FOR_A_COMMAND = 180
+# After Ctrl+C, how long to wait for a lab's devices to be made before its project is removed.
+SECONDS_TO_FINISH_BUILDING = 600
 # After this long without output, Enter is pressed, because a log message can hide the prompt.
 QUIET_BEFORE_ENTER = 8
 # The end of an IOS or NX-OS console that is ready for more, in any mode or with a question.
 CISCO_READY = re.compile(r"(?:[\r\n][A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#|\[confirm\]|\][?:]) ?$")
+# A line that is only a prompt. The console adds one when it takes the end of a line as a second Enter.
+EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#\s*")
 COMMAND_LINE = re.compile(r"^(?P<device>[A-Za-z0-9_.-]+)>(?: (?P<command>.*))?$")
 WAIT_LINE = re.compile(r"^wait (?P<seconds>\d+)$")
 
@@ -105,6 +113,11 @@ def parse_commands(text: str) -> List[Item]:
         else:
             raise ValueError(f"line {number} is not a heading, a wait or a command such as 'SW1> show clock': {line}")
     return items
+
+
+def without_empty_prompts(lines: List[str]) -> List[str]:
+    """Drop the lines that are only a prompt after the typed command. A learner does not see them."""
+    return lines[:1] + [line for line in lines[1:] if not EMPTY_PROMPT.fullmatch(line)]
 
 
 def commands_of(lab_id: str, lab: Dict[str, Any], folder: Path) -> List[Item]:
@@ -290,7 +303,7 @@ class LabSession:
         lines = ANSI_ESCAPE.sub("", answer).replace("\r", "").split("\n")
         # What was typed follows the prompt that the console showed before.
         space = " " if isinstance(device, LinuxDevice) else ""
-        recording.add(device.prompt + space + "\n".join(lines[:-1]))
+        recording.add(device.prompt + space + "\n".join(without_empty_prompts(lines[:-1])))
         device.prompt = lines[-1].strip() or device.prompt
         seconds = time.monotonic() - started
         if seconds >= 5:
@@ -301,14 +314,35 @@ class LabSession:
 
 
 class _RememberProject(ProgressReporter):
-    project_id = ""
+    """Say which lab each line belongs to, remember its project, and tell when its devices are made."""
+
+    def __init__(self, lab_id: str, devices_made: Callable[[], None]):
+        super().__init__(1)
+        self.lab_id = lab_id
+        self.devices_made = devices_made
+        self.project_id = ""
+
+    def step(self, message: str) -> None:
+        # The first step after the devices and links are made. The next lab may be built from here on.
+        if message.startswith("Refreshing"):
+            self.devices_made()
+        super().step(f"{self.lab_id}: {message}")
+
+    def detail(self, message: str) -> None:
+        super().detail(f"{self.lab_id}: {message}")
 
     def project_created(self, project_id: str) -> None:
         self.project_id = project_id
 
 
 def record_lab(
-    options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str, name: str, items: List[Item], heading: List[str]
+    options: argparse.Namespace,
+    catalog: Dict[str, Any],
+    lab_id: str,
+    name: str,
+    items: List[Item],
+    heading: List[str],
+    devices_made: Callable[[], None],
 ) -> List[str]:
     """Build the lab in a new project with this name, record it and remove it. Return what needs a look."""
     args = build_generator_parser().parse_args(
@@ -318,7 +352,7 @@ def record_lab(
     resolve_node_actions(args)
     lab = catalog["scenarios"][lab_id]
     recording = Recording(options.out / f"{lab_id}.txt", [*heading, f"project {name}"])
-    progress = _RememberProject(1)
+    progress = _RememberProject(lab_id, devices_made)
     try:
         print(f"\n===== {lab_id}: building the lab =====", flush=True)
         try:
@@ -346,6 +380,123 @@ def record_lab(
         if project_id:
             delete_project(args.server, project_id)
     return recording.problems
+
+
+class Recordings:
+    """Record several labs side by side, each in a thread of its own."""
+
+    def __init__(self, options: argparse.Namespace, catalog: Dict[str, Any], commands: Dict[str, List[Item]]):
+        self.options = options
+        self.catalog = catalog
+        self.commands = commands
+        self.waiting = collections.deque(commands)
+        self.problems: Dict[str, List[str]] = {}
+        self.failures: List[str] = []
+        self.stop = threading.Event()
+        # Held while a lab's devices are made, so that this happens to one lab at a time.
+        self.creating = threading.Lock()
+        self.projects_at_rest: Dict[str, Dict[str, Any]] = {}
+        self.names: List[str] = []
+        self.running = 0
+
+    def run(self) -> None:
+        workers = min(self.options.at_once, len(self.commands))
+        threads = [threading.Thread(target=self._work, daemon=True) for _ in range(workers)]
+        try:
+            for thread in threads:
+                thread.start()
+            self._wait(threads)
+        except KeyboardInterrupt:
+            self._remove_all()
+            raise
+
+    def _wait(self, threads: List[threading.Thread]) -> None:
+        # In short steps, because Windows can't interrupt a longer wait with Ctrl+C.
+        while any(thread.is_alive() for thread in threads):
+            for thread in threads:
+                thread.join(0.5)
+
+    def _remove_all(self) -> None:
+        """Remove the labs after Ctrl+C, which only reaches the main thread."""
+        self.stop.set()
+        print("\nStopping. Removing the labs.", flush=True)
+        # Not while devices are being made, or a project could be left behind half built.
+        held = self.creating.acquire(timeout=SECONDS_TO_FINISH_BUILDING)
+        try:
+            for project in request_json("GET", self.options.server, "/v2/projects"):
+                if project["name"] in self.names:
+                    delete_project(self.options.server, project["project_id"])
+        finally:
+            if held:
+                self.creating.release()
+
+    def _work(self) -> None:
+        while not self.stop.is_set():
+            try:
+                lab_id = self.waiting.popleft()
+            except IndexError:
+                return
+            try:
+                self._record(lab_id)
+            except try_labs.CannotTry as exc:
+                self.failures.append(str(exc))
+                self.stop.set()
+            except Exception as exc:
+                traceback.print_exc()
+                self.failures.append(f"{lab_id} could not be recorded. {exc}")
+                self.stop.set()
+
+    def _record(self, lab_id: str) -> None:
+        self.creating.acquire()
+        held = True
+        counted = False
+
+        def devices_made() -> None:
+            nonlocal held
+            if held:
+                held = False
+                self.creating.release()
+
+        try:
+            if self.stop.is_set():
+                return
+            try_labs.wait_for_other_builds(self.options.server, self.projects_at_rest)
+            self._wait_for_memory()
+            if self.stop.is_set():
+                return
+            name = try_labs.new_project_name(self.options.owner, lab_id)
+            self.names.append(name)
+            self.running += 1
+            counted = True
+            heading = [lab_id, f"Recorded {datetime.date.today()} from commit {commit()}"]
+            heading.append("Console text is as received, without terminal control codes. Lines in [ ] are notes.")
+            try:
+                self.problems[lab_id] = record_lab(
+                    self.options, self.catalog, lab_id, name, self.commands[lab_id], heading, devices_made
+                )
+            except Exception as exc:
+                if not self.stop.is_set():
+                    traceback.print_exc()
+                raise try_labs.CannotTry(f"{lab_id} was interrupted, look for the project {name}. {exc}") from exc
+        finally:
+            if counted:
+                self.running -= 1
+            devices_made()
+
+    def _wait_for_memory(self) -> None:
+        """Wait for one of the other labs to be removed, if the server is too full for one more."""
+        announced = False
+        while not self.stop.is_set():
+            try:
+                try_labs.check_server(self.options.server, self.options.memory_limit)
+                return
+            except try_labs.CannotTry as exc:
+                if not self.running:
+                    raise
+                if not announced:
+                    print(f"Waiting for a lab to finish before the next one. {exc}", flush=True)
+                    announced = True
+                time.sleep(try_labs.SECONDS_BETWEEN_LOOKS)
 
 
 def device_kinds(catalog: Dict[str, Any], lab: Dict[str, Any], host_type: str) -> List[str]:
@@ -377,6 +528,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="First remove projects of the same owner. Only when no other recording of that owner is going on.",
     )
+    parser.add_argument("--at-once", type=int, default=3, help="Labs to record side by side. Default: 3.")
     parser.add_argument("--memory-limit", type=int, default=80, help="Don't start above this percentage. Default: 80.")
     return parser
 
@@ -386,6 +538,8 @@ def main(arguments: Optional[List[str]] = None) -> int:
     options = parser.parse_args(arguments)
     if not re.fullmatch(r"[A-Za-z0-9-]+", options.owner):
         parser.error("--owner can only have letters, digits and hyphens.")
+    if options.at_once < 1:
+        parser.error("--at-once must be at least 1.")
     signal.signal(signal.SIGTERM, try_labs.stop_gently)
     require_telnetlib3()
     catalog = load_catalog(None)
@@ -401,36 +555,30 @@ def main(arguments: Optional[List[str]] = None) -> int:
         parser.error(str(exc))
     options.out.mkdir(parents=True, exist_ok=True)
 
-    problems: Dict[str, List[str]] = {}
+    run = Recordings(options, catalog, commands)
     try:
         try_labs.check_server(options.server, options.memory_limit)
         if options.remove_leftovers:
             try_labs.remove_leftovers(options.server, options.owner)
-        projects_at_rest: Dict[str, Dict[str, Any]] = {}
-        for lab_id in options.labs:
-            try_labs.wait_for_other_builds(options.server, projects_at_rest)
-            try_labs.check_server(options.server, options.memory_limit)
-            name = try_labs.new_project_name(options.owner, lab_id)
-            heading = [lab_id, f"Recorded {datetime.date.today()} from commit {commit()}"]
-            heading.append("Console text is as received, without terminal control codes. Lines in [ ] are notes.")
-            try:
-                problems[lab_id] = record_lab(options, catalog, lab_id, name, commands[lab_id], heading)
-            except Exception as exc:
-                # Also when the project could not be removed. The next labs would only add to the mess.
-                traceback.print_exc()
-                raise try_labs.CannotTry(f"{lab_id} was interrupted, look for the project {name}. {exc}") from exc
+        run.run()
     except try_labs.CannotTry as exc:
-        print(f"\nThe labs could not all be recorded. {exc}", flush=True)
-        return NOT_RECORDED
+        run.failures.append(str(exc))
     except KeyboardInterrupt:
-        print("\nThe recording was stopped. Its lab was removed.", flush=True)
+        print("\nThe recording was stopped. Its labs were removed.", flush=True)
         return NOT_RECORDED
 
     print()
-    for lab_id, found in problems.items():
+    for lab_id in commands:
+        found = run.problems.get(lab_id)
+        if found is None:
+            print(f"{lab_id}: not recorded", flush=True)
+            continue
         result = f"recorded, but look at {len(found)} problem(s)" if found else "recorded"
         print(f"{lab_id}: {result} in {options.out / (lab_id + '.txt')}", flush=True)
-    return NEEDS_A_LOOK if any(problems.values()) else RECORDED
+    if run.failures:
+        print(f"\nThe labs could not all be recorded. {' '.join(run.failures)}", flush=True)
+        return NOT_RECORDED
+    return NEEDS_A_LOOK if any(run.problems.values()) else RECORDED
 
 
 if __name__ == "__main__":

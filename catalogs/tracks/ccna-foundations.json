@@ -125,6 +125,9 @@
       "goal": "Run the services every network leans on: DHCP, NAT, time, logs and remote access.",
       "items": [
         {
+          "lesson": "how-devices-get-an-address"
+        },
+        {
           "lab": "ccna_svc_dhcp_excluded_missing"
         },
         {
@@ -138,6 +141,9 @@
         },
         {
           "lab": "ccna_svc_dhcp_pool_wrong_gateway"
+        },
+        {
+          "lesson": "sharing-one-public-address"
         },
         {
           "lab": "ccna_svc_nat_acl_wrong_source"
@@ -176,6 +182,9 @@
           "lab": "ccna_sec_unused_ports_not_shutdown"
         },
         {
+          "lesson": "how-an-access-list-decides"
+        },
+        {
           "lab": "ccna_sec_extended_acl_wrong_direction_easy"
         },
         {
@@ -196,6 +205,9 @@
       "title": "Automation and Programmability",
       "goal": "Read the data and APIs that network tools use, and spot when they don’t match reality.",
       "items": [
+        {
+          "lesson": "how-programs-talk-to-network-devices"
+        },
         {
           "lab": "ccna_auto_ai_ml_ops_interpretation"
         },

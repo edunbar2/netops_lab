@@ -1,0 +1,11 @@
+== Read the community strings the router has
+EDGE> show snmp community
+EDGE> show running-config | include snmp-server community
+== Put the right community in place
+EDGE> configure terminal
+EDGE> no snmp-server community WRONGRO
+EDGE> snmp-server community LABRO RO
+EDGE> end
+== Prove that it's fixed
+EDGE> show running-config | include snmp-server community
+EDGE> show snmp community

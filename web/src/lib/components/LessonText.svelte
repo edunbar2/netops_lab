@@ -34,6 +34,10 @@
   div > :global(div + p) {
     margin-top: 16px;
   }
+  /* The JSON example in a lesson needs room above and below. */
+  div :global(pre) {
+    margin: 16px 0;
+  }
   div :global(ul) {
     display: grid;
     gap: 8px;

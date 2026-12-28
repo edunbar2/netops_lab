@@ -94,5 +94,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "“The path we set up to the test lab never appears”"
+  }
 }

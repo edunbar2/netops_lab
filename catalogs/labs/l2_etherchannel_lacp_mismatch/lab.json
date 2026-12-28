@@ -91,5 +91,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The extra link between the two access switches does nothing”"
+  }
 }

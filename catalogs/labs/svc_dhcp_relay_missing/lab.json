@@ -94,5 +94,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My PC never gets an address on this floor”"
+  }
 }

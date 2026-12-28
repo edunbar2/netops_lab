@@ -16,6 +16,7 @@ Only a real server shows whether the network then behaves as the checks say. See
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
 import sys
 from pathlib import Path
@@ -51,7 +52,8 @@ ONE_OF_A_KIND = re.compile(
     r"|login|transport input|logging trap|ip domain name|snmp-server location|tunnel key)\b"
 )
 RUNNING_CONFIG = re.compile(r"show run\S*(?: interface (?P<port>\S+))?(?: \| (?P<how>include|section) (?P<what>.+))?$")
-PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+)(?: source \S+)?$")
+PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+|[\da-fA-F]*:[\da-fA-F:]+)(?: source \S+)?$")
+IPV6 = re.compile(r"(?<![\w:])[\da-f]*:[\da-f:]+(?![\w:])", re.IGNORECASE)
 PATTERNS_ON_ROUTERS = {r"Success rate is [1-9]", r"Success rate is 0 percent"}
 PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 
@@ -183,7 +185,7 @@ def show_running_config(config: Config, command: str) -> str | None:
     lines = [line for block in blocks for line in block]
     if asked["how"] == "include":
         lines = [line for line in lines if re.search(asked["what"], line)]
-    return "\n".join(lines)
+    return IPV6.sub(lambda match: _ipv6(match.group()).upper() or match.group(), "\n".join(lines))
 
 
 def proves(proof: Dict[str, Any], text: str) -> bool:
@@ -254,7 +256,18 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
 
 
 def known_addresses(texts: List[str]) -> Set[str]:
-    return set(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", "\n".join(texts)))
+    text = "\n".join(texts)
+    addresses = set(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text))
+    addresses |= {_ipv6(candidate) for candidate in IPV6.findall(text)} - {""}
+    return addresses
+
+
+def _ipv6(text: str) -> str:
+    """Return the address in its short form, or nothing: a time or a route target looks similar."""
+    try:
+        return str(ipaddress.IPv6Address(text))
+    except ValueError:
+        return ""
 
 
 def review_check(check: Dict[str, Any], routers: Set[str], addresses: Set[str]) -> List[str]:
@@ -267,7 +280,7 @@ def review_check(check: Dict[str, Any], routers: Set[str], addresses: Set[str]) 
             problems.append("write the ping as `ping -c 4 <address>` on a computer and `ping <address>` on a router")
         return problems
     is_router = check["device"] in routers
-    if ping["address"] not in addresses:
+    if (_ipv6(ping["address"]) or ping["address"]) not in addresses:
         problems.append(f"no device in this lab has or uses the address {ping['address']}")
     if is_router == ("-c" in check["command"]):
         problems.append("a computer needs `-c 4`, or the ping never ends. A router doesn't know that option")

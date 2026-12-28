@@ -1,0 +1,42 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include ipv6",
+      "lacks": "ipv6 route 2001:DB8:20::/64"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.20.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 reaches R2 at 2001:db8:12::2",
+      "device": "R1",
+      "command": "ping 2001:db8:12::2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 reaches R2 at 2001:db8:20::1",
+      "device": "R1",
+      "command": "ping 2001:db8:20::1",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "ipv6 route 2001:db8:20::/64 2001:db8:12::2",
+        "end"
+      ]
+    }
+  ]
+}

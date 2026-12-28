@@ -44,6 +44,7 @@
         {device.name}
       </button>
     {/each}
+    <span class="way-out">Shift+Tab leaves the console</span>
   </div>
   <div class="screens">
     <!-- A device that was started over gets a new terminal, so nothing of the old one stays. -->
@@ -71,6 +72,14 @@
     display: flex;
     overflow-x: auto;
     border-bottom: 1px solid #263035;
+  }
+  .way-out {
+    align-self: center;
+    margin-left: auto;
+    padding: 0 14px;
+    color: #9fadb3;
+    font-size: 13px;
+    white-space: nowrap;
   }
   button {
     min-height: 44px;

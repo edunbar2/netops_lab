@@ -100,6 +100,10 @@ test('leaving a lab and coming back keeps its place and its console', async ({ p
   await page.keyboard.type('show vlan brief\n');
   await expect(screenOf(page)).toContainText('VLAN');
 
+  // Tab belongs to the device. Shift+Tab is how the keyboard gets out again.
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.xterm-helper-textarea:focus')).toHaveCount(0);
+
   await page.getByRole('link', { name: 'NetOps Labs home' }).click();
   await expect(page.getByText(/You’re on step 2 of 6/)).toBeVisible();
   // The joined track offers the same lab again further down.

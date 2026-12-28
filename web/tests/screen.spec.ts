@@ -17,5 +17,8 @@ test('the firewall shows its screen in the lab page', async ({ page }) => {
 
   await expect(page.getByText('Click in the screen to type.')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('canvas:visible')).toHaveAttribute('width', '640');
+  await page.locator('canvas:visible').click();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('canvas:focus')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

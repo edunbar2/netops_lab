@@ -18,6 +18,9 @@
           "lab": "l2_allowed_vlan_missing"
         },
         {
+          "lesson": "how-several-links-act-as-one"
+        },
+        {
           "lab": "l2_etherchannel_lacp_mismatch"
         },
         {

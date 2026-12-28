@@ -11,6 +11,9 @@
       "goal": "Start at the desk: check one computer, one cable and one port, then work outward.",
       "items": [
         {
+          "lesson": "a-method-for-finding-any-fault"
+        },
+        {
           "lab": "l2_access_vlan_wrong"
         },
         {

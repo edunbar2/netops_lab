@@ -34,7 +34,7 @@ Once a change fixes the fault, two steps close it cleanly. First, **verify with 
 
 ## Check yourself
 
-### What should you do first when someone reports “my computer cannot work”?
+### What should you do first when someone reports “my computer isn’t working”?
 
 - [ ] Reboot the closest switch to clear possible errors
 - [x] Define the problem by asking who is affected, what fails, since when, and what changed

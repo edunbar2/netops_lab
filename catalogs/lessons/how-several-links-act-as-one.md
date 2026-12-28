@@ -13,7 +13,7 @@ To agree on which cables belong together, switches commonly run **LACP** (**Link
 - **active:** speaks first and sends LACP messages to form the bundle.
 - **passive:** listens quietly and replies only when the other side speaks first.
 
-**Active with active** forms a bundle, and **active with passive** forms one too. **Passive with passive** doesn’t form, because neither side starts talking. Static **on** mode doesn’t run LACP or negotiate at all. It pairs only with **on**; mixing **on** with **active** or **passive** won’t form, and skipping negotiation removes checks that catch miswired links.
+**Active with active** forms a bundle, and **active with passive** forms one too. **Passive with passive** doesn’t form, because neither side starts talking. Static **on** mode doesn’t run LACP or negotiate at all. It pairs only with **on**; mixing **on** with **active** or **passive** won’t form, and skipping negotiation removes checks that catch miswired links. In that mix, the **on** side still treats its cables as one link while the other side doesn’t, which can cause trouble.
 
 ```networks
 title: Two switches with two 1 Gbps links between them
@@ -24,7 +24,7 @@ caption: An EtherChannel keeps both lanes open, while each flow still rides on o
 
 Just as bridge lanes need the same speed limit and rules, every member port must **match**: **speed**, **duplex** (full duplex), **access or trunk mode**, **VLAN settings** (the access VLAN, or **native VLAN** and **allowed VLAN list** on trunks), and trunk tagging if configurable. LACP leaves mismatched ports out of the bundle rather than passing broken traffic.
 
-If one member link fails, its traffic shifts onto the remaining active links. By default, as long as one link stays up, the EtherChannel stays up too. Spanning tree sees the same bridge standing, so it doesn’t block anything or recalculate; total capacity simply drops by one lane.
+If one member link fails, its traffic shifts onto the remaining active links. By default, as long as one link stays up, the EtherChannel stays up too. Spanning tree still sees one bridge, so no blocked link has to take over. Total capacity simply drops by one lane.
 
 ## Words to know
 

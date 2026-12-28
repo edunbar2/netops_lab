@@ -5,8 +5,9 @@ from __future__ import annotations
 import asyncio
 import socket
 import sys
+import threading
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Coroutine, Dict, List, Optional
 from urllib.parse import urlparse
 
 try:
@@ -41,6 +42,34 @@ def wait_for_console_port(host: str, port: int, timeout: int = 420) -> None:
             last_error = exc
             time.sleep(3)
     raise TelnetPushError(f"Timed out waiting for {host}:{port}: {last_error}")
+
+
+def run_on_console(work: Coroutine[Any, Any, str], seconds: float, grace: float = 15) -> str:
+    """Run work on a console, but never longer than the given seconds. Raise TelnetPushError if they are over.
+
+    The work has time limits of its own, but one of its steps can still get stuck, also while it is cancelled.
+    It runs in a thread, which is then left behind, so that one device can't hold up everything else.
+    """
+    results: List[str] = []
+    errors: List[BaseException] = []
+
+    def run() -> None:
+        try:
+            results.append(asyncio.run(asyncio.wait_for(work, seconds)))
+        except BaseException as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=run, daemon=True)
+    deadline = time.monotonic() + seconds + grace
+    thread.start()
+    # In short steps, because Windows can't interrupt a longer wait with Ctrl+C.
+    while thread.is_alive() and time.monotonic() < deadline:
+        thread.join(0.5)
+    if results:
+        return results[0]
+    if errors and not isinstance(errors[0], (asyncio.TimeoutError, asyncio.CancelledError)):
+        raise errors[0]
+    raise TelnetPushError(f"The console was stuck, so it was given up after {seconds:.0f} seconds")
 
 
 async def read_some(reader: Any, timeout: float = 1.0) -> str:

@@ -1,0 +1,124 @@
+"""Type commands on a device's console and read its answer."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from typing import Any, Dict, List, Optional
+
+from netops_labs.consoles.cisco import prepare_ios_console, read_until_finished, should_push_node
+from netops_labs.consoles.endpoints import (
+    ANSI_ESCAPE,
+    choose_linux_login,
+    endpoint_push_driver,
+    log_in_to_linux_console,
+    run_shell_line,
+)
+from netops_labs.consoles.rejections import find_rejected_commands
+from netops_labs.consoles.telnet import (
+    TelnetPushError,
+    require_telnetlib3,
+    resolve_console_host,
+    telnetlib3,
+    write_line,
+)
+from netops_labs.gns3.interfaces import resolve_node_template_key
+
+IOS_PROMPT = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+#\s*$")
+# Such as "*Dec 27 18:22:07.685: %LINK-3-UPDOWN: ...". It can appear in the middle of an answer.
+LOG_MESSAGE = re.compile(r"%[A-Z0-9_]+(?:-[A-Z0-9_]+)*-[0-7]-[A-Z0-9_]+:")
+NOT_UNDERSTOOD = re.compile(
+    r"^% ?(?:Invalid input|Incomplete command|Ambiguous command|Unknown command)|: not found$", re.MULTILINE
+)
+
+
+class CommandError(RuntimeError):
+    """The device did not answer the command, so nothing is known about the lab."""
+
+
+def answer_to(console_text: str, command: str) -> str:
+    """Cut the answer out of what the console showed: without the typed command, the next prompt and log messages."""
+    lines = ANSI_ESCAPE.sub("", console_text).replace("\r", "").split("\n")
+    typed = [number for number, line in enumerate(lines) if line.rstrip().endswith(command)]
+    if not typed:
+        raise CommandError(f"`{command}` did not appear on the console")
+    return "\n".join(line.rstrip() for line in lines[typed[-1] + 1 : -1] if not LOG_MESSAGE.search(line))
+
+
+class LabConsoles:
+    """The consoles of one built lab."""
+
+    def __init__(
+        self,
+        topology: Dict[str, Any],
+        nodes: Dict[str, Dict[str, Any]],
+        templates: Dict[str, Dict[str, Any]],
+        server_url: str,
+        host_type: str,
+        linux_username: Optional[str] = None,
+        linux_password: str = "",
+    ):
+        self.topology = topology
+        self.nodes = nodes
+        self.templates = templates
+        self.server_url = server_url
+        self.host_type = host_type
+        self.linux_username = linux_username
+        self.linux_password = linux_password
+
+    def ask(self, device: str, command: str) -> str:
+        """Run one command and return its answer."""
+        answer = answer_to(self._type(device, [command]), command)
+        if NOT_UNDERSTOOD.search(answer):
+            raise CommandError(f"{device} did not understand `{command}`:\n{answer}")
+        return answer
+
+    def enter(self, device: str, commands: List[str]) -> str:
+        """Type several commands, such as a configuration change. Raise CommandError if one is refused."""
+        text = self._type(device, commands)
+        rejected = find_rejected_commands(text.replace("\r", ""))
+        if rejected:
+            raise CommandError("\n".join(f"{device} rejected `{line}`: {message}" for line, message in rejected))
+        return text
+
+    def _type(self, device: str, commands: List[str]) -> str:
+        require_telnetlib3()
+        node_def = self.topology["nodes"][device]
+        if should_push_node(node_def):
+            typing = self._type_on_cisco
+        elif endpoint_push_driver(node_def, self.host_type) == "linux-shell":
+            typing = self._type_on_linux
+        else:
+            raise CommandError(f"{device} is a kind of device that can't be checked yet")
+        host = resolve_console_host(self.nodes[device], self.server_url)
+        port = int(self.nodes[device].get("console") or 0)
+        try:
+            return asyncio.run(self._connect(typing, host, port, device, commands))
+        except (TelnetPushError, OSError) as exc:
+            raise CommandError(f"{device}: {exc}") from exc
+
+    @staticmethod
+    async def _connect(typing: Any, host: str, port: int, device: str, commands: List[str]) -> str:
+        reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
+        try:
+            return await typing(reader, writer, device, commands)
+        finally:
+            writer.close()
+
+    @staticmethod
+    async def _type_on_cisco(reader: Any, writer: Any, device: str, commands: List[str]) -> str:
+        await prepare_ios_console(reader, writer, device)
+        # A wide terminal keeps long commands whole.
+        for command in ("terminal length 0", "terminal width 511", *commands):
+            await write_line(writer, command, 0.3)
+        text = await read_until_finished(reader, writer)
+        if not IOS_PROMPT.search(text.replace("\r", "")):
+            raise CommandError(f"{device} did not finish `{commands[-1]}`:\n{text}")
+        return text
+
+    async def _type_on_linux(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:
+        template = self.templates.get(resolve_node_template_key(self.topology["nodes"][device], self.host_type), {})
+        username, password = choose_linux_login(template, self.linux_username, self.linux_password)
+        greeting = await log_in_to_linux_console(reader, writer, device, username, password)
+        prompt = ANSI_ESCAPE.sub("", greeting).rstrip().splitlines()[-1]
+        return "".join([await run_shell_line(reader, writer, device, command, prompt) for command in commands])

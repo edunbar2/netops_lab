@@ -14,6 +14,7 @@ from netops_labs.consoles.telnet import (
     read_some,
     require_telnetlib3,
     resolve_console_host,
+    run_on_console,
     telnetlib3,
     wait_for_console_port,
     write_line,
@@ -24,6 +25,7 @@ from netops_labs.labs.progress import ProgressReporter
 # A Linux image that runs cloud-init can need two minutes on its first boot, because it waits for DHCP.
 LINUX_LOGIN_TIMEOUT = 240
 SHELL_LINE_TIMEOUT = 120
+SETUP_SCRIPT_TIMEOUT = 900
 
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 # "Last login:" is a greeting after a successful login.
@@ -228,6 +230,8 @@ async def push_linux_shell_config_to_console(
     except TelnetPushError as exc:
         exc.console_log = "".join(log) + exc.console_log
         raise
+    except asyncio.CancelledError as exc:
+        raise TelnetPushError("The console was stuck, so it was given up", "".join(log)) from exc
     finally:
         writer.close()
     return "".join(log)
@@ -307,7 +311,7 @@ def push_endpoint_configs(
             progress.device(device, "configuring")
             try:
                 wait_for_console_port(host, port, timeout)
-                log = asyncio.run(push_vpcs_config_to_console(host, port, device, node_def))
+                log = run_on_console(push_vpcs_config_to_console(host, port, device, node_def), 60)
             except (TelnetPushError, OSError) as exc:
                 print(f"Endpoint setup of {device} failed: {exc}")
                 problems.append(f"{device}: the endpoint setup was not pushed. {exc}")
@@ -325,10 +329,11 @@ def push_endpoint_configs(
             progress.device(device, "configuring")
             try:
                 wait_for_console_port(host, port, timeout)
-                log = asyncio.run(
+                log = run_on_console(
                     push_linux_shell_config_to_console(
                         host, port, device, configs[device], username, password, timeout=linux_login_timeout
-                    )
+                    ),
+                    linux_login_timeout + SETUP_SCRIPT_TIMEOUT,
                 )
             except (TelnetPushError, OSError) as exc:
                 print(f"Endpoint setup of {device} failed: {exc}")

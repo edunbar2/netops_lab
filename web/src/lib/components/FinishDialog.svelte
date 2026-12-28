@@ -16,7 +16,9 @@
 
   export function open(discard = false) {
     discarding = discard;
-    works = session.step_count > 0 && session.step >= session.step_count;
+    works = session.check
+      ? session.check.state === 'solved'
+      : session.step_count > 0 && session.step >= session.step_count;
     notes = session.notes;
     problem = '';
     dialog.showModal();

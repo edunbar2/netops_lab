@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include interface",
+      "lacks": "Ethernet0/0\\.99"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "MGMT_PC reaches its gateway",
+      "device": "MGMT_PC",
+      "command": "ping -c 4 192.168.99.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "USER_PC reaches MGMT_PC",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.99.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0.99",
+        "description VLAN 99 management",
+        "encapsulation dot1Q 99",
+        "ip address 192.168.99.1 255.255.255.0",
+        "end"
+      ]
+    }
+  ]
+}

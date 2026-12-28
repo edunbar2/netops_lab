@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 90,
+  "fault": [
+    {
+      "device": "R2_EDGE",
+      "command": "show running-config | section router bgp",
+      "lacks": "redistribute ospf"
+    }
+  ],
+  "checks": [
+    {
+      "title": "BRANCH_PC reaches its gateway",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 10.140.200.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R2_EDGE reaches INTERNET_HOST",
+      "device": "R2_EDGE",
+      "command": "ping 198.51.100.100",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "BRANCH_PC reaches INTERNET_HOST",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2_EDGE",
+      "commands": [
+        "configure terminal",
+        "router bgp 65010",
+        "redistribute ospf 10 match internal external 1 external 2",
+        "end"
+      ]
+    }
+  ]
+}

@@ -118,5 +118,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "Connect HQ, field offices, and partners via WAN"
+  }
 }

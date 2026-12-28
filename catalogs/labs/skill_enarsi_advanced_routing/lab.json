@@ -108,5 +108,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "Redistribute, summarize, and advertise edge routes"
+  }
 }

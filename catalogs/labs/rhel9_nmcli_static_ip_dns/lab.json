@@ -108,5 +108,8 @@
   "coaching_notes": [
     "Most nmcli failures are profile-name mismatches, not syntax errors.",
     "If DNS appears unchanged, check whether another service is managing resolv.conf."
-  ]
+  ],
+  "learner": {
+    "title": "Set a static IP address and DNS with nmcli"
+  }
 }

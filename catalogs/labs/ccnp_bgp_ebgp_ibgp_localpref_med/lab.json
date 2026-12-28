@@ -107,5 +107,8 @@
     "Local preference is evaluated inside the AS and is usually set on inbound updates from exits.",
     "MED is shared toward neighboring AS paths and only matters when the compared paths are otherwise eligible.",
     "A route-map applied in the wrong neighbor direction can look syntactically correct while leaving best-path selection unchanged."
-  ]
+  ],
+  "learner": {
+    "title": "Steer BGP paths with local preference and MED"
+  }
 }

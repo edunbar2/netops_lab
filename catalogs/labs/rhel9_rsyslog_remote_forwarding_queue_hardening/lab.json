@@ -109,5 +109,8 @@
   "coaching_notes": [
     "Queue settings are action-specific; global defaults can be misleading.",
     "Treat rsyslog syntax validation as a required checkpoint."
-  ]
+  ],
+  "learner": {
+    "title": "Forward logs with rsyslog and a disk-assisted queue"
+  }
 }

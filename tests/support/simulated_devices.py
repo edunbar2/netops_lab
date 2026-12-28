@@ -131,6 +131,9 @@ class CiscoDevice(Device):
     def _show_all(self, command: str) -> List[str]:
         if command.startswith(("terminal", "write", "copy")):
             return ["Building configuration...", "[OK]"] if command.startswith("write") else []
+        # The site pings a firewall from a router next to it, to see whether it has started.
+        if command.startswith("ping "):
+            return ["!!!", "Success rate is 100 percent (3/3), round-trip min/avg/max = 1/1/1 ms"]
         if self.name == "SW1" and re.match(r"sh\w* int\w* status$", command):
             rows = ["", "Port      Name               Status       Vlan       Duplex  Speed Type"]
             for port, name in SWITCH_PORTS.items():

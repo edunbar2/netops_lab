@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 import requests
 
@@ -94,6 +94,18 @@ def list_nodes(server_url: str, project_id: str) -> List[Dict[str, Any]]:
 def delete_node(server_url: str, project_id: str, node_id: str) -> None:
     """Remove a device and its cables. GNS3 stops it first."""
     send_gns3_request("DELETE", server_url, f"/v2/projects/{project_id}/nodes/{node_id}")
+
+
+def upload_missing_image(server_url: str, name: str, content: Callable[[], bytes]) -> None:
+    """Put a file in the server's QEMU images folder, unless one of that name is there."""
+    images = send_gns3_request("GET", server_url, "/v2/compute/qemu/images")
+    if not any(image.get("filename") == name for image in images):
+        send_gns3_request("POST", server_url, f"/v2/compute/qemu/images/{name}", data=content())
+
+
+def set_node_properties(server_url: str, project_id: str, node_id: str, properties: Dict[str, Any]) -> None:
+    """Change settings of a stopped node, such as what is in its CD drive."""
+    send_gns3_request("PUT", server_url, f"/v2/projects/{project_id}/nodes/{node_id}", json={"properties": properties})
 
 
 def create_link(

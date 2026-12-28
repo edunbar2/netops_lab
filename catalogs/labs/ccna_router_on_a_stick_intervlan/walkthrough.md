@@ -127,19 +127,19 @@ show vlan brief
 
 ### Commands to enter
 
-Each host port joins its VLAN. PortFast lets the port forward at once, which is safe where only an end device is connected.
+Each host port joins its VLAN. PortFast lets the port forward at once, which is safe where only an end device is connected. Set it first, so that the VLAN change doesn’t make the port wait.
 
 On SW1:
 
 ```
 configure terminal
 interface Ethernet0/1
+spanning-tree portfast
 switchport access vlan 10
 switchport voice vlan 20
-spanning-tree portfast
 interface Ethernet0/2
-switchport access vlan 99
 spanning-tree portfast
+switchport access vlan 99
 end
 ```
 

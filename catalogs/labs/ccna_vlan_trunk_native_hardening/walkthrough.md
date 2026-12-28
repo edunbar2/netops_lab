@@ -48,7 +48,7 @@ All three VLANs are listed as active on every switch.
 
 ## Turn the DIST-to-ACC links into trunks
 
-On DIST Gi0/3 and ACC Gi0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto.
+On DIST Gi0/3 and ACC Gi0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto. A port can take up to a minute to show as trunking.
 
 On DIST1, DIST2, ACC1, ACC2:
 
@@ -86,7 +86,7 @@ Gi0/3 on the DIST switches and Gi0/0 on the ACC switches are trunking.
 
 ## Set the native VLAN
 
-Set native VLAN 999 on both ends of each new trunk. Until the second end is done, you may see spanning tree messages about an inconsistent VLAN, and the port is blocked. It is unblocked when both ends match.
+Set native VLAN 999 on both ends of each new trunk. Until the second end is done, you may see spanning tree messages about an inconsistent VLAN, and the port is blocked. It is unblocked when both ends match. Wait about 30 seconds after the second end before you check.
 
 On DIST1, DIST2, ACC1, ACC2:
 
@@ -177,8 +177,8 @@ On ACC1:
 ```
 configure terminal
 interface GigabitEthernet0/2
-switchport access vlan 10
 spanning-tree portfast
+switchport access vlan 10
 spanning-tree bpduguard enable
 end
 ```
@@ -188,8 +188,8 @@ On ACC2:
 ```
 configure terminal
 interface GigabitEthernet0/2
-switchport access vlan 20
 spanning-tree portfast
+switchport access vlan 20
 spanning-tree bpduguard enable
 end
 ```

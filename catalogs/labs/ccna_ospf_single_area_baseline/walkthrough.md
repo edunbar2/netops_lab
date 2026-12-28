@@ -154,7 +154,7 @@ Loopback0, Vlan10 and Vlan20 appear in area 0.
 
 ## Set the passive interfaces
 
-On the DIST switches, make all interfaces passive by default and then exempt Gi0/0 and Gi0/1. Their adjacencies drop for a moment. On the CORE routers, make Loopback0 passive.
+On the DIST switches, make all interfaces passive by default and then exempt Gi0/0 and Gi0/1. Their adjacencies drop for a moment. On the CORE routers, make Loopback0 passive. Wait about a minute before you check the neighbors.
 
 On CORE1, CORE2, DIST1, DIST2:
 
@@ -204,7 +204,7 @@ show ip route ospf
 
 ### What you should see
 
-The neighbor counts and routes match the expected results.
+CORE1 and CORE2 each have three FULL neighbors, and DIST1 and DIST2 each have two. The CORE routers list 10.10.10.0/24 and 10.10.20.0/24, and the DIST switches list 10.255.1.1/32 and 10.255.2.2/32.
 
 ## Test end to end
 

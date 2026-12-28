@@ -51,7 +51,7 @@ The success count increases.
 
 ## Create the track object
 
-Tie track 10 to the reachability of IP SLA 10.
+Tie track 10 to the reachability of IP SLA 10. The track can take about 15 seconds to come up.
 
 On COMPA_EDGE1:
 

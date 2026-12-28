@@ -26,7 +26,7 @@ Both loopbacks answer and 10.10.10.0/24 is in the route table.
 
 ## Bring up eBGP
 
-Start BGP 65100 on both edges and add the ISP neighbor in AS 65000. Set the timers for that neighbor to 10 and 30 seconds. By default, a router waits 180 seconds before it gives up on a silent neighbor, and that would make a failover very slow. The two sides use the shorter time, so you don’t have to change the ISP routers. If the hold time is still 180, restart the session with clear ip bgp *.
+Start BGP 65100 on both edges and add the ISP neighbor in AS 65000. Set the timers for that neighbor to 10 and 30 seconds. By default, a router waits 180 seconds before it gives up on a silent neighbor, and that would make a failover very slow. The two sides use the shorter time, so you don’t have to change the ISP routers. If the hold time is still 180, restart the session with clear ip bgp *. A session can take up to a minute to come up.
 
 On COMPA_EDGE1, COMPA_EDGE2:
 
@@ -67,7 +67,7 @@ Each edge has an Established eBGP session with a hold time of 30 seconds.
 
 ## Bring up iBGP
 
-Peer the two loopbacks. Set the update source to Loopback0 and use next-hop-self, because the edges do not know each other's ISP links.
+Peer the two loopbacks. Set the update source to Loopback0 and use next-hop-self, because the edges do not know each other's ISP links. A session can take up to a minute to come up.
 
 On COMPA_EDGE1, COMPA_EDGE2:
 
@@ -108,7 +108,7 @@ The iBGP session is Established and every path shows a reachable next hop.
 
 ## Advertise the user network
 
-Add a network statement for 10.10.10.0/24 on both edges. The mask must match the route table exactly.
+Add a network statement for 10.10.10.0/24 on both edges. The mask must match the route table exactly. Wait about a minute before you check the ISP routers.
 
 On ISP1, ISP2:
 

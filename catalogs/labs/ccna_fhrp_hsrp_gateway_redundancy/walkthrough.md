@@ -62,7 +62,7 @@ DIST1 lists both groups with the right virtual addresses.
 
 ## Configure DIST2
 
-Use the same groups and virtual addresses, with priority 90 for group 10 and 110 for group 20. Enable preemption.
+Use the same groups and virtual addresses, with priority 90 for group 10 and 110 for group 20. Enable preemption. Wait about 30 seconds before you check. Until then, a group can show Listen or Speak.
 
 On DIST2:
 
@@ -126,7 +126,7 @@ Track 10 is up and both groups list it.
 
 ## Force a failover
 
-Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done.
+Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done. The switches need about 15 seconds to change roles.
 
 On PC1:
 
@@ -156,7 +156,7 @@ DIST2 becomes active for group 10 and the ping recovers after a few lost packets
 
 ## Restore the uplink
 
-Bring Gi0/0 back up on DIST1 and watch preemption return the role.
+Bring Gi0/0 back up on DIST1 and watch preemption return the role. Wait about a minute before you check, so that the port comes up and HSRP changes roles.
 
 On DIST1:
 

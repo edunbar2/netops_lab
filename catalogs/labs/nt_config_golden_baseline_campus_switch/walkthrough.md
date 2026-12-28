@@ -45,7 +45,7 @@ The user is listed with a hashed secret.
 
 ## Set the management address
 
-Configure Vlan99 and the default gateway, then ping DHCP_SERVER.
+Configure Vlan99 and the default gateway, then ping DHCP_SERVER. The first ping can lose a packet or two.
 
 On ACCESS1:
 

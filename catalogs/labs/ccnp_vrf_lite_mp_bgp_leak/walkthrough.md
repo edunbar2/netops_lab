@@ -93,7 +93,7 @@ Each VRF shows its two connected networks and nothing else.
 
 ## Enable MP-BGP
 
-Start BGP 65010 and redistribute connected routes under the IPv4 address family of each VRF. No neighbors are needed, because the leak happens inside this router.
+Start BGP 65010 and redistribute connected routes under the IPv4 address family of each VRF. No neighbors are needed, because the leak happens inside this router. BGP can take up to a minute to show the change, so repeat the check if you don’t see it yet.
 
 On R4_BRANCH:
 
@@ -127,7 +127,7 @@ The VPNv4 table lists all four prefixes under two RDs.
 
 ## Mark the approved prefixes
 
-For each VRF, write a prefix list with the one approved prefix and a route map that adds a second route target to it. End the route map with an empty permit, and attach it as the export map.
+For each VRF, write a prefix list with the one approved prefix and a route map that adds a second route target to it. End the route map with an empty permit, and attach it as the export map. BGP can take up to a minute to show the change, so repeat the check if you don’t see it yet.
 
 On R4_BRANCH:
 
@@ -173,7 +173,7 @@ Only the two approved prefixes carry the extra route target.
 
 ## Import the leak
 
-In RED, import the extra route target from BLUE. In BLUE, import the one from RED.
+In RED, import the extra route target from BLUE. In BLUE, import the one from RED. BGP can take up to a minute to show the change, so repeat the check if you don’t see it yet.
 
 On R4_BRANCH:
 

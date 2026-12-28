@@ -17,7 +17,7 @@ You can see which router is the ABR and which side of it is unconfigured.
 
 ## Join area 0
 
-On R1_ABR, start process 10 with its router ID. Put Ethernet0/0 and Loopback0 in area 0.
+On R1_ABR, start process 10 with its router ID. Put Ethernet0/0 and Loopback0 in area 0. Wait about a minute for the neighbors to become FULL.
 
 On R1_ABR, R2_AREA0:
 
@@ -48,7 +48,7 @@ R1_ABR and R2_AREA0 are FULL.
 
 ## Build area 10
 
-Put R1_ABR Ethernet0/1 in area 10. On R3_AREA10, start process 10 with its router ID and put all three interfaces in area 10.
+Put R1_ABR Ethernet0/1 in area 10. On R3_AREA10, start process 10 with its router ID and put all three interfaces in area 10. Wait about a minute for the neighbors to become FULL.
 
 On R1_ABR:
 
@@ -111,7 +111,7 @@ R2_AREA0 lists 10.10.10.0/24 and 10.10.3.3/32, and R3_AREA10 lists 10.255.4.4/32
 
 ## Add the summary
 
-On R1_ABR, add an area 10 range for 10.10.0.0/16. A range is configured for the area that the networks come from.
+On R1_ABR, add an area 10 range for 10.10.0.0/16. A range is configured for the area that the networks come from. Wait about 10 seconds before you check the routes.
 
 On R1_ABR:
 
@@ -145,7 +145,7 @@ R2_AREA0 has only the /16 for those networks.
 
 ## Add the filter
 
-On R1_ABR, create a prefix list that denies 10.255.4.4/32 and then permits everything else. Apply it to area 10 as an inbound filter list.
+On R1_ABR, create a prefix list that denies 10.255.4.4/32 and then permits everything else. Apply it to area 10 as an inbound filter list. Wait about 10 seconds before you check the routes.
 
 On R1_ABR:
 

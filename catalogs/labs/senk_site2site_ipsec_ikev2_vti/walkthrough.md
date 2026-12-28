@@ -129,7 +129,7 @@ Both routers show the same transform set.
 
 ## Create the tunnel interfaces
 
-Create Tunnel0 on each router with its address, source, destination, IPsec tunnel mode and tunnel protection.
+Create Tunnel0 on each router with its address, source, destination, IPsec tunnel mode and tunnel protection. Wait about 30 seconds before you check. The first ping can lose a packet.
 
 On COMPB_EDGE1:
 

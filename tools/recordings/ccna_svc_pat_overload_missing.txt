@@ -1,0 +1,19 @@
+== See the problem for yourself
+USER> ping -c 4 198.51.100.100
+COLLECTOR> ping -c 4 198.51.100.100
+COLLECTOR> ping -c 4 192.168.51.1
+== Look at the translations
+EDGE> show ip nat translations
+EDGE> show ip nat statistics
+EDGE> show running-config | include ip nat
+== Let many devices share the address
+EDGE> clear ip nat translation *
+EDGE> configure terminal
+EDGE> no ip nat inside source list NAT_INSIDE pool OFFICE
+EDGE> ip nat inside source list NAT_INSIDE pool OFFICE overload
+EDGE> end
+== Prove that it's fixed
+USER> ping -c 4 198.51.100.100
+COLLECTOR> ping -c 4 198.51.100.100
+EDGE> show ip nat translations
+EDGE> show ip nat statistics

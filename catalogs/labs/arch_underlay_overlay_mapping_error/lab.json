@@ -87,5 +87,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Does the design verify the remote service properly?"
+  }
 }

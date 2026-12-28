@@ -121,6 +121,8 @@ class FakeGns3Server:
         self._projects: List[Dict[str, Any]] = []
         self._nodes: List[Dict[str, Any]] = []
         self.images: Dict[str, bytes] = {}
+        # Set to give every new device an IOL number: called with the project id and device name.
+        self.device_number: Optional[Callable[[str, str], int]] = None
         self._http = ThreadingHTTPServer((HOST, self._take_port()), _ApiHandler)
         self._http.gns3 = self
         threading.Thread(target=self._http.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
@@ -219,6 +221,9 @@ class FakeGns3Server:
                 "status": "stopped",
             }
         )
+        if self.device_number:
+            number = self.device_number(project_id, name)
+            self._nodes[-1].update(node_type="iou", compute_id="local", properties={"application_id": number})
         return self._nodes[-1]
 
     @staticmethod

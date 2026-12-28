@@ -19,6 +19,7 @@ from netops_labs.gns3.projects import (
     create_links,
     create_nodes,
     refresh_created_nodes,
+    shared_numbers,
     start_nodes,
 )
 from netops_labs.gns3.templates import validate_topology_ports_against_live_templates
@@ -125,6 +126,14 @@ def build_project(
     problems = push_configs(
         args, catalog, project_name, faulty_topology, created_nodes, faulty_configs, out_dir, progress
     )
+
+    if problems:
+        # A device that shares its number may be why. That can happen after the check made while creating.
+        problems += [
+            f"{name}: GNS3 gave it the same device number ({number}) as a device in the project '{other}', "
+            "so it may not run. Start it over."
+            for name, number, other in shared_numbers(args.server, project_id, created_nodes)
+        ]
 
     if args.verify:
         progress.step("Collecting verification output")

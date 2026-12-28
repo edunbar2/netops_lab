@@ -98,7 +98,7 @@ Challenge mode never sends the answer, the steps, or unopened hints to the brows
 
 ## Write a path, a lesson or a lab page
 
-A track is one file in `catalogs/tracks/`. `modules` lists its lessons and labs in order, as `{"lesson": "what-a-vlan-does"}` or `{"lab": "ccna_na_access_vlan_wrong"}`. A track without modules is shown as coming soon.
+A track is one file in `catalogs/tracks/`. `modules` lists its lessons and labs in order, as `{"lesson": "what-a-vlan-does"}` or `{"lab": "ccna_na_access_vlan_wrong"}`. A track without modules is shown as coming soon. Labs outside the modules go in `extra_practice`. A lab may be in several tracks, but it needs a place in at least one, or `tools/validate_catalog.py` reports an error. [LESSON_PLAN.md](LESSON_PLAN.md) lists the lessons that still have to be written.
 
 A lesson is a Markdown file in `catalogs/lessons/`. Copy `what-a-vlan-does.md` to start one. The questions under “Check yourself” mark the right answer with `[x]`, and the text after the answers is the explanation.
 

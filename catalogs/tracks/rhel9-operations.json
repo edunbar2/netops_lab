@@ -2,5 +2,57 @@
   "name": "RHEL9 Operations",
   "summary": "Addressing, service recovery, logging, SELinux and Podman.",
   "color": "#f07a13",
-  "leads_to": []
+  "leads_to": [],
+  "introduction": "Set up and look after a Red Hat Enterprise Linux 9 server: put it on the network, keep its services running, and lock it down. The labs run on Rocky Linux 9, which works the same way.",
+  "modules": [
+    {
+      "title": "Put the Server on the Network",
+      "goal": "Give a server a fixed address and DNS with nmcli, then connect it to several VLANs.",
+      "items": [
+        {
+          "lab": "rhel9_nmcli_static_ip_dns"
+        },
+        {
+          "lab": "rhel9_vlan_subinterfaces_nmcli"
+        }
+      ]
+    },
+    {
+      "title": "Keep Services Running",
+      "goal": "Keep the clock right, and bring back a service that fails to start.",
+      "items": [
+        {
+          "lab": "rhel9_chrony_ntp_hardening_and_drift_validation"
+        },
+        {
+          "lab": "rhel9_systemd_service_recovery_journalctl"
+        }
+      ]
+    },
+    {
+      "title": "Lock It Down",
+      "goal": "Open only the ports you need, and fix a website that SELinux blocks.",
+      "items": [
+        {
+          "lab": "rhel9_firewalld_zones_services_richrules"
+        },
+        {
+          "lab": "rhel9_selinux_httpd_contexts_restorecon"
+        }
+      ]
+    },
+    {
+      "title": "Logs and Containers",
+      "goal": "Send logs to another server without losing any, and run a container as a service.",
+      "items": [
+        {
+          "lab": "rhel9_rsyslog_remote_forwarding_queue_hardening"
+        },
+        {
+          "lab": "rhel9_podman_systemd_container_autostart"
+        }
+      ]
+    }
+  ],
+  "extra_practice": []
 }

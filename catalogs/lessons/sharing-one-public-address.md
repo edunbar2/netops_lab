@@ -11,7 +11,7 @@ To know which way to translate, an engineer marks each router interface as **ins
 ```networks
 title: Two private devices sharing one public address
 Inside (office LAN) | 192.168.10.0/24 | Gateway R1 .1 | PC1 .10 | PC2 .20
-Outside (internet) | 203.0.113.0/24 | R1 outside .10 | Web server 198.51.100.25
+Outside (internet) | 203.0.113.0/24 | R1 outside .10 | Reaches a web server at 198.51.100.25
 caption: With PAT, R1 sends both PCs out as 203.0.113.10 and uses port numbers to keep their replies apart.
 ```
 

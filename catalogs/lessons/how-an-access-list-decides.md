@@ -23,7 +23,7 @@ Servers LAN | 192.168.20.0/24 | R1 Eth0/1 (out to servers) | APP .10
 caption: Traffic from PC1 to APP enters R1 (in) on Eth0/0 and leaves R1 (out) on Eth0/1.
 ```
 
-To match address ranges, lines use a **wildcard mask**, the flip of a subnet mask: `0` bits must match and `1` bits are ignored. Take `192.168.10.0` with `0.0.0.255` (`255.255.255.255` minus `/24`, `255.255.255.0`). The zeros lock `192.168.10`, and `255` ignores the last number, matching `.0` through `.255`. Wildcard `0.0.0.0` matches one host; `255.255.255.255` matches any address.
+To match address ranges, lines use a **wildcard mask**, the flip of a subnet mask: `0` bits must match and `1` bits are ignored. Take `192.168.10.0` with `0.0.0.255`. You get that wildcard by subtracting the `/24` mask, `255.255.255.0`, from `255.255.255.255`. The zeros lock `192.168.10`, and `255` ignores the last number, matching `.0` through `.255`. Wildcard `0.0.0.0` matches one host; `255.255.255.255` matches any address.
 
 ## Words to know
 

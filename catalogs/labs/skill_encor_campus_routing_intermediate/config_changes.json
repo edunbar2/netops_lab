@@ -33,12 +33,6 @@
     {
       "device": "ACCESS1",
       "action": "set",
-      "path": "vars.extra_config",
-      "value": []
-    },
-    {
-      "device": "ACCESS1",
-      "action": "set",
       "path": "vars.interfaces.2.lines",
       "value": [
         "switchport mode access"
@@ -59,6 +53,21 @@
       "value": [
         "switchport mode access"
       ]
+    },
+    {
+      "device": "DIST1",
+      "action": "delete",
+      "path": "vars.interfaces.4.lines.4"
+    },
+    {
+      "device": "DIST1",
+      "action": "delete",
+      "path": "vars.interfaces.5.lines.4"
+    },
+    {
+      "device": "DIST1",
+      "action": "delete",
+      "path": "vars.interfaces.6.lines.4"
     }
   ]
 }

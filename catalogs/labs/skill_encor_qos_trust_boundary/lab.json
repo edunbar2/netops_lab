@@ -12,33 +12,32 @@
   "estimated_minutes": 60,
   "symptom": "Configure access-layer trust boundaries and WAN QoS treatment from requirements.",
   "requirements": [
-    "Trust markings only from appropriate voice/video endpoints.",
-    "Do not trust arbitrary user-PC markings.",
+    "Keep EF from the voice VLAN and AF41 from the video VLAN. The switch image cannot change marks, so do this on DIST1, with an input policy on the subinterface of each VLAN.",
+    "Do not trust the marks of user PCs: set them back to DSCP 0 on the VLAN 10 subinterface of DIST1.",
     "Classify voice, video, and critical data traffic.",
     "Apply a WAN egress policy with strict priority for voice.",
     "Verify trust configuration, class maps, policy maps, and interface policy attachment."
   ],
   "faults": [
     {
-      "device": "ACCESS1/DIST1",
+      "device": "DIST1",
       "fault": "Starter configuration removes QoS trust and WAN policy behavior.",
       "fix": "Configure QoS trust boundaries and WAN policy according to requirements."
     }
   ],
   "verification": [
-    "show mls qos interface",
+    "show policy-map interface",
     "show class-map",
     "show policy-map",
-    "show policy-map interface",
     "show running-config interface"
   ],
   "hints": [
-    "Split the work by device. ACCESS1 decides whose marks count, and DIST1 decides who goes first toward the WAN.",
-    "On ACCESS1, “show running-config interface” shows what each port trusts. On DIST1, “show policy-map interface” must show a policy that is attached to the WAN port, with a line for each class.",
+    "Two kinds of policies are needed on DIST1. Those toward ACCESS1 decide whose marks count, and the one toward the WAN decides who goes first.",
+    "On DIST1, “show policy-map interface” must list every policy that you attached: an input policy for each VLAN with endpoints, and one output policy on the WAN port with a line for each class.",
     "Marking and queuing are two steps. The mark is accepted or removed as close to the endpoint as possible, and the queue at the slow WAN link then uses it. Only voice gets strict priority."
   ],
   "expected_results": [
-    "Trusted and untrusted ports are configured appropriately.",
+    "Marks from the voice and video VLANs are kept, and marks from the user VLAN are set back to 0.",
     "WAN policy classes match intended DSCP values.",
     "The WAN policy is attached to the correct egress interface."
   ],
@@ -53,10 +52,9 @@
     "root_cause": "This is a configure-from-requirements skill check; no single root cause is intended.",
     "fix_summary": "Implement the requirements and verify the expected results.",
     "verification": [
-      "show mls qos interface",
+      "show policy-map interface",
       "show class-map",
       "show policy-map",
-      "show policy-map interface",
       "show running-config interface"
     ]
   },

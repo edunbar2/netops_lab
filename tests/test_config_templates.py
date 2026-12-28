@@ -44,6 +44,19 @@ class RenderedConfigTests(unittest.TestCase):
         self.assertIn("\n ip access-group MGMT-IN in\n", start)
         self.assertNotIn("MGMT-IN", finished)
 
+    def test_first_router_sets_the_trust_boundary(self):
+        """IOSvL2 accepts an input policy but does not change the marks of traffic that it only switches."""
+        for suffix, port in (("", "Ethernet0/1"), ("_iosv", "Gi0/1")):
+            finished = self.labs[f"qos_wan_policy_missing{suffix}"][1]
+            self.assertNotIn("service-policy", finished["ACCESS1"])
+            policies = re.findall(r"^interface (\S+)\n service-policy input (\S+)$", finished["DIST1"], re.MULTILINE)
+            expected = [(f"{port}.10", "FROM-USERS"), (f"{port}.20", "FROM-PHONE"), (f"{port}.30", "FROM-VIDEO")]
+            self.assertEqual(policies, expected)
+            user = self.labs[f"qos_access_port_trust_boundary_wrong{suffix}"][0]["DIST1"]
+            self.assertNotIn("input FROM-USERS", user)
+            phone = self.labs[f"qos_phone_port_not_trusting_cos{suffix}"][0]["DIST1"]
+            self.assertNotIn("input FROM-PHONE", phone)
+
     def test_cef_is_on_for_iol3_only_and_off_in_the_vti_lab(self):
         for scenario_id, scenario in self.catalog["scenarios"].items():
             nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]

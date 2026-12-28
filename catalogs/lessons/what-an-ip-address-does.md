@@ -2,11 +2,11 @@
 
 Reading time: 3 minutes
 
-Every device on a network needs an address of its own. In IPv4, that address is four numbers separated by dots, like `192.168.50.10`. If two devices share the same address, both run into trouble.
+Every device on a network needs an address of its own. In IPv4 (the most common kind of IP address), that address is four numbers separated by dots, like `192.168.50.10`. If two devices share the same address, both run into trouble.
 
-An IP address has two parts: the network part and the host part. The subnet mask decides where the split is. You often see it written as `255.255.255.0` or as `/24` (spoken as “slash twenty-four”). Both mean the same thing: the first three numbers name the network, and the last number names the host. In `192.168.50.10/24`, the network is `192.168.50.0`, and `.10` identifies that specific PC.
+An IP address has two parts: the network part and the host part. The subnet mask decides where the split is. You often see it written as `255.255.255.0` or as `/24` (spoken as “slash twenty-four”). Both mean the same thing: the first three numbers name the network, and the last number names the host. In `192.168.50.10/24`, the network is `192.168.50.0`, and `.10` identifies that one device.
 
-A bigger number after the slash means a smaller network. For example, a `/25` network has half as many addresses as a `/24`. Devices on the same network need the same mask so they agree on where their network ends.
+A bigger number after the slash means a smaller network. For example, in `192.168.50.0`, a `/24` covers last numbers 0 to 255, while a `/25` splits that into two smaller networks, 0 to 127 and 128 to 255. Devices on the same network need the same mask so they agree on where their network ends.
 
 ```networks
 title: Two local networks connected by a router
@@ -20,7 +20,7 @@ To send data, a device compares the destination address with its own:
 - Inside the same network (like `PC1` printing to `PRINTER`), it sends the traffic straight across the local switch.
 - Outside its network (like `PC1` reaching `PC2` or a website), it sends the traffic to its default gateway.
 
-The default gateway is a router port on the device’s own network, such as `192.168.50.1`. Because the device must reach the router directly, the gateway must share the device’s network and mask. With the wrong gateway, a PC can still talk to local neighbors, but cannot reach the internet or other offices.
+The default gateway is a router port on the device’s own network, such as `192.168.50.1`. Because the device must reach the router directly, the gateway’s address has to be inside the device’s own network. With the wrong gateway, a PC can still talk to local neighbors, but cannot reach the internet or other offices.
 
 ## Words to know
 
@@ -30,7 +30,7 @@ The default gateway is a router port on the device’s own network, such as `192
 
 ## Check yourself
 
-### A PC with the address `192.168.50.10/24` wants to open a website. Where does it send that traffic?
+### A PC with the address 192.168.50.10/24 wants to open a website. Where does it send that traffic?
 
 - [ ] Straight to the website’s server
 - [x] To its default gateway
@@ -38,26 +38,26 @@ The default gateway is a router port on the device’s own network, such as `192
 
 Devices talk directly only to neighbors on their own network. To reach anything outside, the PC hands the traffic to its gateway router.
 
-### What is the relationship between `/24` and `255.255.255.0`?
+### What is the relationship between /24 and 255.255.255.0?
 
 - [x] They mean the exact same mask
-- [ ] `/24` allows more devices
-- [ ] `/24` is used only on routers
+- [ ] /24 allows more devices
+- [ ] /24 is used only on routers
 
-Both describe a 24-bit mask that reserves the first three numbers for the network and leaves the last number for hosts.
+Both say that the first three numbers name the network and the last one names the device.
 
-### How does a `/25` network compare to a `/24` network?
+### How does a /25 network compare to a /24 network?
 
 - [ ] It has more addresses for devices
 - [x] It has fewer addresses for devices
 - [ ] It requires two gateways
 
-A bigger number after the slash reserves more bits for the network part, leaving a smaller space for hosts.
+A bigger number after the slash means a smaller network, so there are fewer addresses for devices.
 
-### A PC has the address `192.168.50.25/24`. Which address could be its default gateway?
+### A PC has the address 192.168.50.25/24. Which address could be its default gateway?
 
-- [ ] `192.168.60.1`
-- [x] `192.168.50.1`
-- [ ] `192.168.50.25`
+- [ ] 192.168.60.1
+- [x] 192.168.50.1
+- [ ] 192.168.50.25
 
-The default gateway must be an address on the PC’s own network so the PC can reach it directly.
+The default gateway has to be inside the PC’s own network so the PC can reach it directly, and it is the router’s address, not the PC’s own.

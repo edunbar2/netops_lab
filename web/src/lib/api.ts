@@ -251,6 +251,9 @@ export const finishLab = (id: string, notes: string, completed: boolean) =>
 
 /** The track page with only the labs that have steps for Guided mode. */
 export const guidedLabsAddress = (track: string) => `/tracks/${track}?show=guided#labs`;
+/** Start the whole lab over, or with a device name, only that device. */
+export const resetLab = (id: string, device?: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/reset`, { device: device ?? null });
 export const discardLab = (id: string) => request<void>(fetch, 'POST', `sessions/${id}/discard`);
 
 export const itemAddress = (item: Item) => `/${item.kind}s/${item.id}`;

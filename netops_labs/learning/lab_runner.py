@@ -11,7 +11,7 @@ from typing import Any, Dict
 from netops_labs.cli import apply_settings, build_parser, resolve_node_actions
 from netops_labs.gns3.client import delete_project, explain_request_error, request_json
 from netops_labs.gns3.servers import Gns3Server, ServerList
-from netops_labs.labs.builder import build_project
+from netops_labs.labs.builder import build_project, rebuild_device
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs
 from netops_labs.labs.progress import ProgressReporter
 from netops_labs.learning.store import BUILDING, FAILED, READY, REMOVED, LearningStore
@@ -46,6 +46,8 @@ class LabRunner:
         self.project_prefix = f"{PROJECT_PREFIX}_{instance}" if instance else PROJECT_PREFIX
         self._device_states: Dict[str, Dict[str, str]] = {}
         self._start_lock = threading.Lock()
+        # The one device that is being started over, by session.
+        self._resetting: Dict[str, str] = {}
         for session in store.current_sessions():
             if session["status"] == BUILDING:
                 problem = "NetOps Labs was restarted while it was building this lab."
@@ -75,6 +77,98 @@ class LabRunner:
         threading.Thread(target=self._build, args=(session, server), daemon=True).start()
         return session
 
+    def resetting(self, session_id: str) -> str:
+        """Return the device that is being started over, or nothing."""
+        return self._resetting.get(session_id, "")
+
+    def reset(self, session_id: str) -> None:
+        """Start the whole lab over. Notes, the mode and the hints already opened stay."""
+        with self._start_lock:
+            session = self.store.session(session_id)
+            self._require_idle(session, (READY, FAILED))
+            server = self._server_of(session)
+            # From here on, this counts as building, so a second reset is refused.
+            self.store.update_session(session_id, status=BUILDING)
+        if session["project_id"]:
+            try:
+                delete_project(server.url, session["project_id"])
+            except Exception as exc:
+                self.store.update_session(session_id, only_if_status=BUILDING, status=session["status"])
+                raise LabError(f"The lab could not be removed. {explain_request_error(exc)}") from exc
+        fresh = {"project_id": None, "nodes": {}, "problems": [], "step": 0}
+        if not self.store.update_session(session_id, only_if_status=BUILDING, **fresh):
+            return
+        self._remove_files(session_id)
+        self._device_states[session_id] = {}
+        session = self.store.session(session_id)
+        threading.Thread(target=self._build, args=(session, server), daemon=True).start()
+
+    def reset_device(self, session_id: str, device: str) -> None:
+        """Start one device of a running lab over. The other devices keep what was done to them."""
+        with self._start_lock:
+            session = self.store.session(session_id)
+            self._require_idle(session, (READY,))
+            if device not in session["nodes"]:
+                raise LabError(f"This lab has no device called {device}.")
+            server = self._server_of(session)
+            self._resetting[session_id] = device
+            # Kept until the device is ready, so that a restart of the site does not forget it.
+            problems = [*_without_device(session["problems"], device), _unfinished_reset(device)]
+            self.store.update_session(session_id, problems=problems)
+        self._device_states.setdefault(session_id, {})[device] = "creating"
+        threading.Thread(target=self._rebuild, args=(session_id, device, server), daemon=True).start()
+
+    def _require_idle(self, session: Dict[str, Any], allowed: tuple) -> None:
+        if self.resetting(session["id"]):
+            raise LabError(f"{self.resetting(session['id'])} is still being started over. Wait for it to finish.")
+        if session["status"] not in allowed:
+            raise LabError("This lab can't be started over now.")
+
+    def _server_of(self, session: Dict[str, Any]) -> Gns3Server:
+        try:
+            return self.servers.get(session["server_id"])
+        except KeyError as exc:
+            raise LabError(
+                f"This lab runs on the server '{session['server_id']}', which is no longer in the settings."
+            ) from exc
+
+    def _rebuild(self, session_id: str, device: str, server: Gns3Server) -> None:
+        session = self.store.session(session_id)
+        node_ids = dict(session["nodes"])
+        progress = DeviceProgress(self, session_id, server)
+        found: list = []
+        try:
+            args, template_environment = self._arguments(session, server)
+            found = rebuild_device(
+                args,
+                self.catalog,
+                template_environment,
+                self.catalog["scenarios"][session["lab_id"]],
+                session["project_id"],
+                node_ids,
+                device,
+                progress,
+            )
+        except LabRemoved:
+            self._resetting.pop(session_id, None)
+            return
+        except (Exception, SystemExit) as exc:
+            traceback.print_exc()
+            reason = "GNS3 stopped answering." if isinstance(exc, SystemExit) else explain_request_error(exc)
+            found = [f"{device}: it could not be started over. {reason} Try again."]
+        try:
+            current = self.store.session(session_id)["problems"]
+            problems = [*_without_device(current, device), *found]
+            self.store.update_session(session_id, only_if_status=READY, nodes=node_ids, problems=problems)
+        except KeyError:
+            pass
+        finally:
+            # Only now, so that whoever sees the device ready also sees what went wrong with it.
+            states = self._device_states.get(session_id)
+            if states is not None:
+                states[device] = "problem" if found else "ready"
+            self._resetting.pop(session_id, None)
+
     def _build(self, session: Dict[str, Any], server: Gns3Server) -> None:
         session_id = session["id"]
         problem = ""
@@ -101,17 +195,22 @@ class LabRunner:
 
     def _build_on(self, session: Dict[str, Any], server: Gns3Server) -> Any:
         lab_id = session["lab_id"]
+        args, template_environment = self._arguments(session, server)
+        progress = SessionProgress(self, session["id"], server)
+        return build_project(
+            args, self.catalog, template_environment, lab_id, self.catalog["scenarios"][lab_id], progress
+        )
+
+    def _arguments(self, session: Dict[str, Any], server: Gns3Server) -> Any:
+        """Return the generator's options for this session, and its config templates."""
+        lab_id = session["lab_id"]
         name = f"{self.project_prefix}_{lab_id}_{session['id'][:8]}"
         args = build_parser().parse_args(
             ["--scenario", lab_id, "--server", server.url, "--name", name, "--out", str(self.files_dir)]
         )
         apply_settings(args, self.settings)
         resolve_node_actions(args)
-        template_environment = create_template_environment(resolve_template_dirs(args, self.catalog))
-        progress = SessionProgress(self, session["id"], server)
-        return build_project(
-            args, self.catalog, template_environment, lab_id, self.catalog["scenarios"][lab_id], progress
-        )
+        return args, create_template_environment(resolve_template_dirs(args, self.catalog))
 
     def discard(self, session_id: str) -> None:
         """Delete the lab from its server and keep nothing about it."""
@@ -140,6 +239,9 @@ class LabRunner:
                 raise LabError(f"The lab is still on the server. {explain_request_error(exc)}") from exc
         self.store.update_session(session_id, status=REMOVED, **result)
         self._device_states.pop(session_id, None)
+        self._remove_files(session_id)
+
+    def _remove_files(self, session_id: str) -> None:
         for folder in self.files_dir.glob(f"{PROJECT_PREFIX}_*_{session_id[:8]}"):
             shutil.rmtree(folder, ignore_errors=True)
 
@@ -163,3 +265,24 @@ class SessionProgress(ProgressReporter):
         if states is None or self.runner.store.session(self.session_id)["status"] != BUILDING:
             raise LabRemoved
         states[name] = state
+
+
+class DeviceProgress(SessionProgress):
+    """Record how far one device of a running lab is, and stop once the lab is closed."""
+
+    def device(self, name: str, state: str) -> None:
+        states = self.runner._device_states.get(self.session_id)
+        if states is None or self.runner.store.session(self.session_id)["status"] != READY:
+            raise LabRemoved
+        # The end is recorded by the runner, after it has saved what went wrong.
+        if state not in ("ready", "problem"):
+            states[name] = state
+
+
+def _unfinished_reset(device: str) -> str:
+    return f"{device}: starting it over did not finish. Start it over again."
+
+
+def _without_device(problems: list, device: str) -> list:
+    """Drop what was said about a device before it was replaced."""
+    return [problem for problem in problems if not problem.startswith((f"{device}:", f"{device} rejected "))]

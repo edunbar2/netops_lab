@@ -305,6 +305,83 @@ class TrackPathTests(SiteTestCase):
         self.assertTrue(client.get(f"/api/labs/{lab}").json()["topic"])
 
 
+class ResetTests(SiteTestCase):
+    def wait_for_device(self, client, session_id, device):
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            session = client.get(f"/api/sessions/{session_id}").json()
+            if session["device_states"][device] in ("ready", "problem"):
+                return session
+            time.sleep(0.05)
+        self.fail("the device was not started over in time")
+
+    def nodes(self):
+        project = self.gns3.respond("GET", "/v2/projects", None)[0]["project_id"]
+        found = self.gns3.respond("GET", f"/v2/projects/{project}/nodes", None)
+        return {node["name"]: node["node_id"] for node in found}
+
+    def test_the_whole_lab_starts_over_and_keeps_the_notes(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        client.patch(address, json={"step": 3, "notes": "half way"})
+        before = self.nodes()
+
+        with (
+            patch("netops_labs.labs.builder.push_cisco_configs", return_value=[]),
+            patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]),
+        ):
+            answer = client.post(f"{address}/reset", json={})
+            self.assertEqual(answer.status_code, 202, answer.text)
+            after = self.wait_until_built(client, session["id"])
+
+        self.assertEqual((after["status"], after["step"], after["notes"]), ("ready", 0, "half way"))
+        self.assertEqual(len(self.gns3.respond("GET", "/v2/projects", None)), 1)
+        self.assertNotEqual(self.nodes(), before)
+
+    def test_one_device_starts_over_and_the_others_stay(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        before = self.nodes()
+
+        self.assertEqual(client.post(f"{address}/reset", json={"device": "SW1"}).status_code, 202)
+        after = self.wait_for_device(client, session["id"], "SW1")
+
+        self.assertEqual((after["status"], after["problems"]), ("ready", []))
+        now = self.nodes()
+        self.assertNotEqual(now.pop("SW1"), before.pop("SW1"))
+        self.assertEqual(now, before)
+        # The console that opens now belongs to the new device.
+        with client.websocket_connect(f"{CONSOLES}{address}/consoles/SW1") as switch:
+            switch.send_json({"run": ["show vlan brief"]})
+            self.read_until(switch, b"SW1")
+
+    def test_a_device_that_cannot_be_set_up_says_so_and_can_be_tried_again(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+
+        with patch("netops_labs.labs.builder.push_cisco_configs", return_value=["SW1: the config was not pushed."]):
+            client.post(f"{address}/reset", json={"device": "SW1"})
+            failed = self.wait_for_device(client, session["id"], "SW1")
+        self.assertEqual(
+            (failed["device_states"]["SW1"], failed["problems"]), ("problem", ["SW1: the config was not pushed."])
+        )
+
+        client.post(f"{address}/reset", json={"device": "SW1"})
+        self.assertEqual(self.wait_for_device(client, session["id"], "SW1")["problems"], [])
+
+    def test_only_a_running_lab_and_a_known_device_start_over(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        address = f"/api/sessions/{session['id']}"
+        self.assertEqual(client.post(f"{address}/reset", json={"device": "R9"}).status_code, 409)
+        client.post(f"{address}/finish", json={"completed": False})
+        self.assertEqual(client.post(f"{address}/reset", json={}).status_code, 409)
+        self.assertEqual(client.post("/api/sessions/nothing/reset", json={}).status_code, 404)
+
+
 class SearchTests(SiteTestCase):
     RESULT_KEYS = {"kind", "id", "title", "minutes", "guided", "difficulty", "type", "done", "track", "module"}
     DIFFICULTY_ALIASES = {"beginner": "intro", "intermediate": "medium", "advanced": "hard", "capstone": "hard"}

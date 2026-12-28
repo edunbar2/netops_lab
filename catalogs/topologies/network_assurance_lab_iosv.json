@@ -79,9 +79,7 @@
             "name": "Gi0/0",
             "description": "to R1",
             "ip": "10.70.12.2/30",
-            "lines": [
-              "ip flow monitor IPV4-MON input"
-            ]
+            "lines": []
           },
           {
             "name": "Gi0/1",
@@ -206,12 +204,20 @@
               "switchport mode access",
               "switchport access vlan 100"
             ]
+          },
+          {
+            "name": "Gi1/0",
+            "description": "to NTP_SERVER",
+            "lines": [
+              "switchport mode access",
+              "switchport access vlan 100"
+            ]
           }
         ],
         "extra_config": [
           "vlan 999\n remote-span",
           "monitor session 1 source interface Gi0/0\nmonitor session 1 destination interface Gi0/3",
-          "monitor session 2 source vlan 200\nmonitor session 2 destination remote vlan 999"
+          "monitor session 2 source interface Gi1/0\nmonitor session 2 destination remote vlan 999"
         ]
       }
     },
@@ -298,21 +304,27 @@
       }
     },
     "NTP_SERVER": {
-      "template": "host",
+      "template": "iosv",
       "role": "ntp_server",
-      "device_os": "linux",
-      "push_config": false,
+      "device_os": "ios",
+      "push_config": true,
       "x": -650,
       "y": 275,
-      "config_template_by_host_type": {
-        "alpine": "alpine_host_setup.j2",
-        "rhel9": "rhel_host_setup.j2",
-        "vpcs": "vpcs_host.j2"
-      },
+      "config_template": "ios_router.j2",
       "vars": {
-        "ip": "10.70.100.60/24",
-        "gateway": "10.70.100.1",
-        "dns": "1.1.1.1"
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "to SW1",
+            "ip": "10.70.100.60/24"
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 10.70.100.1"
+        ],
+        "extra_config": [
+          "ntp master 3"
+        ]
       }
     },
     "APP_HOST": {
@@ -458,6 +470,14 @@
       "b": "RSPAN_ANALYZER",
       "b_adapter": 0,
       "label": "SW2 Gi0/2 <-> RSPAN_ANALYZER RSPAN"
+    },
+    {
+      "a": "SW1",
+      "a_adapter": 4,
+      "b": "NTP_SERVER",
+      "b_adapter": 0,
+      "label": "SW1 Gi1/0 <-> NTP_SERVER Gi0/0"
     }
-  ]
+  ],
+  "notes": "NTP_SERVER is a router that plays this part."
 }

@@ -101,5 +101,8 @@
   ],
   "coaching_notes": [
     "Zero packet counters usually mean wrong attachment point/direction or match criteria mismatch."
-  ]
+  ],
+  "learner": {
+    "title": "Classify, mark, and queue WAN traffic with QoS"
+  }
 }

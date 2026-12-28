@@ -105,5 +105,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Validate JSON telemetry and diagnose a link issue"
+  }
 }

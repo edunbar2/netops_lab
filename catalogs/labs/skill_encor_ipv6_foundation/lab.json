@@ -98,5 +98,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Enable IPv6 addressing and routing on a campus"
+  }
 }

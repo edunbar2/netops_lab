@@ -112,5 +112,8 @@
     "Podman marks podman generate systemd as deprecated in favor of Quadlet, but RHEL9 still ships it. Try a Quadlet file in /etc/containers/systemd as an extra exercise.",
     "Without --new, the unit depends on one existing container and fails when that container is removed.",
     "Run systemctl daemon-reload after every change to a unit file."
-  ]
+  ],
+  "learner": {
+    "title": "Run a Podman container with systemd autostart"
+  }
 }

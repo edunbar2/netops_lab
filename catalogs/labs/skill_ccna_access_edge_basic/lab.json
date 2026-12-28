@@ -102,5 +102,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Configure VLANs and secure switch access ports"
+  }
 }

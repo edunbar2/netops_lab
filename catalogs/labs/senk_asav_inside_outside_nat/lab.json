@@ -104,5 +104,8 @@
   "coaching_notes": [
     "No translation appears without matching traffic; always generate traffic first.",
     "Inside/outside reversal is a frequent configuration error."
-  ]
+  ],
+  "learner": {
+    "title": "Set up dynamic PAT for outbound ASAv traffic"
+  }
 }

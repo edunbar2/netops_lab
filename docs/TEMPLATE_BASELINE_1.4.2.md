@@ -17,6 +17,8 @@ The RHEL9 `-cpu host` setting is required because the RHEL 9.7 KVM guest image e
 
 ## Required/recommended templates
 
+Since 4.1.0 the bundled labs use `iol2_64` (IOL2-64) as their layer 2 switch, and none uses `iol2`. The README has its settings.
+
 | Catalog key | GNS3 template name | Template type | Template ID | Adapter count | Notes |
 |---|---|---:|---|---:|---|
 | `iol2` | IOL2 | iou | `5b3b5780-0b02-4ed4-a8ac-ad5cd269f497` | 8 Ethernet | Preferred L2 switch template. |

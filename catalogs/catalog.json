@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "description": "NetOps Labs 4.0 catalog. Study paths are the primary organization model; exam alignment remains as secondary metadata for certification-oriented practice.",
+  "description": "NetOps Labs catalog. Study paths are the primary organization model; exam alignment remains as secondary metadata for certification-oriented practice.",
   "config_template_dirs": [
     "../config_templates",
     "config_templates"

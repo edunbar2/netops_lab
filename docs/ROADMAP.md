@@ -19,18 +19,18 @@ The order matters more than the version numbers, and no dates are set. Everythin
 
 ## Where the app stands today
 
-A first version of [the learning site](LEARNING_SITE.md) works: six labs can be taken with written steps, from the home page to cleanup, in the browser. Most of the content for it still has to be written. Checked on December 27, 2026.
+A first version of [the learning site](LEARNING_SITE.md) works: eleven labs on its CCNA page can be taken with written steps, from the home page to cleanup, in the browser. Most of the content for it still has to be written. Checked on December 28, 2026.
 
 | Step | Today on the site | Missing |
 | --- | --- | --- |
 | Pick a track | CCNA Foundations opens as an ordered path of six modules | Paths for the other four existing tracks, and all content for the five new ones |
-| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice | A way to browse and search all 237 labs. The command line can list them |
-| Read a lesson | One lesson, with quick questions | Seven of the eight planned CCNA lessons, and lessons for the other tracks |
+| Choose a lab | The path shows what comes next. It holds 55 labs, with 5 more as extra practice. A search page finds any of the 237 labs | Paths to browse outside CCNA |
+| Read a lesson | Four CCNA lessons, with quick questions | The rest of the CCNA lessons, and lessons for the other tracks |
 | Build the lab | One Start button, with progress for each device | Faster starts |
-| Follow the steps | 31 of the 237 labs have their own steps, but only 6 of the 55 on the CCNA path. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
+| Follow the steps | 31 of the 237 labs have their own steps, but only 6 of the 55 on the CCNA path, plus the 5 extra practice labs. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews |
 | Use the consoles | Live terminals, a clickable diagram, and commands to copy or send | The ASAv firewall's screen |
 | Check the work | Nothing automatic | Pass or fail for each lab |
-| Clean up | Finish saves notes and removes the lab from GNS3 | Reset without finishing |
+| Clean up | Finish saves notes and removes the lab from GNS3. Discard removes it and saves nothing | Reset without finishing |
 | Track progress | One record of lessons and labs, and a return to the same step | A separate record for each person |
 
 Topologies can only be viewed, not changed. Editing a topology, snapshots, packet capture and managing device templates still need GNS3.
@@ -135,7 +135,7 @@ Build, change and save any topology in NetOps Labs, and turn one into a lab.
 
 ## Lab content, alongside every release
 
-Every lab should walk the student through all the steps it takes, in plain language. Today 26 of the 237 distinct labs have their own steps, and most of those have not had both reviews.
+Every lab should walk the student through all the steps it takes, in plain language. Today 31 of the 237 distinct labs have their own steps, and most of those have not had both reviews.
 
 - **Modular labs:** each lab has its own folder with its description, walkthrough, starting and finished configuration, and later its checks. Topologies, lessons and track paths are separate files. Adding a lab should need no change to the app's code.
 - **Full walkthroughs:** each step says what to do, why, on which device, which commands to use and what the student should see. Troubleshooting labs walk through the diagnosis as well as the fix. New tracks are written this way from the start. Existing labs are rewritten track by track, starting with CCNA Foundations.

@@ -1,12 +1,12 @@
 # Curriculum QA Report
 
-This report summarizes the current catalog QA state computed from `catalogs/ccnp_encor_lab_catalog.json`.
+This report summarizes the current catalog QA state computed from `catalogs/`.
 
 ## Summary
 
 ```text
-Scenario entries:    447
-Unique concepts:     238
+Scenario entries:    443
+Unique concepts:     237
 Skill checks:        23 entries / 12 unique concepts
 Study plans:         9
 Required QA fields:  14
@@ -26,12 +26,12 @@ Current output summary:
 ```text
 Catalog QA Report
 =================
-Scenario entries: 447
-Unique concepts:  238
+Scenario entries: 443
+Unique concepts:  237
 Issues:           0
 Errors:           0
 Warnings:         0
-Expected variant duplicate groups: 207
+Expected variant duplicate groups: 204
 
 No QA issues found.
 ```

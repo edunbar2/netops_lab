@@ -348,6 +348,13 @@ class RenderedConfigTests(unittest.TestCase):
                 )
                 self.assertEqual(applied, ["10.80.10.1"], scenario_id)
 
+    def test_dhcp_hosts_ask_for_their_address(self):
+        configs = self.labs["ccna_sec_dhcp_snooping_trust_easy"][0]
+        self.assertIn("\nip dhcp pool USERS\n", configs["R1"])
+        for host in ("PC1", "PC2"):
+            self.assertIn("udhcpc -i eth0", configs[host])
+            self.assertNotIn("ip addr add", configs[host])
+
     def test_switch_global_commands_leave_interface_mode(self):
         for scenario_id, states in self.labs.items():
             nodes = self.catalog["topologies"][self.catalog["scenarios"][scenario_id]["topology"]]["nodes"]

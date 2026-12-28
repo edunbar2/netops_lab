@@ -29,18 +29,18 @@
             ]
           },
           {
-            "name": "Ethernet0/2",
-            "description": "collector LAN",
-            "ip": "192.168.51.1/24",
-            "lines": []
-          },
-          {
             "name": "Ethernet0/1",
             "description": "outside ISP",
             "ip": "203.0.113.2/30",
             "lines": [
               "ip nat outside"
             ]
+          },
+          {
+            "name": "Ethernet0/2",
+            "description": "collector LAN",
+            "ip": "192.168.51.1/24",
+            "lines": []
           },
           {
             "name": "Loopback0",

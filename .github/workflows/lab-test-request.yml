@@ -1,0 +1,36 @@
+# The label "lab-test" asks for a trial of the labs on a real GNS3 server. See docs/LAB_CHECKS.md.
+#
+# This only marks the commit that was labeled. A machine near the GNS3 server looks for the mark, and
+# a later push does not have it. The code of the pull request is never checked out or run here, which
+# matters because pull_request_target has a token that can write.
+name: Lab test request
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  statuses: write
+  pull-requests: write
+
+jobs:
+  request-lab-test:
+    if: >-
+      github.event.label.name == 'lab-test'
+      && github.event.sender.login == github.repository_owner
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      COMMIT: ${{ github.event.pull_request.head.sha }}
+      NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Mark the commit
+        run: |
+          gh api "repos/$REPOSITORY/statuses/$COMMIT" --silent \
+            -f state=pending -f context=lab-test -f description="Waiting for the lab server"
+
+      # So that the label can be added again after the next push.
+      - name: Take the label off
+        run: gh api -X DELETE "repos/$REPOSITORY/issues/$NUMBER/labels/lab-test" --silent

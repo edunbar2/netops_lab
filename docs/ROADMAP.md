@@ -75,7 +75,7 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 
 ## 5.1 Checked work and progress
 
-- **Check My Work:** reads the devices and explains what still fails without giving the answer away. The catalog describes expected results in sentences, so each lab needs checks the app can run. Checks test the outcome, such as a route or a ping, so that any valid solution passes.
+- **Check My Work:** reads the devices and explains what still fails without giving the answer away. The catalog describes expected results in sentences, so each lab needs [checks the app can run](LAB_CHECKS.md). Checks test the outcome, such as a route or a ping, so that any valid solution passes.
 - **Progress:** kept for each track, with a suggested next lab.
 - **Checkpoints:** undo a mistake or reset one device without rebuilding the lab. GNS3's own snapshots need the whole lab stopped first, so checkpoints save and restore device configurations instead.
 - **Skill check:** a short test lab for each track that suggests where to start.

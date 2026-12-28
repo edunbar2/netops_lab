@@ -309,6 +309,7 @@ class CatalogValidator:
                 )
 
             self.check_student_facing_leakage(scenario_id, scenario)
+            self.validate_automatic_checks(scenario_id, scenario, topology or {})
             self.validate_hints(path, scenario)
             if lab_type == "build" and isinstance(topology, dict):
                 self.validate_build_lab(path, scenario, topology)
@@ -420,6 +421,24 @@ class CatalogValidator:
                     f"{path}.hints.{index}",
                     "This hint would fit any lab.",
                     "Say where to look in this lab, or name a command and what to notice in its output.",
+                )
+
+    def validate_automatic_checks(self, scenario_id: str, scenario: Dict[str, Any], topology: Dict[str, Any]) -> None:
+        checks = scenario.get("automatic_checks")
+        if not checks:
+            return
+        path = f"scenarios.{scenario_id}.automatic_checks"
+        for field_name in ("fault", "checks", "solution"):
+            for index, entry in enumerate(checks[field_name]):
+                if entry["device"] not in topology.get("nodes", {}):
+                    self.report.add("error", f"{path}.{field_name}.{index}", f"Unknown device '{entry['device']}'.")
+        for index, check in enumerate(checks["checks"]):
+            if any(pattern.search(check["title"]) for pattern in LEAKAGE_PATTERNS):
+                self.report.add(
+                    "warning",
+                    f"{path}.checks.{index}.title",
+                    "Learners will read this title, and it seems to give the answer away.",
+                    "Say what works in the solved lab, not what to change.",
                 )
 
     def check_student_facing_leakage(self, scenario_id: str, scenario: Dict[str, Any]) -> None:

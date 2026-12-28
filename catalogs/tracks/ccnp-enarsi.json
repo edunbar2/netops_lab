@@ -16,6 +16,9 @@
           "lab": "l3_ospf_network_type_mismatch"
         },
         {
+          "lesson": "why-ospf-has-areas"
+        },
+        {
           "lab": "l3_ospf_stub_area_mismatch"
         },
         {

@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Ask MGMT_PC to contact its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to give up, so wait until the prompt comes back before you go on.
+Start by pinging the gateway from MGMT_PC, which is the router IP it uses to reach outside networks. When pings receive no answer, they take a few seconds to time out, so wait for the prompt to return before continuing.
 
 On MGMT_PC:
 
@@ -12,17 +12,17 @@ ping -c 4 192.168.99.1
 
 ### What you should see
 
-100% packet loss. Nothing answered.
+100% packet loss. None of the four pings received a reply.
 
 ### Why this matters
 
-Always repeat the failure before you fix it. Later, the same test proves that your fix worked.
+Always reproduce the failure before changing anything. When you run this check again later, it will prove that your fix worked.
 
 ## Test a PC that works
 
-MGMT_PC is in VLAN 99 and USER_PC is in VLAN 10. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when they’re plugged into the same switch.
+MGMT_PC is in VLAN 99 while USER_PC is in VLAN 10. A VLAN creates an isolated network inside the switch, so devices in different VLANs cannot communicate directly, even when plugged into the same switch.
 
-USER_PC uses the same switch, the same cable to the router and the same router.
+USER_PC uses the same switch, the same cable to the router, and the same router.
 
 On USER_PC:
 
@@ -32,15 +32,15 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-Four replies and 0% packet loss.
+Four replies and 0% packet loss. Every packet made it through.
 
 ### Why this matters
 
-One working PC rules out a lot. The switch, the router and the cable between them all work. So look for something that MGMT_PC doesn’t share with USER_PC: its own port, or the way VLAN 99 is handled.
+A working PC rules out multiple potential points of failure. The switch hardware, the router, and the physical cable between them are all operating normally. Focus your investigation on what sets MGMT_PC apart from USER_PC: its specific switch port, or how VLAN 99 is transported across the trunk.
 
 ## Check the ports on the switch
 
-List the first four ports on SW1. The part after “|” keeps only the lines you need. Don’t put spaces around the second “|”. The Name column says what each port connects to.
+List the first four ports on SW1 to check how they are configured. Piping through include filters out unneeded ports, but be careful not to put spaces around the second “|”. Look at the Name column to verify which port connects where.
 
 On SW1:
 
@@ -50,15 +50,15 @@ show interfaces status | include Port|Et0/
 
 ### What you should see
 
-MGMT_PC is on Et0/2, short for Ethernet0/2, in VLAN 99, which is right. Et0/0 goes to R1 and says “trunk”.
+MGMT_PC connects to Et0/2, short for Ethernet0/2, in VLAN 99, which is correct. Et0/0 connects to R1 and shows a status of “trunk”.
 
 ### Why this matters
 
-A trunk is a link that carries several VLANs over one cable. MGMT_PC’s own port is fine, so the next place to look is the trunk. You know that it works for VLAN 10, but a trunk can treat one VLAN differently from the others.
+A trunk is a link that carries multiple VLANs over a single cable. MGMT_PC’s access port is configured correctly, so the next logical hop is the trunk link. Although the trunk clearly carries VLAN 10 traffic, trunk configurations can handle specific VLANs differently.
 
 ## Look at the trunk
 
-Ask the switch how its trunk is set up.
+Inspect the trunk configuration on SW1.
 
 On SW1:
 
@@ -68,15 +68,15 @@ show interfaces trunk
 
 ### What you should see
 
-In the first lines, Et0/0 is trunking and its “Native vlan” is 99. The usual value is 1.
+In the first section of output, Et0/0 is trunking with a “Native vlan” of 99. The default native VLAN is usually 1.
 
 ### Why this matters
 
-On a trunk, the switch adds a small label to the traffic. The label is called a tag, and it holds the VLAN number. The other end reads it to know which VLAN the traffic belongs to. One VLAN is the exception: the native VLAN travels without a tag. Here, that’s VLAN 99.
+On an 802.1Q trunk, switches add an encapsulation header called a tag to identify which VLAN each frame belongs to. The receiving switch or router reads this tag to place traffic into the right network. The native VLAN is the single exception: frames on the native VLAN cross the trunk without an 802.1Q tag. In this configuration, SW1 treats VLAN 99 as native.
 
 ## See what the router expects
 
-R1 splits its port into one part for each VLAN. The part for VLAN 99 is called Ethernet0/0.99. Look at its settings.
+R1 divides its physical Ethernet port into logical subinterfaces for each VLAN. The subinterface handling VLAN 99 is named Ethernet0/0.99. Check how it is configured.
 
 On R1:
 
@@ -86,15 +86,15 @@ show running-config interface Ethernet0/0.99
 
 ### What you should see
 
-The line “encapsulation dot1Q 99”. It means: this part takes the traffic that is tagged 99.
+Notice the command “encapsulation dot1Q 99”. This tells R1 that the subinterface expects frames carrying an 802.1Q tag for VLAN 99.
 
 ### Why this matters
 
-Now you have the cause. SW1 sends VLAN 99 without a tag, and R1 only accepts it with one. Both ends of a trunk must agree on the native VLAN.
+Here is the mismatch causing the failure. SW1 transmits VLAN 99 frames untagged across the trunk, but R1 expects incoming VLAN 99 frames to arrive tagged. Both sides of an 802.1Q trunk must agree on which VLAN is native.
 
 ## Undo the change on the trunk
 
-Choose the port to R1 and remove the native VLAN setting. A command with “no” in front removes a setting, and the switch goes back to its default. For the native VLAN, that’s 1.
+Select the uplink interface to R1 and remove the custom native VLAN assignment. Prepending “no” to a configuration command removes the setting, restoring the switch default: native VLAN 1.
 
 On SW1:
 
@@ -107,15 +107,15 @@ end
 
 ### What you should see
 
-The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A line that starts with %SYS-5-CONFIG_I only says that someone changed the configuration. You can ignore it.
+The prompt changes to SW1(config-if)# while configuring the port, then returns to SW1#. Any console message beginning with %SYS-5-CONFIG_I simply notes the configuration update and can be ignored.
 
 ### Why this matters
 
-You could also change R1 to match. But SW1 is what was changed last night, and everything worked before that, so undoing it is the safer choice.
+You could also change R1’s subinterface to match SW1. However, SW1 was modified during last night’s maintenance window and the network worked previously, making reverting SW1 the cleaner and safer solution.
 
 ## Check the trunk again
 
-Use the same command as before.
+Run the trunk verification command once more.
 
 On SW1:
 
@@ -125,15 +125,15 @@ show interfaces trunk
 
 ### What you should see
 
-The native VLAN of Et0/0 is 1 again. VLAN 99 is now sent with a tag, like VLANs 10 and 20.
+The native VLAN on Et0/0 is 1 again. SW1 now transmits VLAN 99 frames with an 802.1Q tag, matching VLANs 10 and 20.
 
 ### Why this matters
 
-Check the change itself before you test the PCs. If the ping still fails, you know that the native VLAN is right and that you should look somewhere else.
+Verify your configuration change on the switch before retesting the end devices. If pings still fail, you know the trunk settings are confirmed and you can look elsewhere.
 
 ## Prove that it’s fixed
 
-Test the PC that was broken, then the one that worked all along.
+Test the PC that was failing, followed by the PC that was working.
 
 On MGMT_PC:
 
@@ -149,8 +149,8 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-Four replies and 0% packet loss on both PCs.
+Four replies and 0% packet loss on both PCs. Every packet made it through.
 
 ### Why this matters
 
-Your change was on a cable that both PCs share. Testing USER_PC too shows that you didn’t break anything.
+Your configuration change modified a trunk link shared by multiple VLANs. Testing USER_PC alongside MGMT_PC confirms your fix resolved the outage without disrupting other users.

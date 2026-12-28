@@ -90,5 +90,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Require an encrypted session for every admin login"
+  }
 }

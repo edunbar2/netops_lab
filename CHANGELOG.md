@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - Automation workflow network
+
+- IOL and IOSv have no RESTCONF or NETCONF, so the two labs about them use a Catalyst 8000V as EDGE1, in the new `automation_assurance_api_lab` topology. The other labs no longer send those commands.
+- The RESTCONF lab turns the HTTPS server off, because the Catalyst 8000V has it on by default. It is now titled "The router refuses my API requests".
+- The NETCONF lab blocks port 830 with an access list, because closing the VTY lines never affected NETCONF. It is renamed to "My script cannot connect to the router" (`auto_workflow_netconf_no_session`).
+- Removed the IOSv copies of those two labs, which IOSv is not expected to support.
+
 ## Unreleased - Slow-starting routers
 
 - A router that was still starting when the app began to type could fill up with the app's answer to the setup question, and its config was never pushed. This happened with a Catalyst 8000V. The app now answers the question once, waits, and presses Enter only when the console has gone quiet.

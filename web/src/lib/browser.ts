@@ -6,11 +6,6 @@ export function switchTheme() {
   localStorage.setItem('theme', theme);
 }
 
-export const lastTrack = {
-  get: () => localStorage.getItem('last-track'),
-  set: (id: string) => localStorage.setItem('last-track', id)
-};
-
 export async function copyText(text: string): Promise<boolean> {
   // Browsers only offer the clipboard on https and localhost, so other addresses need the old way.
   if (navigator.clipboard) {

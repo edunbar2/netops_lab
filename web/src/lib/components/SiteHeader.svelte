@@ -5,7 +5,7 @@
   import Logo from './Logo.svelte';
   import ThemeButton from './ThemeButton.svelte';
 
-  let { sessions, track }: { sessions: Session[]; track: string | null } = $props();
+  let { sessions, joined }: { sessions: Session[]; joined: boolean } = $props();
 
   const current = (address: string) => (page.url.pathname === address ? 'page' : undefined);
   const labAddress = $derived(
@@ -26,8 +26,8 @@
     <a class="home" href="/"><Logo />NetOps Labs</a>
     <nav aria-label="Main">
       <a class="quiet" href="/" aria-current={current('/')}>Tracks</a>
-      {#if track}
-        <a class="quiet" href="/tracks/{track}" aria-current={current(`/tracks/${track}`)}>My track</a>
+      {#if joined}
+        <a class="quiet" href="/#my-tracks">My tracks</a>
       {/if}
     </nav>
     {#if showSearch}

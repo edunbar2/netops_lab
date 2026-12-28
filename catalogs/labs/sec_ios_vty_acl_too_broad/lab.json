@@ -92,5 +92,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Allow logins to EDGE_R only from the management network"
+  }
 }

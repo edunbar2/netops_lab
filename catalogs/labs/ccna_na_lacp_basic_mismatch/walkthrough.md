@@ -20,7 +20,7 @@ Always confirm the problem yourself before changing anything. Later, running the
 
 ## Look at the link from SW1
 
-Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Check how SW1 sees its side of that link. The part after the first “|” keeps only the lines you need, and make sure there are no spaces around the second “|”.
+Two cables between the same switches can be joined into one faster link, called an EtherChannel or port-channel. Check how SW1 sees its side of that link. The part after the first “|” keeps only the lines you need. Don’t put spaces around the second “|”.
 
 On SW1:
 
@@ -136,4 +136,4 @@ Four replies and 0% packet loss. If you don’t get replies yet, wait 30 seconds
 
 Now both switches agree, and the ping confirms that real traffic is making it across the link.
 
-A single ping won’t show the extra speed. Each conversation still uses one cable, so the real benefit shows up when many people use the link at the same time.
+A ping can’t show the extra speed. Each conversation still uses one cable, so the real benefit shows up when many people use the link at the same time.

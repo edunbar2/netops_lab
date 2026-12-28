@@ -11,7 +11,7 @@ VLAN 99, management | 192.168.99.0/24 | Gateway .1 | MGMT_PC .100
 caption: Devices reach each other directly only inside the same color.
 ```
 
-Each port a PC plugs into belongs to one of these VLANs. The PC doesn’t choose its VLAN and can’t even see it. That’s entirely up to the switch, one port at a time.
+Each port a PC plugs into belongs to one of these VLANs. The PC doesn’t choose its VLAN and can’t even see it. The switch decides, one port at a time.
 
 That’s why a PC with all the right settings can still be cut off. If its port is in a different VLAN from its gateway, its traffic never gets there.
 

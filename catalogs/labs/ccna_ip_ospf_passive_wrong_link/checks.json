@@ -1,0 +1,56 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2",
+      "command": "show running-config | section router ospf",
+      "shows": "passive-interface Ethernet0/1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC3 reaches its gateway",
+      "device": "PC3",
+      "command": "ping -c 4 192.168.30.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 and R2 are OSPF neighbors",
+      "device": "R1",
+      "command": "show ip ospf neighbor",
+      "shows": "^2\\.2\\.2\\.2 .*FULL",
+      "passes_at_start": true
+    },
+    {
+      "title": "R2 and R3 are OSPF neighbors",
+      "device": "R3",
+      "command": "show ip ospf neighbor",
+      "shows": "^2\\.2\\.2\\.2 .*FULL"
+    },
+    {
+      "title": "PC1 reaches PC3",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.30.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2",
+      "commands": [
+        "configure terminal",
+        "router ospf 1",
+        "no passive-interface Ethernet0/1",
+        "end"
+      ]
+    }
+  ]
+}

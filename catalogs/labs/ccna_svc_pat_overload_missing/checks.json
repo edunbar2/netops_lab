@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include ip nat inside source",
+      "shows": "list NAT_INSIDE pool OFFICE$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "COLLECTOR reaches 198.51.100.100 right after USER",
+      "device": "COLLECTOR",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "clear ip nat translation *",
+        "configure terminal",
+        "no ip nat inside source list NAT_INSIDE pool OFFICE",
+        "ip nat inside source list NAT_INSIDE pool OFFICE overload",
+        "end"
+      ]
+    }
+  ]
+}

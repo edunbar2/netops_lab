@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | section ip access-list",
+      "shows": "permit 192\\.168\\.60\\.0 0\\.0\\.0\\.255"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE reaches 198.51.100.100",
+      "device": "EDGE",
+      "command": "ping 198.51.100.100",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "no ip access-list standard NAT_INSIDE",
+        "ip access-list standard NAT_INSIDE",
+        " permit 192.168.50.0 0.0.0.255",
+        "end"
+      ]
+    }
+  ]
+}

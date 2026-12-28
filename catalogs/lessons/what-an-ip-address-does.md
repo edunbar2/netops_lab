@@ -4,9 +4,11 @@ Reading time: 3 minutes
 
 Every device on a network needs an address of its own. In IPv4 (the most common kind of IP address), that address is four numbers separated by dots, like `192.168.50.10`. If two devices share the same address, both run into trouble.
 
-An IP address has two parts: the network part and the host part. The subnet mask decides where the split is. You often see it written as `255.255.255.0` or as `/24` (spoken as “slash twenty-four”). Both mean the same thing: the first three numbers name the network, and the last number names the host. In `192.168.50.10/24`, the network is `192.168.50.0`, and `.10` identifies that one device.
+Think of an IP address like a street address. To find a home, you need both the street name and the house number. An IP address works the same way: it combines a network part (like the street or neighborhood) and a host part (like the house number).
 
-A bigger number after the slash means a smaller network. For example, in `192.168.50.0`, a `/24` covers last numbers 0 to 255, while a `/25` splits that into two smaller networks, 0 to 127 and 128 to 255. Devices on the same network need the same mask so they agree on where their network ends.
+The subnet mask decides where that split is. You often see it written as `255.255.255.0` or as `/24` (spoken as “slash twenty-four”). Both mean the same thing: the first three numbers name the network, and the last number names the host. In `192.168.50.10/24`, the network is `192.168.50.0`, and `.10` identifies that one device.
+
+The split does not always fall neatly between the third and fourth numbers, though. That is why the mask matters. A bigger number after the slash means a smaller network. For example, in `192.168.50.0`, a `/24` covers last numbers 0 to 255. Changing the mask to `/25` divides that single block into two smaller, separate networks: 0 to 127 and 128 to 255. Even though the first three numbers look the same, they are now two distinct streets. Devices on the same network need the same mask so they agree on where their neighborhood ends.
 
 ```networks
 title: Two local networks connected by a router
@@ -17,10 +19,10 @@ caption: Devices reach each other directly only inside the same network.
 
 To send data, a device compares the destination address with its own:
 
-- Inside the same network (like `PC1` printing to `PRINTER`), it sends the traffic straight across the local switch.
+- Inside the same network (like `PC1` printing to `PRINTER`), it sends the traffic straight across the local switch, like walking to a neighbor on the same street.
 - Outside its network (like `PC1` reaching `PC2` or a website), it sends the traffic to its default gateway.
 
-The default gateway is a router port on the device’s own network, such as `192.168.50.1`. Because the device must reach the router directly, the gateway’s address has to be inside the device’s own network. With the wrong gateway, a PC can still talk to local neighbors, but cannot reach the internet or other offices.
+The default gateway—the local router—is the way out of the neighborhood. In the office network above, that gateway is `192.168.50.1`. Because a device must reach the router directly, the gateway’s address has to be inside the device’s own network. With the wrong gateway, a PC can still talk to local neighbors, but cannot leave its neighborhood to reach the internet or other offices.
 
 ## Words to know
 
@@ -36,7 +38,7 @@ The default gateway is a router port on the device’s own network, such as `192
 - [x] To its default gateway
 - [ ] To every PC on the switch
 
-Devices talk directly only to neighbors on their own network. To reach anything outside, the PC hands the traffic to its gateway router.
+Devices talk directly only to neighbors on their own network. To reach anything outside, the PC hands the traffic to its gateway router as the way out of the neighborhood.
 
 ### What is the relationship between /24 and 255.255.255.0?
 

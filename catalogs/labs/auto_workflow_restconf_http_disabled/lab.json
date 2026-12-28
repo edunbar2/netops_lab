@@ -1,6 +1,6 @@
 {
   "concept_id": "auto_workflow_restconf_http_disabled",
-  "title": "The router refuses my API requests",
+  "title": "RESTCONF Workflow HTTP Server Disabled",
   "topology": "automation_assurance_api_lab",
   "exam_blueprints": [
     "ENCOR"
@@ -72,7 +72,7 @@
     3,
     2,
     "RESTCONF",
-    "The router refuses my API requests",
+    "RESTCONF Workflow HTTP Server Disabled",
     "auto_workflow_restconf_http_disabled"
   ],
   "study_paths": [
@@ -84,5 +84,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The router refuses my API requests”"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "concept_id": "auto_workflow_netconf_no_session",
-  "title": "My script cannot connect to the router",
+  "title": "NETCONF Blocked by an Access List",
   "topology": "automation_assurance_api_lab",
   "exam_blueprints": [
     "ENCOR"
@@ -75,7 +75,7 @@
     3,
     2,
     "NETCONF",
-    "My script cannot connect to the router",
+    "NETCONF Blocked by an Access List",
     "auto_workflow_netconf_no_session"
   ],
   "study_paths": [
@@ -87,5 +87,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My script can’t connect to the router”"
+  }
 }

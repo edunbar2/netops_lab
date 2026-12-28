@@ -96,5 +96,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our branch can only reach other sites on the old address”"
+  }
 }

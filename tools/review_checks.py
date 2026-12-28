@@ -37,7 +37,7 @@ GLOBAL = ""
 SECTION = re.compile(
     r"(?:interface|(?:ipv6 )?router|ip vrf(?! forwarding)|vrf definition|line|(?:ip|ipv6|arp) access-list|class-map|policy-map"
     r"|route-map|vlan|ip dhcp pool|crypto (?:ikev2|ipsec|isakmp|map)|flow (?:record|exporter|monitor)|event manager applet"
-    r"|control-plane|aaa group server|(?:tacacs|radius) server|ip sla(?! schedule)|key chain|archive|spanning-tree mst configuration|monitor session \d+ type)(?=\s|$)"
+    r"|control-plane|aaa group server|(?:tacacs|radius) server|ip sla(?! schedule)|key chain|archive|spanning-tree mst configuration|monitor session \d+ type|vpc domain)(?=\s|$)"
 )
 # Sections inside a section.
 INNER_SECTION = re.compile(r"(?:address-family|class|key \d)")

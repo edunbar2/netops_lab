@@ -78,7 +78,7 @@ Two neighbors are FULL and the route uses 10.0.0.5.
 
 ## Rehearse the rollback
 
-Pretend that a check failed. Run configure replace with the checkpoint file name, and confirm that the old cost returns. This takes about a minute.
+Pretend that a check failed. Run configure replace with the checkpoint file name, and check that the old cost returns. This takes about a minute.
 
 On DIST1:
 

@@ -18,7 +18,7 @@ chronyd is inactive and you have found the unapproved source.
 
 ## Test the approved source
 
-Confirm that GW1 answers before you depend on it.
+Make sure that GW1 answers before you depend on it.
 
 On RHEL9_SRV:
 

@@ -92,5 +92,8 @@
   "exam_alignment": [
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our internet traffic leaves through the other provider”"
+  }
 }

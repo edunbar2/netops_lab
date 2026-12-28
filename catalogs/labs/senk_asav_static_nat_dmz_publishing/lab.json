@@ -102,5 +102,8 @@
     "NAT success without a matching access rule still leaves the service unreachable.",
     "Overly broad outside ACLs can pass the lab ping test while violating the enclave boundary.",
     "Use lab-only placeholder addresses and service objects; do not embed real public services or credentials."
-  ]
+  ],
+  "learner": {
+    "title": "Publish a DMZ web server with ASAv static NAT"
+  }
 }

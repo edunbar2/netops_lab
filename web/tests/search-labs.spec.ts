@@ -62,7 +62,7 @@ test('search from the header, narrow it with a filter, and open a lab', async ({
   await page.getByLabel('Guided steps only').check();
   await expect(page).toHaveURL(`/search?q=${QUERY}&difficulty=hard&guided=yes`);
   await expect(page.locator('a.result')).toHaveCount(guidedAndHard.length);
-  await expect(page.locator('a.result', { hasText: 'CCNP Guided Build: OSPF Multi-Area ABR Filtering' })).toBeVisible();
+  await expect(page.locator('a.result[href="/labs/ccnp_ospf_multi_area_abrs_filtering"]')).toBeVisible();
 
   await page.reload();
   await expect(searchBox(page)).toHaveValue(QUERY);

@@ -109,5 +109,8 @@
   "coaching_notes": [
     "Temporary chcon changes are insufficient for durable operations workflows.",
     "Always validate both labeling state and application behavior."
-  ]
+  ],
+  "learner": {
+    "title": "Restore SELinux file contexts for a web directory"
+  }
 }

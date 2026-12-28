@@ -88,5 +88,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The login policy we set up isn’t used for remote access”"
+  }
 }

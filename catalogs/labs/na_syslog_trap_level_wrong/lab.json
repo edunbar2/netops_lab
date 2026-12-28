@@ -88,5 +88,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our log server only gets the most serious alerts”"
+  }
 }

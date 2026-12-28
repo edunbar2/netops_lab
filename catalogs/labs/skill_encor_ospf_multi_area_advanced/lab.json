@@ -104,5 +104,8 @@
   "exam_alignment": [
     "ENCOR",
     "ENARSI"
-  ]
+  ],
+  "learner": {
+    "title": "Build multi-area OSPF with area summarization"
+  }
 }

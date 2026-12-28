@@ -109,5 +109,8 @@
     "Temporary ip link commands may pass a quick test but miss the persistence objective.",
     "RHEL connection names and interface names are separate; verify both when troubleshooting.",
     "Leaving IP settings on the parent interface can hide VLAN mistakes during partial reachability tests."
-  ]
+  ],
+  "learner": {
+    "title": "Add tagged VLAN interfaces and routes with nmcli"
+  }
 }

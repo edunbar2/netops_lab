@@ -110,5 +110,8 @@
   "coaching_notes": [
     "Avoid direct edits under /usr/lib/systemd/system in guided labs.",
     "Keep log window narrow while iterating to focus on current attempt."
-  ]
+  ],
+  "learner": {
+    "title": "Fix a failing systemd service with a drop-in"
+  }
 }

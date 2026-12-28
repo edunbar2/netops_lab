@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.5.0 - The learner's path in the browser
+
+The learning site now covers a learner's whole path: pick a track, take a lab and clean it up, without opening GNS3. Every track opens as an ordered path.
+
+Before you upgrade:
+
+- Install the Python requirements again, because `pycdlib` is new, and build the pages in `web/` again. The container image and `tools/run_latest.sh` do both.
+- The computer that runs the site must reach the VNC ports on the GNS3 server, or the ASAv screen stays empty.
+- ASAv labs that were already built have no configuration. Build them again.
+- CCNP Enterprise is now two tracks. The address `/tracks/ccnp-enterprise` no longer exists. Saved progress is kept.
+
+### Tracks and paths
+
+- All tracks open as ordered paths: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations. CCNP Enterprise is split into ENCOR and ENARSI.
+- Every lab is in a path or in a track's extra practice, and the catalog check makes sure of it.
+- A learner can join several tracks under “My tracks” and leave them again. My tracks has its own page, and the home page shows the three used last, with where each was left off and what's next. A lab in two tracks counts as done in both.
+- Network Troubleshooting names a lab's topic only once the lab is finished. Modules show their time, and a long extra practice list starts with six labs.
+
+### Lessons and lab titles
+
+- Six new lessons with quick questions. CCNP ENARSI has “How EIGRP picks a path”, “What MPLS does for a provider” and “How DMVPN connects many sites”. There are also lessons on EtherChannel (ENCOR), a method for finding any fault (Network Troubleshooting) and how a switch port protects itself (Secure Enclave). `docs/LESSON_PLAN.md` lists the 41 lessons still to write.
+- Every lab has a title for learners: a user's report, a question or the job to do. It no longer gives the fault away, and the catalog check requires one for every lab in a track.
+
+### Working in a lab
+
+- Labs start faster, because up to four devices are set up at the same time. The VLAN trunk lab went from 342 seconds to about 195 on a real server.
+- “Start over” redoes one device or the whole lab without finishing it.
+- An ASAv starts with its lab configuration, and its screen is shown in the lab page, where “Send” types into it. The two ASAv build labs no longer ask you to type the starting configuration.
+
+### Fixes
+
+- The keyboard can leave a console or screen with Shift+Tab. A device no longer receives that key.
+- The home page no longer says that every lab has written steps.
+- The RHEL9 labs no longer send you to a file in the repository.
+
+### Lab checks
+
+- Eight more CCNA labs have a `checks.json`, so 13 labs can be tested automatically.
+- `docs/LAB_CHECKS.md` says how to allow the workflow behind the `lab-test` label, which GitHub now blocks in public repositories.
+
 ## 0.4.1 - Reliable labs
 
 Version numbers restart with this release, because no earlier version was tagged. Entries below this one keep the numbers they had.

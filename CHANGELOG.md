@@ -20,17 +20,21 @@ Before you upgrade:
 
 ### Lessons and lab titles
 
-- Six new lessons with quick questions. CCNP ENARSI has “How EIGRP picks a path”, “What MPLS does for a provider” and “How DMVPN connects many sites”. There are also lessons on EtherChannel (ENCOR), a method for finding any fault (Network Troubleshooting) and how a switch port protects itself (Secure Enclave). `docs/LESSON_PLAN.md` lists the 41 lessons still to write.
+- Nine new lessons with quick questions. CCNP ENARSI has “How EIGRP picks a path”, “Why OSPF has areas”, “What MPLS does for a provider” and “How DMVPN connects many sites”. CCNP ENCOR has lessons on spanning tree and EtherChannel, RHEL9 Operations one on how a Linux server gets its network settings, Network Troubleshooting a method for finding any fault, and Secure Enclave how a switch port protects itself. `docs/LESSON_PLAN.md` lists the 38 lessons still to write.
 - Every lab has a title for learners: a user's report, a question or the job to do. It no longer gives the fault away, and the catalog check requires one for every lab in a track.
 
 ### Working in a lab
 
 - Labs start faster, because up to four devices are set up at the same time. The VLAN trunk lab went from 342 seconds to about 195 on a real server.
 - “Start over” redoes one device or the whole lab without finishing it.
+- Build labs and skill checks show their requirements, on the lab page and in the running lab. Troubleshooting labs never do.
+- The diagram spreads devices out, so that none hides another, and shrinks large labs to fit.
 - An ASAv starts with its lab configuration, and its screen is shown in the lab page, where “Send” types into it. The two ASAv build labs no longer ask you to type the starting configuration.
 
 ### Fixes
 
+- A command that asks a question or opens something is sent on its own, with what to press.
+- The Rocky Linux machines have pagers turned off, so `nmcli`, `systemctl` and `journalctl` no longer swallow the next command.
 - The keyboard can leave a console or screen with Shift+Tab. A device no longer receives that key.
 - The home page no longer says that every lab has written steps.
 - The RHEL9 labs no longer send you to a file in the repository.

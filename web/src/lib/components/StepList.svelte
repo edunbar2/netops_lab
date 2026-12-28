@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Step } from '#lib/api.ts';
   import CommandBox from './CommandBox.svelte';
+  import LessonText from './LessonText.svelte';
 
   interface Props {
     steps: Step[];
@@ -45,13 +46,13 @@
       </h2>
       {#if index === open}
         <div class="body">
-          {#each step.instructions.split('\n\n') as paragraph}<p>{paragraph}</p>{/each}
+          <LessonText text={step.instructions} />
           {#if step.solution}
             <details>
               <summary>Show the commands</summary>
               <div class="solution">
                 <p class="muted">Try it yourself first. These are here when you want them.</p>
-                {#each step.solution.why.split('\n\n').filter(Boolean) as paragraph}<p>{paragraph}</p>{/each}
+                <LessonText text={step.solution.why} />
                 {#each step.solution.command_groups as group}
                   <CommandBox devices={group.devices} commands={group.commands} {onsend} />
                 {/each}
@@ -62,14 +63,20 @@
           {#each step.command_groups as group}
             <CommandBox devices={group.devices} commands={group.commands} {onsend} />
           {/each}
+          {#if step.how}
+            <div>
+              <h3>How it works</h3>
+              <LessonText text={step.how} />
+            </div>
+          {/if}
           <div>
             <h3>What you should see</h3>
-            {#each step.see.split('\n\n') as paragraph}<p>{paragraph}</p>{/each}
+            <LessonText text={step.see} />
           </div>
           {#if step.why}
             <div>
               <h3>Why this matters</h3>
-              {#each step.why.split('\n\n') as paragraph}<p class="muted">{paragraph}</p>{/each}
+              <div class="muted"><LessonText text={step.why} /></div>
             </div>
           {/if}
           <div>

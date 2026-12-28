@@ -12,6 +12,10 @@ Each step is a second-level heading, followed by what to do:
     show interfaces status
     ```
 
+    ### How it works
+
+    - `show` displays something and changes nothing.
+
     ### What you should see
 
     USER_PC is on Et0/1 and the port says "connected".
@@ -35,8 +39,10 @@ Each step is a second-level heading, followed by what to do:
 "Commands to enter" holds what the learner is asked to configure. The site keeps it closed until the
 learner opens it, so the commands above it are the ones that are shown at once.
 
-The commands and "Why this matters" are optional. One step can have commands for several
+The commands, "How it works" and "Why this matters" are optional. One step can have commands for several
 groups of devices, and one group can name several devices: "On DIST1, DIST2:".
+The site shows the text as Markdown, so it can have lists and `code`. A block that names a
+language, such as ```text, is an example to read, not commands to type.
 Text above the first step is for people who edit the file, and is not shown to students.
 """
 
@@ -50,6 +56,9 @@ SECTION_HEADING = "### "
 SEE_SECTION = "What you should see"
 WHY_SECTION = "Why this matters"
 SOLUTION_SECTION = "Commands to enter"
+HOW_SECTION = "How it works"
+# Sections a step can leave out, and the fields that hold them.
+OPTIONAL_SECTIONS = {HOW_SECTION: "how", WHY_SECTION: "why"}
 DEVICES_LINE = re.compile(r"^On (?P<devices>[^:]+):$")
 FENCE = "```"
 
@@ -92,8 +101,12 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
     section = ""
     devices: Optional[List[str]] = None
     commands: Optional[List[str]] = None
+    in_example = False
     for line in lines:
-        if commands is not None:
+        if in_example or (commands is None and line.startswith(FENCE) and line.rstrip() != FENCE):
+            text[section].append(line.rstrip())
+            in_example = not (in_example and line.startswith(FENCE))
+        elif commands is not None:
             if line.startswith(FENCE):
                 target = solution if section == SOLUTION_SECTION else groups
                 target.append({"devices": devices or [], "commands": commands})
@@ -106,7 +119,7 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
             commands = []
         elif line.startswith(SECTION_HEADING):
             section = line[len(SECTION_HEADING) :].strip()
-            if section not in (SEE_SECTION, WHY_SECTION, SOLUTION_SECTION):
+            if section not in (SEE_SECTION, SOLUTION_SECTION) and section not in OPTIONAL_SECTIONS:
                 raise WalkthroughError(f"step '{title}' has an unknown section '{section}'")
             text[section] = []
         elif DEVICES_LINE.match(line):
@@ -127,8 +140,9 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
         "done_when": _as_text(text.get(SEE_SECTION, [])),
         "command_groups": groups,
     }
-    if WHY_SECTION in text:
-        step["why"] = _as_text(text[WHY_SECTION])
+    for name, field in OPTIONAL_SECTIONS.items():
+        if name in text:
+            step[field] = _as_text(text[name])
     if SOLUTION_SECTION in text:
         if not solution:
             raise WalkthroughError(f"step '{title}' has '{SOLUTION_SECTION}' but no commands under it")
@@ -140,9 +154,31 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
 
 
 def _as_text(lines: List[str]) -> str:
-    """Join wrapped lines. Blank lines separate paragraphs."""
-    paragraphs = re.split(r"\n\s*\n", "\n".join(lines).strip())
-    return "\n\n".join(" ".join(part.split()) for part in paragraphs)
+    """Join wrapped lines. Blank lines separate paragraphs. Lists and examples keep their lines."""
+    paragraphs: List[List[str]] = [[]]
+    in_example = False
+    for line in lines:
+        if line.startswith(FENCE):
+            in_example = not in_example
+        if line.strip() or in_example:
+            paragraphs[-1].append(line)
+        elif paragraphs[-1]:
+            paragraphs.append([])
+    return "\n\n".join(_as_paragraph(part) for part in paragraphs if part)
+
+
+def _as_paragraph(lines: List[str]) -> str:
+    if any(line.startswith(FENCE) for line in lines):
+        return "\n".join(lines)
+    if not lines[0].startswith("- "):
+        return " ".join(" ".join(lines).split())
+    items: List[str] = []
+    for line in lines:
+        if line.startswith("- "):
+            items.append(line)
+        else:
+            items[-1] += f" {line}"
+    return "\n".join(" ".join(item.split()) for item in items)
 
 
 def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
@@ -159,6 +195,8 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
             if step["solution"]["why"]:
                 parts.append(step["solution"]["why"])
             parts += _write_groups(step["solution"]["command_groups"])
+        if step.get("how"):
+            parts += [f"{SECTION_HEADING}{HOW_SECTION}", step["how"]]
         parts += [f"{SECTION_HEADING}{SEE_SECTION}", step["done_when"]]
         if step.get("why"):
             parts += [f"{SECTION_HEADING}{WHY_SECTION}", step["why"]]

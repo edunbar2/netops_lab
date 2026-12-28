@@ -156,6 +156,7 @@ export interface Step {
   command_groups: CommandGroup[];
   /** The configuration the step asks for. Closed until the learner opens it. */
   solution?: { why: string; command_groups: CommandGroup[] };
+  how: string;
   see: string;
   why: string;
 }

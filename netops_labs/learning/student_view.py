@@ -362,6 +362,7 @@ class StudentView:
             "title": step["title"],
             "instructions": step["instructions"],
             "command_groups": step.get("command_groups", []),
+            "how": step.get("how", ""),
             "see": step["done_when"],
             "why": step.get("why", ""),
         }

@@ -1,0 +1,215 @@
+{
+  "description": "The automation and assurance workflow topology with a Catalyst 8000V as EDGE1, for the labs that need RESTCONF or NETCONF.",
+  "exam_blueprints": [
+    "ENCOR"
+  ],
+  "technology_domains": [
+    "Automation",
+    "Network Assurance"
+  ],
+  "difficulty_band": "intermediate",
+  "vars": {},
+  "nodes": {
+    "EDGE1": {
+      "template": "cat8000v",
+      "role": "edge_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -300,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "GigabitEthernet1",
+            "description": "to DIST1",
+            "ip": "10.160.12.1/30"
+          },
+          {
+            "name": "GigabitEthernet2",
+            "description": "to AUTO_WS mgmt",
+            "ip": "10.160.99.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "EDGE1 loopback",
+            "ip": "10.160.1.1/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "1.1.1.1",
+            "networks": [
+              "10.160.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "logging host 10.160.99.50\nlogging source-interface GigabitEthernet2\nlogging trap informational",
+          "snmp-server community LABRO RO",
+          "ip http secure-server\nip http authentication local\nrestconf\nnetconf-yang",
+          "username admin privilege 15 secret admin"
+        ]
+      }
+    },
+    "DIST1": {
+      "template": "iol3",
+      "role": "distribution_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 50,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to EDGE1",
+            "ip": "10.160.12.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "to BR1",
+            "ip": "10.160.23.1/30"
+          },
+          {
+            "name": "Loopback0",
+            "description": "DIST1 loopback",
+            "ip": "10.160.2.2/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "2.2.2.2",
+            "networks": [
+              "10.160.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "logging host 10.160.99.50\nlogging source-interface Ethernet0/0\nlogging trap informational"
+        ]
+      }
+    },
+    "BR1": {
+      "template": "iol3",
+      "role": "branch_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 400,
+      "y": -150,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "interfaces": [
+          {
+            "name": "Ethernet0/0",
+            "description": "to DIST1",
+            "ip": "10.160.23.2/30"
+          },
+          {
+            "name": "Ethernet0/1",
+            "description": "branch LAN",
+            "ip": "10.160.20.1/24"
+          },
+          {
+            "name": "Loopback0",
+            "description": "BR1 loopback",
+            "ip": "10.160.3.3/32"
+          }
+        ],
+        "ospf_processes": [
+          {
+            "process_id": 10,
+            "router_id": "3.3.3.3",
+            "networks": [
+              "10.160.0.0 0.0.255.255 area 0"
+            ],
+            "lines": []
+          }
+        ],
+        "extra_config": [
+          "logging host 10.160.99.50\nlogging source-interface Ethernet0/0\nlogging trap warnings"
+        ]
+      }
+    },
+    "AUTO_WS": {
+      "template": "host",
+      "role": "automation_assurance_workstation",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -300,
+      "y": 125,
+      "config_template_by_host_type": {
+        "alpine": "automation_assurance_workstation_setup.j2",
+        "rhel9": "automation_assurance_workstation_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.160.99.50/24",
+        "gateway": "10.160.99.1",
+        "dns": "1.1.1.1",
+        "devices_json": "{\n  \"devices\": [\n    {\n      \"hostname\": \"EDGE1\",\n      \"mgmt_ip\": \"10.160.99.1\",\n      \"role\": \"edge\",\n      \"site\": \"HQ\",\n      \"platform\": \"iosxe\"\n    },\n    {\n      \"hostname\": \"DIST1\",\n      \"mgmt_ip\": \"10.160.99.2\",\n      \"role\": \"distribution\",\n      \"site\": \"HQ\",\n      \"platform\": \"ios\"\n    },\n    {\n      \"hostname\": \"BR1\",\n      \"mgmt_ip\": \"10.160.99.3\",\n      \"role\": \"branch\",\n      \"site\": \"BRANCH\",\n      \"platform\": \"ios\"\n    }\n  ]\n}",
+        "interfaces_json": "{\n  \"interfaces\": [\n    {\n      \"device\": \"EDGE1\",\n      \"name\": \"Ethernet0/0\",\n      \"status\": \"up\",\n      \"protocol\": \"up\",\n      \"description\": \"to DIST1\"\n    },\n    {\n      \"device\": \"EDGE1\",\n      \"name\": \"Ethernet0/1\",\n      \"status\": \"up\",\n      \"protocol\": \"up\",\n      \"description\": \"to INTERNET\"\n    },\n    {\n      \"device\": \"DIST1\",\n      \"name\": \"Ethernet0/0\",\n      \"status\": \"up\",\n      \"protocol\": \"up\",\n      \"description\": \"to EDGE1\"\n    },\n    {\n      \"device\": \"DIST1\",\n      \"name\": \"Ethernet0/1\",\n      \"status\": \"administratively down\",\n      \"protocol\": \"down\",\n      \"description\": \"unused\"\n    },\n    {\n      \"device\": \"BR1\",\n      \"name\": \"Ethernet0/0\",\n      \"status\": \"up\",\n      \"protocol\": \"down\",\n      \"description\": \"WAN circuit\"\n    }\n  ]\n}",
+        "events_json": "{\n  \"events\": [\n    {\n      \"timestamp\": \"2026-04-30T10:01:00Z\",\n      \"device\": \"BR1\",\n      \"severity\": \"warning\",\n      \"message\": \"LINEPROTO-5-UPDOWN Ethernet0/0 changed state to down\"\n    },\n    {\n      \"timestamp\": \"2026-04-30T10:02:00Z\",\n      \"device\": \"BR1\",\n      \"severity\": \"critical\",\n      \"message\": \"OSPF-5-ADJCHG neighbor 10.160.13.1 Down\"\n    },\n    {\n      \"timestamp\": \"2026-04-30T10:04:00Z\",\n      \"device\": \"EDGE1\",\n      \"severity\": \"info\",\n      \"message\": \"SEC_LOGIN-5-LOGIN_SUCCESS admin\"\n    }\n  ]\n}",
+        "netflow_json": "{\n  \"flows\": [\n    {\n      \"src\": \"10.160.20.100\",\n      \"dst\": \"198.51.100.100\",\n      \"dport\": 443,\n      \"bytes\": 504000\n    },\n    {\n      \"src\": \"10.160.20.101\",\n      \"dst\": \"198.51.100.100\",\n      \"dport\": 443,\n      \"bytes\": 487000\n    },\n    {\n      \"src\": \"10.160.20.50\",\n      \"dst\": \"203.0.113.55\",\n      \"dport\": 22,\n      \"bytes\": 93000\n    }\n  ]\n}",
+        "syslog_sample": "Apr 30 10:01:00 BR1 %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to down\nApr 30 10:02:00 BR1 %OSPF-5-ADJCHG: Process 10, Nbr 10.160.13.1 on Ethernet0/0 from FULL to DOWN\nApr 30 10:04:00 EDGE1 %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin]\n",
+        "snmp_poll_json": "{\n  \"polls\": [\n    {\n      \"device\": \"EDGE1\",\n      \"oid\": \"ifOperStatus.Ethernet0/0\",\n      \"value\": \"up\"\n    },\n    {\n      \"device\": \"DIST1\",\n      \"oid\": \"ifOperStatus.Ethernet0/1\",\n      \"value\": \"down\"\n    },\n    {\n      \"device\": \"BR1\",\n      \"oid\": \"ifOperStatus.Ethernet0/0\",\n      \"value\": \"down\"\n    }\n  ]\n}",
+        "build_inventory_py": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\ndata = json.loads(Path('/root/lab/api/devices.json').read_text())\nfor dev in data['devices']:\n    print(f\"{dev['hostname']} ansible_host={dev['mgmt_ip']} platform={dev['platform']}\")\n",
+        "find_down_interfaces_py": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\ndata = json.loads(Path('/root/lab/api/interfaces.json').read_text())\nfor intf in data['interfaces']:\n    if intf['status'] != 'up' or intf['protocol'] != 'up':\n        print(f\"{intf['device']} {intf['name']} {intf['status']}/{intf['protocol']} {intf['description']}\")\n",
+        "correlate_events_py": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\nevents = json.loads(Path('/root/lab/api/events.json').read_text())['events']\nfor event in events:\n    if event['severity'] in ('critical', 'warning'):\n        print(f\"{event['timestamp']} {event['device']} {event['severity']} {event['message']}\")\n"
+      }
+    },
+    "BRANCH_USER": {
+      "template": "host",
+      "role": "branch_user",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 650,
+      "y": -150,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "10.160.20.100/24",
+        "gateway": "10.160.20.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "EDGE1",
+      "a_adapter": 0,
+      "b": "DIST1",
+      "b_adapter": 0,
+      "label": "EDGE1 GigabitEthernet1 <-> DIST1 Ethernet0/0"
+    },
+    {
+      "a": "DIST1",
+      "a_adapter": 1,
+      "b": "BR1",
+      "b_adapter": 0,
+      "label": "DIST1 Ethernet0/1 <-> BR1 Ethernet0/0"
+    },
+    {
+      "a": "EDGE1",
+      "a_adapter": 1,
+      "b": "AUTO_WS",
+      "b_adapter": 0,
+      "label": "EDGE1 GigabitEthernet2 <-> AUTO_WS"
+    },
+    {
+      "a": "BR1",
+      "a_adapter": 1,
+      "b": "BRANCH_USER",
+      "b_adapter": 0,
+      "label": "BR1 Ethernet0/1 <-> BRANCH_USER"
+    }
+  ]
+}

@@ -5,8 +5,8 @@ Counts below are computed from `catalogs/ccnp_encor_lab_catalog.json`. Scenario 
 ## Summary
 
 - Templates: 14
-- Topologies: 54
-- Scenario entries: 447
+- Topologies: 55
+- Scenario entries: 445
 - Unique lab concepts: 238
 - Explicit guided study plans: 9
 

@@ -40,9 +40,7 @@
     "Linux Endpoint Networking",
     "Configuration"
   ],
-  "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md."
-  ],
+  "prerequisites": [],
   "hints": [
     "One cable carries three networks. The untagged one already works, and the other two need an interface of their own on top of the same network card.",
     "Find the name of the card with “nmcli device status”. After you create the profiles, “ip -d link show type vlan” shows the VLAN number and the parent of each new interface. Then ping 10.150.60.1 and 10.150.70.1.",

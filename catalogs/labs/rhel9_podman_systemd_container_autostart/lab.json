@@ -41,7 +41,6 @@
     "systemd"
   ],
   "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: podman.",
     "Pull the container image as root before you start: sudo podman pull registry.access.redhat.com/ubi9/httpd-24"
   ],

@@ -16,7 +16,7 @@
     {
       "device": "SW1",
       "fault": "DAI is enabled without the necessary DHCP Snooping/binding context.",
-      "fix": "Enable DHCP Snooping appropriately or add trusted/static bindings according to the design."
+      "fix": "Allow the PCs’ fixed addresses with an ARP access list, or trust their ports. Turning on DHCP snooping alone does not help, because the PCs do not use DHCP."
     }
   ],
   "verification": [
@@ -37,7 +37,7 @@
   ],
   "answer_key": {
     "root_cause": "DAI is enabled without the necessary DHCP Snooping/binding context.",
-    "fix_summary": "Enable DHCP Snooping appropriately or add trusted/static bindings according to the design.",
+    "fix_summary": "Allow the PCs’ fixed addresses with an ARP access list, or trust their ports. Turning on DHCP snooping alone does not help, because the PCs do not use DHCP.",
     "verification": [
       "show ip arp inspection",
       "show ip dhcp snooping binding",

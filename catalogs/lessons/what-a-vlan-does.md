@@ -25,8 +25,8 @@ That’s why a PC with all the right settings can still be cut off. If its port 
 
 ### Two PCs are plugged into the same switch, one in VLAN 10 and the other in VLAN 99. Can they reach each other directly?
 
-- [ ] Yes, because they’re on the same switch
-- [x] No, because they’re in separate networks
+- [ ] Yes, they share a switch
+- [x] No, they’re in separate networks
 
 Being plugged into the same switch isn’t enough. Each VLAN acts as its own separate network.
 

@@ -38,11 +38,11 @@ row says what that lab is to explain.
 
 | Lab | Explains for the first time |
 | --- | --- |
-| `ccna_nf_wrong_default_gateway` (to write) | `ping` and `-c`; reading ping replies and loss; `ip addr show`; `ip route` and the default route; `show` commands; `show ip interface brief`; the `#` prompt |
-| `ccna_nf_interface_shutdown` (to write) | `traceroute`; `show interfaces` for one interface; up, down and administratively down; `show ip route`; `ping` from a router; configuration levels and their prompts; `interface`; `no` in front of a command; `end`; running and saved settings |
+| `ccna_nf_wrong_default_gateway` | `ping` and `-c`; reading ping replies and loss; `ip addr show`; `ip route` and the default route; `show` commands; `show ip interface brief`; the `#` prompt |
+| `ccna_nf_interface_shutdown` | `traceroute`; `show interfaces` for one interface; up, down and administratively down; `show ip route`; `ping` from a router; configuration levels and their prompts; `interface`; `no` in front of a command; `end`; running and saved settings |
 
-`ccna_na_access_vlan_wrong` was written first, as the sample of the style. Once the two labs above are written,
-shorten what it repeats from them. What is new in it: VLANs on a switch port, `show interfaces status`,
-the `| include` filter, `show vlan brief`, `switchport access vlan`.
+`ccna_na_access_vlan_wrong` is the approved sample of the style, shortened so that it does not repeat the two
+labs above. What is new in it: VLANs on a switch port, `show interfaces status`, the `| include` filter,
+`show vlan brief`, `switchport access vlan`.
 
 Recordings that a walkthrough is written from are kept in `docs/recordings/`.

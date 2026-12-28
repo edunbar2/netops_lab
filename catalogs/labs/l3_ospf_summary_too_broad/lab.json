@@ -91,5 +91,8 @@
     "CCNA",
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Area 10’s networks show up as one huge entry”"
+  }
 }

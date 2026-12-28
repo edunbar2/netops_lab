@@ -16,13 +16,13 @@ Main Office LAN | 192.168.60.0/24 | Gateway R2 .1 | SERVER .10
 caption: Routers forward traffic across the link between them.
 ```
 
-A road sign at an intersection doesn’t guide a car to a distant driveway in one leap; it points to the next junction along the way. Routers do the same using a next hop: the neighbor router’s address, which must be on a link this router can reach directly. Above, `R1` and `R2` share the link `10.50.50.0/30`. To reach `SERVER` in `192.168.60.0/24`, `R1` forwards traffic to next hop `10.50.50.2` on `R2`.
+A road sign at an intersection doesn’t guide a car to a distant driveway in one leap; it points to the next junction along the way. Routers do the same using a next hop: the neighbor router’s address, which must be on a link this router can reach directly. Above, `R1` and `R2` share the link `10.50.50.0/30`, a very small network with room for just the two routers. To reach `SERVER` in `192.168.60.0/24`, `R1` forwards traffic to next hop `10.50.50.2` on `R2`.
 
-When more than one sign matches a destination, you follow the more specific one—turning toward a specific street rather than just following a sign for the whole county. A router does the same: when several routes match an address, the most specific route (the longest prefix, or bigger slash number) wins.
+When more than one sign matches a destination, you follow the more specific one—turning toward a specific street rather than just following a sign for the whole county. A router does the same. The number after the slash is called the prefix length, so “longest prefix” means the biggest slash number. When several routes match an address, that most specific route wins.
 
-If no sign names the destination network, the router turns to its default route, written as `0.0.0.0/0`. It acts like a catch-all sign pointing toward “all other directions,” carrying internet traffic and anything without an exact match.
+If no sign names the destination network, the router turns to its default route, written as `0.0.0.0/0`. It acts like a catch-all sign pointing toward “all other directions.” The router uses the default route only when no route in the table matches, exactly or not.
 
-When two routes are learned for the exact same network, the router prefers the one with the lower administrative distance. That number simply measures how much the router trusts where the route came from. A route typed by hand is trusted more than one learned from a neighbor, which is how a backup route waits its turn.
+When two routes are learned for the exact same network, the router prefers the one with the lower administrative distance. That number measures how much the router trusts where the route came from. A route typed by hand is normally trusted more than one learned with OSPF. To make a typed route a backup, an engineer gives it a higher distance than the main route, so it is used only when the main route disappears.
 
 Finally, arriving is only half the trip: traffic needs a way there and a way back. If `R1` knows how to reach the main office, but `R2` has no route back to `192.168.50.0/24`, the packets arrive at `SERVER` but the replies get dropped on the way home.
 

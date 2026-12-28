@@ -116,7 +116,7 @@
         "assurance_netflow_json_wrong_field",
         "assurance_syslog_correlation_wrong_device",
         "auto_workflow_invalid_api_json",
-        "auto_workflow_netconf_blocked_by_vty",
+        "auto_workflow_netconf_no_session",
         "auto_workflow_inventory_wrong_key",
         "auto_workflow_filter_logic_wrong",
         "auto_workflow_event_correlation_severity_case",

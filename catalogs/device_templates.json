@@ -144,6 +144,20 @@
     "template_type": "iou",
     "category": "switch",
     "compute_id": "local",
+    "role": "legacy_l2_switch",
+    "ethernet_adapters": 8,
+    "serial_adapters": 0,
+    "console_type": "telnet",
+    "ram": 1024,
+    "nvram": 256
+  },
+
+  "iol2_64": {
+    "name": "IOL2-64",
+    "template_id": "88fc8095-1369-4aba-bd0d-6995a962beb4",
+    "template_type": "iou",
+    "category": "switch",
+    "compute_id": "local",
     "role": "default_l2_switch",
     "ethernet_adapters": 8,
     "serial_adapters": 0,

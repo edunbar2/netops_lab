@@ -31,6 +31,32 @@ class RenderedConfigTests(unittest.TestCase):
                 for device, config in configs.items():
                     self.assertIsNone(re.search(r"^!\S", config, re.MULTILINE), f"{scenario_id} {device}")
 
+    def test_restconf_runs_only_where_the_image_has_it(self):
+        for scenario_id in ("auto_workflow_restconf_http_disabled", "auto_workflow_netconf_no_session"):
+            topology = self.catalog["topologies"][self.catalog["scenarios"][scenario_id]["topology"]]
+            self.assertEqual(topology["nodes"]["EDGE1"]["template"], "cat8000v")
+            self.assertIn("\nrestconf\nnetconf-yang\n", self.labs[scenario_id][1]["EDGE1"])
+        # The image turns the HTTPS server on by itself, so the fault has to turn it off.
+        start = self.labs["auto_workflow_restconf_http_disabled"][0]["EDGE1"]
+        self.assertIn("\nno ip http secure-server\n", start)
+        start, finished = (states["EDGE1"] for states in self.labs["auto_workflow_netconf_no_session"])
+        self.assertIn("\n deny tcp any any eq 830\n", start)
+        self.assertIn("\n ip access-group MGMT-IN in\n", start)
+        self.assertNotIn("MGMT-IN", finished)
+
+    def test_first_router_sets_the_trust_boundary(self):
+        """IOSvL2 accepts an input policy but does not change the marks of traffic that it only switches."""
+        for suffix, port in (("", "Ethernet0/1"), ("_iosv", "Gi0/1")):
+            finished = self.labs[f"qos_wan_policy_missing{suffix}"][1]
+            self.assertNotIn("service-policy", finished["ACCESS1"])
+            policies = re.findall(r"^interface (\S+)\n service-policy input (\S+)$", finished["DIST1"], re.MULTILINE)
+            expected = [(f"{port}.10", "FROM-USERS"), (f"{port}.20", "FROM-PHONE"), (f"{port}.30", "FROM-VIDEO")]
+            self.assertEqual(policies, expected)
+            user = self.labs[f"qos_access_port_trust_boundary_wrong{suffix}"][0]["DIST1"]
+            self.assertNotIn("input FROM-USERS", user)
+            phone = self.labs[f"qos_phone_port_not_trusting_cos{suffix}"][0]["DIST1"]
+            self.assertNotIn("input FROM-PHONE", phone)
+
     def test_cef_is_on_for_iol3_only_and_off_in_the_vti_lab(self):
         for scenario_id, scenario in self.catalog["scenarios"].items():
             nodes = self.catalog["topologies"][scenario["topology"]]["nodes"]
@@ -262,6 +288,19 @@ class RenderedConfigTests(unittest.TestCase):
                     r"^ ip address (\S+) .*\n ip access-group USER_TO_SERVER in$", config, re.MULTILINE
                 )
                 self.assertEqual(applied, ["10.80.10.1"], scenario_id)
+
+    def test_switch_global_commands_leave_interface_mode(self):
+        for scenario_id, states in self.labs.items():
+            nodes = self.catalog["topologies"][self.catalog["scenarios"][scenario_id]["topology"]]["nodes"]
+            for configs in states:
+                for device, config in configs.items():
+                    if nodes[device].get("config_template") != "ios_l2_switch_campus.j2":
+                        continue
+                    for match in re.finditer(r"^ip dhcp snooping$", config, re.MULTILINE):
+                        before = config[: match.start()]
+                        self.assertGreater(
+                            before.rfind("\nexit\n"), before.rfind("\ninterface "), f"{scenario_id} {device}"
+                        )
 
 
 if __name__ == "__main__":

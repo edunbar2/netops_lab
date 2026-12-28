@@ -2,9 +2,9 @@
   "data_patches": [
     {
       "device": "DIST1",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "! DESIGN FAULT: user default gateway placement is inconsistent with stated distribution-layer boundary"
+      "action": "set",
+      "path": "vars.interfaces.4.lines.2",
+      "value": "standby 10 priority 90"
     }
   ]
 }

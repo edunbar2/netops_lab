@@ -31,8 +31,7 @@
           },
           {
             "name": "Gi0/1",
-            "description": "to ACCESS1 routed uplink",
-            "ip": "10.100.1.1/30"
+            "description": "to ACCESS1 trunk"
           },
           {
             "name": "Gi0/2",
@@ -43,6 +42,53 @@
             "name": "Loopback0",
             "description": "DIST1 loopback",
             "ip": "10.100.255.1/32"
+          },
+          {
+            "name": "Gi0/1.10",
+            "description": "VLAN 10 gateway",
+            "ip": "10.100.10.11/24",
+            "lines": [
+              "encapsulation dot1Q 10",
+              "standby 10 ip 10.100.10.1",
+              "standby 10 priority 110",
+              "standby 10 preempt",
+              "service-policy input FROM-USERS"
+            ]
+          },
+          {
+            "name": "Gi0/1.20",
+            "description": "VLAN 20 gateway",
+            "ip": "10.100.20.11/24",
+            "lines": [
+              "encapsulation dot1Q 20",
+              "standby 20 ip 10.100.20.1",
+              "standby 20 priority 110",
+              "standby 20 preempt",
+              "service-policy input FROM-PHONE"
+            ]
+          },
+          {
+            "name": "Gi0/1.30",
+            "description": "VLAN 30 gateway",
+            "ip": "10.100.31.11/24",
+            "lines": [
+              "encapsulation dot1Q 30",
+              "standby 30 ip 10.100.31.1",
+              "standby 30 priority 110",
+              "standby 30 preempt",
+              "service-policy input FROM-VIDEO"
+            ]
+          },
+          {
+            "name": "Gi0/1.99",
+            "description": "VLAN 99 gateway",
+            "ip": "10.100.99.11/24",
+            "lines": [
+              "encapsulation dot1Q 99",
+              "standby 99 ip 10.100.99.1",
+              "standby 99 priority 110",
+              "standby 99 preempt"
+            ]
           }
         ],
         "ospf_processes": [
@@ -52,13 +98,19 @@
             "networks": [
               "10.100.0.0 0.0.255.255 area 0"
             ],
-            "lines": []
+            "lines": [
+              "passive-interface Gi0/1.10",
+              "passive-interface Gi0/1.20",
+              "passive-interface Gi0/1.30",
+              "passive-interface Gi0/1.99"
+            ]
           }
         ],
         "extra_config": [
           "class-map match-any VOICE\n match dscp ef\n!\nclass-map match-any VIDEO\n match dscp af41\n!\nclass-map match-any CRITICAL-DATA\n match dscp af31\n!\npolicy-map WAN-EDGE-OUT\n class VOICE\n  priority percent 20\n class VIDEO\n  bandwidth percent 25\n class CRITICAL-DATA\n  bandwidth percent 20\n class class-default\n  fair-queue",
           "policy-map MARK-VOICE\n class class-default\n  set dscp ef",
-          "ip sla 100\n udp-jitter 10.100.30.100 16384 source-ip 10.100.20.1\n frequency 30\nip sla schedule 100 life forever start-time now"
+          "ip sla 100\n udp-jitter 10.100.30.100 16384 source-ip 10.100.20.11\n frequency 30\nip sla schedule 100 life forever start-time now",
+          "class-map match-any MARKED-VOICE\n match dscp ef\nclass-map match-any MARKED-VIDEO\n match dscp af41\npolicy-map FROM-PHONE\n class MARKED-VOICE\n  set dscp ef\n class class-default\n  set dscp default\npolicy-map FROM-VIDEO\n class MARKED-VIDEO\n  set dscp af41\n class class-default\n  set dscp default\npolicy-map FROM-USERS\n class class-default\n  set dscp default"
         ]
       }
     },
@@ -79,8 +131,7 @@
           },
           {
             "name": "Gi0/1",
-            "description": "to ACCESS1 backup routed uplink",
-            "ip": "10.100.2.1/30"
+            "description": "to ACCESS1 backup trunk"
           },
           {
             "name": "Gi0/2",
@@ -91,6 +142,50 @@
             "name": "Loopback0",
             "description": "DIST2 loopback",
             "ip": "10.100.255.2/32"
+          },
+          {
+            "name": "Gi0/1.10",
+            "description": "VLAN 10 gateway",
+            "ip": "10.100.10.12/24",
+            "lines": [
+              "encapsulation dot1Q 10",
+              "standby 10 ip 10.100.10.1",
+              "standby 10 priority 100",
+              "standby 10 preempt"
+            ]
+          },
+          {
+            "name": "Gi0/1.20",
+            "description": "VLAN 20 gateway",
+            "ip": "10.100.20.12/24",
+            "lines": [
+              "encapsulation dot1Q 20",
+              "standby 20 ip 10.100.20.1",
+              "standby 20 priority 100",
+              "standby 20 preempt"
+            ]
+          },
+          {
+            "name": "Gi0/1.30",
+            "description": "VLAN 30 gateway",
+            "ip": "10.100.31.12/24",
+            "lines": [
+              "encapsulation dot1Q 30",
+              "standby 30 ip 10.100.31.1",
+              "standby 30 priority 100",
+              "standby 30 preempt"
+            ]
+          },
+          {
+            "name": "Gi0/1.99",
+            "description": "VLAN 99 gateway",
+            "ip": "10.100.99.12/24",
+            "lines": [
+              "encapsulation dot1Q 99",
+              "standby 99 ip 10.100.99.1",
+              "standby 99 priority 100",
+              "standby 99 preempt"
+            ]
           }
         ],
         "ospf_processes": [
@@ -100,7 +195,12 @@
             "networks": [
               "10.100.0.0 0.0.255.255 area 0"
             ],
-            "lines": []
+            "lines": [
+              "passive-interface Gi0/1.10",
+              "passive-interface Gi0/1.20",
+              "passive-interface Gi0/1.30",
+              "passive-interface Gi0/1.99"
+            ]
           }
         ],
         "extra_config": []
@@ -184,8 +284,7 @@
             "lines": [
               "switchport trunk encapsulation dot1q",
               "switchport mode trunk",
-              "switchport trunk allowed vlan 10,20,30,99",
-              "mls qos trust dscp"
+              "switchport trunk allowed vlan 10,20,30,99"
             ]
           },
           {
@@ -194,19 +293,17 @@
             "lines": [
               "switchport trunk encapsulation dot1q",
               "switchport mode trunk",
-              "switchport trunk allowed vlan 10,20,30,99",
-              "mls qos trust dscp"
+              "switchport trunk allowed vlan 10,20,30,99"
             ]
           },
           {
             "name": "Gi0/2",
             "description": "IP_PHONE",
             "lines": [
-              "switchport mode access",
-              "switchport access vlan 10",
-              "switchport voice vlan 20",
-              "mls qos trust cos",
-              "spanning-tree portfast"
+              "switchport trunk encapsulation dot1q",
+              "switchport trunk native vlan 10",
+              "switchport trunk allowed vlan 10,20",
+              "switchport mode trunk"
             ]
           },
           {
@@ -215,7 +312,6 @@
             "lines": [
               "switchport mode access",
               "switchport access vlan 30",
-              "mls qos trust dscp",
               "spanning-tree portfast"
             ]
           },
@@ -225,32 +321,44 @@
             "lines": [
               "switchport mode access",
               "switchport access vlan 10",
-              "mls qos cos 0",
               "spanning-tree portfast"
             ]
           }
         ],
-        "extra_config": [
-          "mls qos"
-        ]
+        "extra_config": []
       }
     },
     "IP_PHONE": {
-      "template": "host",
+      "template": "iosv",
       "role": "voice_endpoint",
-      "device_os": "linux",
-      "push_config": false,
+      "device_os": "ios",
+      "push_config": true,
       "x": -350,
       "y": 325,
-      "config_template_by_host_type": {
-        "alpine": "alpine_host_setup.j2",
-        "rhel9": "rhel_host_setup.j2",
-        "vpcs": "vpcs_host.j2"
-      },
+      "config_template": "ios_router.j2",
       "vars": {
-        "ip": "10.100.20.100/24",
-        "gateway": "10.100.20.1",
-        "dns": "1.1.1.1"
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "PC behind the phone",
+            "ip": "10.100.10.101/24"
+          },
+          {
+            "name": "Gi0/0.20",
+            "description": "the phone itself, in the voice VLAN",
+            "ip": "10.100.20.100/24",
+            "lines": [
+              "encapsulation dot1Q 20",
+              "service-policy output MARK-VOICE"
+            ]
+          }
+        ],
+        "static_routes": [
+          "0.0.0.0 0.0.0.0 10.100.20.1"
+        ],
+        "extra_config": [
+          "policy-map MARK-VOICE\n class class-default\n  set cos 5\n  set dscp ef"
+        ]
       }
     },
     "VIDEO_ENDPOINT": {
@@ -349,7 +457,7 @@
       "a_adapter": 2,
       "b": "IP_PHONE",
       "b_adapter": 0,
-      "label": "ACCESS1 Gi0/2 <-> IP_PHONE"
+      "label": "ACCESS1 Gi0/2 <-> IP_PHONE Gi0/0"
     },
     {
       "a": "ACCESS1",
@@ -372,5 +480,6 @@
       "b_adapter": 0,
       "label": "WAN1 Gi0/2 <-> REMOTE_APP"
     }
-  ]
+  ],
+  "notes": "IP_PHONE is a router that plays this part. It marks its voice traffic with CoS 5 and DSCP EF. Its port is a trunk, because the switch image does not carry a voice VLAN on an access port. The switch image cannot change marks either, so the trust boundary is on DIST1, the first router: one input policy for each VLAN."
 }

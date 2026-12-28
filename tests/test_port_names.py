@@ -15,6 +15,7 @@ SLOT_AND_PORT = r"\d+/[0-3]"
 # The spellings each image accepts for its Ethernet ports.
 PORTS_BY_TEMPLATE = {
     "iol2": rf"(?:Ethernet|Et){SLOT_AND_PORT}",
+    "iol2_64": rf"(?:Ethernet|Et){SLOT_AND_PORT}",
     "iol3": rf"(?:Ethernet|Et){SLOT_AND_PORT}",
     "iosv": r"(?:GigabitEthernet|Gi)0/\d+",
     "iosvl2": rf"(?:GigabitEthernet|Gi){SLOT_AND_PORT}",

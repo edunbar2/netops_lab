@@ -69,10 +69,11 @@ On Ubuntu or Linux systems where Python 3 is located at `/usr/bin/python3`, the 
 The catalog supports multiple image families. The current recommended baseline is:
 
 ```text
-iol2       Layer 2 switching, at least 4 Ethernet adapters
+iol2_64    Layer 2 switching (64-bit), 8 Ethernet adapters
+iol2       Older 32-bit switch, used only by the access edge, QoS and assurance networks
 iol3       Routing, at least 8 Ethernet adapters for large/capstone labs
 iosv       Legacy router fallback, 4 adapters
-iosvl2     Legacy switch fallback, 16 adapters
+iosvl2     Switching with HSRP, port-channels or DHCP snooping, 16 adapters
 asav       Firewall/security labs, 8 adapters
 cat8000v   IOS-XE edge/router labs, 8 adapters
 csr1000v   IOS-XE router labs, 8 adapters
@@ -82,6 +83,8 @@ alpine     Linux endpoint auto-push support
 rhel9      Linux endpoint auto-push support
 rocky9     Server of the RHEL9 Operations labs, see docs/ROCKY9_LAB_IMAGE.md
 ```
+
+The `iol2_64` template is named IOL2-64 and uses the image `x86_64_crb_linux_l2-adventerprisek9-ms.iol`, with 1024 MB of memory, 256 KB of NVRAM, 8 Ethernet and 0 serial adapters and a telnet console. If the switch stops a few seconds after every start, see "IOL2-64 stops at once" in [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 The generator checks live GNS3 template data before project creation and reports clear errors when a selected topology needs more Ethernet adapters than a template exposes.
 

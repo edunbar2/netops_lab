@@ -1,10 +1,30 @@
 # Changelog
 
-## Unreleased - Labs that test themselves
+## Unreleased - 64-bit layer 2 switch
 
-- A lab can have a `checks.json`: how to see its fault, what works once it is solved, and the commands that solve it. The first five labs have one. `docs/LAB_CHECKS.md` describes the format.
-- `tools/try_labs.py` tries such labs on a real GNS3 server. It builds the lab, confirms the fault, applies the solution, confirms that it helps, and removes the lab, also when something fails.
-- The label `lab-test` on a pull request asks for a trial of the labs that it changes. A machine next to the GNS3 server has to look for these requests.
+GNS3 VM 2.2.59 and later no longer runs 32-bit images, so labs are moving off the IOL2 switch.
+
+- A new device template, IOL2-64 (`iol2_64`), is the default layer 2 switch. Add it to your GNS3 server before you build these labs; the settings are in the README.
+- The router-on-a-stick, small switched LAN, desk switch, security hardening, RHEL9 operations and dual-core campus networks use it. Port names do not change.
+- The two labs that need DHCP snooping, “DHCP Snooping Trust” and “DAI Without DHCP Snooping”, also run on an IOSvL2 switch, because the new image does not enforce snooping. Their ports are named Gi0/0 to Gi0/3, and the switch takes about 4 minutes to start.
+- The access edge, QoS and network assurance networks still use IOL2 for now.
+- The switch template leaves interface mode before it sends global commands. Without this, switches refused `ip dhcp snooping`.
+- “Port Security Shutdown” now has a real violation: the port only allows the MAC address of another computer. Before, the port was simply shut down.
+- The BPDU Guard lab makes the small desk switch the spanning tree root. Without this, the new switch never disabled the port.
+- “Speed/Duplex Mismatch” runs on an IOSvL2 switch, because the new image has no speed setting. It no longer says that the PC is slow, which could not be felt.
+- The CCNA walkthroughs no longer mention duplex mismatch messages, which the new switch does not print.
+
+## Unreleased - Automation workflow network
+
+- IOL and IOSv have no RESTCONF or NETCONF, so the two labs about them use a Catalyst 8000V as EDGE1, in the new `automation_assurance_api_lab` topology. The other labs no longer send those commands.
+- The RESTCONF lab turns the HTTPS server off, because the Catalyst 8000V has it on by default. Learners see it as “The router refuses my API requests”.
+- The NETCONF lab blocks port 830 with an access list, because closing the VTY lines never affected NETCONF. It is renamed to "NETCONF Blocked by an Access List" (`auto_workflow_netconf_no_session`), and learners see it as “My script can’t connect to the router”.
+- Removed the IOSv copies of those two labs, which IOSv is not expected to support.
+
+## Unreleased - SSH answers in the access list lab
+
+- The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.
+- The same for CORE1 in the lab where an access list blocks the administrator, so that SSH works once the list is fixed.
 
 ## Unreleased - Slow-starting routers
 

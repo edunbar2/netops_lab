@@ -1,6 +1,6 @@
 {
   "concept_id": "qos_phone_port_not_trusting_cos",
-  "title": "Phone Port Not Trusting CoS",
+  "title": "Phone Port Not Trusting Voice Marks",
   "topology": "qos_architecture_lab",
   "exam_blueprints": [
     "ENCOR"
@@ -10,17 +10,18 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "IP phone traffic enters the access layer but does not preserve expected voice markings.",
+  "symptom": "IP_PHONE marks its voice packets with EF, but they do not get voice treatment at the WAN port of DIST1.",
   "faults": [
     {
-      "device": "ACCESS1",
-      "fault": "The phone-facing access port lacks `mls qos trust cos`.",
-      "fix": "Restore trust CoS on the trusted phone port."
+      "device": "DIST1",
+      "fault": "The voice VLAN on DIST1 has the input policy for users, which sets every mark back to 0, voice included.",
+      "fix": "On the VLAN 20 subinterface of DIST1, remove `service-policy input FROM-USERS` and apply `service-policy input FROM-PHONE`, which keeps EF."
     }
   ],
   "verification": [
-    "show running-config interface Ethernet0/2",
-    "show mls qos interface Ethernet0/2"
+    "show policy-map interface",
+    "show policy-map",
+    "show running-config | section interface"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 30,
@@ -33,20 +34,21 @@
     "Infrastructure"
   ],
   "hints": [
-    "The phone marks its own voice packets. Find out where on the way that mark gets lost, starting at the port to IP_PHONE.",
-    "On ACCESS1, run “show running-config interface” for the port to IP_PHONE and for the port to VIDEO_ENDPOINT. Which kind of line does one have and the other lack?",
-    "Once QoS is on, a switch port resets marks unless it is told to trust them. A phone sends its mark in the VLAN tag of the frame, which is called CoS."
+    "The phone marks its own voice packets. Find out where on the way that mark gets lost, starting where the voice VLAN reaches DIST1.",
+    "On DIST1, run “show policy-map interface” and look at the input policy of each VLAN. Then run “show policy-map” and read what each of them does with a packet that is marked EF.",
+    "A policy at the trust boundary keeps the marks that it believes and sets all others back to zero. Which kind of device is each policy made for, and which one is in this VLAN?"
   ],
   "expected_results": [
-    "The symptom is resolved.",
-    "Suggested verification commands show the intended state."
+    "The VLAN 20 subinterface on DIST1 has the input policy FROM-PHONE.",
+    "`ping 10.100.30.100 source 10.100.20.100 repeat 100` on IP_PHONE raises the counter of class VOICE on the WAN port of DIST1 by about 100."
   ],
   "answer_key": {
-    "root_cause": "The phone-facing access port lacks `mls qos trust cos`.",
-    "fix_summary": "Restore trust CoS on the trusted phone port.",
+    "root_cause": "The voice VLAN on DIST1 has the input policy for users, which sets every mark back to 0, voice included.",
+    "fix_summary": "On the VLAN 20 subinterface of DIST1, remove `service-policy input FROM-USERS` and apply `service-policy input FROM-PHONE`, which keeps EF.",
     "verification": [
-      "show running-config interface Ethernet0/2",
-      "show mls qos interface Ethernet0/2"
+      "show policy-map interface",
+      "show policy-map",
+      "show running-config | section interface"
     ]
   },
   "qa_status": "reviewed",
@@ -71,7 +73,7 @@
     2,
     2,
     "QoS",
-    "Phone Port Not Trusting CoS",
+    "Phone Port Not Trusting Voice Marks",
     "qos_phone_port_not_trusting_cos"
   ],
   "study_paths": [
@@ -83,5 +85,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Calls sound choppy when the network is busy”"
+  }
 }

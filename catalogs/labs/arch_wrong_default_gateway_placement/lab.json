@@ -15,8 +15,8 @@
   "faults": [
     {
       "device": "DIST1",
-      "fault": "Gateway placement does not align with the distribution/access boundary expected by the design.",
-      "fix": "Place L3 gateways consistently at the distribution layer or use a clearly documented routed-access design."
+      "fault": "DIST1 has HSRP priority 90 for VLAN 10, so DIST2 is the gateway for the users, while DIST1 is the gateway for every other VLAN and the primary way to the WAN.",
+      "fix": "Set `standby 10 priority 110` on the VLAN 10 subinterface of DIST1, so that one distribution router is the gateway for all VLANs."
     }
   ],
   "verification": [
@@ -24,7 +24,7 @@
     "show ip ospf neighbor",
     "show cdp neighbors",
     "show interfaces description",
-    "show running-config | include DESIGN FAULT"
+    "show standby brief"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 10,
@@ -35,23 +35,23 @@
     "Architecture"
   ],
   "hints": [
-    "Every endpoint sends its traffic to a default gateway first. Find out which device should have that address, and whether any device has it.",
-    "On USER_PC, run “ip route” to see the gateway. Then run “show ip interface brief” on DIST1 and DIST2 and look for that address.",
-    "The gateway belongs where a VLAN ends and routing begins, which is the distribution layer in this design. If it’s missing or in a different place for each VLAN, traffic takes detours and faults are hard to find."
+    "DIST1 and DIST2 share a gateway address in every VLAN, and one of them does the work. Find out which one it is, VLAN by VLAN.",
+    "Run “show standby brief” on DIST1 and DIST2 and compare the State column of all groups. Then look at the priorities, and at “show ip route 10.100.30.0” to see which router has the short way to the WAN.",
+    "The router with the higher HSRP priority becomes the gateway. If one VLAN has its gateway somewhere else than the others, its traffic takes another way, and a failure affects the VLANs differently. One rule for all VLANs is easier to run."
   ],
   "expected_results": [
     "The symptom is resolved.",
     "Suggested verification commands show the intended state."
   ],
   "answer_key": {
-    "root_cause": "Gateway placement does not align with the distribution/access boundary expected by the design.",
-    "fix_summary": "Place L3 gateways consistently at the distribution layer or use a clearly documented routed-access design.",
+    "root_cause": "DIST1 has HSRP priority 90 for VLAN 10, so DIST2 is the gateway for the users, while DIST1 is the gateway for every other VLAN and the primary way to the WAN.",
+    "fix_summary": "Set `standby 10 priority 110` on the VLAN 10 subinterface of DIST1, so that one distribution router is the gateway for all VLANs.",
     "verification": [
       "show ip route",
       "show ip ospf neighbor",
       "show cdp neighbors",
       "show interfaces description",
-      "show running-config | include DESIGN FAULT"
+      "show standby brief"
     ]
   },
   "qa_status": "reviewed",

@@ -1,7 +1,7 @@
 {
   "concept_id": "auto_workflow_restconf_http_disabled",
   "title": "RESTCONF Workflow HTTP Server Disabled",
-  "topology": "automation_assurance_workflow_lab",
+  "topology": "automation_assurance_api_lab",
   "exam_blueprints": [
     "ENCOR"
   ],
@@ -10,12 +10,12 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "RESTCONF is configured, but the HTTPS service required for API access is missing.",
+  "symptom": "Your API requests from AUTO_WS to EDGE1 are refused, although RESTCONF is configured on the router.",
   "faults": [
     {
       "device": "EDGE1",
-      "fault": "`ip http secure-server` is missing.",
-      "fix": "Enable the HTTPS server and confirm RESTCONF authentication settings."
+      "fault": "The HTTPS server is turned off on EDGE1, so nothing answers the RESTCONF calls.",
+      "fix": "Enable the HTTPS server with `ip http secure-server`."
     }
   ],
   "verification": [
@@ -40,8 +40,8 @@
     "Workflow scripts produce the expected parsed output."
   ],
   "answer_key": {
-    "root_cause": "`ip http secure-server` is missing.",
-    "fix_summary": "Enable the HTTPS server and confirm RESTCONF authentication settings.",
+    "root_cause": "The HTTPS server is turned off on EDGE1, so nothing answers the RESTCONF calls.",
+    "fix_summary": "Enable the HTTPS server with `ip http secure-server`.",
     "verification": [
       "show logging",
       "show running-config | include logging|snmp|restconf|netconf",
@@ -80,9 +80,12 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol"
+    "cisco-iosxe"
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The router refuses my API requests”"
+  }
 }

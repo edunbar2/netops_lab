@@ -11,7 +11,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
-from netops_labs.consoles.commands import CommandError, LabConsoles
+import requests
+
+from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer
 from netops_labs.gns3.client import delete_project, request_json
 from netops_labs.labs.builder import build_project
 from netops_labs.labs.progress import ProgressReporter
@@ -23,6 +25,10 @@ PATIENCE = 3
 
 class TrialFailed(Exception):
     """The lab does not work as it should. The message says how."""
+
+
+class LabNotTested(TrialFailed):
+    """The server or a device stopped answering, so nothing is known about the lab."""
 
 
 @dataclass
@@ -96,6 +102,8 @@ def apply_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
     for part in checks["solution"]:
         try:
             print(consoles.enter(part["device"], part["commands"]), flush=True)
+        except NoAnswer:
+            raise
         except CommandError as exc:
             raise TrialFailed(f"The solution could not be entered. {exc}") from exc
 
@@ -132,6 +140,8 @@ def try_lab(
         try:
             built = build_project(args, catalog, template_environment, lab_id, lab, progress)
         except SystemExit as exc:
+            if isinstance(exc.__cause__, requests.RequestException):
+                raise LabNotTested(f"The GNS3 server stopped answering. {exc.__cause__}") from exc
             # The generator stops with a message, or prints one and stops with a number.
             raise TrialFailed(f"The lab could not be built. {exc.code if isinstance(exc.code, str) else ''}") from exc
         if built.problems:
@@ -152,8 +162,10 @@ def try_lab(
             apply_solution(consoles, checks)
             report_stage("checking the solved lab")
             confirm_solution(consoles, checks)
+        except NoAnswer as exc:
+            raise LabNotTested(f"A device stopped answering. {exc}") from exc
         except CommandError as exc:
-            raise TrialFailed(f"A device did not answer a check. {exc}") from exc
+            raise TrialFailed(f"A check could not be asked. {exc}") from exc
     finally:
         report_stage("removing the lab")
         _remove(args.server, progress.project_id, args.name)

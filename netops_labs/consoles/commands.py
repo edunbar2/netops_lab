@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import re
 from typing import Any, Dict, List, Optional
 
@@ -19,6 +18,7 @@ from netops_labs.consoles.telnet import (
     TelnetPushError,
     require_telnetlib3,
     resolve_console_host,
+    run_on_console,
     telnetlib3,
     write_line,
 )
@@ -31,9 +31,17 @@ NOT_UNDERSTOOD = re.compile(
     r"^% ?(?:Invalid input|Incomplete command|Ambiguous command|Unknown command)|: not found$", re.MULTILINE
 )
 
+# Generous, because logging in and typing have shorter limits of their own.
+SECONDS_TO_LOG_IN = 600
+SECONDS_FOR_A_COMMAND = 120
+
 
 class CommandError(RuntimeError):
-    """The device did not answer the command, so nothing is known about the lab."""
+    """The command did not work."""
+
+
+class NoAnswer(CommandError):
+    """The device did not answer at all, so nothing is known about the lab."""
 
 
 def answer_to(console_text: str, command: str) -> str:
@@ -41,7 +49,7 @@ def answer_to(console_text: str, command: str) -> str:
     lines = ANSI_ESCAPE.sub("", console_text).replace("\r", "").split("\n")
     typed = [number for number, line in enumerate(lines) if line.rstrip().endswith(command)]
     if not typed:
-        raise CommandError(f"`{command}` did not appear on the console")
+        raise NoAnswer(f"`{command}` did not appear on the console")
     return "\n".join(line.rstrip() for line in lines[typed[-1] + 1 : -1] if not LOG_MESSAGE.search(line))
 
 
@@ -93,9 +101,10 @@ class LabConsoles:
         host = resolve_console_host(self.nodes[device], self.server_url)
         port = int(self.nodes[device].get("console") or 0)
         try:
-            return asyncio.run(self._connect(typing, host, port, device, commands))
+            seconds = SECONDS_TO_LOG_IN + SECONDS_FOR_A_COMMAND * len(commands)
+            return run_on_console(self._connect(typing, host, port, device, commands), seconds)
         except (TelnetPushError, OSError) as exc:
-            raise CommandError(f"{device}: {exc}") from exc
+            raise NoAnswer(f"{device}: {exc}") from exc
 
     @staticmethod
     async def _connect(typing: Any, host: str, port: int, device: str, commands: List[str]) -> str:
@@ -113,7 +122,9 @@ class LabConsoles:
             await write_line(writer, command, 0.3)
         text = await read_until_finished(reader, writer)
         if not IOS_PROMPT.search(text.replace("\r", "")):
-            raise CommandError(f"{device} did not finish `{commands[-1]}`:\n{text}")
+            raise NoAnswer(f"{device} did not finish `{commands[-1]}`:\n{text}")
+        # The prompt can be an old one, from before the device went silent.
+        answer_to(text, commands[-1])
         return text
 
     async def _type_on_linux(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:

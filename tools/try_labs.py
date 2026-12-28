@@ -33,7 +33,7 @@ from netops_labs.cli import apply_settings, resolve_node_actions  # noqa: E402
 from netops_labs.cli import build_parser as build_generator_parser  # noqa: E402
 from netops_labs.gns3.client import delete_project, explain_request_error, request_json  # noqa: E402
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs  # noqa: E402
-from netops_labs.labs.trial import TrialFailed, try_lab  # noqa: E402
+from netops_labs.labs.trial import LabNotTested, TrialFailed, try_lab  # noqa: E402
 from netops_labs.settings import load_app_config  # noqa: E402
 
 PROJECT_PREFIX = "NetOpsLabsTrial"
@@ -171,8 +171,12 @@ def wait_for_other_builds(server_url: str, at_rest: Dict[str, Dict[str, Any]]) -
         time.sleep(SECONDS_BETWEEN_LOOKS)
 
 
-def try_one(options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str) -> Dict[str, Any]:
-    name = f"{PROJECT_PREFIX}_{options.owner}_{lab_id}_{uuid.uuid4().hex[:8]}"
+def new_project_name(owner: str, lab_id: str) -> str:
+    return f"{PROJECT_PREFIX}_{owner}_{lab_id}_{uuid.uuid4().hex[:8]}"
+
+
+def try_one(options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str, name: str) -> Dict[str, Any]:
+    """Build the lab in a new project with this name, and say whether it works."""
     args = build_generator_parser().parse_args(
         ["--scenario", lab_id, "--server", options.server, "--name", name, "--out", str(options.out)]
     )
@@ -180,7 +184,7 @@ def try_one(options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str) -
     resolve_node_actions(args)
     template_environment = create_template_environment(resolve_template_dirs(args, catalog))
     started = time.monotonic()
-    result = {"lab": lab_id, "passed": False, "problem": ""}
+    result = {"lab": lab_id, "passed": False, "tested": True, "problem": ""}
 
     def report_stage(stage: str) -> None:
         print(f"\n===== {lab_id}: {stage} [{time.monotonic() - started:.0f} s] =====", flush=True)
@@ -189,7 +193,7 @@ def try_one(options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str) -
         try_lab(args, catalog, template_environment, lab_id, report_stage)
         result["passed"] = True
     except TrialFailed as exc:
-        result["problem"] = str(exc)
+        result.update(problem=str(exc), tested=not isinstance(exc, LabNotTested))
     except Exception as exc:
         # Also when the project could not be removed. The next labs would only add to the mess.
         traceback.print_exc()
@@ -231,7 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _stop(*_: Any) -> None:
+def stop_gently(*_: Any) -> None:
     # Raises in the middle of the work, so that the lab in progress is removed on the way out.
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
     raise KeyboardInterrupt
@@ -245,7 +249,7 @@ def main(arguments: List[str] | None = None) -> int:
     if options.remove_leftovers and options.owner == DEFAULT_OWNER:
         # Several people can be using the default at the same time.
         parser.error("--remove-leftovers needs an --owner of its own.")
-    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGTERM, stop_gently)
     catalog = load_catalog(None)
     apply_template_overrides(catalog, None)
     without_checks: List[str] = []
@@ -273,7 +277,7 @@ def main(arguments: List[str] | None = None) -> int:
         for lab_id in lab_ids:
             wait_for_other_builds(options.server, projects_at_rest)
             check_server(options.server, options.memory_limit)
-            results.append(try_one(options, catalog, lab_id))
+            results.append(try_one(options, catalog, lab_id, new_project_name(options.owner, lab_id)))
         exit_code = PASSED if all(result["passed"] for result in results) else FAILED
         summary = summarize(results, without_checks)
     except CannotTry as exc:

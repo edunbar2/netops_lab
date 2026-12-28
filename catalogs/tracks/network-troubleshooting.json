@@ -2,5 +2,132 @@
   "name": "Network Troubleshooting",
   "summary": "Incidents across switching, routing, services and security.",
   "color": "#d8438c",
-  "leads_to": []
+  "leads_to": [],
+  "introduction": "Work through tickets the way they reach a help desk: somebody reports a problem, and nobody tells you which part of the network it is in. Best after CCNA Foundations.",
+  "modules": [
+    {
+      "title": "One Person Can’t Work",
+      "goal": "Start at the desk: check one computer, one cable and one port, then work outward.",
+      "items": [
+        {
+          "lab": "l2_access_vlan_wrong"
+        },
+        {
+          "lab": "svc_port_security_maximum_too_low"
+        },
+        {
+          "lab": "l2_allowed_vlan_missing"
+        },
+        {
+          "lab": "svc_errdisable_recovery_missing"
+        }
+      ]
+    },
+    {
+      "title": "The Office Can’t Get Out",
+      "goal": "Find where traffic stops on its way to the internet.",
+      "items": [
+        {
+          "lab": "svc_edge_default_route_wrong"
+        },
+        {
+          "lab": "svc_nat_acl_wrong_source"
+        },
+        {
+          "lab": "svc_pat_missing_overload"
+        },
+        {
+          "lab": "sec_asav_nat_missing"
+        },
+        {
+          "lab": "bgp_wrong_remote_as"
+        }
+      ]
+    },
+    {
+      "title": "Two Sites Can’t Reach Each Other",
+      "goal": "Follow a route from one site to the other, and find the device that doesn’t pass it on.",
+      "items": [
+        {
+          "lab": "l3_ospf_passive_interface"
+        },
+        {
+          "lab": "l3_ospf_area_mismatch"
+        },
+        {
+          "lab": "virt_gre_tunnel_destination_wrong"
+        },
+        {
+          "lab": "l3_dual_stack_ipv4_works_ipv6_fails"
+        },
+        {
+          "lab": "bgp_missing_network_statement"
+        },
+        {
+          "lab": "bgp_next_hop_unreachable"
+        },
+        {
+          "lab": "virt_gre_recursive_routing"
+        }
+      ]
+    },
+    {
+      "title": "It Works, but Not the Way It Should",
+      "goal": "Explain why traffic is slow or takes a detour when nothing looks broken.",
+      "items": [
+        {
+          "lab": "l2_stp_root_wrong"
+        },
+        {
+          "lab": "l3_ospf_cost_suboptimal"
+        },
+        {
+          "lab": "l3_pbr_acl_mismatch"
+        },
+        {
+          "lab": "adv_route_floating_static_ad_wrong"
+        },
+        {
+          "lab": "na_ipsla_track_wrong_object"
+        }
+      ]
+    },
+    {
+      "title": "The Admins Lost Their Tools",
+      "goal": "Bring back the logs, clocks and logins you need to look after a network.",
+      "items": [
+        {
+          "lab": "na_syslog_wrong_host"
+        },
+        {
+          "lab": "na_ntp_wrong_server"
+        },
+        {
+          "lab": "na_snmp_community_wrong"
+        },
+        {
+          "lab": "sec_vty_acl_blocks_admin"
+        },
+        {
+          "lab": "sec_copp_blocks_bgp"
+        }
+      ]
+    },
+    {
+      "title": "Change It Without Breaking It",
+      "goal": "Prepare a change, prove that it works, and know how to undo it.",
+      "items": [
+        {
+          "lab": "nt_config_golden_baseline_campus_switch"
+        },
+        {
+          "lab": "nt_config_change_window_checkpoint_rollback"
+        },
+        {
+          "lab": "nt_config_ip_sla_track_failover"
+        }
+      ]
+    }
+  ],
+  "extra_practice": []
 }

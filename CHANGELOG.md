@@ -8,7 +8,7 @@ Labs that could not work as described are repaired, the guided build labs were f
 
 Before you upgrade:
 
-- Add the IOL2-64 template to your GNS3 server. Some labs also need IOSvL2, Catalyst 8000V or Rocky 9. The README lists the templates.
+- Add the IOL2-64 template to your GNS3 server. Some labs also need IOSvL2, Catalyst 8000V, NX-OSv or Rocky 9. The README lists the templates.
 - The storm control lab, and the IOSv copies of the RESTCONF and NETCONF workflow labs, are removed. The lab `auto_workflow_netconf_blocked_by_vty` is now `auto_workflow_netconf_no_session`. Anything saved under the old ids no longer matches.
 - Labs that were already built keep their old cabling and configuration. Build them again to get the repairs.
 
@@ -31,6 +31,12 @@ Before you upgrade:
 - Settings can hold a list of GNS3 servers in `gns3_servers`, for the site.
 - GNS3 2.2 refused the simple VPCS computers because the app did not say where to run them. They now run on the server itself.
 - Linux computers in a lab are marked ready once their setup has finished. Its last ping could still run when you opened the console, and mix with your first command. That ping is also shorter.
+
+### Cisco Nexus labs
+
+- The app now configures Cisco NX-OSv switches, including the first boot of a new switch. Until now it sent them nothing.
+- The NX-OS data center pair and its two labs, about vPC, are repaired, and both labs have titles worded as a user would report the problem. Both passed on a real GNS3 server.
+- Building one of these labs takes about 13 minutes, most of it the first boot.
 
 ### Search for a lab
 

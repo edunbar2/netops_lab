@@ -87,5 +87,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Make refused traffic show up in the logs"
+  }
 }

@@ -90,5 +90,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Logging in to AUTO_R1 works, but my tool can’t connect”"
+  }
 }

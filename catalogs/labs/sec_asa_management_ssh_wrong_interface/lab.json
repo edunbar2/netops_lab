@@ -93,5 +93,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Allow admin logins only from the management network"
+  }
 }

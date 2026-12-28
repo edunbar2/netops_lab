@@ -1,10 +1,5 @@
 # Changelog
 
-## Unreleased - Devices that crash while a lab is built
-
-- A switch that crashed in the middle of its config was left without it, and the build still ended with “Done”. The app waited a minute for the prompt and then went on in silence. It now reports a device that crashes, restarts or doesn't come back.
-- Once every Cisco device has its config, the app looks at each one again. A device that no longer shows its own name, because it restarted in the meantime, is reported too. So is a device without a console.
-
 ## Unreleased - Automation workflow network
 
 - IOL and IOSv have no RESTCONF or NETCONF, so the two labs about them use a Catalyst 8000V as EDGE1, in the new `automation_assurance_api_lab` topology. The other labs no longer send those commands.

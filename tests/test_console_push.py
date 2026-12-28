@@ -254,6 +254,92 @@ class StartingRouterTests(unittest.TestCase):
             self.assertEqual(console.typed.count("no"), 2, console.typed)
 
 
+CRASH = (
+    "\r\nCPU exception occurred: General protection fault(13) (SIGBUS, 13, 0xD)\r\n\r\n"
+    " 02:35:51 UTC Mon Dec 28 2026: Unexpected exception to CPU: vector D, PC/EIP = 0x3ACDE14 \r\n"
+    "\r\nReload requested\r\n\r\n  Booting `IOSv'\r\n"
+)
+
+
+class LostConfigTests(unittest.TestCase):
+    """A device that crashes, restarts or loses its config is reported. The first crash was seen on an IOSvL2."""
+
+    CONFIG = "hostname {}\nno ip domain lookup\nip domain name lab.local\nend\n"
+
+    def push(self, **consoles):
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            problems = push_cisco_configs(
+                "LAB",
+                {"nodes": {name: {"device_os": "ios"} for name in consoles}},
+                {name: console.node if console else {} for name, console in consoles.items()},
+                {name: self.CONFIG.format(name) for name in consoles},
+                Path(folder),
+                5,
+                "http://gns3.example",
+            )
+            self.logs = {file.name: file.read_text(encoding="utf-8") for file in Path(folder).rglob("*.log")}
+            return problems
+
+    @staticmethod
+    def switch(name="SW1", crash_at="", after_crash=""):
+        state = {"prompt": f"{name}#"}
+
+        def answer(line):
+            if crash_at and line == crash_at:
+                state["prompt"] = after_crash
+                return f"{line}\r\n{CRASH}"
+            return f"{line}\r\n{state['prompt']}" if state["prompt"] else ""
+
+        console = ScriptedConsole(f"\r\n{name}#", answer)
+        console.state = state
+        return console
+
+    def test_a_crash_during_the_push_is_reported(self):
+        for after_crash in ("", "Switch#"):
+            with self.subTest(after_crash), self.switch("SW1", "ip domain name lab.local", after_crash) as console:
+                problems = self.push(SW1=console)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("SW1: the config was not pushed completely. It crashed or restarted", problems[0])
+                self.assertIn("Unexpected exception to CPU", self.logs["SW1_push.log"])
+
+    def test_a_crash_while_other_devices_are_configured_is_reported(self):
+        with self.switch() as first, self.switch("SW2") as second:
+            original = second.answer
+
+            def answer(line):
+                first.state["prompt"] = "Switch#"
+                return original(line)
+
+            second.answer = answer
+            problems = self.push(SW1=first, SW2=second)
+        self.assertEqual(problems, ["SW1: it calls itself Switch, so it restarted or lost its config"])
+
+    def test_a_prompt_that_does_not_come_back_is_reported(self):
+        async def silence(_size):
+            await asyncio.sleep(10)
+
+        reader = Mock(read=silence, at_eof=lambda: False)
+        with self.assertRaisesRegex(TelnetPushError, "Its prompt did not come back"):
+            asyncio.run(cisco.read_until_finished(reader, Mock(drain=AsyncMock()), timeout=1))
+
+    def test_a_device_without_a_console_is_reported(self):
+        self.assertIn("no console port", self.push(SW1=None)[0])
+
+    def test_what_a_configured_device_shows(self):
+        def look(prompt, name="SW1"):
+            with ScriptedConsole("", lambda _line: f"\r\n{prompt}") as console:
+                port = console.server_address[1]
+                return asyncio.run(cisco.find_lost_config(HOST, port, name, timeout=3))
+
+        self.assertEqual(look("SW1(config)#"), "")
+        self.assertEqual(look("Username: "), "")
+        self.assertEqual(look("A-VERY-LONG-SWITCH-N#", "A-VERY-LONG-SWITCH-NAME"), "")
+        self.assertIn(
+            "crashed or restarted", look("Would you like to enter the initial configuration dialog? [yes/no]: ")
+        )
+        self.assertIn("no longer answers", look(""))
+
+
 class RejectedCommandTests(unittest.TestCase):
     def test_push_reports_what_the_router_refused(self):
         def answer(line):

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased - Devices that crash while a lab is built
+
+- A switch that crashed in the middle of its config was left without it, and the build still ended with “Done”. The app waited a minute for the prompt and then went on in silence. It now reports a device that crashes, restarts or doesn't come back.
+- Once every Cisco device has its config, the app looks at each one again. A device that no longer shows its own name, because it restarted in the meantime, is reported too. So is a device without a console.
+
 ## Unreleased - SSH answers in the access list lab
 
 - The access list placement lab tests TCP port 22 on CORE2, but CORE2 had no SSH key, so the port was closed from the start. CORE2 now creates the key when the lab is built.

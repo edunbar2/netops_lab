@@ -1,0 +1,122 @@
+ccna_sec_unused_ports_not_shutdown
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_sec_unused_ports_not_shutdown_e459f185
+Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Find the port that nothing uses
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status
+
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/0        to R1              connected    10           full   auto 10/100/1000BaseTX
+Et0/1        PC1                connected    10           full   auto 10/100/1000BaseTX
+Et0/2        PC2                connected    10           full   auto 10/100/1000BaseTX
+Et0/3        unused             connected    10           full   auto 10/100/1000BaseTX
+Et1/0                           connected    1            full   auto 10/100/1000BaseTX
+Et1/1                           connected    1            full   auto 10/100/1000BaseTX
+Et1/2                           connected    1            full   auto 10/100/1000BaseTX
+Et1/3                           connected    1            full   auto 10/100/1000BaseTX
+Et2/0                           connected    1            full   auto 10/100/1000BaseTX
+Et2/1                           connected    1            full   auto 10/100/1000BaseTX
+Et2/2                           connected    1            full   auto 10/100/1000BaseTX
+Et2/3                           connected    1            full   auto 10/100/1000BaseTX
+Et3/0                           connected    1            full   auto 10/100/1000BaseTX
+Et3/1                           connected    1            full   auto 10/100/1000BaseTX
+Et3/2                           connected    1            full   auto 10/100/1000BaseTX
+Et3/3                           connected    1            full   auto 10/100/1000BaseTX
+Et4/0                           connected    1            full   auto 10/100/1000BaseTX
+Et4/1                           connected    1            full   auto 10/100/1000BaseTX
+Et4/2                           connected    1            full   auto 10/100/1000BaseTX
+Et4/3                           connected    1            full   auto 10/100/1000BaseTX
+Et5/0                           connected    1            full   auto 10/100/1000BaseTX
+Et5/1                           connected    1            full   auto 10/100/1000BaseTX
+Et5/2                           connected    1            full   auto 10/100/1000BaseTX
+Et5/3                           connected    1            full   auto 10/100/1000BaseTX
+Et6/0                           connected    1            full   auto 10/100/1000BaseTX
+Et6/1                           connected    1            full   auto 10/100/1000BaseTX
+Et6/2                           connected    1            full   auto 10/100/1000BaseTX
+Et6/3                           connected    1            full   auto 10/100/1000BaseTX
+Et7/0                           connected    1            full   auto 10/100/1000BaseTX
+Et7/1                           connected    1            full   auto 10/100/1000BaseTX
+Et7/2                           connected    1            full   auto 10/100/1000BaseTX
+Et7/3                           connected    1            full   auto 10/100/1000BaseTX
+SW1#show running-config interface Ethernet0/3
+Building configuration...
+
+Current configuration : 100 bytes
+!
+interface Ethernet0/3
+ description unused
+ switchport access vlan 10
+ switchport mode access
+end
+
+======================================================================
+Turn it off
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/3
+SW1(config-if)#shutdown
+SW1(config-if)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status
+
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/0        to R1              connected    10           full   auto 10/100/1000BaseTX
+Et0/1        PC1                connected    10           full   auto 10/100/1000BaseTX
+Et0/2        PC2                connected    10           full   auto 10/100/1000BaseTX
+Et0/3        unused             disabled     10           full   auto 10/100/1000BaseTX
+Et1/0                           connected    1            full   auto 10/100/1000BaseTX
+Et1/1                           connected    1            full   auto 10/100/1000BaseTX
+Et1/2                           connected    1            full   auto 10/100/1000BaseTX
+Et1/3                           connected    1            full   auto 10/100/1000BaseTX
+Et2/0                           connected    1            full   auto 10/100/1000BaseTX
+Et2/1                           connected    1            full   auto 10/100/1000BaseTX
+Et2/2                           connected    1            full   auto 10/100/1000BaseTX
+Et2/3                           connected    1            full   auto 10/100/1000BaseTX
+Et3/0                           connected    1            full   auto 10/100/1000BaseTX
+Et3/1                           connected    1            full   auto 10/100/1000BaseTX
+Et3/2                           connected    1            full   auto 10/100/1000BaseTX
+Et3/3                           connected    1            full   auto 10/100/1000BaseTX
+Et4/0                           connected    1            full   auto 10/100/1000BaseTX
+Et4/1                           connected    1            full   auto 10/100/1000BaseTX
+Et4/2                           connected    1            full   auto 10/100/1000BaseTX
+Et4/3                           connected    1            full   auto 10/100/1000BaseTX
+Et5/0                           connected    1            full   auto 10/100/1000BaseTX
+Et5/1                           connected    1            full   auto 10/100/1000BaseTX
+Et5/2                           connected    1            full   auto 10/100/1000BaseTX
+Et5/3                           connected    1            full   auto 10/100/1000BaseTX
+Et6/0                           connected    1            full   auto 10/100/1000BaseTX
+Et6/1                           connected    1            full   auto 10/100/1000BaseTX
+Et6/2                           connected    1            full   auto 10/100/1000BaseTX
+Et6/3                           connected    1            full   auto 10/100/1000BaseTX
+Et7/0                           connected    1            full   auto 10/100/1000BaseTX
+Et7/1                           connected    1            full   auto 10/100/1000BaseTX
+Et7/2                           connected    1            full   auto 10/100/1000BaseTX
+Et7/3                           connected    1            full   auto 10/100/1000BaseTX
+*Dec 29 01:27:54.490: %SYS-5-CONFIG_I: Configured from console by console
+SW1#show running-config interface Ethernet0/3
+Building configuration...
+
+Current configuration : 110 bytes
+!
+interface Ethernet0/3
+ description unused
+ switchport access vlan 10
+ switchport mode access
+ shutdown
+end
+
+*Dec 29 01:27:55.587: %LINK-5-CHANGED: Interface Ethernet0/3, changed state to administratively down

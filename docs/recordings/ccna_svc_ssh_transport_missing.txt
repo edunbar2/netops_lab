@@ -1,0 +1,84 @@
+ccna_svc_ssh_transport_missing
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_ssh_transport_missing_cb52c78e
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+Check that SSH itself is ready
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519,x509v3-ecdsa-sha2-nistp256,x509v3-ecdsa-sha2-nistp384,x509v3-ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,x509v3-rsa2048-sha256
+Hostkey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256
+Encryption Algorithms:chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-gcm,aes256-gcm,aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+KEX Algorithms:curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): EDGE.lab.local
+Modulus Size : 2048 bits
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDHV9c1sJZxy/zoddG4Nih5aVgVv3Z2leLGg7NFjVTS
+sQeT35DEAvHoyJA/ozUbVH3U3nPtuW9isDTNUlH1jJGN1jy4dombw7kd04d+Ca6RQoqGFvkwHnq//an+
+PRw1nN6+Gt9iLu96OdALfYVREu6+g6UJ6MWABwM1csRs9yWpl7AMzahN/eycTyG0WRUK7esjx3E4IomL
+ecCPSG9DDn6Sku7dAfvkBqeNRFjLM9nChSrekNqBggFBDNFudblYdn7mehlmqd+OsYhxmD4nK3gsnBfV
+bnua0P0QVZCP/hvId89iu7UcpPtU568tOZ27KRzuP/K/+SooZADlqSrY5pXl                    
+IOS Keys in SECSH format(ssh-ec, base64 encoded): NONE
+EDGE#show running-config | include username
+username admin privilege 15 secret 9 $9$NphnZRTDUa3cuU$eWO96MD1WidZ0tpXHbnH6djXsOFiKk3NVTgvem1YFP2
+
+======================================================================
+Look at the remote access lines
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | section line vty
+line vty 0 4
+ login local
+ transport input none
+
+======================================================================
+Allow SSH on the lines
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#line vty 0 4
+EDGE(config-line)#transport input ssh
+EDGE(config-line)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | section line vty
+line vty 0 4
+ login local
+ transport input ssh
+[appeared by itself]
+*Dec 29 01:22:49.490: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519,x509v3-ecdsa-sha2-nistp256,x509v3-ecdsa-sha2-nistp384,x509v3-ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,x509v3-rsa2048-sha256
+Hostkey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256
+Encryption Algorithms:chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-gcm,aes256-gcm,aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+KEX Algorithms:curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): EDGE.lab.local
+Modulus Size : 2048 bits
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDHV9c1sJZxy/zoddG4Nih5aVgVv3Z2leLGg7NFjVTS
+sQeT35DEAvHoyJA/ozUbVH3U3nPtuW9isDTNUlH1jJGN1jy4dombw7kd04d+Ca6RQoqGFvkwHnq//an+
+PRw1nN6+Gt9iLu96OdALfYVREu6+g6UJ6MWABwM1csRs9yWpl7AMzahN/eycTyG0WRUK7esjx3E4IomL
+ecCPSG9DDn6Sku7dAfvkBqeNRFjLM9nChSrekNqBggFBDNFudblYdn7mehlmqd+OsYhxmD4nK3gsnBfV
+bnua0P0QVZCP/hvId89iu7UcpPtU568tOZ27KRzuP/K/+SooZADlqSrY5pXl                    
+IOS Keys in SECSH format(ssh-ec, base64 encoded): NONE

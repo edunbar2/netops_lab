@@ -1,0 +1,177 @@
+ccna_ip_ospf_network_missing
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_ospf_network_missing_9a9404cc
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, PC1 is alpine, PC3 is alpine
+
+[waited 40 seconds]
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.30.100
+PING 192.168.30.100 (192.168.30.100): 56 data bytes
+
+--- 192.168.30.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look for neighbors
+======================================================================
+
+----- R1 console -----
+R1#show ip ospf neighbor
+
+----- R2 console -----
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/DR         00:00:33    10.0.23.2       Ethernet0/1
+
+======================================================================
+Find out what OSPF covers on R1
+======================================================================
+
+----- R1 console -----
+R1#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            10.0.12.1       YES manual up                    up      
+Ethernet0/1            192.168.10.1    YES manual up                    up      
+Ethernet0/2            unassigned      YES NVRAM  administratively down down    
+Ethernet0/3            unassigned      YES NVRAM  administratively down down    
+Ethernet1/0            unassigned      YES NVRAM  administratively down down    
+Ethernet1/1            unassigned      YES NVRAM  administratively down down    
+Ethernet1/2            unassigned      YES NVRAM  administratively down down    
+Ethernet1/3            unassigned      YES NVRAM  administratively down down    
+Ethernet2/0            unassigned      YES unset  administratively down down    
+Ethernet2/1            unassigned      YES unset  administratively down down    
+Ethernet2/2            unassigned      YES unset  administratively down down    
+Ethernet2/3            unassigned      YES unset  administratively down down    
+Ethernet3/0            unassigned      YES unset  administratively down down    
+Ethernet3/1            unassigned      YES unset  administratively down down    
+Ethernet3/2            unassigned      YES unset  administratively down down    
+Ethernet3/3            unassigned      YES unset  administratively down down    
+Ethernet4/0            unassigned      YES unset  administratively down down    
+Ethernet4/1            unassigned      YES unset  administratively down down    
+Ethernet4/2            unassigned      YES unset  administratively down down    
+Ethernet4/3            unassigned      YES unset  administratively down down    
+Ethernet5/0            unassigned      YES unset  administratively down down    
+Ethernet5/1            unassigned      YES unset  administratively down down    
+Ethernet5/2            unassigned      YES unset  administratively down down    
+Ethernet5/3            unassigned      YES unset  administratively down down    
+Ethernet6/0            unassigned      YES unset  administratively down down    
+Ethernet6/1            unassigned      YES unset  administratively down down    
+Ethernet6/2            unassigned      YES unset  administratively down down    
+Ethernet6/3            unassigned      YES unset  administratively down down    
+Ethernet7/0            unassigned      YES unset  administratively down down    
+Ethernet7/1            unassigned      YES unset  administratively down down    
+Ethernet7/2            unassigned      YES unset  administratively down down    
+Ethernet7/3            unassigned      YES unset  administratively down down    
+Serial8/0              unassigned      YES unset  administratively down down    
+Serial8/1              unassigned      YES unset  administratively down down    
+Serial8/2              unassigned      YES unset  administratively down down    
+Serial8/3              unassigned      YES unset  administratively down down    
+Serial9/0              unassigned      YES unset  administratively down down    
+Serial9/1              unassigned      YES unset  administratively down down    
+Serial9/2              unassigned      YES unset  administratively down down    
+Serial9/3              unassigned      YES unset  administratively down down    
+Loopback0              1.1.1.1         YES manual up                    up      
+R1#show ip protocols
+*** IP Routing is NSF aware ***
+
+Routing Protocol is "application"
+  Sending updates every 0 seconds
+  Invalid after 0 seconds, hold down 0, flushed after 0
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Maximum path: 32
+  Routing for Networks:
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+  Distance: (default is 4)
+
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 1.1.1.1
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    192.168.10.0 0.0.0.255 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+  Distance: (default is 110)
+R1#show running-config | section router ospf
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.255 area 0
+R1#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/1        1     0               192.168.10.1/24    10    DR    0/0
+
+======================================================================
+Add the missing network
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#router ospf 1
+R1(config-router)#network 10.0.12.0 0.0.0.3 area 0
+R1(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 29 01:21:25.520: %SYS-5-CONFIG_I: Configured from console by console
+R1#
+*Dec 29 01:21:27.795: %OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on Ethernet0/0 from LOADING to FULL, Loading Done
+R1#
+[end of what appeared by itself]
+R1#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/0        1     0               10.0.12.1/30       10    BDR   1/1
+Et0/1        1     0               192.168.10.1/24    10    DR    0/0
+R1#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:36    10.0.12.2       Ethernet0/0
+R1#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+O        10.0.23.0/30 [110/20] via 10.0.12.2, 00:01:01, Ethernet0/0
+O     192.168.30.0/24 [110/30] via 10.0.12.2, 00:01:01, Ethernet0/0
+
+----- PC1 console -----
+/ # ping -c 4 192.168.30.100
+PING 192.168.30.100 (192.168.30.100): 56 data bytes
+64 bytes from 192.168.30.100: seq=0 ttl=61 time=3.548 ms
+64 bytes from 192.168.30.100: seq=1 ttl=61 time=3.596 ms
+64 bytes from 192.168.30.100: seq=2 ttl=61 time=3.362 ms
+64 bytes from 192.168.30.100: seq=3 ttl=61 time=3.295 ms
+
+--- 192.168.30.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.295/3.450/3.596 ms

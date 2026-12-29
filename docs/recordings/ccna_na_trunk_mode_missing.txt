@@ -1,0 +1,127 @@
+ccna_na_trunk_mode_missing
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_trunk_mode_missing_37c445cb
+Devices: R1 is iol3, SW1 is iol2_64, USER_PC is alpine, MGMT_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.99.100
+PING 192.168.99.100 (192.168.99.100): 56 data bytes
+
+--- 192.168.99.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find out how far each PC gets
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- MGMT_PC console -----
+/ # ping -c 4 192.168.99.1
+PING 192.168.99.1 (192.168.99.1): 56 data bytes
+
+--- 192.168.99.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look at the ports on the switch
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status | include Port|Et0/
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/0        trunk to R1        connected    10           full   auto 10/100/1000BaseTX
+Et0/1        USER_PC            connected    10           full   auto 10/100/1000BaseTX
+Et0/2        MGMT_PC            connected    99           full   auto 10/100/1000BaseTX
+Et0/3        unused             disabled     1            full   auto 10/100/1000BaseTX
+
+======================================================================
+Make sure that there is no trunk
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces trunk
+
+======================================================================
+Check what the router expects
+======================================================================
+
+----- R1 console -----
+R1#show ip interface brief | include Interface|Ethernet0/0
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            unassigned      YES NVRAM  up                    up      
+Ethernet0/0.10         192.168.10.1    YES manual up                    up      
+Ethernet0/0.20         192.168.20.1    YES manual up                    up      
+Ethernet0/0.99         192.168.99.1    YES manual up                    up      
+
+======================================================================
+Turn the port into a trunk
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/0
+SW1(config-if)#switchport trunk encapsulation dot1q
+SW1(config-if)#switchport mode trunk
+SW1(config-if)#switchport trunk allowed vlan 10,20,99
+SW1(config-if)#end
+*Dec 29 01:26:46.497: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to down
+
+======================================================================
+Check the new trunk
+======================================================================
+
+[waited 15 seconds]
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 01:26:47.357: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+*Dec 29 01:26:49.497: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up
+SW1#
+[end of what appeared by itself]
+SW1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      1
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,99
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,99
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          none
+
+======================================================================
+Prove that it’s fixed
+======================================================================
+
+[waited 40 seconds]
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.99.100
+PING 192.168.99.100 (192.168.99.100): 56 data bytes
+64 bytes from 192.168.99.100: seq=0 ttl=63 time=5.052 ms
+64 bytes from 192.168.99.100: seq=1 ttl=63 time=2.058 ms
+64 bytes from 192.168.99.100: seq=2 ttl=63 time=2.575 ms
+64 bytes from 192.168.99.100: seq=3 ttl=63 time=1.968 ms
+
+--- 192.168.99.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.968/2.913/5.052 ms

@@ -1,0 +1,108 @@
+ccna_na_bpduguard_errdisable_easy
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_bpduguard_errdisable_easy_727bef7c
+Devices: R1 is iol3, SW1 is iol2_64, DESK_SW is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Test the PC that works
+======================================================================
+
+----- PC2 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.632 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.843 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.783 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.703 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.703/2.240/3.632 ms
+
+======================================================================
+Look for a port that was turned off
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status err-disabled
+Port         Name         Status       Reason               Err-disabled Vlans
+
+Et0/1        DESK_SW      err-disabled bpduguard
+
+======================================================================
+Find out why it happened
+======================================================================
+
+----- SW1 console -----
+SW1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 157 bytes
+!
+interface Ethernet0/1
+ description DESK_SW
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end
+
+======================================================================
+Set the port up for a switch
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/1
+SW1(config-if)#no spanning-tree bpduguard enable
+SW1(config-if)#no spanning-tree portfast
+SW1(config-if)#shutdown
+SW1(config-if)#no shutdown
+SW1(config-if)#end
+
+======================================================================
+Check that the port stays on
+======================================================================
+
+[waited 45 seconds]
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 01:25:20.203: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+*Dec 29 01:25:20.410: %LINK-3-UPDOWN: Interface Ethernet0/1, changed state to up
+SW1#
+*Dec 29 01:25:21.410: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to up
+SW1#
+[end of what appeared by itself]
+SW1#show interfaces status err-disabled
+
+======================================================================
+Prove that it’s fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.448 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.922 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.743 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.800 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.743/2.228/3.448 ms

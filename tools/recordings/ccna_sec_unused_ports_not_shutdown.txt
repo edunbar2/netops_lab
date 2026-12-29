@@ -1,0 +1,11 @@
+== Find the port that nothing uses
+SW1> show interfaces status
+SW1> show running-config interface Ethernet0/3
+== Turn it off
+SW1> configure terminal
+SW1> interface Ethernet0/3
+SW1> shutdown
+SW1> end
+== Prove that it's fixed
+SW1> show interfaces status
+SW1> show running-config interface Ethernet0/3

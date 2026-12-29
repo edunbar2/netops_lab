@@ -1,7 +1,7 @@
 ccna_auto_iac_config_drift
-Recorded 2026-12-29 from commit a5d185c
+Recorded 2026-12-29 from commit 802deed
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_auto_iac_config_drift_559e6053
+project NetOpsLabsTrial_recording_ccna_auto_iac_config_drift_448ea092
 Devices: R1 is iol3, AUTO_WS is alpine
 
 ======================================================================
@@ -16,12 +16,3 @@ Read the device data
   "managementIp": "192.168.60.1",
   "platform": "ios"
 }
-
-======================================================================
-Check that it is valid JSON
-======================================================================
-
------ AUTO_WS console -----
-/ # python3 -m json.tool /root/ccna/api/device.json
-/bin/sh: python3: not found
-[problem] AUTO_WS did not understand `python3 -m json.tool /root/ccna/api/device.json`

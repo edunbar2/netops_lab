@@ -1,7 +1,7 @@
 ccna_auto_ansible_inventory_basic
-Recorded 2026-12-29 from commit a5d185c
+Recorded 2026-12-29 from commit 802deed
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_auto_ansible_inventory_basic_c91ba873
+project NetOpsLabsTrial_recording_ccna_auto_ansible_inventory_basic_da409a25
 Devices: R1 is iol3, AUTO_WS is alpine
 
 ======================================================================
@@ -9,9 +9,8 @@ Run the inventory script
 ======================================================================
 
 ----- AUTO_WS console -----
-/ # python3 /root/ccna/scripts/read_inventory.py
-/bin/sh: python3: not found
-[problem] AUTO_WS did not understand `python3 /root/ccna/scripts/read_inventory.py`
+/ # sh /root/ccna/scripts/read_inventory.sh
+error: no field mgmt_ip in /root/ccna/api/device.json
 
 ======================================================================
 Compare the script with the data
@@ -30,25 +29,33 @@ Compare the script with the data
     }
   ]
 }
-/ # cat /root/ccna/scripts/read_inventory.py
-#!/usr/bin/env python3
-import json
-from pathlib import Path
-obj=json.loads(Path('/root/ccna/api/device.json').read_text())
-print(f"{obj['hostname']} ansible_host={obj['mgmt_ip']}")
+/ # cat /root/ccna/scripts/read_inventory.sh
+#!/bin/sh
+# Prints one inventory line from the device data.
+data=/root/ccna/api/device.json
+get() {
+  value=$(sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" "$data" | head -n 1)
+  if [ -z "$value" ]; then
+    echo "error: no field $1 in $data" >&2
+    exit 1
+  fi
+  echo "$value"
+}
+name=$(get hostname) || exit 1
+address=$(get mgmt_ip) || exit 1
+echo "$name ansible_host=$address"
 
 ======================================================================
 Use the right field name
 ======================================================================
 
 ----- AUTO_WS console -----
-/ # sed -i 's/mgmt_ip/managementIp/' /root/ccna/scripts/read_inventory.py
+/ # sed -i 's/mgmt_ip/managementIp/' /root/ccna/scripts/read_inventory.sh
 
 ======================================================================
 Prove that it's fixed
 ======================================================================
 
 ----- AUTO_WS console -----
-/ # python3 /root/ccna/scripts/read_inventory.py
-/bin/sh: python3: not found
-[problem] AUTO_WS did not understand `python3 /root/ccna/scripts/read_inventory.py`
+/ # sh /root/ccna/scripts/read_inventory.sh
+R1 ansible_host=192.168.60.1

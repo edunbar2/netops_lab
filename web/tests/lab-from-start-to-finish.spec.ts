@@ -117,7 +117,8 @@ test('leaving a lab and coming back keeps its place and its console', async ({ p
 test('a lab without written steps says so, and the track shows the labs that have them', async ({ page }) => {
   const track = await (await page.request.get('/api/tracks/ccna-foundations')).json();
   const labs = track.modules.flatMap((module: { items: { kind: string; guided: boolean }[] }) => module.items);
-  const unwritten = labs.find((item: { kind: string; guided: boolean }) => item.kind === 'lab' && !item.guided);
+  // The last one on the path, so that trying it does not change what later tests are told to do next.
+  const unwritten = labs.filter((item: { kind: string; guided: boolean }) => item.kind === 'lab' && !item.guided).pop();
   const guidedCount = labs.filter((item: { guided: boolean }) => item.guided).length;
 
   await page.goto(`/labs/${unwritten.id}`);

@@ -1,0 +1,57 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "ls /etc/systemd/system/container-LABAPP.service || echo no-unit",
+      "shows": "^no-unit$"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "systemctl list-unit-files 'container-*'",
+      "shows": "^UNIT FILE",
+      "lacks": "LABAPP"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The lab page loads",
+      "device": "RHEL9_SRV",
+      "command": "curl -s http://localhost:8080/",
+      "shows": "container lab page",
+      "passes_at_start": true
+    },
+    {
+      "title": "The LABAPP service is running",
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-active container-LABAPP.service",
+      "shows": "^active$"
+    },
+    {
+      "title": "The LABAPP service starts at boot",
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-enabled container-LABAPP.service",
+      "shows": "^enabled$"
+    },
+    {
+      "title": "podman shows the LABAPP container",
+      "device": "RHEL9_SRV",
+      "command": "sudo podman ps --format '{{.Names}}'",
+      "shows": "^LABAPP$",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "cd /etc/systemd/system",
+        "sudo podman generate systemd --new --files --name LABAPP",
+        "cd",
+        "sudo podman rm -f LABAPP",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now container-LABAPP.service"
+      ]
+    }
+  ]
+}

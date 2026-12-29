@@ -61,6 +61,8 @@ def enter_line(config: Config, section: str, line: str) -> str:
         config[section] = [other for other in lines if other != "shutdown"]
         return section
     lines[:] = [other for other in lines if not forbids(other, line)]
+    if line.startswith("no "):
+        lines[:] = [other for other in lines if not f"{other} ".startswith(f"{line[3:]} ")]
     kind = ONE_OF_A_KIND.match(line)
     if kind:
         lines[:] = [

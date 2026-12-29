@@ -1,0 +1,65 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "ls -Z /srv/labsite",
+      "shows": "user_home_t"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "ls -Z /srv/labsite/index.html",
+      "shows": "user_home_t"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CLIENT reaches the gateway",
+      "device": "CLIENT",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The server reaches the gateway",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* received",
+      "passes_at_start": true
+    },
+    {
+      "title": "CLIENT reaches the server at 10.150.50.20",
+      "device": "CLIENT",
+      "command": "ping -c 4 10.150.50.20",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The page loads from the server",
+      "device": "RHEL9_SRV",
+      "command": "curl -s http://localhost/index.html",
+      "shows": "^SELinux lab page$"
+    },
+    {
+      "title": "The page files keep the web content type",
+      "device": "RHEL9_SRV",
+      "command": "ls -Z /srv/labsite",
+      "shows": "httpd_sys_content_t"
+    },
+    {
+      "title": "The page directory keeps a saved label rule",
+      "device": "RHEL9_SRV",
+      "command": "sudo semanage fcontext -l -C",
+      "shows": "srv/labsite"
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/labsite(/.*)?'",
+        "sudo restorecon -Rv /srv/labsite"
+      ]
+    }
+  ]
+}

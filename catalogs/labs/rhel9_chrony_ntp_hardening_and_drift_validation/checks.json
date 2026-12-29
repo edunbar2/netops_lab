@@ -1,0 +1,69 @@
+{
+  "settle_seconds": 90,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "grep -E '^(pool|server)' /etc/chrony.conf",
+      "shows": "^server 198\\.51\\.100\\.123"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-enabled chronyd || echo disabled",
+      "shows": "^disabled$"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-active chronyd || echo inactive",
+      "shows": "^inactive$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "RHEL9_SRV reaches the gateway",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* received",
+      "passes_at_start": true
+    },
+    {
+      "title": "chronyd is running",
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-active chronyd",
+      "shows": "^active$"
+    },
+    {
+      "title": "chronyd starts at boot",
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-enabled chronyd",
+      "shows": "^enabled$"
+    },
+    {
+      "title": "chronyd selects the gateway as its time source",
+      "device": "RHEL9_SRV",
+      "command": "chronyc sources",
+      "shows": "^\\^\\*\\s+(?:10\\.150\\.50\\.1|gw1\\.lab\\.local)"
+    },
+    {
+      "title": "The clock reports a normal leap status",
+      "device": "RHEL9_SRV",
+      "command": "chronyc tracking",
+      "shows": "Leap status\\s*:\\s*Normal"
+    },
+    {
+      "title": "The system clock is synchronised",
+      "device": "RHEL9_SRV",
+      "command": "timedatectl status",
+      "shows": "^System clock synchronized: yes$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "sudo sed -i -E '/^(pool|server) /d' /etc/chrony.conf",
+        "echo 'server 10.150.50.1 iburst' | sudo tee -a /etc/chrony.conf",
+        "sudo systemctl enable --now chronyd"
+      ]
+    }
+  ]
+}

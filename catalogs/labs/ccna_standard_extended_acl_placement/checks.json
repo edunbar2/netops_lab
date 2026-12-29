@@ -1,0 +1,120 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Vlan10",
+      "lacks": "ip access-group"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches 10.255.2.2",
+      "device": "PC1",
+      "command": "ping -c 4 10.255.2.2",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches 10.255.1.1",
+      "device": "PC1",
+      "command": "ping -c 4 10.255.1.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 can reach SSH on 10.255.2.2",
+      "device": "PC1",
+      "command": "nc -vz -w 3 10.255.2.2 22 || echo closed",
+      "shows": "\\bopen\\b",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 can reach telnet on 10.10.10.2",
+      "device": "PC1",
+      "command": "nc -vz -w 3 10.10.10.2 23 || echo closed",
+      "shows": "\\bopen\\b",
+      "passes_at_start": true
+    },
+    {
+      "title": "Telnet to 10.255.2.2 is closed",
+      "device": "PC1",
+      "command": "nc -vz -w 3 10.255.2.2 23 || echo closed",
+      "shows": "^closed"
+    },
+    {
+      "title": "Telnet to 10.10.20.2 is closed from PC2",
+      "device": "PC2",
+      "command": "nc -vz -w 3 10.10.20.2 23 || echo closed",
+      "shows": "^closed"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "ip access-list standard MGMT_ONLY",
+        "permit 10.10.10.0 0.0.0.255",
+        "deny any log",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "ip access-list standard MGMT_ONLY",
+        "permit 10.10.10.0 0.0.0.255",
+        "deny any log",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "ip access-list extended USERS_A_TO_SERVER",
+        "permit icmp 10.10.10.0 0.0.0.255 host 10.255.2.2",
+        "permit tcp 10.10.10.0 0.0.0.255 host 10.255.2.2 eq 22",
+        "deny ip 10.10.10.0 0.0.0.255 host 10.255.2.2 log",
+        "permit ip any any",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "ip access-list extended USERS_A_TO_SERVER",
+        "permit icmp 10.10.10.0 0.0.0.255 host 10.255.2.2",
+        "permit tcp 10.10.10.0 0.0.0.255 host 10.255.2.2 eq 22",
+        "deny ip 10.10.10.0 0.0.0.255 host 10.255.2.2 log",
+        "permit ip any any",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "ip access-group USERS_A_TO_SERVER in",
+        "line vty 0 4",
+        "access-class MGMT_ONLY in",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "ip access-group USERS_A_TO_SERVER in",
+        "line vty 0 4",
+        "access-class MGMT_ONLY in",
+        "end"
+      ]
+    }
+  ]
+}

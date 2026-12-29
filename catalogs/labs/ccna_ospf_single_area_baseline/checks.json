@@ -1,0 +1,172 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "CORE1",
+      "command": "show running-config | include hostname|router ospf",
+      "lacks": "router ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core router reaches a distribution address",
+      "device": "CORE1",
+      "command": "ping 10.0.0.6",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The first distribution switch has a full OSPF neighbor at 1.1.1.1",
+      "device": "DIST1",
+      "command": "show ip ospf neighbor",
+      "shows": "^1\\.1\\.1\\.1 .*FULL"
+    },
+    {
+      "title": "The second distribution switch has a full OSPF neighbor at 2.2.2.2",
+      "device": "DIST2",
+      "command": "show ip ospf neighbor",
+      "shows": "^2\\.2\\.2\\.2 .*FULL"
+    },
+    {
+      "title": "PC1 reaches 10.255.1.1",
+      "device": "PC1",
+      "command": "ping -c 4 10.255.1.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "PC2 reaches 10.255.2.2",
+      "device": "PC2",
+      "command": "ping -c 4 10.255.2.2",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "CORE1",
+      "commands": ["configure terminal", "router ospf 10", "router-id 1.1.1.1", "end"]
+    },
+    {
+      "device": "CORE2",
+      "commands": ["configure terminal", "router ospf 10", "router-id 2.2.2.2", "end"]
+    },
+    {
+      "device": "DIST1",
+      "commands": ["configure terminal", "router ospf 10", "router-id 11.11.11.11", "end"]
+    },
+    {
+      "device": "DIST2",
+      "commands": ["configure terminal", "router ospf 10", "router-id 22.22.22.22", "end"]
+    },
+    {
+      "device": "CORE1",
+      "commands": ["configure terminal", "router ospf 10", "network 10.0.0.0 0.0.0.255 area 0", "end"]
+    },
+    {
+      "device": "CORE2",
+      "commands": ["configure terminal", "router ospf 10", "network 10.0.0.0 0.0.0.255 area 0", "end"]
+    },
+    {
+      "device": "DIST1",
+      "commands": ["configure terminal", "router ospf 10", "network 10.0.0.0 0.0.0.255 area 0", "end"]
+    },
+    {
+      "device": "DIST2",
+      "commands": ["configure terminal", "router ospf 10", "network 10.0.0.0 0.0.0.255 area 0", "end"]
+    },
+    {
+      "device": "CORE1",
+      "commands": ["configure terminal", "router ospf 10", "network 10.255.0.0 0.0.255.255 area 0", "end"]
+    },
+    {
+      "device": "CORE2",
+      "commands": ["configure terminal", "router ospf 10", "network 10.255.0.0 0.0.255.255 area 0", "end"]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "network 10.10.10.0 0.0.0.255 area 0",
+        "network 10.10.20.0 0.0.0.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "network 10.10.10.0 0.0.0.255 area 0",
+        "network 10.10.20.0 0.0.0.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "passive-interface default",
+        "no passive-interface Gi0/0",
+        "no passive-interface Gi0/1",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "passive-interface default",
+        "no passive-interface Gi0/0",
+        "no passive-interface Gi0/1",
+        "end"
+      ]
+    },
+    {
+      "device": "CORE1",
+      "commands": ["configure terminal", "router ospf 10", "passive-interface Loopback0", "end"]
+    },
+    {
+      "device": "CORE2",
+      "commands": ["configure terminal", "router ospf 10", "passive-interface Loopback0", "end"]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/0",
+        "ip ospf 10 area 0",
+        "interface Gi0/1",
+        "ip ospf 10 area 0",
+        "interface Vlan10",
+        "ip ospf 10 area 0",
+        "interface Vlan20",
+        "ip ospf 10 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/0",
+        "ip ospf 10 area 0",
+        "interface Gi0/1",
+        "ip ospf 10 area 0",
+        "interface Vlan10",
+        "ip ospf 10 area 0",
+        "interface Vlan20",
+        "ip ospf 10 area 0",
+        "end"
+      ]
+    }
+  ]
+}

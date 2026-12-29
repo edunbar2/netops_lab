@@ -73,6 +73,7 @@ row says what that lab is to explain.
 | `ccna_sec_local_user_missing` | local users; `username ... privilege 15 secret`; `login local` |
 | `ccna_sec_vty_telnet_enabled` | why Telnet is unsafe and SSH is not |
 | `ccna_sec_unused_ports_not_shutdown` | why unused ports are a risk |
+| `ccna_sec_extended_acl_wrong_direction_easy` | extended access lists; `in` and `out`; `show ip interface`; `ip access-group`; `nc -vz -w 3` |
 | `ccna_sec_standard_acl_wrong_source` | standard access lists and the unwritten deny |
 | `ccna_sec_dhcp_snooping_trust_easy` | DHCP snooping, trusted ports and the binding table |
 | `ccna_sec_port_security_shutdown_easy` | port security; `err-disabled`; `show port-security` |

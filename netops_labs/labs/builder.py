@@ -204,8 +204,9 @@ def rebuild_device(
     node_ids: Dict[str, str],
     device: str,
     progress: ProgressReporter,
+    settings: Optional[str] = None,
 ) -> List[str]:
-    """Replace one device of a running lab with a new one, set up as the lab first had it.
+    """Replace one device of a running lab with a new one, set up as the lab first had it, or with other settings.
 
     A new device is the only way to also lose what was saved on the old one. Its node id is
     reported through node_ids as soon as it exists.
@@ -213,6 +214,8 @@ def rebuild_device(
     topology, _clean, configs = render_lab(
         template_environment, catalog["topologies"][scenario["topology"]], scenario, args.host_type
     )
+    if settings is not None:
+        configs = {**configs, device: settings}
     # By name, so that a device left over from a failed attempt goes too.
     for node in list_nodes(args.server, project_id):
         if node["name"] == device:

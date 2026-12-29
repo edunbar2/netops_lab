@@ -9,7 +9,7 @@
     devices: Device[];
     selected: string;
     onselect: (device: string) => void;
-    /** Devices that are being started over, which have no console for now. */
+    /** Devices that are being started over or put back, which have no console for now. */
     starting?: string[];
   }
   let { session, devices, selected, onselect, starting = [] }: Props = $props();
@@ -53,7 +53,7 @@
         {const Console = $derived(devices.find((each) => each.name === device)?.console === 'vnc' ? Screen : Terminal)}
         <Console bind:this={terminals[device]} {session} {device} visible={device === selected} />
       {:else if device === selected}
-        <p>{device} is starting over. Its console opens again when it is ready.</p>
+        <p>{device} is being set up again. Its console opens again when it is ready.</p>
       {/if}
     {/each}
   </div>

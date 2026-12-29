@@ -290,7 +290,9 @@ class HintTests(unittest.TestCase):
         self.assertEqual(write_hint(None, 2, ["1", "2", "3"], "B", "A", False), "2")
 
 
-class CheckMyWorkTests(SiteTestCase):
+class SimulatedLabTestCase(SiteTestCase):
+    """A lab whose devices answer, with checks for it."""
+
     def setUp(self):
         super().setUp()
         checks = {
@@ -352,6 +354,8 @@ class CheckMyWorkTests(SiteTestCase):
             console.send_json({"run": [*commands, done]})
             self.read_until(console, done.encode() + b"\r\n")
 
+
+class CheckMyWorkTests(SimulatedLabTestCase):
     def test_from_the_first_failure_to_the_solved_lab(self):
         client = self.open_site()
         address = self.start_lab(client)

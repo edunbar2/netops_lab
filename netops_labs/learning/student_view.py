@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.asa import is_asa
+from netops_labs.consoles.ios_checkpoint import can_keep_checkpoints
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
 from netops_labs.learning.diagnosis import LAST_HINT
 from netops_labs.learning.store import REMOVED, LearningStore
@@ -321,6 +322,7 @@ class StudentView:
                     "y": int(node["y"]),
                     "kind": "computer" if node.get("template") == "host" else template.get("category", "other"),
                     "console": template.get("node_console_type") or template.get("console_type") or "telnet",
+                    "checkpoints": can_keep_checkpoints(node),
                 }
             )
         computers = {device["name"] for device in devices if device["kind"] == "computer"}

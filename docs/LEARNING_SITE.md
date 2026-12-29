@@ -102,6 +102,18 @@ The words for the areas are in `netops_labs/learning/diagnosis.py`, the check it
 A replaced device is deleted in GNS3 and created anew, so what was saved on it goes too. The other
 devices are not touched. Notes are kept. Starting the whole lab over also goes back to the first step.
 
+## Checkpoints
+
+**Checkpoints** on the lab page saves the settings of one router or switch, and puts that device back to them later. The other devices keep running. GNS3's own snapshots can't do this, because the whole lab has to stop for them.
+
+- **Saving** reads the running configuration, the VLANs and the names of the SSH keys through the learner's console, in the way that Check my work does. The console has to be at an enabled prompt (`#`). Nothing is saved if a part can't be read.
+- **Putting back** works like starting one device over: a new device takes the place of the old one, and gets the saved settings instead of the lab's own. So it also helps when a device can't be reached any more. It takes as long as starting that device over.
+- **What does not come back:** SSH keys are made anew, with 2048 bits. Anything that is neither in the configuration nor a VLAN is gone, such as learned addresses, counters, files, and the difference between the running and the startup configuration.
+- **Kept:** the newest five of each device, also when the lab starts over. They go when the lab is finished or discarded.
+- **Not yet:** computers, ASAv and NX-OS. A computer's work is in its files, which its settings don't show. Start over still works for all of them.
+
+How a running configuration becomes something that can be typed is in `netops_labs/consoles/ios_checkpoint.py`.
+
 ## Devices with a screen instead of a text console
 
 The ASAv firewall only shows its console on a VNC screen. GNS3 2.2 hands text consoles to a browser but

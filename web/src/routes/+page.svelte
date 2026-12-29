@@ -27,10 +27,10 @@
 
   const EXAMPLE: Diagram = {
     devices: [
-      { name: 'R1', x: 0, y: 50, kind: 'router', console: '' },
-      { name: 'SW1', x: 100, y: 50, kind: 'switch', console: '' },
-      { name: 'USER_PC', x: 200, y: 0, kind: 'computer', console: '' },
-      { name: 'MGMT_PC', x: 200, y: 100, kind: 'computer', console: '' }
+      { name: 'R1', x: 0, y: 50, kind: 'router', console: '', checkpoints: false },
+      { name: 'SW1', x: 100, y: 50, kind: 'switch', console: '', checkpoints: false },
+      { name: 'USER_PC', x: 200, y: 0, kind: 'computer', console: '', checkpoints: false },
+      { name: 'MGMT_PC', x: 200, y: 100, kind: 'computer', console: '', checkpoints: false }
     ],
     links: [
       { a: 'R1', a_port: '', b: 'SW1', b_port: '' },

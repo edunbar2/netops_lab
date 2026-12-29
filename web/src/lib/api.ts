@@ -76,6 +76,8 @@ export interface Device {
   y: number;
   kind: string;
   console: string;
+  /** Whether its settings can be saved, to go back to them later. */
+  checkpoints: boolean;
 }
 export interface Link {
   a: string;
@@ -167,6 +169,13 @@ export interface WorkCheck {
   /** `not_read` says which devices could not be compared for the hint, and what to do about it. */
   hint: { text: string; level: number; last_level: number; step: number | null; not_read: string[] } | null;
 }
+/** Saved settings of one device. The settings themselves stay in the service. */
+export interface Checkpoint {
+  id: string;
+  device: string;
+  name: string;
+  saved_at: string;
+}
 export interface Session {
   id: string;
   status: 'building' | 'ready' | 'failed' | 'removed';
@@ -185,6 +194,8 @@ export interface Session {
   steps: Step[];
   /** Null before the first check. */
   check: WorkCheck | null;
+  /** Newest first. */
+  checkpoints: Checkpoint[];
 }
 
 export class ServiceError extends Error {
@@ -274,6 +285,11 @@ export const guidedLabsAddress = (track: string) => `/tracks/${track}?show=guide
 /** Start the whole lab over, or with a device name, only that device. */
 export const resetLab = (id: string, device?: string) =>
   request<Session>(fetch, 'POST', `sessions/${id}/reset`, { device: device ?? null });
+export const saveCheckpoint = (id: string, device: string, name: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/checkpoints`, { device, name });
+/** Only the device of the checkpoint goes back. The others keep running. */
+export const putBack = (id: string, checkpoint: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/checkpoints/${checkpoint}/put-back`);
 export const discardLab = (id: string) => request<void>(fetch, 'POST', `sessions/${id}/discard`);
 
 export const itemAddress = (item: Item) => `/${item.kind}s/${item.id}`;

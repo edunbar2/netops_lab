@@ -5,10 +5,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 from support.fake_gns3 import FakeGns3Server
+from support.lab_runs import LabRunInThisProcess
 from support.scripted_lab import ANSWERS, ScriptedConsoles, scripted_consoles, scripted_devices
 from support.simulated_devices import Device, SimulatedConsole
 
@@ -20,7 +20,7 @@ from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer, a
 from netops_labs.gns3.client import create_project
 from netops_labs.labs.trial import TrialFailed, confirm_fault
 from netops_labs.paths import DEFAULT_CATALOG
-from tools import try_labs
+from tools import lab_runs, try_labs
 from tools.validate_catalog import CatalogValidator
 
 LAB = "ccna_nf_interface_shutdown"
@@ -150,6 +150,7 @@ class LabTrialTests(unittest.TestCase):
             contextlib.redirect_stderr(printed),
             patch("tools.try_labs.load_catalog", return_value=copy.deepcopy(self.catalog)),
             patch("netops_labs.labs.trial.SECONDS_BETWEEN_ROUNDS", 0),
+            patch.object(lab_runs, "LabRun", LabRunInThisProcess),
         ):
             if not over_telnet:
                 consoles = ScriptedConsoles(devices)
@@ -217,12 +218,17 @@ class LabTrialTests(unittest.TestCase):
         self.assertEqual((exit_code, left), (1, []))
         self.assertIn(problem, report["labs"][0]["problem"])
 
-    def test_the_project_is_removed_when_the_run_is_stopped_or_crashes(self):
-        for error, summary in ((KeyboardInterrupt, "was stopped"), (RuntimeError("boom"), "boom")):
-            with self.subTest(summary), patch("netops_labs.labs.trial.apply_solution", side_effect=error):
-                exit_code, report, _printed, left = self.try_labs()
-                self.assertEqual((exit_code, left), (2, []))
-                self.assertIn(summary, report["summary"])
+    def test_the_project_is_removed_when_the_trial_crashes(self):
+        with patch("netops_labs.labs.trial.apply_solution", side_effect=RuntimeError("boom")):
+            exit_code, report, _printed, left = self.try_labs()
+        self.assertEqual((exit_code, left), (2, []))
+        self.assertIn("boom", report["summary"])
+
+    def test_the_project_is_removed_when_the_process_dies(self):
+        with patch("netops_labs.labs.trial._remove", side_effect=SystemExit("killed")):
+            exit_code, report, printed, left = self.try_labs()
+        self.assertEqual((exit_code, left), (2, []), printed)
+        self.assertIn("ended without a result", report["summary"])
 
     def test_the_project_is_removed_when_the_run_stops_right_after_creating_it(self):
         def create_and_stop(server_url, name):
@@ -239,7 +245,8 @@ class LabTrialTests(unittest.TestCase):
                 create_project(server.url, name)
 
         arguments = [LAB, "--owner", "home", "--remove-leftovers"]
-        exit_code, _report, printed, left = self.try_labs(arguments=arguments, before=add_projects)
+        with patch("netops_labs.labs.sharing.SECONDS_WITHOUT_SIGN", 0):
+            exit_code, _report, printed, left = self.try_labs(arguments=arguments, before=add_projects)
         self.assertEqual(exit_code, 0, printed)
         self.assertEqual(left, ["NetOpsLabsTrial_manual_other", "NetOpsLabs_vlan", "Eric"])
 
@@ -248,77 +255,7 @@ class LabTrialTests(unittest.TestCase):
             try_labs.main([LAB, "--server", "http://127.0.0.1:1", "--remove-leftovers"])
         self.assertIn("needs an --owner", printed.getvalue())
 
-    def test_waits_while_somebody_else_builds_a_lab(self):
-        started = []
-
-        def other_build(server):
-            project = create_project(server.url, "Other")["project_id"]
-            node = server.respond("POST", f"/v2/projects/{project}/nodes", {"name": "R1"})
-
-            def start_other(_seconds):
-                started.append(len([p for p in server.respond("GET", "/v2/projects", None)]))
-                node["status"] = "started"
-
-            stack.enter_context(patch("tools.try_labs.time.sleep", side_effect=start_other))
-
-        with contextlib.ExitStack() as stack:
-            exit_code, _report, printed, left = self.try_labs(before=other_build)
-        self.assertEqual((exit_code, left), (0, ["Other"]), printed)
-        self.assertIn("Looking whether a lab is being built in: Other", printed)
-        self.assertEqual(started[0], 1, "the lab was created before the other one was ready")
-
-    def wait_for_other_builds(self, server, at_rest, on_look=lambda: None):
-        """Wait on a clock that only moves when the runner sleeps. Return the seconds and what was printed."""
-        clock = [1000.0]
-
-        def sleep(seconds):
-            clock[0] += seconds
-            on_look()
-
-        with (
-            patch("tools.try_labs.time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep)),
-            contextlib.redirect_stdout(io.StringIO()) as printed,
-        ):
-            try_labs.wait_for_other_builds(server.url, at_rest)
-        return clock[0] - 1000, printed.getvalue()
-
-    def server_with_stopped_devices(self):
-        server = FakeGns3Server(self.catalog)
-        self.addCleanup(server.close)
-        nodes = f"/v2/projects/{create_project(server.url, 'Eric')['project_id']}/nodes"
-        server.respond("POST", nodes, {"name": "R1"})
-        return server, nodes
-
-    def test_waits_only_briefly_and_once_for_a_project_where_nothing_happens(self):
-        server, nodes = self.server_with_stopped_devices()
-        at_rest = {}
-        self.assertEqual(self.wait_for_other_builds(server, at_rest)[0], try_labs.SECONDS_WITHOUT_CHANGE)
-        self.assertEqual(self.wait_for_other_builds(server, at_rest)[0], 0)
-        server.respond("POST", nodes, {"name": "R2"})
-        self.assertEqual(self.wait_for_other_builds(server, at_rest)[0], try_labs.SECONDS_WITHOUT_CHANGE)
-
-    def test_waits_for_a_build_as_long_as_it_makes_progress(self):
-        server, nodes = self.server_with_stopped_devices()
-        looks = []
-
-        def build():
-            looks.append(1)
-            if len(looks) % 3 == 0 and len(looks) <= 30:
-                server.respond("POST", nodes, {"name": f"R{len(looks)}"})
-
-        seconds, _printed = self.wait_for_other_builds(server, {}, build)
-        self.assertEqual(seconds, 30 * try_labs.SECONDS_BETWEEN_LOOKS + try_labs.SECONDS_WITHOUT_CHANGE)
-
-    def test_does_not_wait_for_ever(self):
-        server, nodes = self.server_with_stopped_devices()
-        at_rest = {}
-        seconds, printed = self.wait_for_other_builds(
-            server, at_rest, lambda: server.respond("POST", nodes, {"name": "again"})
-        )
-        self.assertEqual((seconds, at_rest), (try_labs.SECONDS_FOR_OTHER_BUILDS, {}))
-        self.assertIn("still changing: Eric", printed)
-
-    def test_waits_for_nobody_when_the_server_is_full_or_away(self):
+    def test_does_not_start_when_the_server_is_full_or_away(self):
         original = FakeGns3Server.respond
 
         def full(server, method, path, body):

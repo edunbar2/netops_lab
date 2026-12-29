@@ -15,9 +15,8 @@ A line that starts with `==` is a heading in the recording. `DEVICE>` without a 
 are notes. A lab without such a file gets the commands of its walkthrough, in their order.
 
 Each recording is written to `recordings/<lab>.txt`, also while it is still going on. Three labs run side
-by side (`--at-once`), and each is removed, also when something goes wrong. Only one of them has its devices
-made at a time, because GNS3 can give two IOL devices the same id if they are made together. Start one
-command with all the labs, not one command per lab: two commands don't know of each other.
+by side (`--at-once`), and each is removed, also when something goes wrong. Other commands, the learning
+site and runs on other computers can use the server at the same time.
 
 Exit code: 0 if every command was recorded, 1 if some lab needs a look, 2 if the labs could not be recorded.
 """
@@ -66,9 +65,9 @@ from netops_labs.gns3.client import delete_project, request_json  # noqa: E402
 from netops_labs.gns3.interfaces import resolve_node_template_key  # noqa: E402
 from netops_labs.labs.builder import build_project  # noqa: E402
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs  # noqa: E402
-from netops_labs.labs.progress import ProgressReporter  # noqa: E402
+from netops_labs.labs.sharing import SharedProgress  # noqa: E402
 from netops_labs.settings import load_app_config  # noqa: E402
-from tools import try_labs  # noqa: E402
+from tools import lab_runs, try_labs  # noqa: E402
 
 COMMAND_LISTS = ROOT / "tools" / "recordings"
 RECORDED, NEEDS_A_LOOK, NOT_RECORDED = 0, 1, 2
@@ -313,14 +312,13 @@ class LabSession:
         return item.device
 
 
-class _RememberProject(ProgressReporter):
+class _RememberProject(SharedProgress):
     """Say which lab each line belongs to, remember its project, and tell when its devices are made."""
 
-    def __init__(self, lab_id: str, devices_made: Callable[[], None]):
-        super().__init__(1)
+    def __init__(self, server_url: str, memory_limit: int, lab_id: str, devices_made: Callable[[], None]):
+        super().__init__(server_url, memory_limit)
         self.lab_id = lab_id
         self.devices_made = devices_made
-        self.project_id = ""
 
     def step(self, message: str) -> None:
         # The first step after the devices and links are made. The next lab may be built from here on.
@@ -330,9 +328,6 @@ class _RememberProject(ProgressReporter):
 
     def detail(self, message: str) -> None:
         super().detail(f"{self.lab_id}: {message}")
-
-    def project_created(self, project_id: str) -> None:
-        self.project_id = project_id
 
 
 def record_lab(
@@ -352,7 +347,7 @@ def record_lab(
     resolve_node_actions(args)
     lab = catalog["scenarios"][lab_id]
     recording = Recording(options.out / f"{lab_id}.txt", [*heading, f"project {name}"])
-    progress = _RememberProject(lab_id, devices_made)
+    progress = _RememberProject(args.server, options.memory_limit, lab_id, devices_made)
     try:
         print(f"\n===== {lab_id}: building the lab =====", flush=True)
         try:
@@ -374,6 +369,7 @@ def record_lab(
             recording.problem(str(exc))
     finally:
         print(f"\n===== {lab_id}: removing the lab =====", flush=True)
+        progress.close()
         project_id = progress.project_id or next(
             (p["project_id"] for p in request_json("GET", args.server, "/v2/projects") if p["name"] == name), ""
         )
@@ -395,7 +391,6 @@ class Recordings:
         self.stop = threading.Event()
         # Held while a lab's devices are made, so that this happens to one lab at a time.
         self.creating = threading.Lock()
-        self.projects_at_rest: Dict[str, Dict[str, Any]] = {}
         self.names: List[str] = []
         self.running = 0
 
@@ -460,7 +455,6 @@ class Recordings:
         try:
             if self.stop.is_set():
                 return
-            try_labs.wait_for_other_builds(self.options.server, self.projects_at_rest)
             self._wait_for_memory()
             if self.stop.is_set():
                 return
@@ -496,7 +490,7 @@ class Recordings:
                 if not announced:
                     print(f"Waiting for a lab to finish before the next one. {exc}", flush=True)
                     announced = True
-                time.sleep(try_labs.SECONDS_BETWEEN_LOOKS)
+                time.sleep(lab_runs.SECONDS_BETWEEN_LOOKS)
 
 
 def device_kinds(catalog: Dict[str, Any], lab: Dict[str, Any], host_type: str) -> List[str]:
@@ -526,7 +520,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--remove-leftovers",
         action="store_true",
-        help="First remove projects of the same owner. Only when no other recording of that owner is going on.",
+        help="First remove projects of the same owner that no recording is using any more.",
     )
     parser.add_argument("--at-once", type=int, default=3, help="Labs to record side by side. Default: 3.")
     parser.add_argument("--memory-limit", type=int, default=80, help="Don't start above this percentage. Default: 80.")

@@ -121,6 +121,8 @@ class FakeGns3Server:
         self._projects: List[Dict[str, Any]] = []
         self._nodes: List[Dict[str, Any]] = []
         self.images: Dict[str, bytes] = {}
+        # Devices that GNS3 would have removed and made again, because their project's variables changed.
+        self.recreated: List[str] = []
         # Set to give every new device an IOL number: called with the project id and device name.
         self.device_number: Optional[Callable[[str, str], int]] = None
         self._http = ThreadingHTTPServer((HOST, self._take_port()), _ApiHandler)
@@ -177,6 +179,12 @@ class FakeGns3Server:
             return self._find_node(path)
         if method == "GET":
             return {}
+        if method == "PUT" and path == f"/v2/projects/{project_id}":
+            project = next(p for p in self._projects if p["project_id"] == project_id)
+            if "variables" in body and body["variables"] != project.get("variables"):
+                self.recreated += [node["name"] for node in self._nodes if node["project_id"] == project_id]
+            project.update(body)
+            return project
         if method == "PUT":
             node = self._find_node(path)
             if "console_type" not in body:

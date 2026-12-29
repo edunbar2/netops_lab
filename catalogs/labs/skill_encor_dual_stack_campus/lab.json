@@ -104,5 +104,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Build a dual-stack IPv4 and IPv6 campus network"
+  }
 }

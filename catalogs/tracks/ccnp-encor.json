@@ -18,7 +18,13 @@
           "lab": "l2_allowed_vlan_missing"
         },
         {
+          "lesson": "how-several-links-act-as-one"
+        },
+        {
           "lab": "l2_etherchannel_lacp_mismatch"
+        },
+        {
+          "lesson": "how-spanning-tree-prevents-loops"
         },
         {
           "lab": "svc_bpduguard_missing_on_access"
@@ -33,6 +39,9 @@
       "goal": "Keep users online when a switch or an uplink fails, and judge where a design is weak.",
       "items": [
         {
+          "lesson": "how-two-routers-share-one-gateway"
+        },
+        {
           "lab": "svc_hsrp_track_wrong_interface"
         },
         {
@@ -46,6 +55,9 @@
         },
         {
           "lab": "arch_single_point_of_failure_access"
+        },
+        {
+          "lesson": "what-sd-wan-and-sd-access-change"
         }
       ]
     },
@@ -53,6 +65,9 @@
       "title": "OSPF and BGP Basics",
       "goal": "Bring routing neighbors up, steer traffic with cost, and exchange routes with a provider.",
       "items": [
+        {
+          "lesson": "how-routers-become-ospf-neighbors"
+        },
         {
           "lab": "l3_ospf_passive_interface"
         },

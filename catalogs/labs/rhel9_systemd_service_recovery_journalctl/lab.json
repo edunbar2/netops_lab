@@ -41,7 +41,6 @@
     "journalctl"
   ],
   "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: python3."
   ],
   "hints": [
@@ -110,5 +109,8 @@
   "coaching_notes": [
     "Avoid direct edits under /usr/lib/systemd/system in guided labs.",
     "Keep log window narrow while iterating to focus on current attempt."
-  ]
+  ],
+  "learner": {
+    "title": "Fix a failing systemd service with a drop-in"
+  }
 }

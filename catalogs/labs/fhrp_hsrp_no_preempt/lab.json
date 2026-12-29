@@ -93,5 +93,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“After the outage, the backup stays in charge”"
+  }
 }

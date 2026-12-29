@@ -1,0 +1,23 @@
+# OSPF needs a moment after the lab is built.
+wait 40
+== See the problem for yourself
+PC1> ping -c 4 192.168.30.100
+== Look for neighbors
+R2> show ip ospf neighbor
+R3> show ip ospf neighbor
+== Look at R2's interfaces in OSPF
+R2> show ip ospf interface brief
+R2> show ip ospf interface Ethernet0/1
+R2> show ip protocols
+R2> show running-config | section router ospf
+== Let OSPF speak on the link again
+R2> configure terminal
+R2> router ospf 1
+R2> no passive-interface Ethernet0/1
+R2> end
+wait 60
+== Prove that it's fixed
+R2> show ip ospf interface Ethernet0/1
+R2> show ip ospf neighbor
+R1> show ip route ospf
+PC1> ping -c 4 192.168.30.100

@@ -1,0 +1,21 @@
+== See the problem for yourself
+MGMT_PC> ping -c 4 192.168.99.1
+== Test a PC that works
+USER_PC> ping -c 4 192.168.10.1
+== Check the ports on the switch
+SW1> show interfaces status | include Port|Et0/
+== Look at the trunk
+SW1> show interfaces trunk
+== See what the router expects
+R1> show running-config interface Ethernet0/0.99
+== Undo the change on the trunk
+SW1> configure terminal
+SW1> interface Ethernet0/0
+SW1> no switchport trunk native vlan
+SW1> end
+== Check the trunk again
+wait 40
+SW1> show interfaces trunk
+== Prove that it’s fixed
+MGMT_PC> ping -c 4 192.168.99.1
+USER_PC> ping -c 4 192.168.10.1

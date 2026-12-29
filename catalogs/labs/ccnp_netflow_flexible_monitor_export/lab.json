@@ -102,5 +102,8 @@
     "A complete monitor that is never applied to an interface will not collect usable flow data.",
     "Exporter reachability and source selection matter as much as record syntax.",
     "Choose match fields that answer the lab question instead of collecting unrelated counters only."
-  ]
+  ],
+  "learner": {
+    "title": "Export traffic flows with Flexible NetFlow"
+  }
 }

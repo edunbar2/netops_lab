@@ -103,5 +103,8 @@
     "Underlay reachability problems prevent IKE from forming even when crypto syntax is correct.",
     "VTI designs rely on routing to select protected traffic instead of classic crypto ACL matching.",
     "Mismatch in IKEv2 proposal, identity, or keyring peer settings commonly leaves the tunnel stuck before IPsec SAs form."
-  ]
+  ],
+  "learner": {
+    "title": "Build a site-to-site IPsec IKEv2 VTI tunnel"
+  }
 }

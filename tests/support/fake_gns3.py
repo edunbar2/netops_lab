@@ -10,6 +10,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional
 
+from tests.support.fake_screen import FakeScreen
+
 HOST = "127.0.0.1"
 TELNET_NEGOTIATION = re.compile(rb"\xff[\xfb-\xfe].|\xff\xfa.*?\xff\xf0", re.DOTALL)
 
@@ -33,6 +35,9 @@ class _ConsoleHandler(socketserver.BaseRequestHandler):
             if not data:
                 break
             received += data
+            # A router that pings gets its replies.
+            if b"ping " in data:
+                self.request.sendall(b"\r\nSuccess rate is 100 percent (3/3)")
             self.request.sendall(self.server.prompt * _line_ends(data).count(b"\n"))
         typed = _line_ends(TELNET_NEGOTIATION.sub(b"", received)).replace(b"\x00", b"")
         # A bare connection is only the readiness check, so it is not recorded.
@@ -78,7 +83,9 @@ class _ApiHandler(BaseHTTPRequestHandler):
 
     def _handle(self) -> None:
         length = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(length) or b"null")
+        raw = self.rfile.read(length)
+        # An uploaded image is sent as it is.
+        body = raw if "/qemu/images/" in self.path else json.loads(raw or b"null")
         try:
             self._reply(self.server.gns3.respond(self.command, self.path, body))
         except NotFound:
@@ -113,6 +120,9 @@ class FakeGns3Server:
         self._project_numbers = itertools.count(1)
         self._projects: List[Dict[str, Any]] = []
         self._nodes: List[Dict[str, Any]] = []
+        self.images: Dict[str, bytes] = {}
+        # Set to give every new device an IOL number: called with the project id and device name.
+        self.device_number: Optional[Callable[[str, str], int]] = None
         self._http = ThreadingHTTPServer((HOST, self._take_port()), _ApiHandler)
         self._http.gns3 = self
         threading.Thread(target=self._http.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
@@ -144,6 +154,11 @@ class FakeGns3Server:
             return {"version": "2.2.0"}
         if method == "GET" and path == "/v2/templates":
             return [self._template(key, item) for key, item in self.catalog["templates"].items()]
+        if method == "GET" and path == "/v2/compute/qemu/images":
+            return [{"filename": name} for name in self.images]
+        if method == "POST" and path.startswith("/v2/compute/qemu/images/"):
+            self.images[path.rsplit("/", 1)[1]] = body
+            return {}
         if method == "GET" and path == "/v2/projects":
             return self._projects
         project_id = path.split("/")[3] if path.startswith("/v2/projects/") else ""
@@ -153,6 +168,9 @@ class FakeGns3Server:
             self._projects = [project for project in self._projects if project["project_id"] != project_id]
             self._nodes = [node for node in self._nodes if node["project_id"] != project_id]
             return None
+        if method == "DELETE" and "/nodes/" in path:
+            self._nodes.remove(self._find_node(path))
+            return None
         if method == "GET" and path.endswith("/nodes"):
             return [node for node in self._nodes if node["project_id"] == project_id]
         if method == "GET" and "/nodes/" in path:
@@ -161,7 +179,13 @@ class FakeGns3Server:
             return {}
         if method == "PUT":
             node = self._find_node(path)
+            if "console_type" not in body:
+                node.update(body)
+                return node
             node.update(body, console=node["console"] + 900)
+            if body.get("console_type") == "vnc" and self.with_consoles:
+                self.consoles[node["name"]] = FakeScreen(self._take_port())
+                node["console"] = self.consoles[node["name"]].port
             return node
         if method == "POST" and path == "/v2/projects":
             self._projects.append(
@@ -186,18 +210,20 @@ class FakeGns3Server:
         if self.with_consoles:
             self.consoles[name] = self._open_console(project_id, name)
             console_port = self.consoles[name].port
-        self._nodes.append(
-            {
-                "node_id": f"node-{number}",
-                "project_id": project_id,
-                "name": name,
-                "console": console_port,
-                "console_host": "0.0.0.0",
-                "console_type": "telnet",
-                "status": "stopped",
-            }
-        )
-        return self._nodes[-1]
+        node = {
+            "node_id": f"node-{number}",
+            "project_id": project_id,
+            "name": name,
+            "console": console_port,
+            "console_host": "0.0.0.0",
+            "console_type": "telnet",
+            "status": "stopped",
+        }
+        self._nodes.append(node)
+        if self.device_number:
+            number = self.device_number(project_id, name)
+            node.update(node_type="iou", compute_id="local", properties={"application_id": number})
+        return node
 
     @staticmethod
     def _template(key: str, template: Dict[str, Any]) -> Dict[str, Any]:

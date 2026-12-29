@@ -88,5 +88,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“The primary gateway stays active when its core link drops”"
+  }
 }

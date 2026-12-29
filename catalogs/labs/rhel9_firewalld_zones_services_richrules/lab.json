@@ -40,7 +40,6 @@
     "Configuration"
   ],
   "prerequisites": [
-    "The Rocky9 template must have a working console login with sudo rights. See docs/ROCKY9_LAB_IMAGE.md.",
     "Install these packages in the Rocky 9 image before you start, because the lab has no internet access: firewalld, python3."
   ],
   "hints": [
@@ -109,5 +108,8 @@
     "Editing the default zone is not enough if the active interface belongs to a different zone.",
     "Runtime-only changes vanish after reload and should not be treated as a completed build.",
     "Rich rules can accidentally over-permit if the source or service qualifier is omitted."
-  ]
+  ],
+  "learner": {
+    "title": "Control access with firewalld zones and rich rules"
+  }
 }

@@ -101,5 +101,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "Peer with an ISP and advertise routes over BGP"
+  }
 }

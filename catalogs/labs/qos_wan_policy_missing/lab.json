@@ -89,5 +89,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Traffic rules exist, but the WAN path ignores them”"
+  }
 }

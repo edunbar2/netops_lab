@@ -9,6 +9,8 @@
   let { devices, commands, onsend }: Props = $props();
 
   let copyLabel = $state('Copy');
+  // A word such as <file-name> is for the learner to fill in, so it can't be sent as it stands.
+  const incomplete = $derived(commands.some((command) => /<[a-z][a-z -]*>/.test(command)));
 
   async function copy() {
     copyLabel = (await copyText(commands.join('\n'))) ? 'Copied' : 'Could not copy';
@@ -20,7 +22,7 @@
   <div class="bar">
     <span class="on">On <b>{devices.join(', ')}</b></span>
     <button class="quiet" type="button" onclick={copy}>{copyLabel}</button>
-    {#each devices as device}
+    {#each incomplete ? [] : devices as device}
       <button class="quiet send" type="button" onclick={() => onsend(device, commands)}>Send to {device}</button>
     {/each}
   </div>

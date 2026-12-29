@@ -47,12 +47,17 @@ You see that there is no runtime directory, restart policy or ordering.
 
 ## Create the drop-in
 
-Use systemctl edit to add the ordering in the Unit section, and the runtime directory and restart settings in the Service section.
+Use systemctl edit to add the ordering in the Unit section, and the runtime directory and restart settings in the Service section. The first command opens an editor. Save and close it before you run the second.
 
 On RHEL9_SRV:
 
 ```
 sudo systemctl edit LABAPP.service
+```
+
+On RHEL9_SRV:
+
+```
 systemctl cat LABAPP.service --no-pager
 ```
 

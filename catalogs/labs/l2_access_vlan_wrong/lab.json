@@ -92,5 +92,8 @@
   "exam_alignment": [
     "CCNA",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“My PC can’t reach its gateway at all”"
+  }
 }

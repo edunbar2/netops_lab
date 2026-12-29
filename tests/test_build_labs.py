@@ -18,11 +18,27 @@ from netops_labs.workspace.walkthrough import build_guided_steps_data
 
 
 def fake_gns3_api(method, base, path, **kwargs):
+    if path == "/v2/compute/qemu/images":
+        return []
     if path == "/v2/projects":
         return {"project_id": "project-1", "name": "test"}
     if path.endswith("/links"):
         return {"link_id": "link-1"}
     return {"node_id": f"node-{path}", "console": 5000, "console_host": "127.0.0.1"}
+
+
+class PagerTests(unittest.TestCase):
+    def test_linux_machines_learners_type_on_have_no_pager(self):
+        # A pager waits for "q", and the next command sent to the console would be typed into it.
+        catalog = load_catalog(str(APP_DIR / "catalogs"))
+        env = create_template_environment([APP_DIR / "config_templates"])
+        for topology, device in (("rhel9_operations_lab", "RHEL9_SRV"), ("ccna_small_ospf", None)):
+            nodes = catalog["topologies"][topology]["nodes"]
+            device = device or next(name for name, node in nodes.items() if node.get("config_template_by_host_type"))
+            script = render_configs(env, catalog["topologies"][topology], "rhel9")[device]
+            self.assertIn("export PAGER=cat SYSTEMD_PAGER=cat NMCLI_PAGER=cat", script)
+            self.assertIn("/etc/profile.d/netops-no-pager.sh", script)
+            self.assertIn('env_keep += "PAGER SYSTEMD_PAGER NMCLI_PAGER"', script)
 
 
 class BuildLabTests(unittest.TestCase):

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Requirements from './Requirements.svelte';
   import type { Session } from '#lib/api.ts';
 
   interface Props {
@@ -14,6 +15,7 @@
 <section class="ticket">
   <h2>The ticket</h2>
   <p>{session.lab.situation}</p>
+  <Requirements requirements={session.lab.requirements} />
 </section>
 
 <h2>Your job</h2>

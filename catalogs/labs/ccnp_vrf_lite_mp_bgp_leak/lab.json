@@ -104,5 +104,8 @@
     "Moving an interface into a VRF can clear its IP settings on some platforms; re-check addressing after binding.",
     "Leaking too broadly defeats the segmentation objective even if reachability works.",
     "Use both positive and negative tests: approved prefixes should pass, unrelated VRF routes should stay hidden."
-  ]
+  ],
+  "learner": {
+    "title": "Isolate VRFs and leak approved routes with MP-BGP"
+  }
 }

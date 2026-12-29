@@ -1,0 +1,17 @@
+== See the problem for yourself
+PC2> ping -c 4 192.168.10.1
+PC1> ping -c 4 192.168.10.1
+== See what the switch has learned
+SW1> show mac address-table dynamic
+== Compare the two ports
+SW1> show vlan brief
+SW1> show running-config interface Ethernet0/2
+== Move the port to the right VLAN
+SW1> configure terminal
+SW1> interface Ethernet0/2
+SW1> switchport access vlan 10
+SW1> end
+wait 40
+== Prove that it's fixed
+PC2> ping -c 4 192.168.10.1
+SW1> show mac address-table dynamic

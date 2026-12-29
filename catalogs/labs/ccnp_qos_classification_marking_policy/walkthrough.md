@@ -73,12 +73,17 @@ The interface shows WAN-EDGE-OUT as its output policy.
 
 ## Verify the counters
 
-Clear the counters, wait about a minute for the probes, and check each class.
+Clear the counters, wait about a minute for the probes, and check each class. The router asks you to confirm the first command, so press Enter on DIST1 before you send the second.
 
 On DIST1:
 
 ```
 clear counters Ethernet0/0
+```
+
+On DIST1:
+
+```
 show policy-map interface Ethernet0/0
 ```
 

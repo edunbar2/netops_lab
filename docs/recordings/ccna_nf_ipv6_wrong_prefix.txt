@@ -1,0 +1,333 @@
+ccna_nf_ipv6_wrong_prefix
+Recorded 2026-12-28 from commit b5ecceb
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_nf_ipv6_wrong_prefix_130184a8
+Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1 console -----
+R1#ping ipv6 2001:db8:12::2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:12::2, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Check the link without IPv6
+======================================================================
+
+----- R1 console -----
+R1#ping 10.12.12.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.12.12.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Compare the two ends of the link
+======================================================================
+
+----- R1 console -----
+R1#show ipv6 interface brief
+Ethernet0/0            [up/up]
+    FE80::A8BB:CCFF:FE00:A00
+    2001:DB8:12::1
+Ethernet0/1            [up/up]
+    FE80::A8BB:CCFF:FE00:A10
+    2001:DB8:10::1
+Ethernet0/2            [administratively down/down]
+    unassigned
+Ethernet0/3            [administratively down/down]
+    unassigned
+Ethernet1/0            [administratively down/down]
+    unassigned
+Ethernet1/1            [administratively down/down]
+    unassigned
+Ethernet1/2            [administratively down/down]
+    unassigned
+Ethernet1/3            [administratively down/down]
+    unassigned
+Ethernet2/0            [administratively down/down]
+    unassigned
+Ethernet2/1            [administratively down/down]
+    unassigned
+Ethernet2/2            [administratively down/down]
+    unassigned
+Ethernet2/3            [administratively down/down]
+    unassigned
+Ethernet3/0            [administratively down/down]
+    unassigned
+Ethernet3/1            [administratively down/down]
+    unassigned
+Ethernet3/2            [administratively down/down]
+    unassigned
+Ethernet3/3            [administratively down/down]
+    unassigned
+Ethernet4/0            [administratively down/down]
+    unassigned
+Ethernet4/1            [administratively down/down]
+    unassigned
+Ethernet4/2            [administratively down/down]
+    unassigned
+Ethernet4/3            [administratively down/down]
+    unassigned
+Ethernet5/0            [administratively down/down]
+    unassigned
+Ethernet5/1            [administratively down/down]
+    unassigned
+Ethernet5/2            [administratively down/down]
+    unassigned
+Ethernet5/3            [administratively down/down]
+    unassigned
+Ethernet6/0            [administratively down/down]
+    unassigned
+Ethernet6/1            [administratively down/down]
+    unassigned
+Ethernet6/2            [administratively down/down]
+    unassigned
+Ethernet6/3            [administratively down/down]
+    unassigned
+Ethernet7/0            [administratively down/down]
+    unassigned
+Ethernet7/1            [administratively down/down]
+    unassigned
+Ethernet7/2            [administratively down/down]
+    unassigned
+Ethernet7/3            [administratively down/down]
+    unassigned
+Serial8/0              [administratively down/down]
+    unassigned
+Serial8/1              [administratively down/down]
+    unassigned
+Serial8/2              [administratively down/down]
+    unassigned
+Serial8/3              [administratively down/down]
+    unassigned
+Serial9/0              [administratively down/down]
+    unassigned
+Serial9/1              [administratively down/down]
+    unassigned
+Serial9/2              [administratively down/down]
+    unassigned
+Serial9/3              [administratively down/down]
+    unassigned
+Loopback0              [up/up]
+    FE80::A8BB:CCFF:FE00:A00
+    2001:DB8:1::1
+
+----- R2 console -----
+R2#show ipv6 interface brief
+Ethernet0/0            [up/up]
+    FE80::A8BB:CCFF:FE00:B00
+    2001:DB8:21::2
+Ethernet0/1            [up/up]
+    FE80::A8BB:CCFF:FE00:B10
+    2001:DB8:20::1
+Ethernet0/2            [administratively down/down]
+    unassigned
+Ethernet0/3            [administratively down/down]
+    unassigned
+Ethernet1/0            [administratively down/down]
+    unassigned
+Ethernet1/1            [administratively down/down]
+    unassigned
+Ethernet1/2            [administratively down/down]
+    unassigned
+Ethernet1/3            [administratively down/down]
+    unassigned
+Ethernet2/0            [administratively down/down]
+    unassigned
+Ethernet2/1            [administratively down/down]
+    unassigned
+Ethernet2/2            [administratively down/down]
+    unassigned
+Ethernet2/3            [administratively down/down]
+    unassigned
+Ethernet3/0            [administratively down/down]
+    unassigned
+Ethernet3/1            [administratively down/down]
+    unassigned
+Ethernet3/2            [administratively down/down]
+    unassigned
+Ethernet3/3            [administratively down/down]
+    unassigned
+Ethernet4/0            [administratively down/down]
+    unassigned
+Ethernet4/1            [administratively down/down]
+    unassigned
+Ethernet4/2            [administratively down/down]
+    unassigned
+Ethernet4/3            [administratively down/down]
+    unassigned
+Ethernet5/0            [administratively down/down]
+    unassigned
+Ethernet5/1            [administratively down/down]
+    unassigned
+Ethernet5/2            [administratively down/down]
+    unassigned
+Ethernet5/3            [administratively down/down]
+    unassigned
+Ethernet6/0            [administratively down/down]
+    unassigned
+Ethernet6/1            [administratively down/down]
+    unassigned
+Ethernet6/2            [administratively down/down]
+    unassigned
+Ethernet6/3            [administratively down/down]
+    unassigned
+Ethernet7/0            [administratively down/down]
+    unassigned
+Ethernet7/1            [administratively down/down]
+    unassigned
+Ethernet7/2            [administratively down/down]
+    unassigned
+Ethernet7/3            [administratively down/down]
+    unassigned
+Serial8/0              [administratively down/down]
+    unassigned
+Serial8/1              [administratively down/down]
+    unassigned
+Serial8/2              [administratively down/down]
+    unassigned
+Serial8/3              [administratively down/down]
+    unassigned
+Serial9/0              [administratively down/down]
+    unassigned
+Serial9/1              [administratively down/down]
+    unassigned
+Serial9/2              [administratively down/down]
+    unassigned
+Serial9/3              [administratively down/down]
+    unassigned
+Loopback0              [up/up]
+    FE80::A8BB:CCFF:FE00:B00
+    2001:DB8:2::2
+
+----- R1 console -----
+R1#show ipv6 neighbors
+IPv6 Address                              Age Link-layer Addr State Interface
+FE80::42:49FF:FE7C:4200                     1 0242.497c.4200  STALE Et0/1
+
+======================================================================
+Give R2 the right address
+======================================================================
+
+----- R2 console -----
+R2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)#interface Ethernet0/0
+R2(config-if)#no ipv6 address 2001:db8:21::2/64
+R2(config-if)#ipv6 address 2001:db8:12::2/64
+R2(config-if)#end
+
+[waited 20 seconds]
+[appeared by itself]
+*Dec 28 23:37:36.296: %SYS-5-CONFIG_I: Configured from console by console
+R2#
+[end of what appeared by itself]
+R2#show ipv6 interface brief
+Ethernet0/0            [up/up]
+    FE80::A8BB:CCFF:FE00:B00
+    2001:DB8:12::2
+Ethernet0/1            [up/up]
+    FE80::A8BB:CCFF:FE00:B10
+    2001:DB8:20::1
+Ethernet0/2            [administratively down/down]
+    unassigned
+Ethernet0/3            [administratively down/down]
+    unassigned
+Ethernet1/0            [administratively down/down]
+    unassigned
+Ethernet1/1            [administratively down/down]
+    unassigned
+Ethernet1/2            [administratively down/down]
+    unassigned
+Ethernet1/3            [administratively down/down]
+    unassigned
+Ethernet2/0            [administratively down/down]
+    unassigned
+Ethernet2/1            [administratively down/down]
+    unassigned
+Ethernet2/2            [administratively down/down]
+    unassigned
+Ethernet2/3            [administratively down/down]
+    unassigned
+Ethernet3/0            [administratively down/down]
+    unassigned
+Ethernet3/1            [administratively down/down]
+    unassigned
+Ethernet3/2            [administratively down/down]
+    unassigned
+Ethernet3/3            [administratively down/down]
+    unassigned
+Ethernet4/0            [administratively down/down]
+    unassigned
+Ethernet4/1            [administratively down/down]
+    unassigned
+Ethernet4/2            [administratively down/down]
+    unassigned
+Ethernet4/3            [administratively down/down]
+    unassigned
+Ethernet5/0            [administratively down/down]
+    unassigned
+Ethernet5/1            [administratively down/down]
+    unassigned
+Ethernet5/2            [administratively down/down]
+    unassigned
+Ethernet5/3            [administratively down/down]
+    unassigned
+Ethernet6/0            [administratively down/down]
+    unassigned
+Ethernet6/1            [administratively down/down]
+    unassigned
+Ethernet6/2            [administratively down/down]
+    unassigned
+Ethernet6/3            [administratively down/down]
+    unassigned
+Ethernet7/0            [administratively down/down]
+    unassigned
+Ethernet7/1            [administratively down/down]
+    unassigned
+Ethernet7/2            [administratively down/down]
+    unassigned
+Ethernet7/3            [administratively down/down]
+    unassigned
+Serial8/0              [administratively down/down]
+    unassigned
+Serial8/1              [administratively down/down]
+    unassigned
+Serial8/2              [administratively down/down]
+    unassigned
+Serial8/3              [administratively down/down]
+    unassigned
+Serial9/0              [administratively down/down]
+    unassigned
+Serial9/1              [administratively down/down]
+    unassigned
+Serial9/2              [administratively down/down]
+    unassigned
+Serial9/3              [administratively down/down]
+    unassigned
+Loopback0              [up/up]
+    FE80::A8BB:CCFF:FE00:B00
+    2001:DB8:2::2
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+R1#ping ipv6 2001:db8:12::2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:12::2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/5 ms
+R1#show ipv6 neighbors
+IPv6 Address                              Age Link-layer Addr State Interface
+2001:DB8:12::2                              0 aabb.cc00.0b00  REACH Et0/0
+FE80::A8BB:CCFF:FE00:B00                    0 aabb.cc00.0b00  REACH Et0/0
+FE80::42:49FF:FE7C:4200                     1 0242.497c.4200  STALE Et0/1

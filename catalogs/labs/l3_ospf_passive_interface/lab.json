@@ -95,5 +95,8 @@
     "CCNA",
     "ENARSI",
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“DIST2 and CORE2 aren’t neighbors even though the link is up”"
+  }
 }

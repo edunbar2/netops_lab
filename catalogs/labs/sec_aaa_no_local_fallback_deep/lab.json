@@ -89,5 +89,8 @@
   ],
   "exam_alignment": [
     "ENCOR"
-  ]
+  ],
+  "learner": {
+    "title": "“Our admin can’t log in to the edge device”"
+  }
 }

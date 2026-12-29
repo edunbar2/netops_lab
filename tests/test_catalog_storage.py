@@ -108,6 +108,14 @@ class WalkthroughFileTests(unittest.TestCase):
         groups = [{"devices": STEP["devices"], "commands": STEP["commands"]}]
         self.assertEqual(steps, [{**STEP, "why": "It rules out the cable.", "command_groups": groups}])
 
+    def test_commands_to_enter_stay_apart_from_the_commands_that_are_shown_at_once(self):
+        solution = {"why": "The port is in VLAN 10.", "command_groups": [{"devices": ["SW2"], "commands": ["end"]}]}
+        text = write_walkthrough("Wrong VLAN", [{**STEP, "solution": solution}])
+        step = parse_walkthrough(text)[0]
+        self.assertEqual(step["solution"], solution)
+        self.assertEqual(step["commands"], STEP["commands"])
+        self.assertIn("SW2", step["devices"])
+
     def test_keeps_commands_with_their_devices(self):
         text = (
             "Notes for editors.\n\n## Compare\n\nCheck both\nends.\n\n"

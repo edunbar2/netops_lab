@@ -37,18 +37,56 @@ On DIST1:
 show standby brief
 ```
 
+### Commands to enter
+
+The higher priority wins, so DIST1 leads VLAN 10. Preemption lets it take the role back after a failure.
+
+On DIST1:
+
+```
+configure terminal
+interface Vlan10
+standby 10 ip 10.10.10.1
+standby 10 priority 110
+standby 10 preempt
+interface Vlan20
+standby 20 ip 10.10.20.1
+standby 20 priority 90
+standby 20 preempt
+end
+```
+
 ### What you should see
 
 DIST1 lists both groups with the right virtual addresses.
 
 ## Configure DIST2
 
-Use the same groups and virtual addresses, with priority 90 for group 10 and 110 for group 20. Enable preemption.
+Use the same groups and virtual addresses, with priority 90 for group 10 and 110 for group 20. Enable preemption. Wait about 30 seconds before you check. Until then, a group can show Listen or Speak.
 
 On DIST2:
 
 ```
 show standby brief
+```
+
+### Commands to enter
+
+The same virtual addresses with the priorities swapped, so that each switch leads one VLAN.
+
+On DIST2:
+
+```
+configure terminal
+interface Vlan10
+standby 10 ip 10.10.10.1
+standby 10 priority 90
+standby 10 preempt
+interface Vlan20
+standby 20 ip 10.10.20.1
+standby 20 priority 110
+standby 20 preempt
+end
 ```
 
 ### What you should see
@@ -66,18 +104,43 @@ show track
 show standby
 ```
 
+### Commands to enter
+
+A switch that loses its uplink lowers its own priority, so that the other switch takes over.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+track 10 interface GigabitEthernet0/0 line-protocol
+interface Vlan10
+standby 10 track 10 decrement 30
+interface Vlan20
+standby 20 track 10 decrement 30
+end
+```
+
 ### What you should see
 
 Track 10 is up and both groups list it.
 
 ## Force a failover
 
-Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done.
+Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done. The switches need about 15 seconds to change roles.
 
 On PC1:
 
 ```
 ping 10.10.10.1
+```
+
+On DIST1:
+
+```
+configure terminal
+interface GigabitEthernet0/0
+shutdown
+end
 ```
 
 On DIST1, DIST2:
@@ -93,7 +156,16 @@ DIST2 becomes active for group 10 and the ping recovers after a few lost packets
 
 ## Restore the uplink
 
-Bring Gi0/0 back up on DIST1 and watch preemption return the role.
+Bring Gi0/0 back up on DIST1 and watch preemption return the role. Wait about a minute before you check, so that the port comes up and HSRP changes roles.
+
+On DIST1:
+
+```
+configure terminal
+interface GigabitEthernet0/0
+no shutdown
+end
+```
 
 On DIST1, DIST2:
 

@@ -32,7 +32,8 @@ from support.fake_gns3 import FakeGns3Server
 from support.simulated_devices import simulated_consoles
 
 LAB = "ccna_na_access_vlan_wrong"
-UNWRITTEN_LAB = "ccna_na_portfast_missing"
+# Held for CCNA v2.0, so it gets no written steps in this release.
+UNWRITTEN_LAB = "ccna_wifi_guest_isolation_requirement"
 CHECKED_LAB = "ccna_nf_interface_shutdown"
 ANSWER = "switchport access vlan 10"
 SITE = "http://localhost"
@@ -228,6 +229,17 @@ class AnswersStayHiddenTests(SiteTestCase):
         self.assertEqual(len(one_hint["hints"]), 1)
         self.assertNotIn("topic", one_hint["lab"])
         self.assertIn(ANSWER, client.patch(address, json={"mode": "guided"}).text)
+
+    def test_challenge_mode_holds_back_the_commands_to_enter(self):
+        client = self.open_site()
+        lab_id = "senk_asav_inside_outside_nat"
+        session = self.start_without_setup(client, lab_id, mode="challenge")
+        address = f"/api/sessions/{session['id']}"
+        shown = client.get(address).text + client.get(f"/api/labs/{lab_id}").text
+        self.assertNotIn("nat (inside,outside) dynamic interface", shown)
+        guided = client.patch(address, json={"mode": "guided"}).json()
+        solutions = [step["solution"] for step in guided["steps"] if "solution" in step]
+        self.assertIn("nat (inside,outside) dynamic interface", str(solutions))
 
     def test_automatic_checks_never_reach_the_page(self):
         client = self.open_site()
@@ -747,7 +759,7 @@ class MyTracksTests(SiteTestCase):
         self.assertEqual(self.mine(self.open_site()), [])
 
 
-class ProgressTests(SiteTestCase):
+class ProgressTestCase(SiteTestCase):
     TRACK = "ccna-foundations"
 
     def setUp(self):
@@ -765,7 +777,20 @@ class ProgressTests(SiteTestCase):
             {"title": "Two", "goal": "", "items": [{"lab": self.second}, {"lab": self.third}]},
         ]
         track = {**self.catalog["tracks"][self.TRACK], "modules": modules, "extra_practice": [self.extra]}
-        self.catalog = {**self.catalog, "tracks": {**self.catalog["tracks"], self.TRACK: track}}
+        questions = [
+            {"question": f"{number}?", "answers": ["Right", "Wrong"], "right_answer": 0, "explanation": "Because."}
+            for number in range(3)
+        ]
+        check = {
+            "title": "Where to start?",
+            "introduction": "",
+            "modules": [{"title": title, "questions": questions} for title in ("One", "Two")],
+        }
+        self.catalog = {
+            **self.catalog,
+            "tracks": {**self.catalog["tracks"], self.TRACK: track},
+            "skill_checks": {self.TRACK: check},
+        }
         self.client = self.open_site()
         self.client.put(f"/api/my-tracks/{self.TRACK}")
         self.store = LearningStore(self.folder / "learning.sqlite3")
@@ -792,6 +817,8 @@ class ProgressTests(SiteTestCase):
         following = self.track()["next"]
         return following and (following["id"], following["reason"])
 
+
+class ProgressTests(ProgressTestCase):
     def test_a_new_learner_starts_at_the_beginning(self):
         self.assertEqual(self.suggested(), (self.lesson, "start"))
 
@@ -856,6 +883,81 @@ class ProgressTests(SiteTestCase):
         self.take(self.third, False)
         after = self.client.get(f"/api/labs/{self.third}").json()["place"]["next"]
         self.assertEqual((after["id"], after["reason"]), (self.lesson, "skipped"))
+
+
+class SkillCheckTests(ProgressTestCase):
+    def setUp(self):
+        super().setUp()
+        self.address = f"/api/tracks/{self.TRACK}/skill-check"
+
+    def answer(self, *modules):
+        """Take the check with this many right answers in each module, and "I'm not sure" for the rest."""
+        given = [0 if index < right else None for right in modules for index in range(3)]
+        response = self.client.post(self.address, json={"answers": given})
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()
+
+    def test_the_right_answers_stay_hidden_until_the_check_is_taken(self):
+        check = self.client.get(self.address).json()
+        self.assertEqual((len(check["questions"]), check["taken"]), (6, False))
+        self.assertEqual(set(check["questions"][0]), {"module", "question", "answers"})
+        result = self.answer(3, 1)
+        self.assertEqual(result["questions"][0]["right_answer"], 0)
+        self.assertTrue(self.client.get(self.address).json()["taken"])
+
+    def test_it_starts_at_the_first_module_with_something_new(self):
+        result = self.answer(2, 1)
+        self.assertEqual([module["known"] for module in result["modules"]], [True, False])
+        self.assertEqual((result["start"], result["next"]["id"]), ("Two", self.second))
+        self.assertEqual(self.suggested(), (self.second, "placed"))
+        self.assertEqual([module["known"] for module in self.track()["modules"]], [True, False])
+        self.assertEqual(self.track()["module_progress"][0]["done"], 0)
+
+    def test_known_modules_wait_until_after_the_extra_practice(self):
+        self.answer(3, 0)
+        self.take(self.second, True)
+        self.assertEqual(self.suggested(), (self.third, "next"))
+        self.take(self.third, True)
+        self.assertEqual(self.suggested(), (self.extra, "practice"))
+        self.take(self.extra, True)
+        self.assertEqual(self.suggested(), (self.lesson, "known"))
+
+    def test_working_in_a_known_module_goes_on_in_there(self):
+        self.answer(0, 3)
+        self.take(self.second, True)
+        self.assertEqual(self.suggested(), (self.third, "next"))
+        self.take(self.third, True)
+        self.assertEqual(self.suggested(), (self.lesson, "skipped"))
+
+    def test_a_new_result_counts_more_than_older_work(self):
+        self.store.finish_lesson(self.lesson)
+        self.assertEqual(self.suggested(), (self.first, "next"))
+        self.answer(3, 0)
+        self.assertEqual(self.suggested(), (self.second, "placed"))
+
+    def test_somebody_who_knows_everything_gets_practice(self):
+        result = self.answer(3, 2)
+        self.assertEqual((result["start"], result["next"]["id"]), ("", self.extra))
+        self.assertTrue(result["leads_to"])
+
+    def test_the_result_can_be_ignored(self):
+        self.answer(3, 0)
+        self.assertEqual(self.client.delete(self.address).status_code, 204)
+        self.assertEqual(self.suggested(), (self.lesson, "start"))
+
+    def test_taking_it_joins_the_track(self):
+        self.client.delete(f"/api/my-tracks/{self.TRACK}")
+        self.answer(0, 0)
+        self.assertEqual(self.suggested(), (self.lesson, "placed"))
+
+    def test_answers_that_do_not_fit_are_refused(self):
+        for answers in ([0], [0] * 5 + [9], [0] * 5 + [-1]):
+            self.assertEqual(self.client.post(self.address, json={"answers": answers}).status_code, 422)
+        self.assertFalse(self.client.get(self.address).json()["taken"])
+
+    def test_a_track_without_a_check_says_so(self):
+        self.assertEqual(self.client.get("/api/tracks/ccnp-encor/skill-check").status_code, 404)
+        self.assertIsNone(self.client.get("/api/tracks/ccnp-encor").json()["skill_check"])
 
 
 class ServerListTests(unittest.TestCase):

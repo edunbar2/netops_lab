@@ -31,6 +31,9 @@ Before you write, read the table below. After you write, add what your walkthrou
 
 Keep to the lab's task. Don't add side trips or extra commands to explore.
 
+In a build lab, the configuration that a step asks for goes under `### Commands to enter`, so that the learner
+can try first. See the [authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
+
 ## What has been explained, in path order
 
 The order of labs is in `catalogs/tracks/ccna-foundations.json`. Where a walkthrough isn't written yet, the
@@ -40,9 +43,14 @@ row says what that lab is to explain.
 | --- | --- |
 | `ccna_nf_wrong_default_gateway` | `ping` and `-c`; reading ping replies and loss; `ip addr show`; `ip route` and the default route; `show` commands; `show ip interface brief`; the `#` prompt |
 | `ccna_nf_interface_shutdown` | `traceroute`; `show interfaces` for one interface; up, down and administratively down; `show ip route`; `ping` from a router; configuration levels and their prompts; `interface`; `no` in front of a command; `end`; running and saved settings |
+| `ccna_nf_mac_table_learning` | MAC addresses and how a switch learns them; `show mac address-table dynamic`; VLANs, briefly; `show vlan brief`; `show running-config interface`; `switchport access vlan` |
+| `ccna_nf_ipv6_wrong_prefix` | `ping ipv6`; `show ipv6 interface brief`; `show ipv6 neighbors`; `ipv6 address`, and removing the wrong one first |
+| `ccna_na_cdp_neighbor_discovery` | what CDP is; `show cdp neighbors` and its columns; `detail`; `show cdp`; `cdp run`; checking network documentation with CDP; `\|` and `include` |
+| `ccna_na_portfast_missing` | spanning tree, briefly; the port states `BLK`, `LRN` and `FWD`; `shutdown` and `no shutdown`; PortFast and the `Edge` type |
+| `ccna_ip_static_route_missing` | `ip route`; the `S` line and `[1/0]`; `!H` in `traceroute` |
+| `ccna_ip_default_route_missing` | “Gateway of last resort”; a default route on a router and `S*` |
 
-`ccna_na_access_vlan_wrong` is the approved sample of the style, shortened so that it does not repeat the two
-labs above. What is new in it: VLANs on a switch port, `show interfaces status`, the `| include` filter,
-`show vlan brief`, `switchport access vlan`.
+`ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
+repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.
 
 Recordings that a walkthrough is written from are kept in `docs/recordings/`.

@@ -14,6 +14,12 @@ Each track shows how much of every module is done, the time left, and a **sugges
 
 A lab that is removed before its devices are ready doesn't count as tried. The rules are in `_suggest` in `netops_labs/learning/student_view.py`, and the sentences are in `web/src/lib/progress.ts`.
 
+A track can have a **skill check**: a few quick questions about each module, which suggest where to start. CCNA Foundations has the first one, with 18 questions.
+
+- A module counts as known with at most one question missed. The suggestion starts at the first module that isn't known, and leaves the known ones until after the extra practice.
+- It is only a suggestion. Nothing is locked, known modules don't count as done, and a learner who works in one anyway gets its next item suggested as usual.
+- The result can be replaced by taking the check again, or dropped. The site saves which modules were known, not the answers.
+
 ## Start it
 
 You need Python 3.10 or later, Node.js 22 or later, and a GNS3 2.2 server.
@@ -116,6 +122,9 @@ The ASAv firewall only shows its console on a VNC screen. GNS3 2.2 hands text co
 not screens, so the site connects to the screen's port on the GNS3 server itself and draws it with noVNC.
 The computer that runs the site must be able to reach those ports, as it already does for text consoles.
 
+Paste with Cmd+V on a Mac, or Ctrl+V elsewhere. The screen has no clipboard, so the site types the pasted
+text key by key, which takes a moment for a long block. Each line break presses Enter.
+
 The ASAv gets its configuration from a CD in its drive at the first start (see "The ASAv console" in the README). A router next to it then pings it, and the lab is built once it answers.
 
 ## Where things are
@@ -127,7 +136,7 @@ The ASAv gets its configuration from a CD in its drive at the first start (see "
 | `web/src/lib/api.ts` | What the pages can ask the service. |
 | `netops_labs/web/` | The service: addresses, live consoles, and checks on who may connect. |
 | `netops_labs/learning/` | Running labs, saved progress, and what a learner may see in each mode. |
-| `catalogs/tracks/`, `catalogs/lessons/` | Paths and lessons. |
+| `catalogs/tracks/`, `catalogs/lessons/`, `catalogs/skill_checks/` | Paths, lessons, and the questions that suggest where to start. |
 
 Challenge mode never sends the answer, the steps, or unopened hints to the browser. That is decided in `netops_labs/learning/student_view.py`, not in the pages.
 
@@ -136,6 +145,8 @@ Challenge mode never sends the answer, the steps, or unopened hints to the brows
 A track is one file in `catalogs/tracks/`. `modules` lists its lessons and labs in order, as `{"lesson": "what-a-vlan-does"}` or `{"lab": "ccna_na_access_vlan_wrong"}`. A track without modules is shown as coming soon. Labs outside the modules go in `extra_practice`. A lab may be in several tracks, but it needs a place in at least one, or `tools/validate_catalog.py` reports an error. [LESSON_PLAN.md](LESSON_PLAN.md) lists the lessons that still have to be written.
 
 A lesson is a Markdown file in `catalogs/lessons/`. Copy `what-a-vlan-does.md` to start one. The questions under “Check yourself” mark the right answer with `[x]`, and the text after the answers is the explanation.
+
+A skill check is a Markdown file in `catalogs/skill_checks/`, named after its track. Copy `ccna-foundations.md` to start one. It needs a heading for each module, spelled and ordered as in the track's file, with at least three questions in each. They are written as in a lesson, and backquotes mark commands. The site adds “I’m not sure” to every question. No code has to change: the track page offers the check as soon as the file is there.
 
 A lab's words for learners are in the `learner` part of its `lab.json`:
 

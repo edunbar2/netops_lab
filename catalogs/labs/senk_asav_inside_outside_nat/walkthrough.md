@@ -57,6 +57,24 @@ On ASAV1:
 show run object
 ```
 
+### Commands to enter
+
+The object is a name for the inside network, so that a rule can point to it. The first time you enter configuration mode, ASAV1 may ask about anonymous error reporting. Type N and press Enter before you send the second box.
+
+On ASAV1:
+
+```
+configure terminal
+```
+
+On ASAV1:
+
+```
+object network INSIDE_NET
+subnet 10.80.0.0 255.255.0.0
+end
+```
+
 ### What you should see
 
 The object shows the right subnet and mask.
@@ -70,6 +88,19 @@ On ASAV1:
 ```
 show run nat
 show nat
+```
+
+### Commands to enter
+
+This rule changes the source address of all inside machines to the outside address of ASAV1. Ports keep their connections apart.
+
+On ASAV1:
+
+```
+configure terminal
+object network INSIDE_NET
+nat (inside,outside) dynamic interface
+end
 ```
 
 ### What you should see

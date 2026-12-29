@@ -1,0 +1,148 @@
+ccna_na_lacp_basic_mismatch
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_lacp_basic_mismatch_392b0a23
+Devices: R1 is iol3, SW1 is iosvl2, SW2 is iosvl2, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.102
+PING 192.168.10.102 (192.168.10.102): 56 data bytes
+
+--- 192.168.10.102 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look at the link from SW1
+======================================================================
+
+----- SW1 console -----
+SW1#show etherchannel summary | include Group|Po1
+Group  Port-channel  Protocol    Ports
+1      Po1(SD)         LACP      Gi0/1(s)    Gi0/2(s)    
+
+======================================================================
+Look at the same link from SW2
+======================================================================
+
+----- SW2 console -----
+SW2#show etherchannel summary | include Group|Po1
+Group  Port-channel  Protocol    Ports
+1      Po1(SU)          -        Gi0/1(P)    Gi0/2(P)    
+
+======================================================================
+Compare the settings
+======================================================================
+
+----- SW1 console -----
+SW1#show running-config interface Gi0/1
+Building configuration...
+
+Current configuration : 204 bytes
+!
+interface GigabitEthernet0/1
+ description to SW2
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+ channel-group 1 mode active
+end
+
+----- SW2 console -----
+SW2#show running-config interface Gi0/1
+Building configuration...
+
+Current configuration : 200 bytes
+!
+interface GigabitEthernet0/1
+ description to SW1
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+ channel-group 1 mode on
+end
+
+======================================================================
+Rebuild the link on SW2
+======================================================================
+
+----- SW2 console -----
+SW2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW2(config)#interface range Gi0/1 - 2
+SW2(config-if-range)#shutdown
+SW2(config-if-range)#no channel-group
+SW2(config-if-range)#
+*Dec 29 01:27:29.891: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to administratively down
+*Dec 29 01:27:29.893: %LINK-5-CHANGED: Interface GigabitEthernet0/2, changed state to administratively downchannel-group 1 mode active
+*Dec 29 01:27:29.894: %LINK-3-UPDOWN: Interface Port-channel1, changed state to down
+*Dec 29 01:27:30.915: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down
+*Dec 29 01:27:30.918: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/2, changed state to down
+*Dec 29 01:27:30.920: %LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel1, changed state to down
+[took 9 seconds]
+SW2(config-if-range)#no shutdown
+SW2(config-if-range)#end
+
+======================================================================
+Check both sides
+======================================================================
+
+[waited 40 seconds]
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 01:27:43.294: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up
+*Dec 29 01:27:43.303: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/2, changed state to up
+SW1#
+*Dec 29 01:27:46.915: %LINK-3-UPDOWN: Interface Port-channel1, changed state to up
+*Dec 29 01:27:48.017: %LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel1, changed state to up
+SW1#
+*Dec 29 01:27:59.826: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verification
+SW1#
+[end of what appeared by itself]
+SW1#show etherchannel summary | include Group|Po1
+Group  Port-channel  Protocol    Ports
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)    
+
+----- SW2 console -----
+[appeared by itself]
+*Dec 29 01:27:40.636: %SYS-5-CONFIG_I: Configured from console by console
+SW2#
+*Dec 29 01:27:41.076: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+*Dec 29 01:27:41.332: %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to up
+*Dec 29 01:27:42.248: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up
+SW2#
+*Dec 29 01:27:42.499: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/2, changed state to up
+SW2#
+*Dec 29 01:27:44.552: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verification
+SW2#
+*Dec 29 01:27:46.736: %LINK-3-UPDOWN: Interface Port-channel1, changed state to up
+SW2#
+*Dec 29 01:27:47.736: %LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel1, changed state to up
+SW2#
+[end of what appeared by itself]
+SW2#show etherchannel summary | include Group|Po1
+Group  Port-channel  Protocol    Ports
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)    
+
+======================================================================
+Prove that it’s fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.102
+PING 192.168.10.102 (192.168.10.102): 56 data bytes
+64 bytes from 192.168.10.102: seq=0 ttl=64 time=42.677 ms
+64 bytes from 192.168.10.102: seq=1 ttl=64 time=25.608 ms
+64 bytes from 192.168.10.102: seq=2 ttl=64 time=19.756 ms
+64 bytes from 192.168.10.102: seq=3 ttl=64 time=27.499 ms
+
+--- 192.168.10.102 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 19.756/28.885/42.677 ms

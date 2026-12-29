@@ -1,0 +1,42 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | section ip dhcp pool",
+      "shows": "default-router 192\\.168\\.50\\.254"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches EDGE",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "ip dhcp pool USERS",
+        "default-router 192.168.50.1",
+        "end"
+      ]
+    },
+    {
+      "device": "USER",
+      "commands": [
+        "udhcpc -i eth0 -n -q -t 3 -T 2"
+      ]
+    }
+  ]
+}

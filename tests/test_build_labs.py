@@ -13,6 +13,7 @@ from netops_labs.gns3 import client
 from netops_labs.gns3.interfaces import interface_name_for_topology_endpoint, topology_link_rows
 from netops_labs.labs.builder import build_project
 from netops_labs.labs.config_rendering import create_template_environment, render_configs
+from netops_labs.labs.faults import apply_data_patches
 from netops_labs.paths import APP_DIR
 from netops_labs.workspace.walkthrough import build_guided_steps_data
 
@@ -85,6 +86,22 @@ class BuildLabTests(unittest.TestCase):
                 self.assertNotIn(
                     "Users or operators report", (lab_dir / "student_brief.md").read_text(encoding="utf-8")
                 )
+
+    def test_the_walkthrough_gives_commands_for_every_device_that_has_to_change(self):
+        for scenario_id, scenario in self.build_labs.items():
+            topology = self.catalog["topologies"][scenario["topology"]]
+            start, finished = (
+                render_configs(self.env, apply_data_patches(topology, scenario, field), "alpine")
+                for field in ("data_patches", "solution_data_patches")
+            )
+            typed_on = {
+                device
+                for step in scenario["walkthrough_steps"]
+                for group in step.get("solution", {}).get("command_groups", [])
+                for device in group["devices"]
+            }
+            with self.subTest(scenario=scenario_id):
+                self.assertEqual({d for d in finished if start[d] != finished[d]} - typed_on, set())
 
     def test_rhel9_labs_run_on_a_rocky_server(self):
         rhel9_labs = {scenario_id: s for scenario_id, s in self.build_labs.items() if scenario_id.startswith("rhel9_")}

@@ -1,0 +1,48 @@
+ccna_svc_snmp_community_mismatch
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_snmp_community_mismatch_295acc9d
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+Read the community strings the router has
+======================================================================
+
+----- EDGE console -----
+EDGE#show snmp community
+
+Community name: WRONGRO
+Community Index: WRONGRO
+Community SecurityName: WRONGRO
+storage-type: nonvolatile	 active
+
+EDGE#show running-config | include snmp-server community
+snmp-server community WRONGRO RO
+
+======================================================================
+Put the right community in place
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no snmp-server community WRONGRO
+EDGE(config)#snmp-server community LABRO RO
+EDGE(config)#end
+*Dec 29 01:24:14.708: %SNMP-5-WARMSTART: SNMP agent on host EDGE is undergoing a warm start
+*Dec 29 01:24:15.611: %SYS-5-CONFIG_I: Configured from console by console
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | include snmp-server community
+snmp-server community LABRO RO
+EDGE#show snmp community
+
+Community name: LABRO
+Community Index: LABRO
+Community SecurityName: LABRO
+storage-type: nonvolatile	 active
+

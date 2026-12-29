@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 360,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include ntp server",
+      "shows": "203\\.0\\.113\\.99"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE reaches the time server",
+      "device": "EDGE",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE gets its time from 203.0.113.1",
+      "device": "EDGE",
+      "command": "show ntp associations",
+      "shows": "^\\s*\\*~?203\\.0\\.113\\.1\\s"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "no ntp server 203.0.113.99",
+        "ntp server 203.0.113.1",
+        "end"
+      ]
+    }
+  ]
+}

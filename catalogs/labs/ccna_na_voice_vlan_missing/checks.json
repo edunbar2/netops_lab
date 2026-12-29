@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config interface Ethernet0/1",
+      "lacks": "voice vlan"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The port to USER_PC is ready for a phone in VLAN 20",
+      "device": "SW1",
+      "command": "show interfaces Ethernet0/1 switchport",
+      "shows": "^Voice VLAN: 20\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "switchport voice vlan 20",
+        "end"
+      ]
+    }
+  ]
+}

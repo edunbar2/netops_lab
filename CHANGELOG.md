@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Pasting works on a device's screen, such as the ASAv firewall's. The site types the text for you.
+- Ctrl+V pastes into a text console on Windows and Linux. On a Mac, use Cmd+V.
+
 ## 0.5.0 - The learner's path in the browser
 
 The learning site now covers a learner's whole path: pick a track, take a lab and clean it up, without opening GNS3. Every track opens as an ordered path.

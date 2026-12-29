@@ -31,7 +31,12 @@ MISSING_PORT_IS_THE_FAULT = {"auto_eem_interface_event_iosv"}
 def port_names(value):
     """Yield every port name in a string, or in the strings of nested data."""
     if isinstance(value, str):
-        yield from (match.group(1) + match.group(2) for match in PORT.finditer(value))
+        for match in PORT.finditer(value):
+            name, number = match.group(1), match.group(2)
+            # IOS itself writes "Eth 0/0", with the space, in its CDP tables.
+            if name == "Eth" and match.group(0).startswith("Eth "):
+                name = "Et"
+            yield name + number
     elif isinstance(value, dict):
         for item in value.values():
             yield from port_names(item)

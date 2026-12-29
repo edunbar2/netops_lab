@@ -146,7 +146,10 @@
               onclick={() => (chosen[track.id] = isOpen ? '' : module.title)}
             >
               <span class="number">{isDone(module) ? '✓' : track.modules.indexOf(module) + 1}</span>
-              <span class="name">{module.title}</span>
+              <span class="name">
+                {module.title}
+                {#if module.known && !isDone(module)}<span class="tag">You know this</span>{/if}
+              </span>
               <span class="count">{progressOf(module)}</span>
             </button>
           </h2>
@@ -188,6 +191,22 @@
         <p>{whySuggested(next)}</p>
         <p>A {next.kind}, about {next.minutes} minutes</p>
         <a class="button primary" href={itemAddress(next)}>{goTo(next)}</a>
+      </section>
+    {/if}
+    {#if track.skill_check && !pathIsDone(track)}
+      <section>
+        <h2>{track.skill_check.taken ? 'Skill check' : 'Not sure where to start?'}</h2>
+        <p class="muted">
+          {#if track.skill_check.taken}
+            The suggestions follow your last result. You can take it again at any time.
+          {:else}
+            Answer {track.skill_check.question_count} quick questions, and we’ll suggest a module. It takes about
+            {track.skill_check.minutes} minutes.
+          {/if}
+        </p>
+        <a class="button check" href="/tracks/{track.id}/skill-check">
+          {track.skill_check.taken ? 'Take it again' : 'Take the skill check'}
+        </a>
       </section>
     {/if}
     {#if pathIsDone(track) && track.leads_to.length}
@@ -489,6 +508,9 @@
   .up-next .button {
     width: 100%;
     margin-top: 16px;
+  }
+  .check {
+    margin-top: 12px;
   }
   aside li a {
     display: flex;

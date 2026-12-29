@@ -60,7 +60,7 @@ show interfaces status | include Port|Et0/
 ### How it works
 
 - `interfaces status` asks a switch for one line per port.
-- `|` (the pipe) passes that output through a filter.
+- `| include` filters the output, as in “Which router is this switch connected to?”.
 - `include Port|Et0/` keeps only the lines that contain `Port` (the heading) or `Et0/` (the first four ports). Inside the filter, `|` means “or”, so don’t put spaces around it.
 
 This switch has 32 ports, so the filter saves you a lot of reading.
@@ -87,18 +87,13 @@ A switch knows its ports by name, not by who uses them. Once you have the port n
 
 ## Check which VLAN the port is in
 
-A VLAN (virtual LAN) splits one switch into separate networks. Devices in one VLAN can’t talk to devices in another unless a router passes the messages between them. List the VLANs and find `Et0/1`.
+List the VLANs on the switch and find `Et0/1`.
 
 On SW1:
 
 ```
 show vlan brief
 ```
-
-### How it works
-
-- `show vlan` asks about the VLANs the switch knows.
-- `brief` asks for the short version: one row for each VLAN, with the ports that belong to it.
 
 ### What you should see
 
@@ -109,11 +104,7 @@ VLAN Name        Status    Ports
 99   MGMT        active    Et0/1, Et0/2
 ```
 
-- `VLAN` is the number. The switch uses the number; the name is for people.
-- `Status` says `active` when the VLAN is in use on this switch.
-- `Ports` lists the ports that carry only this VLAN. Trunk ports are not listed here.
-
-You will also see VLAN 1, the one every port starts in, and VLANs 1002 to 1005, which are kept for old kinds of network. You can ignore them.
+(`show vlan brief` and its columns are explained in “Since I moved desks, nothing works”.)
 
 `Et0/1` is in VLAN 99, MGMT. The user’s PC belongs in VLAN 10, USERS, and that row has no ports at all.
 
@@ -136,9 +127,9 @@ end
 
 ### How it works
 
-A switch is configured the same way as the router in “I can’t reach the shared folder on the other side”, where the levels and saving are explained. The new part is the last setting:
+(Configuration mode is explained in “I can’t reach the shared folder on the other side”, and `switchport access vlan` in “Since I moved desks, nothing works”.)
 
-- `switchport access vlan 10` says: this port carries one VLAN to one device, and that VLAN is 10.
+Here it takes `Et0/1` out of VLAN 99 and puts it in VLAN 10.
 
 ### What you should see
 

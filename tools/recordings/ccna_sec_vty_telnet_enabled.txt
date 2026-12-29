@@ -1,0 +1,12 @@
+== Check that SSH is ready
+EDGE> show ip ssh
+== See which protocols may log in
+EDGE> show running-config | section line vty
+== Allow only SSH
+EDGE> configure terminal
+EDGE> line vty 0 4
+EDGE> transport input ssh
+EDGE> end
+== Prove that it's fixed
+EDGE> show running-config | section line vty
+EDGE> show ip ssh

@@ -17,6 +17,12 @@
   let open = $state(Math.min(reached, steps.length - 1));
   let list: HTMLOListElement;
 
+  /** Open a step and bring it into view. */
+  export function show(index: number) {
+    open = index;
+    requestAnimationFrame(() => list.children[index]?.scrollIntoView({ block: 'start' }));
+  }
+
   async function advance(index: number) {
     const saving = index + 1 > reached ? onadvance(index + 1) : undefined;
     if (index === steps.length - 1) {

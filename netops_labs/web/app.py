@@ -24,6 +24,7 @@ from netops_labs.web.consoles import CONNECT_TIMEOUT, Address, ConsoleHub, Devic
 from netops_labs.web.pages import Pages
 from netops_labs.web.request_guard import HEALTH_PATH, RequestGuard
 from netops_labs.web.screens import relay_screen
+from netops_labs.web.work_checks import WorkChecks
 
 Mode = Literal["guided", "challenge"]
 
@@ -89,9 +90,15 @@ def create_app(
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         if backups:
             backups.start()
+        loop = asyncio.get_running_loop()
+        runner.when_ready = lambda session_id, devices: loop.call_soon_threadsafe(
+            work_checks.remember_first_settings, session_id, devices
+        )
         yield
+        runner.when_ready = lambda session_id, devices: None
         if backups:
             backups.stop()
+        await work_checks.stop_all()
         await consoles.close_all()
 
     app = FastAPI(title="NetOps Labs", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -103,6 +110,7 @@ def create_app(
 
     def describe(session: Dict[str, Any]) -> Dict[str, Any]:
         view = student_view.session(session, runner.device_states(session))
+        view["check"] = student_view.check(session, work_checks.running(session["id"]))
         device = runner.resetting(session["id"])
         if device:
             # Saved in case the site restarts. While the reset runs, it is not a problem yet.
@@ -245,10 +253,19 @@ def create_app(
             store.update_session(session_id, **fields)
         return describe(find_session(session_id))
 
+    @app.post("/api/sessions/{session_id}/check", status_code=202)
+    async def check_work(session_id: str) -> Dict[str, Any]:
+        """Start to ask the devices whether the lab is solved. `check` in the session then follows it."""
+        session = await asyncio.to_thread(find_session, session_id)
+        activity.note()
+        work_checks.start(session)
+        return await asyncio.to_thread(lambda: describe(find_session(session_id)))
+
     @app.post("/api/sessions/{session_id}/finish")
     async def finish_session(session_id: str, finish: Finish) -> Dict[str, Any]:
         await asyncio.to_thread(find_session, session_id)
         activity.note()
+        await work_checks.stop(session_id)
         await asyncio.to_thread(runner.remove, session_id, notes=finish.notes, completed=finish.completed)
         await consoles.close_session(session_id)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
@@ -258,6 +275,7 @@ def create_app(
         """Start the whole lab over, or with `device`, only that one."""
         await asyncio.to_thread(find_session, session_id)
         activity.note()
+        await work_checks.stop(session_id)
         if reset.device:
             await asyncio.to_thread(runner.reset_device, session_id, reset.device)
             await consoles.close_device(session_id, reset.device)
@@ -270,6 +288,7 @@ def create_app(
     async def discard_session(session_id: str) -> None:
         await asyncio.to_thread(find_session, session_id)
         activity.note()
+        await work_checks.stop(session_id)
         await asyncio.to_thread(runner.discard, session_id)
         await consoles.close_session(session_id)
 
@@ -288,6 +307,15 @@ def create_app(
             found, wanted = node.get("console_type"), "a screen" if kind == "vnc" else "a text console"
             raise LabError(f"{device} has a {found} console, not {wanted}.")
         return resolve_console_host(node, server.url), int(node["console"])
+
+    work_checks = WorkChecks(
+        catalog,
+        runner,
+        store,
+        consoles,
+        settings.get("host_type") or "alpine",
+        lambda session_id, device: asyncio.to_thread(find_console, session_id, device),
+    )
 
     @app.websocket("/api/sessions/{session_id}/consoles/{device}")
     async def open_console(socket: WebSocket, session_id: str, device: str) -> None:

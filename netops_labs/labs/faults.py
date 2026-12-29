@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import copy
 import re
-from typing import Any, Dict
+from typing import Any, Dict, Tuple
 
+from netops_labs.labs.config_rendering import render_configs
 from netops_labs.labs.nested_data import append_nested_value, delete_nested_value, extend_nested_value, set_nested_value
 
 
@@ -91,3 +92,12 @@ def apply_text_patches(configs: Dict[str, str], scenario: Dict[str, Any]) -> Dic
             raise SystemExit(f"Text patch {idx}: unsupported action {action!r}")
 
     return patched
+
+
+def render_start_and_finish(
+    environment: Any, topology: Dict[str, Any], lab: Dict[str, Any], host_type: str
+) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """Return the configurations of a lab at the start and at the end, by device."""
+    start = apply_text_patches(render_configs(environment, apply_data_patches(topology, lab), host_type), lab)
+    finished = render_configs(environment, apply_data_patches(topology, lab, "solution_data_patches"), host_type)
+    return start, finished

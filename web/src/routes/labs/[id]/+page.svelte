@@ -103,6 +103,9 @@
     <div>
       <h2>Your lab</h2>
       <p class="muted">About {lab.minutes} minutes, {deviceCount} device{deviceCount === 1 ? '' : 's'}</p>
+      <p class="muted">
+        {lab.checked ? 'Can check your work' : 'Can’t check your work yet, so you test it yourself'}
+      </p>
     </div>
 
     {#if running}

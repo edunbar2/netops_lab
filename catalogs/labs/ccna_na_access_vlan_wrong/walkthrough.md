@@ -60,7 +60,7 @@ show interfaces status | include Port|Et0/
 ### How it works
 
 - `interfaces status` asks a switch for one line per port.
-- `|` (the pipe) passes that output through a filter.
+- `| include` filters the output, as in “Which router is this switch connected to?”.
 - `include Port|Et0/` keeps only the lines that contain `Port` (the heading) or `Et0/` (the first four ports). Inside the filter, `|` means “or”, so don’t put spaces around it.
 
 This switch has 32 ports, so the filter saves you a lot of reading.

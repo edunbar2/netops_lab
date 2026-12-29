@@ -81,6 +81,9 @@
           "lab": "arch_wan_path_selection_suboptimal"
         },
         {
+          "lesson": "how-networks-trade-routes-with-bgp"
+        },
+        {
           "lab": "bgp_wrong_remote_as"
         },
         {
@@ -100,6 +103,9 @@
         },
         {
           "lab": "l3_ipv6_unicast_routing_missing"
+        },
+        {
+          "lesson": "how-ospf-works-for-ipv6"
         },
         {
           "lab": "l3_ospfv3_missing_interface_enable"
@@ -134,6 +140,9 @@
       "title": "Quality of Service",
       "goal": "Mark voice where it enters the network, and give it priority where the link is full.",
       "items": [
+        {
+          "lesson": "why-some-traffic-goes-first"
+        },
         {
           "lab": "qos_phone_port_not_trusting_cos"
         },

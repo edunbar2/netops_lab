@@ -40,7 +40,7 @@
   "prerequisites": [],
   "hints": [
     "Flexible NetFlow has four parts: a record (what to count), an exporter (where to send it), a monitor (which joins the two) and the interface. Build them in that order.",
-    "“show flow monitor IPV4-MON cache” should fill up when you ping through R1. If it stays empty, “show flow interface” shows whether the monitor is attached. “show flow exporter COLLECTOR statistics” counts what was sent.",
+    "“show flow monitor <name> cache” should fill up when you ping through R1. If it stays empty, “show flow interface” shows whether the monitor is attached. “show flow exporter statistics” counts what was sent.",
     "The monitor only sees packets that cross the interface in the direction that you chose. If the cache has flows but nothing leaves, the problem is in the exporter. If the cache is empty, it is before that."
   ],
   "expected_results": [

@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Ask PC1 to ping its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
+Ask PC1 to ping its gateway (`192.168.10.1`). A ping with no replies takes about 13 seconds to finish, so wait until the prompt returns.
 
 On PC1:
 
@@ -12,7 +12,14 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-100% packet loss. Nothing answered.
+```text
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+```
+
+(`ping` and `-c` are explained in “I can print, but no websites open”.) All four messages are lost (`100% packet loss`).
 
 ### Why this matters
 
@@ -20,7 +27,7 @@ Always repeat the failure before you fix it. Later, the same test proves that yo
 
 ## Test the PC that works
 
-PC2 is plugged straight into SW1 and uses the same gateway.
+PC2 is plugged straight into SW1 and uses the same gateway (`192.168.10.1`).
 
 On PC2:
 
@@ -30,15 +37,27 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-Four replies and 0% packet loss.
+```text
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.632 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.843 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.783 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.703 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.703/2.240/3.632 ms
+```
+
+All four replies return with `0% packet loss`.
 
 ### Why this matters
 
-SW1, the router, and the link between them all work. That leaves the path from PC1 through the small switch, DESK_SW, to SW1.
+SW1, the router, and the link between them all work. That leaves the path from PC1 through `DESK_SW` to SW1.
 
 ## Look for a port that was turned off
 
-A switch can turn off one of its own ports when it sees something it was told not to allow. It calls that state “err-disabled”, short for “error-disabled”. Ask SW1 whether it has any.
+Check whether SW1 shut any port off automatically.
 
 On SW1:
 
@@ -46,17 +65,31 @@ On SW1:
 show interfaces status err-disabled
 ```
 
+### How it works
+
+(`show interfaces status` is explained in “My desk connection is stuck at an old speed”.)
+
+- Adding `err-disabled` filters the list to ports the switch turned off by itself, and adds a `Reason` column showing what triggered it.
+- (`err-disabled` itself is covered with port security in “My port stopped working when I plugged in a new laptop”.)
+
 ### What you should see
 
-Et0/1, short for Ethernet0/1, is in the list. It’s the port to DESK_SW, and the reason shown is “bpduguard”.
+Leaving out the empty `Err-disabled Vlans` column and extra spaces so it fits:
+
+```text
+Port   Name     Status        Reason
+Et0/1  DESK_SW  err-disabled  bpduguard
+```
+
+`Et0/1` (short for `Ethernet0/1`, connected to `DESK_SW`) is `err-disabled`, and `Reason` says `bpduguard`.
 
 ### Why this matters
 
-Nobody typed a command to turn this port off, and the cable isn’t broken. The switch did it to protect the network, and it tells you why.
+Nobody typed a command to turn this port off, and the cable isn’t broken. SW1 shut the port down to protect the network, and tells you why.
 
 ## Find out why it happened
 
-Look at the settings of that port.
+Look at the running settings on `Ethernet0/1`.
 
 On SW1:
 
@@ -64,21 +97,36 @@ On SW1:
 show running-config interface Ethernet0/1
 ```
 
+### How it works
+
+(`show running-config interface` is explained in “Since I moved desks, nothing works”, and spanning tree and PortFast in “My PC takes ages to get online after I plug in”.)
+
+- **BPDUs** (Bridge Protocol Data Units) are small messages switches exchange to find loops and decide which ports forward or block. Regular PCs do not send BPDUs, so receiving one means a switch is plugged into the port.
+- **BPDU Guard** (`spanning-tree bpduguard enable`) is a safety feature often paired with PortFast on PC ports. If a BPDU arrives on that port, BPDU Guard puts it into `err-disabled` with reason `bpduguard` so an unexpected switch cannot cause a loop.
+
 ### What you should see
 
-Two lines that start with “spanning-tree”. One turns on PortFast and the other turns on BPDU Guard.
+Leaving out the header lines and `!`:
+
+```text
+interface Ethernet0/1
+ description DESK_SW
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end
+```
+
+`Ethernet0/1` still has `spanning-tree portfast` and `spanning-tree bpduguard enable`—settings meant for a single PC, not a switch.
 
 ### Why this matters
 
-A loop is a circle of cables between switches. Traffic can go round it again and again until the whole network stops working. Switches send each other small messages called BPDUs to find loops and block them. Regular PCs don’t normally send them.
-
-PortFast is for ports with a PC: the port works at once and skips the wait for the loop check. Skipping the check is safe only if no switch is connected. BPDU Guard makes sure of that: if a BPDU arrives, there must be a switch on the other end, so BPDU Guard turns the port off.
-
-That’s exactly what happened when DESK_SW was plugged in. BPDU Guard did its job.
+When `DESK_SW` was plugged in, it sent BPDUs toward SW1. BPDU Guard did its job and turned `Ethernet0/1` off.
 
 ## Set the port up for a switch
 
-IT approved DESK_SW, so this is no longer a port for a PC. Remove the two PC settings. Then type “shutdown” and “no shutdown”. The port is already off, but an err-disabled port only comes back after you reset it with those two commands.
+IT approved `DESK_SW`, so `Ethernet0/1` is no longer a PC port. Remove both settings and restart the port.
 
 On SW1:
 
@@ -92,19 +140,32 @@ no shutdown
 end
 ```
 
+### How it works
+
+(Configuration levels, `no`, and `end` are explained in “I can’t reach the shared folder on the other side”, and `shutdown` and `no shutdown` in “My PC takes ages to get online after I plug in”.)
+
+- Removing BPDU Guard and PortFast alone does not bring an `err-disabled` port back up. `shutdown` followed by `no shutdown` resets it.
+
 ### What you should see
 
-The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A few seconds later, lines that start with % say that Ethernet0/1 came back up. That’s what you asked for.
+```text
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/1
+SW1(config-if)#no spanning-tree bpduguard enable
+SW1(config-if)#no spanning-tree portfast
+SW1(config-if)#shutdown
+SW1(config-if)#no shutdown
+SW1(config-if)#end
+```
 
 ### Why this matters
 
-If you only turned the port off and on, the next BPDU would turn it off again almost at once. Fix the reason first, then bring the port back.
-
-In your own job, check that a switch is approved before you do this. If it isn’t, unplug it and leave BPDU Guard on.
+If you only bounced the port, the next BPDU from `DESK_SW` would shut it right back off. Fix the cause first, then reset the port. In your own job, check that a switch is approved before doing this—if not, unplug it and leave BPDU Guard on.
 
 ## Check that the port stays on
 
-Ask SW1 for its err-disabled ports again.
+Wait about 45 seconds, then check `show interfaces status err-disabled` again.
 
 On SW1:
 
@@ -114,15 +175,17 @@ show interfaces status err-disabled
 
 ### What you should see
 
-No list at all, only the prompt. That’s good: no port is err-disabled any more.
+During the wait, `%SYS-5-CONFIG_I`, `%LINK-3-UPDOWN` (to `up`), and `%LINEPROTO-5-UPDOWN` (to `up`) appear on their own.
+
+Then `show interfaces status err-disabled` prints nothing at all—only the `SW1#` prompt returns. That means no port is `err-disabled`.
 
 ### Why this matters
 
-DESK_SW is still connected, but BPDU Guard no longer watches this port. BPDUs are now allowed, so the port stays on.
+`DESK_SW` is still plugged in, yet the port stays up because BPDU Guard is no longer watching it. Waiting about 45 seconds also gives spanning tree time to finish checking the link without PortFast.
 
 ## Prove that it’s fixed
 
-Wait about 45 seconds. Without PortFast, the port checks for loops before it carries traffic. Once that wait is up, run your first test again.
+Run the same ping you started with from PC1 to its gateway (`192.168.10.1`).
 
 On PC1:
 
@@ -132,8 +195,20 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-Four replies and 0% packet loss. If there are none yet, wait a little and try again.
+```text
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.448 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.922 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.743 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.800 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.743/2.228/3.448 ms
+```
+
+All four replies return with `0% packet loss`.
 
 ### Why this matters
 
-The user cares that their PC works. This tests the whole path, from PC1 through both switches to the router.
+The user cares that their PC works. This ping tests the whole path from PC1 through `DESK_SW` and SW1 to R1.

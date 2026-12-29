@@ -1,0 +1,13 @@
+== Read the logging settings
+EDGE> show logging
+EDGE> show running-config | include logging
+== Listen on the log server
+COLLECTOR> timeout 60 nc -u -l -p 514 > /tmp/syslog.txt &
+== Send everything except debugging
+EDGE> configure terminal
+EDGE> logging trap informational
+EDGE> end
+wait 65
+== Prove that it's fixed
+COLLECTOR> cat /tmp/syslog.txt
+EDGE> show logging

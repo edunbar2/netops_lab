@@ -1,0 +1,18 @@
+== See the problem for yourself
+USER> ping -c 4 198.51.100.100
+== Check what DHCP told USER
+USER> ip route
+USER> ping -c 4 192.168.50.1
+== Read the pool on EDGE
+EDGE> show running-config | section ip dhcp pool
+EDGE> show ip interface brief
+== Give the pool the right router
+EDGE> configure terminal
+EDGE> ip dhcp pool USERS
+EDGE> default-router 192.168.50.1
+EDGE> end
+USER> udhcpc -i eth0 -n -q
+wait 10
+== Prove that it's fixed
+USER> ip route
+USER> ping -c 4 198.51.100.100

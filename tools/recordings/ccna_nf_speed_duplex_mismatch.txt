@@ -1,0 +1,18 @@
+== See that the PC still gets through
+PC1> ping -c 4 192.168.10.1
+== Compare the two PC ports
+SW1> show interfaces status
+SW1> show running-config interface Gi0/1
+SW1> show running-config interface Gi0/2
+== Let the port negotiate again
+SW1> configure terminal
+SW1> interface Gi0/1
+SW1> no speed
+SW1> no duplex
+SW1> negotiation auto
+SW1> end
+wait 45
+== Prove that it's fixed
+SW1> show interfaces status
+SW1> show interfaces Gi0/1
+PC1> ping -c 4 192.168.10.1

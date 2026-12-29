@@ -1,0 +1,2 @@
+== Read the task note
+AUTO_WS> cat /root/ccna/api/rest_task.txt

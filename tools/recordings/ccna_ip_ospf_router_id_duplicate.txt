@@ -1,0 +1,18 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.30.100
+== Find the missing neighbor
+R2> show ip ospf neighbor
+== Compare the router IDs
+R1> show ip ospf | include with ID
+R2> show ip ospf | include with ID
+R3> show ip ospf | include with ID
+R3> show running-config | section router ospf
+== Give R3 its own ID
+R3> configure terminal
+R3> router ospf 1
+R3> router-id 3.3.3.3
+R3> end
+wait 90
+== Prove that it's fixed
+R2> show ip ospf neighbor
+PC1> ping -c 4 192.168.30.100

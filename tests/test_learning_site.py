@@ -32,7 +32,8 @@ from support.fake_gns3 import FakeGns3Server
 from support.simulated_devices import simulated_consoles
 
 LAB = "ccna_na_access_vlan_wrong"
-UNWRITTEN_LAB = "ccna_na_portfast_missing"
+# Held for CCNA v2.0, so it gets no written steps in this release.
+UNWRITTEN_LAB = "ccna_wifi_guest_isolation_requirement"
 CHECKED_LAB = "ccna_nf_interface_shutdown"
 ANSWER = "switchport access vlan 10"
 SITE = "http://localhost"

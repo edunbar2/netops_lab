@@ -1,0 +1,15 @@
+== See the problem for yourself
+PC1> udhcpc -i eth0 -n -q
+== Check the snooping settings
+SW1> show ip dhcp snooping
+SW1> show running-config interface Gi0/0
+== Trust the port to the server
+SW1> configure terminal
+SW1> interface Gi0/0
+SW1> ip dhcp snooping trust
+SW1> end
+wait 10
+== Prove that it's fixed
+PC1> udhcpc -i eth0 -n -q
+PC2> udhcpc -i eth0 -n -q
+SW1> show ip dhcp snooping binding

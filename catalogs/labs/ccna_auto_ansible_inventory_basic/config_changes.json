@@ -3,8 +3,8 @@
     {
       "device": "AUTO_WS",
       "action": "set",
-      "path": "vars.inventory_py",
-      "value": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\nobj=json.loads(Path('/root/ccna/api/device.json').read_text())\nprint(f\"{obj['hostname']} ansible_host={obj['mgmt_ip']}\")\n"
+      "path": "vars.inventory_sh",
+      "value": "#!/bin/sh\n# Prints one inventory line from the device data.\ndata=/root/ccna/api/device.json\nget() {\n  value=$(sed -n \"s/.*\\\"$1\\\": *\\\"\\([^\\\"]*\\)\\\".*/\\1/p\" \"$data\" | head -n 1)\n  if [ -z \"$value\" ]; then\n    echo \"error: no field $1 in $data\" >&2\n    exit 1\n  fi\n  echo \"$value\"\n}\nname=$(get hostname) || exit 1\naddress=$(get mgmt_ip) || exit 1\necho \"$name ansible_host=$address\"\n"
     }
   ]
 }

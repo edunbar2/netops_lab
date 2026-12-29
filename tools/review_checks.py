@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Set, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from netops_labs.catalog.checks_file import is_shown  # noqa: E402
 from netops_labs.catalog.loader import load_catalog  # noqa: E402
+from netops_labs.consoles.asa import is_asa, management_path  # noqa: E402
 from netops_labs.consoles.cisco import should_push_node  # noqa: E402
 from netops_labs.consoles.ios_config import GLOBAL, Config, enter_line, forbids, read_config  # noqa: E402
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs  # noqa: E402
@@ -38,6 +39,8 @@ PATTERNS_ON_ROUTERS = {r"Success rate is [1-9]", r"Success rate is 0 percent"}
 PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 # Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
 PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
+# No command shows which method list a line uses, so only the configuration can answer that.
+ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| section (?:aaa|line vty)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.
@@ -127,6 +130,9 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
     start_texts, finished_texts = render_start_and_finish(environment, topology, lab, HOST_TYPE)
     routers = {name for name, node in nodes.items() if should_push_node(node)}
     rocky = {name for name, node in nodes.items() if node["template"] == "rocky9"}
+    # An ASAv is not pushed to, but its configuration can be compared like a router's.
+    firewalls = {name for name, node in nodes.items() if is_asa(node)}
+    routers |= firewalls
     start = {name: read_config(start_texts[name]) for name in routers}
     finished = {name: read_config(finished_texts[name]) for name in routers}
     mistakes: List[str] = []
@@ -164,6 +170,13 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
         if start_texts[name] != finished_texts[name] and name not in solved_devices:
             mistakes.append(f"{name} differs between the start and the finished lab, but no solution is typed on it")
 
+    for name in sorted(firewalls & {part["device"] for part in checks["solution"]}):
+        if not management_path(name, topology):
+            mistakes.append(f"no router next to {name} can reach its command line to type the solution")
+    for number, check in enumerate(checks["checks"], start=1):
+        if check["device"] in firewalls:
+            mistakes.append(f"check {number}: Check My Work can't ask an ASAv. Ask a router or a computer")
+
     addresses = known_addresses([*start_texts.values(), *finished_texts.values()])
     for number, check in enumerate(checks["checks"], start=1):
         mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses)]
@@ -189,7 +202,7 @@ def _ipv6(text: str) -> str:
 
 def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str]) -> List[str]:
     problems = []
-    if "show run" in check["command"]:
+    if "show run" in check["command"] and not ONLY_IN_THE_CONFIG.match(check["command"]):
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
     ping = PING.match(check["command"])
     if not ping:

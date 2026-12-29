@@ -1,0 +1,101 @@
+ccna_sec_dhcp_snooping_trust_easy
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_sec_dhcp_snooping_trust_easy_eef1469f
+Devices: R1 is iol3, SW1 is iosvl2, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # udhcpc -i eth0 -n -q
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc failed to get a DHCP lease
+udhcpc: no lease, failing
+[took 16 seconds]
+
+======================================================================
+Check the snooping settings
+======================================================================
+
+----- SW1 console -----
+SW1#show ip dhcp snooping
+Switch DHCP snooping is enabled
+Switch DHCP gleaning is disabled
+DHCP snooping is configured on following VLANs:
+10
+DHCP snooping is operational on following VLANs:
+10
+DHCP snooping is configured on the following L3 Interfaces:
+
+Insertion of option 82 is disabled
+   circuit-id default format: vlan-mod-port
+   remote-id: 0cb2.1ae4.0000 (MAC)
+Option 82 on untrusted port is not allowed
+Verification of hwaddr field is enabled
+Verification of giaddr field is enabled
+DHCP snooping trust/rate is configured on the following Interfaces:
+
+Interface                  Trusted    Allow option    Rate limit (pps)
+-----------------------    -------    ------------    ----------------   
+*Dec 29 12:37:39.594: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verification
+SW1#show running-config interface Gi0/0
+Building configuration...
+
+Current configuration : 124 bytes
+!
+interface GigabitEthernet0/0
+ description to R1
+ switchport access vlan 10
+ switchport mode access
+ negotiation auto
+end
+
+======================================================================
+Trust the port to the server
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Gi0/0
+SW1(config-if)#ip dhcp snooping trust
+SW1(config-if)#end
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PC1 console -----
+/ # udhcpc -i eth0 -n -q
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.10.21, server 192.168.10.1
+udhcpc: lease of 192.168.10.21 obtained from 192.168.10.1, lease time 86400
+
+----- PC2 console -----
+/ # udhcpc -i eth0 -n -q
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.10.22, server 192.168.10.1
+udhcpc: lease of 192.168.10.22 obtained from 192.168.10.1, lease time 86400
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 12:37:46.674: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
+SW1#show ip dhcp snooping binding
+MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface
+------------------  ---------------  ----------  -------------  ----  --------------------
+02:42:A1:4F:CC:00   192.168.10.22    86399       dhcp-snooping   10    GigabitEthernet0/2
+02:42:32:0B:DF:00   192.168.10.21    86395       dhcp-snooping   10    GigabitEthernet0/1
+Total number of bindings: 2

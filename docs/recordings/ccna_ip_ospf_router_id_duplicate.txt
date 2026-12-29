@@ -1,0 +1,89 @@
+ccna_ip_ospf_router_id_duplicate
+Recorded 2026-12-29 from commit a5d185c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_ospf_router_id_duplicate_f96183c8
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, PC1 is alpine, PC3 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.30.100
+PING 192.168.30.100 (192.168.30.100): 56 data bytes
+
+--- 192.168.30.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find the missing neighbor
+======================================================================
+
+----- R2 console -----
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           1   FULL/BDR        00:00:37    10.0.12.1       Ethernet0/0
+
+======================================================================
+Compare the router IDs
+======================================================================
+
+----- R1 console -----
+R1#show ip ospf | include with ID
+ Routing Process "ospf 1" with ID 1.1.1.1
+
+----- R2 console -----
+R2#show ip ospf | include with ID
+ Routing Process "ospf 1" with ID 2.2.2.2
+
+----- R3 console -----
+R3#show ip ospf | include with ID
+ Routing Process "ospf 1" with ID 2.2.2.2
+R3#show running-config | section router ospf
+router ospf 1
+ router-id 2.2.2.2
+ network 10.0.23.0 0.0.0.3 area 0
+ network 192.168.30.0 0.0.0.255 area 0
+
+======================================================================
+Give R3 its own ID
+======================================================================
+
+----- R3 console -----
+R3#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#router ospf 1
+R3(config-router)#router-id 3.3.3.3
+R3(config-router)#end
+*Dec 29 12:22:07.780: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-1 they will be reset.
+
+[waited 90 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2 console -----
+[appeared by itself]
+*Dec 29 12:22:11.284: %OSPF-5-ADJCHG: Process 1, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+R2#
+[end of what appeared by itself]
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/BDR        00:00:33    10.0.23.2       Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:35    10.0.12.1       Ethernet0/0
+
+----- PC1 console -----
+/ # ping -c 4 192.168.30.100
+PING 192.168.30.100 (192.168.30.100): 56 data bytes
+64 bytes from 192.168.30.100: seq=0 ttl=61 time=2.881 ms
+64 bytes from 192.168.30.100: seq=1 ttl=61 time=2.635 ms
+64 bytes from 192.168.30.100: seq=2 ttl=61 time=2.909 ms
+64 bytes from 192.168.30.100: seq=3 ttl=61 time=3.324 ms
+
+--- 192.168.30.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.635/2.937/3.324 ms

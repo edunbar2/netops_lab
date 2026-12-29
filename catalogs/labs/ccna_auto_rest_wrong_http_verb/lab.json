@@ -19,8 +19,7 @@
     }
   ],
   "verification": [
-    "cat /root/ccna/api/rest_task.txt",
-    "python3 /root/ccna/scripts/read_inventory.py"
+    "cat /root/ccna/api/rest_task.txt"
   ],
   "requirements": [],
   "hints": [
@@ -37,8 +36,7 @@
     "root_cause": "The task notes suggest POST for a read operation.",
     "fix_summary": "Use GET for read operations.",
     "verification": [
-      "cat /root/ccna/api/rest_task.txt",
-      "python3 /root/ccna/scripts/read_inventory.py"
+      "cat /root/ccna/api/rest_task.txt"
     ]
   },
   "qa_status": "reviewed",

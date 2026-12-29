@@ -1,0 +1,4 @@
+== Read the device data
+AUTO_WS> cat /root/ccna/api/device.json
+== Check that it is valid JSON
+AUTO_WS> python3 -m json.tool /root/ccna/api/device.json

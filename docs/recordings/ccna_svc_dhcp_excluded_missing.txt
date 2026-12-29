@@ -1,0 +1,81 @@
+ccna_svc_dhcp_excluded_missing
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_dhcp_excluded_missing_25410d6c
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See which address USER got
+======================================================================
+
+----- USER console -----
+/ # ip addr show eth0
+367: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:a1:8c:73:00 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.50.2/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:a1ff:fe8c:7300/64 scope link 
+       valid_lft forever preferred_lft forever
+
+======================================================================
+Look at what EDGE may give away
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | section dhcp
+ip dhcp pool USERS
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.1 
+ dns-server 1.1.1.1 
+EDGE#show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address      Client-ID/ 		Lease expiration 	Type       State      Interface
+		Hardware address/
+		User name
+192.168.50.2    0102.42a1.8c73.00       Dec 30 2026 12:35 PM    Automatic  Active     Ethernet0/0
+
+======================================================================
+Keep the reserved addresses out
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#ip dhcp excluded-address 192.168.50.1 192.168.50.20
+EDGE(config)#end
+EDGE#clear ip dhcp binding *
+*Dec 29 12:36:40.028: %SYS-5-CONFIG_I: Configured from console by console
+
+======================================================================
+Ask for a new address
+======================================================================
+
+----- USER console -----
+/ # udhcpc -i eth0 -n -q
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.50.21, server 192.168.50.1
+udhcpc: lease of 192.168.50.21 obtained from 192.168.50.1, lease time 86400
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- USER console -----
+/ # ip addr show eth0
+367: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:a1:8c:73:00 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.50.21/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:a1ff:fe8c:7300/64 scope link 
+       valid_lft forever preferred_lft forever
+
+----- EDGE console -----
+EDGE#show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address      Client-ID/ 		Lease expiration 	Type       State      Interface
+		Hardware address/
+		User name
+192.168.50.21   0102.42a1.8c73.00       Dec 30 2026 12:36 PM    Automatic  Active     Ethernet0/0

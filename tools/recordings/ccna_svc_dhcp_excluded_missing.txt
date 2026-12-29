@@ -1,0 +1,16 @@
+== See which address USER got
+USER> ip addr show eth0
+== Look at what EDGE may give away
+EDGE> show running-config | section dhcp
+EDGE> show ip dhcp binding
+== Keep the reserved addresses out
+EDGE> configure terminal
+EDGE> ip dhcp excluded-address 192.168.50.1 192.168.50.20
+EDGE> end
+EDGE> clear ip dhcp binding *
+== Ask for a new address
+USER> udhcpc -i eth0 -n -q
+wait 10
+== Prove that it's fixed
+USER> ip addr show eth0
+EDGE> show ip dhcp binding

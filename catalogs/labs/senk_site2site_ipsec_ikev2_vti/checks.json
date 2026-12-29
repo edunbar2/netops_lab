@@ -1,0 +1,174 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPB_EDGE1",
+      "command": "show running-config | include hostname|interface",
+      "lacks": "interface Tunnel0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "COMPB_EDGE1 reaches BRANCH2 at 198.51.100.14",
+      "device": "COMPB_EDGE1",
+      "command": "ping 198.51.100.14",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "B_PC1 reaches its gateway 10.20.20.1",
+      "device": "B_PC1",
+      "command": "ping -c 4 10.20.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "COMPB_EDGE1 reaches the tunnel address 172.16.0.2",
+      "device": "COMPB_EDGE1",
+      "command": "ping 172.16.0.2",
+      "shows": "Success rate is [1-9]"
+    },
+    {
+      "title": "B_PC1 reaches BR2_PC at 10.32.32.101",
+      "device": "B_PC1",
+      "command": "ping -c 4 10.32.32.101",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "COMPB_EDGE1 has a ready IKEv2 security association",
+      "device": "COMPB_EDGE1",
+      "command": "show crypto ikev2 sa",
+      "shows": "READY"
+    },
+    {
+      "title": "COMPB_EDGE1 has encrypted packets on the tunnel",
+      "device": "COMPB_EDGE1",
+      "command": "show crypto ipsec sa",
+      "shows": "#pkts encaps: [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPB_EDGE1",
+      "commands": [
+        "configure terminal",
+        "crypto ikev2 proposal LAB-PROPOSAL",
+        "encryption aes-cbc-256",
+        "integrity sha256",
+        "group 14",
+        "exit",
+        "crypto ikev2 policy LAB-POLICY",
+        "proposal LAB-PROPOSAL",
+        "exit",
+        "crypto ikev2 keyring LAB-KEYRING",
+        "peer BRANCH2",
+        "address 198.51.100.14",
+        "pre-shared-key LAB-ONLY-PSK",
+        "exit",
+        "exit",
+        "crypto ikev2 profile LAB-IKEV2",
+        "match identity remote address 198.51.100.14 255.255.255.255",
+        "identity local address 198.51.100.10",
+        "authentication remote pre-share",
+        "authentication local pre-share",
+        "keyring local LAB-KEYRING",
+        "end"
+      ]
+    },
+    {
+      "device": "BRANCH2",
+      "commands": [
+        "configure terminal",
+        "crypto ikev2 proposal LAB-PROPOSAL",
+        "encryption aes-cbc-256",
+        "integrity sha256",
+        "group 14",
+        "exit",
+        "crypto ikev2 policy LAB-POLICY",
+        "proposal LAB-PROPOSAL",
+        "exit",
+        "crypto ikev2 keyring LAB-KEYRING",
+        "peer COMPB",
+        "address 198.51.100.10",
+        "pre-shared-key LAB-ONLY-PSK",
+        "exit",
+        "exit",
+        "crypto ikev2 profile LAB-IKEV2",
+        "match identity remote address 198.51.100.10 255.255.255.255",
+        "identity local address 198.51.100.14",
+        "authentication remote pre-share",
+        "authentication local pre-share",
+        "keyring local LAB-KEYRING",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "commands": [
+        "configure terminal",
+        "crypto ipsec transform-set LAB-TS esp-aes 256 esp-sha256-hmac",
+        "mode tunnel",
+        "exit",
+        "crypto ipsec profile LAB-IPSEC",
+        "set transform-set LAB-TS",
+        "set ikev2-profile LAB-IKEV2",
+        "end"
+      ]
+    },
+    {
+      "device": "BRANCH2",
+      "commands": [
+        "configure terminal",
+        "crypto ipsec transform-set LAB-TS esp-aes 256 esp-sha256-hmac",
+        "mode tunnel",
+        "exit",
+        "crypto ipsec profile LAB-IPSEC",
+        "set transform-set LAB-TS",
+        "set ikev2-profile LAB-IKEV2",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "commands": [
+        "configure terminal",
+        "interface Tunnel0",
+        "ip address 172.16.0.1 255.255.255.252",
+        "tunnel source Ethernet0/0",
+        "tunnel mode ipsec ipv4",
+        "tunnel destination 198.51.100.14",
+        "tunnel protection ipsec profile LAB-IPSEC",
+        "end"
+      ]
+    },
+    {
+      "device": "BRANCH2",
+      "commands": [
+        "configure terminal",
+        "interface Tunnel0",
+        "ip address 172.16.0.2 255.255.255.252",
+        "tunnel source Ethernet0/0",
+        "tunnel mode ipsec ipv4",
+        "tunnel destination 198.51.100.10",
+        "tunnel protection ipsec profile LAB-IPSEC",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPB_EDGE1",
+      "commands": [
+        "configure terminal",
+        "ip route 10.32.32.0 255.255.255.0 Tunnel0",
+        "end"
+      ]
+    },
+    {
+      "device": "BRANCH2",
+      "commands": [
+        "configure terminal",
+        "ip route 10.20.20.0 255.255.255.0 Tunnel0",
+        "end"
+      ]
+    }
+  ]
+}

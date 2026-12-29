@@ -71,8 +71,8 @@
     "create_mode": "direct_vpcs"
   },
   "alpine": {
-    "name": "Alpine Linux",
-    "template_id": "2790a9f9-ec0a-45d8-ac69-5f7fac4b696e",
+    "name": "Alpine Linux Python",
+    "template_id": "5f64a04c-f9b8-46ac-830d-2e770a90ff95",
     "template_type": "docker",
     "category": "guest",
     "compute_id": "local",

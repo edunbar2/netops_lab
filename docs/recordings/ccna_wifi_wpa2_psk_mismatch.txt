@@ -1,7 +1,7 @@
 ccna_wifi_wpa2_psk_mismatch
-Recorded 2026-12-29 from commit 34caeb3
+Recorded 2026-12-29 from commit 802deed
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_wifi_wpa2_psk_mismatch_29f0884b
+project NetOpsLabsTrial_recording_ccna_wifi_wpa2_psk_mismatch_343eff27
 Devices: ANALYST_WS is alpine
 
 ======================================================================
@@ -17,6 +17,5 @@ Check the other notes
 ======================================================================
 
 ----- ANALYST_WS console -----
-/ # python3 /root/ccna/scripts/read_inventory.py
-/bin/sh: python3: not found
-[problem] ANALYST_WS did not understand `python3 /root/ccna/scripts/read_inventory.py`
+/ # cat /root/ccna/api/security_notes.txt
+Use SSH for management, disable unused ports, and apply least privilege to access control.

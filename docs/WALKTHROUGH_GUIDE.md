@@ -43,13 +43,20 @@ row says what that lab is to explain.
 | --- | --- |
 | `ccna_nf_wrong_default_gateway` | `ping` and `-c`; reading ping replies and loss; `ip addr show`; `ip route` and the default route; `show` commands; `show ip interface brief`; the `#` prompt |
 | `ccna_nf_wrong_subnet_mask` | what a subnet mask does; `ip addr del` and `add`; `ip route add default via`; `show ip interface` |
+| `ccna_ipv6_address_wrong_prefix` | `ip -6 addr show` and `ip -6 route`; `show ipv6 interface brief`; keeping `ipv6 ospf` on a port when its address changes |
 | `ccna_nf_interface_shutdown` | `traceroute`; `show interfaces` for one interface; up, down and administratively down; `show ip route`; `ping` from a router; configuration levels and their prompts; `interface`; `no` in front of a command; `end`; running and saved settings |
 | `ccna_nf_mac_table_learning` | MAC addresses and how a switch learns them; `show mac address-table dynamic`; VLANs, briefly; `show vlan brief`; `show running-config interface`; `switchport access vlan` |
 | `ccna_nf_ipv6_wrong_prefix` | `ping ipv6`; `show ipv6 interface brief`; `show ipv6 neighbors`; `ipv6 address`, and removing the wrong one first |
 | `ccna_nf_speed_duplex_mismatch` | speed, duplex and negotiation; `show interfaces status`; `no speed`, `no duplex`, `negotiation auto` |
+| `ccna_wifi_wpa2_psk_mismatch` | `cat`; WLAN, WPA2-PSK and AES |
 | `ccna_na_cdp_neighbor_discovery` | what CDP is; `show cdp neighbors` and its columns; `detail`; `show cdp`; `cdp run`; checking network documentation with CDP; `\|` and `include` |
 | `ccna_na_lldp_neighbor_discovery` | LLDP against CDP; `show lldp neighbors`; `lldp run` |
 | `ccna_na_portfast_missing` | spanning tree, briefly; the port states `BLK`, `LRN` and `FWD`; `shutdown` and `no shutdown`; PortFast and the `Edge` type |
+| `ccna_na_lacp_basic_mismatch` | EtherChannel and port-channels; LACP; `show etherchannel summary` and its flags; `channel-group` modes; `interface range` |
+| `ccna_na_intervlan_subinterface_missing` | trunks and 802.1Q tags; `show interfaces trunk`; router subinterfaces; `encapsulation dot1Q` |
+| `ccna_na_bpduguard_errdisable_easy` | `err-disabled`; `show interfaces status err-disabled`; BPDUs and BPDU Guard |
+| `ccna_na_native_vlan_easy` | the native VLAN; `no switchport trunk native vlan` |
+| `ccna_na_trunk_mode_missing` | access mode and trunk mode; `switchport trunk encapsulation`, `mode` and `allowed vlan` |
 | `ccna_na_voice_vlan_missing` | `show interfaces ... switchport`; voice VLANs; `switchport voice vlan` |
 | `ccna_ip_static_route_missing` | `ip route`; the `S` line and `[1/0]`; `!H` in `traceroute` |
 | `ccna_ip_default_route_missing` | “Gateway of last resort”; a default route on a router and `S*` |
@@ -61,7 +68,7 @@ row says what that lab is to explain.
 | `ccna_ip_ospf_router_id_duplicate` | the OSPF router ID; `router-id` |
 | `ccna_svc_dhcp_excluded_missing` | DHCP; excluded addresses; `show ip dhcp binding`; `clear ip dhcp binding *`; `udhcpc` |
 | `ccna_svc_ssh_transport_missing` | VTY lines; `show ip ssh`; `line vty 0 4`; `transport input ssh` |
-| `ccna_svc_syslog_wrong_host` | syslog; `show logging`; `logging host`; `nc`, `timeout`, `&` and `cat` |
+| `ccna_svc_syslog_wrong_host` | syslog; `show logging`; `logging host`; `nc`, `timeout` and `&` |
 | `ccna_svc_dhcp_pool_wrong_gateway` | DHCP pools and `default-router` |
 | `ccna_svc_nat_acl_wrong_source` | NAT, briefly; access lists for NAT; wildcard masks; `show access-lists`; `ip access-list standard` |
 | `ccna_svc_nat_inside_outside_swapped` | NAT, briefly; `ip nat inside` and `outside`; `show ip nat statistics` and `translations`; `exit` |
@@ -76,8 +83,10 @@ row says what that lab is to explain.
 | `ccna_sec_extended_acl_wrong_direction_easy` | extended access lists; `in` and `out`; `show ip interface`; `ip access-group`; `nc -vz -w 3` |
 | `ccna_sec_standard_acl_wrong_source` | standard access lists and the unwritten deny |
 | `ccna_sec_dhcp_snooping_trust_easy` | DHCP snooping, trusted ports and the binding table |
-| `ccna_sec_port_security_shutdown_easy` | port security; `err-disabled`; `show port-security` |
+| `ccna_sec_port_security_shutdown_easy` | port security; `show port-security` |
 | `ccna_sec_dai_without_snooping` | ARP; Dynamic ARP Inspection; `ip arp inspection trust` |
+| `ccna_auto_iac_config_drift` | desired and observed state; configuration drift |
+| `ccna_auto_ansible_inventory_basic` | Ansible inventories; `sh`; `sed -i` |
 | `ccna_auto_ai_ml_ops_interpretation` | anomaly detection against fixed rules |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not

@@ -42,16 +42,25 @@
       "passes_at_start": true
     },
     {
-      "title": "CLIENT reaches the server in VLAN 60",
-      "device": "CLIENT",
-      "command": "ping -c 4 10.150.60.20",
-      "shows": "[1-9]\\d* packets received"
+      "title": "The VLAN 60 gateway answers the server",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.60.1",
+      "shows": "[1-9]\\d* received",
+      "passes_at_start": true
     },
     {
-      "title": "CLIENT reaches the server in VLAN 70",
-      "device": "CLIENT",
-      "command": "ping -c 4 10.150.70.20",
-      "shows": "[1-9]\\d* packets received"
+      "title": "The VLAN 70 gateway answers the server",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.70.1",
+      "shows": "[1-9]\\d* received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The server reaches 10.150.170.1",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.170.1",
+      "shows": "[1-9]\\d* received",
+      "passes_at_start": true
     },
     {
       "title": "The server keeps its VLAN 60 address",
@@ -82,6 +91,30 @@
       "device": "RHEL9_SRV",
       "command": "ip route get 10.150.170.1",
       "shows": "via 10\\.150\\.70\\.1"
+    },
+    {
+      "title": "GW1 reaches the server in VLAN 60",
+      "device": "GW1",
+      "command": "ping 10.150.60.20",
+      "shows": "Success rate is [1-9]"
+    },
+    {
+      "title": "GW1 reaches the server in VLAN 70",
+      "device": "GW1",
+      "command": "ping 10.150.70.20",
+      "shows": "Success rate is [1-9]"
+    },
+    {
+      "title": "The server has a VLAN 60 interface up",
+      "device": "RHEL9_SRV",
+      "command": "ip -d link show type vlan",
+      "shows": "id 60"
+    },
+    {
+      "title": "The server has a VLAN 70 interface up",
+      "device": "RHEL9_SRV",
+      "command": "ip -d link show type vlan",
+      "shows": "id 70"
     }
   ],
   "solution": [

@@ -122,6 +122,9 @@ The ASAv firewall only shows its console on a VNC screen. GNS3 2.2 hands text co
 not screens, so the site connects to the screen's port on the GNS3 server itself and draws it with noVNC.
 The computer that runs the site must be able to reach those ports, as it already does for text consoles.
 
+Paste with Cmd+V on a Mac, or Ctrl+V elsewhere. The screen has no clipboard, so the site types the pasted
+text key by key, which takes a moment for a long block. Each line break presses Enter.
+
 The ASAv gets its configuration from a CD in its drive at the first start (see "The ASAv console" in the README). A router next to it then pings it, and the lab is built once it answers.
 
 ## Where things are

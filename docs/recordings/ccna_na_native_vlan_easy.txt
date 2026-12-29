@@ -1,0 +1,144 @@
+ccna_na_native_vlan_easy
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_native_vlan_easy_f7f26ccd
+Devices: R1 is iol3, SW1 is iol2_64, USER_PC is alpine, MGMT_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- MGMT_PC console -----
+/ # ping -c 4 192.168.99.1
+PING 192.168.99.1 (192.168.99.1): 56 data bytes
+
+--- 192.168.99.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Test a PC that works
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.642 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.149 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.383 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.104 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.104/1.569/2.642 ms
+
+======================================================================
+Check the ports on the switch
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status | include Port|Et0/
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/0        trunk to R1        connected    trunk        full   auto 10/100/1000BaseTX
+Et0/1        USER_PC            connected    10           full   auto 10/100/1000BaseTX
+Et0/2        MGMT_PC            connected    99           full   auto 10/100/1000BaseTX
+Et0/3        unused             disabled     1            full   auto 10/100/1000BaseTX
+
+======================================================================
+Look at the trunk
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      99
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,99
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,99
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          10,20,99
+
+======================================================================
+See what the router expects
+======================================================================
+
+----- R1 console -----
+R1#show running-config interface Ethernet0/0.99
+Building configuration...
+
+Current configuration : 127 bytes
+!
+interface Ethernet0/0.99
+ description VLAN 99 management
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+end
+
+======================================================================
+Undo the change on the trunk
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/0
+SW1(config-if)#no switchport trunk native vlan
+SW1(config-if)#end
+
+======================================================================
+Check the trunk again
+======================================================================
+
+[waited 40 seconds]
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 01:25:34.478: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
+SW1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      1
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,99
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,99
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          10,20,99
+
+======================================================================
+Prove that it’s fixed
+======================================================================
+
+----- MGMT_PC console -----
+/ # ping -c 4 192.168.99.1
+PING 192.168.99.1 (192.168.99.1): 56 data bytes
+64 bytes from 192.168.99.1: seq=0 ttl=255 time=2.194 ms
+64 bytes from 192.168.99.1: seq=1 ttl=255 time=1.674 ms
+64 bytes from 192.168.99.1: seq=2 ttl=255 time=1.699 ms
+64 bytes from 192.168.99.1: seq=3 ttl=255 time=1.608 ms
+
+--- 192.168.99.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.608/1.793/2.194 ms
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.780 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.284 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.314 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.352 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.284/1.432/1.780 ms

@@ -1,0 +1,191 @@
+ccna_ip_ospf_passive_wrong_link
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_ospf_passive_wrong_link_0adf22a7
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, PC1 is alpine, PC3 is alpine
+
+[waited 40 seconds]
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.30.100
+PING 192.168.30.100 (192.168.30.100): 56 data bytes
+
+--- 192.168.30.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look for neighbors
+======================================================================
+
+----- R2 console -----
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           1   FULL/BDR        00:00:36    10.0.12.1       Ethernet0/0
+
+----- R3 console -----
+R3#show ip ospf neighbor
+
+======================================================================
+Look at R2's interfaces in OSPF
+======================================================================
+
+----- R2 console -----
+R2#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/1        1     0               10.0.23.1/30       10    DR    0/0
+Et0/0        1     0               10.0.12.2/30       10    DR    1/1
+R2#show ip ospf interface Ethernet0/1
+Ethernet0/1 is up, line protocol is up 
+  Internet Address 10.0.23.1/30, Interface ID 3, Area 0
+  Attached via Network Statement
+  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           10        no          no            Base
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 2.2.2.2, Interface address 10.0.23.1
+  No backup designated router on this network
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    oob-resync timeout 40
+    No Hellos (Passive interface) 
+  Supports Link-local Signaling (LLS)
+  Cisco NSF helper support enabled
+  IETF NSF helper support enabled
+  Can be protected by per-prefix Loop-Free FastReroute
+  Can be used for per-prefix Loop-Free FastReroute repair paths
+  Not Protected by per-prefix TI-LFA
+  Index 1/2/2, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 0, maximum is 0
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 0, Adjacent neighbor count is 0 
+  Suppress hello for 0 neighbor(s)
+R2#show ip protocols
+*** IP Routing is NSF aware ***
+
+Routing Protocol is "application"
+  Sending updates every 0 seconds
+  Invalid after 0 seconds, hold down 0, flushed after 0
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Maximum path: 32
+  Routing for Networks:
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+  Distance: (default is 4)
+
+Routing Protocol is "ospf 1"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 2.2.2.2
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.0.12.0 0.0.0.3 area 0
+    10.0.23.0 0.0.0.3 area 0
+  Passive Interface(s):
+    Ethernet0/1
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    1.1.1.1              110      00:01:33
+  Distance: (default is 110)
+R2#show running-config | section router ospf
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface Ethernet0/1
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+
+======================================================================
+Let OSPF speak on the link again
+======================================================================
+
+----- R2 console -----
+R2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)#router ospf 1
+R2(config-router)#no passive-interface Ethernet0/1
+R2(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2 console -----
+[appeared by itself]
+*Dec 29 01:21:26.775: %SYS-5-CONFIG_I: Configured from console by console
+R2#
+*Dec 29 01:21:32.015: %OSPF-5-ADJCHG: Process 1, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+R2#
+[end of what appeared by itself]
+R2#show ip ospf interface Ethernet0/1
+Ethernet0/1 is up, line protocol is up 
+  Internet Address 10.0.23.1/30, Interface ID 3, Area 0
+  Attached via Network Statement
+  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           10        no          no            Base
+  Transmit Delay is 1 sec, State BDR, Priority 1
+  Designated Router (ID) 3.3.3.3, Interface address 10.0.23.2
+  Backup Designated router (ID) 2.2.2.2, Interface address 10.0.23.1
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    oob-resync timeout 40
+    Hello due in 00:00:04
+  Supports Link-local Signaling (LLS)
+  Cisco NSF helper support enabled
+  IETF NSF helper support enabled
+  Can be protected by per-prefix Loop-Free FastReroute
+  Can be used for per-prefix Loop-Free FastReroute repair paths
+  Not Protected by per-prefix TI-LFA
+  Index 1/2/2, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 1
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1 
+    Adjacent with neighbor 3.3.3.3  (Designated Router)
+  Suppress hello for 0 neighbor(s)
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/DR         00:00:30    10.0.23.2       Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:39    10.0.12.1       Ethernet0/0
+
+----- R1 console -----
+R1#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+O        10.0.23.0/30 [110/20] via 10.0.12.2, 00:01:01, Ethernet0/0
+O     192.168.30.0/24 [110/30] via 10.0.12.2, 00:00:56, Ethernet0/0
+
+----- PC1 console -----
+/ # ping -c 4 192.168.30.100
+PING 192.168.30.100 (192.168.30.100): 56 data bytes
+64 bytes from 192.168.30.100: seq=0 ttl=61 time=3.587 ms
+64 bytes from 192.168.30.100: seq=1 ttl=61 time=3.351 ms
+64 bytes from 192.168.30.100: seq=2 ttl=61 time=3.643 ms
+64 bytes from 192.168.30.100: seq=3 ttl=61 time=3.555 ms
+
+--- 192.168.30.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.351/3.534/3.643 ms

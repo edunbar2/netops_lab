@@ -1,0 +1,244 @@
+ccna_ip_ipv6_static_route_missing
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_ipv6_static_route_missing_d5c2f637
+Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Check that IPv4 works
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.20.100
+PING 192.168.20.100 (192.168.20.100): 56 data bytes
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.688 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.829 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.823 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.822 ms
+
+--- 192.168.20.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.688/2.790/2.829 ms
+
+======================================================================
+See the IPv6 problem
+======================================================================
+
+----- R1 console -----
+R1#ping ipv6 2001:db8:20::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:20::1, timeout is 2 seconds:
+
+% No valid route for destination
+Success rate is 0 percent (0/1)
+
+======================================================================
+Look at the router's IPv6 addresses and routes
+======================================================================
+
+----- R1 console -----
+R1#show ipv6 interface brief
+Ethernet0/0            [up/up]
+    FE80::A8BB:CCFF:FE00:500
+    2001:DB8:12::1
+Ethernet0/1            [up/up]
+    FE80::A8BB:CCFF:FE00:510
+    2001:DB8:10::1
+Ethernet0/2            [administratively down/down]
+    unassigned
+Ethernet0/3            [administratively down/down]
+    unassigned
+Ethernet1/0            [administratively down/down]
+    unassigned
+Ethernet1/1            [administratively down/down]
+    unassigned
+Ethernet1/2            [administratively down/down]
+    unassigned
+Ethernet1/3            [administratively down/down]
+    unassigned
+Ethernet2/0            [administratively down/down]
+    unassigned
+Ethernet2/1            [administratively down/down]
+    unassigned
+Ethernet2/2            [administratively down/down]
+    unassigned
+Ethernet2/3            [administratively down/down]
+    unassigned
+Ethernet3/0            [administratively down/down]
+    unassigned
+Ethernet3/1            [administratively down/down]
+    unassigned
+Ethernet3/2            [administratively down/down]
+    unassigned
+Ethernet3/3            [administratively down/down]
+    unassigned
+Ethernet4/0            [administratively down/down]
+    unassigned
+Ethernet4/1            [administratively down/down]
+    unassigned
+Ethernet4/2            [administratively down/down]
+    unassigned
+Ethernet4/3            [administratively down/down]
+    unassigned
+Ethernet5/0            [administratively down/down]
+    unassigned
+Ethernet5/1            [administratively down/down]
+    unassigned
+Ethernet5/2            [administratively down/down]
+    unassigned
+Ethernet5/3            [administratively down/down]
+    unassigned
+Ethernet6/0            [administratively down/down]
+    unassigned
+Ethernet6/1            [administratively down/down]
+    unassigned
+Ethernet6/2            [administratively down/down]
+    unassigned
+Ethernet6/3            [administratively down/down]
+    unassigned
+Ethernet7/0            [administratively down/down]
+    unassigned
+Ethernet7/1            [administratively down/down]
+    unassigned
+Ethernet7/2            [administratively down/down]
+    unassigned
+Ethernet7/3            [administratively down/down]
+    unassigned
+Serial8/0              [administratively down/down]
+    unassigned
+Serial8/1              [administratively down/down]
+    unassigned
+Serial8/2              [administratively down/down]
+    unassigned
+Serial8/3              [administratively down/down]
+    unassigned
+Serial9/0              [administratively down/down]
+    unassigned
+Serial9/1              [administratively down/down]
+    unassigned
+Serial9/2              [administratively down/down]
+    unassigned
+Serial9/3              [administratively down/down]
+    unassigned
+Loopback0              [up/up]
+    FE80::A8BB:CCFF:FE00:500
+    2001:DB8:1::1
+R1#show ipv6 route
+IPv6 Routing Table - default - 6 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+LC  2001:DB8:1::1/128 [0/0]
+     via Loopback0, receive
+C   2001:DB8:10::/64 [0/0]
+     via Ethernet0/1, directly connected
+L   2001:DB8:10::1/128 [0/0]
+     via Ethernet0/1, receive
+C   2001:DB8:12::/64 [0/0]
+     via Ethernet0/0, directly connected
+L   2001:DB8:12::1/128 [0/0]
+     via Ethernet0/0, receive
+L   FF00::/8 [0/0]
+     via Null0, receive
+
+----- R2 console -----
+R2#show ipv6 route
+IPv6 Routing Table - default - 7 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+LC  2001:DB8:2::2/128 [0/0]
+     via Loopback0, receive
+S   2001:DB8:10::/64 [1/0]
+     via 2001:DB8:12::1
+C   2001:DB8:12::/64 [0/0]
+     via Ethernet0/0, directly connected
+L   2001:DB8:12::2/128 [0/0]
+     via Ethernet0/0, receive
+C   2001:DB8:20::/64 [0/0]
+     via Ethernet0/1, directly connected
+L   2001:DB8:20::1/128 [0/0]
+     via Ethernet0/1, receive
+L   FF00::/8 [0/0]
+     via Null0, receive
+
+----- R1 console -----
+R1#ping ipv6 2001:db8:12::2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:12::2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/6 ms
+
+======================================================================
+Add the missing route
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#ipv6 route 2001:db8:20::/64 2001:db8:12::2
+R1(config)#end
+R1#show ipv6 route
+IPv6 Routing Table - default - 7 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+LC  2001:DB8:1::1/128 [0/0]
+     via Loopback0, receive
+C   2001:DB8:10::/64 [0/0]
+     via Ethernet0/1, directly connected
+L   2001:DB8:10::1/128 [0/0]
+     via Ethernet0/1, receive
+C   2001:DB8:12::/64 [0/0]
+     via Ethernet0/0, directly connected
+L   2001:DB8:12::1/128 [0/0]
+     via Ethernet0/0, receive
+S   2001:DB8:20::/64 [1/0]
+     via 2001:DB8:12::2
+L   FF00::/8 [0/0]
+     via Null0, receive
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 29 01:20:28.970: %SYS-5-CONFIG_I: Configured from console by console
+R1#
+[end of what appeared by itself]
+R1#ping ipv6 2001:db8:20::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:20::1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+R1#ping ipv6 2001:db8:20::1 source Ethernet0/1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:20::1, timeout is 2 seconds:
+Packet sent with a source address of 2001:DB8:10::1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms

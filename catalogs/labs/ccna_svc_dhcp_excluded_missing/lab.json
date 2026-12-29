@@ -28,7 +28,7 @@
   "hints": [
     "USER gets its address from EDGE. Run “ip addr show eth0” on USER. Is the address one of the 20 that are reserved for equipment?",
     "On EDGE, run “show running-config | section dhcp” to see which addresses it may give away, and “show ip dhcp binding” to see which ones it gave to whom. Does anything keep the reserved addresses out?",
-    "DHCP hands out every address of the network unless you tell it not to. Reserved addresses have to be kept out with a separate setting, outside the pool. USER keeps the address it has until you clear it with “clear ip dhcp binding *” on EDGE and run “udhcpc -i eth0 -n -q” on USER."
+    "DHCP hands out every address of the network unless you tell it not to. Reserved addresses have to be kept out with a separate setting, outside the pool. USER keeps the address it already has, so after that, make EDGE forget the old lease and have USER ask for a new one."
   ],
   "expected_results": [
     "EDGE gives out no address from 192.168.50.1 to 192.168.50.20.",

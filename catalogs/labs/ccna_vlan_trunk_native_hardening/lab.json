@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_vlan_trunk_native_hardening",
   "title": "CCNA Guided Build: VLAN Trunk Native VLAN Hardening",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -13,10 +13,10 @@
   "symptom": "Build and verify secure trunk behavior across distribution and access switches from requirements.",
   "requirements": [
     "Create VLAN 10 (USERS_A), VLAN 20 (USERS_B) and VLAN 999 (NATIVE_BLACKHOLE) on DIST1, DIST2, ACC1 and ACC2.",
-    "Configure DIST1 Gi0/3 to ACC1 Gi0/0, and DIST2 Gi0/3 to ACC2 Gi0/0, as 802.1Q trunks.",
+    "Configure DIST1 Ethernet0/3 to ACC1 Ethernet0/0, and DIST2 Ethernet0/3 to ACC2 Ethernet0/0, as 802.1Q trunks.",
     "Set the native VLAN to 999 on both ends of those trunks.",
     "Restrict the allowed VLAN list on those trunks to 10,20,999.",
-    "Put PC1 (ACC1 Gi0/2) in VLAN 10 and PC2 (ACC2 Gi0/2) in VLAN 20, with PortFast and BPDU Guard on both ports.",
+    "Put PC1 (ACC1 Ethernet0/2) in VLAN 10 and PC2 (ACC2 Ethernet0/2) in VLAN 20, with PortFast and BPDU Guard on both ports.",
     "The DIST1-DIST2 and ACC1-ACC2 trunks are already hardened. Leave them as they are and use them for comparison."
   ],
   "faults": [
@@ -30,8 +30,8 @@
     "show vlan brief",
     "show interfaces trunk",
     "show interfaces status",
-    "show running-config interface Gi0/3",
-    "show running-config interface Gi0/0"
+    "show running-config interface Ethernet0/3",
+    "show running-config interface Ethernet0/0"
   ],
   "curriculum_track": "CCNA",
   "skills": [
@@ -39,9 +39,7 @@
     "802.1Q Trunking",
     "Layer 2 Hardening"
   ],
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "hints": [
     "Create the three VLANs on all four switches before you touch the ports. “show vlan brief” shows what is still missing.",
     "The link between DIST1 and DIST2 is already done, so use it as your example. On DIST1, run “show running-config interface” with the name of that port. Then compare all links with “show interfaces trunk”.",
@@ -60,7 +58,7 @@
       "show vlan brief",
       "show interfaces trunk",
       "show interfaces status",
-      "show running-config interface Gi0/3"
+      "show running-config interface Ethernet0/3"
     ]
   },
   "qa_status": "draft",
@@ -99,8 +97,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA"

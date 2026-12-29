@@ -1,0 +1,77 @@
+ccna_ip_floating_static_ad_wrong
+Recorded 2026-12-29 from commit a5d185c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_floating_static_ad_wrong_51bb34c2
+Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See which way R1 sends the traffic
+======================================================================
+
+----- R1 console -----
+R1#show ip route 192.168.20.0
+Routing entry for 192.168.20.0/24
+  Known via "static", distance 1, metric 0
+  Routing Descriptor Blocks:
+    10.12.13.2
+      Route metric is 0, traffic share count is 1
+  * 10.12.12.2
+      Route metric is 0, traffic share count is 1
+
+======================================================================
+Compare the static routes
+======================================================================
+
+----- R1 console -----
+R1#show running-config | include ip route
+ip route 192.168.20.0 255.255.255.0 10.12.12.2
+ip route 192.168.20.0 255.255.255.0 10.12.13.2
+
+----- R2 console -----
+R2#show running-config | include ip route
+ip route 192.168.10.0 255.255.255.0 10.12.12.1
+ip route 192.168.10.0 255.255.255.0 10.12.13.1 10
+
+======================================================================
+Make the backup route wait its turn
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#no ip route 192.168.20.0 255.255.255.0 10.12.13.2
+R1(config)#ip route 192.168.20.0 255.255.255.0 10.12.13.2 10
+R1(config)#end
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 29 12:21:45.910: %SYS-5-CONFIG_I: Configured from console by console
+R1#
+[end of what appeared by itself]
+R1#show ip route 192.168.20.0
+Routing entry for 192.168.20.0/24
+  Known via "static", distance 1, metric 0
+  Routing Descriptor Blocks:
+  * 10.12.12.2
+      Route metric is 0, traffic share count is 1
+R1#show running-config | include ip route
+ip route 192.168.20.0 255.255.255.0 10.12.12.2
+ip route 192.168.20.0 255.255.255.0 10.12.13.2 10
+
+----- PC1 console -----
+/ # ping -c 4 192.168.20.100
+PING 192.168.20.100 (192.168.20.100): 56 data bytes
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.475 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.678 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.478 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.504 ms
+
+--- 192.168.20.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.475/2.533/2.678 ms

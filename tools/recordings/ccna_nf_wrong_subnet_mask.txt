@@ -1,0 +1,18 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.20.100
+== Check how far each PC gets
+PC1> ping -c 4 192.168.10.1
+PC2> ping -c 4 192.168.20.1
+== Compare the settings
+PC1> ip addr show eth0
+PC2> ip addr show eth0
+PC2> ip route
+R2> show ip interface | include Internet address
+== Give PC2 the right mask
+PC2> ip addr del 192.168.20.100/16 dev eth0
+PC2> ip addr add 192.168.20.100/24 dev eth0
+PC2> ip route add default via 192.168.20.1
+PC2> ip route
+== Prove that it's fixed
+PC1> ping -c 4 192.168.20.100
+PC2> ping -c 4 192.168.10.100

@@ -1,0 +1,74 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include hostname|flow monitor",
+      "lacks": "flow monitor IPV4-MON"
+    }
+  ],
+  "checks": [
+    {
+      "title": "APP_HOST reaches the collector at 10.70.100.50",
+      "device": "APP_HOST",
+      "command": "ping -c 4 10.70.100.50",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 sends flow data to the collector",
+      "device": "R1",
+      "command": "show flow exporter statistics",
+      "shows": "Successfully sent:\\s+[1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "flow record IPV4-FLOW",
+        "match ipv4 source address",
+        "match ipv4 destination address",
+        "match ipv4 protocol",
+        "match transport source-port",
+        "match transport destination-port",
+        "collect counter bytes long",
+        "collect counter packets long",
+        "end"
+      ]
+    },
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "flow exporter COLLECTOR",
+        "destination 10.70.100.50",
+        "source Ethernet0/2",
+        "transport udp 2055",
+        "end"
+      ]
+    },
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "flow monitor IPV4-MON",
+        "record IPV4-FLOW",
+        "exporter COLLECTOR",
+        "end"
+      ]
+    },
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "ip flow monitor IPV4-MON input",
+        "interface Ethernet0/2",
+        "ip flow monitor IPV4-MON input",
+        "end"
+      ]
+    }
+  ]
+}

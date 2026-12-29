@@ -3,6 +3,7 @@
   import { answerLabQuestions, changeSession, checkWork, guidedLabsAddress, labQuestions, messageOf, readSession, type LabQuestions, type Mode, type Session, type Step } from '#lib/api.ts';
   import CheckPanel from '#lib/components/CheckPanel.svelte';
   import ChallengePanel from '#lib/components/ChallengePanel.svelte';
+  import CheckpointDialog from '#lib/components/CheckpointDialog.svelte';
   import Consoles from '#lib/components/Consoles.svelte';
   import FinishDialog from '#lib/components/FinishDialog.svelte';
   import LabDiagram from '#lib/components/LabDiagram.svelte';
@@ -40,6 +41,7 @@
   let main: HTMLElement;
   let finishDialog: FinishDialog;
   let resetDialog: ResetDialog;
+  let checkpointDialog: CheckpointDialog;
   let consoles = $state<Consoles>();
   let stepList = $state<StepList>();
 
@@ -49,7 +51,7 @@
     return `Step ${session.step + 1} of ${session.step_count}`;
   });
 
-  // Devices that are being started over. Their consoles open again once they are ready.
+  // Devices that are being started over or put back to a checkpoint. Their consoles open again once they are ready.
   const starting = $derived(
     session.status === 'ready'
       ? Object.entries(session.device_states)
@@ -178,6 +180,11 @@
       >
     </div>
     <ThemeButton />
+    {#if session.status === 'ready' && devices.some((each) => each.checkpoints)}
+      <button class="button" type="button" disabled={starting.length > 0} onclick={() => checkpointDialog.open(device)}>
+        Checkpoints
+      </button>
+    {/if}
     {#if session.status !== 'removed'}
       <button class="button" type="button" disabled={starting.length > 0} onclick={() => resetDialog.open(device)}>
         Start over
@@ -226,7 +233,7 @@
     {/if}
     {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
     {#if starting.length}
-      <p class="starting" role="status">Starting {starting.join(', ')} over. You can keep using the other devices.</p>
+      <p class="starting" role="status">Setting up {starting.join(', ')} again. You can keep using the other devices.</p>
     {/if}
     {#if session.problems.length}
       <div class="problem">
@@ -299,6 +306,7 @@
 </div>
 <FinishDialog bind:this={finishDialog} {session} onfinished={show} />
 <ResetDialog bind:this={resetDialog} {session} ondevice={show} />
+<CheckpointDialog bind:this={checkpointDialog} {session} onchange={show} />
 
 <style>
   .lab {

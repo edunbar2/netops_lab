@@ -111,6 +111,13 @@ def check_templates_on_server(
             failures.append("Required GNS3 templates were not found on the server: " + "; ".join(missing_live))
         else:
             print("[PASS] Required GNS3 templates were found by template_id where applicable.")
+        if "alpine" in required_keys:
+            alpine = live_templates.get(catalog.get("templates", {}).get("alpine", {}).get("template_id"))
+            if alpine and "python" not in f"{alpine.get('name', '')} {alpine.get('image', '')}".lower():
+                warnings.append(
+                    "The Alpine template on the server does not seem to have Python, which some labs need. "
+                    "See 'The Alpine lab PC' in README.md."
+                )
     except Exception as exc:
         warnings.append(f"Could not complete live template lookup: {exc}")
 

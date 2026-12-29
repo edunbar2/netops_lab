@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "USER_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "100% packet loss"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.80.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE1 reaches the firewall",
+      "device": "EDGE1",
+      "command": "ping 10.80.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC reaches the outside client",
+      "device": "USER_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "object network INSIDE_NET",
+        "subnet 10.80.0.0 255.255.0.0",
+        "nat (inside,outside) dynamic interface",
+        "end"
+      ]
+    }
+  ]
+}

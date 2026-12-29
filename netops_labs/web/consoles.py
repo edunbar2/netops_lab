@@ -199,8 +199,8 @@ class DeviceConsole:
                 shown_again = "\r\n".join(["", *messages, f"{line.prompt}{line.typed}"])
                 self._show(shown_again.encode())
         if NOT_UNDERSTOOD.search(answer):
-            enable = " Type “enable” on its console, then check again." if line.prompt.endswith(">") else ""
-            raise NotUnderstood(f"{device} did not accept a command that the check needs.{enable}")
+            enable = " Type “enable” on its console, then try again." if line.prompt.endswith(">") else ""
+            raise NotUnderstood(f"{device} did not accept a command that the site needs.{enable}")
         return answer
 
     def _quiet(self) -> bool:
@@ -232,17 +232,15 @@ class DeviceConsole:
             return found
         end = self._recent().rpartition("\n")[2]
         if self.closed:
-            raise ConsoleBusy(f"The connection to {device} was closed. Check again in a moment.")
+            raise ConsoleBusy(f"The connection to {device} was closed. Try again in a moment.")
         if MORE.search(show_text(end)):
-            raise ConsoleBusy(f"{device} is waiting to show more text. Press Q on its console, then check again.")
+            raise ConsoleBusy(f"{device} is waiting to show more text. Press Q on its console, then try again.")
         if LOGIN.search(show_text(end)):
-            raise ConsoleBusy(f"{device} is waiting for a login. Log in on its console, then check again.")
+            raise ConsoleBusy(f"{device} is waiting for a login. Log in on its console, then try again.")
         if is_cisco and "press return to get started" in self._recent()[-300:].lower():
-            raise ConsoleBusy(f"Nobody is logged in on {device}. Press Enter on its console, then check again.")
+            raise ConsoleBusy(f"Nobody is logged in on {device}. Press Enter on its console, then try again.")
         stop = "Ctrl+Shift+6" if is_cisco else "Ctrl+C"
-        raise ConsoleBusy(
-            f"{device} is busy. Finish what runs on its console or stop it with {stop}, then check again."
-        )
+        raise ConsoleBusy(f"{device} is busy. Finish what runs on its console or stop it with {stop}, then try again.")
 
     def _line_now(self, is_cisco: bool, otherwise: str) -> PromptLine:
         """Read the line while the learner sees nothing: what was on the screen, and what came after it."""
@@ -278,7 +276,7 @@ class DeviceConsole:
             await self._write(" ")
         await self._write(STOP_ON_CISCO if is_cisco else STOP_ON_LINUX)
         await self._until(finished, 5)
-        raise ConsoleBusy(f"{device} did not answer in time. Look at its console, then check again.")
+        raise ConsoleBusy(f"{device} did not answer in time. Look at its console, then try again.")
 
     async def _write(self, text: str) -> None:
         if not self.closed:
@@ -296,6 +294,7 @@ class ConsoleHub:
     def __init__(self) -> None:
         self._consoles: Dict[Tuple[str, str], DeviceConsole] = {}
         self._connecting = asyncio.Lock()
+        self._put_back: Dict[str, float] = {}
 
     async def connect(
         self, session_id: str, device: str, find_address: Callable[[], Awaitable[Address]]
@@ -317,9 +316,14 @@ class ConsoleHub:
     def last_change(self, session_id: str) -> float:
         """Say when a learner last entered something that can change a device of this lab, or NEVER."""
         times = [console.last_change for (owner, _device), console in self._consoles.items() if owner == session_id]
-        return max(times, default=NEVER)
+        return max([*times, self._put_back.get(session_id, NEVER)])
+
+    def note_put_back(self, session_id: str) -> None:
+        """A device got other settings without anybody typing them, so the network has to settle again."""
+        self._put_back[session_id] = time.monotonic()
 
     async def close_session(self, session_id: str) -> None:
+        self._put_back.pop(session_id, None)
         for key in [key for key in self._consoles if key[0] == session_id]:
             await self._consoles.pop(key).close()
 

@@ -13,17 +13,17 @@
     type PathItem
   } from '#lib/api.ts';
 
+  import PathBar from '#lib/components/PathBar.svelte';
+  import { countDone, goTo, pathIsDone, timeLeft, whySuggested } from '#lib/progress.ts';
+
   let { data } = $props();
 
   const track = $derived(data.track);
   const items = $derived(track.modules.flatMap((module) => module.items));
-  const next = $derived(items.find((item) => !item.done));
+  const next = $derived(track.next);
+  // Labs to come back to, besides the suggested one and one that runs now.
+  const unsolved = $derived(items.filter((item) => item.tried && item.id !== next?.id));
   const running = $derived(data.sessions.find((session) => session.lab.place?.track === track.id));
-  const timeLeft = $derived.by(() => {
-    const minutes = items.reduce((total, item) => total + (item.done ? 0 : item.minutes), 0);
-    if (!minutes) return 'all done';
-    return minutes < 90 ? `about ${minutes} minutes left` : `about ${Math.round(minutes / 60)} hours left`;
-  });
 
   // Tells the site which track this is, so a lab that is in several leads back here.
   // Looking at a joined track also puts it first on the home page.
@@ -54,7 +54,7 @@
 
   const labsIn = (module: Module) => module.items.filter((item) => item.kind === 'lab');
   const isDone = (module: Module) => module.items.every((item) => item.done);
-  const isCurrent = (module: Module) => next !== undefined && module.items.includes(next);
+  const isCurrent = (module: Module) => next?.module === module.title;
   function progressOf(module: Module) {
     if (isDone(module)) return 'Done';
     const labs = labsIn(module);
@@ -70,8 +70,7 @@
   const extra = $derived(
     allExtraFor === track.id ? track.extra_practice : track.extra_practice.slice(0, EXTRA_AT_FIRST)
   );
-  const percentOf = (module: Module) =>
-    (100 * module.items.filter((item) => item.done).length) / Math.max(module.items.length, 1);
+  const extraDone = $derived(track.extra_practice.filter((item) => item.done).length);
 
   // The module that holds the next item starts open.
   let chosen = $state<Record<string, string>>({});
@@ -83,14 +82,17 @@
 {#snippet guidedTag()}
   {' '}<span class="tag">Guided</span>
 {/snippet}
+{#snippet triedTag()}
+  {' '}<span class="tag tried">Not solved yet</span>
+{/snippet}
 {#snippet row(item: PathItem)}
-  <a class={['item', { next: item === next, done: item.done }]} href={itemAddress(item)}>
+  <a class={['item', { next: item.id === next?.id && item.kind === next.kind, done: item.done }]} href={itemAddress(item)}>
     <span class="mark {item.kind}">
       {#if item.kind === 'lesson'}
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M3 4h8M3 7h8M3 10h5" /></svg>
       {:else if item.done}✓{/if}
     </span>
-    <span>{item.title}{#if item.guided}{@render guidedTag()}{/if}{#if item.done}<span class="for-readers">, done</span>{/if}</span>
+    <span>{item.title}{#if item.guided}{@render guidedTag()}{/if}{#if item.tried}{@render triedTag()}{/if}{#if item.done}<span class="for-readers">, done</span>{/if}</span>
     <span class="small topic">{item.kind === 'lesson' ? 'Lesson' : item.topic}</span>
     <span class="small minutes">{item.minutes} min</span>
   </a>
@@ -102,15 +104,8 @@
     <h1>{track.name}</h1>
     <p class="introduction">{track.introduction || track.summary}</p>
     {#if track.modules.length}
-      <div
-        class="progress"
-        role="img"
-        aria-label="{track.labs_done} of {track.lab_count} labs done"
-        style:grid-template-columns={track.modules.map((module) => `${module.items.length}fr`).join(' ')}
-      >
-        {#each track.modules as module}<span style:--done="{percentOf(module)}%"></span>{/each}
-      </div>
-      <p>{track.labs_done} of {track.lab_count} labs done, {timeLeft}</p>
+      <div class="progress"><PathBar {track} /></div>
+      <p>{countDone(track)}, {timeLeft(track)}</p>
       <div class="mine">
         {#if track.mine}
           <span>In <a href="/my-tracks">my tracks</a></span>
@@ -188,18 +183,48 @@
       </section>
     {:else if next}
       <section class="up-next">
-        <h2>Up next</h2>
+        <h2>Suggested next</h2>
         <p class="title">{next.title}</p>
+        <p>{whySuggested(next)}</p>
         <p>A {next.kind}, about {next.minutes} minutes</p>
-        <a class="button primary" href={itemAddress(next)}>{next.kind === 'lab' ? 'Go to the lab' : 'Read the lesson'}</a>
+        <a class="button primary" href={itemAddress(next)}>{goTo(next)}</a>
+      </section>
+    {/if}
+    {#if pathIsDone(track) && track.leads_to.length}
+      <section>
+        <h2>Tracks to take after this one</h2>
+        <ul class="plain-list">
+          {#each track.leads_to as after (after.id)}<li><a href="/tracks/{after.id}">{after.name}</a></li>{/each}
+        </ul>
+      </section>
+    {/if}
+    {#if unsolved.length}
+      <section>
+        <h2>Not solved yet</h2>
+        <p class="muted">Labs you tried. Come back to them when you like.</p>
+        <ul class="plain-list">
+          {#each unsolved as item (item.id)}<li><a href={itemAddress(item)}>{item.title}</a></li>{/each}
+        </ul>
       </section>
     {/if}
     {#if track.extra_practice.length}
       <section>
         <h2>Extra practice</h2>
-        <p class="muted">More labs for this track. Do them in any order.</p>
+        <p class="muted">
+          More labs for this track. Do them in any order.
+          {#if extraDone}{extraDone} of {track.extra_practice.length} done.{/if}
+        </p>
         <ul class="plain-list">
-          {#each extra as item (item.id)}<li><a href={itemAddress(item)}><span>{item.title}{#if item.guided}{@render guidedTag()}{/if}</span></a></li>{/each}
+          {#each extra as item (item.id)}
+            <li>
+              <a href={itemAddress(item)}>
+                <span>
+                  {item.title}{#if item.guided}{@render guidedTag()}{/if}{#if item.tried}{@render triedTag()}{/if}
+                  {#if item.done}<span class="good">✓ Done</span>{/if}
+                </span>
+              </a>
+            </li>
+          {/each}
         </ul>
         {#if extra.length < track.extra_practice.length}
           <button type="button" class="button" onclick={() => (allExtraFor = track.id)}>
@@ -262,14 +287,11 @@
     color: var(--banner);
   }
   .progress {
-    display: grid;
-    gap: 5px;
+    --bar-gap: 5px;
+    --bar-height: 12px;
+    --bar-done: #2fc6d3;
+    --bar-left: #2b585d;
     margin: 28px 0 10px;
-  }
-  .progress span {
-    height: 12px;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #2fc6d3 var(--done), #2b585d var(--done));
   }
 
   main {
@@ -291,6 +313,16 @@
     border-radius: 6px;
     background: var(--accent-soft);
     color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tried {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .good {
+    color: var(--good);
     font-size: 14px;
     font-weight: 600;
     white-space: nowrap;

@@ -31,7 +31,7 @@ The order matters more than the version numbers, and no dates are set. Numbering
 | Use the consoles | Live terminals, the ASAv screen, a clickable diagram, and commands to copy or send | |
 | Check the work | Nothing on the site. Command-line tools test the 13 labs that have checks | Pass or fail for each lab |
 | Clean up | Finish saves notes and removes the lab from GNS3. Discard removes it and saves nothing. Start over redoes one device or the whole lab | |
-| Track progress | One record of lessons and labs, and a return to the same step | A separate record for each person |
+| Track progress | One record of lessons and labs, progress in each module, a suggested next lab, and a return to the same step | A separate record for each person |
 
 Topologies can only be viewed, not changed. Editing a topology, snapshots, packet capture and managing device templates still need GNS3.
 

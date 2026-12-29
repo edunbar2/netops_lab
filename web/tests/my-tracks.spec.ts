@@ -11,7 +11,10 @@ test('a track can be joined and left, and the home page shows the joined ones', 
   await expect(page).toHaveURL(/\/my-tracks$/);
   const mine = page.getByRole('region', { name: 'My tracks' });
   await expect(mine.getByRole('heading', { name: 'CCNA Foundations' })).toBeVisible();
-  await expect(mine).toContainText('of 55 labs done');
+  await expect(mine).toContainText('of 55 labs and');
+  await expect(mine).toContainText('Suggested next');
+  await mine.getByText('Progress in each module').click();
+  await expect(mine.getByRole('listitem').filter({ hasText: /^Network Access/ })).toBeVisible();
 
   // The home page lists them briefly and leads to the same page.
   await page.getByRole('navigation').getByRole('link', { name: 'Tracks', exact: true }).click();

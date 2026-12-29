@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "cat /root/ccna/api/device.json",
+      "shows": "\"platform\": \"ios\","
+    }
+  ],
+  "checks": [
+    {
+      "title": "The automation workstation reaches R1",
+      "device": "AUTO_WS",
+      "command": "ping -c 4 192.168.60.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The device inventory file is valid JSON",
+      "device": "AUTO_WS",
+      "command": "python3 -c \"import json;d=json.load(open('/root/ccna/api/device.json'));print('JSON valid' if d=={'hostname':'R1','managementIp':'192.168.60.1','platform':'ios'} else 'JSON invalid')\"",
+      "shows": "^JSON valid$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i 's/\"platform\": \"ios\",/\"platform\": \"ios\"/' /root/ccna/api/device.json"
+      ]
+    }
+  ]
+}

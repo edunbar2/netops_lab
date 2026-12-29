@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | section line vty",
+      "shows": "transport input none"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE offers SSH",
+      "device": "EDGE",
+      "command": "show ip ssh",
+      "shows": "SSH Enabled - version 2.0",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE takes remote logins over SSH",
+      "device": "EDGE",
+      "command": "show running-config | section line vty",
+      "shows": "^ transport input ssh$",
+      "lacks": "^ transport input none$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "line vty 0 4",
+        "transport input ssh",
+        "end"
+      ]
+    }
+  ]
+}

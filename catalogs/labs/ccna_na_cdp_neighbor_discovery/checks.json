@@ -1,0 +1,31 @@
+{
+  "settle_seconds": 90,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config | include cdp",
+      "shows": "no cdp run"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "SW1 discovers its neighboring router",
+      "device": "SW1",
+      "command": "show cdp neighbors",
+      "shows": "(?m)^R1\\.lab\\.local[ \\t]+Eth[ \\t]+0/0\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": ["configure terminal", "cdp run", "end"]
+    }
+  ]
+}

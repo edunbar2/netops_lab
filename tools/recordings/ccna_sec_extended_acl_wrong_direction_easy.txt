@@ -1,5 +1,5 @@
 == See the problem for yourself
-USER> timeout 10 telnet 203.0.113.1
+USER> nc -vz -w 3 203.0.113.1 23
 == Read the rule and where it is applied
 EDGE> show access-lists
 EDGE> show ip interface Ethernet0/0 | include access list
@@ -12,6 +12,6 @@ EDGE> ip access-group USER_FILTER in
 EDGE> end
 wait 10
 == Prove that it's fixed
-USER> timeout 10 telnet 203.0.113.1
+USER> nc -vz -w 3 203.0.113.1 23
 USER> ping -c 4 198.51.100.100
 EDGE> show access-lists

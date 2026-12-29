@@ -20,13 +20,12 @@
     }
   ],
   "verification": [
-    "python3 -m json.tool /root/ccna/api/device.json",
     "cat /root/ccna/api/device.json"
   ],
   "requirements": [],
   "hints": [
     "On AUTO_WS, one file holds what was planned and what was found on the device. Compare the two.",
-    "Run “python3 -m json.tool /root/ccna/api/device.json”. Look at the names that start with “desired” and “observed”. Do their values match?",
+    "Run “cat /root/ccna/api/device.json”. Look at the names that start with “desired” and “observed”. Do their values match?",
     "When a device slowly moves away from its plan, that’s called drift. Before you fix it, decide which one is right: the plan or the device."
   ],
   "expected_results": [
@@ -38,7 +37,6 @@
     "root_cause": "The desired hostname differs from the observed JSON inventory.",
     "fix_summary": "Identify the configuration drift and document the mismatch.",
     "verification": [
-      "python3 -m json.tool /root/ccna/api/device.json",
       "cat /root/ccna/api/device.json"
     ]
   },

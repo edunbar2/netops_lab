@@ -21,7 +21,7 @@
   ],
   "verification": [
     "cat /root/ccna/api/wireless_notes.txt",
-    "python3 /root/ccna/scripts/read_inventory.py"
+    "cat /root/ccna/api/security_notes.txt"
   ],
   "requirements": [],
   "hints": [
@@ -39,7 +39,7 @@
     "fix_summary": "Select WPA2-PSK with AES and the correct pre-shared key.",
     "verification": [
       "cat /root/ccna/api/wireless_notes.txt",
-      "python3 /root/ccna/scripts/read_inventory.py"
+      "cat /root/ccna/api/security_notes.txt"
     ]
   },
   "qa_status": "reviewed",

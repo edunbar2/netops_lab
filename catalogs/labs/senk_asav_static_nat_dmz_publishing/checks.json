@@ -1,0 +1,48 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -zv -w 3 203.0.113.100 443; echo exit=$?",
+      "shows": "exit=1",
+      "lacks": "open|refused"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC still reaches the outside client",
+      "device": "USER_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "OUTSIDE_CLIENT gets through to the web server on TCP port 443",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -zv -w 3 203.0.113.100 443; echo exit=$?",
+      "shows": "open|refused"
+    },
+    {
+      "title": "TCP port 22 of the web server stays closed from outside",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -zv -w 3 203.0.113.100 22; echo exit=$?",
+      "shows": "exit=",
+      "lacks": "open|refused",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "object network DMZ_WEB",
+        "host 10.80.30.100",
+        "nat (dmz,outside) static 203.0.113.100",
+        "exit",
+        "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443",
+        "end"
+      ]
+    }
+  ]
+}

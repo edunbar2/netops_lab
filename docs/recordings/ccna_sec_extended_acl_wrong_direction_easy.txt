@@ -1,0 +1,85 @@
+ccna_sec_extended_acl_wrong_direction_easy
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_sec_extended_acl_wrong_direction_easy_1b4de03b
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER console -----
+/ # timeout 10 telnet 203.0.113.1
+timeout: can't execute 'telnet': No such file or directory
+
+======================================================================
+Read the rule and where it is applied
+======================================================================
+
+----- EDGE console -----
+EDGE#show access-lists
+Standard IP access list NAT_INSIDE
+    10 permit 192.168.50.0, wildcard bits 0.0.0.255
+Extended IP access list USER_FILTER
+    10 deny tcp any any eq telnet
+    20 permit ip any any (15 matches)
+EDGE#show ip interface Ethernet0/0 | include access list
+  Outgoing Common access list is not set 
+  Outgoing access list is USER_FILTER
+  Inbound Common access list is not set 
+  Inbound  access list is not set
+EDGE#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 140 bytes
+!
+interface Ethernet0/0
+ description inside LAN
+ ip address 192.168.50.1 255.255.255.0
+ ip nat inside
+ ip access-group USER_FILTER out
+end
+
+======================================================================
+Turn the list around
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#interface Ethernet0/0
+EDGE(config-if)#no ip access-group USER_FILTER out
+EDGE(config-if)#ip access-group USER_FILTER in
+EDGE(config-if)#end
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- USER console -----
+/ # timeout 10 telnet 203.0.113.1
+timeout: can't execute 'telnet': No such file or directory
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.128 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.109 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.216 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.235 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.109/2.172/2.235 ms
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 29 12:31:41.249: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show access-lists
+Standard IP access list NAT_INSIDE
+    10 permit 192.168.50.0, wildcard bits 0.0.0.255 (1 match)
+Extended IP access list USER_FILTER
+    10 deny tcp any any eq telnet
+    20 permit ip any any (20 matches)

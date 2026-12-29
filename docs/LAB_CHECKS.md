@@ -48,6 +48,7 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 - **Order counts** when one check depends on the traffic of another.
 - A variant needs its own file, such as `checks_iosv.json`, because its port names can differ.
 - Checks can ask Cisco IOS devices and Linux computers. ASAv and NX-OS are not supported yet.
+- A lab can be solved on an ASAv. The trial types the solution over telnet from a router on the firewall's inside network, because the ASAv's own console is a picture that can't be read. Its checks still ask routers and computers, so that **Check my work** can ask them too. A fault can be proved on the ASAv itself.
 
 `python tools/validate_catalog.py --strict` finds mistakes in the file's form.
 

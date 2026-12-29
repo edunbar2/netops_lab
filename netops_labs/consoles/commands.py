@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
+import time
 from typing import Any, Dict, List, Optional
 
+from netops_labs.consoles.asa import is_asa, management_path
 from netops_labs.consoles.cisco import prepare_console, read_until_finished, should_push_node
 from netops_labs.consoles.endpoints import (
     ANSI_ESCAPE,
@@ -16,10 +19,12 @@ from netops_labs.consoles.endpoints import (
 from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
     TelnetPushError,
+    read_some,
     require_telnetlib3,
     resolve_console_host,
     run_on_console,
     telnetlib3,
+    type_line,
     write_line,
 )
 from netops_labs.gns3.interfaces import resolve_node_template_key
@@ -28,8 +33,14 @@ IOS_PROMPT = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+#\s*$")
 # Such as "*Dec 27 18:22:07.685: %LINK-3-UPDOWN: ...". It can appear in the middle of an answer.
 LOG_MESSAGE = re.compile(r"%[A-Z0-9_]+(?:-[A-Z0-9_]+)*-[0-7]-[A-Z0-9_]+:")
 NOT_UNDERSTOOD = re.compile(
-    r"^% ?(?:Invalid input|Incomplete command|Ambiguous command|Unknown command)|: not found$", re.MULTILINE
+    r"^(?:ERROR: )?% ?(?:Invalid input|Incomplete command|Ambiguous command|Unknown command)|: not found$",
+    re.MULTILINE,
 )
+ASA_PROMPT = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?P<mode>\([^()\n]*\))?# ?$")
+ASA_USER_PROMPT = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+> ?$")
+# The first `configure terminal` of an ASAv asks whether it may report errors to Cisco.
+ASA_QUESTION = re.compile(r"\[Y\]es, \[N\]o, \[A\]sk later:\s*$")
+SECONDS_FOR_A_LOGIN_STEP = 30
 
 # Generous, because logging in and typing have shorter limits of their own.
 SECONDS_TO_LOG_IN = 600
@@ -92,14 +103,22 @@ class LabConsoles:
     def _type(self, device: str, commands: List[str]) -> str:
         require_telnetlib3()
         node_def = self.topology["nodes"][device]
-        if should_push_node(node_def):
+        console_of = device
+        if is_asa(node_def):
+            # Its own console is a picture, so telnet to it from a router next to it.
+            path = management_path(device, self.topology)
+            if not path:
+                raise CommandError(f"{device} has no router next to it that could reach its command line")
+            console_of = path[0]
+            typing = self._type_on_asa
+        elif should_push_node(node_def):
             typing = self._type_on_cisco
         elif endpoint_push_driver(node_def, self.host_type) == "linux-shell":
             typing = self._type_on_linux
         else:
             raise CommandError(f"{device} is a kind of device that can't be checked yet")
-        host = resolve_console_host(self.nodes[device], self.server_url)
-        port = int(self.nodes[device].get("console") or 0)
+        host = resolve_console_host(self.nodes[console_of], self.server_url)
+        port = int(self.nodes[console_of].get("console") or 0)
         try:
             seconds = SECONDS_TO_LOG_IN + SECONDS_FOR_A_COMMAND * len(commands)
             return run_on_console(self._connect(typing, host, port, device, commands), seconds)
@@ -128,6 +147,49 @@ class LabConsoles:
         # The prompt can be an old one, from before the device went silent.
         answer_to(text, commands[-1])
         return text
+
+    async def _type_on_asa(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:
+        router, address = management_path(device, self.topology)
+        variables = self.topology["nodes"][device].get("vars", {})
+        await prepare_console(reader, writer, router, "ios")
+        await read_some(reader, 1.0)
+
+        async def step(line: str, wanted: re.Pattern, seconds: float = SECONDS_FOR_A_LOGIN_STEP) -> str:
+            # A carriage return only: what follows it would answer the next question of the ASAv.
+            await type_line(writer, line)
+            text = ""
+            deadline = time.monotonic() + seconds
+            while time.monotonic() < deadline:
+                chunk = await read_some(reader, 0.5)
+                text += chunk
+                plain = text.replace("\r", "")
+                if ASA_QUESTION.search(plain):
+                    await type_line(writer, "N")
+                    text += "\n"
+                elif wanted.search(plain):
+                    return text
+                if not chunk:
+                    await asyncio.sleep(0.2)
+            raise NoAnswer(f"{device} did not answer `{line}` over telnet from {router}:\n{text}")
+
+        try:
+            await step(f"telnet {address}", re.compile(r"Username: ?$"))
+            await step(str(variables.get("username", "admin")), re.compile(r"Password: ?$"))
+            await step(str(variables.get("password", "admin")), ASA_USER_PROMPT)
+            await step("enable", re.compile(r"Password: ?$"))
+            await step(str(variables.get("enable_secret", "admin")), ASA_PROMPT)
+            await step("terminal pager 0", ASA_PROMPT)
+            text = "".join([await step(command, ASA_PROMPT, SECONDS_FOR_A_COMMAND) for command in commands])
+        finally:
+            await self._leave_asa(reader, writer)
+        return text
+
+    @staticmethod
+    async def _leave_asa(reader: Any, writer: Any) -> None:
+        """Log out, so that the router's console is the router's again."""
+        for line in ("end", "exit"):
+            await type_line(writer, line, 0.5)
+        await read_some(reader, 2.0)
 
     async def _type_on_linux(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:
         template = self.templates.get(resolve_node_template_key(self.topology["nodes"][device], self.host_type), {})

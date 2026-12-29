@@ -43,5 +43,6 @@ access-group {{ acg.acl }} {{ acg.direction }} interface {{ acg.interface }}
 {% endfor %}
 ssh 0.0.0.0 0.0.0.0 {{ ssh_interface | default("inside") }}
 aaa authentication ssh console LOCAL
+aaa authentication telnet console LOCAL
 telnet 0.0.0.0 0.0.0.0 {{ telnet_interface | default("inside") }}
 write memory

@@ -6,7 +6,10 @@ try:
 except ImportError:
     PyCdlib = None
 
-from netops_labs.consoles.asa import day0_config, day0_disk, neighbors_of
+from support.simulated_devices import Device, SimulatedConsole, SimulatedLab
+
+from netops_labs.consoles.asa import day0_config, day0_disk, management_path, neighbors_of
+from netops_labs.consoles.commands import CommandError, LabConsoles
 
 
 class Day0Tests(unittest.TestCase):
@@ -49,3 +52,79 @@ class NeighborTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FirewallBehindRouter(Device):
+    """A router's console, from which telnet leads to an ASAv."""
+
+    def __init__(self):
+        super().__init__("EDGE", SimulatedLab())
+        self.at = "router"
+        self.typed = []
+
+    @property
+    def prompt(self):
+        return {
+            "router": "EDGE#",
+            "user name": "Username: ",
+            "password": "Password: ",
+            "user": "ASAV1> ",
+            "enable password": "Password: ",
+            "question": "Would you like to enable anonymous error reporting?\r\n[Y]es, [N]o, [A]sk later: ",
+            "enabled": "ASAV1# ",
+            "config": "ASAV1(config)# ",
+        }[self.at]
+
+    def run(self, command):
+        self.typed.append(command)
+        if self.at == "router":
+            self.at = "user name" if command.startswith("telnet ") else "router"
+        elif self.at == "question":
+            self.at = "config"
+        elif self.at in ("enabled", "config") and command == "exit":
+            self.at = "router" if self.at == "enabled" else "enabled"
+        elif self.at == "enabled" and command == "configure terminal":
+            self.at = "question"
+        elif self.at == "config" and command == "end":
+            self.at = "enabled"
+        elif self.at == "config" and command == "nonsense":
+            return ["ERROR: % Invalid input detected at '^' marker."]
+        else:
+            self.at = {"user name": "password", "password": "user", "user": "enable password"}.get(
+                self.at, "enabled" if self.at == "enable password" else self.at
+            )
+        return []
+
+
+class CommandLineTests(unittest.TestCase):
+    TOPOLOGY = {
+        "nodes": {
+            "ASAV1": {
+                "device_os": "asa",
+                "vars": {"interfaces": [{"nameif": "inside", "ip": "10.0.0.2/30"}]},
+            },
+            "EDGE": {"device_os": "ios", "vars": {"interfaces": [{"ip": "10.0.0.1/30"}]}},
+        }
+    }
+
+    def setUp(self):
+        self.device = FirewallBehindRouter()
+        console = SimulatedConsole(self.device)
+        self.addCleanup(console.server_close)
+        self.addCleanup(console.shutdown)
+        nodes = {"EDGE": {"console": console.port, "console_host": "127.0.0.1"}}
+        self.consoles = LabConsoles(self.TOPOLOGY, nodes, {}, "http://127.0.0.1", "alpine")
+
+    def test_the_way_in_is_a_router_on_the_inside_network(self):
+        self.assertEqual(management_path("ASAV1", self.TOPOLOGY), ("EDGE", "10.0.0.2"))
+
+    def test_commands_reach_the_firewall_and_the_router_gets_its_console_back(self):
+        self.consoles.enter("ASAV1", ["configure terminal", "object network INSIDE_NET", "end"])
+        self.assertIn("telnet 10.0.0.2", self.device.typed)
+        self.assertIn("N", self.device.typed)
+        self.assertEqual(self.device.at, "router")
+
+    def test_a_refused_command_is_reported_and_the_session_is_closed(self):
+        with self.assertRaisesRegex(CommandError, "ASAV1 rejected `nonsense`"):
+            self.consoles.enter("ASAV1", ["configure terminal", "nonsense", "end"])
+        self.assertEqual(self.device.at, "router")

@@ -21,6 +21,12 @@
       "command": "show ip route 192.168.20.0",
       "shows": "10\\.12\\.12\\.2\\b",
       "lacks": "10\\.12\\.13\\.2\\b"
+    },
+    {
+      "title": "The backup link is ready to take over",
+      "device": "R1",
+      "command": "show ip static route",
+      "shows": "\\[(?!1/)\\d+/0\\] via 10\\.12\\.13\\.2\\b"
     }
   ],
   "solution": [

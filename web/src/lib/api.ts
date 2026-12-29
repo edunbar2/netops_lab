@@ -19,8 +19,10 @@ export interface Suggestion extends Item {
   /** Empty for extra practice. */
   module: string;
   /** Start: nothing is done yet. Retry: a lab that was not solved. Skipped: from earlier in the path.
-   *  Extra: the path is done, and this is from its extra practice. */
-  reason: 'start' | 'next' | 'retry' | 'skipped' | 'extra';
+   *  Extra: the path is done, and this is from its extra practice. The others follow a skill check.
+   *  Placed: the first thing to do in the module it suggests. Practice: extra practice, while modules
+   *  the learner knew are still open. Known: something from such a module. */
+  reason: 'start' | 'placed' | 'next' | 'retry' | 'skipped' | 'practice' | 'extra' | 'known';
 }
 export interface Place {
   track: string;
@@ -72,10 +74,14 @@ export interface Status {
 export interface Module {
   title: string;
   goal: string;
+  /** The skill check says that the learner knows this already. */
+  known: boolean;
   items: PathItem[];
 }
 export interface Track extends Omit<TrackSummary, 'leads_to'>, TrackProgress {
   introduction: string;
+  /** Null when the track has no skill check. */
+  skill_check: SkillCheckSummary | null;
   modules: Module[];
   extra_practice: PathItem[];
 }
@@ -84,6 +90,34 @@ export interface Question {
   answers: string[];
   right_answer: number;
   explanation: string;
+}
+export interface SkillCheckSummary {
+  question_count: number;
+  minutes: number;
+  /** There is a result, which the suggestions follow. */
+  taken: boolean;
+}
+/** Questions that suggest where in a track to start. The right answers come with the result. */
+export interface SkillCheck extends SkillCheckSummary {
+  track_name: string;
+  title: string;
+  introduction: string;
+  questions: (Pick<Question, 'question' | 'answers'> & { module: string })[];
+}
+export interface ModuleResult {
+  title: string;
+  count: number;
+  answered: number;
+  right: number;
+  known: boolean;
+}
+export interface SkillCheckResult {
+  modules: ModuleResult[];
+  /** The module to start with. Empty when the learner knows all of them. */
+  start: string;
+  next: Suggestion | null;
+  leads_to: { id: string; name: string }[];
+  questions: (Question & { chosen: number | null })[];
 }
 export interface Lesson {
   id: string;
@@ -282,6 +316,10 @@ export const finishLesson = (id: string) => request<void>(fetch, 'POST', `lesson
 export const joinTrack = (id: string) => request<void>(fetch, 'PUT', `my-tracks/${id}`);
 export const leaveTrack = (id: string) => request<void>(fetch, 'DELETE', `my-tracks/${id}`);
 export const useTrack = (id: string) => request<void>(fetch, 'POST', `my-tracks/${id}/used`);
+/** Each answer is its position, or null for "I'm not sure". */
+export const takeSkillCheck = (track: string, answers: (number | null)[]) =>
+  request<SkillCheckResult>(fetch, 'POST', `tracks/${track}/skill-check`, { answers });
+export const forgetSkillCheck = (track: string) => request<void>(fetch, 'DELETE', `tracks/${track}/skill-check`);
 export const startLab = (lab: string, mode: Mode) =>
   request<Session>(fetch, 'POST', 'sessions', { lab_id: lab, mode });
 export const readSession = (id: string) => request<Session>(fetch, 'GET', `sessions/${id}`);

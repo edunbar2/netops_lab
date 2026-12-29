@@ -1,0 +1,13 @@
+== Check that SSH itself is ready
+EDGE> show ip ssh
+EDGE> show running-config | include username
+== Look at the remote access lines
+EDGE> show running-config | section line vty
+== Allow SSH on the lines
+EDGE> configure terminal
+EDGE> line vty 0 4
+EDGE> transport input ssh
+EDGE> end
+== Prove that it's fixed
+EDGE> show running-config | section line vty
+EDGE> show ip ssh

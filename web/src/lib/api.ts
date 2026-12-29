@@ -153,6 +153,7 @@ export interface Step {
   title: string;
   instructions: string;
   command_groups: { devices: string[]; commands: string[] }[];
+  how: string;
   see: string;
   why: string;
 }

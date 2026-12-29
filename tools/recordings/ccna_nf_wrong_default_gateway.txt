@@ -1,0 +1,17 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.20.100
+== Find how far you get
+PC1> ping -c 4 192.168.10.1
+PC2> ping -c 4 192.168.20.1
+== Read the PC's settings
+PC1> ip addr show eth0
+PC1> ip route
+PC1> ping -c 4 192.168.10.254
+== Compare with the router
+R1> show ip interface brief
+== Set the right gateway
+PC1> ip route replace default via 192.168.10.1
+PC1> ip route
+== Prove that it's fixed
+PC1> ping -c 4 192.168.20.100
+PC2> ping -c 4 192.168.10.100

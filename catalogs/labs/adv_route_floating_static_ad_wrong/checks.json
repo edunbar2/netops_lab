@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_CORE",
+      "command": "show running-config | include ip route",
+      "shows": "ip route 10\\.140\\.200\\.0 255\\.255\\.255\\.0 10\\.140\\.12\\.2\\s*$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1_CORE reaches R4_BRANCH",
+      "device": "R1_CORE",
+      "command": "ping 10.140.34.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "BRANCH_PC reaches its gateway",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 10.140.200.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_CORE reaches BRANCH_PC",
+      "device": "R1_CORE",
+      "command": "ping 10.140.200.100",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_CORE",
+      "commands": [
+        "configure terminal",
+        "no ip route 10.140.200.0 255.255.255.0 10.140.12.2",
+        "ip route 10.140.200.0 255.255.255.0 10.140.12.2 250",
+        "end"
+      ]
+    }
+  ]
+}

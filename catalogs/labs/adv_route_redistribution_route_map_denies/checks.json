@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_BRANCH",
+      "command": "show running-config | section route-map",
+      "shows": "route-map CONNECTED-TO-OSPF deny 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1_CORE reaches R4_BRANCH",
+      "device": "R1_CORE",
+      "command": "ping 10.140.34.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "BRANCH_PC reaches its gateway",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 10.140.200.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_CORE reaches BRANCH_PC",
+      "device": "R1_CORE",
+      "command": "ping 10.140.200.100",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "no route-map CONNECTED-TO-OSPF deny 10",
+        "route-map CONNECTED-TO-OSPF permit 10",
+        "match ip address prefix-list BRANCH_CONNECTED",
+        "end"
+      ]
+    }
+  ]
+}

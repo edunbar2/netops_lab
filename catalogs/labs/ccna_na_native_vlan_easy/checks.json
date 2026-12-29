@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "switchport trunk native vlan 99"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "MGMT_PC reaches its gateway",
+      "device": "MGMT_PC",
+      "command": "ping -c 4 192.168.99.1",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no switchport trunk native vlan 99",
+        "end"
+      ]
+    }
+  ]
+}

@@ -312,6 +312,7 @@ class CatalogValidator:
 
             self.check_student_facing_leakage(scenario_id, scenario)
             self.validate_automatic_checks(scenario_id, scenario, topology or {})
+            self.validate_lab_questions(scenario_id, scenario)
             self.validate_hints(path, scenario)
             if lab_type == "build" and isinstance(topology, dict):
                 self.validate_build_lab(path, scenario, topology)
@@ -438,6 +439,32 @@ class CatalogValidator:
                     f"{path}.nodes.{node_name}.template",
                     f"Node references unknown template '{template_key}'.",
                     "Define the template under top-level templates or correct the node template key.",
+                )
+
+    def validate_lab_questions(self, scenario_id: str, scenario: Dict[str, Any]) -> None:
+        """Check that a lab that asks questions asks enough of them, with one right answer each."""
+        parsed = scenario.get("questions")
+        if not parsed:
+            return
+        questions = as_list(parsed.get("questions") if isinstance(parsed, dict) else parsed)
+        path = f"scenarios.{scenario_id}.questions"
+        if len(questions) < 3:
+            self.report.add(
+                "error",
+                path,
+                f"The lab '{scenario_id}' has {len(questions)} questions, but a lab needs at least 3.",
+                f"Add questions to catalogs/labs/{scenario_id}/questions.md.",
+            )
+        for index, question in enumerate(questions):
+            answers = as_list(question.get("answers")) if isinstance(question, dict) else []
+            right_answer = question.get("right_answer") if isinstance(question, dict) else None
+            right = isinstance(right_answer, int) and not isinstance(right_answer, bool)
+            if not right or not 0 <= right_answer < len(answers):
+                self.report.add(
+                    "error",
+                    f"{path}.{index}",
+                    f"Question {index + 1} of '{scenario_id}' does not have exactly one answer marked [x].",
+                    "Mark one of its answers with [x] and the rest with [ ].",
                 )
 
     def validate_hints(self, path: str, scenario: Dict[str, Any]) -> None:

@@ -110,6 +110,11 @@ class ConfigurationTests(unittest.TestCase):
         problems = apply_commands(config, ["configure terminal", *commands, "end"], read_config(after))
         return problems + differences(config, read_config(after), read_config(before))
 
+    def test_archive_config_is_typed_outside_the_configuration(self):
+        config = read_config("")
+        self.assertEqual(apply_commands(config, ["archive config"], config), [])
+        self.assertTrue(apply_commands(config, ["archive log"], config))
+
     def test_no_shutdown_and_replaced_values(self):
         before = "interface Ethernet0/0\n ip address 10.0.0.1 255.255.255.0\n shutdown\n"
         after = "interface Ethernet0/0\n ip address 10.0.0.2 255.255.255.0\n no shutdown\n"

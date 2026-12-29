@@ -57,7 +57,7 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
         elif line == "end":
             configuring = False
         elif not configuring:
-            if not re.match(r"(?:clear|show|write|copy|ping)\b", line):
+            if not re.match(r"(?:clear|show|write|copy|ping|archive config)\b", line):
                 problems.append(f"`{line}` is typed outside of `configure terminal` ... `end`")
         elif line == "exit":
             section = section.rpartition(" / ")[0]

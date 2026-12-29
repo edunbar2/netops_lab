@@ -3,7 +3,7 @@
   "fault": [
     {
       "device": "OUTSIDE_CLIENT",
-      "command": "nc -zv -w 3 203.0.113.100 443; echo exit=$?",
+      "command": "nc -zvv -w 3 203.0.113.100 443; echo exit=$?",
       "shows": "exit=1",
       "lacks": "open|refused"
     }
@@ -19,13 +19,13 @@
     {
       "title": "OUTSIDE_CLIENT gets through to the web server on TCP port 443",
       "device": "OUTSIDE_CLIENT",
-      "command": "nc -zv -w 3 203.0.113.100 443; echo exit=$?",
+      "command": "nc -zvv -w 3 203.0.113.100 443; echo exit=$?",
       "shows": "open|refused"
     },
     {
       "title": "TCP port 22 of the web server stays closed from outside",
       "device": "OUTSIDE_CLIENT",
-      "command": "nc -zv -w 3 203.0.113.100 22; echo exit=$?",
+      "command": "nc -zvv -w 3 203.0.113.100 22; echo exit=$?",
       "shows": "exit=",
       "lacks": "open|refused",
       "passes_at_start": true

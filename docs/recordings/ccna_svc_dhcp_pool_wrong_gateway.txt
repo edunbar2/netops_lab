@@ -1,0 +1,129 @@
+ccna_svc_dhcp_pool_wrong_gateway
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_dhcp_pool_wrong_gateway_236ee632
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Check what DHCP told USER
+======================================================================
+
+----- USER console -----
+/ # ip route
+default via 192.168.50.254 dev eth0  metric 570 
+192.168.50.0/24 dev eth0 scope link  src 192.168.50.21 
+/ # ping -c 4 192.168.50.1
+PING 192.168.50.1 (192.168.50.1): 56 data bytes
+64 bytes from 192.168.50.1: seq=0 ttl=255 time=2.111 ms
+64 bytes from 192.168.50.1: seq=1 ttl=255 time=1.037 ms
+64 bytes from 192.168.50.1: seq=2 ttl=255 time=1.187 ms
+64 bytes from 192.168.50.1: seq=3 ttl=255 time=1.124 ms
+
+--- 192.168.50.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.037/1.364/2.111 ms
+
+======================================================================
+Read the pool on EDGE
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | section ip dhcp pool
+ip dhcp pool USERS
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.254 
+ dns-server 1.1.1.1 
+EDGE#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            192.168.50.1    YES manual up                    up      
+Ethernet0/1            203.0.113.2     YES manual up                    up      
+Ethernet0/2            192.168.51.1    YES manual up                    up      
+Ethernet0/3            unassigned      YES NVRAM  administratively down down    
+Ethernet1/0            unassigned      YES NVRAM  administratively down down    
+Ethernet1/1            unassigned      YES NVRAM  administratively down down    
+Ethernet1/2            unassigned      YES NVRAM  administratively down down    
+Ethernet1/3            unassigned      YES NVRAM  administratively down down    
+Ethernet2/0            unassigned      YES unset  administratively down down    
+Ethernet2/1            unassigned      YES unset  administratively down down    
+Ethernet2/2            unassigned      YES unset  administratively down down    
+Ethernet2/3            unassigned      YES unset  administratively down down    
+Ethernet3/0            unassigned      YES unset  administratively down down    
+Ethernet3/1            unassigned      YES unset  administratively down down    
+Ethernet3/2            unassigned      YES unset  administratively down down    
+Ethernet3/3            unassigned      YES unset  administratively down down    
+Ethernet4/0            unassigned      YES unset  administratively down down    
+Ethernet4/1            unassigned      YES unset  administratively down down    
+Ethernet4/2            unassigned      YES unset  administratively down down    
+Ethernet4/3            unassigned      YES unset  administratively down down    
+Ethernet5/0            unassigned      YES unset  administratively down down    
+Ethernet5/1            unassigned      YES unset  administratively down down    
+Ethernet5/2            unassigned      YES unset  administratively down down    
+Ethernet5/3            unassigned      YES unset  administratively down down    
+Ethernet6/0            unassigned      YES unset  administratively down down    
+Ethernet6/1            unassigned      YES unset  administratively down down    
+Ethernet6/2            unassigned      YES unset  administratively down down    
+Ethernet6/3            unassigned      YES unset  administratively down down    
+Ethernet7/0            unassigned      YES unset  administratively down down    
+Ethernet7/1            unassigned      YES unset  administratively down down    
+Ethernet7/2            unassigned      YES unset  administratively down down    
+Ethernet7/3            unassigned      YES unset  administratively down down    
+Serial8/0              unassigned      YES unset  administratively down down    
+Serial8/1              unassigned      YES unset  administratively down down    
+Serial8/2              unassigned      YES unset  administratively down down    
+Serial8/3              unassigned      YES unset  administratively down down    
+Serial9/0              unassigned      YES unset  administratively down down    
+Serial9/1              unassigned      YES unset  administratively down down    
+Serial9/2              unassigned      YES unset  administratively down down    
+Serial9/3              unassigned      YES unset  administratively down down    
+Loopback0              5.5.5.5         YES manual up                    up      
+
+======================================================================
+Give the pool the right router
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#ip dhcp pool USERS
+EDGE(dhcp-config)#default-router 192.168.50.1
+EDGE(dhcp-config)#end
+
+----- USER console -----
+/ # udhcpc -i eth0 -n -q
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 192.168.50.21, server 192.168.50.1
+udhcpc: lease of 192.168.50.21 obtained from 192.168.50.1, lease time 86400
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- USER console -----
+/ # ip route
+default via 192.168.50.1 dev eth0  metric 570 
+192.168.50.0/24 dev eth0 scope link  src 192.168.50.21 
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=3.579 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.272 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.179 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.115 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.115/2.536/3.579 ms

@@ -1,0 +1,25 @@
+== See the problem for yourself
+USER_PC> ping -c 4 192.168.99.100
+== Check the first stop
+USER_PC> ping -c 4 192.168.10.1
+== Check from the other side
+MGMT_PC> ping -c 4 192.168.99.1
+== Rule out the switch
+SW1> show interfaces status | include Port|Et0/
+SW1> show interfaces trunk
+== Look at the router’s addresses
+R1> show ip interface brief | include Interface|Ethernet0/0
+== See how a working one is set up
+R1> show running-config interface Ethernet0/0.10
+== Add the missing subinterface
+R1> configure terminal
+R1> interface Ethernet0/0.99
+R1> description VLAN 99 management
+R1> encapsulation dot1Q 99
+R1> ip address 192.168.99.1 255.255.255.0
+R1> end
+== Check the router again
+wait 15
+R1> show ip interface brief | include Interface|Ethernet0/0
+== Prove that it’s fixed
+USER_PC> ping -c 4 192.168.99.100

@@ -1,0 +1,21 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.10.1
+== Test the PC that works
+PC2> ping -c 4 192.168.10.1
+== Look for a port that was turned off
+SW1> show interfaces status err-disabled
+== Find out why it happened
+SW1> show running-config interface Ethernet0/1
+== Set the port up for a switch
+SW1> configure terminal
+SW1> interface Ethernet0/1
+SW1> no spanning-tree bpduguard enable
+SW1> no spanning-tree portfast
+SW1> shutdown
+SW1> no shutdown
+SW1> end
+== Check that the port stays on
+wait 45
+SW1> show interfaces status err-disabled
+== Prove that it’s fixed
+PC1> ping -c 4 192.168.10.1

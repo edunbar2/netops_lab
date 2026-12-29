@@ -16,6 +16,7 @@ Only a real server shows whether the network then behaves as the checks say. See
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
 import sys
 from pathlib import Path
@@ -31,9 +32,12 @@ from netops_labs.labs.faults import render_start_and_finish  # noqa: E402
 
 HOST_TYPE = "alpine"
 RUNNING_CONFIG = re.compile(r"show run\S*(?: interface (?P<port>\S+))?(?: \| (?P<how>include|section) (?P<what>.+))?$")
-PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+)(?: source \S+)?$")
+PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+|[\da-fA-F]*:[\da-fA-F:]+)(?: source \S+)?$")
+IPV6 = re.compile(r"(?<![\w:])[\da-f]*:[\da-f:]+(?![\w:])", re.IGNORECASE)
 PATTERNS_ON_ROUTERS = {r"Success rate is [1-9]", r"Success rate is 0 percent"}
 PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
+# Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
+PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.
@@ -111,7 +115,7 @@ def show_running_config(config: Config, command: str) -> str | None:
     lines = [line for block in blocks for line in block]
     if asked["how"] == "include":
         lines = [line for line in lines if re.search(asked["what"], line)]
-    return "\n".join(lines)
+    return IPV6.sub(lambda match: _ipv6(match.group()).upper() or match.group(), "\n".join(lines))
 
 
 def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[List[str], List[str]]:
@@ -122,6 +126,7 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
     nodes = topology["nodes"]
     start_texts, finished_texts = render_start_and_finish(environment, topology, lab, HOST_TYPE)
     routers = {name for name, node in nodes.items() if should_push_node(node)}
+    rocky = {name for name, node in nodes.items() if node["template"] == "rocky9"}
     start = {name: read_config(start_texts[name]) for name in routers}
     finished = {name: read_config(finished_texts[name]) for name in routers}
     mistakes: List[str] = []
@@ -161,17 +166,28 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
 
     addresses = known_addresses([*start_texts.values(), *finished_texts.values()])
     for number, check in enumerate(checks["checks"], start=1):
-        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, addresses)]
+        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses)]
     if not any(check["passes_at_start"] for check in checks["checks"]):
         mistakes.append("no check has passes_at_start, so a lab that is completely broken would look right")
     return mistakes, open_points
 
 
 def known_addresses(texts: List[str]) -> Set[str]:
-    return set(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", "\n".join(texts)))
+    text = "\n".join(texts)
+    addresses = set(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text))
+    addresses |= {_ipv6(candidate) for candidate in IPV6.findall(text)} - {""}
+    return addresses
 
 
-def review_check(check: Dict[str, Any], routers: Set[str], addresses: Set[str]) -> List[str]:
+def _ipv6(text: str) -> str:
+    """Return the address in its short form, or nothing: a time or a route target looks similar."""
+    try:
+        return str(ipaddress.IPv6Address(text))
+    except ValueError:
+        return ""
+
+
+def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str]) -> List[str]:
     problems = []
     if "show run" in check["command"]:
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
@@ -181,11 +197,15 @@ def review_check(check: Dict[str, Any], routers: Set[str], addresses: Set[str]) 
             problems.append("write the ping as `ping -c 4 <address>` on a computer and `ping <address>` on a router")
         return problems
     is_router = check["device"] in routers
-    if ping["address"] not in addresses:
+    if (_ipv6(ping["address"]) or ping["address"]) not in addresses:
         problems.append(f"no device in this lab has or uses the address {ping['address']}")
     if is_router == ("-c" in check["command"]):
         problems.append("a computer needs `-c 4`, or the ping never ends. A router doesn't know that option")
-    allowed = PATTERNS_ON_ROUTERS if is_router else PATTERNS_ON_COMPUTERS
+    allowed = PATTERNS_ON_COMPUTERS
+    if is_router:
+        allowed = PATTERNS_ON_ROUTERS
+    elif check["device"] in rocky:
+        allowed = PATTERNS_ON_ROCKY
     if "lacks" in check or check.get("shows") not in allowed:
         problems.append(f"use one of these patterns for this ping: {' or '.join(sorted(allowed))}")
     return problems

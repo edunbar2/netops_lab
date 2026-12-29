@@ -11,12 +11,12 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "Dynamic ARP Inspection is enabled, but the switch has no trusted binding source.",
+  "symptom": "Since Dynamic ARP Inspection was turned on for VLAN 10, PC1 and PC2 cannot reach each other or R1.",
   "faults": [
     {
       "device": "SW1",
       "fault": "DAI is enabled without the necessary DHCP Snooping/binding context.",
-      "fix": "Allow the PCs’ fixed addresses with an ARP access list, or trust their ports. Turning on DHCP snooping alone does not help, because the PCs do not use DHCP."
+      "fix": "Allow the fixed addresses of R1 and the PCs with an ARP access list, or trust their ports. Turning on DHCP snooping alone does not help, because the PCs do not use DHCP."
     }
   ],
   "verification": [
@@ -31,13 +31,12 @@
     "ARP inspection only lets a device through if its address is on a list. DHCP normally fills that list, but these PCs have addresses that were set by hand. So these PCs aren’t on it. Look for a way to add them by hand, or to tell the switch which ports it can trust."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "PC1 and PC2 reach each other and 192.168.10.1.",
+    "ARP inspection is still on for VLAN 10."
   ],
   "answer_key": {
     "root_cause": "DAI is enabled without the necessary DHCP Snooping/binding context.",
-    "fix_summary": "Allow the PCs’ fixed addresses with an ARP access list, or trust their ports. Turning on DHCP snooping alone does not help, because the PCs do not use DHCP.",
+    "fix_summary": "Allow the fixed addresses of R1 and the PCs with an ARP access list, or trust their ports. Turning on DHCP snooping alone does not help, because the PCs do not use DHCP.",
     "verification": [
       "show ip arp inspection",
       "show ip dhcp snooping binding",

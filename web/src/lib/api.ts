@@ -119,6 +119,20 @@ export interface SkillCheckResult {
   leads_to: { id: string; name: string }[];
   questions: (Question & { chosen: number | null })[];
 }
+/** A lab's questions, without the answer key or explanations. */
+export interface LabQuestions {
+  title: string;
+  introduction: string;
+  questions: Pick<Question, 'question' | 'answers'>[];
+}
+export interface LabQuestionsResult {
+  questions: (LabQuestions['questions'][number] & {
+    chosen: number | null;
+    right: boolean;
+    explanation: string | null;
+  })[];
+  all_right: boolean;
+}
 export interface Lesson {
   id: string;
   title: string;
@@ -133,6 +147,8 @@ export interface Device {
   y: number;
   kind: string;
   console: string;
+  /** Whether its settings can be saved, to go back to them later. */
+  checkpoints: boolean;
 }
 export interface Link {
   a: string;
@@ -157,6 +173,8 @@ export interface Lab extends Item {
   diagram: Diagram;
   /** Whether "Check my work" can tell if this lab is solved. */
   checked: boolean;
+  /** "Check my work" asks questions instead of checking devices. */
+  questions: boolean;
 }
 export type Difficulty = 'intro' | 'easy' | 'medium' | 'hard';
 export type LabType = 'troubleshooting' | 'build' | 'interpretation' | 'skill-check' | 'hardening';
@@ -232,6 +250,13 @@ export interface WorkCheck {
   /** `not_read` says which devices could not be compared for the hint, and what to do about it. */
   hint: { text: string; level: number; last_level: number; step: number | null; not_read: string[] } | null;
 }
+/** Saved settings of one device. The settings themselves stay in the service. */
+export interface Checkpoint {
+  id: string;
+  device: string;
+  name: string;
+  saved_at: string;
+}
 export interface Session {
   id: string;
   status: 'building' | 'ready' | 'failed' | 'removed';
@@ -250,6 +275,8 @@ export interface Session {
   steps: Step[];
   /** Null before the first check. */
   check: WorkCheck | null;
+  /** Newest first. */
+  checkpoints: Checkpoint[];
 }
 
 export class ServiceError extends Error {
@@ -335,6 +362,9 @@ export const changeSession = (
   change: { mode?: Mode; step?: number; hints_shown?: number; notes?: string }
 ) => request<Session>(fetch, 'PATCH', `sessions/${id}`, change);
 export const checkWork = (id: string) => request<Session>(fetch, 'POST', `sessions/${id}/check`);
+export const labQuestions = (id: string) => request<LabQuestions>(fetch, 'GET', `sessions/${id}/questions`);
+export const answerLabQuestions = (id: string, answers: (number | null)[]) =>
+  request<LabQuestionsResult>(fetch, 'POST', `sessions/${id}/questions`, { answers });
 export const finishLab = (id: string, notes: string, completed: boolean) =>
   request<Session>(fetch, 'POST', `sessions/${id}/finish`, { notes, completed });
 
@@ -343,6 +373,11 @@ export const guidedLabsAddress = (track: string) => `/tracks/${track}?show=guide
 /** Start the whole lab over, or with a device name, only that device. */
 export const resetLab = (id: string, device?: string) =>
   request<Session>(fetch, 'POST', `sessions/${id}/reset`, { device: device ?? null });
+export const saveCheckpoint = (id: string, device: string, name: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/checkpoints`, { device, name });
+/** Only the device of the checkpoint goes back. The others keep running. */
+export const putBack = (id: string, checkpoint: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/checkpoints/${checkpoint}/put-back`);
 export const discardLab = (id: string) => request<void>(fetch, 'POST', `sessions/${id}/discard`);
 
 export const itemAddress = (item: Item) => `/${item.kind}s/${item.id}`;

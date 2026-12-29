@@ -103,6 +103,8 @@ The header of every page has a search box, which opens `/search?q=…`. The page
 
 **Check my work** on the lab page asks the devices whether the lab is solved. It uses the lab's [`checks.json`](LAB_CHECKS.md), so only labs with that file can be checked. The others say so before and after they start.
 
+Just-look labs have no devices to check, so a lab can have `catalogs/labs/<lab>/questions.md` instead of `checks.json`. **Check my work** then asks those questions. The server grades each answer and sends no right answer or explanation to the browser before the learner answers or when the answer is wrong. Getting every answer right counts as solving the lab.
+
 - **The result** lists the titles of the checks, in the order of the file, with what works and what doesn't. A different solution that works also passes, because nothing but the checks decides.
 - **The hint** appears only after a check fails. The site then compares the devices with what the lab builder makes for the start and for the finished lab, and with what they showed when the lab was ready. It names an area, such as how SW1 puts its ports into VLANs. Checking again without getting further says a little more, up to the lab's own second and third hints. A mistake that the learner has added gets its own hint, which says that something there has changed. If a device could not be read, for example because it waits at `--More--`, the hint says which one and what to do about it.
 - **Time to settle:** after a change, a failed check is asked again for up to `settle_seconds`, at most a minute. If nothing is left to repair and the network has had less than three times `settle_seconds`, the result is "not yet" instead of a failure.
@@ -115,6 +117,18 @@ The words for the areas are in `netops_labs/learning/diagnosis.py`, the check it
 **Start over** on the lab page replaces one device, or builds the whole lab again, without finishing it.
 A replaced device is deleted in GNS3 and created anew, so what was saved on it goes too. The other
 devices are not touched. Notes are kept. Starting the whole lab over also goes back to the first step.
+
+## Checkpoints
+
+**Checkpoints** on the lab page saves the settings of one router or switch, and puts that device back to them later. The other devices keep running. GNS3's own snapshots can't do this, because the whole lab has to stop for them.
+
+- **Saving** reads the running configuration, the VLANs and the names of the SSH keys through the learner's console, in the way that Check my work does. The console has to be at an enabled prompt (`#`). Nothing is saved if a part can't be read.
+- **Putting back** works like starting one device over: a new device takes the place of the old one, and gets the saved settings instead of the lab's own. So it also helps when a device can't be reached any more. It takes as long as starting that device over.
+- **What does not come back:** SSH keys are made anew, with 2048 bits. Anything that is neither in the configuration nor a VLAN is gone, such as learned addresses, counters, files, and the difference between the running and the startup configuration.
+- **Kept:** the newest five of each device, also when the lab starts over. They go when the lab is finished or discarded.
+- **Not yet:** computers, ASAv and NX-OS. A computer's work is in its files, which its settings don't show. Start over still works for all of them.
+
+How a running configuration becomes something that can be typed is in `netops_labs/consoles/ios_checkpoint.py`.
 
 ## Devices with a screen instead of a text console
 

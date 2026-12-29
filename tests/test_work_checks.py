@@ -7,9 +7,10 @@ import json
 import time
 import unittest
 import unittest.mock
+from pathlib import Path
 
 from support.simulated_devices import CiscoDevice, Computer, Device, SimulatedConsole, SimulatedLab
-from test_learning_site import CONSOLES, LAB, UNWRITTEN_LAB, SiteTestCase
+from test_learning_site import CONSOLES, LAB, SiteTestCase
 
 from netops_labs.catalog.checks_file import parse_checks
 from netops_labs.catalog.loader import load_catalog
@@ -28,6 +29,19 @@ except ImportError:
 
 ROUTE = "ccna_ip_static_route_missing"
 NAT = "ccna_svc_nat_inside_outside_swapped"
+
+
+def a_lab_without_checks():
+    """The first lab, by name, with neither automatic checks nor questions."""
+    labs = Path("catalogs") / "labs"
+    for folder in sorted(labs.iterdir()):
+        if (
+            (folder / "lab.json").is_file()
+            and not (folder / "checks.json").exists()
+            and not (folder / "questions.md").exists()
+        ):
+            return folder.name
+    raise AssertionError("no lab without checks or questions")
 
 
 class ScreenTextTests(unittest.TestCase):
@@ -290,7 +304,9 @@ class HintTests(unittest.TestCase):
         self.assertEqual(write_hint(None, 2, ["1", "2", "3"], "B", "A", False), "2")
 
 
-class CheckMyWorkTests(SiteTestCase):
+class SimulatedLabTestCase(SiteTestCase):
+    """A lab whose devices answer, with checks for it."""
+
     def setUp(self):
         super().setUp()
         checks = {
@@ -352,6 +368,8 @@ class CheckMyWorkTests(SiteTestCase):
             console.send_json({"run": [*commands, done]})
             self.read_until(console, done.encode() + b"\r\n")
 
+
+class CheckMyWorkTests(SimulatedLabTestCase):
     def test_from_the_first_failure_to_the_solved_lab(self):
         client = self.open_site()
         address = self.start_lab(client)
@@ -411,7 +429,7 @@ class CheckMyWorkTests(SiteTestCase):
 
     def test_a_lab_without_checks_says_so(self):
         client = self.open_site()
-        session = self.start_without_setup(client, UNWRITTEN_LAB, mode="challenge")
+        session = self.start_without_setup(client, a_lab_without_checks(), mode="challenge")
         self.assertFalse(session["lab"]["checked"])
         answer = client.post(f"/api/sessions/{session['id']}/check")
         self.assertEqual((answer.status_code, answer.json()["detail"]), (409, "This lab can’t check your work yet."))

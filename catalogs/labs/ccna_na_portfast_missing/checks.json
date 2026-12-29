@@ -1,0 +1,32 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config interface Ethernet0/1",
+      "shows": "switchport mode access",
+      "lacks": "spanning-tree portfast"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1's connection is ready promptly after link-up",
+      "device": "SW1",
+      "command": "show spanning-tree interface Ethernet0/1 detail",
+      "shows": "The port is in the portfast mode"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": ["configure terminal", "interface Ethernet0/1", "spanning-tree portfast", "end"]
+    }
+  ]
+}

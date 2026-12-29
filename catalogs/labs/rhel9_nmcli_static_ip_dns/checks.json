@@ -1,0 +1,66 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "nmcli -g ipv4.method connection show LAB-RHEL9_SRV",
+      "shows": "^auto"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CLIENT reaches the gateway",
+      "device": "CLIENT",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The server reaches the gateway",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* received"
+    },
+    {
+      "title": "CLIENT reaches the server at 10.150.50.20",
+      "device": "CLIENT",
+      "command": "ping -c 4 10.150.50.20",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "The server reaches a network behind the gateway",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.170.1",
+      "shows": "[1-9]\\d* received"
+    },
+    {
+      "title": "The server finds collector.lab.local",
+      "device": "RHEL9_SRV",
+      "command": "getent hosts collector.lab.local || echo not found",
+      "shows": "^10\\.150\\.50\\.50\\s"
+    },
+    {
+      "title": "The server finds the short name collector",
+      "device": "RHEL9_SRV",
+      "command": "getent hosts collector || echo not found",
+      "shows": "^10\\.150\\.50\\.50\\s"
+    },
+    {
+      "title": "The server keeps its address after a restart",
+      "device": "RHEL9_SRV",
+      "command": "nmcli -g ipv4.addresses connection show LAB-RHEL9_SRV",
+      "shows": "10\\.150\\.50\\.20/24"
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "sudo nmcli connection modify LAB-RHEL9_SRV ipv4.method manual ipv4.addresses 10.150.50.20/24 ipv4.gateway 10.150.50.1",
+        "sudo nmcli connection modify LAB-RHEL9_SRV ipv4.dns 10.150.50.1 ipv4.dns-search lab.local ipv4.ignore-auto-dns yes",
+        "sudo nmcli connection up LAB-RHEL9_SRV",
+        "sudo systemctl restart NetworkManager"
+      ]
+    }
+  ]
+}

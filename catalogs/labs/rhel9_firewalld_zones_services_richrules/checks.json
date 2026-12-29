@@ -1,0 +1,83 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "sudo firewall-cmd --zone=labservers --list-all || echo no-labservers-zone",
+      "shows": "^no-labservers-zone$"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "sudo firewall-cmd --get-active-zones",
+      "shows": "^public$",
+      "lacks": "labservers"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CLIENT reaches SSH on the server",
+      "device": "CLIENT",
+      "command": "nc -zvv -w 3 10.150.50.20 22; echo exit=$?",
+      "shows": "exit=0",
+      "passes_at_start": true
+    },
+    {
+      "title": "CLIENT reaches the web server on TCP port 80",
+      "device": "CLIENT",
+      "command": "nc -zvv -w 3 10.150.50.20 80; echo exit=$?",
+      "shows": "exit=0"
+    },
+    {
+      "title": "COLLECTOR cannot reach SSH on the server",
+      "device": "COLLECTOR",
+      "command": "nc -zvv -w 3 10.150.50.20 22; echo exit=$?",
+      "shows": "exit=1"
+    },
+    {
+      "title": "COLLECTOR cannot reach the web server on TCP port 80",
+      "device": "COLLECTOR",
+      "command": "nc -zvv -w 3 10.150.50.20 80; echo exit=$?",
+      "shows": "exit=1",
+      "passes_at_start": true
+    },
+    {
+      "title": "The server's interface is in the labservers zone",
+      "device": "RHEL9_SRV",
+      "command": "sudo firewall-cmd --get-active-zones",
+      "shows": "^labservers$"
+    },
+    {
+      "title": "The labservers zone allows HTTP",
+      "device": "RHEL9_SRV",
+      "command": "sudo firewall-cmd --zone=labservers --list-all",
+      "shows": "services: http"
+    },
+    {
+      "title": "The labservers zone accepts SSH from CLIENT",
+      "device": "RHEL9_SRV",
+      "command": "sudo firewall-cmd --zone=labservers --list-rich-rules",
+      "shows": "source address=\"10\\.150\\.50\\.100/32\" service name=\"ssh\" accept"
+    },
+    {
+      "title": "The labservers zone rejects HTTP from COLLECTOR",
+      "device": "RHEL9_SRV",
+      "command": "sudo firewall-cmd --zone=labservers --list-rich-rules",
+      "shows": "source address=\"10\\.150\\.50\\.50/32\" service name=\"http\" reject"
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "sudo firewall-cmd --permanent --new-zone=labservers",
+        "sudo firewall-cmd --reload",
+        "sudo firewall-cmd --permanent --zone=labservers --add-service=http",
+        "sudo firewall-cmd --permanent --zone=labservers --add-rich-rule='rule family=\"ipv4\" source address=\"10.150.50.100/32\" service name=\"ssh\" accept'",
+        "sudo firewall-cmd --permanent --zone=labservers --add-rich-rule='rule family=\"ipv4\" source address=\"10.150.50.50/32\" service name=\"http\" reject'",
+        "sudo firewall-cmd --reload",
+        "sudo nmcli connection modify LAB-RHEL9_SRV connection.zone labservers",
+        "sudo nmcli connection up LAB-RHEL9_SRV"
+      ]
+    }
+  ]
+}

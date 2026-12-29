@@ -16,6 +16,7 @@ from tools.try_labs import labs_with_checks
 
 NAT = "svc_nat_acl_wrong_source"
 GRE = "virt_gre_tunnel_source_wrong"
+ROCKY = "rhel9_nmcli_static_ip_dns"
 
 
 class ReviewTests(unittest.TestCase):
@@ -75,6 +76,11 @@ class ReviewTests(unittest.TestCase):
             "not configuring": (NAT, lambda c: c["solution"][0]["commands"].pop(0), "outside of `configure terminal`"),
             "fault not at the start": (GRE, lambda c: c["fault"][0].update(shows="Ethernet0/3"), "not show this at"),
             "fault never goes away": (GRE, lambda c: c["fault"][0].update(shows="Tunnel0"), "still shows this"),
+            "words of another system": (
+                ROCKY,
+                lambda c: c["checks"][1].update(shows=r"[1-9]\d* packets received"),
+                r"[1-9]\d* received",
+            ),
             "unknown address": (NAT, check(command="ping -c 4 10.50.50.77"), "10.50.50.77"),
             "endless ping": (NAT, check(command="ping 10.50.50.1"), "never ends"),
             "unreadable ping": (NAT, check(command="ping 10.50.50.1 repeat 3"), "write the ping as"),
@@ -104,6 +110,11 @@ class ConfigurationTests(unittest.TestCase):
         problems = apply_commands(config, ["configure terminal", *commands, "end"], read_config(after))
         return problems + differences(config, read_config(after), read_config(before))
 
+    def test_archive_config_is_typed_outside_the_configuration(self):
+        config = read_config("")
+        self.assertEqual(apply_commands(config, ["archive config"], config), [])
+        self.assertTrue(apply_commands(config, ["archive log"], config))
+
     def test_no_shutdown_and_replaced_values(self):
         before = "interface Ethernet0/0\n ip address 10.0.0.1 255.255.255.0\n shutdown\n"
         after = "interface Ethernet0/0\n ip address 10.0.0.2 255.255.255.0\n no shutdown\n"
@@ -124,6 +135,18 @@ class ConfigurationTests(unittest.TestCase):
         before = "ip dhcp snooping\nip dhcp snooping vlan 10\n"
         self.assertEqual(self.changed(before, "ip dhcp snooping vlan 10\n", "no ip dhcp snooping"), [])
 
+    def test_an_ipv6_ping_needs_an_address_of_the_lab(self):
+        addresses = review_checks.known_addresses(["interface Ethernet0/0\n ipv6 address 2001:db8:12:0::2/64\n"])
+        ping = {"device": "R1", "command": "ping 2001:DB8:12::2", "shows": "Success rate is [1-9]"}
+        self.assertEqual(review_checks.review_check(ping, {"R1"}, set(), addresses), [])
+        ping["command"] = "ping 2001:db8:12::3"
+        self.assertIn("2001:db8:12::3", review_checks.review_check(ping, {"R1"}, set(), addresses)[0])
+
+    def test_shows_ipv6_addresses_like_a_router_does(self):
+        config = review_checks.read_config("ipv6 route 2001:db8:20::/64 2001:db8:12::2\nntp server 10.0.0.1\n")
+        shown = review_checks.show_running_config(config, "show running-config | include route")
+        self.assertEqual(shown, "ipv6 route 2001:DB8:20::/64 2001:DB8:12::2")
+
     def test_a_router_id_does_not_open_a_section(self):
         before = "router ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n"
         after = f"{before} passive-interface Ethernet0/1\n"
@@ -135,6 +158,15 @@ class ConfigurationTests(unittest.TestCase):
         route = "ip route 0.0.0.0 0.0.0.0 10.0.0.1"
         self.assertTrue(self.changed(before, after, "interface Ethernet0/0", route))
         self.assertEqual(self.changed(before, after, "interface Ethernet0/0", "exit", route), [])
+
+    def test_a_no_line_takes_back_an_earlier_line(self):
+        config = read_config("enable secret admin\nno enable secret\n")
+        self.assertEqual(config[""], ["no enable secret"])
+
+    def test_a_secret_value_is_the_learners(self):
+        self.assertEqual(
+            self.changed("no enable secret\n", "enable secret admin\n", "enable secret Lab-Secret-1"), [])
+        self.assertIn("is missing", "".join(self.changed("no enable secret\n", "enable secret admin\n")))
 
     def test_the_order_of_an_access_list_counts(self):
         before = "ip access-list extended WEB\n deny ip any any\n"

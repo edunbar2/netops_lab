@@ -117,7 +117,7 @@ class CiscoDevice(Device):
             self.mode = ""
             return ["%SYS-5-CONFIG_I: Configured from console by console"]
         if words[0] == "exit":
-            self.mode = "(config)" if self.mode == "(config-if)" else ""
+            self.mode = "(config)" if self.mode in ("(config-if)", "(config-vlan)") else ""
             return []
         if self.mode and words[0] != "do":
             self._configure(words)
@@ -132,6 +132,10 @@ class CiscoDevice(Device):
             self.mode, self.interface = "(config-if)", port
             self.config.setdefault(port, [])
             return
+        if words[0] == "vlan":
+            self.mode = "(config-vlan)"
+        if self.mode == "(config-vlan)":
+            return  # The VLANs are the same for every lab here, and real switches don't show them in the config.
         self._remember(" ".join(words))
         if self.name == "SW1" and words[:3] == ["switchport", "access", "vlan"]:
             self.lab.vlans[self.interface] = int(words[3])

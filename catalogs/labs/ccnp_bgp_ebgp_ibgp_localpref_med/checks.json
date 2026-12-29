@@ -1,0 +1,166 @@
+{
+  "settle_seconds": 90,
+  "fault": [
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show running-config | include hostname|router bgp",
+      "lacks": "router bgp 65100"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The primary company edge reaches its provider",
+      "device": "COMPA_EDGE1",
+      "command": "ping 198.51.100.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The backup company edge reaches its provider",
+      "device": "COMPA_EDGE2",
+      "command": "ping 198.51.100.17",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The backup edge prefers the path with local preference 200",
+      "device": "COMPA_EDGE2",
+      "command": "show ip bgp 10.20.20.0",
+      "shows": "localpref 200\\b.*best"
+    },
+    {
+      "title": "The first provider chooses the route with metric 50",
+      "device": "ISP1",
+      "command": "show ip bgp 10.10.10.0",
+      "shows": "metric 50, .*\\bbest\\b"
+    },
+    {
+      "title": "The second provider chooses the route with metric 50",
+      "device": "ISP2",
+      "command": "show ip bgp 10.10.10.0",
+      "shows": "metric 50, .*\\bbest\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "bgp log-neighbor-changes",
+        "neighbor 198.51.100.5 remote-as 65000",
+        "neighbor 198.51.100.5 timers 10 30",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "bgp log-neighbor-changes",
+        "neighbor 198.51.100.17 remote-as 65000",
+        "neighbor 198.51.100.17 timers 10 30",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "neighbor 10.255.10.2 remote-as 65100",
+        "neighbor 10.255.10.2 update-source Loopback0",
+        "neighbor 10.255.10.2 next-hop-self",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "neighbor 10.255.10.1 remote-as 65100",
+        "neighbor 10.255.10.1 update-source Loopback0",
+        "neighbor 10.255.10.1 next-hop-self",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "network 10.10.10.0 mask 255.255.255.0",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "network 10.10.10.0 mask 255.255.255.0",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "route-map FROM-ISP1 permit 10",
+        "set local-preference 200",
+        "router bgp 65100",
+        "neighbor 198.51.100.5 route-map FROM-ISP1 in",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "configure terminal",
+        "route-map FROM-ISP2 permit 10",
+        "set local-preference 100",
+        "router bgp 65100",
+        "neighbor 198.51.100.17 route-map FROM-ISP2 in",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "route-map TO-ISP1 permit 10",
+        "set metric 50",
+        "router bgp 65100",
+        "neighbor 198.51.100.5 route-map TO-ISP1 out",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "configure terminal",
+        "route-map TO-ISP2 permit 10",
+        "set metric 100",
+        "router bgp 65100",
+        "neighbor 198.51.100.17 route-map TO-ISP2 out",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "clear ip bgp * soft in",
+        "clear ip bgp * soft out"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "clear ip bgp * soft in",
+        "clear ip bgp * soft out"
+      ]
+    }
+  ]
+}

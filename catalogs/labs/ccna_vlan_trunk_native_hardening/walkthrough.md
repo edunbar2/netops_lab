@@ -48,7 +48,7 @@ All three VLANs are listed as active on every switch.
 
 ## Turn the DIST-to-ACC links into trunks
 
-On DIST Gi0/3 and ACC Gi0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto. A port can take up to a minute to show as trunking.
+On DIST Ethernet0/3 and ACC Ethernet0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto. A port can take up to a minute to show as trunking.
 
 On DIST1, DIST2, ACC1, ACC2:
 
@@ -64,7 +64,7 @@ On DIST1, DIST2:
 
 ```
 configure terminal
-interface GigabitEthernet0/3
+interface Ethernet0/3
 switchport trunk encapsulation dot1q
 switchport mode trunk
 end
@@ -74,7 +74,7 @@ On ACC1, ACC2:
 
 ```
 configure terminal
-interface GigabitEthernet0/0
+interface Ethernet0/0
 switchport trunk encapsulation dot1q
 switchport mode trunk
 end
@@ -82,7 +82,7 @@ end
 
 ### What you should see
 
-Gi0/3 on the DIST switches and Gi0/0 on the ACC switches are trunking.
+Ethernet0/3 on the DIST switches and Ethernet0/0 on the ACC switches are trunking.
 
 ## Set the native VLAN
 
@@ -103,7 +103,7 @@ On DIST1, DIST2:
 
 ```
 configure terminal
-interface GigabitEthernet0/3
+interface Ethernet0/3
 switchport trunk native vlan 999
 end
 ```
@@ -112,7 +112,7 @@ On ACC1, ACC2:
 
 ```
 configure terminal
-interface GigabitEthernet0/0
+interface Ethernet0/0
 switchport trunk native vlan 999
 end
 ```
@@ -139,7 +139,7 @@ On DIST1, DIST2:
 
 ```
 configure terminal
-interface GigabitEthernet0/3
+interface Ethernet0/3
 switchport trunk allowed vlan 10,20,999
 end
 ```
@@ -148,7 +148,7 @@ On ACC1, ACC2:
 
 ```
 configure terminal
-interface GigabitEthernet0/0
+interface Ethernet0/0
 switchport trunk allowed vlan 10,20,999
 end
 ```
@@ -159,13 +159,13 @@ The allowed list reads 10,20,999 on every trunk.
 
 ## Assign the host ports
 
-Put ACC1 Gi0/2 in VLAN 10 and ACC2 Gi0/2 in VLAN 20. Add PortFast and BPDU Guard to both.
+Put ACC1 Ethernet0/2 in VLAN 10 and ACC2 Ethernet0/2 in VLAN 20. Add PortFast and BPDU Guard to both.
 
 On ACC1, ACC2:
 
 ```
 show vlan brief
-show running-config interface Gi0/2
+show running-config interface Ethernet0/2
 ```
 
 ### Commands to enter
@@ -176,7 +176,7 @@ On ACC1:
 
 ```
 configure terminal
-interface GigabitEthernet0/2
+interface Ethernet0/2
 spanning-tree portfast
 switchport access vlan 10
 spanning-tree bpduguard enable
@@ -187,7 +187,7 @@ On ACC2:
 
 ```
 configure terminal
-interface GigabitEthernet0/2
+interface Ethernet0/2
 spanning-tree portfast
 switchport access vlan 20
 spanning-tree bpduguard enable

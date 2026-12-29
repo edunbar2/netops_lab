@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include snmp-server community",
+      "shows": "snmp-server community WRONGRO RO"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches its gateway",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE answers only the monitoring station's read-only community",
+      "device": "EDGE",
+      "command": "show snmp community",
+      "shows": "Community name: LABRO",
+      "lacks": "WRONGRO"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "no snmp-server community WRONGRO",
+        "snmp-server community LABRO RO",
+        "end"
+      ]
+    }
+  ]
+}

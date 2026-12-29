@@ -159,6 +159,15 @@ class ConfigurationTests(unittest.TestCase):
         self.assertTrue(self.changed(before, after, "interface Ethernet0/0", route))
         self.assertEqual(self.changed(before, after, "interface Ethernet0/0", "exit", route), [])
 
+    def test_a_no_line_takes_back_an_earlier_line(self):
+        config = read_config("enable secret admin\nno enable secret\n")
+        self.assertEqual(config[""], ["no enable secret"])
+
+    def test_a_secret_value_is_the_learners(self):
+        self.assertEqual(
+            self.changed("no enable secret\n", "enable secret admin\n", "enable secret Lab-Secret-1"), [])
+        self.assertIn("is missing", "".join(self.changed("no enable secret\n", "enable secret admin\n")))
+
     def test_the_order_of_an_access_list_counts(self):
         before = "ip access-list extended WEB\n deny ip any any\n"
         after = "ip access-list extended WEB\n permit tcp any any eq 80\n deny ip any any\n"

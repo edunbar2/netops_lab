@@ -6,13 +6,13 @@ A trial builds the lab, looks for the fault, applies the solution, looks again, 
 from __future__ import annotations
 
 import argparse
-import re
 import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
 import requests
 
+from netops_labs.catalog.checks_file import is_shown
 from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer
 from netops_labs.gns3.client import delete_project, request_json
 from netops_labs.labs.builder import build_project
@@ -41,12 +41,7 @@ class Answer:
 
 def ask(consoles: LabConsoles, proof: Dict[str, Any]) -> Answer:
     text = consoles.ask(proof["device"], proof["command"])
-    found = bool(text.strip())  # Silence proves nothing, also not that something is missing.
-    if "shows" in proof:
-        found = found and bool(re.search(proof["shows"], text, re.MULTILINE))
-    if "lacks" in proof:
-        found = found and not re.search(proof["lacks"], text, re.MULTILINE)
-    return Answer(proof, text, found)
+    return Answer(proof, text, is_shown(proof, text))
 
 
 def ask_all(consoles: LabConsoles, proofs: List[Dict[str, Any]]) -> List[Answer]:

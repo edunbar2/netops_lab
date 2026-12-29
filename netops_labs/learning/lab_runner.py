@@ -6,13 +6,14 @@ import shutil
 import threading
 import traceback
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Callable, Dict, List, Tuple
 
 from netops_labs.cli import apply_settings, build_parser, resolve_node_actions
 from netops_labs.gns3.client import delete_project, explain_request_error, request_json
 from netops_labs.gns3.servers import Gns3Server, ServerList
 from netops_labs.labs.builder import build_project, rebuild_device
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs
+from netops_labs.labs.faults import render_start_and_finish
 from netops_labs.labs.progress import ProgressReporter
 from netops_labs.learning.store import BUILDING, FAILED, READY, REMOVED, LearningStore
 
@@ -45,6 +46,8 @@ class LabRunner:
         # Sites that share a GNS3 server can tell their labs apart by this.
         self.project_prefix = f"{PROJECT_PREFIX}_{instance}" if instance else PROJECT_PREFIX
         self._device_states: Dict[str, Dict[str, str]] = {}
+        # Called with a session's id and the devices that have just been set up, from the thread that did it.
+        self.when_ready: Callable[[str, List[str]], None] = lambda session_id, devices: None
         self._start_lock = threading.Lock()
         # The one device that is being started over, by session.
         self._resetting: Dict[str, str] = {}
@@ -99,6 +102,7 @@ class LabRunner:
         if not self.store.update_session(session_id, only_if_status=BUILDING, **fresh):
             return
         self._remove_files(session_id)
+        self.store.forget_checks(session_id)
         self._device_states[session_id] = {}
         session = self.store.session(session_id)
         threading.Thread(target=self._build, args=(session, server), daemon=True).start()
@@ -112,6 +116,7 @@ class LabRunner:
                 raise LabError(f"This lab has no device called {device}.")
             server = self._server_of(session)
             self._resetting[session_id] = device
+            self.store.forget_first_settings(session_id, device)
             # Kept until the device is ready, so that a restart of the site does not forget it.
             problems = [*_without_device(session["problems"], device), _unfinished_reset(device)]
             self.store.update_session(session_id, problems=problems)
@@ -168,6 +173,8 @@ class LabRunner:
             if states is not None:
                 states[device] = "problem" if found else "ready"
             self._resetting.pop(session_id, None)
+        if not found:
+            self.when_ready(session_id, [device])
 
     def _build(self, session: Dict[str, Any], server: Gns3Server) -> None:
         session_id = session["id"]
@@ -192,9 +199,10 @@ class LabRunner:
             for name in nodes:
                 if states.get(name) != "problem":
                     states[name] = "ready"
-            self.store.update_session(
+            if self.store.update_session(
                 session_id, only_if_status=BUILDING, status=READY, nodes=nodes, problems=lab.problems
-            )
+            ):
+                self.when_ready(session_id, list(nodes))
             return
         self.store.update_session(session_id, only_if_status=BUILDING, status=FAILED, problems=[problem])
 
@@ -205,6 +213,14 @@ class LabRunner:
         return build_project(
             args, self.catalog, template_environment, lab_id, self.catalog["scenarios"][lab_id], progress
         )
+
+    def start_and_finish(self, session: Dict[str, Any]) -> Dict[str, Tuple[str, str]]:
+        """Return what the builder makes for each device: its settings at the start and in the finished lab."""
+        args, template_environment = self._arguments(session, self._server_of(session))
+        lab = self.catalog["scenarios"][session["lab_id"]]
+        topology = self.catalog["topologies"][lab["topology"]]
+        start, finished = render_start_and_finish(template_environment, topology, lab, args.host_type)
+        return {device: (start[device], finished[device]) for device in start}
 
     def _arguments(self, session: Dict[str, Any], server: Gns3Server) -> Any:
         """Return the generator's options for this session, and its config templates."""
@@ -244,6 +260,7 @@ class LabRunner:
                 raise LabError(f"The lab is still on the server. {explain_request_error(exc)}") from exc
         self.store.update_session(session_id, status=REMOVED, **result)
         self._device_states.pop(session_id, None)
+        self.store.forget_checks(session_id)
         self._remove_files(session_id)
 
     def _remove_files(self, session_id: str) -> None:

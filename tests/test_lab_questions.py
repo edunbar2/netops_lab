@@ -17,15 +17,30 @@ from test_learning_site import SiteTestCase
 from netops_labs.learning.store import DATABASE_NAME, LearningStore
 from netops_labs.learning.student_view import StudentView
 
-QUIZ_LAB = "ccna_auto_crud_mapping"
-CHECKED_LAB = "ccna_na_access_vlan_wrong"
-UNWRITTEN_LAB = "ccna_wifi_guest_isolation_requirement"
+LABS = Path("catalogs") / "labs"
 QUESTION_KEYS = {"question", "answers", "chosen", "right", "explanation"}
+
+
+def pick_lab(questions, checks):
+    """The first lab, by name, whose folder has exactly the wanted files."""
+    for folder in sorted(LABS.iterdir()):
+        if not (folder / "lab.json").is_file():
+            continue
+        has_questions = (folder / "questions.md").is_file()
+        has_checks = (folder / "checks.json").is_file()
+        if has_questions == questions and has_checks == checks:
+            return folder.name
+    raise AssertionError(f"no lab with questions={questions}, checks={checks}")
+
+
+QUIZ_LAB = pick_lab(questions=True, checks=False)
+CHECKED_LAB = pick_lab(questions=False, checks=True)
+UNWRITTEN_LAB = pick_lab(questions=False, checks=False)
 
 
 def sample():
     """The sample questions.md, parsed by the catalog code."""
-    path = Path("catalogs") / "labs" / QUIZ_LAB / "questions.md"
+    path = LABS / QUIZ_LAB / "questions.md"
     return parse_lab_questions(path.read_text(encoding="utf-8"))
 
 
@@ -40,7 +55,8 @@ class LabQuestionGradingTests(unittest.TestCase):
 
     def test_the_page_sees_the_questions_but_no_right_answers_or_explanations(self):
         payload = lab_questions.public_payload(self.questions)
-        self.assertEqual((payload["title"], payload["introduction"]), ("CRUD to HTTP methods", payload["introduction"]))
+        self.assertEqual(payload["title"], self.questions["title"])
+        self.assertTrue(payload["title"])
         self.assertTrue(payload["introduction"])
         self.assertGreaterEqual(len(payload["questions"]), 3)
         for question in payload["questions"]:
@@ -111,7 +127,8 @@ class LabQuestionSiteTests(SiteTestCase):
         response = self.client.get(self.address)
         self.assertEqual(response.status_code, 200, response.text)
         payload = response.json()
-        self.assertEqual(payload["title"], "CRUD to HTTP methods")
+        self.assertEqual(payload["title"], parse_lab_questions((LABS / QUIZ_LAB / "questions.md").read_text(encoding="utf-8"))["title"])
+        self.assertTrue(payload["title"])
         self.assertTrue(payload["introduction"])
         self.assertGreaterEqual(len(payload["questions"]), 3)
         for question in payload["questions"]:

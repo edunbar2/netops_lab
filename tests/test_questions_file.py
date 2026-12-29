@@ -90,16 +90,26 @@ class LabQuestionsCatalogTests(unittest.TestCase):
 
     def test_the_real_catalog_loads_questions_only_where_the_file_exists(self):
         catalog = read_catalog(Path("catalogs"))
-        lab = catalog["scenarios"]["ccna_auto_crud_mapping"]
-        questions = lab["questions"]["questions"]
-        self.assertEqual(lab["questions"]["title"], "CRUD to HTTP methods")
-        self.assertGreaterEqual(len(questions), 3)
-        self.assertEqual(questions[0]["answers"][questions[0]["right_answer"]], "POST")
-
         labs = Path("catalogs") / "labs"
-        plain = next(
+        asked = sorted(
             lab_id
             for lab_id in catalog["scenarios"]
+            if (labs / lab_id).is_dir() and (labs / lab_id / "questions.md").exists()
+        )
+        self.assertTrue(asked)
+        for lab_id in asked:
+            with self.subTest(lab_id):
+                parsed = parse_lab_questions((labs / lab_id / "questions.md").read_text(encoding="utf-8"))
+                lab = catalog["scenarios"][lab_id]
+                self.assertEqual(lab["questions"], parsed)
+                self.assertTrue(lab["questions"]["title"])
+                self.assertGreaterEqual(len(lab["questions"]["questions"]), 3)
+                for question in lab["questions"]["questions"]:
+                    self.assertTrue(question["answers"][question["right_answer"]])
+
+        plain = next(
+            lab_id
+            for lab_id in sorted(catalog["scenarios"])
             if (labs / lab_id).is_dir() and not (labs / lab_id / "questions.md").exists()
         )
         self.assertNotIn("questions", catalog["scenarios"][plain])

@@ -56,6 +56,25 @@ show run nat
 show xlate
 ```
 
+### Commands to enter
+
+A static rule gives the server one fixed outside address, so that outside machines can reach it. The first time you enter configuration mode, ASAV1 may ask about anonymous error reporting. Type N and press Enter before you send the second box.
+
+On ASAV1:
+
+```
+configure terminal
+```
+
+On ASAV1:
+
+```
+object network DMZ_WEB
+host 10.80.30.100
+nat (dmz,outside) static 203.0.113.100
+end
+```
+
 ### What you should see
 
 show xlate lists the static mapping.
@@ -82,6 +101,18 @@ On ASAV1:
 
 ```
 show access-list OUTSIDE_IN
+```
+
+### Commands to enter
+
+The access list sees the real address of the server, not the published one. It allows TCP port 443 and nothing else.
+
+On ASAV1:
+
+```
+configure terminal
+access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443
+end
 ```
 
 ### What you should see

@@ -17,6 +17,12 @@
   let open = $state(Math.min(reached, steps.length - 1));
   let list: HTMLOListElement;
 
+  /** Open a step and bring it into view. */
+  export function show(index: number) {
+    open = index;
+    requestAnimationFrame(() => list.children[index]?.scrollIntoView({ block: 'start' }));
+  }
+
   async function advance(index: number) {
     const saving = index + 1 > reached ? onadvance(index + 1) : undefined;
     if (index === steps.length - 1) {
@@ -47,6 +53,19 @@
       {#if index === open}
         <div class="body">
           <LessonText text={step.instructions} />
+          {#if step.solution}
+            <details>
+              <summary>Show the commands</summary>
+              <div class="solution">
+                <p class="muted">Try it yourself first. These are here when you want them.</p>
+                <LessonText text={step.solution.why} />
+                {#each step.solution.command_groups as group}
+                  <CommandBox devices={group.devices} commands={group.commands} {onsend} />
+                {/each}
+              </div>
+            </details>
+            {#if step.command_groups.length}<h3>Then check your work</h3>{/if}
+          {/if}
           {#each step.command_groups as group}
             <CommandBox devices={group.devices} commands={group.commands} {onsend} />
           {/each}
@@ -147,6 +166,17 @@
     flex-direction: column;
     gap: 14px;
     padding: 2px 0 18px 44px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .solution {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 10px;
   }
   h3 {
     margin-bottom: 3px;

@@ -83,6 +83,18 @@ class ValidateCatalogTests(unittest.TestCase):
         errors = [(issue.path, issue.message) for issue in self.validate(data).errors]
         self.assertEqual(errors, [("scenarios.other.learner", "A lab in a track needs a learner title.")])
 
+    def test_a_skill_check_covers_every_module_of_its_track(self):
+        data = self.track_catalog()
+        check = {"modules": [{"title": "Switching", "questions": [{}, {}, {}]}]}
+        data["skill_checks"] = {"ccna-foundations": check}
+        self.assertEqual(self.validate(data).errors, [])
+        check["modules"][0]["questions"].pop()
+        self.assertIn("at least 3", self.validate(data).errors[0].message)
+        check["modules"] = []
+        self.assertIn("Switching", self.validate(data).errors[0].message)
+        data["skill_checks"] = {"nonsense": check}
+        self.assertIn("no track", self.validate(data).errors[0].message)
+
     def test_a_module_needs_a_goal(self):
         data = self.track_catalog()
         del data["tracks"]["ccna-foundations"]["modules"][0]["goal"]

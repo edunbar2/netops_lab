@@ -31,6 +31,9 @@ Before you write, read the table below. After you write, add what your walkthrou
 
 Keep to the lab's task. Don't add side trips or extra commands to explore.
 
+In a build lab, the configuration that a step asks for goes under `### Commands to enter`, so that the learner
+can try first. See the [authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
+
 ## What has been explained, in path order
 
 The order of labs is in `catalogs/tracks/ccna-foundations.json`. Where a walkthrough isn't written yet, the

@@ -32,12 +32,22 @@ The method is auto and the interface has no IPv4 address in the lab network.
 
 ## Set the address and gateway
 
-Change the profile with nmcli connection modify. Set the address and the gateway in the same command as the manual method, because manual is refused without an address.
+Change the profile with nmcli connection modify, which needs sudo. Set the address and the gateway in the same command as the manual method, because manual is refused without an address.
 
 On RHEL9_SRV:
 
 ```
 nmcli -f ipv4 connection show LAB-RHEL9_SRV
+```
+
+### Commands to enter
+
+The manual method stops the profile from asking DHCP for an address.
+
+On RHEL9_SRV:
+
+```
+sudo nmcli connection modify LAB-RHEL9_SRV ipv4.method manual ipv4.addresses 10.150.50.20/24 ipv4.gateway 10.150.50.1
 ```
 
 ### What you should see
@@ -46,12 +56,22 @@ The profile shows the manual method, the address and the gateway.
 
 ## Set DNS
 
-Add the DNS server and the search domain, and ignore automatic DNS.
+Add the DNS server and the search domain, and ignore automatic DNS. This needs sudo too.
 
 On RHEL9_SRV:
 
 ```
 nmcli -f ipv4.dns,ipv4.dns-search,ipv4.ignore-auto-dns connection show LAB-RHEL9_SRV
+```
+
+### Commands to enter
+
+Without the last setting, a DHCP server could add its own DNS servers again.
+
+On RHEL9_SRV:
+
+```
+sudo nmcli connection modify LAB-RHEL9_SRV ipv4.dns 10.150.50.1 ipv4.dns-search lab.local ipv4.ignore-auto-dns yes
 ```
 
 ### What you should see

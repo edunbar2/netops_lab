@@ -1,6 +1,7 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { changeSession, guidedLabsAddress, messageOf, readSession, type Mode, type Session } from '#lib/api.ts';
+  import { changeSession, checkWork, guidedLabsAddress, messageOf, readSession, type Mode, type Session, type Step } from '#lib/api.ts';
+  import CheckPanel from '#lib/components/CheckPanel.svelte';
   import ChallengePanel from '#lib/components/ChallengePanel.svelte';
   import Consoles from '#lib/components/Consoles.svelte';
   import FinishDialog from '#lib/components/FinishDialog.svelte';
@@ -19,18 +20,22 @@
   const lab = $derived(session.lab);
   const devices = $derived(lab.diagram.devices);
 
+  const firstDevice = (step?: Step) => (step?.solution?.command_groups[0] ?? step?.command_groups[0])?.devices[0];
+
   let chosenDevice = $state('');
   // Start on the device that the first commands are for.
   const device = $derived(
-    chosenDevice || data.session.steps[data.session.step]?.command_groups[0]?.devices[0] || (devices[0]?.name ?? '')
+    chosenDevice || firstDevice(data.session.steps[data.session.step]) || (devices[0]?.name ?? '')
   );
   /** On a narrow screen, only one half fits. */
   let pane = $state<'steps' | 'console'>('steps');
   let askingForGuided = $state(false);
   let problem = $state('');
+  let main: HTMLElement;
   let finishDialog: FinishDialog;
   let resetDialog: ResetDialog;
   let consoles = $state<Consoles>();
+  let stepList = $state<StepList>();
 
   const where = $derived.by(() => {
     if (session.mode === 'challenge') return `Challenge, ${session.hints.length} of ${session.hint_count} hints opened`;
@@ -46,7 +51,8 @@
           .map(([name]) => name)
       : []
   );
-  const polling = $derived(starting.length > 0);
+  const checking = $derived(session.check?.state === 'running');
+  const polling = $derived(starting.length > 0 || checking);
   $effect(() => {
     if (!polling) return;
     const id = data.session.id;
@@ -57,7 +63,7 @@
       } catch (error) {
         problem = messageOf(error);
       }
-    }, 2000);
+    }, 1000);
     return () => clearInterval(timer);
   });
 
@@ -70,6 +76,18 @@
     problem = '';
     try {
       await show(await changeSession(session.id, what));
+    } catch (error) {
+      problem = messageOf(error);
+    }
+  }
+  async function check() {
+    problem = '';
+    // On a narrow screen, the result is in the other half.
+    pane = 'steps';
+    try {
+      changed = await checkWork(session.id);
+      // The result appears below the title.
+      main.scrollTo({ top: 0 });
     } catch (error) {
       problem = messageOf(error);
     }
@@ -113,10 +131,15 @@
     </div>
     <ThemeButton />
     {#if session.status !== 'removed'}
-      <button class="button" type="button" disabled={polling} onclick={() => resetDialog.open(device)}>
+      <button class="button" type="button" disabled={starting.length > 0} onclick={() => resetDialog.open(device)}>
         Start over
       </button>
       <button class="button" type="button" onclick={() => finishDialog.open(true)}>Discard</button>
+    {/if}
+    {#if lab.checked && session.status === 'ready'}
+      <button class="button" type="button" disabled={polling} onclick={check}>
+        {checking ? 'Checking…' : 'Check my work'}
+      </button>
     {/if}
     <button class="button primary" type="button" onclick={() => finishDialog.open()}>Finish lab</button>
     <div class="choice panes" role="group" aria-label="View">
@@ -127,7 +150,7 @@
     </div>
   </header>
 
-  <main>
+  <main bind:this={main}>
     <h1>{lab.title}</h1>
     {#if askingForGuided}
       <div class="question" role="alert">
@@ -149,7 +172,7 @@
       </div>
     {/if}
     {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
-    {#if polling}
+    {#if starting.length}
       <p class="starting" role="status">Starting {starting.join(', ')} over. You can keep using the other devices.</p>
     {/if}
     {#if session.problems.length}
@@ -158,11 +181,21 @@
         {#each session.problems as text}<p>{text}</p>{/each}
       </div>
     {/if}
+    {#if !lab.checked}
+      <p class="muted">This lab can’t check your work yet. Test it yourself before you finish.</p>
+    {:else if session.check}
+      <CheckPanel
+        check={session.check}
+        onstep={(step) => stepList?.show(step)}
+        onfinish={() => finishDialog.open()}
+      />
+    {/if}
     {#each lab.notes as note}<p class="muted">{note}</p>{/each}
     {#if session.mode === 'guided'}
       <p class="situation">{lab.situation}</p>
       <Requirements requirements={lab.requirements} />
       <StepList
+        bind:this={stepList}
         steps={session.steps}
         reached={session.step}
         onadvance={(step) => change({ step })}

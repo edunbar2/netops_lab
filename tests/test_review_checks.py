@@ -130,9 +130,9 @@ class ConfigurationTests(unittest.TestCase):
     def test_an_ipv6_ping_needs_an_address_of_the_lab(self):
         addresses = review_checks.known_addresses(["interface Ethernet0/0\n ipv6 address 2001:db8:12:0::2/64\n"])
         ping = {"device": "R1", "command": "ping 2001:DB8:12::2", "shows": "Success rate is [1-9]"}
-        self.assertEqual(review_checks.review_check(ping, {"R1"}, addresses), [])
+        self.assertEqual(review_checks.review_check(ping, {"R1"}, set(), addresses), [])
         ping["command"] = "ping 2001:db8:12::3"
-        self.assertIn("2001:db8:12::3", review_checks.review_check(ping, {"R1"}, addresses)[0])
+        self.assertIn("2001:db8:12::3", review_checks.review_check(ping, {"R1"}, set(), addresses)[0])
 
     def test_shows_ipv6_addresses_like_a_router_does(self):
         config = review_checks.read_config("ipv6 route 2001:db8:20::/64 2001:db8:12::2\nntp server 10.0.0.1\n")

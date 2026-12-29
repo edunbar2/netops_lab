@@ -43,9 +43,10 @@ row says what that lab is to explain.
 | --- | --- |
 | `ccna_nf_wrong_default_gateway` | `ping` and `-c`; reading ping replies and loss; `ip addr show`; `ip route` and the default route; `show` commands; `show ip interface brief`; the `#` prompt |
 | `ccna_nf_interface_shutdown` | `traceroute`; `show interfaces` for one interface; up, down and administratively down; `show ip route`; `ping` from a router; configuration levels and their prompts; `interface`; `no` in front of a command; `end`; running and saved settings |
+| `ccna_nf_mac_table_learning` | MAC addresses and how a switch learns them; `show mac address-table dynamic`; VLANs, briefly; `show vlan brief`; `show running-config interface`; `switchport access vlan` |
+| `ccna_nf_ipv6_wrong_prefix` | `ping ipv6`; `show ipv6 interface brief`; `show ipv6 neighbors`; `ipv6 address`, and removing the wrong one first |
 
-`ccna_na_access_vlan_wrong` is the approved sample of the style, shortened so that it does not repeat the two
-labs above. What is new in it: VLANs on a switch port, `show interfaces status`, the `| include` filter,
-`show vlan brief`, `switchport access vlan`.
+`ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
+repeat what the labs above explain. What is new in it: `show interfaces status` and the `| include` filter.
 
 Recordings that a walkthrough is written from are kept in `docs/recordings/`.

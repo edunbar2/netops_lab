@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Set
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.asa import is_asa
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
+from netops_labs.learning.diagnosis import LAST_HINT
 from netops_labs.learning.store import REMOVED, LearningStore
 
 GUIDED = "guided"
@@ -355,6 +356,8 @@ class StudentView:
             "lesson": self._item("lesson", lesson_id) if lesson_id else None,
             "notes": [*lab["prerequisites"], *self._login_notes(lab["topology"])],
             "diagram": self._diagram(lab["topology"]),
+            # Whether "Check My Work" can tell if this lab is solved.
+            "checked": "automatic_checks" in lab,
         }
         if not reveal and place and self._hides_topics(place["track"]) and lab_id not in self.store.completed_labs():
             view.update(topic="", teaches="", outcomes=[], lesson=None)
@@ -362,11 +365,16 @@ class StudentView:
 
     def _login_notes(self, topology_id: str) -> List[str]:
         """What the user needs to type to get into a device that comes with a password."""
-        return [
+        nodes = self.catalog["topologies"][topology_id]["nodes"]
+        notes = [
             f"{name} starts with its configuration. If enable asks for a password, it is admin."
-            for name, node in self.catalog["topologies"][topology_id]["nodes"].items()
+            for name, node in nodes.items()
             if is_asa(node)
         ]
+        # The default in config_templates/ios_common_header.j2.
+        if any(node.get("device_os") == "ios" for node in nodes.values()):
+            notes.append("If enable asks for a password on a router or switch, it is admin.")
+        return notes
 
     def _diagram(self, topology_id: str) -> Dict[str, Any]:
         topology = self.catalog["topologies"][topology_id]
@@ -423,6 +431,70 @@ class StudentView:
             "hint_count": len(hints),
             "steps": [self._step(step) for step in steps] if answers_open else [],
         }
+
+    def check(self, session: Dict[str, Any], running: Any) -> Optional[Dict[str, Any]]:
+        """Describe the check that is running, or else the last one. Never says what is asked, or for what answer.
+
+        `running` has the results so far. The hint is written by netops_labs/learning/diagnosis.py, and names an
+        area to look at.
+        """
+        if running:
+            return {
+                "state": "running",
+                "minutes_left": 0,
+                "at": None,
+                "results": [self._check_result(each) for each in running.results],
+                "settling_seconds": running.settling_seconds,
+                "hint": None,
+            }
+        last = self.store.last_check(session["id"])
+        if not last:
+            return None
+        states = {each["state"] for each in last["results"]}
+        hint = None
+        if last.get("hint"):
+            hint = {
+                "text": last["hint"],
+                "not_read": last.get("not_read", []),
+                "level": last["level"],
+                "last_level": LAST_HINT,
+                "step": self._repairing_step(session) if last["lab_fault"] else None,
+            }
+        if last.get("minutes_left"):
+            state = "settling"
+        elif "fails" in states:
+            state = "failed"
+        else:
+            state = "solved" if states == {"works"} else "unclear"
+        return {
+            "state": state,
+            "minutes_left": last.get("minutes_left", 0),
+            "at": last["at"],
+            "results": [self._check_result(each) for each in last["results"]],
+            "settling_seconds": 0,
+            "hint": hint,
+        }
+
+    @staticmethod
+    def _check_result(result: Dict[str, str]) -> Dict[str, str]:
+        return {"title": result["title"], "state": result["state"], "note": result.get("note", "")}
+
+    def _repairing_step(self, session: Dict[str, Any]) -> Optional[int]:
+        """In Guided mode, return the number of the step that makes the repair, counted from 0."""
+        if session["mode"] != GUIDED:
+            return None
+        lab = self.catalog["scenarios"][session["lab_id"]]
+        repair = {
+            command.strip()
+            for part in lab["automatic_checks"]["solution"]
+            for command in part["commands"]
+            if command.strip() not in ("configure terminal", "end") and not command.startswith("interface ")
+        }
+        for index, step in enumerate(lab.get("walkthrough_steps", [])):
+            groups = [*step.get("command_groups", []), *step.get("solution", {}).get("command_groups", [])]
+            if any(command.strip() in repair for group in groups for command in group["commands"]):
+                return index
+        return None
 
     @staticmethod
     def _step(step: Dict[str, Any]) -> Dict[str, Any]:

@@ -7,7 +7,9 @@ import unittest
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.cisco import should_push_node
+from netops_labs.consoles.ios_config import SECTION
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs
+from netops_labs.labs.faults import render_start_and_finish
 from tools import review_checks
 from tools.review_checks import apply_commands, differences, read_config
 from tools.try_labs import labs_with_checks
@@ -37,13 +39,14 @@ class ReviewTests(unittest.TestCase):
         for lab_id, lab in self.catalog["scenarios"].items():
             if is_legacy_scenario(lab_id, lab):
                 continue
-            nodes = self.catalog["topologies"][lab["topology"]]["nodes"]
-            for texts in review_checks.render_lab(self.catalog, self.environment, lab_id):
+            topology = self.catalog["topologies"][lab["topology"]]
+            nodes = topology["nodes"]
+            for texts in render_start_and_finish(self.environment, topology, lab, "alpine"):
                 routers = [text for name, text in texts.items() if should_push_node(nodes[name])]
                 lines = [line for text in routers for line in text.splitlines() if line and not line.startswith("!")]
                 for line, following in zip(lines, lines[1:]):
                     if following.startswith(" ") and not line.startswith(" "):
-                        self.assertRegex(line, review_checks.SECTION, lab_id)
+                        self.assertRegex(line, SECTION, lab_id)
 
     def test_an_exit_only_leaves_the_section(self):
         config = review_checks.read_config("interface Ethernet0/0\n shutdown\nexit\nip dhcp snooping")

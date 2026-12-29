@@ -121,6 +121,8 @@ export interface Lab extends Item {
   lesson: Item | null;
   notes: string[];
   diagram: Diagram;
+  /** Whether "Check my work" can tell if this lab is solved. */
+  checked: boolean;
 }
 export type Difficulty = 'intro' | 'easy' | 'medium' | 'hard';
 export type LabType = 'troubleshooting' | 'build' | 'interpretation' | 'skill-check' | 'hardening';
@@ -176,6 +178,19 @@ export interface Step {
   see: string;
   why: string;
 }
+/** What "Check my work" found out. It never holds what was asked, or for what answer. */
+export interface WorkCheck {
+  /** Settling: nothing is left to repair, but this lab needs time. Unclear: a device could not be asked. */
+  state: 'running' | 'solved' | 'failed' | 'settling' | 'unclear';
+  at: string | null;
+  results: { title: string; state: 'waiting' | 'asking' | 'works' | 'fails' | 'unknown'; note: string }[];
+  /** While it runs: how long the network still gets after the last change. */
+  settling_seconds: number;
+  minutes_left: number;
+  /** `step` is the step to go back to in Guided mode, counted from 0. */
+  /** `not_read` says which devices could not be compared for the hint, and what to do about it. */
+  hint: { text: string; level: number; last_level: number; step: number | null; not_read: string[] } | null;
+}
 export interface Session {
   id: string;
   status: 'building' | 'ready' | 'failed' | 'removed';
@@ -192,6 +207,8 @@ export interface Session {
   hints: string[];
   hint_count: number;
   steps: Step[];
+  /** Null before the first check. */
+  check: WorkCheck | null;
 }
 
 export class ServiceError extends Error {
@@ -272,6 +289,7 @@ export const changeSession = (
   id: string,
   change: { mode?: Mode; step?: number; hints_shown?: number; notes?: string }
 ) => request<Session>(fetch, 'PATCH', `sessions/${id}`, change);
+export const checkWork = (id: string) => request<Session>(fetch, 'POST', `sessions/${id}/check`);
 export const finishLab = (id: string, notes: string, completed: boolean) =>
   request<Session>(fetch, 'POST', `sessions/${id}/finish`, { notes, completed });
 

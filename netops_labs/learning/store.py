@@ -40,6 +40,13 @@ CREATE TABLE finished_lessons (lesson_id TEXT PRIMARY KEY, finished_at TEXT NOT 
 SCHEMA_VERSION = 1
 # Added after the first release, without a new version number, so that an older site still opens the database.
 MY_TRACKS = "CREATE TABLE my_tracks (track_id TEXT PRIMARY KEY, used_at TEXT NOT NULL)"
+# Also added later. What each device showed when its lab was ready, and the result of the last check.
+CHECKED_WORK = """
+CREATE TABLE IF NOT EXISTS first_settings (
+    session_id TEXT, device TEXT, settings TEXT NOT NULL, PRIMARY KEY (session_id, device)
+);
+CREATE TABLE IF NOT EXISTS last_checks (session_id TEXT PRIMARY KEY, outcome TEXT NOT NULL);
+"""
 JSON_FIELDS = ("nodes", "problems")
 
 
@@ -69,6 +76,7 @@ class LearningStore:
             self.new_to_tracks = not found
             if not found:
                 connection.execute(MY_TRACKS)
+            connection.executescript(CHECKED_WORK)
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=10)
@@ -126,7 +134,31 @@ class LearningStore:
 
     def forget_session(self, session_id: str) -> None:
         """Drop a session with everything it saved. Earlier runs of the same lab stay."""
+        self.forget_checks(session_id)
         self._write("DELETE FROM lab_sessions WHERE id = ?", session_id)
+
+    def save_first_settings(self, session_id: str, device: str, settings: str) -> None:
+        """Keep what a device showed before the learner changed anything."""
+        self._write("INSERT OR REPLACE INTO first_settings VALUES (?, ?, ?)", session_id, device, settings)
+
+    def forget_first_settings(self, session_id: str, device: str) -> None:
+        self._write("DELETE FROM first_settings WHERE session_id = ? AND device = ?", session_id, device)
+
+    def first_settings(self, session_id: str) -> Dict[str, str]:
+        rows = self._query("SELECT device, settings FROM first_settings WHERE session_id = ?", session_id)
+        return {row["device"]: row["settings"] for row in rows}
+
+    def save_last_check(self, session_id: str, outcome: Dict[str, Any]) -> None:
+        self._write("INSERT OR REPLACE INTO last_checks VALUES (?, ?)", session_id, json.dumps(outcome))
+
+    def last_check(self, session_id: str) -> Optional[Dict[str, Any]]:
+        rows = self._query("SELECT outcome FROM last_checks WHERE session_id = ?", session_id)
+        return json.loads(rows[0]["outcome"]) if rows else None
+
+    def forget_checks(self, session_id: str) -> None:
+        """Drop what is known about the devices and the checks of a session, because its lab is gone."""
+        self._write("DELETE FROM first_settings WHERE session_id = ?", session_id)
+        self._write("DELETE FROM last_checks WHERE session_id = ?", session_id)
 
     def my_tracks(self) -> List[str]:
         """Return the joined tracks, the one used last first."""

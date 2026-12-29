@@ -50,6 +50,12 @@ class Reset(BaseModel):
     device: Optional[str] = None
 
 
+class SkillCheckAnswers(BaseModel):
+    """The position of each chosen answer, in the order of the questions. Null means "I'm not sure"."""
+
+    answers: List[Optional[int]] = Field(max_length=500)
+
+
 class Activity:
     """When somebody last started, changed or finished a lab, or typed into one of its devices."""
 
@@ -154,6 +160,25 @@ def create_app(
     def use_track(track_id: str) -> Response:
         store.use_track(track_id)
         student_view.viewed = track_id
+        return Response(status_code=204)
+
+    @app.get("/api/tracks/{track_id}/skill-check")
+    def read_skill_check(track_id: str) -> Dict[str, Any]:
+        require("skill_checks", track_id, "skill check for a track")
+        return student_view.skill_check(track_id)
+
+    @app.post("/api/tracks/{track_id}/skill-check")
+    def take_skill_check(track_id: str, taken: SkillCheckAnswers) -> Dict[str, Any]:
+        require("skill_checks", track_id, "skill check for a track")
+        try:
+            return student_view.take_skill_check(track_id, taken.answers)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.delete("/api/tracks/{track_id}/skill-check", status_code=204)
+    def forget_skill_check(track_id: str) -> Response:
+        """Drop the result, so that the suggestions follow the path from its beginning again."""
+        store.forget_skill_check(track_id)
         return Response(status_code=204)
 
     @app.get("/api/lessons/{lesson_id}")

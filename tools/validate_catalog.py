@@ -122,6 +122,7 @@ class CatalogValidator:
         self.validate_scenarios()
         self.validate_study_path_coverage()
         self.validate_tracks()
+        self.validate_skill_checks()
         self.report.stats.setdefault("error_count", len(self.report.errors))
         self.report.stats.setdefault("warning_count", len(self.report.warnings))
         return self.report
@@ -369,6 +370,24 @@ class CatalogValidator:
             lesson = (lab.get("learner") or {}).get("lesson")
             if lesson and lesson not in lessons:
                 self.report.add("error", f"scenarios.{lab_id}.learner.lesson", f"Unknown lesson '{lesson}'.")
+
+    def validate_skill_checks(self) -> None:
+        """Check that each skill check covers every module of its track, in the same order."""
+        for track_id, check in self.catalog.get("skill_checks", {}).items():
+            path = f"skill_checks.{track_id}"
+            track = self.catalog.get("tracks", {}).get(track_id)
+            if not track:
+                self.report.add("error", path, "There is no track with this name.", "Name the file after its track.")
+                continue
+            wanted = [module.get("title") for module in as_list(track.get("modules"))]
+            found = [module["title"] for module in check["modules"]]
+            if found != wanted:
+                self.report.add(
+                    "error", path, f"Its modules are {found}, but the track has {wanted}.", "Use the track's titles."
+                )
+            for module in check["modules"]:
+                if len(module["questions"]) < 3:
+                    self.report.add("error", path, f"The module '{module['title']}' needs at least 3 questions.")
 
     def validate_build_lab(self, path: str, scenario: Dict[str, Any], topology: Dict[str, Any]) -> None:
         """Check that a build lab leaves something to build, on devices that exist."""

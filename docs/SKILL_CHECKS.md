@@ -1,5 +1,7 @@
 # Skill Checks
 
+This page is about skill-check labs. The questions that suggest where to start in a track are described in [The learning site](LEARNING_SITE.md).
+
 Skill checks are configure-from-requirements labs rather than single-fault troubleshooting labs.
 
 They are designed to assess whether the learner can build a working configuration from a realistic requirement set.

@@ -16,10 +16,10 @@
       "passes_at_start": true
     },
     {
-      "title": "The device inventory file is valid JSON",
+      "title": "The device inventory file is valid JSON that records R1, 192.168.60.1 and ios",
       "device": "AUTO_WS",
-      "command": "python3 -c \"import json;d=json.load(open('/root/ccna/api/device.json'));print('JSON valid' if d=={'hostname':'R1','managementIp':'192.168.60.1','platform':'ios'} else 'JSON invalid')\"",
-      "shows": "^JSON valid$"
+      "command": "python3 -m json.tool --sort-keys /root/ccna/api/device.json",
+      "shows": "\\A\\s*\\{\\n\\s*\"hostname\": \"R1\",\\n\\s*\"managementIp\": \"192\\.168\\.60\\.1\",\\n\\s*\"platform\": \"ios\"\\n\\s*\\}\\s*\\Z"
     }
   ],
   "solution": [

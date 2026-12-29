@@ -1,0 +1,163 @@
+ccna_ip_static_route_wrong_next_hop
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_static_route_wrong_next_hop_14002fdb
+Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.20.100
+PING 192.168.20.100 (192.168.20.100): 56 data bytes
+
+--- 192.168.20.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find how far you get
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.514 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.397 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.392 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.545 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.392/1.462/1.545 ms
+/ # traceroute -n -w 2 -q 1 -m 4 192.168.20.100
+traceroute to 192.168.20.100 (192.168.20.100), 4 hops max, 46 byte packets
+ 1  192.168.10.1  1.313 ms
+ 2  192.168.10.1  1.170 ms !H
+
+======================================================================
+Look at the static route
+======================================================================
+
+----- R1 console -----
+R1#show ip route static
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+R1#show running-config | include ip route
+ip route 192.168.20.0 255.255.255.0 10.12.12.99
+R1#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            10.12.12.1      YES manual up                    up      
+Ethernet0/1            192.168.10.1    YES manual up                    up      
+Ethernet0/2            unassigned      YES NVRAM  administratively down down    
+Ethernet0/3            unassigned      YES NVRAM  administratively down down    
+Ethernet1/0            unassigned      YES NVRAM  administratively down down    
+Ethernet1/1            unassigned      YES NVRAM  administratively down down    
+Ethernet1/2            unassigned      YES NVRAM  administratively down down    
+Ethernet1/3            unassigned      YES NVRAM  administratively down down    
+Ethernet2/0            unassigned      YES unset  administratively down down    
+Ethernet2/1            unassigned      YES unset  administratively down down    
+Ethernet2/2            unassigned      YES unset  administratively down down    
+Ethernet2/3            unassigned      YES unset  administratively down down    
+Ethernet3/0            unassigned      YES unset  administratively down down    
+Ethernet3/1            unassigned      YES unset  administratively down down    
+Ethernet3/2            unassigned      YES unset  administratively down down    
+Ethernet3/3            unassigned      YES unset  administratively down down    
+Ethernet4/0            unassigned      YES unset  administratively down down    
+Ethernet4/1            unassigned      YES unset  administratively down down    
+Ethernet4/2            unassigned      YES unset  administratively down down    
+Ethernet4/3            unassigned      YES unset  administratively down down    
+Ethernet5/0            unassigned      YES unset  administratively down down    
+Ethernet5/1            unassigned      YES unset  administratively down down    
+Ethernet5/2            unassigned      YES unset  administratively down down    
+Ethernet5/3            unassigned      YES unset  administratively down down    
+Ethernet6/0            unassigned      YES unset  administratively down down    
+Ethernet6/1            unassigned      YES unset  administratively down down    
+Ethernet6/2            unassigned      YES unset  administratively down down    
+Ethernet6/3            unassigned      YES unset  administratively down down    
+Ethernet7/0            unassigned      YES unset  administratively down down    
+Ethernet7/1            unassigned      YES unset  administratively down down    
+Ethernet7/2            unassigned      YES unset  administratively down down    
+Ethernet7/3            unassigned      YES unset  administratively down down    
+Serial8/0              unassigned      YES unset  administratively down down    
+Serial8/1              unassigned      YES unset  administratively down down    
+Serial8/2              unassigned      YES unset  administratively down down    
+Serial8/3              unassigned      YES unset  administratively down down    
+Serial9/0              unassigned      YES unset  administratively down down    
+Serial9/1              unassigned      YES unset  administratively down down    
+Serial9/2              unassigned      YES unset  administratively down down    
+Serial9/3              unassigned      YES unset  administratively down down    
+Loopback0              1.1.1.1         YES manual up                    up      
+R1#ping 10.12.12.99
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.12.12.99, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+R1#ping 10.12.12.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.12.12.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Replace the route
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#no ip route 192.168.20.0 255.255.255.0 10.12.12.99
+R1(config)#ip route 192.168.20.0 255.255.255.0 10.12.12.2
+R1(config)#end
+R1#show ip route static
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+S     192.168.20.0/24 [1/0] via 10.12.12.2
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.20.100
+PING 192.168.20.100 (192.168.20.100): 56 data bytes
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.311 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.438 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.751 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.466 ms
+
+--- 192.168.20.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.311/2.491/2.751 ms
+/ # traceroute -n -w 2 -q 1 -m 4 192.168.20.100
+traceroute to 192.168.20.100 (192.168.20.100), 4 hops max, 46 byte packets
+ 1  192.168.10.1  1.171 ms
+ 2  10.12.12.2  1.774 ms
+ 3  192.168.20.100  2.020 ms

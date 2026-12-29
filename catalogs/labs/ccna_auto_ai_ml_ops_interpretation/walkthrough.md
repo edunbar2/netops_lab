@@ -1,4 +1,4 @@
-# What did the monitoring model find?
+# “The tool spotted an odd traffic spike”
 
 ## Read the task note
 

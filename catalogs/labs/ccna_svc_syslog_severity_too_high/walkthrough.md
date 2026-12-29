@@ -46,7 +46,7 @@ logging host 192.168.51.200
 
 ### Why this matters
 
-COLLECTOR only received `1` message because `critical` filters out almost every everyday fault and change event.
+EDGE has sent only `1` message line to the log server, because `critical` filters out almost every everyday fault and change event.
 
 ## Listen on the log server
 
@@ -125,7 +125,7 @@ From `cat /tmp/syslog.txt`:
 
 - In syslog packets, the number inside `< >` combines the **facility** and **severity** using `facility * 8 + severity`.
 - Here, `<189>` is facility `23` (`local7`, the router’s default syslog facility) times `8` (`184`) plus severity `5` (`notification`), which matches `%SYS-5-CONFIG_I`.
-- Before your change, severity `5` messages were dropped. Now it arrived on COLLECTOR. (The `[1]+ Terminated` part is just the shell ending `timeout 60 nc`.)
+- Before your change, severity `5` messages were dropped. Now one has arrived on COLLECTOR. (The `[1]+ Terminated` part is just the shell ending `timeout 60 nc`.)
 
 From EDGE’s `show logging`, keeping only the key lines:
 

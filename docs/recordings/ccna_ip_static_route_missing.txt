@@ -1,0 +1,187 @@
+ccna_ip_static_route_missing
+Recorded 2026-12-28 from commit 5b638c5
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_static_route_missing_2de8d093
+Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.20.100
+PING 192.168.20.100 (192.168.20.100): 56 data bytes
+
+--- 192.168.20.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find how far you get
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.491 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.545 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.346 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.436 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.346/1.454/1.545 ms
+
+----- PC2 console -----
+/ # ping -c 4 192.168.20.1
+PING 192.168.20.1 (192.168.20.1): 56 data bytes
+64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.289 ms
+64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.268 ms
+64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.287 ms
+64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.241 ms
+
+--- 192.168.20.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.241/1.271/1.289 ms
+
+----- PC1 console -----
+/ # traceroute -n -w 2 -q 1 -m 4 192.168.20.100
+traceroute to 192.168.20.100 (192.168.20.100), 4 hops max, 46 byte packets
+ 1  192.168.10.1  1.305 ms
+ 2  192.168.10.1  1.052 ms !H
+
+======================================================================
+Look at the routing tables
+======================================================================
+
+----- R1 console -----
+R1#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      1.0.0.0/32 is subnetted, 1 subnets
+C        1.1.1.1 is directly connected, Loopback0
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.12.12.0/30 is directly connected, Ethernet0/0
+L        10.12.12.1/32 is directly connected, Ethernet0/0
+      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.10.0/24 is directly connected, Ethernet0/1
+L        192.168.10.1/32 is directly connected, Ethernet0/1
+
+----- R2 console -----
+R2#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      2.0.0.0/32 is subnetted, 1 subnets
+C        2.2.2.2 is directly connected, Loopback0
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.12.12.0/30 is directly connected, Ethernet0/0
+L        10.12.12.2/32 is directly connected, Ethernet0/0
+S     192.168.10.0/24 [1/0] via 10.12.12.1
+      192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.20.0/24 is directly connected, Ethernet0/1
+L        192.168.20.1/32 is directly connected, Ethernet0/1
+
+----- R1 console -----
+R1#ping 192.168.20.100
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.20.100, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Add the missing route
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#ip route 192.168.20.0 255.255.255.0 10.12.12.2
+R1(config)#end
+R1#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      1.0.0.0/32 is subnetted, 1 subnets
+C        1.1.1.1 is directly connected, Loopback0
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.12.12.0/30 is directly connected, Ethernet0/0
+L        10.12.12.1/32 is directly connected, Ethernet0/0
+      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.10.0/24 is directly connected, Ethernet0/1
+L        192.168.10.1/32 is directly connected, Ethernet0/1
+S     192.168.20.0/24 [1/0] via 10.12.12.2
+*Dec 28 23:59:41.709: %SYS-5-CONFIG_I: Configured from console by console
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.20.100
+PING 192.168.20.100 (192.168.20.100): 56 data bytes
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=3.341 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.004 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.973 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=4.387 ms
+
+--- 192.168.20.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.973/3.426/4.387 ms
+
+----- PC2 console -----
+/ # ping -c 4 192.168.10.100
+PING 192.168.10.100 (192.168.10.100): 56 data bytes
+64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.784 ms
+64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.134 ms
+64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.706 ms
+64 bytes from 192.168.10.100: seq=3 ttl=62 time=2.757 ms
+
+--- 192.168.10.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.706/2.845/3.134 ms
+
+----- PC1 console -----
+/ # traceroute -n -w 2 -q 1 -m 4 192.168.20.100
+traceroute to 192.168.20.100 (192.168.20.100), 4 hops max, 46 byte packets
+ 1  192.168.10.1  1.314 ms
+ 2  10.12.12.2  2.089 ms
+ 3  192.168.20.100  2.404 ms

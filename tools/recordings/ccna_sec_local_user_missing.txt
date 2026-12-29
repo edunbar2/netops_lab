@@ -1,0 +1,10 @@
+== See how the lines check a login
+EDGE> show running-config | section line vty
+EDGE> show running-config | include username
+EDGE> show ip ssh
+== Create the user
+EDGE> configure terminal
+EDGE> username admin privilege 15 secret admin
+EDGE> end
+== Prove that it's fixed
+EDGE> show running-config | include username

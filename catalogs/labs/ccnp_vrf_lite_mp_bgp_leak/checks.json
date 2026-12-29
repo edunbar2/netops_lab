@@ -1,0 +1,131 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_BRANCH",
+      "command": "show running-config | include hostname|vrf definition",
+      "lacks": "vrf definition RED"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The branch PC reaches its gateway",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 10.140.200.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The RED network reaches the shared BLUE network only",
+      "device": "R4_BRANCH",
+      "command": "show ip route vrf RED",
+      "shows": "^B +10\\.140\\.202\\.0/24 ",
+      "lacks": "10\\.140\\.203\\.0"
+    },
+    {
+      "title": "The BLUE network reaches the shared RED network only",
+      "device": "R4_BRANCH",
+      "command": "show ip route vrf BLUE",
+      "shows": "^B +10\\.140\\.200\\.0/24 ",
+      "lacks": "10\\.140\\.201\\.0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "vrf definition RED",
+        "rd 65010:10",
+        "address-family ipv4",
+        "route-target export 65010:10",
+        "route-target import 65010:10",
+        "exit-address-family",
+        "vrf definition BLUE",
+        "rd 65010:20",
+        "address-family ipv4",
+        "route-target export 65010:20",
+        "route-target import 65010:20",
+        "exit-address-family",
+        "end"
+      ]
+    },
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "vrf forwarding RED",
+        "ip address 10.140.200.1 255.255.255.0",
+        "interface Loopback10",
+        "vrf forwarding RED",
+        "ip address 10.140.201.1 255.255.255.0",
+        "interface Loopback11",
+        "vrf forwarding BLUE",
+        "ip address 10.140.202.1 255.255.255.0",
+        "interface Loopback12",
+        "vrf forwarding BLUE",
+        "ip address 10.140.203.1 255.255.255.0",
+        "end"
+      ]
+    },
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "router bgp 65010",
+        "bgp router-id 10.140.4.4",
+        "bgp log-neighbor-changes",
+        "address-family ipv4 vrf RED",
+        "redistribute connected",
+        "exit-address-family",
+        "address-family ipv4 vrf BLUE",
+        "redistribute connected",
+        "exit-address-family",
+        "end"
+      ]
+    },
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "ip prefix-list RED-SHARED seq 5 permit 10.140.200.0/24",
+        "route-map RED-EXPORT permit 10",
+        "match ip address prefix-list RED-SHARED",
+        "set extcommunity rt 65010:98 additive",
+        "route-map RED-EXPORT permit 20",
+        "vrf definition RED",
+        "address-family ipv4",
+        "export map RED-EXPORT",
+        "exit-address-family",
+        "exit",
+        "ip prefix-list BLUE-SHARED seq 5 permit 10.140.202.0/24",
+        "route-map BLUE-EXPORT permit 10",
+        "match ip address prefix-list BLUE-SHARED",
+        "set extcommunity rt 65010:99 additive",
+        "route-map BLUE-EXPORT permit 20",
+        "vrf definition BLUE",
+        "address-family ipv4",
+        "export map BLUE-EXPORT",
+        "exit-address-family",
+        "exit",
+        "end"
+      ]
+    },
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "vrf definition RED",
+        "address-family ipv4",
+        "route-target import 65010:99",
+        "exit-address-family",
+        "vrf definition BLUE",
+        "address-family ipv4",
+        "route-target import 65010:98",
+        "exit-address-family",
+        "end"
+      ]
+    }
+  ]
+}

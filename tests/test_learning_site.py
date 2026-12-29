@@ -229,6 +229,17 @@ class AnswersStayHiddenTests(SiteTestCase):
         self.assertNotIn("topic", one_hint["lab"])
         self.assertIn(ANSWER, client.patch(address, json={"mode": "guided"}).text)
 
+    def test_challenge_mode_holds_back_the_commands_to_enter(self):
+        client = self.open_site()
+        lab_id = "senk_asav_inside_outside_nat"
+        session = self.start_without_setup(client, lab_id, mode="challenge")
+        address = f"/api/sessions/{session['id']}"
+        shown = client.get(address).text + client.get(f"/api/labs/{lab_id}").text
+        self.assertNotIn("nat (inside,outside) dynamic interface", shown)
+        guided = client.patch(address, json={"mode": "guided"}).json()
+        solutions = [step["solution"] for step in guided["steps"] if "solution" in step]
+        self.assertIn("nat (inside,outside) dynamic interface", str(solutions))
+
     def test_automatic_checks_never_reach_the_page(self):
         client = self.open_site()
         session = self.start_without_setup(client, CHECKED_LAB, mode="challenge")

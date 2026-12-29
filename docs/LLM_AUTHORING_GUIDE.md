@@ -52,6 +52,27 @@ USER_PC is on Et0/1 and the port says "connected", so the cable is fine.
 A connected port rules out a bad cable or a port that is switched off.
 ````
 
+In a build lab, put what the step asks the learner to configure under `### Commands to enter`: a short
+reason, then the commands for each device.
+
+````markdown
+### Commands to enter
+
+The port belongs in the users' VLAN.
+
+On SW1:
+
+```
+configure terminal
+interface Ethernet0/1
+switchport access vlan 10
+end
+```
+````
+
+The site shows them closed, behind "Show the commands", so the learner can try first. Commands above
+this section are shown at once, which suits checks and tests. Challenge mode sends neither.
+
 The commands and "Why this matters" are optional. When several devices need the same commands, name them all:
 `On DIST1, DIST2:`. `python tools/validate_catalog.py` reports a file that cannot be read, and what is wrong with it.
 

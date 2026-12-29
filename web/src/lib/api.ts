@@ -204,10 +204,17 @@ export const TYPE_CHOICES: { value: LabType; label: string }[] = [
 
 export type Mode = 'guided' | 'challenge';
 export type DeviceState = 'waiting' | 'creating' | 'starting' | 'configuring' | 'ready' | 'problem';
+export interface CommandGroup {
+  devices: string[];
+  commands: string[];
+}
+
 export interface Step {
   title: string;
   instructions: string;
-  command_groups: { devices: string[]; commands: string[] }[];
+  command_groups: CommandGroup[];
+  /** The configuration the step asks for. Closed until the learner opens it. */
+  solution?: { why: string; command_groups: CommandGroup[] };
   how: string;
   see: string;
   why: string;

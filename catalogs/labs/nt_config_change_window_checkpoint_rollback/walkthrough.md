@@ -27,6 +27,25 @@ show archive
 show running-config | section archive
 ```
 
+### Commands to enter
+
+The archive keeps copies of the configuration to go back to. The change log records what was typed.
+
+On DIST1:
+
+```
+configure terminal
+logging buffered 64000 informational
+archive
+log config
+logging enable
+notify syslog
+exit
+path flash0:DIST1-archive
+maximum 5
+end
+```
+
 ### What you should see
 
 show archive displays the path and a maximum of five copies.
@@ -55,6 +74,19 @@ On DIST1:
 ```
 show ip ospf interface brief
 show archive log config all
+```
+
+### Commands to enter
+
+A higher cost makes OSPF prefer the other uplink.
+
+On DIST1:
+
+```
+configure terminal
+interface GigabitEthernet0/1
+ip ospf cost 100
+end
 ```
 
 ### What you should see
@@ -106,6 +138,19 @@ On DIST1:
 show ip route 10.255.2.2
 write memory
 show logging
+```
+
+### Commands to enter
+
+The rollback removed the new cost, so enter it again before you check and save.
+
+On DIST1:
+
+```
+configure terminal
+interface GigabitEthernet0/1
+ip ospf cost 100
+end
 ```
 
 ### What you should see

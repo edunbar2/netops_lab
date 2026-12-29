@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config interface Ethernet0/1",
+      "shows": "spanning-tree bpduguard enable"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC2 reaches its gateway",
+      "device": "PC2",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "no spanning-tree bpduguard enable",
+        "no spanning-tree portfast",
+        "shutdown",
+        "no shutdown",
+        "end"
+      ]
+    }
+  ]
+}

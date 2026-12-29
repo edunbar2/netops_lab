@@ -1,0 +1,110 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include interface",
+      "lacks": "Ethernet0/0\\.10"
+    },
+    {
+      "device": "SW1",
+      "command": "show running-config interface Ethernet0/0",
+      "lacks": "switchport mode trunk"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its own address",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.10.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "MGMT_PC reaches its own address",
+      "device": "MGMT_PC",
+      "command": "ping -c 4 192.168.99.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "MGMT_PC reaches its gateway",
+      "device": "MGMT_PC",
+      "command": "ping -c 4 192.168.99.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "USER_PC reaches MGMT_PC",
+      "device": "USER_PC",
+      "command": "ping -c 4 192.168.99.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "vlan 10",
+        "name USERS",
+        "vlan 20",
+        "name VOICE",
+        "vlan 99",
+        "name MGMT",
+        "end"
+      ]
+    },
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,99",
+        "end"
+      ]
+    },
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "description 802.1Q trunk to SW1",
+        "interface Ethernet0/0.10",
+        "description VLAN 10 users",
+        "encapsulation dot1Q 10",
+        "ip address 192.168.10.1 255.255.255.0",
+        "interface Ethernet0/0.20",
+        "description VLAN 20 voice",
+        "encapsulation dot1Q 20",
+        "ip address 192.168.20.1 255.255.255.0",
+        "interface Ethernet0/0.99",
+        "description VLAN 99 management",
+        "encapsulation dot1Q 99",
+        "ip address 192.168.99.1 255.255.255.0",
+        "end"
+      ]
+    },
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "spanning-tree portfast",
+        "switchport access vlan 10",
+        "switchport voice vlan 20",
+        "interface Ethernet0/2",
+        "spanning-tree portfast",
+        "switchport access vlan 99",
+        "end"
+      ]
+    }
+  ]
+}

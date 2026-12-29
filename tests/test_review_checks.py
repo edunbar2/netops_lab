@@ -110,6 +110,11 @@ class ConfigurationTests(unittest.TestCase):
         problems = apply_commands(config, ["configure terminal", *commands, "end"], read_config(after))
         return problems + differences(config, read_config(after), read_config(before))
 
+    def test_archive_config_is_typed_outside_the_configuration(self):
+        config = read_config("")
+        self.assertEqual(apply_commands(config, ["archive config"], config), [])
+        self.assertTrue(apply_commands(config, ["archive log"], config))
+
     def test_no_shutdown_and_replaced_values(self):
         before = "interface Ethernet0/0\n ip address 10.0.0.1 255.255.255.0\n shutdown\n"
         after = "interface Ethernet0/0\n ip address 10.0.0.2 255.255.255.0\n no shutdown\n"
@@ -153,6 +158,15 @@ class ConfigurationTests(unittest.TestCase):
         route = "ip route 0.0.0.0 0.0.0.0 10.0.0.1"
         self.assertTrue(self.changed(before, after, "interface Ethernet0/0", route))
         self.assertEqual(self.changed(before, after, "interface Ethernet0/0", "exit", route), [])
+
+    def test_a_no_line_takes_back_an_earlier_line(self):
+        config = read_config("enable secret admin\nno enable secret\n")
+        self.assertEqual(config[""], ["no enable secret"])
+
+    def test_a_secret_value_is_the_learners(self):
+        self.assertEqual(
+            self.changed("no enable secret\n", "enable secret admin\n", "enable secret Lab-Secret-1"), [])
+        self.assertIn("is missing", "".join(self.changed("no enable secret\n", "enable secret admin\n")))
 
     def test_the_order_of_an_access_list_counts(self):
         before = "ip access-list extended WEB\n deny ip any any\n"

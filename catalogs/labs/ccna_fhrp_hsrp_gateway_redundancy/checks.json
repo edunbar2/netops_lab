@@ -1,0 +1,106 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Vlan10",
+      "lacks": "standby"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches 10.10.10.2",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.2",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches 10.10.10.3",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.3",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches the VLAN 10 gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "PC2 reaches the VLAN 20 gateway",
+      "device": "PC2",
+      "command": "ping -c 4 10.10.20.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "VLAN 10 shows an active HSRP gateway",
+      "device": "DIST1",
+      "command": "show standby brief",
+      "shows": "^Vl10 .*\\bActive\\b"
+    },
+    {
+      "title": "VLAN 20 shows an active HSRP gateway",
+      "device": "DIST2",
+      "command": "show standby brief",
+      "shows": "^Vl20 .*\\bActive\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "standby 10 ip 10.10.10.1",
+        "standby 10 priority 110",
+        "standby 10 preempt",
+        "interface Vlan20",
+        "standby 20 ip 10.10.20.1",
+        "standby 20 priority 90",
+        "standby 20 preempt",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "standby 10 ip 10.10.10.1",
+        "standby 10 priority 90",
+        "standby 10 preempt",
+        "interface Vlan20",
+        "standby 20 ip 10.10.20.1",
+        "standby 20 priority 110",
+        "standby 20 preempt",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "track 10 interface Gi0/0 line-protocol",
+        "interface Vlan10",
+        "standby 10 track 10 decrement 30",
+        "interface Vlan20",
+        "standby 20 track 10 decrement 30",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "track 10 interface Gi0/0 line-protocol",
+        "interface Vlan10",
+        "standby 10 track 10 decrement 30",
+        "interface Vlan20",
+        "standby 20 track 10 decrement 30",
+        "end"
+      ]
+    }
+  ]
+}

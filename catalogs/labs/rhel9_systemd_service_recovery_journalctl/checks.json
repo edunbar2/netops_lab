@@ -1,0 +1,72 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-active LABAPP.service",
+      "shows": "^failed$"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "ls -ld /run/labapp",
+      "shows": "No such file or directory"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CLIENT reaches the gateway",
+      "device": "CLIENT",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The server reaches the gateway",
+      "device": "RHEL9_SRV",
+      "command": "ping -c 4 10.150.50.1",
+      "shows": "[1-9]\\d* received",
+      "passes_at_start": true
+    },
+    {
+      "title": "CLIENT reaches the server at 10.150.50.20",
+      "device": "CLIENT",
+      "command": "ping -c 4 10.150.50.20",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The lab application service is running",
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-active LABAPP.service",
+      "shows": "^active$"
+    },
+    {
+      "title": "The lab application answers on port 8080",
+      "device": "RHEL9_SRV",
+      "command": "curl -s http://localhost:8080/",
+      "shows": "^labapp is running$"
+    },
+    {
+      "title": "The lab application has its runtime directory",
+      "device": "RHEL9_SRV",
+      "command": "test -d /run/labapp && echo present || echo missing",
+      "shows": "^present$"
+    },
+    {
+      "title": "The lab application restarts by itself after a failure",
+      "device": "RHEL9_SRV",
+      "command": "systemctl show LABAPP.service -p Restart",
+      "shows": "^Restart=on-failure$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "sudo mkdir -p /etc/systemd/system/LABAPP.service.d",
+        "sudo tee /etc/systemd/system/LABAPP.service.d/override.conf >/dev/null <<'EOF'\n[Unit]\nWants=network-online.target\nAfter=network-online.target\n[Service]\nRuntimeDirectory=labapp\nRestart=on-failure\nRestartSec=5\nEOF",
+        "sudo systemctl daemon-reload\nsudo systemctl reset-failed LABAPP.service\nsudo systemctl restart LABAPP.service"
+      ]
+    }
+  ]
+}

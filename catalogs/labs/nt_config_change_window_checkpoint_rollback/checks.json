@@ -1,0 +1,70 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Gi0/1",
+      "lacks": "ip ospf cost"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 has a full OSPF neighbor",
+      "device": "DIST1",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 uses the planned OSPF cost on Gi0/1",
+      "device": "DIST1",
+      "command": "show ip ospf interface brief",
+      "shows": "^Gi0/1 .* 100 "
+    },
+    {
+      "title": "DIST1 has kept a copy of its configuration",
+      "device": "DIST1",
+      "command": "show archive",
+      "shows": "^ *1 +flash0:DIST1-archive"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "logging buffered 64000 informational",
+        "archive",
+        "path flash0:DIST1-archive",
+        "maximum 5",
+        "log config",
+        "logging enable",
+        "notify syslog",
+        "exit",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "archive config"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/1",
+        "ip ospf cost 100",
+        "end"
+      ]
+    }
+  ]
+}

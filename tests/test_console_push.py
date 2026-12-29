@@ -23,6 +23,7 @@ from netops_labs.consoles.endpoints import (
     push_endpoint_configs,
     run_shell_line,
     shell_is_ready,
+    vpcs_problem,
 )
 from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import TelnetPushError, run_on_console
@@ -136,6 +137,30 @@ class LinuxEndpointTests(unittest.TestCase):
             )
             self.log = Path(folder, "LAB", "endpoint_push_logs", "SRV_endpoint_push.log").read_text(encoding="utf-8")
             return problems
+
+    def test_a_lab_pc_without_its_address_is_a_problem(self):
+        self.node_def = {"template": "alpine", "device_os": "linux", "vars": {"ip": "10.0.0.5/24"}}
+        address = "inet 10.0.0.5/24 scope global eth0"
+        for shown, expected in (
+            (address, 0),
+            (f"2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>\r\n{address}", 0),
+            ("2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>", 1),
+            (f"661: eth0: <BROADCAST,MULTICAST> state DOWN\r\n{address}", 1),
+        ):
+            def answer(line, shown=shown):
+                return f"{line}\r\n{shown if line == 'ip addr show eth0' else ''}\r\n/ # "
+
+            with self.subTest(shown), ScriptedConsole("/ # ", answer) as console:
+                problems = self.push(console, script="echo inet 10.0.0.5/\n")
+            self.assertEqual(len(problems), expected, problems)
+
+    def test_a_vpcs_computer_without_its_address_is_a_problem(self):
+        node = {"vars": {"ip": "10.0.0.5/24", "gateway": "10.0.0.1"}}
+        for shown, wrong in (("10.0.0.5/24", False), ("0.0.0.0/0", True)):
+            with self.subTest(shown):
+                self.assertEqual(bool(vpcs_problem(node, f"===== PC1: show ip =====\nIP/MASK     : {shown}\n")), wrong)
+        dhcp = {"vars": {"ip": "dhcp"}}
+        self.assertEqual(vpcs_problem(dhcp, "===== PC1: show ip =====\nIP/MASK     : 0.0.0.0/0\n"), "")
 
     def test_logs_in_with_the_templates_own_login(self):
         with linux_login_console("cloud-user", "redhat") as console:

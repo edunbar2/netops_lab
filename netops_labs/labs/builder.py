@@ -122,6 +122,7 @@ def build_project(
     attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
 
     if args.start or args.push_config or args.push_endpoints or args.verify:
+        progress.before_start()
         start_nodes(args.server, project_id, created_nodes, progress)
 
     problems = push_configs(

@@ -1,7 +1,7 @@
 """Try labs side by side on a GNS3 server, each in a process of its own.
 
 A lab that is stopped, or whose parent is gone, removes its own project. The parent never starts a lab while
-another one is still being created, because GNS3 can then give two IOL devices the same id.
+another one is still being created. Commands don't have to know of each other: see netops_labs/labs/sharing.py.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import uuid
 from multiprocessing.connection import Connection
 from multiprocessing.connection import wait as wait_for_any
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Tuple
 
 import requests
 
@@ -32,10 +32,6 @@ from netops_labs.labs.trial import BUILDING, REMOVING, STARTING, LabNotTested, T
 from netops_labs.settings import load_app_config
 
 PROJECT_PREFIX = "NetOpsLabsTrial"
-# How long another lab gets to finish being built.
-SECONDS_FOR_OTHER_BUILDS = 240
-# A project where nothing changes for this long is not being built. Its devices were stopped on purpose.
-SECONDS_WITHOUT_CHANGE = 20
 SECONDS_BETWEEN_LOOKS = 5
 # How long the labs of a stopped run get to remove their projects.
 SECONDS_TO_CLEAN_UP = 120
@@ -104,73 +100,6 @@ def has_memory_for(server_url: str, needed: int, memory_limit: int) -> bool:
         return False
 
 
-def unfinished_projects(server_url: str) -> Dict[str, Dict[str, Any]]:
-    """Return the open projects that have devices which are not running, by project id."""
-    unfinished = {}
-    for project in request_json("GET", server_url, "/v2/projects"):
-        if project.get("status") != "opened":
-            continue
-        path = f"/v2/projects/{project['project_id']}"
-        try:
-            nodes = request_json("GET", server_url, f"{path}/nodes")
-            if all(node["status"] == "started" for node in nodes):
-                continue
-            links = request_json("GET", server_url, f"{path}/links")
-        except requests.HTTPError as exc:
-            if exc.response.status_code in (403, 404):  # It was closed or removed in the meantime.
-                continue
-            raise
-        unfinished[project["project_id"]] = {
-            "name": project["name"],
-            "devices": {node["node_id"]: node["status"] for node in nodes},
-            "links": len(links),
-        }
-    return unfinished
-
-
-class OtherBuilds:
-    """Notices whether somebody else builds a lab. GNS3 can give two IOL devices the same id if both build at once."""
-
-    def __init__(self, server_url: str):
-        self.server_url = server_url
-        # Projects with stopped devices where nothing happens, as they were seen last. Nobody waits for them
-        # again, unless something in them has changed since.
-        self._at_rest: Dict[str, Dict[str, Any]] = {}
-        self._last_change: Dict[str, float] = {}
-        self._seen: Dict[str, Dict[str, Any]] = {}
-        self._waiting_since: float | None = None
-
-    def going_on(self, own_projects: Set[str]) -> bool:
-        """Look once. Return True while it is better to wait."""
-        try:
-            unfinished = unfinished_projects(self.server_url)
-        except (requests.RequestException, ValueError) as exc:
-            raise CannotTry(explain_request_error(exc)) from exc
-        now = time.monotonic()
-        others = {
-            key: project
-            for key, project in unfinished.items()
-            if project["name"] not in own_projects and self._at_rest.get(key) != project
-        }
-        for key, project in others.items():
-            if self._seen.get(key) != project:
-                self._last_change[key] = now
-        self._seen = others
-        quiet = {k: project for k, project in others.items() if now - self._last_change[k] >= SECONDS_WITHOUT_CHANGE}
-        self._at_rest.update(quiet)
-        building = ", ".join(project["name"] for key, project in others.items() if key not in quiet)
-        if building and self._waiting_since is None:
-            print(f"Looking whether a lab is being built in: {building}", flush=True)
-            self._waiting_since = now
-        elif building and now - self._waiting_since >= SECONDS_FOR_OTHER_BUILDS:
-            print(f"Going on, although these projects are still changing: {building}", flush=True)
-            building = ""
-        if not building:
-            self._waiting_since = None
-            self._seen = {}
-        return bool(building)
-
-
 def try_one(
     options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str, name: str, on_stage: Callable[[str], None]
 ) -> Dict[str, Any]:
@@ -180,6 +109,8 @@ def try_one(
     )
     apply_settings(args, load_app_config(None))
     resolve_node_actions(args)
+    # A lab waits with starting its devices until the server has the memory for them.
+    args.memory_limit = options.memory_limit
     template_environment = create_template_environment(resolve_template_dirs(args, catalog))
     started = time.monotonic()
     result = {"lab": lab_id, "passed": False, "tested": True, "problem": ""}
@@ -329,7 +260,6 @@ class LabRuns:
         self.options = options
         self.catalog = catalog
         self.running: List[LabRun] = []
-        self._other_builds = OtherBuilds(options.server)
 
     def has_room_for(self, lab_id: str) -> bool:
         """Return whether this lab can start now. Raise CannotTry if the server is the problem, not the other labs."""
@@ -343,7 +273,7 @@ class LabRuns:
                 needed = sum(memory_for(self.catalog, lab) for lab in labs)
                 if not has_memory_for(self.options.server, needed, self.options.memory_limit):
                     return False
-            return not self._other_builds.going_on({run.name for run in self.running})
+            return True
         except CannotTry:
             if self.running:
                 return False

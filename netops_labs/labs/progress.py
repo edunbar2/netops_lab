@@ -23,5 +23,8 @@ class ProgressReporter:
     def devices_created(self) -> None:
         """Called when GNS3 has created every device, before they are linked and started."""
 
+    def before_start(self) -> None:
+        """Called when the lab is cabled, before its devices are started."""
+
     def device(self, name: str, state: str) -> None:
         """Called when a device is `creating`, `starting`, `configuring`, `ready` or has a `problem`."""

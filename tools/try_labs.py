@@ -29,6 +29,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from netops_labs.catalog.loader import apply_template_overrides, load_catalog  # noqa: E402
 from netops_labs.gns3.client import delete_project, request_json  # noqa: E402
+from netops_labs.labs.sharing import abandoned  # noqa: E402
 from tools.lab_runs import (  # noqa: E402
     PROJECT_PREFIX,
     CannotTry,
@@ -88,11 +89,18 @@ def _lab_of_file(folder: str, file: str) -> str:
 
 
 def remove_leftovers(server_url: str, owner: str) -> None:
-    """Remove projects that an earlier run with the same owner could not, because it was cut off."""
-    for project in request_json("GET", server_url, "/v2/projects"):
-        if project["name"].startswith(f"{PROJECT_PREFIX}_{owner}_"):
-            print(f"Removing {project['name']}, left behind by an earlier run", flush=True)
-            delete_project(server_url, project["project_id"])
+    """Remove projects that an earlier run with the same owner could not, because it was cut off.
+
+    A project that a run is still using stays, also when that run has the same owner.
+    """
+    projects = request_json("GET", server_url, "/v2/projects")
+    ours = [p for p in projects if p["name"].startswith(f"{PROJECT_PREFIX}_{owner}_")]
+    gone = abandoned(server_url, ours)
+    for project in gone:
+        print(f"Removing {project['name']}, left behind by an earlier run", flush=True)
+        delete_project(server_url, project["project_id"])
+    for name in sorted({p["name"] for p in ours} - {p["name"] for p in gone}):
+        print(f"Leaving {name}, which another run is using", flush=True)
 
 
 def summarize(results: List[Dict[str, Any]], without_checks: List[str]) -> str:
@@ -151,7 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--remove-leftovers",
         action="store_true",
-        help="First remove projects of the same owner. Only when no other run of that owner is going on.",
+        help="First remove projects of the same owner that no run is using any more.",
     )
     add_shared_options(parser)
     parser.add_argument("--results", type=Path, help="Write the results to this JSON file.")

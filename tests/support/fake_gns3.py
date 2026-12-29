@@ -177,6 +177,10 @@ class FakeGns3Server:
             return self._find_node(path)
         if method == "GET":
             return {}
+        if method == "PUT" and path == f"/v2/projects/{project_id}":
+            project = next(p for p in self._projects if p["project_id"] == project_id)
+            project.update(body)
+            return project
         if method == "PUT":
             node = self._find_node(path)
             if "console_type" not in body:

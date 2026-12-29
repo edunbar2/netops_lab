@@ -16,7 +16,7 @@ import requests
 from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer
 from netops_labs.gns3.client import delete_project, request_json
 from netops_labs.labs.builder import build_project
-from netops_labs.labs.progress import ProgressReporter
+from netops_labs.labs.sharing import ServerFull, SharedProgress
 
 SECONDS_BETWEEN_ROUNDS = 10
 # Stages of a trial. Until STARTING, GNS3 is still creating the devices.
@@ -117,18 +117,13 @@ def confirm_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
     _wait_for_all(consoles, checks["checks"], patience, "The solution does not solve the lab")
 
 
-class _TrialProgress(ProgressReporter):
-    project_id = ""
-
-    def __init__(self, report_stage: Callable[[str], None]):
-        super().__init__(1)
+class _TrialProgress(SharedProgress):
+    def __init__(self, server_url: str, memory_limit: Optional[int], report_stage: Callable[[str], None]):
+        super().__init__(server_url, memory_limit)
         self.report_stage = report_stage
 
     def devices_created(self) -> None:
         self.report_stage(STARTING)
-
-    def project_created(self, project_id: str) -> None:
-        self.project_id = project_id
 
 
 def try_lab(
@@ -145,11 +140,13 @@ def try_lab(
     report_stage = report_stage or (lambda stage: None)
     lab = catalog["scenarios"][lab_id]
     checks = lab["automatic_checks"]
-    progress = _TrialProgress(report_stage)
+    progress = _TrialProgress(args.server, getattr(args, "memory_limit", None), report_stage)
     try:
         report_stage(BUILDING)
         try:
             built = build_project(args, catalog, template_environment, lab_id, lab, progress)
+        except ServerFull as exc:
+            raise LabNotTested(str(exc)) from exc
         except SystemExit as exc:
             if isinstance(exc.__cause__, requests.RequestException):
                 raise LabNotTested(f"The GNS3 server stopped answering. {exc.__cause__}") from exc
@@ -178,6 +175,7 @@ def try_lab(
         except CommandError as exc:
             raise TrialFailed(f"A check could not be asked. {exc}") from exc
     finally:
+        progress.close()
         try:
             report_stage(REMOVING)
         finally:

@@ -56,6 +56,12 @@ class SkillCheckAnswers(BaseModel):
     answers: List[Optional[int]] = Field(max_length=500)
 
 
+class LabQuestionAnswers(BaseModel):
+    """The position of each chosen answer, in the order of the questions. Null means "I'm not sure"."""
+
+    answers: List[Optional[int]] = Field(max_length=500)
+
+
 class Activity:
     """When somebody last started, changed or finished a lab, or typed into one of its devices."""
 
@@ -260,6 +266,37 @@ def create_app(
         activity.note()
         work_checks.start(session)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
+
+    @app.get("/api/sessions/{session_id}/questions")
+    def read_lab_questions(session_id: str) -> Dict[str, Any]:
+        """The questions this lab asks, without the right answers or the explanations.
+
+        An unknown session is refused with 404. A lab with no questions.md is refused with 409,
+        because it has nothing to ask; its Check my work is `/api/sessions/{id}/check` instead.
+        """
+        session = find_session(session_id)
+        if not catalog["scenarios"][session["lab_id"]].get("questions"):
+            raise HTTPException(409, "This lab has no questions to answer.")
+        return student_view.lab_questions(session)
+
+    @app.post("/api/sessions/{session_id}/questions")
+    def answer_lab_questions(session_id: str, given: LabQuestionAnswers) -> Dict[str, Any]:
+        """Grade the answers to the lab's questions. Only a right answer comes back explained.
+
+        An unknown session is refused with 404 and a lab without questions with 409. Answers that do
+        not fit the questions are refused with 422. A wrong answer is told so, and is not told the
+        right one. When every answer is right the lab is saved as solved, the way a checks.json lab
+        is saved when its check passes.
+        """
+        session = find_session(session_id)
+        if not catalog["scenarios"][session["lab_id"]].get("questions"):
+            raise HTTPException(409, "This lab has no questions to answer.")
+        try:
+            result = student_view.answer_lab_questions(session, given.answers)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        activity.note()
+        return result
 
     @app.post("/api/sessions/{session_id}/finish")
     async def finish_session(session_id: str, finish: Finish) -> Dict[str, Any]:

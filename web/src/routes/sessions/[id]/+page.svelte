@@ -1,12 +1,13 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { changeSession, checkWork, guidedLabsAddress, messageOf, readSession, type Mode, type Session, type Step } from '#lib/api.ts';
+  import { answerLabQuestions, changeSession, checkWork, guidedLabsAddress, labQuestions, messageOf, readSession, type LabQuestions, type Mode, type Session, type Step } from '#lib/api.ts';
   import CheckPanel from '#lib/components/CheckPanel.svelte';
   import ChallengePanel from '#lib/components/ChallengePanel.svelte';
   import Consoles from '#lib/components/Consoles.svelte';
   import FinishDialog from '#lib/components/FinishDialog.svelte';
   import LabDiagram from '#lib/components/LabDiagram.svelte';
   import Logo from '#lib/components/Logo.svelte';
+  import QuestionsPanel from '#lib/components/QuestionsPanel.svelte';
   import Requirements from '#lib/components/Requirements.svelte';
   import ResetDialog from '#lib/components/ResetDialog.svelte';
   import StepList from '#lib/components/StepList.svelte';
@@ -31,6 +32,11 @@
   let pane = $state<'steps' | 'console'>('steps');
   let askingForGuided = $state(false);
   let problem = $state('');
+  let openedQuestions = $state<{ id: string; questions: LabQuestions }>();
+  let openingQuestions = $state(false);
+  let gradingQuestions = $state<string>();
+  let unsyncedQuestions = $state<string>();
+  const questionsSolved = $derived(lab.questions && session.check?.state === 'solved');
   let main: HTMLElement;
   let finishDialog: FinishDialog;
   let resetDialog: ResetDialog;
@@ -92,6 +98,48 @@
       problem = messageOf(error);
     }
   }
+  async function openQuestions() {
+    pane = 'steps';
+    const id = session.id;
+    if (openedQuestions?.id === id) {
+      main.scrollTo({ top: 0 });
+      return;
+    }
+    problem = '';
+    openingQuestions = true;
+    try {
+      const questions = await labQuestions(id);
+      if (session.id !== id) return;
+      openedQuestions = { id, questions };
+      main.scrollTo({ top: 0 });
+    } catch (error) {
+      if (session.id === id) problem = messageOf(error);
+    } finally {
+      openingQuestions = false;
+    }
+  }
+  async function gradeQuestions(answers: (number | null)[]) {
+    const id = session.id;
+    gradingQuestions = id;
+    try {
+      const result = await answerLabQuestions(id, answers);
+      if (result.all_right && session.id === id) {
+        // Finish lab reads the saved solved state when it opens.
+        try {
+          const now = await readSession(id);
+          if (session.id === id) await show(now);
+        } catch (error) {
+          if (session.id === id && !questionsSolved) {
+            unsyncedQuestions = id;
+            problem = `The lab is solved, but the page could not refresh. Reload before finishing. ${messageOf(error)}`;
+          }
+        }
+      }
+      return result;
+    } finally {
+      if (gradingQuestions === id) gradingQuestions = undefined;
+    }
+  }
   function askForGuided() {
     askingForGuided = session.mode !== 'guided';
     // On a narrow screen, the answer is in the other half.
@@ -137,11 +185,16 @@
       <button class="button" type="button" onclick={() => finishDialog.open(true)}>Discard</button>
     {/if}
     {#if lab.checked && session.status === 'ready'}
-      <button class="button" type="button" disabled={polling} onclick={check}>
-        {checking ? 'Checking…' : 'Check my work'}
+      <button class="button" type="button" disabled={polling || openingQuestions} onclick={lab.questions ? openQuestions : check}>
+        {openingQuestions ? 'Loading questions…' : checking ? 'Checking…' : 'Check my work'}
       </button>
     {/if}
-    <button class="button primary" type="button" onclick={() => finishDialog.open()}>Finish lab</button>
+    <button
+      class="button primary"
+      type="button"
+      disabled={lab.questions && (gradingQuestions === session.id || unsyncedQuestions === session.id)}
+      onclick={() => finishDialog.open()}>Finish lab</button
+    >
     <div class="choice panes" role="group" aria-label="View">
       <button type="button" aria-pressed={pane === 'steps'} onclick={() => (pane = 'steps')}>
         {session.mode === 'guided' ? 'Steps' : 'Ticket'}
@@ -183,6 +236,14 @@
     {/if}
     {#if !lab.checked}
       <p class="muted">This lab can’t check your work yet. Test it yourself before you finish.</p>
+    {:else if lab.questions}
+      {#if session.status === 'ready' && openedQuestions?.id === session.id}
+        {#key session.id}
+          <QuestionsPanel questions={openedQuestions.questions} solved={questionsSolved} ongrade={gradeQuestions} />
+        {/key}
+      {:else if session.status === 'ready' && questionsSolved}
+        <p role="status">You solved this lab and can finish it now.</p>
+      {/if}
     {:else if session.check}
       <CheckPanel
         check={session.check}

@@ -7,12 +7,13 @@ here pass anything on to the site, so that Challenge mode never gives the answer
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set
 
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.asa import is_asa
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
-from netops_labs.learning import skill_check
+from netops_labs.learning import lab_questions, skill_check
 from netops_labs.learning.diagnosis import LAST_HINT
 from netops_labs.learning.store import REMOVED, LearningStore
 
@@ -417,7 +418,9 @@ class StudentView:
             "notes": [*lab["prerequisites"], *self._login_notes(lab["topology"])],
             "diagram": self._diagram(lab["topology"]),
             # Whether "Check My Work" can tell if this lab is solved.
-            "checked": "automatic_checks" in lab,
+            "checked": "automatic_checks" in lab or bool(lab.get("questions")),
+            # True when the check asks questions.md instead of reading the devices.
+            "questions": bool(lab.get("questions")),
         }
         if not reveal and place and self._hides_topics(place["track"]) and lab_id not in self.store.completed_labs():
             view.update(topic="", teaches="", outcomes=[], lesson=None)
@@ -569,6 +572,32 @@ class StudentView:
         if step.get("solution"):
             view["solution"] = step["solution"]
         return view
+
+    # ---------- Lab questions ----------
+
+    def lab_questions(self, session: Dict[str, Any]) -> Dict[str, Any]:
+        """The questions a lab asks, as the page shows them. No right answers, no explanations."""
+        return lab_questions.public_payload(self.catalog["scenarios"][session["lab_id"]]["questions"])
+
+    def answer_lab_questions(self, session: Dict[str, Any], answers: List[Optional[int]]) -> Dict[str, Any]:
+        """Grade the answers, and save the lab as solved when every one is right.
+
+        The saved outcome is the shape `check` reads for a checks.json lab, so the lab is solved
+        the same way. A wrong answer saves nothing: the page shows the graded answers instead.
+        """
+        lab = self.catalog["scenarios"][session["lab_id"]]
+        result = lab_questions.grade(lab["questions"], answers)
+        if result["all_right"]:
+            self.store.save_last_check(
+                session["id"],
+                {
+                    "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "results": [
+                        {"title": question["question"], "state": "works"} for question in result["questions"]
+                    ],
+                },
+            )
+        return result
 
     # ---------- Search ----------
 

@@ -161,6 +161,28 @@ RHEL9
 
 VPCS uses the VPCS console command format. Alpine, RHEL9 and Rocky 9 use Linux shell setup scripts generated from the endpoint templates.
 
+### The Alpine lab PC
+
+Some labs run Python on the lab PC, so its template uses the public `python:3.13-alpine` image, which is Alpine Linux with Python. The GNS3 server downloads it from Docker Hub the first time, so there is nothing to build. Create the template once, with your own server address:
+
+```bash
+curl -X POST http://your-gns3-server:3080/v2/templates -d '{
+  "template_id": "5f64a04c-f9b8-46ac-830d-2e770a90ff95",
+  "name": "Alpine Linux Python",
+  "template_type": "docker",
+  "compute_id": "local",
+  "category": "guest",
+  "image": "python:3.13-alpine",
+  "start_command": "sh",
+  "adapters": 1,
+  "console_type": "telnet"
+}'
+```
+
+Keep the start command `sh`. Without it the console opens Python instead of a shell.
+
+If you set up NetOps Labs before, your `config/template_overrides.local.json` may still point at a plain Alpine template. Set its `alpine` `template_id` to the one above.
+
 Alpine nodes log in as `root` without a password. RHEL9 nodes use `default_username` and `default_password` of the `rhel9` template, and Rocky 9 nodes those of `rocky9`, which you can change in `config/template_overrides.local.json`. To use another login for every Linux node, set it with:
 
 ```bash

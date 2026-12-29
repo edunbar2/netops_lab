@@ -9,10 +9,10 @@ EOF
 cat > /root/ccna/api/rest_task.txt <<'EOF'
 {{ rest_task | default('') }}
 EOF
-cat > /root/ccna/scripts/read_inventory.py <<'EOF'
-{{ inventory_py | default('# script placeholder') }}
+cat > /root/ccna/scripts/read_inventory.sh <<'EOF'
+{{ inventory_sh | default('# script placeholder') }}
 EOF
-chmod +x /root/ccna/scripts/read_inventory.py
+chmod +x /root/ccna/scripts/read_inventory.sh
 ip addr show eth0
 ip route
 

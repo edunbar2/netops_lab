@@ -10,7 +10,7 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "The router is generating logs but sending them to the wrong collector IP.",
+  "symptom": "COLLECTOR is the log server, but no message from EDGE ever arrives there.",
   "faults": [
     {
       "device": "EDGE",
@@ -26,12 +26,11 @@
   "hints": [
     "The router does write log messages. Find out where it sends them.",
     "On EDGE, run “show logging” and find the line “Logging to”. Then run “ip addr show eth0” on COLLECTOR, which is the log server.",
-    "EDGE sends its messages to one address and doesn’t check that anyone is listening. So the two addresses have to be exactly the same."
+    "EDGE sends its messages to one address and doesn’t check that anyone is listening. So the two addresses have to be exactly the same. To see messages arrive, run “nc -u -l -p 514” on COLLECTOR, and then enter and leave configuration mode on EDGE. Ctrl+C stops it."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "The relevant show commands match the intended state.",
-    "Endpoint reachability works where required."
+    "“show logging” on EDGE shows 192.168.51.200 as the server it sends to, and no other.",
+    "Messages from EDGE arrive on COLLECTOR."
   ],
   "answer_key": {
     "root_cause": "Syslog host is configured with the wrong collector address.",

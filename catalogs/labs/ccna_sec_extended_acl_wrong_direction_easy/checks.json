@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip access-group USER_FILTER out"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches 198.51.100.100",
+      "device": "USER",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER cannot open Telnet to 203.0.113.1",
+      "device": "USER",
+      "command": "nc -vz -w 3 203.0.113.1 23",
+      "lacks": "\\bopen\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip access-group USER_FILTER out",
+        "ip access-group USER_FILTER in",
+        "end"
+      ]
+    }
+  ]
+}

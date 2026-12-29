@@ -11,34 +11,35 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "DHCP may hand out infrastructure addresses because the excluded range is missing.",
+  "symptom": "The addresses 192.168.50.1 to 192.168.50.20 are reserved for network equipment, but EDGE gives them to users. USER got one of them by DHCP.",
   "faults": [
     {
       "device": "EDGE",
       "fault": "The DHCP excluded-address statement is missing.",
-      "fix": "Exclude infrastructure/static addresses before the DHCP pool range."
+      "fix": "Exclude 192.168.50.1 to 192.168.50.20 on EDGE, clear the old lease, and let USER ask for an address again."
     }
   ],
   "verification": [
     "show running-config | include excluded-address",
+    "show ip dhcp binding",
     "show ip dhcp pool"
   ],
   "requirements": [],
   "hints": [
-    "EDGE hands out addresses to the PCs by itself. Which addresses may it give away, and which ones are already taken?",
-    "On EDGE, run “show running-config | section dhcp” to see the range. Then find the addresses in that range that are set by hand, starting with EDGE’s own in “show ip interface brief”.",
-    "DHCP hands out every address of the network unless you tell it not to. Addresses set by hand have to be kept out. That is a separate setting, outside the pool."
+    "USER gets its address from EDGE. Run “ip addr show eth0” on USER. Is the address one of the 20 that are reserved for equipment?",
+    "On EDGE, run “show running-config | section dhcp” to see which addresses it may give away, and “show ip dhcp binding” to see which ones it gave to whom. Does anything keep the reserved addresses out?",
+    "DHCP hands out every address of the network unless you tell it not to. Reserved addresses have to be kept out with a separate setting, outside the pool. USER keeps the address it already has, so after that, make EDGE forget the old lease and have USER ask for a new one."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "EDGE gives out no address from 192.168.50.1 to 192.168.50.20.",
+    "USER has an address above 192.168.50.20 and reaches 198.51.100.100."
   ],
   "answer_key": {
     "root_cause": "The DHCP excluded-address statement is missing.",
-    "fix_summary": "Exclude infrastructure/static addresses before the DHCP pool range.",
+    "fix_summary": "Exclude 192.168.50.1 to 192.168.50.20 on EDGE, clear the old lease, and let USER ask for an address again.",
     "verification": [
       "show running-config | include excluded-address",
+      "show ip dhcp binding",
       "show ip dhcp pool"
     ]
   },
@@ -84,7 +85,7 @@
     "CCNA"
   ],
   "learner": {
-    "title": "“My PC says another device has the same address”",
+    "title": "“My PC got an address that belongs to IT”",
     "topic": "DHCP"
   }
 }

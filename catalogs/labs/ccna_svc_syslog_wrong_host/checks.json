@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include logging host",
+      "shows": "192\\.168\\.50\\.200"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE reaches the log server",
+      "device": "EDGE",
+      "command": "ping 192.168.51.200",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE sends its messages to COLLECTOR, and nowhere else",
+      "device": "EDGE",
+      "command": "show logging",
+      "shows": "Logging to 192\\.168\\.51\\.200\\b",
+      "lacks": "Logging to 192\\.168\\.50\\.200\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "no logging host 192.168.50.200",
+        "logging host 192.168.51.200",
+        "end"
+      ]
+    }
+  ]
+}

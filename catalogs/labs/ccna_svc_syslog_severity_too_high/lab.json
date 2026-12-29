@@ -26,13 +26,12 @@
   "requirements": [],
   "hints": [
     "Some messages reach the log server and others don’t. So EDGE knows the server, but chooses what to send.",
-    "On EDGE, run “show logging” and find the line that starts with “Trap logging”. It names a level. Then look at the messages further down. In “%LINK-3-UPDOWN”, for example, the 3 is the level.",
+    "On EDGE, run “show logging” and find the line that starts with “Trap logging”. It names a level. Then look at the messages further down. In “%LINK-3-UPDOWN”, for example, the 3 is the level. To watch what arrives, run “nc -u -l -p 514” on COLLECTOR, and then enter and leave configuration mode on EDGE.",
     "Each message has a level from 0, the most urgent, to 7, which is only for debugging. The router sends the chosen level and everything more urgent. The log server should get everything except debugging messages. Does the level you found allow that?"
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "“show logging” on EDGE shows the level informational for the log server.",
+    "192.168.51.200 is still the log server."
   ],
   "answer_key": {
     "root_cause": "Logging trap level is set to critical instead of informational.",

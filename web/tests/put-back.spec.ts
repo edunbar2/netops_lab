@@ -1,3 +1,4 @@
+// Named to run after lab-from-start-to-finish, whose first test needs a site that nobody has used yet.
 import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ request, baseURL }) => {

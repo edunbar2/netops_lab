@@ -229,6 +229,22 @@ async def push_linux_shell_config_to_console(
     return "".join(log)
 
 
+def eth0_problem(node_def: Dict[str, Any], host_type: str, log: str) -> str:
+    """Return what is wrong with a lab PC's network port after its setup, or nothing."""
+    ip = str(node_def.get("vars", {}).get("ip") or "")
+    if resolve_node_template_key(node_def, host_type) != "alpine" or not ip:
+        return ""
+    # Only the last command's answer counts: the setup script itself also names the address.
+    shown = log.rsplit("ip addr show eth0", 1)[-1]
+    flags = re.search(r"eth0\S*: <([A-Z_,-]+)>", shown)
+    if flags and "UP" not in flags.group(1).split(","):
+        return "its network port is still down"
+    # A console that shows nothing about the port says nothing either way.
+    if ip != "dhcp" and "eth0" in shown and f"inet {ip.split('/')[0]}/" not in shown:
+        return f"its address {ip} was not set"
+    return ""
+
+
 def vpcs_ip_command(node_def: Dict[str, Any]) -> Optional[str]:
     vars_ = node_def.get("vars", {})
     ip = vars_.get("ip")
@@ -238,6 +254,18 @@ def vpcs_ip_command(node_def: Dict[str, Any]) -> Optional[str]:
     if not ip or not gateway:
         return None
     return f"ip {ip} {gateway}"
+
+
+def vpcs_problem(node_def: Dict[str, Any], log: str) -> str:
+    """Return what is wrong with a VPCS computer's address after its setup, or nothing."""
+    ip = str(node_def.get("vars", {}).get("ip") or "")
+    # With DHCP, having no address can be the lab's fault to find.
+    if not vpcs_ip_command(node_def) or ip == "dhcp":
+        return ""
+    shown = re.search(r"IP/MASK\s*:\s*([\d.]+)/", log.rsplit(": show ip =====", 1)[-1])
+    if shown and shown.group(1) != ip.split("/")[0]:
+        return f"its address {ip} was not set"
+    return ""
 
 
 async def push_vpcs_config_to_console(host: str, port: int, node_name: str, node_def: Dict[str, Any]) -> str:
@@ -300,6 +328,11 @@ def push_endpoint_configs(
                 progress.device(device, "problem")
                 return [f"{device}: the endpoint setup was not pushed. {exc}"]
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
+            wrong = vpcs_problem(node_def, log)
+            if wrong:
+                print(f"Endpoint setup of {device} failed: {wrong}")
+                progress.device(device, "problem")
+                return [f"{device}: {wrong}. Type `{vpcs_ip_command(node_def)}` on its console."]
             progress.device(device, "ready")
         elif driver == "linux-shell":
             if device not in configs:
@@ -326,6 +359,11 @@ def push_endpoint_configs(
                     f"{device}: the setup script was not run. {exc}. Run endpoint_setup/{device}.sh on its console."
                 ]
             (push_dir / f"{device}_endpoint_push.log").write_text(log, encoding="utf-8", errors="ignore")
+            wrong = eth0_problem(node_def, host_type, log)
+            if wrong:
+                print(f"Endpoint setup of {device} failed: {wrong}")
+                progress.device(device, "problem")
+                return [f"{device}: {wrong}. Run endpoint_setup/{device}.sh on its console."]
             progress.device(device, "ready")
         elif driver == "linux-generated-only":
             message = (

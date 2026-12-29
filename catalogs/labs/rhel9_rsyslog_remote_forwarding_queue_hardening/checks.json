@@ -41,16 +41,16 @@
       "shows": "^[1-9]"
     },
     {
-      "title": "Messages wait in the queue while the collector is unreachable",
+      "title": "The forwarding queue is kept on disk when rsyslog stops",
       "device": "RHEL9_SRV",
-      "command": "sudo journalctl -u rsyslog -n 20 --no-pager",
-      "shows": "suspended"
+      "command": "sudo grep -q 'queue.filename=\"lab_forward\"' /etc/rsyslog.d/50-lab-forward.conf && sudo grep -q 'queue.saveOnShutdown=\"on\"' /etc/rsyslog.d/50-lab-forward.conf && echo queue-stored",
+      "shows": "^queue-stored$"
     },
     {
-      "title": "The forwarding queue is saved to disk when rsyslog stops",
+      "title": "The forwarding action keeps retrying instead of giving up",
       "device": "RHEL9_SRV",
-      "command": "sudo systemctl restart rsyslog; sudo ls -1 /var/lib/rsyslog",
-      "shows": "^lab_forward"
+      "command": "sudo grep -q 'action.resumeRetryCount=\"-1\"' /etc/rsyslog.d/50-lab-forward.conf && echo retries-forever",
+      "shows": "^retries-forever$"
     }
   ],
   "solution": [

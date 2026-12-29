@@ -4,6 +4,7 @@
   import { FitAddon } from '@xterm/addon-fit';
   import { Terminal } from '@xterm/xterm';
   import { onMount } from 'svelte';
+  import { isMac } from '#lib/browser.ts';
 
   let { session, device, visible }: { session: string; device: string; visible: boolean } = $props();
 
@@ -64,8 +65,12 @@
     fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(screen);
-    // Tab completes commands on the device, so Shift+Tab is the way out for someone using the keyboard.
-    terminal.attachCustomKeyEventHandler((event) => !(event.key === 'Tab' && event.shiftKey));
+    // false leaves a key to the browser. Tab completes commands on the device, so Shift+Tab is the way out
+    // for someone using the keyboard. Ctrl+V pastes, as people expect outside a Mac, where Cmd+V already does.
+    terminal.attachCustomKeyEventHandler((event) => {
+      if (event.key === 'Tab' && event.shiftKey) return false;
+      return !(event.code === 'KeyV' && event.ctrlKey && !event.altKey && !isMac());
+    });
     terminal.onData((text) => {
       // Keys pressed after the connection closed are lost, as the notice on screen explains.
       if (socket.readyState !== WebSocket.CLOSED) send({ type: text });

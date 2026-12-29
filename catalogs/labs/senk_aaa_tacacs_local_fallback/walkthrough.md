@@ -30,6 +30,18 @@ On EDGE1:
 show running-config | section aaa
 ```
 
+### Commands to enter
+
+This switches EDGE1 to the newer way of checking logins, which can use a server.
+
+On EDGE1:
+
+```
+configure terminal
+aaa new-model
+end
+```
+
 ### What you should see
 
 AAA is enabled and the console still responds.
@@ -43,6 +55,25 @@ On EDGE1:
 ```
 show tacacs
 ping 10.80.10.100 source Loopback0
+```
+
+### Commands to enter
+
+The router asks servers as a group. The source address is the one a real server would have to allow.
+
+On EDGE1:
+
+```
+configure terminal
+tacacs server LAB-TAC
+address ipv4 10.80.10.100
+key LAB-ONLY-KEY
+timeout 3
+exit
+aaa group server tacacs+ LAB-TACACS
+server name LAB-TAC
+ip tacacs source-interface Loopback0
+end
 ```
 
 ### What you should see
@@ -59,6 +90,19 @@ On EDGE1:
 show running-config | section aaa
 ```
 
+### Commands to enter
+
+The order is the order of trying. Local users are used when no server answers.
+
+On EDGE1:
+
+```
+configure terminal
+aaa authentication login VTY_AUTH group LAB-TACACS local
+aaa authorization exec VTY_AUTH group LAB-TACACS local
+end
+```
+
 ### What you should see
 
 Both lists show the group before local.
@@ -71,6 +115,20 @@ On EDGE1:
 
 ```
 show running-config | section line vty
+```
+
+### Commands to enter
+
+Only remote logins use the new lists. The console stays as it is.
+
+On EDGE1:
+
+```
+configure terminal
+line vty 0 4
+login authentication VTY_AUTH
+authorization exec VTY_AUTH
+end
 ```
 
 ### What you should see

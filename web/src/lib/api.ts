@@ -11,12 +11,25 @@ export interface Item {
 }
 export interface PathItem extends Item {
   done: boolean;
+  /** A lab that was taken and finished without being solved. */
+  tried: boolean;
+}
+/** What to do next on a track. */
+export interface Suggestion extends Item {
+  /** Empty for extra practice. */
+  module: string;
+  /** Start: nothing is done yet. Retry: a lab that was not solved. Skipped: from earlier in the path.
+   *  Extra: the path is done, and this is from its extra practice. The others follow a skill check.
+   *  Placed: the first thing to do in the module it suggests. Practice: extra practice, while modules
+   *  the learner knew are still open. Known: something from such a module. */
+  reason: 'start' | 'placed' | 'next' | 'retry' | 'skipped' | 'practice' | 'extra' | 'known';
 }
 export interface Place {
   track: string;
   track_name: string;
   module: string;
-  next: Item | null;
+  /** What to do after this. Null when nothing else is left on the track. */
+  next: Suggestion | null;
 }
 export interface TrackSummary {
   id: string;
@@ -30,11 +43,24 @@ export interface TrackSummary {
   lab_count: number;
   labs_done: number;
 }
+export interface ModuleProgress {
+  title: string;
+  /** Labs and lessons together. */
+  count: number;
+  done: number;
+}
+export interface TrackProgress {
+  lesson_count: number;
+  lessons_done: number;
+  minutes_left: number;
+  module_progress: ModuleProgress[];
+  /** Null when the path and its extra practice are done. */
+  next: Suggestion | null;
+  /** The tracks with a path that this one prepares for. */
+  leads_to: { id: string; name: string }[];
+}
 /** A joined track, with where the learner left off in it. */
-export interface MyTrack extends Omit<TrackSummary, 'leads_to'> {
-  /** Null when everything in the path is done. */
-  next: Item | null;
-  module: string;
+export interface MyTrack extends Omit<TrackSummary, 'leads_to'>, TrackProgress {
   last: Item | null;
   /** The labs of this track that are running, as session ids. */
   running: string[];
@@ -48,19 +74,50 @@ export interface Status {
 export interface Module {
   title: string;
   goal: string;
+  /** The skill check says that the learner knows this already. */
+  known: boolean;
   items: PathItem[];
 }
-export interface Track extends Omit<TrackSummary, 'leads_to'> {
+export interface Track extends Omit<TrackSummary, 'leads_to'>, TrackProgress {
   introduction: string;
-  leads_to: { id: string; name: string }[];
+  /** Null when the track has no skill check. */
+  skill_check: SkillCheckSummary | null;
   modules: Module[];
-  extra_practice: Item[];
+  extra_practice: PathItem[];
 }
 export interface Question {
   question: string;
   answers: string[];
   right_answer: number;
   explanation: string;
+}
+export interface SkillCheckSummary {
+  question_count: number;
+  minutes: number;
+  /** There is a result, which the suggestions follow. */
+  taken: boolean;
+}
+/** Questions that suggest where in a track to start. The right answers come with the result. */
+export interface SkillCheck extends SkillCheckSummary {
+  track_name: string;
+  title: string;
+  introduction: string;
+  questions: (Pick<Question, 'question' | 'answers'> & { module: string })[];
+}
+export interface ModuleResult {
+  title: string;
+  count: number;
+  answered: number;
+  right: number;
+  known: boolean;
+}
+export interface SkillCheckResult {
+  modules: ModuleResult[];
+  /** The module to start with. Empty when the learner knows all of them. */
+  start: string;
+  next: Suggestion | null;
+  leads_to: { id: string; name: string }[];
+  questions: (Question & { chosen: number | null })[];
 }
 export interface Lesson {
   id: string;
@@ -76,6 +133,8 @@ export interface Device {
   y: number;
   kind: string;
   console: string;
+  /** Whether its settings can be saved, to go back to them later. */
+  checkpoints: boolean;
 }
 export interface Link {
   a: string;
@@ -98,6 +157,8 @@ export interface Lab extends Item {
   lesson: Item | null;
   notes: string[];
   diagram: Diagram;
+  /** Whether "Check my work" can tell if this lab is solved. */
+  checked: boolean;
 }
 export type Difficulty = 'intro' | 'easy' | 'medium' | 'hard';
 export type LabType = 'troubleshooting' | 'build' | 'interpretation' | 'skill-check' | 'hardening';
@@ -145,13 +206,40 @@ export const TYPE_CHOICES: { value: LabType; label: string }[] = [
 
 export type Mode = 'guided' | 'challenge';
 export type DeviceState = 'waiting' | 'creating' | 'starting' | 'configuring' | 'ready' | 'problem';
+export interface CommandGroup {
+  devices: string[];
+  commands: string[];
+}
+
 export interface Step {
   title: string;
   instructions: string;
-  command_groups: { devices: string[]; commands: string[] }[];
+  command_groups: CommandGroup[];
+  /** The configuration the step asks for. Closed until the learner opens it. */
+  solution?: { why: string; command_groups: CommandGroup[] };
   how: string;
   see: string;
   why: string;
+}
+/** What "Check my work" found out. It never holds what was asked, or for what answer. */
+export interface WorkCheck {
+  /** Settling: nothing is left to repair, but this lab needs time. Unclear: a device could not be asked. */
+  state: 'running' | 'solved' | 'failed' | 'settling' | 'unclear';
+  at: string | null;
+  results: { title: string; state: 'waiting' | 'asking' | 'works' | 'fails' | 'unknown'; note: string }[];
+  /** While it runs: how long the network still gets after the last change. */
+  settling_seconds: number;
+  minutes_left: number;
+  /** `step` is the step to go back to in Guided mode, counted from 0. */
+  /** `not_read` says which devices could not be compared for the hint, and what to do about it. */
+  hint: { text: string; level: number; last_level: number; step: number | null; not_read: string[] } | null;
+}
+/** Saved settings of one device. The settings themselves stay in the service. */
+export interface Checkpoint {
+  id: string;
+  device: string;
+  name: string;
+  saved_at: string;
 }
 export interface Session {
   id: string;
@@ -169,6 +257,10 @@ export interface Session {
   hints: string[];
   hint_count: number;
   steps: Step[];
+  /** Null before the first check. */
+  check: WorkCheck | null;
+  /** Newest first. */
+  checkpoints: Checkpoint[];
 }
 
 export class ServiceError extends Error {
@@ -242,6 +334,10 @@ export const finishLesson = (id: string) => request<void>(fetch, 'POST', `lesson
 export const joinTrack = (id: string) => request<void>(fetch, 'PUT', `my-tracks/${id}`);
 export const leaveTrack = (id: string) => request<void>(fetch, 'DELETE', `my-tracks/${id}`);
 export const useTrack = (id: string) => request<void>(fetch, 'POST', `my-tracks/${id}/used`);
+/** Each answer is its position, or null for "I'm not sure". */
+export const takeSkillCheck = (track: string, answers: (number | null)[]) =>
+  request<SkillCheckResult>(fetch, 'POST', `tracks/${track}/skill-check`, { answers });
+export const forgetSkillCheck = (track: string) => request<void>(fetch, 'DELETE', `tracks/${track}/skill-check`);
 export const startLab = (lab: string, mode: Mode) =>
   request<Session>(fetch, 'POST', 'sessions', { lab_id: lab, mode });
 export const readSession = (id: string) => request<Session>(fetch, 'GET', `sessions/${id}`);
@@ -249,6 +345,7 @@ export const changeSession = (
   id: string,
   change: { mode?: Mode; step?: number; hints_shown?: number; notes?: string }
 ) => request<Session>(fetch, 'PATCH', `sessions/${id}`, change);
+export const checkWork = (id: string) => request<Session>(fetch, 'POST', `sessions/${id}/check`);
 export const finishLab = (id: string, notes: string, completed: boolean) =>
   request<Session>(fetch, 'POST', `sessions/${id}/finish`, { notes, completed });
 
@@ -257,6 +354,11 @@ export const guidedLabsAddress = (track: string) => `/tracks/${track}?show=guide
 /** Start the whole lab over, or with a device name, only that device. */
 export const resetLab = (id: string, device?: string) =>
   request<Session>(fetch, 'POST', `sessions/${id}/reset`, { device: device ?? null });
+export const saveCheckpoint = (id: string, device: string, name: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/checkpoints`, { device, name });
+/** Only the device of the checkpoint goes back. The others keep running. */
+export const putBack = (id: string, checkpoint: string) =>
+  request<Session>(fetch, 'POST', `sessions/${id}/checkpoints/${checkpoint}/put-back`);
 export const discardLab = (id: string) => request<void>(fetch, 'POST', `sessions/${id}/discard`);
 
 export const itemAddress = (item: Item) => `/${item.kind}s/${item.id}`;

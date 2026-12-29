@@ -1,0 +1,137 @@
+ccna_na_voice_vlan_missing
+Recorded 2026-12-29 from commit a5d185c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_voice_vlan_missing_87cb2268
+Devices: R1 is iol3, SW1 is iol2_64, USER_PC is alpine, MGMT_PC is alpine
+
+======================================================================
+Check the PC's port
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces Ethernet0/1 switchport
+Name: Et0/1
+Switchport: Enabled
+Administrative Mode: static access
+Operational Mode: static access
+Administrative Trunking Encapsulation: negotiate
+Operational Trunking Encapsulation: native
+Negotiation of Trunking: Off
+Access Mode VLAN: 10 (USERS)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none
+SW1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 125 bytes
+!
+interface Ethernet0/1
+ description USER_PC
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+end
+SW1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Et0/3, Et1/0, Et1/1, Et1/2, Et1/3, Et2/0, Et2/1, Et2/2, Et2/3, Et3/0, Et3/1, Et3/2, Et3/3, Et4/0, Et4/1, Et4/2, Et4/3, Et5/0, Et5/1, Et5/2, Et5/3, Et6/0, Et6/1, Et6/2, Et6/3, Et7/0, Et7/1, Et7/2, Et7/3
+10   USERS                            active    Et0/1
+20   VOICE                            active    
+99   MGMT                             active    Et0/2
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+
+======================================================================
+Add the voice VLAN
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/1
+SW1(config-if)#switchport voice vlan 20
+SW1(config-if)#end
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 12:21:40.211: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
+SW1#show interfaces Ethernet0/1 switchport
+Name: Et0/1
+Switchport: Enabled
+Administrative Mode: static access
+Operational Mode: static access
+Administrative Trunking Encapsulation: negotiate
+Operational Trunking Encapsulation: native
+Negotiation of Trunking: Off
+Access Mode VLAN: 10 (USERS)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: 20 (VOICE)
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none
+SW1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Et0/3, Et1/0, Et1/1, Et1/2, Et1/3, Et2/0, Et2/1, Et2/2, Et2/3, Et3/0, Et3/1, Et3/2, Et3/3, Et4/0, Et4/1, Et4/2, Et4/3, Et5/0, Et5/1, Et5/2, Et5/3, Et6/0, Et6/1, Et6/2, Et6/3, Et7/0, Et7/1, Et7/2, Et7/3
+10   USERS                            active    Et0/1
+20   VOICE                            active    Et0/1
+99   MGMT                             active    Et0/2
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.622 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.794 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.740 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.904 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.740/3.265/4.622 ms

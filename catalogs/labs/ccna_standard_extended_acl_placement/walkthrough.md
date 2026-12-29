@@ -32,6 +32,20 @@ On DIST1, DIST2:
 show access-lists
 ```
 
+### Commands to enter
+
+Only the user network may manage the switches. The logged deny shows who else tried.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+ip access-list standard MGMT_ONLY
+permit 10.10.10.0 0.0.0.255
+deny any log
+end
+```
+
 ### What you should see
 
 MGMT_ONLY has one permit line and one logged deny line.
@@ -44,6 +58,22 @@ On DIST1, DIST2:
 
 ```
 show access-lists
+```
+
+### Commands to enter
+
+The first line that matches wins, so the permits come before the deny, and the permit for everything else comes last.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+ip access-list extended USERS_A_TO_SERVER
+permit icmp 10.10.10.0 0.0.0.255 host 10.255.2.2
+permit tcp 10.10.10.0 0.0.0.255 host 10.255.2.2 eq 22
+deny ip 10.10.10.0 0.0.0.255 host 10.255.2.2 log
+permit ip any any
+end
 ```
 
 ### What you should see
@@ -59,6 +89,21 @@ On DIST1, DIST2:
 ```
 show ip interface Vlan10
 show running-config | section line vty
+```
+
+### Commands to enter
+
+A list does nothing until it is applied.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+interface Vlan10
+ip access-group USERS_A_TO_SERVER in
+line vty 0 4
+access-class MGMT_ONLY in
+end
 ```
 
 ### What you should see

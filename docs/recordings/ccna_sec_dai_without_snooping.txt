@@ -1,0 +1,134 @@
+ccna_sec_dai_without_snooping
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_sec_dai_without_snooping_e302c6d1
+Devices: R1 is iol3, SW1 is iosvl2, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look at ARP inspection
+======================================================================
+
+----- SW1 console -----
+SW1#show ip arp inspection
+
+Source Mac Validation      : Disabled
+Destination Mac Validation : Disabled
+IP Address Validation      : Disabled
+
+ Vlan     Configuration    Operation   ACL Match          Static ACL
+ ----     -------------    ---------   ---------          ----------
+   10     Enabled          Active                         
+
+ Vlan     ACL Logging      DHCP Logging      Probe Logging
+ ----     -----------      ------------      -------------
+   10     Deny             Deny              Off          
+
+ Vlan      Forwarded        Dropped     DHCP Drops      ACL Drops
+ ----      ---------        -------     ----------      ---------
+   10              0              9              9              0
+
+ Vlan   DHCP Permits    ACL Permits  Probe Permits   Source MAC Failures
+ ----   ------------    -----------  -------------   -------------------
+   10              0              0              0                     0
+
+ Vlan   Dest MAC Failures   IP Validation Failures   Invalid Protocol Data
+ ----   -----------------   ----------------------   ---------------------
+   10                   0                        0                       0
+[took 14 seconds]
+SW1#show ip dhcp snooping binding
+MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface
+------------------  ---------------  ----------  -------------  ----  --------------------
+Total number of bindings: 0
+SW1#show running-config | include arp inspection|dhcp snooping
+ip arp inspection vlan 10
+[took 9 seconds]
+
+======================================================================
+Trust the ports with fixed addresses
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Gi0/0
+SW1(config-if)#ip arp inspection trust
+[appeared by itself]
+*Dec 29 12:38:04.041: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verification
+SW1(config-if)#
+[end of what appeared by itself]
+SW1(config-if)#interface Gi0/1
+SW1(config-if)#ip arp inspection trust
+SW1(config-if)#interface Gi0/2
+SW1(config-if)#ip arp inspection trust
+SW1(config-if)#end
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=44.041 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=14.755 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=13.215 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=15.936 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 13.215/21.986/44.041 ms
+/ # ping -c 4 192.168.10.102
+PING 192.168.10.102 (192.168.10.102): 56 data bytes
+64 bytes from 192.168.10.102: seq=0 ttl=64 time=38.066 ms
+64 bytes from 192.168.10.102: seq=1 ttl=64 time=9.261 ms
+64 bytes from 192.168.10.102: seq=2 ttl=64 time=8.175 ms
+64 bytes from 192.168.10.102: seq=3 ttl=64 time=5.497 ms
+
+--- 192.168.10.102 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 5.497/15.249/38.066 ms
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 12:38:10.366: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
+SW1#show ip arp inspection
+
+Source Mac Validation      : Disabled
+Destination Mac Validation : Disabled
+IP Address Validation      : Disabled
+
+ Vlan     Configuration    Operation   ACL Match          Static ACL
+ ----     -------------    ---------   ---------          ----------
+   10     Enabled          Active                         
+
+ Vlan     ACL Logging      DHCP Logging      Probe Logging
+ ----     -----------      ------------      -------------
+   10     Deny             Deny              Off          
+
+ Vlan      Forwarded        Dropped     DHCP Drops      ACL Drops
+ ----      ---------        -------     ----------      ---------
+   10              4              9              9              0
+
+ Vlan   DHCP Permits    ACL Permits  Probe Permits   Source MAC Failures
+ ----   ------------    -----------  -------------   -------------------
+   10              0              0              0                     0
+
+ Vlan   Dest MAC Failures   IP Validation Failures   Invalid Protocol Data
+ ----   -----------------   ----------------------   ---------------------
+   10                   0                        0                       0

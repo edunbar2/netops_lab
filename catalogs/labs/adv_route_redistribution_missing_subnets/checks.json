@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_BRANCH",
+      "command": "show running-config | section router ospf",
+      "shows": "redistribute static"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1_CORE reaches R4_BRANCH",
+      "device": "R1_CORE",
+      "command": "ping 10.140.34.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "BRANCH_PC reaches its gateway",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 10.140.200.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_CORE reaches BRANCH_PC",
+      "device": "R1_CORE",
+      "command": "ping 10.140.200.100",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no redistribute static",
+        "redistribute connected subnets route-map CONNECTED-TO-OSPF",
+        "end"
+      ]
+    }
+  ]
+}

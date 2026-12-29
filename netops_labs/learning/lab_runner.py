@@ -6,13 +6,14 @@ import shutil
 import threading
 import traceback
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from netops_labs.cli import apply_settings, build_parser, resolve_node_actions
 from netops_labs.gns3.client import delete_project, explain_request_error, request_json
 from netops_labs.gns3.servers import Gns3Server, ServerList
 from netops_labs.labs.builder import build_project, rebuild_device
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs
+from netops_labs.labs.faults import render_start_and_finish
 from netops_labs.labs.progress import ProgressReporter
 from netops_labs.learning.store import BUILDING, FAILED, READY, REMOVED, LearningStore
 
@@ -45,8 +46,12 @@ class LabRunner:
         # Sites that share a GNS3 server can tell their labs apart by this.
         self.project_prefix = f"{PROJECT_PREFIX}_{instance}" if instance else PROJECT_PREFIX
         self._device_states: Dict[str, Dict[str, str]] = {}
+        # Called with a session's id and the devices that have just been set up, from the thread that did it.
+        self.when_ready: Callable[[str, List[str]], None] = lambda session_id, devices: None
+        # Called with a session's id when a device has been put back to a checkpoint, also from another thread.
+        self.when_put_back: Callable[[str], None] = lambda session_id: None
         self._start_lock = threading.Lock()
-        # The one device that is being started over, by session.
+        # The one device that is being started over or put back, by session.
         self._resetting: Dict[str, str] = {}
         for session in store.current_sessions():
             if session["status"] == BUILDING:
@@ -78,7 +83,7 @@ class LabRunner:
         return session
 
     def resetting(self, session_id: str) -> str:
-        """Return the device that is being started over, or nothing."""
+        """Return the device that is being started over or put back, or nothing."""
         return self._resetting.get(session_id, "")
 
     def reset(self, session_id: str) -> None:
@@ -99,12 +104,16 @@ class LabRunner:
         if not self.store.update_session(session_id, only_if_status=BUILDING, **fresh):
             return
         self._remove_files(session_id)
+        self.store.forget_checks(session_id)
         self._device_states[session_id] = {}
         session = self.store.session(session_id)
         threading.Thread(target=self._build, args=(session, server), daemon=True).start()
 
-    def reset_device(self, session_id: str, device: str) -> None:
-        """Start one device of a running lab over. The other devices keep what was done to them."""
+    def reset_device(self, session_id: str, device: str, settings: Optional[str] = None) -> None:
+        """Start one device of a running lab over. The other devices keep what was done to them.
+
+        With settings, such as those of a checkpoint, the new device gets these instead of the lab's own.
+        """
         with self._start_lock:
             session = self.store.session(session_id)
             self._require_idle(session, (READY,))
@@ -112,15 +121,17 @@ class LabRunner:
                 raise LabError(f"This lab has no device called {device}.")
             server = self._server_of(session)
             self._resetting[session_id] = device
+            if settings is None:
+                self.store.forget_first_settings(session_id, device)
             # Kept until the device is ready, so that a restart of the site does not forget it.
-            problems = [*_without_device(session["problems"], device), _unfinished_reset(device)]
+            problems = [*_without_device(session["problems"], device), _unfinished_reset(device, settings is not None)]
             self.store.update_session(session_id, problems=problems)
         self._device_states.setdefault(session_id, {})[device] = "creating"
-        threading.Thread(target=self._rebuild, args=(session_id, device, server), daemon=True).start()
+        threading.Thread(target=self._rebuild, args=(session_id, device, server, settings), daemon=True).start()
 
     def _require_idle(self, session: Dict[str, Any], allowed: tuple) -> None:
         if self.resetting(session["id"]):
-            raise LabError(f"{self.resetting(session['id'])} is still being started over. Wait for it to finish.")
+            raise LabError(f"{self.resetting(session['id'])} is still being set up. Wait for it to finish.")
         if session["status"] not in allowed:
             raise LabError("This lab can't be started over now.")
 
@@ -132,7 +143,7 @@ class LabRunner:
                 f"This lab runs on the server '{session['server_id']}', which is no longer in the settings."
             ) from exc
 
-    def _rebuild(self, session_id: str, device: str, server: Gns3Server) -> None:
+    def _rebuild(self, session_id: str, device: str, server: Gns3Server, settings: Optional[str]) -> None:
         session = self.store.session(session_id)
         node_ids = dict(session["nodes"])
         progress = DeviceProgress(self, session_id, server)
@@ -148,6 +159,7 @@ class LabRunner:
                 node_ids,
                 device,
                 progress,
+                settings,
             )
         except LabRemoved:
             self._resetting.pop(session_id, None)
@@ -155,7 +167,10 @@ class LabRunner:
         except (Exception, SystemExit) as exc:
             traceback.print_exc()
             reason = "GNS3 stopped answering." if isinstance(exc, SystemExit) else explain_request_error(exc)
-            found = [f"{device}: it could not be started over. {reason} Try again."]
+            what = "started over" if settings is None else "put back"
+            found = [f"{device}: it could not be {what}. {reason} Try again."]
+        if settings is not None:
+            self.when_put_back(session_id)
         try:
             current = self.store.session(session_id)["problems"]
             problems = [*_without_device(current, device), *found]
@@ -168,6 +183,8 @@ class LabRunner:
             if states is not None:
                 states[device] = "problem" if found else "ready"
             self._resetting.pop(session_id, None)
+        if not found and settings is None:
+            self.when_ready(session_id, [device])
 
     def _build(self, session: Dict[str, Any], server: Gns3Server) -> None:
         session_id = session["id"]
@@ -192,9 +209,10 @@ class LabRunner:
             for name in nodes:
                 if states.get(name) != "problem":
                     states[name] = "ready"
-            self.store.update_session(
+            if self.store.update_session(
                 session_id, only_if_status=BUILDING, status=READY, nodes=nodes, problems=lab.problems
-            )
+            ):
+                self.when_ready(session_id, list(nodes))
             return
         self.store.update_session(session_id, only_if_status=BUILDING, status=FAILED, problems=[problem])
 
@@ -205,6 +223,14 @@ class LabRunner:
         return build_project(
             args, self.catalog, template_environment, lab_id, self.catalog["scenarios"][lab_id], progress
         )
+
+    def start_and_finish(self, session: Dict[str, Any]) -> Dict[str, Tuple[str, str]]:
+        """Return what the builder makes for each device: its settings at the start and in the finished lab."""
+        args, template_environment = self._arguments(session, self._server_of(session))
+        lab = self.catalog["scenarios"][session["lab_id"]]
+        topology = self.catalog["topologies"][lab["topology"]]
+        start, finished = render_start_and_finish(template_environment, topology, lab, args.host_type)
+        return {device: (start[device], finished[device]) for device in start}
 
     def _arguments(self, session: Dict[str, Any], server: Gns3Server) -> Any:
         """Return the generator's options for this session, and its config templates."""
@@ -244,6 +270,8 @@ class LabRunner:
                 raise LabError(f"The lab is still on the server. {explain_request_error(exc)}") from exc
         self.store.update_session(session_id, status=REMOVED, **result)
         self._device_states.pop(session_id, None)
+        self.store.forget_checks(session_id)
+        self.store.forget_checkpoints(session_id)
         self._remove_files(session_id)
 
     def _remove_files(self, session_id: str) -> None:
@@ -284,7 +312,9 @@ class DeviceProgress(SessionProgress):
             states[name] = state
 
 
-def _unfinished_reset(device: str) -> str:
+def _unfinished_reset(device: str, to_checkpoint: bool) -> str:
+    if to_checkpoint:
+        return f"{device}: putting it back did not finish. Put it back again, or start it over."
     return f"{device}: starting it over did not finish. Start it over again."
 
 

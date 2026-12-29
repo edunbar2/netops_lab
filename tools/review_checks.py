@@ -16,65 +16,31 @@ Only a real server shows whether the network then behaves as the checks say. See
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from netops_labs.catalog.checks_file import is_shown  # noqa: E402
 from netops_labs.catalog.loader import load_catalog  # noqa: E402
+from netops_labs.consoles.asa import is_asa, management_path  # noqa: E402
 from netops_labs.consoles.cisco import should_push_node  # noqa: E402
-from netops_labs.labs.config_rendering import (  # noqa: E402
-    create_template_environment,
-    render_configs,
-    resolve_template_dirs,
-)
-from netops_labs.labs.faults import apply_data_patches, apply_text_patches  # noqa: E402
+from netops_labs.consoles.ios_config import GLOBAL, Config, enter_line, forbids, read_config  # noqa: E402
+from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs  # noqa: E402
+from netops_labs.labs.faults import render_start_and_finish  # noqa: E402
 
 HOST_TYPE = "alpine"
-GLOBAL = ""
-# Commands that open a section. What follows belongs to it.
-SECTION = re.compile(
-    r"(?:interface|(?:ipv6 )?router|ip vrf(?! forwarding)|vrf definition|line|(?:ip|ipv6|arp) access-list|class-map|policy-map"
-    r"|route-map|vlan|ip dhcp pool|crypto (?:ikev2|ipsec|isakmp|map)|flow (?:record|exporter|monitor)|event manager applet"
-    r"|control-plane|aaa group server|(?:tacacs|radius) server|ip sla(?! schedule)|key chain|archive|spanning-tree mst configuration|monitor session \d+ type|vpc domain)(?=\s|$)"
-)
-# Sections inside a section.
-INNER_SECTION = re.compile(r"(?:address-family|class|key \d)")
-LEAVE_INNER = re.compile(r"exit-address-family$")
-# Of these, a section or device has only one, so a new one replaces the old one. The rest adds up.
-ONE_OF_A_KIND = re.compile(
-    r"(?:hostname|ip address(?!.* secondary)|description|tunnel (?:source|destination|mode)|router-id|encapsulation"
-    r"|switchport (?:mode|access vlan|voice vlan|trunk native vlan|trunk encapsulation|trunk allowed vlan(?! add))"
-    r"|ip ospf (?:cost|priority|network|hello-interval|dead-interval)|bandwidth|delay|mtu|ip mtu|speed|duplex|rd"
-    r"|channel-group|default-router|standby \d+ (?:ip|priority|preempt)"
-    r"|login|transport input|logging trap|ip domain name|snmp-server location|tunnel key)\b"
-)
 RUNNING_CONFIG = re.compile(r"show run\S*(?: interface (?P<port>\S+))?(?: \| (?P<how>include|section) (?P<what>.+))?$")
-PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+)(?: source \S+)?$")
+PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+|[\da-fA-F]*:[\da-fA-F:]+)(?: source \S+)?$")
+IPV6 = re.compile(r"(?<![\w:])[\da-f]*:[\da-f:]+(?![\w:])", re.IGNORECASE)
 PATTERNS_ON_ROUTERS = {r"Success rate is [1-9]", r"Success rate is 0 percent"}
 PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
-
-Config = Dict[str, List[str]]
-
-
-def read_config(text: str) -> Config:
-    """Sort the lines of a rendered configuration by section."""
-    config: Config = {GLOBAL: []}
-    section = GLOBAL
-    for raw in text.splitlines():
-        line = " ".join(raw.split())
-        if not line or line.startswith("!") or line == "end":
-            continue
-        indented = raw.startswith(" ")
-        if line == "exit":
-            section = section.rpartition(" / ")[0] if indented else GLOBAL
-            continue
-        if not indented and not SECTION.match(line) and line not in ("shutdown", "no shutdown"):
-            section = GLOBAL
-        section = _enter(config, section, line)
-    return config
-
+# Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
+PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
+# No command shows which method list a line uses, so only the configuration can answer that.
+ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| section (?:aaa|line vty)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.
@@ -102,41 +68,10 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
             elif not removed:
                 problems.append(f"`{line}` removes something that is not there")
         else:
-            section = _enter(config, section, line)
+            section = enter_line(config, section, line)
     if configuring:
         problems.append("the last command has to be `end`")
     return problems
-
-
-def _enter(config: Config, section: str, line: str) -> str:
-    """Add a line to its section, and return the section that the next line belongs to."""
-    if LEAVE_INNER.match(line):
-        return section.rpartition(" / ")[0]
-    if SECTION.match(line):
-        config.setdefault(line, [])
-        return line
-    outer = section.split(" / ")[0]
-    if section != GLOBAL and INNER_SECTION.match(line) and not outer.startswith(("interface", "line")):
-        config.setdefault(f"{outer} / {line}", [])
-        return f"{outer} / {line}"
-    lines = config[section]
-    if line == "no shutdown":
-        config[section] = [other for other in lines if other != "shutdown"]
-        return section
-    lines[:] = [other for other in lines if not _forbids(other, line)]
-    kind = ONE_OF_A_KIND.match(line)
-    if kind:
-        lines[:] = [
-            other for other in lines if not (match := ONE_OF_A_KIND.match(other)) or match.group() != kind.group()
-        ]
-    if line not in lines:
-        lines.append(line)
-    return section
-
-
-def _forbids(line: str, command: str) -> bool:
-    """Return whether the line is a `no` that the command takes back."""
-    return line.startswith("no ") and f"{command} ".startswith(f"{line[3:]} ")
 
 
 def _remove(config: Config, section: str, line: str) -> bool:
@@ -159,7 +94,7 @@ def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
         have, want = actual.get(section, []), wanted.get(section, [])
         found += [f"`{line}` is missing{where}" for line in want if line not in have]
         # Taking back a `no` can give what IOS does anyway, which the finished configuration needn't mention.
-        defaults = [line for line in have if any(_forbids(other, line) for other in start.get(section, []))]
+        defaults = [line for line in have if any(forbids(other, line) for other in start.get(section, []))]
         found += [f"`{line}` is left over{where}" for line in have if line not in want + defaults]
         if section and (section in actual) != (section in wanted):
             found.append(f"the section `{section}` is {'left over' if section in actual else 'missing'}")
@@ -183,31 +118,21 @@ def show_running_config(config: Config, command: str) -> str | None:
     lines = [line for block in blocks for line in block]
     if asked["how"] == "include":
         lines = [line for line in lines if re.search(asked["what"], line)]
-    return "\n".join(lines)
-
-
-def proves(proof: Dict[str, Any], text: str) -> bool:
-    shown = "shows" not in proof or bool(re.search(proof["shows"], text, re.MULTILINE))
-    lacks = "lacks" not in proof or not re.search(proof["lacks"], text, re.MULTILINE)
-    return bool(text.strip()) and shown and lacks
-
-
-def render_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[Dict[str, str], Dict[str, str]]:
-    """Return the configurations at the start and at the end, like the lab builder does."""
-    lab = catalog["scenarios"][lab_id]
-    topology = catalog["topologies"][lab["topology"]]
-    start = apply_text_patches(render_configs(environment, apply_data_patches(topology, lab), HOST_TYPE), lab)
-    finished = render_configs(environment, apply_data_patches(topology, lab, "solution_data_patches"), HOST_TYPE)
-    return start, finished
+    return IPV6.sub(lambda match: _ipv6(match.group()).upper() or match.group(), "\n".join(lines))
 
 
 def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[List[str], List[str]]:
     """Return the mistakes, and what could not be judged without a server."""
     lab = catalog["scenarios"][lab_id]
     checks = lab["automatic_checks"]
-    nodes = catalog["topologies"][lab["topology"]]["nodes"]
-    start_texts, finished_texts = render_lab(catalog, environment, lab_id)
+    topology = catalog["topologies"][lab["topology"]]
+    nodes = topology["nodes"]
+    start_texts, finished_texts = render_start_and_finish(environment, topology, lab, HOST_TYPE)
     routers = {name for name, node in nodes.items() if should_push_node(node)}
+    rocky = {name for name, node in nodes.items() if node["template"] == "rocky9"}
+    # An ASAv is not pushed to, but its configuration can be compared like a router's.
+    firewalls = {name for name, node in nodes.items() if is_asa(node)}
+    routers |= firewalls
     start = {name: read_config(start_texts[name]) for name in routers}
     finished = {name: read_config(finished_texts[name]) for name in routers}
     mistakes: List[str] = []
@@ -220,9 +145,9 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
         if shown is None:
             continue
         judged += 1
-        if not proves(proof, shown):
+        if not is_shown(proof, shown):
             mistakes.append(f"fault {number}: {name} does not show this at the start")
-        if proves(proof, show_running_config(finished[name], proof["command"]) or ""):
+        if is_shown(proof, show_running_config(finished[name], proof["command"]) or ""):
             mistakes.append(f"fault {number}: {name} still shows this in the finished lab")
     if not judged:
         open_points.append("whether the fault shows as described")
@@ -245,21 +170,39 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
         if start_texts[name] != finished_texts[name] and name not in solved_devices:
             mistakes.append(f"{name} differs between the start and the finished lab, but no solution is typed on it")
 
+    for name in sorted(firewalls & {part["device"] for part in checks["solution"]}):
+        if not management_path(name, topology):
+            mistakes.append(f"no router next to {name} can reach its command line to type the solution")
+    for number, check in enumerate(checks["checks"], start=1):
+        if check["device"] in firewalls:
+            mistakes.append(f"check {number}: Check My Work can't ask an ASAv. Ask a router or a computer")
+
     addresses = known_addresses([*start_texts.values(), *finished_texts.values()])
     for number, check in enumerate(checks["checks"], start=1):
-        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, addresses)]
+        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses)]
     if not any(check["passes_at_start"] for check in checks["checks"]):
         mistakes.append("no check has passes_at_start, so a lab that is completely broken would look right")
     return mistakes, open_points
 
 
 def known_addresses(texts: List[str]) -> Set[str]:
-    return set(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", "\n".join(texts)))
+    text = "\n".join(texts)
+    addresses = set(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text))
+    addresses |= {_ipv6(candidate) for candidate in IPV6.findall(text)} - {""}
+    return addresses
 
 
-def review_check(check: Dict[str, Any], routers: Set[str], addresses: Set[str]) -> List[str]:
+def _ipv6(text: str) -> str:
+    """Return the address in its short form, or nothing: a time or a route target looks similar."""
+    try:
+        return str(ipaddress.IPv6Address(text))
+    except ValueError:
+        return ""
+
+
+def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str]) -> List[str]:
     problems = []
-    if "show run" in check["command"]:
+    if "show run" in check["command"] and not ONLY_IN_THE_CONFIG.match(check["command"]):
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
     ping = PING.match(check["command"])
     if not ping:
@@ -267,11 +210,15 @@ def review_check(check: Dict[str, Any], routers: Set[str], addresses: Set[str]) 
             problems.append("write the ping as `ping -c 4 <address>` on a computer and `ping <address>` on a router")
         return problems
     is_router = check["device"] in routers
-    if ping["address"] not in addresses:
+    if (_ipv6(ping["address"]) or ping["address"]) not in addresses:
         problems.append(f"no device in this lab has or uses the address {ping['address']}")
     if is_router == ("-c" in check["command"]):
         problems.append("a computer needs `-c 4`, or the ping never ends. A router doesn't know that option")
-    allowed = PATTERNS_ON_ROUTERS if is_router else PATTERNS_ON_COMPUTERS
+    allowed = PATTERNS_ON_COMPUTERS
+    if is_router:
+        allowed = PATTERNS_ON_ROUTERS
+    elif check["device"] in rocky:
+        allowed = PATTERNS_ON_ROCKY
     if "lacks" in check or check.get("shows") not in allowed:
         problems.append(f"use one of these patterns for this ping: {' or '.join(sorted(allowed))}")
     return problems

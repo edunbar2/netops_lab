@@ -40,6 +40,26 @@ def is_asa(node: Dict[str, Any]) -> bool:
     return node.get("device_os") == "asa"
 
 
+def management_path(device: str, topology: Dict[str, Any]) -> Optional[Tuple[str, str]]:
+    """Return a router on the firewall's management network, and the firewall's address there.
+
+    From that router's console, telnet opens a command line on the ASAv that can be read back.
+    """
+    variables = topology["nodes"][device].get("vars", {})
+    inside = variables.get("telnet_interface", "inside")
+    own = next((i for i in variables.get("interfaces", []) if i.get("nameif") == inside and i.get("ip")), None)
+    if not own:
+        return None
+    own_address = ipaddress.ip_interface(own["ip"])
+    for name, node in sorted(topology["nodes"].items()):
+        if node.get("device_os", "ios") != "ios" or not should_push_node(node):
+            continue
+        for interface in node.get("vars", {}).get("interfaces", []):
+            if interface.get("ip") and ipaddress.ip_interface(interface["ip"]).ip in own_address.network:
+                return name, str(own_address.ip)
+    return None
+
+
 def day0_config(config: str) -> str:
     """Turn a rendered config into the file an ASAv reads at its first boot."""
     # Saving is a command for somebody logged in, not a setting.

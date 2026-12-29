@@ -1,0 +1,45 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_CORE",
+      "command": "show running-config | section router ospf",
+      "shows": "distribute-list prefix BLOCK_BRANCH in"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1_CORE reaches R4_BRANCH",
+      "device": "R1_CORE",
+      "command": "ping 10.140.34.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "BRANCH_PC reaches its gateway",
+      "device": "BRANCH_PC",
+      "command": "ping -c 4 10.140.200.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_CORE reaches BRANCH_PC",
+      "device": "R1_CORE",
+      "command": "ping 10.140.200.100",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_CORE",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no distribute-list prefix BLOCK_BRANCH in",
+        "exit",
+        "no ip prefix-list BLOCK_BRANCH",
+        "end"
+      ]
+    }
+  ]
+}

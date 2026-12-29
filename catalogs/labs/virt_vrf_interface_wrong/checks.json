@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "VRF_RTR",
+      "command": "show running-config interface Ethernet0/1",
+      "shows": "ip vrf forwarding USERS"
+    }
+  ],
+  "checks": [
+    {
+      "title": "SERVER_PC reaches SHARED_PC",
+      "device": "SERVER_PC",
+      "command": "ping -c 4 10.30.30.101",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC can't reach SERVER_PC",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.20.20.101",
+      "shows": "100% packet loss"
+    }
+  ],
+  "solution": [
+    {
+      "device": "VRF_RTR",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "no ip vrf forwarding USERS",
+        "ip vrf forwarding SERVERS",
+        "ip address 10.20.20.1 255.255.255.0",
+        "end"
+      ]
+    }
+  ]
+}

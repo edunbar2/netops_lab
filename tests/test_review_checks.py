@@ -7,13 +7,16 @@ import unittest
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.cisco import should_push_node
+from netops_labs.consoles.ios_config import SECTION
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs
+from netops_labs.labs.faults import render_start_and_finish
 from tools import review_checks
 from tools.review_checks import apply_commands, differences, read_config
 from tools.try_labs import labs_with_checks
 
 NAT = "svc_nat_acl_wrong_source"
 GRE = "virt_gre_tunnel_source_wrong"
+ROCKY = "rhel9_nmcli_static_ip_dns"
 
 
 class ReviewTests(unittest.TestCase):
@@ -37,13 +40,14 @@ class ReviewTests(unittest.TestCase):
         for lab_id, lab in self.catalog["scenarios"].items():
             if is_legacy_scenario(lab_id, lab):
                 continue
-            nodes = self.catalog["topologies"][lab["topology"]]["nodes"]
-            for texts in review_checks.render_lab(self.catalog, self.environment, lab_id):
+            topology = self.catalog["topologies"][lab["topology"]]
+            nodes = topology["nodes"]
+            for texts in render_start_and_finish(self.environment, topology, lab, "alpine"):
                 routers = [text for name, text in texts.items() if should_push_node(nodes[name])]
                 lines = [line for text in routers for line in text.splitlines() if line and not line.startswith("!")]
                 for line, following in zip(lines, lines[1:]):
                     if following.startswith(" ") and not line.startswith(" "):
-                        self.assertRegex(line, review_checks.SECTION, lab_id)
+                        self.assertRegex(line, SECTION, lab_id)
 
     def test_an_exit_only_leaves_the_section(self):
         config = review_checks.read_config("interface Ethernet0/0\n shutdown\nexit\nip dhcp snooping")
@@ -72,6 +76,11 @@ class ReviewTests(unittest.TestCase):
             "not configuring": (NAT, lambda c: c["solution"][0]["commands"].pop(0), "outside of `configure terminal`"),
             "fault not at the start": (GRE, lambda c: c["fault"][0].update(shows="Ethernet0/3"), "not show this at"),
             "fault never goes away": (GRE, lambda c: c["fault"][0].update(shows="Tunnel0"), "still shows this"),
+            "words of another system": (
+                ROCKY,
+                lambda c: c["checks"][1].update(shows=r"[1-9]\d* packets received"),
+                r"[1-9]\d* received",
+            ),
             "unknown address": (NAT, check(command="ping -c 4 10.50.50.77"), "10.50.50.77"),
             "endless ping": (NAT, check(command="ping 10.50.50.1"), "never ends"),
             "unreadable ping": (NAT, check(command="ping 10.50.50.1 repeat 3"), "write the ping as"),
@@ -120,6 +129,18 @@ class ConfigurationTests(unittest.TestCase):
         self.assertIn("is missing", "".join(self.changed("", "no ip http server\n")))
         before = "ip dhcp snooping\nip dhcp snooping vlan 10\n"
         self.assertEqual(self.changed(before, "ip dhcp snooping vlan 10\n", "no ip dhcp snooping"), [])
+
+    def test_an_ipv6_ping_needs_an_address_of_the_lab(self):
+        addresses = review_checks.known_addresses(["interface Ethernet0/0\n ipv6 address 2001:db8:12:0::2/64\n"])
+        ping = {"device": "R1", "command": "ping 2001:DB8:12::2", "shows": "Success rate is [1-9]"}
+        self.assertEqual(review_checks.review_check(ping, {"R1"}, set(), addresses), [])
+        ping["command"] = "ping 2001:db8:12::3"
+        self.assertIn("2001:db8:12::3", review_checks.review_check(ping, {"R1"}, set(), addresses)[0])
+
+    def test_shows_ipv6_addresses_like_a_router_does(self):
+        config = review_checks.read_config("ipv6 route 2001:db8:20::/64 2001:db8:12::2\nntp server 10.0.0.1\n")
+        shown = review_checks.show_running_config(config, "show running-config | include route")
+        self.assertEqual(shown, "ipv6 route 2001:DB8:20::/64 2001:DB8:12::2")
 
     def test_a_router_id_does_not_open_a_section(self):
         before = "router ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n"

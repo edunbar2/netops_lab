@@ -1,0 +1,82 @@
+{
+  "settle_seconds": 10,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "login local"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CORE1 reaches EDGE1",
+      "device": "CORE1",
+      "command": "ping 10.80.255.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE1 knows the TACACS+ server",
+      "device": "EDGE1",
+      "command": "show tacacs",
+      "shows": "10\\.80\\.10\\.100"
+    },
+    {
+      "title": "The server group holds the server and uses Loopback0",
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "^aaa group server tacacs\\+ LAB-TACACS\\n(?: .*\\n)*? ip tacacs source-interface Loopback0"
+    },
+    {
+      "title": "Logins try the TACACS+ group first and local users second",
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "^aaa authentication login VTY_AUTH group LAB-TACACS local"
+    },
+    {
+      "title": "Exec rights are checked in the same order",
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "^aaa authorization exec VTY_AUTH group LAB-TACACS local"
+    },
+    {
+      "title": "Remote logins use the new login list",
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "^ login authentication VTY_AUTH"
+    },
+    {
+      "title": "Remote logins use the new exec list",
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "^ authorization exec VTY_AUTH"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "line vty 0 4",
+        "no login local",
+        "exit",
+        "aaa new-model",
+        "tacacs server LAB-TAC",
+        "address ipv4 10.80.10.100",
+        "key LAB-ONLY-KEY",
+        "timeout 3",
+        "exit",
+        "aaa group server tacacs+ LAB-TACACS",
+        "server name LAB-TAC",
+        "ip tacacs source-interface Loopback0",
+        "exit",
+        "aaa authentication login VTY_AUTH group LAB-TACACS local",
+        "aaa authorization exec VTY_AUTH group LAB-TACACS local",
+        "line vty 0 4",
+        "login authentication VTY_AUTH",
+        "authorization exec VTY_AUTH",
+        "end"
+      ]
+    }
+  ]
+}

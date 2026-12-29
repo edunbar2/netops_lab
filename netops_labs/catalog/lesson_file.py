@@ -46,11 +46,11 @@ def parse_lesson(text: str) -> Dict[str, Any]:
         "title": title.group("title").strip(),
         "minutes": int(reading_time.group("minutes")),
         "text": page.strip(),
-        "questions": [_parse_question(part) for part in questions.split("\n### ")[1:]],
+        "questions": [parse_question(part) for part in questions.split("\n### ")[1:]],
     }
 
 
-def _parse_question(text: str) -> Dict[str, Any]:
+def parse_question(text: str) -> Dict[str, Any]:
     question, _, rest = text.partition("\n")
     answers: List[str] = []
     right: List[int] = []

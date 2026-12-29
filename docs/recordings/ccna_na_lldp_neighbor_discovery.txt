@@ -1,0 +1,97 @@
+ccna_na_lldp_neighbor_discovery
+Recorded 2026-12-29 from commit a5d185c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_lldp_neighbor_discovery_d0e81edf
+Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Look for neighbors
+======================================================================
+
+----- SW1 console -----
+SW1#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone, 
+                  D - Remote, C - CVTA, M - Two-port Mac Relay 
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R1.lab.local     Eth 0/0           104               R    Linux Uni Eth 0/0
+
+Total cdp entries displayed : 1
+SW1#show lldp neighbors
+% LLDP is not enabled
+
+======================================================================
+Find out why LLDP has none
+======================================================================
+
+----- SW1 console -----
+SW1#show lldp
+% LLDP is not enabled
+SW1#show running-config | include lldp
+
+======================================================================
+Turn LLDP on
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#lldp run
+SW1(config)#end
+
+[waited 90 seconds]
+
+======================================================================
+Find the router
+======================================================================
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 12:21:37.588: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
+SW1#show lldp neighbors
+Capability codes:
+    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device
+    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other
+
+Device ID           Local Intf     Hold-time  Capability      Port ID
+R1.lab.local        Et0/0          120        R               Et0/0
+
+Total entries displayed: 1
+SW1#show lldp neighbors detail
+------------------------------------------------
+Local Intf: Et0/0
+Local Intf service instance: -
+Chassis id: aabb.cc00.0300
+Port id: Et0/0
+Port Description: to SW1 access VLAN 10
+System Name: R1.lab.local
+
+System Description: 
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX-ADVENTERPRISEK9-M), Version 17.16.1a, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2024 by Cisco Systems, Inc.
+Compiled Thu 19-Dec-24 17:54 by mcpr
+
+Time remaining: 98 seconds
+System Capabilities: B,R
+Enabled Capabilities: R
+Management Addresses:
+    IP: 192.168.10.1
+Auto Negotiation - not supported
+Physical media capabilities - not advertised
+Media Attachment Unit type - not advertised
+Vlan ID: - not advertised
+Peer Source MAC: aabb.cc00.0300
+
+
+Total entries displayed: 1
+SW1#show lldp
+
+Global LLDP Information:
+    Status: ACTIVE
+    LLDP advertisements are sent every 30 seconds
+    LLDP hold time advertised is 120 seconds
+    LLDP interface reinitialisation delay is 2 seconds

@@ -2,6 +2,7 @@
 <script lang="ts">
   import RFB from '@novnc/novnc';
   import { onMount } from 'svelte';
+  import { isMac } from '#lib/browser.ts';
 
   let { session, device, visible }: { session: string; device: string; visible: boolean } = $props();
 
@@ -9,11 +10,21 @@
   let rfb: RFB | undefined;
   let connected = $state(false);
   let problem = $state('');
-  /** Commands sent while the screen was still connecting. */
-  let waiting: string[] = [];
+  /** What was sent while the screen was still connecting. */
+  let waiting = '';
+  let paste = $state('Ctrl+V');
 
   const SHIFT = 0xffe1;
   const ENTER = 0xff0d;
+  const TAB = 0xff09;
+  // Keys that change what a letter means. The person may still hold one after pasting.
+  const HELD = [
+    [0xffe3, 'ControlLeft'],
+    [0xffe4, 'ControlRight'],
+    [0xffe9, 'AltLeft'],
+    [0xffeb, 'MetaLeft'],
+    [0xffec, 'MetaRight']
+  ] as const;
   // These need Shift on a US keyboard, which is what the device thinks it has.
   const SHIFTED = /[A-Z~!@#$%^&*()_+{}|:"<>?]/;
   const pause = (milliseconds: number) => new Promise((done) => setTimeout(done, milliseconds));
@@ -28,24 +39,31 @@
   let busy = $state(0);
 
   let typing = Promise.resolve();
-  async function type(commands: string[]) {
-    for (const command of commands) {
-      for (const letter of command) {
-        const shift = SHIFTED.test(letter);
-        if (shift) rfb?.sendKey(SHIFT, 'ShiftLeft', true);
-        rfb?.sendKey(letter.charCodeAt(0), null);
-        if (shift) rfb?.sendKey(SHIFT, 'ShiftLeft', false);
-        // A screen drops keys that arrive all at once.
-        await pause(10);
+  /** Press the keys for a text. A new line is Enter, and what follows waits for the command to end. */
+  async function type(text: string) {
+    let line = '';
+    for (const letter of text) {
+      if (letter === '\n') {
+        rfb?.sendKey(ENTER, 'Enter');
+        await pause(timeFor(line));
+        line = '';
+        continue;
       }
-      rfb?.sendKey(ENTER, 'Enter');
-      await pause(timeFor(command));
+      const code = letter.codePointAt(0)!;
+      const shift = SHIFTED.test(letter);
+      if (shift) rfb?.sendKey(SHIFT, 'ShiftLeft', true);
+      // VNC names a character past Latin-1 by its number plus this.
+      rfb?.sendKey(letter === '\t' ? TAB : code > 0xff ? 0x01000000 + code : code, null);
+      if (shift) rfb?.sendKey(SHIFT, 'ShiftLeft', false);
+      line += letter;
+      // A screen drops keys that arrive all at once.
+      await pause(10);
     }
   }
 
-  function send(commands: string[]) {
+  function send(text: string) {
     busy += 1;
-    typing = typing.then(() => type(commands)).finally(() => (busy -= 1));
+    typing = typing.then(() => type(text)).finally(() => (busy -= 1));
   }
 
   function connect() {
@@ -60,8 +78,8 @@
     rfb.scaleViewport = true;
     rfb.addEventListener('connect', () => {
       connected = true;
-      if (waiting.length) send(waiting);
-      waiting = [];
+      if (waiting) send(waiting);
+      waiting = '';
       if (visible) rfb?.focus();
     });
     rfb.addEventListener('disconnect', () => {
@@ -73,20 +91,37 @@
 
   /** Type commands on the device, now or as soon as the screen is there. */
   export function run(commands: string[]) {
-    if (connected) send(commands);
-    else waiting.push(...commands);
+    const text = commands.map((command) => `${command}\n`).join('');
+    if (connected) send(text);
+    else waiting += text;
     if (!rfb) connect();
     else rfb.focus();
   }
 
-  /** Keep Shift+Tab from the device, so that someone using the keyboard can get out of the screen. */
-  function leave(event: KeyboardEvent) {
-    if (event.key === 'Tab' && event.shiftKey) event.stopPropagation();
+  /**
+   * Keep two keys from the device. Shift+Tab is for someone using the keyboard to get out of the screen.
+   * The paste shortcut is for the browser, which then raises a paste event.
+   */
+  function keep(event: KeyboardEvent) {
+    const pasting =
+      (event.code === 'KeyV' && (isMac() ? event.metaKey : event.ctrlKey)) || (event.key === 'Insert' && event.shiftKey);
+    if ((event.key === 'Tab' && event.shiftKey) || pasting) event.stopPropagation();
+  }
+
+  // VNC can offer a clipboard, but the firewall's screen has none. So the text is typed, key by key.
+  function pasteText(event: ClipboardEvent) {
+    event.preventDefault();
+    const text = event.clipboardData?.getData('text/plain').replace(/\r\n?/g, '\n');
+    if (!text || !connected) return;
+    for (const [key, code] of HELD) rfb?.sendKey(key, code, false);
+    send(text);
   }
 
   onMount(() => {
     // Before noVNC sees the key, which it would otherwise keep.
-    screen.addEventListener('keydown', leave, true);
+    screen.addEventListener('keydown', keep, true);
+    screen.addEventListener('paste', pasteText);
+    if (isMac()) paste = 'Cmd+V';
     connect();
     return () => rfb?.disconnect();
   });
@@ -107,9 +142,9 @@
         {#if !connected}
           Connecting to {device}…
         {:else if busy}
-          Typing your commands. Wait until this is done before you type.
+          Typing for you. Wait until this is done before you type.
         {:else}
-          Click in the screen to type. Press Enter if it is blank.
+          Click in the screen to type, and paste with {paste}. Press Enter if it is blank.
         {/if}
       </p>
     {/if}

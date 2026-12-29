@@ -1,0 +1,15 @@
+== See which way R1 sends the traffic
+R1> show ip route 192.168.20.0
+== Compare the static routes
+R1> show running-config | include ip route
+R2> show running-config | include ip route
+== Make the backup route wait its turn
+R1> configure terminal
+R1> no ip route 192.168.20.0 255.255.255.0 10.12.13.2
+R1> ip route 192.168.20.0 255.255.255.0 10.12.13.2 10
+R1> end
+wait 10
+== Prove that it's fixed
+R1> show ip route 192.168.20.0
+R1> show running-config | include ip route
+PC1> ping -c 4 192.168.20.100

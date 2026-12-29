@@ -10,7 +10,7 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "A phone connected behind the user port is not assigned to the expected voice VLAN.",
+  "symptom": "The user at USER_PC is getting a desk phone. The PC will be plugged into the phone, so both will share the port. The PC belongs to VLAN 10 and the phone to VLAN 20, but the port has no VLAN for a phone. The phone has not arrived, so there is none in this lab.",
   "faults": [
     {
       "device": "SW1",
@@ -26,12 +26,11 @@
   "hints": [
     "A desk phone and the PC behind it share one port on SW1, but they should use different VLANs. Look at the port to USER_PC.",
     "On SW1, run “show interfaces PORT switchport”, with the port’s real name instead of PORT. Find the lines “Access Mode VLAN” and “Voice VLAN”. “show vlan brief” tells you which VLAN is meant for phones.",
-    "The access VLAN is for the PC. The phone learns its own VLAN from the switch, but only if the port has one set for voice."
+    "The access VLAN is for the PC and stays as it is. The phone will learn its own VLAN from the switch, but only if the port has one set for voice."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "The relevant show commands match the intended state.",
-    "Endpoint reachability works where required."
+    "The port to USER_PC shows VLAN 20 as its voice VLAN.",
+    "USER_PC is still in VLAN 10 and reaches its gateway."
   ],
   "answer_key": {
     "root_cause": "The voice VLAN command is missing from the user/phone port.",
@@ -86,7 +85,7 @@
     "CCNA"
   ],
   "learner": {
-    "title": "“My desk phone won’t register”",
+    "title": "“Please get my desk ready for a phone”",
     "topic": "Voice VLAN"
   }
 }

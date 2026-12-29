@@ -1,0 +1,18 @@
+ccna_auto_iac_config_drift
+Recorded 2026-12-29 from commit 802deed
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_auto_iac_config_drift_448ea092
+Devices: R1 is iol3, AUTO_WS is alpine
+
+======================================================================
+Read the device data
+======================================================================
+
+----- AUTO_WS console -----
+/ # cat /root/ccna/api/device.json
+{
+  "desiredHostname": "R1",
+  "observedHostname": "EDGE1",
+  "managementIp": "192.168.60.1",
+  "platform": "ios"
+}

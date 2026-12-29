@@ -10,22 +10,21 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "A simple automation script cannot parse the device inventory because the JSON is invalid.",
+  "symptom": "The device inventory file is not valid JSON, so automation tools cannot read it.",
   "faults": [
     {
       "device": "AUTO_WS",
       "fault": "device.json contains a trailing comma.",
-      "fix": "Remove the trailing comma and validate the file with a JSON parser."
+      "fix": "Remove the trailing comma and check the file again."
     }
   ],
   "verification": [
-    "python3 -m json.tool /root/ccna/api/device.json",
     "cat /root/ccna/api/device.json"
   ],
   "requirements": [],
   "hints": [
-    "The script reads a data file, and that’s where it stops. Look at the file before you look at the script.",
-    "On AUTO_WS, run “python3 -m json.tool /root/ccna/api/device.json”. The error message names a line. Open the file with “cat” and look at that line and the one before it.",
+    "Automation tools read the inventory from a data file. Start by looking at that file.",
+    "On AUTO_WS, run “cat /root/ccna/api/device.json”. Check it line by line: every name in quotes, a colon after each name, and commas only between items.",
     "In JSON, a comma promises that another item follows. Check what comes after each comma."
   ],
   "expected_results": [
@@ -35,9 +34,8 @@
   ],
   "answer_key": {
     "root_cause": "device.json contains a trailing comma.",
-    "fix_summary": "Remove the trailing comma and validate the file with a JSON parser.",
+    "fix_summary": "Remove the trailing comma and check the file again.",
     "verification": [
-      "python3 -m json.tool /root/ccna/api/device.json",
       "cat /root/ccna/api/device.json"
     ]
   },

@@ -1,0 +1,2 @@
+== Read the device data
+AUTO_WS> cat /root/ccna/api/device.json

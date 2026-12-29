@@ -32,6 +32,17 @@ On RHEL9_SRV:
 sudo firewall-cmd --get-zones
 ```
 
+### Commands to enter
+
+A permanent change is only written to disk, and the reload makes it active.
+
+On RHEL9_SRV:
+
+```
+sudo firewall-cmd --permanent --new-zone=labservers
+sudo firewall-cmd --reload
+```
+
 ### What you should see
 
 labservers is in the list.
@@ -44,6 +55,16 @@ On RHEL9_SRV:
 
 ```
 sudo firewall-cmd --permanent --zone=labservers --list-services
+```
+
+### Commands to enter
+
+A service is a name for its ports, here TCP port 80.
+
+On RHEL9_SRV:
+
+```
+sudo firewall-cmd --permanent --zone=labservers --add-service=http
 ```
 
 ### What you should see
@@ -60,6 +81,17 @@ On RHEL9_SRV:
 sudo firewall-cmd --permanent --zone=labservers --list-rich-rules
 ```
 
+### Commands to enter
+
+A rich rule can allow or reject by who is asking.
+
+On RHEL9_SRV:
+
+```
+sudo firewall-cmd --permanent --zone=labservers --add-rich-rule='rule family="ipv4" source address="10.150.50.100/32" service name="ssh" accept'
+sudo firewall-cmd --permanent --zone=labservers --add-rich-rule='rule family="ipv4" source address="10.150.50.50/32" service name="http" reject'
+```
+
 ### What you should see
 
 Both rules are listed with the right source and service.
@@ -71,9 +103,20 @@ Reload firewalld, then set the zone on the NetworkManager profile and bring it u
 On RHEL9_SRV:
 
 ```
-sudo firewall-cmd --reload
 nmcli -f connection.zone connection show LAB-RHEL9_SRV
 sudo firewall-cmd --get-active-zones
+```
+
+### Commands to enter
+
+The zone takes effect for the interface when the profile comes up again.
+
+On RHEL9_SRV:
+
+```
+sudo firewall-cmd --reload
+sudo nmcli connection modify LAB-RHEL9_SRV connection.zone labservers
+sudo nmcli connection up LAB-RHEL9_SRV
 ```
 
 ### What you should see

@@ -54,7 +54,7 @@ Secondary fallback:
   - Command exits immediately with fatal Python init error and no readiness result.
   - Error excerpt: `Fatal Python error: init_sys_streams ... OSError: [Errno 9] Bad file descriptor`.
 - Environment:
-  - macOS pathing observed (`/opt/anaconda3/bin/python3`, `/Users/edunbar/...`).
+  - macOS pathing observed (`/opt/anaconda3/bin/python3`, `/Users/<user>/...`).
   - Triggered after extended idle session.
 - Proposed fix:
   - Audit process launch path for stale/closed stdio handles after long-lived UI sessions.

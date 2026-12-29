@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include ip route 192.168.20.0",
+      "shows": "10\\.12\\.13\\.2$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.20.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 uses only the main link to reach the other office",
+      "device": "R1",
+      "command": "show ip route 192.168.20.0",
+      "shows": "10\\.12\\.12\\.2\\b",
+      "lacks": "10\\.12\\.13\\.2\\b"
+    },
+    {
+      "title": "The backup link is ready to take over",
+      "device": "R1",
+      "command": "show ip static route",
+      "shows": "\\[(?!1/)\\d+/0\\] via 10\\.12\\.13\\.2\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "no ip route 192.168.20.0 255.255.255.0 10.12.13.2",
+        "ip route 192.168.20.0 255.255.255.0 10.12.13.2 10",
+        "end"
+      ]
+    }
+  ]
+}

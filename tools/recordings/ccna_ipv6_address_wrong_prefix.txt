@@ -1,0 +1,21 @@
+== See the problem for yourself
+USER_PC> ping -c 4 2001:db8:60:20::1
+== Check the link without IPv6
+USER_PC> ping -c 4 10.60.20.1
+== Compare the two ends of the link
+USER_PC> ip -6 addr show eth0
+USER_PC> ip -6 route
+R2> show ipv6 interface brief
+R2> show running-config interface Ethernet0/2
+== Give R2 the right address
+R2> configure terminal
+R2> interface Ethernet0/2
+R2> no ipv6 address 2001:db8:60:200::1/64
+R2> ipv6 address 2001:db8:60:20::1/64
+R2> ipv6 ospf 10 area 0
+R2> end
+wait 45
+== Prove that it's fixed
+USER_PC> ping -c 4 2001:db8:60:20::1
+USER_PC> ping -c 4 2001:db8:60:30::101
+R2> show running-config interface Ethernet0/2

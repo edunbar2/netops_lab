@@ -6,6 +6,8 @@ export function switchTheme() {
   localStorage.setItem('theme', theme);
 }
 
+export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
 export async function copyText(text: string): Promise<boolean> {
   // Browsers only offer the clipboard on https and localhost, so other addresses need the old way.
   if (navigator.clipboard) {

@@ -22,7 +22,7 @@ test('one device starts over, then the whole lab', async ({ page }) => {
   await dialog.getByRole('combobox').selectOption('SW1');
   await dialog.getByRole('button', { name: 'Start SW1 over' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('status').filter({ hasText: 'Starting SW1 over' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Setting up SW1 again' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start over' })).toBeEnabled({ timeout: 90_000 });
   await page.getByRole('button', { name: 'Open the SW1 console' }).click();
   await expect(page.locator('.xterm-rows:visible')).toContainText('#', { timeout: 30_000 });

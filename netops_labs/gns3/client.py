@@ -98,9 +98,19 @@ def delete_node(server_url: str, project_id: str, node_id: str) -> None:
 
 def upload_missing_image(server_url: str, name: str, content: Callable[[], bytes]) -> None:
     """Put a file in the server's QEMU images folder, unless one of that name is there."""
-    images = send_gns3_request("GET", server_url, "/v2/compute/qemu/images")
-    if not any(image.get("filename") == name for image in images):
+
+    def is_there() -> bool:
+        images = send_gns3_request("GET", server_url, "/v2/compute/qemu/images")
+        return any(image.get("filename") == name for image in images)
+
+    if is_there():
+        return
+    try:
         send_gns3_request("POST", server_url, f"/v2/compute/qemu/images/{name}", data=content())
+    except requests.HTTPError:
+        # Two commands can send the same file at once, and then GNS3 refuses one of them.
+        if not is_there():
+            raise
 
 
 def set_node_properties(server_url: str, project_id: str, node_id: str, properties: Dict[str, Any]) -> None:

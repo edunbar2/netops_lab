@@ -1,0 +1,84 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show running-config | include hostname|ip sla",
+      "lacks": "ip sla 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "COMPA_EDGE1 reaches ISP1 at 198.51.100.5",
+      "device": "COMPA_EDGE1",
+      "command": "ping 198.51.100.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "COMPA_EDGE1 reaches COMPA_EDGE2 at 10.100.0.2",
+      "device": "COMPA_EDGE1",
+      "command": "ping 10.100.0.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "Track 10 shows the probe as reachable",
+      "device": "COMPA_EDGE1",
+      "command": "show track 10",
+      "shows": "Reachability is Up"
+    },
+    {
+      "title": "The default route points to ISP1 at 198.51.100.5",
+      "device": "COMPA_EDGE1",
+      "command": "show ip route 0.0.0.0",
+      "shows": "198\\.51\\.100\\.5"
+    },
+    {
+      "title": "COMPA_EDGE1 reaches the test address 192.0.2.1 from Loopback0",
+      "device": "COMPA_EDGE1",
+      "command": "ping 192.0.2.1 source Loopback0",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "ip sla 10",
+        "icmp-echo 198.51.100.5 source-interface Ethernet0/0",
+        "threshold 2000",
+        "timeout 2000",
+        "frequency 10",
+        "exit",
+        "ip sla schedule 10 life forever start-time now",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "track 10 ip sla 10 reachability",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 10",
+        "end"
+      ]
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "ip route 0.0.0.0 0.0.0.0 10.100.0.2 250",
+        "end"
+      ]
+    }
+  ]
+}

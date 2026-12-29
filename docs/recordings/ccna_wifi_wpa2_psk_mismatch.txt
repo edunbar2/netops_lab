@@ -1,0 +1,21 @@
+ccna_wifi_wpa2_psk_mismatch
+Recorded 2026-12-29 from commit 802deed
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_wifi_wpa2_psk_mismatch_343eff27
+Devices: ANALYST_WS is alpine
+
+======================================================================
+Read the WLAN notes
+======================================================================
+
+----- ANALYST_WS console -----
+/ # cat /root/ccna/api/wireless_notes.txt
+CorpWiFi requirement: WPA2-PSK with AES. Proposed config: WPA/WEP mixed mode with a different PSK.
+
+======================================================================
+Check the other notes
+======================================================================
+
+----- ANALYST_WS console -----
+/ # cat /root/ccna/api/security_notes.txt
+Use SSH for management, disable unused ports, and apply least privilege to access control.

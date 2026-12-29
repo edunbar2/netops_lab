@@ -20,10 +20,12 @@ from netops_labs.learning.backup import BackupSchedule
 from netops_labs.learning.lab_runner import LabError, LabRunner
 from netops_labs.learning.store import BUILDING, DATABASE_NAME, READY, LearningStore
 from netops_labs.learning.student_view import GUIDED, StudentView
+from netops_labs.web.checkpoints import Checkpoints
 from netops_labs.web.consoles import CONNECT_TIMEOUT, Address, ConsoleHub, DeviceConsole
 from netops_labs.web.pages import Pages
 from netops_labs.web.request_guard import HEALTH_PATH, RequestGuard
 from netops_labs.web.screens import relay_screen
+from netops_labs.web.work_checks import WorkChecks
 
 Mode = Literal["guided", "challenge"]
 
@@ -47,6 +49,17 @@ class Finish(BaseModel):
 
 class Reset(BaseModel):
     device: Optional[str] = None
+
+
+class NewCheckpoint(BaseModel):
+    device: str
+    name: str = Field("", max_length=60)
+
+
+class SkillCheckAnswers(BaseModel):
+    """The position of each chosen answer, in the order of the questions. Null means "I'm not sure"."""
+
+    answers: List[Optional[int]] = Field(max_length=500)
 
 
 class Activity:
@@ -83,9 +96,17 @@ def create_app(
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         if backups:
             backups.start()
+        loop = asyncio.get_running_loop()
+        runner.when_ready = lambda session_id, devices: loop.call_soon_threadsafe(
+            work_checks.remember_first_settings, session_id, devices
+        )
+        runner.when_put_back = lambda session_id: loop.call_soon_threadsafe(consoles.note_put_back, session_id)
         yield
+        runner.when_ready = lambda session_id, devices: None
+        runner.when_put_back = lambda session_id: None
         if backups:
             backups.stop()
+        await work_checks.stop_all()
         await consoles.close_all()
 
     app = FastAPI(title="NetOps Labs", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -97,6 +118,8 @@ def create_app(
 
     def describe(session: Dict[str, Any]) -> Dict[str, Any]:
         view = student_view.session(session, runner.device_states(session))
+        view["check"] = student_view.check(session, work_checks.running(session["id"]))
+        view["checkpoints"] = store.checkpoints(session["id"])
         device = runner.resetting(session["id"])
         if device:
             # Saved in case the site restarts. While the reset runs, it is not a problem yet.
@@ -146,6 +169,25 @@ def create_app(
     def use_track(track_id: str) -> Response:
         store.use_track(track_id)
         student_view.viewed = track_id
+        return Response(status_code=204)
+
+    @app.get("/api/tracks/{track_id}/skill-check")
+    def read_skill_check(track_id: str) -> Dict[str, Any]:
+        require("skill_checks", track_id, "skill check for a track")
+        return student_view.skill_check(track_id)
+
+    @app.post("/api/tracks/{track_id}/skill-check")
+    def take_skill_check(track_id: str, taken: SkillCheckAnswers) -> Dict[str, Any]:
+        require("skill_checks", track_id, "skill check for a track")
+        try:
+            return student_view.take_skill_check(track_id, taken.answers)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.delete("/api/tracks/{track_id}/skill-check", status_code=204)
+    def forget_skill_check(track_id: str) -> Response:
+        """Drop the result, so that the suggestions follow the path from its beginning again."""
+        store.forget_skill_check(track_id)
         return Response(status_code=204)
 
     @app.get("/api/lessons/{lesson_id}")
@@ -220,10 +262,19 @@ def create_app(
             store.update_session(session_id, **fields)
         return describe(find_session(session_id))
 
+    @app.post("/api/sessions/{session_id}/check", status_code=202)
+    async def check_work(session_id: str) -> Dict[str, Any]:
+        """Start to ask the devices whether the lab is solved. `check` in the session then follows it."""
+        session = await asyncio.to_thread(find_session, session_id)
+        activity.note()
+        work_checks.start(session)
+        return await asyncio.to_thread(lambda: describe(find_session(session_id)))
+
     @app.post("/api/sessions/{session_id}/finish")
     async def finish_session(session_id: str, finish: Finish) -> Dict[str, Any]:
         await asyncio.to_thread(find_session, session_id)
         activity.note()
+        await work_checks.stop(session_id)
         await asyncio.to_thread(runner.remove, session_id, notes=finish.notes, completed=finish.completed)
         await consoles.close_session(session_id)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
@@ -233,6 +284,7 @@ def create_app(
         """Start the whole lab over, or with `device`, only that one."""
         await asyncio.to_thread(find_session, session_id)
         activity.note()
+        await work_checks.stop(session_id)
         if reset.device:
             await asyncio.to_thread(runner.reset_device, session_id, reset.device)
             await consoles.close_device(session_id, reset.device)
@@ -241,10 +293,32 @@ def create_app(
             await consoles.close_session(session_id)
         return await asyncio.to_thread(lambda: describe(find_session(session_id)))
 
+    @app.post("/api/sessions/{session_id}/checkpoints", status_code=201)
+    async def save_checkpoint(session_id: str, new: NewCheckpoint) -> Dict[str, Any]:
+        """Keep the settings that a device has now. The answer comes once they are read."""
+        session = await asyncio.to_thread(find_session, session_id)
+        activity.note()
+        await checkpoints.save(session, new.device, new.name)
+        return await asyncio.to_thread(lambda: describe(find_session(session_id)))
+
+    @app.post("/api/sessions/{session_id}/checkpoints/{checkpoint_id}/put-back", status_code=202)
+    async def put_back(session_id: str, checkpoint_id: str) -> Dict[str, Any]:
+        """Put one device back to a checkpoint. The other devices keep running."""
+        await asyncio.to_thread(find_session, session_id)
+        activity.note()
+        await work_checks.stop(session_id)
+        try:
+            device = await asyncio.to_thread(checkpoints.put_back, session_id, checkpoint_id)
+        except KeyError as exc:
+            raise HTTPException(404, "This checkpoint does not exist.") from exc
+        await consoles.close_device(session_id, device)
+        return await asyncio.to_thread(lambda: describe(find_session(session_id)))
+
     @app.post("/api/sessions/{session_id}/discard", status_code=204)
     async def discard_session(session_id: str) -> None:
         await asyncio.to_thread(find_session, session_id)
         activity.note()
+        await work_checks.stop(session_id)
         await asyncio.to_thread(runner.discard, session_id)
         await consoles.close_session(session_id)
 
@@ -256,13 +330,23 @@ def create_app(
         if device not in session["nodes"]:
             raise LabError(f"This lab has no device called {device}.")
         if runner.resetting(session_id) == device:
-            raise LabError(f"{device} is being started over.")
+            raise LabError(f"{device} is being set up.")
         server = servers.get(session["server_id"])
         node = request_json("GET", server.url, f"/v2/projects/{session['project_id']}/nodes/{session['nodes'][device]}")
         if node.get("console_type") != kind:
             found, wanted = node.get("console_type"), "a screen" if kind == "vnc" else "a text console"
             raise LabError(f"{device} has a {found} console, not {wanted}.")
         return resolve_console_host(node, server.url), int(node["console"])
+
+    work_checks = WorkChecks(
+        catalog,
+        runner,
+        store,
+        consoles,
+        settings.get("host_type") or "alpine",
+        lambda session_id, device: asyncio.to_thread(find_console, session_id, device),
+    )
+    checkpoints = Checkpoints(catalog, runner, store, work_checks)
 
     @app.websocket("/api/sessions/{session_id}/consoles/{device}")
     async def open_console(socket: WebSocket, session_id: str, device: str) -> None:

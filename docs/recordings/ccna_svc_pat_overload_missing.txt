@@ -1,0 +1,143 @@
+ccna_svc_pat_overload_missing
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_pat_overload_missing_a3bf684c
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=3.307 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.199 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.530 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.559 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.199/2.648/3.307 ms
+
+----- COLLECTOR console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+/ # ping -c 4 192.168.51.1
+PING 192.168.51.1 (192.168.51.1): 56 data bytes
+64 bytes from 192.168.51.1: seq=0 ttl=255 time=1.479 ms
+64 bytes from 192.168.51.1: seq=1 ttl=255 time=1.250 ms
+64 bytes from 192.168.51.1: seq=2 ttl=255 time=1.070 ms
+64 bytes from 192.168.51.1: seq=3 ttl=255 time=1.013 ms
+
+--- 192.168.51.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.013/1.203/1.479 ms
+
+======================================================================
+Look at the translations
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip nat translations
+Pro Inside global         Inside local          Outside local         Outside global
+icmp 203.0.113.9:309      192.168.50.100:309    198.51.100.100:309    198.51.100.100:309
+--- 203.0.113.9           192.168.50.100        ---                   ---
+EDGE#show ip nat statistics
+Total active translations: 2 (0 static, 2 dynamic; 1 extended)
+Outside interfaces:
+  Ethernet0/1
+Inside interfaces: 
+  Ethernet0/0, Ethernet0/2
+Hits: 8  Misses: 0
+CEF Translated packets: 8, CEF Punted packets: 5
+ Reserved port setting disabled provisioned no
+ Dynamic overload mapping configured: 0
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list NAT_INSIDE pool OFFICE refcount 2
+ pool OFFICE: id 1, netmask 255.255.255.252
+	start 203.0.113.9 end 203.0.113.9
+	type generic, total addresses 1, allocated 1 (100%), misses 4
+nat-limit statistics:
+ max entry: max allowed 0, used 0, missed 0
+EDGE#show running-config | include ip nat
+ ip nat inside
+ ip nat outside
+ ip nat inside
+ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252
+ip nat inside source list NAT_INSIDE pool OFFICE
+
+======================================================================
+Let many devices share the address
+======================================================================
+
+----- EDGE console -----
+EDGE#clear ip nat translation *
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no ip nat inside source list NAT_INSIDE pool OFFICE
+EDGE(config)#ip nat inside source list NAT_INSIDE pool OFFICE overload
+EDGE(config)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- USER console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.391 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.488 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.294 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.317 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.294/2.372/2.488 ms
+
+----- COLLECTOR console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.089 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.044 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.301 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.378 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.044/2.203/2.378 ms
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 29 01:23:03.965: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show ip nat translations
+Pro Inside global         Inside local          Outside local         Outside global
+icmp 203.0.113.9:1024     192.168.50.100:310    198.51.100.100:310    198.51.100.100:1024
+icmp 203.0.113.9:1025     192.168.51.200:309    198.51.100.100:309    198.51.100.100:1025
+EDGE#show ip nat statistics
+Total active translations: 2 (0 static, 2 dynamic; 2 extended)
+Outside interfaces:
+  Ethernet0/1
+Inside interfaces: 
+  Ethernet0/0, Ethernet0/2
+Hits: 24  Misses: 0
+CEF Translated packets: 24, CEF Punted packets: 5
+ Reserved port setting disabled provisioned no
+ Dynamic overload mapping configured: 1
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 2] access-list NAT_INSIDE pool OFFICE refcount 2
+ pool OFFICE: id 1, netmask 255.255.255.252
+	start 203.0.113.9 end 203.0.113.9
+	type generic, total addresses 1, allocated 1 (100%), misses 4
+nat-limit statistics:
+ max entry: max allowed 0, used 0, missed 0

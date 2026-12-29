@@ -56,6 +56,16 @@ On RHEL9_SRV:
 sudo semanage fcontext -l -C
 ```
 
+### Commands to enter
+
+The rule tells SELinux what the label of this path should be, so that a later relabel keeps it.
+
+On RHEL9_SRV:
+
+```
+sudo semanage fcontext -a -t httpd_sys_content_t '/srv/labsite(/.*)?'
+```
+
 ### What you should see
 
 Your rule is listed as a local customization.
@@ -89,4 +99,4 @@ sudo ausearch -m AVC -ts recent
 
 ### What you should see
 
-The page loads, the second relabel prints nothing, and there are no new denials.
+The page loads and the second relabel prints nothing. The search can still list the old denials from before your fix. Compare their times: none is newer.

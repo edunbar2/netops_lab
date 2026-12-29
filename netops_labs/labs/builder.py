@@ -88,6 +88,7 @@ def build_project(
     progress.project_created(project_id)
 
     created_nodes = create_nodes(args.server, project_id, catalog, faulty_topology, args.host_type, progress)
+    progress.devices_created()
     create_links(args.server, project_id, catalog, faulty_topology, args.host_type, created_nodes, progress)
 
     progress.step("Refreshing node runtime metadata")
@@ -121,6 +122,7 @@ def build_project(
     attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
 
     if args.start or args.push_config or args.push_endpoints or args.verify:
+        progress.before_start()
         start_nodes(args.server, project_id, created_nodes, progress)
 
     problems = push_configs(
@@ -213,8 +215,9 @@ def rebuild_device(
     node_ids: Dict[str, str],
     device: str,
     progress: ProgressReporter,
+    settings: Optional[str] = None,
 ) -> List[str]:
-    """Replace one device of a running lab with a new one, set up as the lab first had it.
+    """Replace one device of a running lab with a new one, set up as the lab first had it, or with other settings.
 
     A new device is the only way to also lose what was saved on the old one. Its node id is
     reported through node_ids as soon as it exists.
@@ -222,6 +225,8 @@ def rebuild_device(
     topology, _clean, configs = render_lab(
         template_environment, catalog["topologies"][scenario["topology"]], scenario, args.host_type
     )
+    if settings is not None:
+        configs = {**configs, device: settings}
     # By name, so that a device left over from a failed attempt goes too.
     for node in list_nodes(args.server, project_id):
         if node["name"] == device:

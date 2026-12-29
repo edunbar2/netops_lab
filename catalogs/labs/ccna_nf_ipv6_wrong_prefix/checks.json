@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R2",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ipv6 address 2001:DB8:21::2/64"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.20.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 reaches R2 at 2001:db8:12::2",
+      "device": "R1",
+      "command": "ping 2001:db8:12::2",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ipv6 address 2001:db8:21::2/64",
+        "ipv6 address 2001:db8:12::2/64",
+        "end"
+      ]
+    }
+  ]
+}

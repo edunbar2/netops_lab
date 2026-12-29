@@ -1,0 +1,171 @@
+{
+  "description": "Two routers with two endpoint LANs, joined by a main link and a backup link, for floating static routes. Legacy IOSv variant.",
+  "exam_blueprints": [
+    "CCNA"
+  ],
+  "technology_domains": [
+    "Network Fundamentals",
+    "IP Connectivity"
+  ],
+  "difficulty_band": "intro",
+  "nodes": {
+    "R1": {
+      "template": "iosv",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": -250,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "main link to R2",
+            "ip": "10.12.12.1/30",
+            "lines": []
+          },
+          {
+            "name": "Gi0/1",
+            "description": "R1 LAN",
+            "ip": "192.168.10.1/24",
+            "lines": []
+          },
+          {
+            "name": "Gi0/2",
+            "description": "slow backup link to R2",
+            "ip": "10.12.13.1/30",
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R1 loopback",
+            "ip": "1.1.1.1/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [
+          "192.168.20.0 255.255.255.0 10.12.12.2",
+          "192.168.20.0 255.255.255.0 10.12.13.2 10"
+        ],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "R2": {
+      "template": "iosv",
+      "role": "ccna_router",
+      "device_os": "ios",
+      "push_config": true,
+      "x": 200,
+      "y": -100,
+      "config_template": "ios_router.j2",
+      "vars": {
+        "ipv6_unicast_routing": false,
+        "interfaces": [
+          {
+            "name": "Gi0/0",
+            "description": "main link to R1",
+            "ip": "10.12.12.2/30",
+            "lines": []
+          },
+          {
+            "name": "Gi0/1",
+            "description": "R2 LAN",
+            "ip": "192.168.20.1/24",
+            "lines": []
+          },
+          {
+            "name": "Gi0/2",
+            "description": "slow backup link to R1",
+            "ip": "10.12.13.2/30",
+            "lines": []
+          },
+          {
+            "name": "Loopback0",
+            "description": "R2 loopback",
+            "ip": "2.2.2.2/32",
+            "lines": []
+          }
+        ],
+        "static_routes": [
+          "192.168.10.0 255.255.255.0 10.12.12.1",
+          "192.168.10.0 255.255.255.0 10.12.13.1 10"
+        ],
+        "ipv6_static_routes": [],
+        "ospf_processes": [],
+        "bgp_processes": [],
+        "extra_config": []
+      }
+    },
+    "PC1": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": -500,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.10.100/24",
+        "gateway": "192.168.10.1",
+        "dns": "1.1.1.1"
+      }
+    },
+    "PC2": {
+      "template": "host",
+      "role": "endpoint",
+      "device_os": "linux",
+      "push_config": false,
+      "x": 450,
+      "y": 120,
+      "config_template_by_host_type": {
+        "alpine": "alpine_host_setup.j2",
+        "rhel9": "rhel_host_setup.j2",
+        "vpcs": "vpcs_host.j2"
+      },
+      "vars": {
+        "ip": "192.168.20.100/24",
+        "gateway": "192.168.20.1",
+        "dns": "1.1.1.1"
+      }
+    }
+  },
+  "links": [
+    {
+      "a": "R1",
+      "a_adapter": 0,
+      "b": "R2",
+      "b_adapter": 0,
+      "label": "R1 Gi0/0 <-> R2 Gi0/0"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 2,
+      "b": "R2",
+      "b_adapter": 2,
+      "label": "R1 Gi0/2 <-> R2 Gi0/2"
+    },
+    {
+      "a": "R1",
+      "a_adapter": 1,
+      "b": "PC1",
+      "b_adapter": 0,
+      "label": "R1 Gi0/1 <-> PC1"
+    },
+    {
+      "a": "R2",
+      "a_adapter": 1,
+      "b": "PC2",
+      "b_adapter": 0,
+      "label": "R2 Gi0/1 <-> PC2"
+    }
+  ]
+}

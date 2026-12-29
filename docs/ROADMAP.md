@@ -31,7 +31,7 @@ The order matters more than the version numbers, and no dates are set. Numbering
 | Use the consoles | Live terminals, the ASAv screen, a clickable diagram, and commands to copy or send | |
 | Check the work | Nothing on the site. Command-line tools test the 13 labs that have checks | Pass or fail for each lab |
 | Clean up | Finish saves notes and removes the lab from GNS3. Discard removes it and saves nothing. Start over redoes one device or the whole lab | |
-| Track progress | One record of lessons and labs, and a return to the same step | A separate record for each person |
+| Track progress | One record of lessons and labs, progress in each module, a suggested next lab, and a return to the same step | A separate record for each person |
 
 Topologies can only be viewed, not changed. Editing a topology, snapshots, packet capture and managing device templates still need GNS3.
 
@@ -80,7 +80,7 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 - **Check My Work:** reads the devices and explains what still fails without giving the answer away. The catalog describes expected results in sentences, so each lab needs [checks the app can run](LAB_CHECKS.md). Checks test the outcome, such as a route or a ping, so that any valid solution passes.
 - **Progress:** kept for each track, with a suggested next lab.
 - **Checkpoints:** undo a mistake or reset one device without rebuilding the lab. GNS3's own snapshots need the whole lab stopped first, so checkpoints save and restore device configurations instead.
-- **Skill check:** a short test lab for each track that suggests where to start.
+- **Skill check:** a few quick questions for each module of a track, which suggest where to start. CCNA Foundations has the first one, and other tracks can get theirs without new code.
 
 **Done when:**
 

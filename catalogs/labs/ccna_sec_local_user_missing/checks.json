@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include hostname|username",
+      "shows": "^hostname EDGE",
+      "lacks": "username admin"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches EDGE",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The admin user is on EDGE",
+      "device": "EDGE",
+      "command": "more system:running-config | include username",
+      "shows": "^username admin privilege 15 secret 5 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "username admin privilege 15 secret admin",
+        "end"
+      ]
+    }
+  ]
+}

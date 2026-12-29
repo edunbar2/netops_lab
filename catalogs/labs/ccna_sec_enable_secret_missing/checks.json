@@ -1,0 +1,35 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include enable secret",
+      "shows": "no enable secret"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches EDGE",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "Admin mode is protected by a secret",
+      "device": "EDGE",
+      "command": "more system:running-config | include enable secret",
+      "shows": "^enable secret 5 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "enable secret Lab-Secret-1",
+        "end"
+      ]
+    }
+  ]
+}

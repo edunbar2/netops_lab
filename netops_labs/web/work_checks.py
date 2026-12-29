@@ -69,7 +69,7 @@ class WorkChecks:
             raise LabError("This lab is not running.")
         device = self.runner.resetting(session["id"])
         if device:
-            raise LabError(f"{device} is still being started over. Wait for it to finish.")
+            raise LabError(f"{device} is still being set up. Wait for it to finish.")
         if session["id"] in self._running:
             return
         running = RunningCheck(results=[{"title": each["title"], "state": WAITING} for each in checks["checks"]])
@@ -146,7 +146,7 @@ class WorkChecks:
             running.results[number] = {"title": check["title"], "state": ASKING}
             if device not in out_of_reach:
                 try:
-                    answer = await self._ask(session, device, check["command"])
+                    answer = await self.ask(session, device, check["command"])
                     state = WORKS if is_shown(check, answer) else FAILS
                     running.results[number] = {"title": check["title"], "state": state}
                     continue
@@ -224,7 +224,8 @@ class WorkChecks:
             return "" if node.get("device_os") == "nxos" else "cisco"
         return "computer" if endpoint_push_driver(node, self.host_type) == "linux-shell" else ""
 
-    async def _ask(self, session: Dict[str, Any], device: str, command: str) -> str:
+    async def ask(self, session: Dict[str, Any], device: str, command: str) -> str:
+        """Ask through the learner's console. Raise ConsoleBusy, with advice, if that is not possible now."""
         topology = self.catalog["topologies"][self.catalog["scenarios"][session["lab_id"]]["topology"]]
         kind = self._kind(topology, device)
         if not kind:
@@ -236,7 +237,7 @@ class WorkChecks:
         except LabError as exc:
             raise ConsoleBusy(str(exc)) from exc
         except (OSError, asyncio.TimeoutError, requests.RequestException) as exc:
-            raise ConsoleBusy(f"The console of {device} can’t be reached. Check again in a moment.") from exc
+            raise ConsoleBusy(f"The console of {device} can’t be reached. Try again in a moment.") from exc
         return await console.ask(command, device, kind == "cisco")
 
     async def _read_settings(self, session: Dict[str, Any], devices: List[str]) -> Tuple[Dict[str, str], List[str]]:
@@ -249,7 +250,7 @@ class WorkChecks:
             kind = self._kind(topology, device)
             commands = ["show running-config"] if kind == "cisco" else ["ip addr show", "ip route"]
             try:
-                return "\n".join([await self._ask(session, device, command) for command in commands])
+                return "\n".join([await self.ask(session, device, command) for command in commands])
             except ConsoleBusy as exc:
                 not_read[device] = str(exc)
                 return ""

@@ -6,6 +6,14 @@ Six tracks have a path: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troub
 
 A learner can join several tracks under **My tracks** and leave them again. Starting a lab or finishing a lesson joins its track too. **My tracks** in the header shows where each one stands. The home page leads with the track used last, lists only the three used last, and a lab that is in two tracks counts as done in both. Leaving a track keeps the progress.
 
+Each track shows how much of every module is done, the time left, and a **suggested next** lab or lesson with the reason for it. The suggestion goes on from what the learner did last:
+
+- A lab that was finished without being solved is suggested again, until they work on something else. The track page keeps listing it under **Not solved yet**.
+- Otherwise it is the next item in the path that isn't done. What was skipped earlier is suggested once the end of the path is reached.
+- After the path come its extra practice and the tracks it leads to.
+
+A lab that is removed before its devices are ready doesn't count as tried. The rules are in `_suggest` in `netops_labs/learning/student_view.py`, and the sentences are in `web/src/lib/progress.ts`.
+
 ## Start it
 
 You need Python 3.10 or later, Node.js 22 or later, and a GNS3 2.2 server.

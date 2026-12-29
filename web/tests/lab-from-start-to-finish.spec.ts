@@ -77,7 +77,7 @@ test('from the track to the lesson, the lab and Finish', async ({ page }) => {
   expect(await projectsOnServer(page)).toEqual([]);
 
   await page.getByRole('link', { name: 'Back to my track' }).click();
-  await expect(page.getByText(/^1 of 55 labs done/)).toBeVisible();
+  await expect(page.getByText(/^1 of 55 labs and 1 of 8 lessons done/)).toBeVisible();
   await expect(page.getByRole('link', { name: '1 lab running' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

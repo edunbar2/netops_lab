@@ -14,6 +14,7 @@ from tools.try_labs import labs_with_checks
 
 NAT = "svc_nat_acl_wrong_source"
 GRE = "virt_gre_tunnel_source_wrong"
+ROCKY = "rhel9_nmcli_static_ip_dns"
 
 
 class ReviewTests(unittest.TestCase):
@@ -72,6 +73,11 @@ class ReviewTests(unittest.TestCase):
             "not configuring": (NAT, lambda c: c["solution"][0]["commands"].pop(0), "outside of `configure terminal`"),
             "fault not at the start": (GRE, lambda c: c["fault"][0].update(shows="Ethernet0/3"), "not show this at"),
             "fault never goes away": (GRE, lambda c: c["fault"][0].update(shows="Tunnel0"), "still shows this"),
+            "words of another system": (
+                ROCKY,
+                lambda c: c["checks"][1].update(shows=r"[1-9]\d* packets received"),
+                r"[1-9]\d* received",
+            ),
             "unknown address": (NAT, check(command="ping -c 4 10.50.50.77"), "10.50.50.77"),
             "endless ping": (NAT, check(command="ping 10.50.50.1"), "never ends"),
             "unreadable ping": (NAT, check(command="ping 10.50.50.1 repeat 3"), "write the ping as"),

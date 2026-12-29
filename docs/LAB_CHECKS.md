@@ -46,6 +46,7 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 - **Learners will read the titles.** Say what works, such as "PC1 reaches PC2", and never what to change. The site must not send anything else from this file to the browser before the lab is finished.
 - **Order counts** when one check depends on the traffic of another.
 - A variant needs its own file, such as `checks_iosv.json`, because its port names can differ.
+- Alpine and Rocky Linux end a ping differently: `4 packets received` and `4 received`. So use `[1-9]\\d* received` for a Rocky computer. A command that needs administrator rights there starts with `sudo`.
 - Checks can ask Cisco IOS devices and Linux computers. ASAv and NX-OS are not supported yet.
 
 `python tools/validate_catalog.py --strict` finds mistakes in the file's form.

@@ -70,7 +70,7 @@ show interfaces status err-disabled
 (`show interfaces status` is explained in “My desk connection is stuck at an old speed”.)
 
 - Adding `err-disabled` filters the list to ports the switch turned off by itself, and adds a `Reason` column showing what triggered it.
-- (`err-disabled` itself is covered with port security in “My port stopped working when I plugged in a new laptop”.)
+- A port in the `err-disabled` state is one the switch has shut down on its own to protect the network. It stays off until someone turns it back on.
 
 ### What you should see
 

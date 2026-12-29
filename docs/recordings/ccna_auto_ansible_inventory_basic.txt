@@ -1,0 +1,54 @@
+ccna_auto_ansible_inventory_basic
+Recorded 2026-12-29 from commit a5d185c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_auto_ansible_inventory_basic_c91ba873
+Devices: R1 is iol3, AUTO_WS is alpine
+
+======================================================================
+Run the inventory script
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/ccna/scripts/read_inventory.py
+/bin/sh: python3: not found
+[problem] AUTO_WS did not understand `python3 /root/ccna/scripts/read_inventory.py`
+
+======================================================================
+Compare the script with the data
+======================================================================
+
+----- AUTO_WS console -----
+/ # cat /root/ccna/api/device.json
+{
+  "hostname": "R1",
+  "managementIp": "192.168.60.1",
+  "platform": "ios",
+  "interfaces": [
+    {
+      "name": "Ethernet0/0",
+      "status": "up"
+    }
+  ]
+}
+/ # cat /root/ccna/scripts/read_inventory.py
+#!/usr/bin/env python3
+import json
+from pathlib import Path
+obj=json.loads(Path('/root/ccna/api/device.json').read_text())
+print(f"{obj['hostname']} ansible_host={obj['mgmt_ip']}")
+
+======================================================================
+Use the right field name
+======================================================================
+
+----- AUTO_WS console -----
+/ # sed -i 's/mgmt_ip/managementIp/' /root/ccna/scripts/read_inventory.py
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/ccna/scripts/read_inventory.py
+/bin/sh: python3: not found
+[problem] AUTO_WS did not understand `python3 /root/ccna/scripts/read_inventory.py`

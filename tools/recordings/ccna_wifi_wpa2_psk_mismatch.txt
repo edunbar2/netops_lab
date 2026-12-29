@@ -1,0 +1,4 @@
+== Read the WLAN notes
+ANALYST_WS> cat /root/ccna/api/wireless_notes.txt
+== Check the other notes
+ANALYST_WS> python3 /root/ccna/scripts/read_inventory.py

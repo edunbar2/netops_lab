@@ -16,7 +16,7 @@
 Task: Implement the NetOps Lab curriculum polish pass described in docs/plans/2026-05-04-hephaestus-curriculum-polish-plan.md.
 
 Relevant context:
-- Repo: /home/edunbar/netops_lab
+- Repo: /path/to/netops_lab
 - Branch: feat/config-lab-wave1-batch-a
 - Audit evidence from 2026-05-04:
   - scripts/audit_guided_content.py PASS for 447 scenarios
@@ -35,7 +35,7 @@ Primary objective:
 - Produce a focused docs/catalog PR that improves guided study-path completeness without adding new scenario volume.
 
 Constraints:
-- Work only in /home/edunbar/netops_lab.
+- Work only in /path/to/netops_lab.
 - Do not edit build/packaging/data-stage/*.
 - Do not rename or delete scenario IDs.
 - Prefer minimal JSON edits and markdown syncs.

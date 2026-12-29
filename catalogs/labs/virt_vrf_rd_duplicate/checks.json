@@ -1,0 +1,48 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "VRF_RTR",
+      "command": "show running-config | section ip vrf SERVERS",
+      "lacks": "rd 65000:20"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "SERVER_PC reaches its gateway",
+      "device": "SERVER_PC",
+      "command": "ping -c 4 10.20.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "SERVER_PC reaches SHARED_PC",
+      "device": "SERVER_PC",
+      "command": "ping -c 4 10.30.30.101",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "VRF_RTR",
+      "commands": [
+        "configure terminal",
+        "ip vrf SERVERS",
+        "rd 65000:20",
+        "exit",
+        "router bgp 65000",
+        "address-family ipv4 vrf SERVERS",
+        "redistribute connected",
+        "exit-address-family",
+        "end"
+      ]
+    }
+  ]
+}

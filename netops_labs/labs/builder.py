@@ -88,6 +88,7 @@ def build_project(
     progress.project_created(project_id)
 
     created_nodes = create_nodes(args.server, project_id, catalog, faulty_topology, args.host_type, progress)
+    progress.devices_created()
     create_links(args.server, project_id, catalog, faulty_topology, args.host_type, created_nodes, progress)
 
     progress.step("Refreshing node runtime metadata")
@@ -121,6 +122,7 @@ def build_project(
     attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
 
     if args.start or args.push_config or args.push_endpoints or args.verify:
+        progress.before_start()
         start_nodes(args.server, project_id, created_nodes, progress)
 
     problems = push_configs(

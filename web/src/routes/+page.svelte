@@ -9,9 +9,9 @@
 
   const running = $derived(data.sessions[0]);
   // The track used last leads the page, unless a lab is running.
-  // Extra practice only leads when no path has anything left.
+  // Extra practice only leads when no path has anything new left.
   const leading = $derived(
-    data.myTracks.find((track) => track.next && track.next.reason !== 'extra') ??
+    data.myTracks.find((track) => track.next && !['extra', 'practice', 'known'].includes(track.next.reason)) ??
       data.myTracks.find((track) => track.next)
   );
   const started = $derived(data.tracks.find((track) => track.labs_done && track.has_path));

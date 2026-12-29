@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { changeSession, checkWork, guidedLabsAddress, messageOf, readSession, type Mode, type Session } from '#lib/api.ts';
+  import { changeSession, checkWork, guidedLabsAddress, messageOf, readSession, type Mode, type Session, type Step } from '#lib/api.ts';
   import CheckPanel from '#lib/components/CheckPanel.svelte';
   import ChallengePanel from '#lib/components/ChallengePanel.svelte';
   import CheckpointDialog from '#lib/components/CheckpointDialog.svelte';
@@ -21,10 +21,12 @@
   const lab = $derived(session.lab);
   const devices = $derived(lab.diagram.devices);
 
+  const firstDevice = (step?: Step) => (step?.solution?.command_groups[0] ?? step?.command_groups[0])?.devices[0];
+
   let chosenDevice = $state('');
   // Start on the device that the first commands are for.
   const device = $derived(
-    chosenDevice || data.session.steps[data.session.step]?.command_groups[0]?.devices[0] || (devices[0]?.name ?? '')
+    chosenDevice || firstDevice(data.session.steps[data.session.step]) || (devices[0]?.name ?? '')
   );
   /** On a narrow screen, only one half fits. */
   let pane = $state<'steps' | 'console'>('steps');

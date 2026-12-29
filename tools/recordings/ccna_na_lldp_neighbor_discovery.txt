@@ -1,0 +1,15 @@
+== Look for neighbors
+SW1> show cdp neighbors
+SW1> show lldp neighbors
+== Find out why LLDP has none
+SW1> show lldp
+SW1> show running-config | include lldp
+== Turn LLDP on
+SW1> configure terminal
+SW1> lldp run
+SW1> end
+wait 90
+== Find the router
+SW1> show lldp neighbors
+SW1> show lldp neighbors detail
+SW1> show lldp

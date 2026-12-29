@@ -13,6 +13,7 @@ from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.asa import is_asa
 from netops_labs.consoles.ios_checkpoint import can_keep_checkpoints
 from netops_labs.gns3.interfaces import resolve_node_template_key, topology_link_rows
+from netops_labs.learning import skill_check
 from netops_labs.learning.diagnosis import LAST_HINT
 from netops_labs.learning.store import REMOVED, LearningStore
 
@@ -175,29 +176,40 @@ class StudentView:
         end of the path, and extra practice after that. With `after`, it goes on from that item instead,
         and never suggests the item itself.
 
-        `reason` is "start", "next", "retry", "skipped" or "extra".
+        A skill check starts them at the first module they did not know, and leaves the ones they knew
+        until after the extra practice. Once they work in such a module anyway, it goes on in there.
+
+        `reason` is "start", "placed", "next", "retry", "skipped", "practice", "extra" or "known".
         """
         track = self.catalog["tracks"][track_id]
         path = self._path(track)
         done = self._done()
         order = [entry[:2] for entry in path]
+        check = self.store.skill_check(track_id)
         last = after or self._last_used(track_id)
+        placed = bool(check and not after and (not last or check["taken_at"] > self.store.activity()[last]))
+        if placed:
+            last = None
         start = order.index(last) if last in order else 0
+        known = check["known"] - {path[start][2] if last in order else ""} if check else set()
         left = [entry for entry in path[start:] + path[:start] if entry[:2] not in done and entry[:2] != after]
-        if left:
-            *entry, module = left[0]
-            entry = tuple(entry)
-            if entry[0] == "lab" and entry[1] in self.store.tried_labs():
-                reason = "retry"
-            elif not last:
-                reason = "start"
-            else:
-                reason = "next" if order.index(entry) >= start else "skipped"
+        to_learn = [entry for entry in left if entry[2] not in known]
+        extra = [("lab", lab_id, "") for lab_id in track.get("extra_practice", [])]
+        extra = [entry for entry in extra if entry[:2] not in done and entry[:2] != after]
+        found = to_learn or extra or left
+        if not found:
+            return None
+        *entry, module = found[0]
+        entry = tuple(entry)
+        if not to_learn:
+            # "extra" says that the path is done, which it is not while known modules are left.
+            reason = "known" if not extra else "practice" if left else "extra"
+        elif entry[0] == "lab" and entry[1] in self.store.tried_labs():
+            reason = "retry"
+        elif not last:
+            reason = "placed" if placed else "start"
         else:
-            extra = [("lab", lab_id) for lab_id in track.get("extra_practice", []) if ("lab", lab_id) not in done]
-            if not extra:
-                return None
-            entry, module, reason = extra[0], "", "extra"
+            reason = "next" if order.index(entry) >= start else "skipped"
         return {**self._item_in(track_id, entry, done), "module": module, "reason": reason}
 
     def _progress(self, track_id: str) -> Dict[str, Any]:
@@ -259,6 +271,8 @@ class StudentView:
         track = self.catalog["tracks"][track_id]
         done = self._done()
         tried = self.store.tried_labs()
+        taken = self.store.skill_check(track_id)
+        known = taken["known"] if taken else set()
 
         def entry(kind: str, item_id: str) -> Dict[str, Any]:
             return {
@@ -272,15 +286,61 @@ class StudentView:
             **self._progress(track_id),
             "introduction": track.get("introduction") or track["summary"],
             "leads_to": self._following_tracks(track_id),
+            "skill_check": self._skill_check_summary(track_id),
             "modules": [
                 {
                     "title": module["title"],
                     "goal": module["goal"],
+                    "known": module["title"] in known,
                     "items": [entry(kind, item_id) for item in module["items"] for kind, item_id in item.items()],
                 }
                 for module in track.get("modules", [])
             ],
             "extra_practice": [entry("lab", lab_id) for lab_id in track.get("extra_practice", [])],
+        }
+
+    # ---------- Skill checks ----------
+
+    def _skill_check_summary(self, track_id: str) -> Optional[Dict[str, Any]]:
+        check = self.catalog.get("skill_checks", {}).get(track_id)
+        if not check:
+            return None
+        return {
+            "question_count": len(skill_check.all_questions(check)),
+            "minutes": skill_check.minutes(check),
+            "taken": self.store.skill_check(track_id) is not None,
+        }
+
+    def skill_check(self, track_id: str) -> Dict[str, Any]:
+        """Describe a track's skill check. The right answers stay here until it has been taken."""
+        check = self.catalog["skill_checks"][track_id]
+        return {
+            **self._skill_check_summary(track_id),
+            "track_name": self.catalog["tracks"][track_id]["name"],
+            "title": check["title"],
+            "introduction": check["introduction"],
+            "questions": [
+                {"module": module["title"], "question": question["question"], "answers": question["answers"]}
+                for module in check["modules"]
+                for question in module["questions"]
+            ],
+        }
+
+    def take_skill_check(self, track_id: str, answers: List[Optional[int]]) -> Dict[str, Any]:
+        """Save which modules a learner knows, and suggest where to start. This also joins the track."""
+        check = self.catalog["skill_checks"][track_id]
+        modules = skill_check.grade(check, answers)
+        self.store.save_skill_check(track_id, [module["title"] for module in modules if module["known"]])
+        self.store.join_track(track_id)
+        return {
+            "modules": modules,
+            # Empty when the learner knows every module.
+            "start": next((module["title"] for module in modules if not module["known"]), ""),
+            "next": self._suggest(track_id),
+            "leads_to": self._following_tracks(track_id),
+            "questions": [
+                {**question, "chosen": answer} for question, answer in zip(skill_check.all_questions(check), answers)
+            ],
         }
 
     # ---------- My tracks ----------
@@ -500,7 +560,7 @@ class StudentView:
 
     @staticmethod
     def _step(step: Dict[str, Any]) -> Dict[str, Any]:
-        return {
+        view = {
             "title": step["title"],
             "instructions": step["instructions"],
             "command_groups": step.get("command_groups", []),
@@ -508,6 +568,9 @@ class StudentView:
             "see": step["done_when"],
             "why": step.get("why", ""),
         }
+        if step.get("solution"):
+            view["solution"] = step["solution"]
+        return view
 
     # ---------- Search ----------
 

@@ -72,7 +72,9 @@ The unit tests review every `checks.json` in the catalog, so a wrong one also fa
 python tools/try_labs.py --server http://gns3.example:3080 ccna_nf_interface_shutdown
 ```
 
-It builds the lab, confirms the fault, applies the solution, confirms that everything works, and removes the project, also when something fails. It only removes projects that it made. Labs run one at a time, and none is started while the server uses more than 80% of its memory. Before each lab, it looks whether another lab is being built, because GNS3 can mix up IOL devices that are created at the same moment. It waits while an open project with stopped devices keeps changing, for up to 4 minutes. Projects where nothing changes delay a run by 20 seconds at most. `--all` tries every lab that has checks.
+It builds the lab, confirms the fault, applies the solution, confirms that everything works, and removes the project, also when something fails. It only removes projects that it made. Labs run one at a time, unless `--at-once` says otherwise. None is started while the server uses more than 80% of its memory. Other commands, the learning site and runs on other computers can use the same server at the same time. A lab that got the same IOL device number as another one gets new devices, and a lab waits with starting its devices until the server has the memory for them and for the labs ahead of it. `--remove-leftovers` leaves the projects that another run is still using, and takes about half a minute to tell. `--all` tries every lab that has checks.
+
+With `--at-once 3`, up to three labs are tried side by side, each in a process of its own. The runner still lets GNS3 create the devices of only one lab at a time. Another lab starts next to those only if the memory that its devices can take fits within the limit, together with what the labs that are still starting can take. A lab that runs alone only needs the server to be under the limit when it starts. So the number is a maximum, and a server that is short of memory runs fewer. The limit doesn't look at the processor. If labs fail side by side that work alone, use a lower number.
 
 ## Try every lab, night after night
 
@@ -88,7 +90,7 @@ It tries the labs one after the other and needs nobody to watch it.
 - When the minutes are over, it removes the lab in progress and stops. It starts no lab that would probably need longer.
 - A lab that takes more than 45 minutes is given up as "not tested", and the run goes on with the next one.
 - A lab counts as working only if everything went through, including its removal. If the server or a device stops answering, or the run is cut off, it is "not tested", also if it worked before.
-- It removes only the project whose exact name it wrote down before it made it. After a crash, the next run removes that one first. The lab gets one more try, and then waits its turn. Other projects are never touched, and the summary names those that look like leftovers.
+- It removes only projects whose exact names it wrote down before it made them. When the run is killed, its labs notice and remove their projects. If they can't, the next run removes them first. Each of those labs gets one more try, and then waits its turn. Other projects are never touched, and the summary names those that look like leftovers.
 
 The `--state` folder has to be kept between the runs, and only one run at a time may use it. It holds `summary.md` with the latest result of every lab, and in `logs` the full log of each lab that did not work the last time.
 

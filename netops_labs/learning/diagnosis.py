@@ -194,7 +194,7 @@ AREAS: Tuple[Tuple[str, Area], ...] = (
     ),
     (r"\| (?:no )?ipv6 unicast-routing", STATIC_ROUTES),
     (r"^interface [^|]*\| (?:no )?(?:ip|ipv6) address", ADDRESSES),
-    (r"^line |^aaa|^(?:tacacs|radius) server|\| (?:no )?(?:aaa|username|enable|ip ssh|login|tacacs|radius)", LOGINS),
+    (r"^line |^aaa|^(?:tacacs|radius) server|\| (?:no )?(?:aaa|username|enable|ip ssh|ip domain[ -]name|login|tacacs|radius)", LOGINS),
     (
         r"\| (?:no )?(?:ntp|logging|snmp-server|lldp|cdp|clock)|^flow|^monitor session|\| (?:no )?monitor session",
         SERVICES,

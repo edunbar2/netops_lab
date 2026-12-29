@@ -11,12 +11,12 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "DHCP clients receive addresses but use the wrong default gateway.",
+  "symptom": "USER gets an address by DHCP and reaches devices on its own network, but nothing outside, such as 198.51.100.100.",
   "faults": [
     {
       "device": "EDGE",
       "fault": "The DHCP pool default-router is set to the wrong address.",
-      "fix": "Set default-router to 192.168.50.1."
+      "fix": "Set default-router to 192.168.50.1 in the pool on EDGE, and let USER ask for an address again."
     }
   ],
   "verification": [
@@ -26,18 +26,17 @@
   ],
   "requirements": [],
   "hints": [
-    "Users do get an address, so DHCP works. But it hands out more than an address. What else does a PC need to reach the internet?",
-    "On EDGE, run “show running-config | section ip dhcp pool” and read each line. Then compare it with the addresses in “show ip interface brief”.",
-    "PCs believe whatever DHCP tells them, including which router to use. Does any device have the address that this pool gives them as their router?"
+    "USER does get an address, so DHCP works. But it hands out more than an address. What else does a PC need to reach the internet?",
+    "On USER, run “ip route” and find the address after “default via”. On EDGE, run “show running-config | section ip dhcp pool” and read each line. Then compare both with the addresses in “show ip interface brief”.",
+    "PCs believe whatever DHCP tells them, including which router to use. Does any device have the address that this pool gives them as their router? A PC only notices a change when it asks again: run “udhcpc -i eth0 -n -q” on USER."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "USER gets 192.168.50.1 as its default gateway by DHCP.",
+    "USER reaches 198.51.100.100."
   ],
   "answer_key": {
     "root_cause": "The DHCP pool default-router is set to the wrong address.",
-    "fix_summary": "Set default-router to 192.168.50.1.",
+    "fix_summary": "Set default-router to 192.168.50.1 in the pool on EDGE, and let USER ask for an address again.",
     "verification": [
       "show ip dhcp pool",
       "show running-config | section ip dhcp pool",

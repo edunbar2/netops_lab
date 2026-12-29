@@ -1,0 +1,155 @@
+ccna_sec_port_security_shutdown_easy
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_sec_port_security_shutdown_easy_7197047a
+Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look at the port
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status
+
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/0        to R1              connected    10           full   auto 10/100/1000BaseTX
+Et0/1        PC1                err-disabled 10           full   auto 10/100/1000BaseTX
+Et0/2        PC2                connected    10           full   auto 10/100/1000BaseTX
+Et0/3        unused             disabled     1            full   auto 10/100/1000BaseTX
+Et1/0                           connected    1            full   auto 10/100/1000BaseTX
+Et1/1                           connected    1            full   auto 10/100/1000BaseTX
+Et1/2                           connected    1            full   auto 10/100/1000BaseTX
+Et1/3                           connected    1            full   auto 10/100/1000BaseTX
+Et2/0                           connected    1            full   auto 10/100/1000BaseTX
+Et2/1                           connected    1            full   auto 10/100/1000BaseTX
+Et2/2                           connected    1            full   auto 10/100/1000BaseTX
+Et2/3                           connected    1            full   auto 10/100/1000BaseTX
+Et3/0                           connected    1            full   auto 10/100/1000BaseTX
+Et3/1                           connected    1            full   auto 10/100/1000BaseTX
+Et3/2                           connected    1            full   auto 10/100/1000BaseTX
+Et3/3                           connected    1            full   auto 10/100/1000BaseTX
+Et4/0                           connected    1            full   auto 10/100/1000BaseTX
+Et4/1                           connected    1            full   auto 10/100/1000BaseTX
+Et4/2                           connected    1            full   auto 10/100/1000BaseTX
+Et4/3                           connected    1            full   auto 10/100/1000BaseTX
+Et5/0                           connected    1            full   auto 10/100/1000BaseTX
+Et5/1                           connected    1            full   auto 10/100/1000BaseTX
+Et5/2                           connected    1            full   auto 10/100/1000BaseTX
+Et5/3                           connected    1            full   auto 10/100/1000BaseTX
+Et6/0                           connected    1            full   auto 10/100/1000BaseTX
+Et6/1                           connected    1            full   auto 10/100/1000BaseTX
+Et6/2                           connected    1            full   auto 10/100/1000BaseTX
+Et6/3                           connected    1            full   auto 10/100/1000BaseTX
+Et7/0                           connected    1            full   auto 10/100/1000BaseTX
+Et7/1                           connected    1            full   auto 10/100/1000BaseTX
+Et7/2                           connected    1            full   auto 10/100/1000BaseTX
+Et7/3                           connected    1            full   auto 10/100/1000BaseTX
+SW1#show port-security
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+                (Count)       (Count)          (Count)
+---------------------------------------------------------------------------
+      Et0/1              1            1                  1         Shutdown
+---------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+SW1#show port-security interface Ethernet0/1
+Port Security              : Enabled
+Port Status                : Secure-shutdown
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 1
+Sticky MAC Addresses       : 0
+Last Source Address:Vlan   : 0242.d3f5.ed00:10
+Security Violation Count   : 1
+SW1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 200 bytes
+!
+interface Ethernet0/1
+ description PC1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security mac-address 0000.1111.2222
+ switchport port-security
+ spanning-tree portfast
+end
+
+----- PC1 console -----
+/ # ip addr show eth0
+357: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:d3:f5:ed:00 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.10.101/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:d3ff:fef5:ed00/64 scope link 
+       valid_lft forever preferred_lft forever
+
+======================================================================
+Remove the old address and restart the port
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/1
+SW1(config-if)#no switchport port-security mac-address 0000.1111.2222
+SW1(config-if)#shutdown
+SW1(config-if)#no shutdown
+SW1(config-if)#end
+
+[waited 45 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.367 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.004 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.756 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.054 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.756/2.295/3.367 ms
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 29 12:35:18.304: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+*Dec 29 12:35:18.496: %LINK-3-UPDOWN: Interface Ethernet0/1, changed state to up
+SW1#
+*Dec 29 12:35:19.497: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to up
+SW1#
+[end of what appeared by itself]
+SW1#show port-security interface Ethernet0/1
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 0
+Last Source Address:Vlan   : 0242.d3f5.ed00:10
+Security Violation Count   : 1

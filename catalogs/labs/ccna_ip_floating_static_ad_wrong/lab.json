@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_ip_floating_static_ad_wrong",
   "title": "CCNA IP Connectivity: Floating Static AD Wrong",
-  "topology": "ccna_two_router_lan",
+  "topology": "ccna_two_router_backup_link",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -10,12 +10,12 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "A backup static route is preferred when it should only be used as a floating route.",
+  "symptom": "R1 sends part of its traffic to the other office over the backup link. That link should only be used when the main link is down.",
   "faults": [
     {
       "device": "R1",
-      "fault": "A backup static route has default administrative distance.",
-      "fix": "Configure a higher administrative distance for the backup route."
+      "fault": "The backup static route on R1 has the default administrative distance of 1, the same as the main route, so R1 uses both.",
+      "fix": "Give the backup route through 10.12.13.2 a higher administrative distance, such as 10."
     }
   ],
   "verification": [
@@ -24,18 +24,18 @@
   ],
   "requirements": [],
   "hints": [
-    "R1 has two routes to the other office, a main one and a backup. The main one goes to R2 at 10.12.12.2. The backup should wait until that one fails.",
-    "On R1, run “show running-config | include ip route” and find both lines for 192.168.20.0. Compare them from start to end. Does anything tell R1 which one is the backup?",
-    "Each route has an administrative distance, and the lowest one wins. It’s 1 for a static route, unless there is a number at the end of the line. Which of the two should have the higher number?"
+    "Two links join R1 and R2. The main one uses the addresses 10.12.12.1 and 10.12.12.2, and the backup one 10.12.13.1 and 10.12.13.2. Find out which of them R1 uses to reach 192.168.20.0.",
+    "On R1, run “show ip route 192.168.20.0” and count the paths. Then run “show running-config | include ip route” on R1 and on R2. R2 uses its backup link correctly. What is different at the end of its lines?",
+    "Each route has an administrative distance, and the lowest one wins. It’s 1 for a static route, unless there is a number at the end of the line. Two routes with the same distance are used together. Which of the two should have the higher number?"
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "The relevant show commands match the intended state.",
-    "Endpoint reachability works where required."
+    "R1 reaches 192.168.20.0 only through 10.12.12.2 while the main link works.",
+    "The backup route is still configured, with a higher administrative distance.",
+    "PC1 and PC2 reach each other."
   ],
   "answer_key": {
-    "root_cause": "A backup static route has default administrative distance.",
-    "fix_summary": "Configure a higher administrative distance for the backup route.",
+    "root_cause": "The backup static route on R1 has the default administrative distance of 1, the same as the main route, so R1 uses both.",
+    "fix_summary": "Give the backup route through 10.12.13.2 a higher administrative distance, such as 10.",
     "verification": [
       "show ip route 192.168.20.0",
       "show running-config | include ip route"
@@ -87,7 +87,7 @@
   ],
   "learner": {
     "lesson": "how-routers-pick-a-route",
-    "title": "“Why is all our traffic on the slow link?”",
+    "title": "“Why does our traffic use the slow backup link?”",
     "topic": "Floating routes"
   }
 }

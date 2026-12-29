@@ -1,0 +1,19 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.10.1
+== Look at the port
+SW1> show interfaces status
+SW1> show port-security
+SW1> show port-security interface Ethernet0/1
+SW1> show running-config interface Ethernet0/1
+PC1> ip addr show eth0
+== Remove the old address and restart the port
+SW1> configure terminal
+SW1> interface Ethernet0/1
+SW1> no switchport port-security mac-address 0000.1111.2222
+SW1> shutdown
+SW1> no shutdown
+SW1> end
+wait 45
+== Prove that it's fixed
+PC1> ping -c 4 192.168.10.1
+SW1> show port-security interface Ethernet0/1

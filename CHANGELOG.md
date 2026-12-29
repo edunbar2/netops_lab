@@ -14,7 +14,7 @@ Before you upgrade:
 ### Check my work
 
 - “Check my work” on the lab page says what works, what doesn’t yet, and where to look. It never gives the fix, and any solution that works passes. The lab start page says whether a lab can check your work.
-- Automatic checks cover most of the CCNA Foundations path and most build labs, including the ASAv and TACACS+ ones.
+- Every build lab and every lab on the CCNA Foundations path, except its skill check lab, can check your work. That includes the ASAv and TACACS+ labs.
 - The Finish dialog ticks “I solved it” when the last check passed.
 - In labs with nothing to repair, “Check my work” asks a few questions instead.
 
@@ -42,6 +42,8 @@ Before you upgrade:
 - The floating static route lab has a real backup link.
 - The CCNA lab about a missing SSH domain name starts without a rejected command, and the CCNA services network has a working time server and the right log server address.
 - The lab PC now has Python, so the labs that run scripts or check JSON work.
+- On a busy server, a lab computer is no longer left without its network, and you are told if one is.
+- The VLAN trunk and native VLAN hardening lab uses IOL-L2 64 switches, so a switch no longer stops answering partway through.
 - Labs started at the same time no longer get the same IOL device numbers.
 
 ### For lab authors

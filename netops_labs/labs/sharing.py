@@ -1,8 +1,11 @@
 """Let commands that run at the same time, also on different computers, share one GNS3 server.
 
 The server is all they have in common, so each command says on its project that it is still there: it
-changes a project variable every few seconds. A project whose variable stops changing was left behind.
-The same variable says whether a lab is waiting for memory or has been allowed to start its devices.
+changes a sign on the project every few seconds. A project whose sign stops changing was left behind.
+The sign also says whether a lab is waiting for memory or has been allowed to start its devices.
+
+The sign is the address in the project's "supplier" field, which GNS3 only stores. It must not be a
+project variable: GNS3 2.2 removes and recreates every Docker device when the variables change.
 """
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ import requests
 from netops_labs.gns3.client import request_json
 from netops_labs.labs.progress import ProgressReporter
 
-VARIABLE = "netops_in_use"
+SIGN_PREFIX = "netops-in-use:"
 WAITING, STARTED = "waiting", "started"
 SECONDS_BETWEEN_SIGNS = 10
 # A project whose sign stays the same this long has nobody behind it any more.
@@ -34,10 +37,8 @@ class ServerFull(RuntimeError):
 
 def sign_of(project: Dict[str, Any]) -> Optional[str]:
     """Return what a command last said on this project, if one did."""
-    for variable in project.get("variables") or []:
-        if variable.get("name") == VARIABLE:
-            return str(variable.get("value"))
-    return None
+    address = str((project.get("supplier") or {}).get("url", ""))
+    return address[len(SIGN_PREFIX) :] if address.startswith(SIGN_PREFIX) else None
 
 
 class Sign:
@@ -59,7 +60,8 @@ class Sign:
             self._count += 1
             value = f"{self.state}:{self._count}"
             try:
-                body = {"variables": [{"name": VARIABLE, "value": value}]}
+                # GNS3 expects a logo too, when it tidies up a project.
+                body = {"supplier": {"logo": "", "url": SIGN_PREFIX + value}}
                 request_json("PUT", self.server_url, self.path, json=body)
             except (requests.RequestException, ValueError):
                 pass  # The next one may get through. A sign is not a reason to stop the work.

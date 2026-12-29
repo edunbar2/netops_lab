@@ -22,7 +22,7 @@ GIGABYTE = 1024**3
 
 
 def sign(state):
-    return {"variables": [{"name": sharing.VARIABLE, "value": state}]}
+    return {"supplier": {"logo": "", "url": sharing.SIGN_PREFIX + state}}
 
 
 class Clock:
@@ -123,7 +123,7 @@ class SharingTests(unittest.TestCase):
         self.assertEqual(left, ["NetOpsLabsTrial_recording_live"], printed.getvalue())
 
     def test_a_sign_changes_while_its_command_is_there(self):
-        project_id = self.project("mine")
+        project_id = self.project("mine", devices=2)
         with patch.object(sharing, "SECONDS_BETWEEN_SIGNS", 0.02):
             shown = sharing.Sign(self.server.url, project_id)
             seen = set()
@@ -133,6 +133,8 @@ class SharingTests(unittest.TestCase):
                 time.sleep(0.01)
             shown.stop()
         self.assertGreaterEqual(len(seen), 3)
+        # GNS3 would recreate the lab's Docker devices, and they would lose their addresses.
+        self.assertEqual(self.server.recreated, [])
 
     def test_two_commands_can_send_the_same_disk_at_once(self):
         def another_was_first(method, _server, path, **_kwargs):

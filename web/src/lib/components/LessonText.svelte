@@ -34,9 +34,26 @@
   div > :global(div + p) {
     margin-top: 16px;
   }
+  /* The JSON example in a lesson needs room above and below. */
+  div :global(pre) {
+    margin: 16px 0;
+  }
   div :global(ul) {
     display: grid;
     gap: 8px;
     padding-left: 22px;
+  }
+  /* Examples of what a device shows. They wrap, so that nothing is hidden in a narrow panel. */
+  div :global(pre) {
+    padding: 10px 12px;
+    border-left: 4px solid var(--line);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  div :global(pre + p),
+  div :global(pre + ul),
+  div :global(p + pre) {
+    margin-top: 10px;
   }
 </style>

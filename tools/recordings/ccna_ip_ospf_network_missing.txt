@@ -1,0 +1,23 @@
+# OSPF needs a moment after the lab is built.
+wait 40
+== See the problem for yourself
+PC1> ping -c 4 192.168.30.100
+== Look for neighbors
+R1> show ip ospf neighbor
+R2> show ip ospf neighbor
+== Find out what OSPF covers on R1
+R1> show ip interface brief
+R1> show ip protocols
+R1> show running-config | section router ospf
+R1> show ip ospf interface brief
+== Add the missing network
+R1> configure terminal
+R1> router ospf 1
+R1> network 10.0.12.0 0.0.0.3 area 0
+R1> end
+wait 60
+== Prove that it's fixed
+R1> show ip ospf interface brief
+R1> show ip ospf neighbor
+R1> show ip route ospf
+PC1> ping -c 4 192.168.30.100

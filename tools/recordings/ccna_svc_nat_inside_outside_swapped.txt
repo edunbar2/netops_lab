@@ -1,0 +1,25 @@
+== See the problem for yourself
+USER> ping -c 4 198.51.100.100
+USER> ping -c 4 192.168.50.1
+USER> ping -c 4 5.5.5.5
+== Check the edge router's own path
+EDGE> ping 198.51.100.100
+== Look at the NAT setup
+EDGE> show ip nat statistics
+EDGE> show running-config interface Ethernet0/0
+EDGE> show running-config interface Ethernet0/1
+== Swap the NAT roles back
+EDGE> configure terminal
+EDGE> interface Ethernet0/0
+EDGE> no ip nat outside
+EDGE> ip nat inside
+EDGE> exit
+EDGE> interface Ethernet0/1
+EDGE> no ip nat inside
+EDGE> ip nat outside
+EDGE> end
+wait 30
+== Prove that it's fixed
+USER> ping -c 4 198.51.100.100
+EDGE> show ip nat translations
+EDGE> show ip nat statistics

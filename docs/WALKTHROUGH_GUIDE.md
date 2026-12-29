@@ -50,6 +50,11 @@ row says what that lab is to explain.
 | `ccna_na_cdp_neighbor_discovery` | what CDP is; `show cdp neighbors` and its columns; `detail`; `show cdp`; `cdp run`; checking network documentation with CDP; `\|` and `include` |
 | `ccna_na_lldp_neighbor_discovery` | LLDP against CDP; `show lldp neighbors`; `lldp run` |
 | `ccna_na_portfast_missing` | spanning tree, briefly; the port states `BLK`, `LRN` and `FWD`; `shutdown` and `no shutdown`; PortFast and the `Edge` type |
+| `ccna_na_lacp_basic_mismatch` | EtherChannel and port-channels; LACP; `show etherchannel summary` and its flags; `channel-group` modes; `interface range` |
+| `ccna_na_intervlan_subinterface_missing` | trunks and 802.1Q tags; `show interfaces trunk`; router subinterfaces; `encapsulation dot1Q` |
+| `ccna_na_bpduguard_errdisable_easy` | `err-disabled`; `show interfaces status err-disabled`; BPDUs and BPDU Guard |
+| `ccna_na_native_vlan_easy` | the native VLAN; `no switchport trunk native vlan` |
+| `ccna_na_trunk_mode_missing` | access mode and trunk mode; `switchport trunk encapsulation`, `mode` and `allowed vlan` |
 | `ccna_na_voice_vlan_missing` | `show interfaces ... switchport`; voice VLANs; `switchport voice vlan` |
 | `ccna_ip_static_route_missing` | `ip route`; the `S` line and `[1/0]`; `!H` in `traceroute` |
 | `ccna_ip_default_route_missing` | “Gateway of last resort”; a default route on a router and `S*` |
@@ -76,7 +81,7 @@ row says what that lab is to explain.
 | `ccna_sec_extended_acl_wrong_direction_easy` | extended access lists; `in` and `out`; `show ip interface`; `ip access-group`; `nc -vz -w 3` |
 | `ccna_sec_standard_acl_wrong_source` | standard access lists and the unwritten deny |
 | `ccna_sec_dhcp_snooping_trust_easy` | DHCP snooping, trusted ports and the binding table |
-| `ccna_sec_port_security_shutdown_easy` | port security; `err-disabled`; `show port-security` |
+| `ccna_sec_port_security_shutdown_easy` | port security; `show port-security` |
 | `ccna_sec_dai_without_snooping` | ARP; Dynamic ARP Inspection; `ip arp inspection trust` |
 | `ccna_auto_ai_ml_ops_interpretation` | anomaly detection against fixed rules |
 

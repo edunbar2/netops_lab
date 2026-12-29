@@ -99,6 +99,9 @@ def template_score(key: str, template: dict) -> int:
         score += 3
     if key == "alpine" and ttype == "docker":
         score += 3
+    # Some labs run Python on the lab PC, so prefer an Alpine template that has it.
+    if key == "alpine" and score and "python" in f"{name} {template.get('image', '')}".lower():
+        score += 5
     if key == "vpcs" and ttype == "vpcs":
         score += 5
     return score

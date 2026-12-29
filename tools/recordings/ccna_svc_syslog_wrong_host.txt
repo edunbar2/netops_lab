@@ -1,0 +1,14 @@
+== See where EDGE sends its messages
+EDGE> show logging
+COLLECTOR> ip addr show eth0
+== Listen on the log server
+COLLECTOR> timeout 60 nc -u -l -p 514 > /tmp/syslog.txt &
+== Point EDGE at the log server
+EDGE> configure terminal
+EDGE> no logging host 192.168.50.200
+EDGE> logging host 192.168.51.200
+EDGE> end
+wait 65
+== Prove that it's fixed
+COLLECTOR> cat /tmp/syslog.txt
+EDGE> show logging

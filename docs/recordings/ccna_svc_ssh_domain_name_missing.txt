@@ -1,0 +1,127 @@
+ccna_svc_ssh_domain_name_missing
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_ssh_domain_name_missing_612735e1
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See that SSH is off
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip ssh
+SSH Disabled - version 2.0
+%Please create EC or RSA keys to enable SSH (and of atleast 2048 bits for SSH v2 in case of RSA).
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519,x509v3-ecdsa-sha2-nistp256,x509v3-ecdsa-sha2-nistp384,x509v3-ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,x509v3-rsa2048-sha256
+Hostkey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256
+Encryption Algorithms:chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-gcm,aes256-gcm,aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+KEX Algorithms:curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): NONE
+IOS Keys in SECSH format(ssh-ec, base64 encoded): NONE
+EDGE#show running-config | include hostname|domain name
+hostname EDGE
+
+======================================================================
+Try to make a key
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#crypto key generate rsa modulus 2048
+% Please define a domain-name first.
+EDGE(config)#end
+
+======================================================================
+Give the router a domain name
+======================================================================
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 29 12:29:27.501: %PARSER-5-HIDDEN: Warning!!! ' crypto key generate rsa modulus 2048' is a hidden command. Use of this command is not recommended/supported and will be removed in future.
+*Dec 29 12:29:28.462: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#ip domain name lab.local
+EDGE(config)#crypto key generate rsa modulus 2048
+The name for the keys will be: EDGE.lab.local
+
+% The key modulus size is 2048 bits
+% Generating 2048 bit RSA keys, keys will be non-exportable...
+[OK] (elapsed time was 1 seconds)
+[appeared by itself]
+*Dec 29 12:29:31.387: %PARSER-5-HIDDEN: Warning!!! ' crypto key generate rsa modulus 2048' is a hidden command. Use of this command is not recommended/supported and will be removed in future.
+EDGE(config)#
+[end of what appeared by itself]
+EDGE(config)#end
+*Dec 29 12:29:32.665: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named EDGE.lab.local has been generated or imported by crypto-engine
+*Dec 29 12:29:32.666: %SSH-5-ENABLED: SSH 2.0 has been enabled
+*Dec 29 12:29:33.172: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named EDGE.lab.local.server has been generated or imported by crypto-engine
+*Dec 29 12:29:33.662: %SYS-5-CONFIG_I: Configured from console by console
+
+[waited 20 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519,x509v3-ecdsa-sha2-nistp256,x509v3-ecdsa-sha2-nistp384,x509v3-ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,x509v3-rsa2048-sha256
+Hostkey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256
+Encryption Algorithms:chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-gcm,aes256-gcm,aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+KEX Algorithms:curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): EDGE.lab.local
+Modulus Size : 2048 bits
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCriTYQwDSdTJdL4Bgzh66QsXxrywdB3A2ZFJ38seaL
+vpG9jY3UebG3i5zntMPY4TEQaUQjJS/4EIZTbpEJ5glwp70PJ7uV2LNLiY5nKbZ/own/aIwwzbcZdT8O
+ZF0hQnVx7372apwAniYxtLT72+P194S9OLC68xd1I59hKtt65jJGkFgHOuO0Rl90klD/qn3CcdPR2UYf
+vXFfcIWrdyt6I4NiERAc59aICwcwVEpClTCXoIa2+UCxjK1+7sEwEKk3gwXZ/tR7sBcqrUHWcHQZoiev
+Bj5tX1w1cj5hKTKVZAX1/pYv8LsyiUsjNFQetIXf67fOHSFYHEVwMS2EPUzX                    
+IOS Keys in SECSH format(ssh-ec, base64 encoded): NONE
+EDGE#show crypto key mypubkey rsa
+% Key pair was generated at: 12:29:32 UTC Dec 29 2026
+Key name: EDGE.lab.local
+Key type: RSA KEYS      2048 bits
+ Storage Device: not specified
+ Usage: General Purpose Key
+ Key is not exportable. Redundancy enabled.
+ Key Data:
+  30820122 300D0609 2A864886 F70D0101 01050003 82010F00 3082010A 02820101 
+  00AB8936 10C0349D 4C974BE0 183387AE 90B17C6B CB0741DC 0D99149D FCB1E68B 
+  BE91BD8D 8DD479B1 B78B9CE7 B4C3D8E1 31106944 23252FF8 1086536E 9109E609 
+  70A7BD0F 27BB95D8 B34B898E 6729B67F A309FF68 8C30CDB7 19753F0E 645D2142 
+  7571EF7E F66A9C00 9E2631B4 B4FBDBE3 F5F784BD 38B0BAF3 1775239F 612ADB7A 
+  E6324690 58073AE3 B4465F74 9250FFAA 7DC271D3 D1D9461F BD715F70 85AB772B 
+  7A238362 11101CE7 D6880B07 30544A42 953097A0 86B6F940 B18CAD7E EEC13010 
+  A9378305 D9FED47B B0172AAD 41D67074 19A227AF 063E6D5F 5C35723E 61293295 
+  6405F5FE 962FF0BB 32894B23 34541EB4 85DFEBB7 CE1D2158 1C457031 2D843D4C 
+  D7020301 0001
+% Key pair was generated at: 12:29:33 UTC Dec 29 2026
+Key name: EDGE.lab.local.server
+Key type: RSA KEYS      2176 bits
+Temporary key
+ Usage: Encryption Key
+ Key is not exportable.
+ Key Data:
+  30820132 300D0609 2A864886 F70D0101 01050003 82011F00 3082011A 02820111 
+  00BA0245 620A4865 8716B684 0B43F901 437DD814 7054338B FD17AB4F 568A659E 
+  C190C092 9626A2D5 C68CF99A 13CB6330 F04C0822 96F4AC43 4E647BDB AA958977 
+  15D7FB56 4C985DAB 760D2598 EF252964 9E8B4A30 16906222 053738E0 CC7A2958 
+  B49091F8 D859E6E0 5F7613CA F01E07D0 AD1732FC 2629375F 3EF1B65C A097F40A 
+  B9966013 1D915452 0C888F64 360B94B2 F874F06E 8B88F506 C23941AF 83DA6F8C 
+  0CA37DB4 F2DDED4B 59EBC412 ABB69403 B23665AC 5A2BDAE7 21298B73 FAB26298 
+  9E2B51D6 147341D4 174369B8 0E37C1F2 C6FC6D9C 4E3998D1 B055B14F 7C5BE551 
+  0A24010E 4CECB4B1 80E092D0 B05635EA 18111744 DB976462 D8AF6D26 8D7C4551 
+  12288903 72FD10FF 1C94BA68 08CAC363 EB020301 0001

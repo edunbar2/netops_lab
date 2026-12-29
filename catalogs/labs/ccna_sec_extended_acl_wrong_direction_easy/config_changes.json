@@ -6,5 +6,13 @@
       "path": "vars.extra_config",
       "value": "ip access-list extended USER_FILTER\n deny tcp any any eq 23\n permit ip any any\ninterface Ethernet0/0\n ip access-group USER_FILTER out"
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip access-list extended USER_FILTER\n deny tcp any any eq 23\n permit ip any any\ninterface Ethernet0/0\n ip access-group USER_FILTER in"
+    }
   ]
 }

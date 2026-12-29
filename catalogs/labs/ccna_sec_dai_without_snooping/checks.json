@@ -1,0 +1,47 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config | include arp inspection",
+      "shows": "ip arp inspection vlan 10",
+      "lacks": "filter"
+    }
+  ],
+  "checks": [
+    {
+      "title": "SW1 still inspects VLAN 10",
+      "device": "SW1",
+      "command": "show ip arp inspection",
+      "shows": "^\\s*10\\s+Enabled\\s+Active",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.102",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "arp access-list STATIC-HOSTS",
+        "permit ip host 192.168.10.1 mac any",
+        "permit ip host 192.168.10.101 mac any",
+        "permit ip host 192.168.10.102 mac any",
+        "exit",
+        "ip arp inspection filter STATIC-HOSTS vlan 10",
+        "end"
+      ]
+    }
+  ]
+}

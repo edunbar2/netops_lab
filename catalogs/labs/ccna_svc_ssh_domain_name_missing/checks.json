@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show ip ssh",
+      "shows": "SSH Disabled"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER reaches EDGE",
+      "device": "USER",
+      "command": "ping -c 4 192.168.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "SSH is on",
+      "device": "EDGE",
+      "command": "show ip ssh",
+      "shows": "SSH Enabled"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "ip domain name lab.local",
+        "crypto key generate rsa modulus 2048",
+        "end"
+      ]
+    }
+  ]
+}

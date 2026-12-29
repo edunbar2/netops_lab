@@ -1,0 +1,48 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "PC2",
+      "command": "ip addr show eth0",
+      "shows": "inet 192\\.168\\.20\\.100/16"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC2 reaches its gateway",
+      "device": "PC2",
+      "command": "ping -c 4 192.168.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.20.100",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "PC2 reaches PC1",
+      "device": "PC2",
+      "command": "ping -c 4 192.168.10.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "PC2",
+      "commands": [
+        "ip addr del 192.168.20.100/16 dev eth0",
+        "ip addr add 192.168.20.100/24 dev eth0",
+        "ip route replace default via 192.168.20.1"
+      ]
+    }
+  ]
+}

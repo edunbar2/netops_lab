@@ -10,12 +10,12 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "The edge router is configured for NTP but points to the wrong server address.",
+  "symptom": "The clock of EDGE is not synchronized, so the times in its logs are wrong. EDGE should get the time from the provider’s router, ISP.",
   "faults": [
     {
       "device": "EDGE",
       "fault": "NTP server is configured as 203.0.113.99 instead of 203.0.113.1.",
-      "fix": "Configure the correct NTP server."
+      "fix": "Replace the NTP server with 203.0.113.1, and wait until EDGE has synchronized."
     }
   ],
   "verification": [
@@ -26,17 +26,16 @@
   "requirements": [],
   "hints": [
     "The router gets its time from another device on the network. Find out which one it asks, and whether it gets an answer.",
-    "On EDGE, run “show ntp associations”. The address column shows who it asks. Look at “reach”: 0 means that no answer ever came. Then ping that address.",
-    "The provider’s router is meant to give the time. EDGE also sends its internet traffic to that router. Run “show ip route” and read the line “Gateway of last resort”. Is that the address that EDGE asks for the time?"
+    "On EDGE, run “show ntp associations”. The address column shows who it asks. Look at “reach”: 0 means that no usable answer ever came. Then ping that address.",
+    "The provider’s router is meant to give the time. EDGE also sends its internet traffic to that router. Run “show ip route” and read the line “Gateway of last resort”. Is that the address that EDGE asks for the time? Be patient after the change: a time server needs about 15 minutes after its start before others trust it. A star in front of the address means that EDGE uses it."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "The relevant show commands match the intended state.",
-    "Endpoint reachability works where required."
+    "EDGE asks 203.0.113.1 for the time.",
+    "About 15 to 20 minutes after the start of the lab, “show ntp associations” marks 203.0.113.1 with a star."
   ],
   "answer_key": {
     "root_cause": "NTP server is configured as 203.0.113.99 instead of 203.0.113.1.",
-    "fix_summary": "Configure the correct NTP server.",
+    "fix_summary": "Replace the NTP server with 203.0.113.1, and wait until EDGE has synchronized.",
     "verification": [
       "show ntp associations",
       "show ntp status",

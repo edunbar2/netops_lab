@@ -1,0 +1,17 @@
+== See the problem for yourself
+USER> ping -c 4 198.51.100.100
+== Find how far you get
+USER> ping -c 4 192.168.50.1
+== Look at the edge router's routes
+EDGE> show ip route
+EDGE> show running-config | include ip route
+EDGE> ping 203.0.113.1
+EDGE> ping 198.51.100.100
+== Add the default route
+EDGE> configure terminal
+EDGE> ip route 0.0.0.0 0.0.0.0 203.0.113.1
+EDGE> end
+EDGE> show ip route
+== Prove that it's fixed
+EDGE> ping 198.51.100.100
+USER> ping -c 4 198.51.100.100

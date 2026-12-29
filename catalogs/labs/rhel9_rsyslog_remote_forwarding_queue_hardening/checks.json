@@ -1,0 +1,65 @@
+{
+  "settle_seconds": 15,
+  "fault": [
+    {
+      "device": "RHEL9_SRV",
+      "command": "ls /etc/rsyslog.d/50-lab-forward.conf || echo no-forward-conf",
+      "shows": "^no-forward-conf$"
+    },
+    {
+      "device": "RHEL9_SRV",
+      "command": "sudo grep -rc omfwd /etc/rsyslog.d || echo no-forward-conf",
+      "shows": "^no-forward-conf$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "rsyslog is running",
+      "device": "RHEL9_SRV",
+      "command": "systemctl is-active rsyslog",
+      "shows": "^active$",
+      "passes_at_start": true
+    },
+    {
+      "title": "The rsyslog configuration loads cleanly",
+      "device": "RHEL9_SRV",
+      "command": "sudo rsyslogd -N1",
+      "shows": "End of config validation run",
+      "passes_at_start": true
+    },
+    {
+      "title": "A test message is logged",
+      "device": "RHEL9_SRV",
+      "command": "logger -p local0.notice check-probe && echo logged",
+      "shows": "^logged$",
+      "passes_at_start": true
+    },
+    {
+      "title": "The server forwards local messages to the collector",
+      "device": "RHEL9_SRV",
+      "command": "sudo grep -c omfwd /etc/rsyslog.d/50-lab-forward.conf",
+      "shows": "^[1-9]"
+    },
+    {
+      "title": "The forwarding queue is kept on disk when rsyslog stops",
+      "device": "RHEL9_SRV",
+      "command": "sudo grep -q 'queue.filename=\"lab_forward\"' /etc/rsyslog.d/50-lab-forward.conf && sudo grep -q 'queue.saveOnShutdown=\"on\"' /etc/rsyslog.d/50-lab-forward.conf && echo queue-stored",
+      "shows": "^queue-stored$"
+    },
+    {
+      "title": "The forwarding action keeps retrying instead of giving up",
+      "device": "RHEL9_SRV",
+      "command": "sudo grep -q 'action.resumeRetryCount=\"-1\"' /etc/rsyslog.d/50-lab-forward.conf && echo retries-forever",
+      "shows": "^retries-forever$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "RHEL9_SRV",
+      "commands": [
+        "sudo tee /etc/rsyslog.d/50-lab-forward.conf >/dev/null <<'EOF'\nlocal0.notice;authpriv.warning action(type=\"omfwd\" target=\"10.150.50.50\" port=\"514\" protocol=\"tcp\"\n  queue.type=\"LinkedList\" queue.filename=\"lab_forward\" queue.maxDiskSpace=\"100m\" queue.saveOnShutdown=\"on\"\n  action.resumeRetryCount=\"-1\" action.resumeInterval=\"10\")\nEOF",
+        "sudo rsyslogd -N1 && sudo systemctl restart rsyslog"
+      ]
+    }
+  ]
+}

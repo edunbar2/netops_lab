@@ -1,6 +1,6 @@
 # Lab checks
 
-A lab with a `checks.json` can be tested automatically on a real GNS3 server. The same file is meant for "Check My Work" on the learning site in 0.5.1, so the checks are written once.
+A lab with a `checks.json` can be tested automatically on a real GNS3 server. The learning site uses the same file for [Check my work](LEARNING_SITE.md#check-my-work), so the checks are written once.
 
 ## Write the checks
 
@@ -38,12 +38,13 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 | `fault` | Proves that the starting lab has the intended fault. It may look at the configuration |
 | `checks` | What works in the solved lab. Each one fails at the start, unless it says `passes_at_start` |
 | `solution` | Commands, typed exactly as they stand |
-| `settle_seconds` | How long the network needs after a start or a change. Default: 60 |
+| `settle_seconds` | How long the network needs after a start or a change. Default: 60. The learning site says "not yet" instead of "wrong" for three times as long |
 | `shows`, `lacks` | Regular expressions that the device's answer must match, or must not match |
 
 - **Check the outcome, not the configuration.** A ping or a route lets every valid solution pass.
 - **Add checks with `passes_at_start`.** They prove that the rest of the lab works. Without them, a lab that is completely broken would look like one with a good fault.
 - **Learners will read the titles.** Say what works, such as "PC1 reaches PC2", and never what to change. The site must not send anything else from this file to the browser before the lab is finished.
+- **Follow the traffic.** List the checks from the PC outwards: its gateway first, then what lies behind. The first one that fails tells the learner where to begin.
 - **Order counts** when one check depends on the traffic of another.
 - A variant needs its own file, such as `checks_iosv.json`, because its port names can differ.
 - Checks can ask Cisco IOS devices and Linux computers. ASAv and NX-OS are not supported yet.

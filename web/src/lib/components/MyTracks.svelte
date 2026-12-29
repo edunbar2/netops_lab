@@ -1,5 +1,7 @@
 <script lang="ts">
   import { itemAddress, useTrack, type MyTrack, type Session } from '#lib/api.ts';
+  import PathBar from '#lib/components/PathBar.svelte';
+  import { countDone, goTo, pathIsDone, timeLeft, whySuggested } from '#lib/progress.ts';
 
   let { tracks, sessions }: { tracks: MyTrack[]; sessions: Session[] } = $props();
 
@@ -12,28 +14,49 @@
       {const session = $derived(runningIn(track))}
       <li style:--color={track.color}>
         <h2><a href="/tracks/{track.id}">{track.name}</a></h2>
-        <div
-          class="progress"
-          role="img"
-          aria-label="{track.labs_done} of {track.lab_count} labs done"
-          style:--done="{(100 * track.labs_done) / Math.max(track.lab_count, 1)}%"
-        ></div>
-        <p class="count">{track.labs_done} of {track.lab_count} labs done</p>
+        <PathBar {track} />
+        <p class="count">{countDone(track)}, {timeLeft(track)}</p>
         <dl>
-          {#if track.last}
+          {#if track.last && track.last.id !== (session?.lab.id ?? track.next?.id)}
             <dt>Left off at</dt>
             <dd>{track.last.title}</dd>
           {/if}
-          <dt>{track.next ? 'Next' : 'Status'}</dt>
-          <dd>{track.next ? track.next.title : 'Everything in this path is done'}</dd>
+          {#if session}
+            <dt>Still running</dt>
+            <dd>{session.lab.title}</dd>
+          {:else if track.next}
+            <dt>Suggested next</dt>
+            <dd>
+              {track.next.title}
+              <span class="why">{whySuggested(track.next)} About {track.next.minutes} minutes.</span>
+            </dd>
+          {:else}
+            <dt>Status</dt>
+            <dd>You’ve done everything in this track</dd>
+          {/if}
+          {#if pathIsDone(track) && track.leads_to.length}
+            <dt>Tracks to take after this one</dt>
+            {#each track.leads_to as after (after.id)}<dd><a href="/tracks/{after.id}">{after.name}</a></dd>{/each}
+          {/if}
         </dl>
+        <details>
+          <summary>Progress in each module</summary>
+          <ol>
+            {#each track.module_progress as module (module.title)}
+              <li>
+                <span>{module.title}</span>
+                <span class="count">{module.done === module.count ? 'Done' : `${module.done} of ${module.count}`}</span>
+              </li>
+            {/each}
+          </ol>
+        </details>
         {#if session}
           <a class="button primary" href={session.status === 'ready' ? `/sessions/${session.id}` : `/labs/${session.lab.id}`}>
             Resume lab
           </a>
         {:else if track.next}
           <a class="button primary" href={itemAddress(track.next)} onclick={() => useTrack(track.id)}>
-            {track.next.kind === 'lab' ? 'Go to the lab' : 'Read the lesson'}
+            {goTo(track.next)}
           </a>
         {:else}
           <a class="button" href="/tracks/{track.id}">Look back over it</a>
@@ -49,7 +72,7 @@
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
   }
-  li {
+  ul > li {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -68,11 +91,6 @@
   h2 a:hover {
     text-decoration: underline;
   }
-  .progress {
-    height: 10px;
-    border-radius: 5px;
-    background: linear-gradient(90deg, var(--cable) var(--done), var(--line) var(--done));
-  }
   .count,
   dt {
     color: var(--muted);
@@ -86,6 +104,33 @@
   }
   dd {
     margin: 0;
+  }
+  .why {
+    display: block;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  summary {
+    min-height: 32px;
+    color: var(--muted);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  ol {
+    display: grid;
+    gap: 6px;
+    margin: 4px 0 6px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+  ol li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  ol .count {
+    white-space: nowrap;
   }
   .button {
     align-self: flex-start;

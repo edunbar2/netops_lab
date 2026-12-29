@@ -14,6 +14,7 @@ from support.simulated_devices import Device, SimulatedConsole
 
 from netops_labs.catalog.checks_file import ChecksError, parse_checks
 from netops_labs.catalog.loader import load_catalog
+from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.catalog.storage import CatalogError, read_catalog
 from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer, answer_to
 from netops_labs.gns3.client import create_project
@@ -283,8 +284,11 @@ class AffectedLabsTests(unittest.TestCase):
         self.assertEqual(self.affected(f"catalogs/labs/{LAB}/variant_iosv.json"), ([], [f"{LAB}_iosv"]))
 
     def test_a_lab_without_checks_is_reported(self):
-        file = "catalogs/labs/ccna_na_access_vlan_wrong/config_changes.json"
-        self.assertEqual(self.affected(file), ([], ["ccna_na_access_vlan_wrong"]))
+        labs = self.catalog["scenarios"]
+        unchecked = next(
+            name for name, lab in labs.items() if not is_legacy_scenario(name, lab) and "automatic_checks" not in lab
+        )
+        self.assertEqual(self.affected(f"catalogs/labs/{unchecked}/lab.json"), ([], [unchecked]))
 
     def test_a_topology_affects_the_labs_on_it(self):
         self.assertEqual(

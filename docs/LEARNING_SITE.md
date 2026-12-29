@@ -6,6 +6,14 @@ Six tracks have a path: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troub
 
 A learner can join several tracks under **My tracks** and leave them again. Starting a lab or finishing a lesson joins its track too. **My tracks** in the header shows where each one stands. The home page leads with the track used last, lists only the three used last, and a lab that is in two tracks counts as done in both. Leaving a track keeps the progress.
 
+Each track shows how much of every module is done, the time left, and a **suggested next** lab or lesson with the reason for it. The suggestion goes on from what the learner did last:
+
+- A lab that was finished without being solved is suggested again, until they work on something else. The track page keeps listing it under **Not solved yet**.
+- Otherwise it is the next item in the path that isn't done. What was skipped earlier is suggested once the end of the path is reached.
+- After the path come its extra practice and the tracks it leads to.
+
+A lab that is removed before its devices are ready doesn't count as tried. The rules are in `_suggest` in `netops_labs/learning/student_view.py`, and the sentences are in `web/src/lib/progress.ts`.
+
 ## Start it
 
 You need Python 3.10 or later, Node.js 22 or later, and a GNS3 2.2 server.
@@ -84,6 +92,17 @@ npm run build && npm test               # The whole path in a browser.
 ## Search for a lab
 
 The header of every page has a search box, which opens `/search?q=…`. The page lists the labs whose title, ticket, topic or tags start with every word you typed, and can be narrowed by difficulty, kind and “Guided steps only”. The words and the filters are in the address, so a reload or Back shows the same list again. A result holds only what the site already shows; the topic, the tags, the ticket, the hints and the steps are left out by `netops_labs/learning/student_view.py`, not by the page. `GET /api/search` returns that list.
+
+## Check my work
+
+**Check my work** on the lab page asks the devices whether the lab is solved. It uses the lab's [`checks.json`](LAB_CHECKS.md), so only labs with that file can be checked. The others say so before and after they start.
+
+- **The result** lists the titles of the checks, in the order of the file, with what works and what doesn't. A different solution that works also passes, because nothing but the checks decides.
+- **The hint** appears only after a check fails. The site then compares the devices with what the lab builder makes for the start and for the finished lab, and with what they showed when the lab was ready. It names an area, such as how SW1 puts its ports into VLANs. Checking again without getting further says a little more, up to the lab's own second and third hints. A mistake that the learner has added gets its own hint, which says that something there has changed. If a device could not be read, for example because it waits at `--More--`, the hint says which one and what to do about it.
+- **Time to settle:** after a change, a failed check is asked again for up to `settle_seconds`, at most a minute. If nothing is left to repair and the network has had less than three times `settle_seconds`, the result is "not yet" instead of a failure.
+- **The consoles are shared.** A device has only one console, so the site types there while the learner's screen stays as it is. It types only at a prompt. A half-typed command is taken off the line and put back, the configuration mode stays, and what the learner types meanwhile arrives after the answer. If a program is running or a login is open, the result says so and nothing is typed. The commands do stay in the device's own command history.
+
+The words for the areas are in `netops_labs/learning/diagnosis.py`, the check itself is in `netops_labs/web/work_checks.py`, and asking a console is `DeviceConsole.ask` in `netops_labs/web/consoles.py`. Only titles, results and the hint reach the browser. Firewalls (ASAv) and NX-OS switches can't be asked yet.
 
 ## Start a lab or a device over
 

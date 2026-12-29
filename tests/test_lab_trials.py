@@ -216,6 +216,15 @@ class LabTrialTests(unittest.TestCase):
                 confirm_fault(ScriptedConsoles(scripted_devices(self.catalog, LAB)), checks)
             sleep.assert_called_once_with(waited)
 
+    def test_a_full_wait_waits_all_of_the_settle_time(self):
+        checks = {**self.catalog["scenarios"][LAB]["automatic_checks"], "settle_seconds": 360}
+        with patch("netops_labs.labs.trial.time.sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            confirm_fault(ScriptedConsoles(scripted_devices(self.catalog, LAB)), checks, full_wait=True)
+        sleep.assert_called_once_with(360)
+        with patch("netops_labs.labs.trial._wait_for_all") as wait_for_all:
+            confirm_solution(None, {"settle_seconds": 360, "checks": []}, full_wait=True)
+        self.assertEqual(wait_for_all.call_args.args[2], 3 * 360)
+
     def test_a_shorter_wait_does_not_take_time_from_the_solution(self):
         with patch("netops_labs.labs.trial._wait_for_all") as wait_for_all:
             confirm_solution(None, {"settle_seconds": 360, "checks": []})

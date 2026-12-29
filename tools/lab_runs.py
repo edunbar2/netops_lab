@@ -117,6 +117,7 @@ def try_one(
     resolve_node_actions(args)
     # A lab waits with starting its devices until the server has the memory for them.
     args.memory_limit = options.memory_limit
+    args.full_wait = getattr(options, "full_wait", False)
     template_environment = create_template_environment(resolve_template_dirs(args, catalog))
     started = time.monotonic()
     result = {"lab": lab_id, "passed": False, "tested": True, "problem": ""}
@@ -337,5 +338,10 @@ def add_shared_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--memory-limit", type=int, default=80, help="Don't start above this percentage. Default: 80.")
     parser.add_argument(
         "--at-once", type=_number_of_labs, default=1, help="How many labs to try side by side. Default: 1."
+    )
+    parser.add_argument(
+        "--full-wait",
+        action="store_true",
+        help="Wait all of each lab's settle_seconds before confirming its fault. Slower. Use before a release.",
     )
     parser.add_argument("--out", type=Path, default=Path("generated_labs"), help="Folder for the labs' files.")

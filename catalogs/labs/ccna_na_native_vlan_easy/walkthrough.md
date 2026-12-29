@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Ask MGMT_PC to ping its gateway, the router address it uses to leave its own network. A ping without answers takes a few seconds to time out, so wait until the prompt comes back before you go on.
+Ask MGMT_PC to ping its gateway (`192.168.99.1`). A ping with no replies takes about 13 seconds to finish, so wait until the prompt returns.
 
 On MGMT_PC:
 
@@ -12,7 +12,14 @@ ping -c 4 192.168.99.1
 
 ### What you should see
 
-100% packet loss. Nothing answered.
+```text
+PING 192.168.99.1 (192.168.99.1): 56 data bytes
+
+--- 192.168.99.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+```
+
+(`ping` and `-c` are explained in “I can print, but no websites open”.) All four messages are lost (`100% packet loss`).
 
 ### Why this matters
 
@@ -20,9 +27,7 @@ Always repeat the failure before you fix it. Later, the same test proves that yo
 
 ## Test a PC that works
 
-MGMT_PC is in VLAN 99 and USER_PC is in VLAN 10. A VLAN is a separate network inside the same switch. Devices in different VLANs can’t talk to each other directly, even when plugged into the same switch.
-
-USER_PC uses the same switch, the same cable to the router and the same router.
+MGMT_PC is in VLAN `99` and USER_PC is in VLAN `10`. (VLANs are explained in the lesson “What a VLAN does”.) USER_PC uses the same switch, the same cable to R1, and the same router.
 
 On USER_PC:
 
@@ -32,15 +37,27 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-Four replies and 0% packet loss.
+```text
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.642 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.149 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.383 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.104 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.104/1.569/2.642 ms
+```
+
+All four replies return with `0% packet loss`.
 
 ### Why this matters
 
-One working PC rules out a lot. The switch, the router, and the cable between them all work. So look for something that MGMT_PC doesn’t share with USER_PC: its own port, or the way VLAN 99 is handled.
+One working PC rules out a lot. SW1, R1, and the cable between them all work, so look for something different about VLAN `99`: MGMT_PC’s own port, or how the trunk treats VLAN `99`.
 
 ## Check the ports on the switch
 
-List the first four ports on SW1. The part after “|” keeps only the lines you need. Don’t put spaces around the second “|”. The Name column says what each port connects to.
+List the first four ports on SW1.
 
 On SW1:
 
@@ -50,15 +67,25 @@ show interfaces status | include Port|Et0/
 
 ### What you should see
 
-MGMT_PC is on Et0/2, short for Ethernet0/2, in VLAN 99, which is right. Et0/0 goes to R1 and says “trunk”.
+Leaving out `Type` (`10/100/1000BaseTX`) and extra spaces so it fits:
+
+```text
+Port   Name         Status     Vlan   Duplex Speed
+Et0/0  trunk to R1  connected  trunk  full   auto
+Et0/1  USER_PC      connected  10     full   auto
+Et0/2  MGMT_PC      connected  99     full   auto
+Et0/3  unused       disabled   1      full   auto
+```
+
+(`show interfaces status | include Port|Et0/` is explained in “My PC is plugged in, but nothing loads”.) `Et0/2` (`MGMT_PC`) is in VLAN `99`, and `Et0/0` (to R1) says `trunk`.
 
 ### Why this matters
 
-A trunk is a link that carries several VLANs over one cable. MGMT_PC’s own port is fine, so the next place to look is the trunk. You know that it works for VLAN 10, but a trunk can treat one VLAN differently from the others.
+MGMT_PC’s own port is right, so check the trunk next. You know it works for VLAN `10`, but a trunk can treat one VLAN differently from the others.
 
 ## Look at the trunk
 
-Ask the switch how its trunk is set up.
+Check SW1’s trunk settings, especially the `Native vlan` column.
 
 On SW1:
 
@@ -66,17 +93,41 @@ On SW1:
 show interfaces trunk
 ```
 
+### How it works
+
+(Trunks, 802.1Q tags, and `show interfaces trunk` are explained in “I can’t reach the management tools”.)
+
+- On an 802.1Q trunk, one VLAN is the exception to tagging: the **native VLAN** travels across the cable **without** a VLAN tag.
+- By default, the native VLAN is `1`.
+- Both ends of a trunk must agree on the native VLAN. If one end sends a VLAN untagged and the other expects a tag for it, traffic for that VLAN drops.
+
 ### What you should see
 
-In the first lines, Et0/0 is trunking and its “Native vlan” is 99. The usual value is 1.
+Leaving out extra spaces in the first block so it fits:
+
+```text
+Port   Mode  Encapsulation  Status    Native vlan
+Et0/0  on    802.1q         trunking  99
+
+Port   Vlans allowed on trunk
+Et0/0  10,20,99
+
+Port   Vlans allowed and active in management domain
+Et0/0  10,20,99
+
+Port   Vlans in spanning tree forwarding state and not pruned
+Et0/0  10,20,99
+```
+
+`Et0/0` is trunking with VLANs `10,20,99` allowed, active, and forwarding, but `Native vlan` is `99` instead of `1`.
 
 ### Why this matters
 
-On a trunk, the switch adds a small label to the traffic. That label is called a tag, and it holds the VLAN number. The other end reads it to know which VLAN the traffic belongs to. One VLAN is the exception: the native VLAN travels without a tag. Here, that’s VLAN 99.
+Because the native VLAN is `99`, SW1 sends VLAN `99` traffic to R1 without a tag. Check whether R1 expects a tag.
 
 ## See what the router expects
 
-R1 splits its port into one part for each VLAN. The part for VLAN 99 is called Ethernet0/0.99. Look at its settings.
+Read the running settings of R1’s subinterface for VLAN `99` (`Ethernet0/0.99`).
 
 On R1:
 
@@ -86,15 +137,25 @@ show running-config interface Ethernet0/0.99
 
 ### What you should see
 
-The line “encapsulation dot1Q 99”. It means: this part takes the traffic that is tagged 99.
+(`show running-config interface` is explained in “Since I moved desks, nothing works”, and `encapsulation dot1Q` in “I can’t reach the management tools”.) Leaving out the header lines and `!`:
+
+```text
+interface Ethernet0/0.99
+ description VLAN 99 management
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+end
+```
+
+`encapsulation dot1Q 99` tells R1 to accept VLAN `99` only with tag `99`.
 
 ### Why this matters
 
-Now you have the cause. SW1 sends VLAN 99 without a tag, but R1 only accepts it with one. Both ends of a trunk must agree on the native VLAN.
+Now you have the cause. SW1 sends VLAN `99` without a tag, while R1 expects it tagged `99`.
 
 ## Undo the change on the trunk
 
-Choose the port to R1 and remove the native VLAN setting. A command with “no” in front removes a setting, and the switch goes back to its default. For the native VLAN, that’s 1.
+Remove the native VLAN override on `Ethernet0/0` so SW1 returns to the default (`1`).
 
 On SW1:
 
@@ -105,17 +166,29 @@ no switchport trunk native vlan
 end
 ```
 
+### How it works
+
+(Configuration levels, `no`, and `end` are explained in “I can’t reach the shared folder on the other side”.)
+
+- `no switchport trunk native vlan` clears the custom native VLAN setting and restores the default native VLAN (`1`).
+
 ### What you should see
 
-The prompt changes to SW1(config-if)# while you are on the port, then returns to SW1#. A line that starts with %SYS-5-CONFIG_I only says that someone changed the configuration. You can ignore it.
+```text
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/0
+SW1(config-if)#no switchport trunk native vlan
+SW1(config-if)#end
+```
 
 ### Why this matters
 
-You could also change R1 to match. But SW1 is what was changed last night, and everything worked before that, so undoing it is the safer choice.
+You could also change R1 to match. Because SW1 was changed last night and worked before that, undoing the change on SW1 is the safer choice.
 
 ## Check the trunk again
 
-Use the same command as before.
+Wait about 40 seconds, then check `show interfaces trunk` again.
 
 On SW1:
 
@@ -125,15 +198,31 @@ show interfaces trunk
 
 ### What you should see
 
-The native VLAN of Et0/0 is 1 again. VLAN 99 is now sent with a tag, like VLANs 10 and 20.
+During the wait, `%SYS-5-CONFIG_I` appears on its own. Leaving out extra spaces in the first block so it fits:
+
+```text
+Port   Mode  Encapsulation  Status    Native vlan
+Et0/0  on    802.1q         trunking  1
+
+Port   Vlans allowed on trunk
+Et0/0  10,20,99
+
+Port   Vlans allowed and active in management domain
+Et0/0  10,20,99
+
+Port   Vlans in spanning tree forwarding state and not pruned
+Et0/0  10,20,99
+```
+
+`Native vlan` on `Et0/0` is back to `1`, so VLAN `99` is sent tagged again like VLANs `10` and `20`.
 
 ### Why this matters
 
-Check the change itself before you test the PCs. If the ping still fails, you know that the native VLAN is right and that you should look somewhere else.
+Check the change itself before testing the PCs. If the ping still fails, you know the native VLAN is right and can look elsewhere.
 
 ## Prove that it’s fixed
 
-Test the PC that was broken, then the one that worked all along.
+Test MGMT_PC first, then USER_PC to be sure you didn’t break the working VLAN.
 
 On MGMT_PC:
 
@@ -149,8 +238,36 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-Four replies and 0% packet loss on both PCs.
+From MGMT_PC:
+
+```text
+PING 192.168.99.1 (192.168.99.1): 56 data bytes
+64 bytes from 192.168.99.1: seq=0 ttl=255 time=2.194 ms
+64 bytes from 192.168.99.1: seq=1 ttl=255 time=1.674 ms
+64 bytes from 192.168.99.1: seq=2 ttl=255 time=1.699 ms
+64 bytes from 192.168.99.1: seq=3 ttl=255 time=1.608 ms
+
+--- 192.168.99.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.608/1.793/2.194 ms
+```
+
+From USER_PC:
+
+```text
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.780 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.284 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.314 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.352 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.284/1.432/1.780 ms
+```
+
+Both PCs get four replies and `0% packet loss`.
 
 ### Why this matters
 
-Your change was on a cable that both PCs share. Testing USER_PC too shows that you didn’t break anything.
+Your change was on a cable both PCs share. Testing USER_PC too confirms you fixed VLAN `99` without breaking VLAN `10`.

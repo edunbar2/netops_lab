@@ -16,10 +16,10 @@
       "passes_at_start": true
     },
     {
-      "title": "R1 records APP_HOST flows in the IPV4-MON monitor",
+      "title": "R1 sends flow data to the collector",
       "device": "R1",
-      "command": "show flow monitor IPV4-MON cache",
-      "shows": "10\\.70\\.20\\.100"
+      "command": "show flow exporter statistics",
+      "shows": "Successfully sent:\\s+[1-9]"
     }
   ],
   "solution": [

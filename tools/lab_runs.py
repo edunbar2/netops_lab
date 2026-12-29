@@ -77,6 +77,12 @@ def check_server(server_url: str, memory_limit: int) -> None:
             raise CannotTry(f"The GNS3 server uses {used:.0f}% of its memory. The limit is {memory_limit}%.")
 
 
+def slowness(catalog: Dict[str, Any], lab_id: str) -> Tuple[int, int]:
+    """Return a guess that is higher for a lab that takes longer: how long its network settles, then its size."""
+    lab = catalog["scenarios"][lab_id]
+    return lab["automatic_checks"]["settle_seconds"], len(catalog["topologies"][lab["topology"]]["nodes"])
+
+
 def memory_for(catalog: Dict[str, Any], lab_id: str) -> int:
     """Return how many bytes the devices of a lab can use."""
     topology = catalog["topologies"][catalog["scenarios"][lab_id]["topology"]]

@@ -25,6 +25,8 @@ STARTING = "starting and configuring the devices"
 REMOVING = "removing the lab"
 # The network may need longer than usual, but not forever.
 PATIENCE = 3
+# The longest a lab is left alone, to see that its fault is not only the network still starting.
+LONGEST_QUIET_WAIT = 30
 
 
 class TrialFailed(Exception):
@@ -82,7 +84,7 @@ def confirm_fault(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
     patience = checks["settle_seconds"] * PATIENCE
     _wait_for_all(consoles, checks["fault"] + working, patience, "The lab does not start as described")
     # In a network that is still starting, everything fails. That would look like a fault that works.
-    time.sleep(checks["settle_seconds"])
+    time.sleep(_quiet_wait(checks))
     faults, answers = [], []
     for answer in ask_all(consoles, checks["fault"] + checks["checks"]):
         (answers if "title" in answer.proof else faults).append(answer)
@@ -108,8 +110,13 @@ def apply_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
 
 
 def confirm_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
-    patience = checks["settle_seconds"] * PATIENCE
+    # What the quiet wait was cut short by is waited here instead, if the lab needs it.
+    patience = checks["settle_seconds"] * PATIENCE + checks["settle_seconds"] - _quiet_wait(checks)
     _wait_for_all(consoles, checks["checks"], patience, "The solution does not solve the lab")
+
+
+def _quiet_wait(checks: Dict[str, Any]) -> int:
+    return min(checks["settle_seconds"], LONGEST_QUIET_WAIT)
 
 
 class _TrialProgress(SharedProgress):

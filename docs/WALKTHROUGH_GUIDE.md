@@ -49,6 +49,14 @@ row says what that lab is to explain.
 | `ccna_na_portfast_missing` | spanning tree, briefly; the port states `BLK`, `LRN` and `FWD`; `shutdown` and `no shutdown`; PortFast and the `Edge` type |
 | `ccna_ip_static_route_missing` | `ip route`; the `S` line and `[1/0]`; `!H` in `traceroute` |
 | `ccna_ip_default_route_missing` | “Gateway of last resort”; a default route on a router and `S*` |
+| `ccna_svc_ssh_transport_missing` | VTY lines; `show ip ssh`; `\| section`; `line vty 0 4`; `transport input ssh` |
+| `ccna_svc_nat_inside_outside_swapped` | NAT, briefly; `ip nat inside` and `outside`; `show ip nat statistics` and `translations`; `exit` |
+| `ccna_svc_pat_overload_missing` | NAT pools; `overload` (PAT); `clear ip nat translation *` |
+| `ccna_svc_snmp_community_mismatch` | what SNMP is for; community strings; `show snmp community` |
+| `ccna_sec_enable_secret_missing` | privilege levels; `show privilege`; `enable secret` and hashing |
+| `ccna_sec_local_user_missing` | local users; `username ... privilege 15 secret`; `login local` |
+| `ccna_sec_vty_telnet_enabled` | why Telnet is unsafe and SSH is not |
+| `ccna_sec_unused_ports_not_shutdown` | why unused ports are a risk |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

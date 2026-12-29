@@ -70,7 +70,7 @@
   {:else}
     <div>
       <h2>You’ve got it</h2>
-      <p class="muted">This lesson has no lab.{next ? ' The next item puts it to use.' : ''}</p>
+      <p class="muted">This lesson has no lab.{next?.reason === 'next' && next.kind === 'lab' ? ' The next item puts it to use.' : ''}</p>
     </div>
     {#if next}
       <div class="next">

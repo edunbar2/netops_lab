@@ -7,7 +7,7 @@ here pass anything on to the site, so that Challenge mode never gives the answer
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.asa import is_asa
@@ -84,13 +84,11 @@ class StudentView:
         self.viewed = ""
 
     def _find_places(self) -> Dict[tuple, List[Dict[str, Any]]]:
-        """Work out where each lesson and lab sits in the tracks, and what comes after it."""
+        """Work out where each lesson and lab sits in the tracks."""
         places: Dict[tuple, List[Dict[str, Any]]] = {}
         for track_id, track in self.catalog["tracks"].items():
-            items = self._path(track)
-            for index, (kind, item_id, module_title) in enumerate(items):
-                following = items[index + 1][:2] if index + 1 < len(items) else None
-                place = {"track": track_id, "track_name": track["name"], "module": module_title, "next": following}
+            for kind, item_id, module_title in self._path(track):
+                place = {"track": track_id, "track_name": track["name"], "module": module_title}
                 places.setdefault((kind, item_id), []).append(place)
         return places
 
@@ -120,10 +118,7 @@ class StudentView:
         place = self._choose_place(kind, item_id, self.store.my_tracks())
         if not place:
             return None
-        following = self._item(*place["next"]) if place["next"] else None
-        if following and self._hides_topics(place["track"]) and place["next"][1] not in self.store.completed_labs():
-            following["topic"] = ""
-        return {**place, "next": following}
+        return {**place, "next": self._suggest(place["track"], after=(kind, item_id))}
 
     def _hides_topics(self, track_id: str) -> bool:
         """Some tracks name a lab's topic only once it is finished, because it gives the cause away."""
@@ -150,6 +145,90 @@ class StudentView:
             "minutes": lab["estimated_minutes"],
             "guided": bool(lab.get("walkthrough_steps")),
         }
+
+    # ---------- Progress ----------
+
+    def _done(self) -> Set[tuple]:
+        """Return the solved labs and finished lessons, as (kind, id)."""
+        labs = {("lab", lab_id) for lab_id in self.store.completed_labs()}
+        return labs | {("lesson", lesson_id) for lesson_id in self.store.finished_lessons()}
+
+    def _item_in(self, track_id: str, entry: tuple, done: Set[tuple]) -> Dict[str, Any]:
+        """Describe something on a track, without its topic where that would give the cause away."""
+        item = self._item(*entry)
+        if self._hides_topics(track_id) and entry not in done:
+            item["topic"] = ""
+        return item
+
+    def _last_used(self, track_id: str) -> Optional[tuple]:
+        """Return what the learner did last on this path, as (kind, id)."""
+        activity = self.store.activity()
+        path = [entry[:2] for entry in self._path(self.catalog["tracks"][track_id])]
+        used = [(activity[entry], index, entry) for index, entry in enumerate(path) if entry in activity]
+        return max(used)[2] if used else None
+
+    def _suggest(self, track_id: str, after: Optional[tuple] = None) -> Optional[Dict[str, Any]]:
+        """Suggest what to do next on a track, and say why. Nothing is left when it returns None.
+
+        It goes on from what the learner did last, so skipping something does not hold them back. An
+        unsolved lab is suggested again until they work on something else. What was skipped comes at the
+        end of the path, and extra practice after that. With `after`, it goes on from that item instead,
+        and never suggests the item itself.
+
+        `reason` is "start", "next", "retry", "skipped" or "extra".
+        """
+        track = self.catalog["tracks"][track_id]
+        path = self._path(track)
+        done = self._done()
+        order = [entry[:2] for entry in path]
+        last = after or self._last_used(track_id)
+        start = order.index(last) if last in order else 0
+        left = [entry for entry in path[start:] + path[:start] if entry[:2] not in done and entry[:2] != after]
+        if left:
+            *entry, module = left[0]
+            entry = tuple(entry)
+            if entry[0] == "lab" and entry[1] in self.store.tried_labs():
+                reason = "retry"
+            elif not last:
+                reason = "start"
+            else:
+                reason = "next" if order.index(entry) >= start else "skipped"
+        else:
+            extra = [("lab", lab_id) for lab_id in track.get("extra_practice", []) if ("lab", lab_id) not in done]
+            if not extra:
+                return None
+            entry, module, reason = extra[0], "", "extra"
+        return {**self._item_in(track_id, entry, done), "module": module, "reason": reason}
+
+    def _progress(self, track_id: str) -> Dict[str, Any]:
+        """Say how far the learner is on a path, as a whole and for each module."""
+        track = self.catalog["tracks"][track_id]
+        path = self._path(track)
+        done = self._done()
+        lessons = {entry[:2] for entry in path if entry[0] == "lesson"}
+        return {
+            "lesson_count": len(lessons),
+            "lessons_done": len(lessons & done),
+            "minutes_left": sum(self._item(*entry[:2])["minutes"] for entry in path if entry[:2] not in done),
+            "module_progress": [
+                {
+                    "title": module["title"],
+                    "count": len(module["items"]),
+                    "done": sum(entry in done for item in module["items"] for entry in item.items()),
+                }
+                for module in track.get("modules", [])
+            ],
+            "next": self._suggest(track_id),
+        }
+
+    def _following_tracks(self, track_id: str) -> List[Dict[str, str]]:
+        """List the tracks with a path that this one prepares for."""
+        tracks = self.catalog["tracks"]
+        return [
+            {"id": next_id, "name": tracks[next_id]["name"]}
+            for next_id in tracks[track_id].get("leads_to", [])
+            if self.has_path(next_id)
+        ]
 
     # ---------- Tracks and lessons ----------
 
@@ -178,21 +257,21 @@ class StudentView:
 
     def track(self, track_id: str) -> Dict[str, Any]:
         track = self.catalog["tracks"][track_id]
-        done = {"lab": self.store.completed_labs(), "lesson": self.store.finished_lessons()}
-        hidden = self._hides_topics(track_id)
+        done = self._done()
+        tried = self.store.tried_labs()
 
         def entry(kind: str, item_id: str) -> Dict[str, Any]:
-            item = {**self._item(kind, item_id), "done": item_id in done[kind]}
-            if hidden and not item["done"]:
-                item["topic"] = ""
-            return item
+            return {
+                **self._item_in(track_id, (kind, item_id), done),
+                "done": (kind, item_id) in done,
+                "tried": kind == "lab" and item_id in tried,
+            }
 
         return {
             **self._track_summary(track_id),
+            **self._progress(track_id),
             "introduction": track.get("introduction") or track["summary"],
-            "leads_to": [
-                {"id": next_id, "name": self.catalog["tracks"][next_id]["name"]} for next_id in track["leads_to"]
-            ],
+            "leads_to": self._following_tracks(track_id),
             "modules": [
                 {
                     "title": module["title"],
@@ -208,32 +287,21 @@ class StudentView:
 
     def my_tracks(self) -> List[Dict[str, Any]]:
         """Describe each joined track, with where the learner left off. The one used last comes first."""
-        done = {("lab", lab_id) for lab_id in self.store.completed_labs()}
-        done |= {("lesson", lesson_id) for lesson_id in self.store.finished_lessons()}
-        activity = self.store.activity()
+        done = self._done()
         running = self.store.current_sessions()
         found = []
         for track_id in self.store.my_tracks():
             # A track can be renamed or lose its path while it is joined.
-            path = self._path(self.catalog["tracks"].get(track_id, {}))
-            if not path:
+            if track_id not in self.catalog["tracks"] or not self.has_path(track_id):
                 continue
-            following = next((entry for entry in path if entry[:2] not in done), None)
-            used = [entry for entry in path if entry[:2] in activity]
-            last = max(used, key=lambda entry: activity[entry[:2]], default=None)
-            labs = {item_id for kind, item_id, _module in path if kind == "lab"}
-            upcoming = self._item(*following[:2]) if following else None
-            latest = self._item(*last[:2]) if last else None
-            if self._hides_topics(track_id):
-                for item in (upcoming, latest):
-                    if item and (item["kind"], item["id"]) not in done:
-                        item["topic"] = ""
+            last = self._last_used(track_id)
+            labs = {item_id for kind, item_id, _module in self._path(self.catalog["tracks"][track_id]) if kind == "lab"}
             found.append(
                 {
                     **self._track_summary(track_id),
-                    "next": upcoming,
-                    "module": following[2] if following else "",
-                    "last": latest,
+                    **self._progress(track_id),
+                    "leads_to": self._following_tracks(track_id),
+                    "last": self._item_in(track_id, last, done) if last else None,
                     "running": [session["id"] for session in running if session["lab_id"] in labs],
                 }
             )

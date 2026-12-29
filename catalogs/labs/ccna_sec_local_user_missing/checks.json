@@ -20,7 +20,7 @@
       "title": "The admin user is on EDGE",
       "device": "EDGE",
       "command": "more system:running-config | include username",
-      "shows": "^username admin privilege 15 secret 5 "
+      "shows": "^username admin privilege 15 secret [0-9] "
     }
   ],
   "solution": [

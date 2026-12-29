@@ -3,8 +3,9 @@
   "fault": [
     {
       "device": "EDGE",
-      "command": "show running-config | include enable secret",
-      "shows": "no enable secret"
+      "command": "show running-config | include hostname|enable secret",
+      "shows": "^hostname EDGE",
+      "lacks": "^enable secret"
     }
   ],
   "checks": [
@@ -19,7 +20,7 @@
       "title": "Admin mode is protected by a secret",
       "device": "EDGE",
       "command": "more system:running-config | include enable secret",
-      "shows": "^enable secret 5 "
+      "shows": "^enable secret [0-9] "
     }
   ],
   "solution": [

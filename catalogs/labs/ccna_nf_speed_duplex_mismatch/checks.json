@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config interface Gi0/1",
+      "shows": "duplex half"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1's switch link operates normally",
+      "device": "SW1",
+      "command": "show interfaces status",
+      "shows": "^Gi0/1\\s+PC1\\s+connected\\s+10\\s+a-full\\s+auto\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/1",
+        "no speed",
+        "no duplex",
+        "negotiation auto",
+        "end"
+      ]
+    }
+  ]
+}

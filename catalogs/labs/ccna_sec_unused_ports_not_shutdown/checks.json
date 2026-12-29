@@ -1,0 +1,45 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show running-config interface Ethernet0/3",
+      "lacks": "^ shutdown$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC2 reaches its gateway",
+      "device": "PC2",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The unused port on SW1 is disabled",
+      "device": "SW1",
+      "command": "show interfaces status",
+      "shows": "^Et0/3 +unused +disabled"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/3",
+        "no switchport access vlan 10",
+        "no switchport mode access",
+        "shutdown",
+        "end"
+      ]
+    }
+  ]
+}

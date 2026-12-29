@@ -16,6 +16,7 @@ The folder has one directory per lab, so a lab can be added or edited on its own
     labs/<lab>/walkthrough_<name>.md  the steps for that variant, because its port names can differ
     labs/<lab>/checks.json          how to find out whether the lab is solved, see checks_file.py
     labs/<lab>/checks_<name>.json   the same for that variant
+    labs/<lab>/questions.md         questions for a lab with nothing to configure, see questions_file.py
 
 `read_catalog` joins these into one dictionary. It still reads a catalog kept in a single JSON file.
 """
@@ -28,6 +29,7 @@ from typing import Any, Callable, Dict
 
 from netops_labs.catalog.checks_file import ChecksError, parse_checks
 from netops_labs.catalog.lesson_file import LessonError, parse_lesson
+from netops_labs.catalog.questions_file import parse_lab_questions
 from netops_labs.catalog.skill_check_file import parse_skill_check
 from netops_labs.catalog.walkthrough_file import WalkthroughError, parse_walkthrough
 
@@ -35,6 +37,7 @@ SHARED_FILE = "catalog.json"
 DEVICE_TEMPLATES_FILE = "device_templates.json"
 LAB_FILE = "lab.json"
 CONFIG_CHANGES_FILE = "config_changes.json"
+QUESTIONS_FILE = "questions.md"
 VARIANT_PREFIX = "variant_"
 
 # Up to 4.0 the whole catalog was one file with this name, and saved settings may still point to it.
@@ -130,7 +133,17 @@ def _with_own_files(lab: Dict[str, Any], folder: Path, variant: str = "") -> Dic
         **lab,
         **_read_walkthrough(folder / walkthrough_file(variant)),
         **_read_checks(folder / checks_file(variant)),
+        **_read_questions(folder / QUESTIONS_FILE),
     }
+
+
+def _read_questions(file: Path) -> Dict[str, Any]:
+    if not file.exists():
+        return {}
+    try:
+        return {"questions": parse_lab_questions(file.read_text(encoding="utf-8"))}
+    except LessonError as exc:
+        raise CatalogError(f"{file}: {exc}") from exc
 
 
 def _read_checks(file: Path) -> Dict[str, Any]:

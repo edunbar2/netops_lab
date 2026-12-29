@@ -1,0 +1,105 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_ABR",
+      "command": "show running-config | include hostname|router ospf",
+      "lacks": "router ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The area 10 PC reaches its gateway",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The backbone router reaches the area 10 router",
+      "device": "R1_ABR",
+      "command": "ping 10.0.13.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The area 10 PC reaches the server",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.20.20.101",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "The backbone learns the area 10 networks as one summary",
+      "device": "R2_AREA0",
+      "command": "show ip route ospf",
+      "shows": "^O IA +10\\.10\\.0\\.0/16 ",
+      "lacks": "10\\.10\\.10\\.0/24"
+    },
+    {
+      "title": "The area 10 router learns the server network and not the filtered loopback",
+      "device": "R3_AREA10",
+      "command": "show ip route ospf",
+      "shows": "^O IA +10\\.20\\.20\\.0/24 ",
+      "lacks": "10\\.255\\.4\\.4"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_ABR",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 1.1.1.1",
+        "interface Ethernet0/0",
+        "ip ospf 10 area 0",
+        "interface Lo0",
+        "ip ospf 10 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "R1_ABR",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "ip ospf 10 area 10",
+        "end"
+      ]
+    },
+    {
+      "device": "R3_AREA10",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 3.3.3.3",
+        "interface Ethernet0/0",
+        "ip ospf 10 area 10",
+        "interface Ethernet0/1",
+        "ip ospf 10 area 10",
+        "interface Lo0",
+        "ip ospf 10 area 10",
+        "end"
+      ]
+    },
+    {
+      "device": "R1_ABR",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "area 10 range 10.10.0.0 255.255.0.0",
+        "end"
+      ]
+    },
+    {
+      "device": "R1_ABR",
+      "commands": [
+        "configure terminal",
+        "ip prefix-list INTO_AREA10 seq 5 deny 10.255.4.4/32",
+        "ip prefix-list INTO_AREA10 seq 10 permit 0.0.0.0/0 le 32",
+        "router ospf 10",
+        "area 10 filter-list prefix INTO_AREA10 in",
+        "end"
+      ]
+    }
+  ]
+}

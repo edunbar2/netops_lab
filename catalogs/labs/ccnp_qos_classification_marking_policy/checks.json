@@ -1,0 +1,81 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Ethernet0/0",
+      "lacks": "service-policy"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 reaches 10.100.12.2",
+      "device": "DIST1",
+      "command": "ping 10.100.12.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 matches voice traffic in the WAN-EDGE-OUT policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "Class-map: VOICE \\(match-any\\)\\s+[1-9]\\d* packets"
+    },
+    {
+      "title": "DIST1 matches critical data traffic in the WAN-EDGE-OUT policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "Class-map: CRITICAL-DATA \\(match-any\\)\\s+[1-9]\\d* packets"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "ip access-list extended VOICE-TRAFFIC",
+        "permit udp any any range 16384 32767",
+        "ip access-list extended CRITICAL-TRAFFIC",
+        "permit tcp any any eq 443",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "class-map match-any VOICE",
+        "match access-group name VOICE-TRAFFIC",
+        "class-map match-any CRITICAL-DATA",
+        "match access-group name CRITICAL-TRAFFIC",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "policy-map WAN-EDGE-OUT",
+        "class VOICE",
+        "priority percent 20",
+        "set dscp ef",
+        "class CRITICAL-DATA",
+        "bandwidth percent 30",
+        "set dscp af31",
+        "class class-default",
+        "fair-queue",
+        "set dscp default",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "service-policy output WAN-EDGE-OUT",
+        "end"
+      ]
+    }
+  ]
+}

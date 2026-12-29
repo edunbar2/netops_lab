@@ -1,0 +1,140 @@
+ccna_ip_default_route_missing
+Recorded 2026-12-28 from commit 8650157
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_ip_default_route_missing_1feb6f36
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find how far you get
+======================================================================
+
+----- USER console -----
+/ # ping -c 4 192.168.50.1
+PING 192.168.50.1 (192.168.50.1): 56 data bytes
+64 bytes from 192.168.50.1: seq=0 ttl=255 time=1.445 ms
+64 bytes from 192.168.50.1: seq=1 ttl=255 time=1.501 ms
+64 bytes from 192.168.50.1: seq=2 ttl=255 time=1.401 ms
+64 bytes from 192.168.50.1: seq=3 ttl=255 time=1.471 ms
+
+--- 192.168.50.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.401/1.454/1.501 ms
+
+======================================================================
+Look at the edge router's routes
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      5.0.0.0/32 is subnetted, 1 subnets
+C        5.5.5.5 is directly connected, Loopback0
+      192.168.50.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.50.0/24 is directly connected, Ethernet0/0
+L        192.168.50.1/32 is directly connected, Ethernet0/0
+      192.168.51.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.51.0/24 is directly connected, Ethernet0/2
+L        192.168.51.1/32 is directly connected, Ethernet0/2
+      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C        203.0.113.0/30 is directly connected, Ethernet0/1
+L        203.0.113.2/32 is directly connected, Ethernet0/1
+EDGE#show running-config | include ip route
+EDGE#ping 203.0.113.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+EDGE#ping 198.51.100.100
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.100, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Add the default route
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#ip route 0.0.0.0 0.0.0.0 203.0.113.1
+EDGE(config)#end
+EDGE#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 203.0.113.1
+      5.0.0.0/32 is subnetted, 1 subnets
+C        5.5.5.5 is directly connected, Loopback0
+      192.168.50.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.50.0/24 is directly connected, Ethernet0/0
+L        192.168.50.1/32 is directly connected, Ethernet0/0
+      192.168.51.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.51.0/24 is directly connected, Ethernet0/2
+L        192.168.51.1/32 is directly connected, Ethernet0/2
+      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C        203.0.113.0/30 is directly connected, Ethernet0/1
+L        203.0.113.2/32 is directly connected, Ethernet0/1
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE console -----
+EDGE#ping 198.51.100.100
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.100, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+*Dec 29 01:20:48.430: %SYS-5-CONFIG_I: Configured from console by console
+
+----- USER console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.366 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.252 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.170 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.606 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.170/2.348/2.606 ms

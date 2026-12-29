@@ -1,0 +1,13 @@
+ccna_auto_ai_ml_ops_interpretation
+Recorded 2026-12-29 from commit a5d185c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_auto_ai_ml_ops_interpretation_35544edb
+Devices: R1 is iol3, AUTO_WS is alpine
+
+======================================================================
+Read the task note
+======================================================================
+
+----- AUTO_WS console -----
+/ # cat /root/ccna/api/rest_task.txt
+A platform learns normal interface utilization and flags unusual traffic spikes. Proposed label: static route selection. Identify the correct operations concept.

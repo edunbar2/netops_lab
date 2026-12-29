@@ -25,7 +25,8 @@ of the lab works, and that a solution breaks nothing.
 
 `shows` and `lacks` are regular expressions, matched against what the device answers to the command.
 
-Only the titles may ever reach a learner who has not finished. The rest gives the answer away.
+Only the titles may ever reach a learner who has not finished. The rest gives the answer away. The hints of
+"Check my work" come from netops_labs/learning/diagnosis.py, which does not read this file.
 """
 
 from __future__ import annotations
@@ -57,6 +58,17 @@ def parse_checks(data: Dict[str, Any]) -> Dict[str, Any]:
     if all(check["passes_at_start"] for check in parsed["checks"]):
         raise ChecksError("at least one check has to fail on the starting lab")
     return parsed
+
+
+def is_shown(proof: Dict[str, Any], answer: str) -> bool:
+    """Return whether a device's answer is what the proof or check asks for."""
+    # Silence proves nothing, also not that something is missing.
+    found = bool(answer.strip())
+    if "shows" in proof:
+        found = found and bool(re.search(proof["shows"], answer, re.MULTILINE))
+    if "lacks" in proof:
+        found = found and not re.search(proof["lacks"], answer, re.MULTILINE)
+    return found
 
 
 def _entries(data: Dict[str, Any], field: str) -> List[tuple]:

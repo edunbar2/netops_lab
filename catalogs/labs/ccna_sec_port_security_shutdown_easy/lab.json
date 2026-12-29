@@ -31,9 +31,8 @@
     "Port security only lets known MAC addresses use a port. Compare the address saved on the port with the address of the PC that is plugged in. A port that a violation has shut down stays off after you correct the settings, until you turn it off and on again."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "The port to PC1 works, and PC1 reaches 192.168.10.1.",
+    "Port security is still on, with one allowed device."
   ],
   "answer_key": {
     "root_cause": "The port to PC1 only allows one MAC address, and the one saved there belongs to another computer.",

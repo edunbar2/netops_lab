@@ -26,6 +26,17 @@ nmcli connection show VLAN60
 ip -d link show type vlan
 ```
 
+### Commands to enter
+
+The first line stores the name of the parent interface, so that you don’t have to type it.
+
+On RHEL9_SRV:
+
+```
+PARENT=$(nmcli -g connection.interface-name connection show LAB-RHEL9_SRV)
+sudo nmcli connection add type vlan con-name VLAN60 ifname "$PARENT.60" dev "$PARENT" id 60 ipv4.method manual ipv4.addresses 10.150.60.20/24 ipv4.never-default yes
+```
+
 ### What you should see
 
 The interface exists with VLAN ID 60.
@@ -38,6 +49,16 @@ On RHEL9_SRV:
 
 ```
 ping -c 3 10.150.60.1
+```
+
+### Commands to enter
+
+Saved settings reach the interface when the profile is brought up.
+
+On RHEL9_SRV:
+
+```
+sudo nmcli connection up VLAN60
 ```
 
 ### What you should see
@@ -53,6 +74,18 @@ On RHEL9_SRV:
 ```
 nmcli connection show VLAN70
 ip route
+```
+
+### Commands to enter
+
+The route is saved in the profile, so it comes back with the connection.
+
+On RHEL9_SRV:
+
+```
+PARENT=$(nmcli -g connection.interface-name connection show LAB-RHEL9_SRV)
+sudo nmcli connection add type vlan con-name VLAN70 ifname "$PARENT.70" dev "$PARENT" id 70 ipv4.method manual ipv4.addresses 10.150.70.20/24 ipv4.never-default yes ipv4.routes "10.150.170.0/24 10.150.70.1"
+sudo nmcli connection up VLAN70
 ```
 
 ### What you should see

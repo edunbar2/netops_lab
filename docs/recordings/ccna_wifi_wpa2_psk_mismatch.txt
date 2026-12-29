@@ -1,0 +1,22 @@
+ccna_wifi_wpa2_psk_mismatch
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_wifi_wpa2_psk_mismatch_29f0884b
+Devices: ANALYST_WS is alpine
+
+======================================================================
+Read the WLAN notes
+======================================================================
+
+----- ANALYST_WS console -----
+/ # cat /root/ccna/api/wireless_notes.txt
+CorpWiFi requirement: WPA2-PSK with AES. Proposed config: WPA/WEP mixed mode with a different PSK.
+
+======================================================================
+Check the other notes
+======================================================================
+
+----- ANALYST_WS console -----
+/ # python3 /root/ccna/scripts/read_inventory.py
+/bin/sh: python3: not found
+[problem] ANALYST_WS did not understand `python3 /root/ccna/scripts/read_inventory.py`

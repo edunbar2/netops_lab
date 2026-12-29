@@ -1,0 +1,17 @@
+== See the problem for yourself
+USER> ping -c 4 198.51.100.100
+== Look at the translations
+EDGE> show ip nat translations
+EDGE> show access-lists
+USER> ip addr show eth0
+== Permit the right network
+EDGE> configure terminal
+EDGE> ip access-list standard NAT_INSIDE
+EDGE> no permit 192.168.60.0 0.0.0.255
+EDGE> permit 192.168.50.0 0.0.0.255
+EDGE> end
+wait 10
+== Prove that it's fixed
+USER> ping -c 4 198.51.100.100
+EDGE> show ip nat translations
+EDGE> show access-lists

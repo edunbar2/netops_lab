@@ -1,0 +1,20 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.10.1
+== Look at ARP inspection
+SW1> show ip arp inspection
+SW1> show ip dhcp snooping binding
+SW1> show running-config | include arp inspection|dhcp snooping
+== Trust the ports with fixed addresses
+SW1> configure terminal
+SW1> interface Gi0/0
+SW1> ip arp inspection trust
+SW1> interface Gi0/1
+SW1> ip arp inspection trust
+SW1> interface Gi0/2
+SW1> ip arp inspection trust
+SW1> end
+wait 10
+== Prove that it's fixed
+PC1> ping -c 4 192.168.10.1
+PC1> ping -c 4 192.168.10.102
+SW1> show ip arp inspection

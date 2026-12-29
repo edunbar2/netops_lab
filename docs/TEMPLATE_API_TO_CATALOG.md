@@ -28,18 +28,18 @@ The GNS3 `/v2/templates` endpoint returns much larger objects. Only a small subs
 Linux/macOS:
 
 ```bash
-curl http://gns3.dunbar.home/v2/templates > gns3-templates.json
+curl http://gns3.example:3080/v2/templates > gns3-templates.json
 ```
 
 Windows PowerShell:
 
 ```powershell
-Invoke-RestMethod http://gns3.dunbar.home/v2/templates |
+Invoke-RestMethod http://gns3.example:3080/v2/templates |
     ConvertTo-Json -Depth 20 |
     Out-File .\gns3-templates.json -Encoding utf8
 ```
 
-Change the URL if your GNS3 server is not `http://gns3.dunbar.home`.
+Change the URL if your GNS3 server is not `http://gns3.example:3080`.
 
 ## Required fields
 

@@ -1,0 +1,198 @@
+ccna_svc_syslog_wrong_host
+Recorded 2026-12-29 from commit 34caeb3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_svc_syslog_wrong_host_13b89d45
+Devices: EDGE is iol3, ISP is iol3, USER is alpine, COLLECTOR is alpine, INTERNET is alpine
+
+======================================================================
+See where EDGE sends its messages
+======================================================================
+
+----- EDGE console -----
+EDGE#show logging
+Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 157 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 158 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+    Trap logging: level informational, 161 message lines logged
+        Logging to 192.168.50.200  (udp port 514, audit disabled,
+              link up),
+              16 message lines logged, 
+              0 message lines rate-limited, 
+              0 message lines dropped-by-MD, 
+              xml disabled, sequence number disabled
+              filtering disabled
+        Logging Source-Interface:       VRF Name:
+
+Log Buffer (4096 bytes):
+12:28:06.749: %LINK-5-CHANGED: Interface Ethernet5/2, changed state to administratively down
+*Dec 29 12:28:06.750: %LINK-5-CHANGED: Interface Ethernet5/3, changed state to administratively down
+*Dec 29 12:28:06.753: %LINK-5-CHANGED: Interface Ethernet6/0, changed state to administratively down
+*Dec 29 12:28:06.753: %LINK-5-CHANGED: Interface Ethernet6/1, changed state to administratively down
+*Dec 29 12:28:06.755: %LINK-5-CHANGED: Interface Ethernet6/2, changed state to administratively down
+*Dec 29 12:28:06.757: %LINK-5-CHANGED: Interface Ethernet6/3, changed state to administratively down
+*Dec 29 12:28:06.758: %LINK-5-CHANGED: Interface Ethernet7/0, changed state to administratively down
+*Dec 29 12:28:06.759: %LINK-5-CHANGED: Interface Ethernet7/1, changed state to administratively down
+*Dec 29 12:28:06.761: %LINK-5-CHANGED: Interface Ethernet7/2, changed state to administratively down
+*Dec 29 12:28:06.762: %LINK-5-CHANGED: Interface Ethernet7/3, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/0, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/1, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/2, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/3, changed state to administratively down
+*Dec 29 12:28:06.766: %LINK-5-CHANGED: Interface Serial9/0, changed state to administratively down
+*Dec 29 12:28:06.766: %LINK-5-CHANGED: Interface Serial9/1, changed state to administratively down
+*Dec 29 12:28:06.767: %LINK-5-CHANGED: Interface Serial9/2, changed state to administratively down
+*Dec 29 12:28:06.767: %LINK-5-CHANGED: Interface Serial9/3, changed state to administratively down
+*Dec 29 12:28:10.147: %PNP-6-PNP_GOOD_UDI_UPDATE: Good UDI [PID:Unix,VID:,SN:2048007] identified via (platform-registry)
+*Dec 29 12:28:10.147: %PNP-6-PNP_CDP_UPDATE: Device UDI [PID:Unix,VID:,SN:2048007] identified for CDP
+*Dec 29 12:28:10.148: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Startup Config Present)
+*Dec 29 12:28:11.770: %AAA-6-USERNAME_CONFIGURATION: user with username: admin configured
+*Dec 29 12:28:11.920: %AAA-6-USER_PRIVILEGE_UPDATE: username: admin privilege updated with priv-15
+*Dec 29 12:28:13.267: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Dec 29 12:28:13.964: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.50.200 port 0 CLI Request Triggered
+*Dec 29 12:28:13.964: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.50.200 port 514 started - CLI initiated
+*Dec 29 12:28:14.241: %PARSER-5-HIDDEN: Warning!!! ' crypto key generate rsa modulus 2048' is a hidden command. Use of this command is not recommended/supported and will be removed in future.
+*Dec 29 12:28:14.534: %LINK-3-UPDOWN: Interface Ethernet0/0, changed state to up
+*Dec 29 12:28:14.714: %LINK-3-UPDOWN: Interface Ethernet0/1, changed state to up
+*Dec 29 12:28:14.879: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named EDGE.lab.local has been generated or imported by crypto-engine
+*Dec 29 12:28:14.880: %SSH-5-ENABLED: SSH 2.0 has been enabled
+*Dec 29 12:28:14.902: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 29 12:28:15.206: %LINK-3-UPDOWN: Interface Ethernet0/2, changed state to up
+*Dec 29 12:28:15.503: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named EDGE.lab.local.server has been generated or imported by crypto-engine
+*Dec 29 12:28:15.534: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up
+*Dec 29 12:28:15.767: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to up
+*Dec 29 12:28:16.207: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to up
+*Dec 29 12:28:23.813: %PKI-6-SUDI_INFO: PKI: platform doesn't support sudi certificate
+*Dec 29 12:28:23.813: %PKI-6-SUDI_INFO: PKI: no sudi certificate is installed
+*Dec 29 12:28:23.813: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized until an authoritative time source, like NTP, can be obtained.
+
+----- COLLECTOR console -----
+/ # ip addr show eth0
+316: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:0e:1e:a6:00 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.51.200/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:eff:fe1e:a600/64 scope link 
+       valid_lft forever preferred_lft forever
+
+======================================================================
+Listen on the log server
+======================================================================
+
+----- COLLECTOR console -----
+/ # timeout 60 nc -u -l -p 514 > /tmp/syslog.txt &
+
+======================================================================
+Point EDGE at the log server
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no logging host 192.168.50.200
+EDGE(config)#logging host 192.168.51.200
+EDGE(config)#end
+*Dec 29 12:29:32.557: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.51.200 port 514 started - CLI initiated
+
+[waited 65 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- COLLECTOR console -----
+[appeared by itself]
+punt!
+[end of what appeared by itself]
+/ # cat /tmp/syslog.txt
+<190>162: *Dec 29 12:29:31.556: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.50.200 port 514 stopped - CLI initiated<190>163: *Dec 29 12:29:32.460: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.51.200 port 0 CLI Request Triggered<190>164: *Dec 29 12:29:32.557: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.51.200 port 514 started - CLI initiated<189>165: *Dec 29 12:29:33.363: %SYS-5-CONFIG_I: Configured from console by console[1]+  Terminated                 timeout 60 nc -u -l -p 514 1>/tmp/syslog.txt
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 29 12:29:33.363: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show logging
+Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 159 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 162 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+    Trap logging: level informational, 165 message lines logged
+        Logging to 192.168.51.200  (udp port 514, audit disabled,
+              link up),
+              4 message lines logged, 
+              0 message lines rate-limited, 
+              0 message lines dropped-by-MD, 
+              xml disabled, sequence number disabled
+              filtering disabled
+        Logging Source-Interface:       VRF Name:
+
+Log Buffer (4096 bytes):
+%LINK-5-CHANGED: Interface Ethernet6/2, changed state to administratively down
+*Dec 29 12:28:06.757: %LINK-5-CHANGED: Interface Ethernet6/3, changed state to administratively down
+*Dec 29 12:28:06.758: %LINK-5-CHANGED: Interface Ethernet7/0, changed state to administratively down
+*Dec 29 12:28:06.759: %LINK-5-CHANGED: Interface Ethernet7/1, changed state to administratively down
+*Dec 29 12:28:06.761: %LINK-5-CHANGED: Interface Ethernet7/2, changed state to administratively down
+*Dec 29 12:28:06.762: %LINK-5-CHANGED: Interface Ethernet7/3, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/0, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/1, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/2, changed state to administratively down
+*Dec 29 12:28:06.765: %LINK-5-CHANGED: Interface Serial8/3, changed state to administratively down
+*Dec 29 12:28:06.766: %LINK-5-CHANGED: Interface Serial9/0, changed state to administratively down
+*Dec 29 12:28:06.766: %LINK-5-CHANGED: Interface Serial9/1, changed state to administratively down
+*Dec 29 12:28:06.767: %LINK-5-CHANGED: Interface Serial9/2, changed state to administratively down
+*Dec 29 12:28:06.767: %LINK-5-CHANGED: Interface Serial9/3, changed state to administratively down
+*Dec 29 12:28:10.147: %PNP-6-PNP_GOOD_UDI_UPDATE: Good UDI [PID:Unix,VID:,SN:2048007] identified via (platform-registry)
+*Dec 29 12:28:10.147: %PNP-6-PNP_CDP_UPDATE: Device UDI [PID:Unix,VID:,SN:2048007] identified for CDP
+*Dec 29 12:28:10.148: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Startup Config Present)
+*Dec 29 12:28:11.770: %AAA-6-USERNAME_CONFIGURATION: user with username: admin configured
+*Dec 29 12:28:11.920: %AAA-6-USER_PRIVILEGE_UPDATE: username: admin privilege updated with priv-15
+*Dec 29 12:28:13.267: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Dec 29 12:28:13.964: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.50.200 port 0 CLI Request Triggered
+*Dec 29 12:28:13.964: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.50.200 port 514 started - CLI initiated
+*Dec 29 12:28:14.241: %PARSER-5-HIDDEN: Warning!!! ' crypto key generate rsa modulus 2048' is a hidden command. Use of this command is not recommended/supported and will be removed in future.
+*Dec 29 12:28:14.534: %LINK-3-UPDOWN: Interface Ethernet0/0, changed state to up
+*Dec 29 12:28:14.714: %LINK-3-UPDOWN: Interface Ethernet0/1, changed state to up
+*Dec 29 12:28:14.879: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named EDGE.lab.local has been generated or imported by crypto-engine
+*Dec 29 12:28:14.880: %SSH-5-ENABLED: SSH 2.0 has been enabled
+*Dec 29 12:28:14.902: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 29 12:28:15.206: %LINK-3-UPDOWN: Interface Ethernet0/2, changed state to up
+*Dec 29 12:28:15.503: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named EDGE.lab.local.server has been generated or imported by crypto-engine
+*Dec 29 12:28:15.534: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up
+*Dec 29 12:28:15.767: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to up
+*Dec 29 12:28:16.207: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to up
+*Dec 29 12:28:23.813: %PKI-6-SUDI_INFO: PKI: platform doesn't support sudi certificate
+*Dec 29 12:28:23.813: %PKI-6-SUDI_INFO: PKI: no sudi certificate is installed
+*Dec 29 12:28:23.813: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized until an authoritative time source, like NTP, can be obtained.
+*Dec 29 12:29:31.556: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.50.200 port 514 stopped - CLI initiated
+*Dec 29 12:29:32.460: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.51.200 port 0 CLI Request Triggered
+*Dec 29 12:29:32.557: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.168.51.200 port 514 started - CLI initiated
+*Dec 29 12:29:33.363: %SYS-5-CONFIG_I: Configured from console by console

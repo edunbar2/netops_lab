@@ -1,0 +1,35 @@
+{
+  "settle_seconds": 45,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show lldp",
+      "shows": "LLDP is not enabled"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 192.168.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "SW1 knows which device is on its uplink",
+      "device": "SW1",
+      "command": "show lldp neighbors",
+      "shows": "^R1\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "lldp run",
+        "end"
+      ]
+    }
+  ]
+}

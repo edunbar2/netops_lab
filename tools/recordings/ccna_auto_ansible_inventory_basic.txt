@@ -1,0 +1,9 @@
+== Run the inventory script
+AUTO_WS> python3 /root/ccna/scripts/read_inventory.py
+== Compare the script with the data
+AUTO_WS> cat /root/ccna/api/device.json
+AUTO_WS> cat /root/ccna/scripts/read_inventory.py
+== Use the right field name
+AUTO_WS> sed -i 's/mgmt_ip/managementIp/' /root/ccna/scripts/read_inventory.py
+== Prove that it's fixed
+AUTO_WS> python3 /root/ccna/scripts/read_inventory.py

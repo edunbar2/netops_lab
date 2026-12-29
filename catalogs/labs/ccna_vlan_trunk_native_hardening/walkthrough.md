@@ -25,18 +25,59 @@ On DIST1, DIST2, ACC1, ACC2:
 show vlan brief
 ```
 
+### Commands to enter
+
+All four switches need the VLANs, or frames for them are dropped on the way.
+
+On DIST1, DIST2, ACC1, ACC2:
+
+```
+configure terminal
+vlan 10
+name USERS_A
+vlan 20
+name USERS_B
+vlan 999
+name NATIVE_BLACKHOLE
+end
+```
+
 ### What you should see
 
 All three VLANs are listed as active on every switch.
 
 ## Turn the DIST-to-ACC links into trunks
 
-On DIST Gi0/3 and ACC Gi0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto.
+On DIST Gi0/3 and ACC Gi0/0, set dot1q encapsulation first and trunk mode second. The switch refuses trunk mode while the encapsulation is still auto. A port can take up to a minute to show as trunking.
 
 On DIST1, DIST2, ACC1, ACC2:
 
 ```
 show interfaces trunk
+```
+
+### Commands to enter
+
+A fixed trunk doesn’t depend on negotiation with the other side.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+interface GigabitEthernet0/3
+switchport trunk encapsulation dot1q
+switchport mode trunk
+end
+```
+
+On ACC1, ACC2:
+
+```
+configure terminal
+interface GigabitEthernet0/0
+switchport trunk encapsulation dot1q
+switchport mode trunk
+end
 ```
 
 ### What you should see
@@ -45,13 +86,35 @@ Gi0/3 on the DIST switches and Gi0/0 on the ACC switches are trunking.
 
 ## Set the native VLAN
 
-Set native VLAN 999 on both ends of each new trunk. Until the second end is done, you may see spanning tree messages about an inconsistent VLAN, and the port is blocked. It is unblocked when both ends match.
+Set native VLAN 999 on both ends of each new trunk. Until the second end is done, you may see spanning tree messages about an inconsistent VLAN, and the port is blocked. It is unblocked when both ends match. Wait about 30 seconds after the second end before you check.
 
 On DIST1, DIST2, ACC1, ACC2:
 
 ```
 show interfaces trunk
 show logging
+```
+
+### Commands to enter
+
+Untagged frames land in an empty VLAN instead of a user VLAN.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+interface GigabitEthernet0/3
+switchport trunk native vlan 999
+end
+```
+
+On ACC1, ACC2:
+
+```
+configure terminal
+interface GigabitEthernet0/0
+switchport trunk native vlan 999
+end
 ```
 
 ### What you should see
@@ -68,6 +131,28 @@ On DIST1, DIST2, ACC1, ACC2:
 show interfaces trunk
 ```
 
+### Commands to enter
+
+A trunk should carry only the VLANs that are needed on the other side.
+
+On DIST1, DIST2:
+
+```
+configure terminal
+interface GigabitEthernet0/3
+switchport trunk allowed vlan 10,20,999
+end
+```
+
+On ACC1, ACC2:
+
+```
+configure terminal
+interface GigabitEthernet0/0
+switchport trunk allowed vlan 10,20,999
+end
+```
+
 ### What you should see
 
 The allowed list reads 10,20,999 on every trunk.
@@ -81,6 +166,32 @@ On ACC1, ACC2:
 ```
 show vlan brief
 show running-config interface Gi0/2
+```
+
+### Commands to enter
+
+PortFast opens the port at once. BPDU Guard shuts it if somebody plugs a switch into it.
+
+On ACC1:
+
+```
+configure terminal
+interface GigabitEthernet0/2
+spanning-tree portfast
+switchport access vlan 10
+spanning-tree bpduguard enable
+end
+```
+
+On ACC2:
+
+```
+configure terminal
+interface GigabitEthernet0/2
+spanning-tree portfast
+switchport access vlan 20
+spanning-tree bpduguard enable
+end
 ```
 
 ### What you should see

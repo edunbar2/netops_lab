@@ -20,14 +20,14 @@
     }
   ],
   "verification": [
-    "python3 /root/ccna/scripts/read_inventory.py",
+    "sh /root/ccna/scripts/read_inventory.sh",
     "cat /root/ccna/api/device.json"
   ],
   "requirements": [],
   "hints": [
     "The script stops while it reads the router’s details. Run it first and read the last line of the error.",
-    "On AUTO_WS, run “python3 /root/ccna/scripts/read_inventory.py”. The last line names something that the script couldn’t find. Then run “cat /root/ccna/api/device.json” and look for it.",
-    "A script has to use the same field names as the data, letter for letter. Open the script with “cat /root/ccna/scripts/read_inventory.py”. Compare the names in square brackets with the names in device.json."
+    "On AUTO_WS, run “sh /root/ccna/scripts/read_inventory.sh”. The last line names something that the script couldn’t find. Then run “cat /root/ccna/api/device.json” and look for it.",
+    "A script has to use the same field names as the data, letter for letter. Open the script with “cat /root/ccna/scripts/read_inventory.sh”. Compare the names after each “get” with the names in device.json."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -38,7 +38,7 @@
     "root_cause": "The script references `mgmt_ip`, but the JSON field is `managementIp`.",
     "fix_summary": "Use the correct JSON key when generating the inventory output.",
     "verification": [
-      "python3 /root/ccna/scripts/read_inventory.py",
+      "sh /root/ccna/scripts/read_inventory.sh",
       "cat /root/ccna/api/device.json"
     ]
   },

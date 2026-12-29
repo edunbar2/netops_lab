@@ -60,7 +60,7 @@ CLI example for RHEL9 endpoint push:
 
 ```bash
 python3 -m netops_labs \
-  --server http://gns3.dunbar.home \
+  --server http://gns3.example:3080 \
   --scenario skill_encor_eigrp_advanced \
   --host-type rhel9 \
   --push-config \

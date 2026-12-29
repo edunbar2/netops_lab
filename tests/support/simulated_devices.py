@@ -93,15 +93,23 @@ class CiscoDevice(Device):
         super().__init__(name, lab)
         self.mode = ""
         self.interface = ""
+        self.enabled = True
+        # The running configuration: what was typed, by interface.
+        self.config: Dict[str, List[str]] = {"": []}
 
     @property
     def prompt(self) -> str:
-        return f"{self.name}{self.mode}#"
+        return f"{self.name}{self.mode}{'#' if self.enabled else '>'}"
 
     def run(self, command: str) -> List[str]:
         words = command.lower().split()
         if not words or words[0].startswith("!"):
             return []
+        if words[0] in ("enable", "disable"):
+            self.enabled = words[0] == "enable"
+            return []
+        if not self.enabled and (words[0].startswith("conf") or re.match(r"sh\w* run", command)):
+            return ["                ^", "% Invalid input detected at '^' marker.", ""]
         if words[0].startswith("conf"):
             self.mode = "(config)"
             return ["Enter configuration commands, one per line.  End with CNTL/Z."]
@@ -111,17 +119,31 @@ class CiscoDevice(Device):
         if words[0] == "exit":
             self.mode = "(config)" if self.mode == "(config-if)" else ""
             return []
-        if self.mode:
+        if self.mode and words[0] != "do":
             self._configure(words)
             return []
+        if self.mode:
+            command = command.partition(" ")[2]
         return self._show(command.lower())
 
     def _configure(self, words: List[str]) -> None:
         if words[0].startswith("int") and len(words) > 1:
             port = re.sub(r"^e[a-z]*", "Ethernet", words[1])
             self.mode, self.interface = "(config-if)", port
-        elif self.name == "SW1" and words[:3] == ["switchport", "access", "vlan"]:
+            self.config.setdefault(port, [])
+            return
+        self._remember(" ".join(words))
+        if self.name == "SW1" and words[:3] == ["switchport", "access", "vlan"]:
             self.lab.vlans[self.interface] = int(words[3])
+
+    def _remember(self, line: str) -> None:
+        lines = self.config[self.interface if self.mode == "(config-if)" else ""]
+        # A new value replaces the old one, such as another VLAN for the port.
+        kind = line.removeprefix("no ")
+        kind = kind.rpartition(" ")[0] if re.match(r"switchport (?:access|voice) vlan \d", kind) else kind
+        lines[:] = [other for other in lines if not other.startswith(kind)]
+        if not line.startswith("no "):
+            lines.append(line)
 
     def _show(self, command: str) -> List[str]:
         command, _, wanted = command.partition(" | include ")
@@ -131,6 +153,12 @@ class CiscoDevice(Device):
     def _show_all(self, command: str) -> List[str]:
         if command.startswith(("terminal", "write", "copy")):
             return ["Building configuration...", "[OK]"] if command.startswith("write") else []
+        if re.match(r"sh\w* run\S*$", command):
+            rows = ["Building configuration...", "", "Current configuration : 1024 bytes", "!", *self.config[""]]
+            for port, lines in self.config.items():
+                if port:
+                    rows += ["!", f"interface {port[0].upper()}{port[1:]}", *(f" {line}" for line in lines)]
+            return [*rows, "!", "end", ""]
         # The site pings a firewall from a router next to it, to see whether it has started.
         if command.startswith("ping "):
             return ["!!!", "Success rate is 100 percent (3/3), round-trip min/avg/max = 1/1/1 ms"]
@@ -227,6 +255,11 @@ class SimulatedConsole(socketserver.ThreadingTCPServer):
                 elif character == b"\x03":
                     self._line = ""
                     self._show(f"^C\r\n{self.device.prompt}")
+                elif character == b"\x15":
+                    self._show("\b" * len(self._line) + " " * len(self._line) + "\b" * len(self._line))
+                    self._line = ""
+                elif character == b"\x12":
+                    self._show(f"\r\n{self.device.prompt}{self._line}")
                 elif byte >= 32:
                     self._line += character.decode("latin-1")
                     self._show(character.decode("latin-1"))

@@ -6,5 +6,13 @@
       "path": "vars.extra_config",
       "value": "ip arp inspection vlan 10"
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "arp access-list STATIC-HOSTS\n permit ip host 192.168.10.1 mac any\n permit ip host 192.168.10.101 mac any\n permit ip host 192.168.10.102 mac any\nip arp inspection filter STATIC-HOSTS vlan 10\nip arp inspection vlan 10"
+    }
   ]
 }

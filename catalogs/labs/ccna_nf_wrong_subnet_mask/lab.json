@@ -10,35 +10,37 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "PC2 has an IP address in the right network but uses an incorrect subnet mask.",
+  "symptom": "PC1 and PC2 cannot reach each other, although each of them reaches its own router.",
   "faults": [
     {
       "device": "PC2",
-      "fault": "PC2 is configured with /25 instead of /24.",
-      "fix": "Configure PC2 with 192.168.20.100/24."
+      "fault": "PC2 has the mask /16 instead of /24, so it takes PC1 for a device on its own network and never sends the answer to its router.",
+      "fix": "Give PC2 the address 192.168.20.100/24. Remove the old address first, and add the default route again afterwards."
     }
   ],
   "verification": [
-    "show ip",
+    "ip addr show eth0",
+    "ip route",
     "ping 192.168.20.1",
     "ping 192.168.10.100"
   ],
   "requirements": [],
   "hints": [
-    "A ping can work even when a setting is wrong, so don’t stop there. Compare the network settings of PC1 and PC2 side by side, and then compare each PC with its router.",
+    "Each PC reaches its own router, and the routers know the way. So compare the network settings of the two PCs, and then compare each PC with its router.",
     "On each PC, run “ip addr show eth0” and look at the number after the slash. On R2, run “show ip interface | include Internet address”, which shows the same kind of number. Do they match on PC2’s network?",
-    "The mask tells a device which addresses are in its own network. Every device on one network has to use the same mask, and that includes the router."
+    "The mask tells a device which addresses are in its own network. It looks for those directly and sends everything else to its router. With PC2’s mask, which of the two happens to 192.168.10.100? When you remove an address from a PC, its default route disappears too, so check “ip route” at the end."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "The relevant show commands match the intended state.",
-    "Endpoint reachability works where required."
+    "PC2 uses the same mask as R2.",
+    "PC2 has a default route to 192.168.20.1.",
+    "PC1 and PC2 reach each other."
   ],
   "answer_key": {
-    "root_cause": "PC2 is configured with /25 instead of /24.",
-    "fix_summary": "Configure PC2 with 192.168.20.100/24.",
+    "root_cause": "PC2 has the mask /16 instead of /24, so it takes PC1 for a device on its own network and never sends the answer to its router.",
+    "fix_summary": "Give PC2 the address 192.168.20.100/24. Remove the old address first, and add the default route again afterwards.",
     "verification": [
-      "show ip",
+      "ip addr show eth0",
+      "ip route",
       "ping 192.168.20.1",
       "ping 192.168.10.100"
     ]

@@ -18,5 +18,19 @@
       "path": "vars.interfaces.1.lines",
       "value": "switchport port-security mac-address 0000.1111.2222"
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "switchport port-security"
+    },
+    {
+      "device": "SW1",
+      "action": "append",
+      "path": "vars.interfaces.1.lines",
+      "value": "switchport port-security maximum 1"
+    }
   ]
 }

@@ -5,7 +5,8 @@
     python tools/try_labs.py --server http://gns3.example:3080 --all
     python tools/try_labs.py --server http://gns3.example:3080 --changed-files changed.txt
 
-Only labs with a checks.json can be tried. They run one after the other, to spare the server.
+Only labs with a checks.json can be tried. They run one after the other, to spare the server. With --at-once 3,
+up to three run side by side, as long as the server has the memory for another one.
 With --changed-files, a list of paths from a pull request, it tries the labs that those files affect.
 
 Exit code: 0 if every lab works or there was nothing to try, 1 if a lab does not work, 2 if the labs
@@ -19,9 +20,7 @@ import json
 import re
 import signal
 import sys
-import time
-import traceback
-import uuid
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Set, Tuple
 
@@ -29,20 +28,21 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from netops_labs.catalog.loader import apply_template_overrides, load_catalog  # noqa: E402
-from netops_labs.cli import apply_settings, resolve_node_actions  # noqa: E402
-from netops_labs.cli import build_parser as build_generator_parser  # noqa: E402
-from netops_labs.gns3.client import delete_project, explain_request_error, request_json  # noqa: E402
-from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs  # noqa: E402
-from netops_labs.labs.trial import LabNotTested, TrialFailed, try_lab  # noqa: E402
-from netops_labs.settings import load_app_config  # noqa: E402
+from netops_labs.gns3.client import delete_project, request_json  # noqa: E402
+from netops_labs.labs.sharing import abandoned  # noqa: E402
+from tools.lab_runs import (  # noqa: E402
+    PROJECT_PREFIX,
+    CannotTry,
+    LabRuns,
+    add_shared_options,
+    check_server,
+    new_project_name,
+    print_log,
+    remove_projects,
+    stop_gently,
+)
 
-PROJECT_PREFIX = "NetOpsLabsTrial"
 PASSED, FAILED, NOT_TRIED = 0, 1, 2
-# How long another lab gets to finish being built.
-SECONDS_FOR_OTHER_BUILDS = 240
-# A project where nothing changes for this long is not being built. Its devices were stopped on purpose.
-SECONDS_WITHOUT_CHANGE = 20
-SECONDS_BETWEEN_LOOKS = 5
 # A change to one of these can break any lab.
 SHARED_FILES = (
     "catalogs/catalog.json",
@@ -50,15 +50,12 @@ SHARED_FILES = (
     "config_templates/",
     "install/requirements.txt",
     "netops_labs/",
+    "tools/lab_runs.py",
     "tools/try_labs.py",
 )
 # Only the learning site uses these.
 SITE_FILES = ("netops_labs/learning/", "netops_labs/web/")
 DEFAULT_OWNER = "manual"
-
-
-class CannotTry(Exception):
-    """The server is not available. That says nothing about the labs."""
 
 
 def labs_with_checks(catalog: Dict[str, Any]) -> List[str]:
@@ -91,116 +88,19 @@ def _lab_of_file(folder: str, file: str) -> str:
     return f"{folder}_{variant.group(1)}" if variant else folder
 
 
-def check_server(server_url: str, memory_limit: int) -> None:
-    """Raise CannotTry unless the server answers and has memory to spare."""
-    try:
-        request_json("GET", server_url, "/v2/version")
-        computes = request_json("GET", server_url, "/v2/computes")
-    except (requests.RequestException, ValueError) as exc:
-        raise CannotTry(explain_request_error(exc)) from exc
-    for compute in computes or []:
-        used = compute.get("memory_usage_percent") or 0
-        if used > memory_limit:
-            raise CannotTry(f"The GNS3 server uses {used:.0f}% of its memory. The limit is {memory_limit}%.")
-
-
 def remove_leftovers(server_url: str, owner: str) -> None:
-    """Remove projects that an earlier run with the same owner could not, because it was cut off."""
-    for project in request_json("GET", server_url, "/v2/projects"):
-        if project["name"].startswith(f"{PROJECT_PREFIX}_{owner}_"):
-            print(f"Removing {project['name']}, left behind by an earlier run", flush=True)
-            delete_project(server_url, project["project_id"])
+    """Remove projects that an earlier run with the same owner could not, because it was cut off.
 
-
-def unfinished_projects(server_url: str) -> Dict[str, Dict[str, Any]]:
-    """Return the open projects that have devices which are not running, by project id."""
-    unfinished = {}
-    for project in request_json("GET", server_url, "/v2/projects"):
-        if project.get("status") != "opened":
-            continue
-        path = f"/v2/projects/{project['project_id']}"
-        try:
-            nodes = request_json("GET", server_url, f"{path}/nodes")
-            if all(node["status"] == "started" for node in nodes):
-                continue
-            links = request_json("GET", server_url, f"{path}/links")
-        except requests.HTTPError as exc:
-            if exc.response.status_code in (403, 404):  # It was closed or removed in the meantime.
-                continue
-            raise
-        unfinished[project["project_id"]] = {
-            "name": project["name"],
-            "devices": {node["node_id"]: node["status"] for node in nodes},
-            "links": len(links),
-        }
-    return unfinished
-
-
-def wait_for_other_builds(server_url: str, at_rest: Dict[str, Dict[str, Any]]) -> None:
-    """Wait while somebody else builds a lab. GNS3 can give two IOL devices the same id if they are made together.
-
-    `at_rest` remembers projects with stopped devices where nothing happens, as they were seen last. The next
-    labs don't wait for them again, unless something in them has changed since.
+    A project that a run is still using stays, also when that run has the same owner.
     """
-    start = time.monotonic()
-    last_change: Dict[str, float] = {}
-    seen: Dict[str, Dict[str, Any]] = {}
-    announced = False
-    while True:
-        try:
-            unfinished = unfinished_projects(server_url)
-        except (requests.RequestException, ValueError) as exc:
-            raise CannotTry(explain_request_error(exc)) from exc
-        now = time.monotonic()
-        others = {key: project for key, project in unfinished.items() if at_rest.get(key) != project}
-        for key, project in others.items():
-            if seen.get(key) != project:
-                last_change[key] = now
-        seen = others
-        quiet = {key: project for key, project in others.items() if now - last_change[key] >= SECONDS_WITHOUT_CHANGE}
-        at_rest.update(quiet)
-        building = [project["name"] for key, project in others.items() if key not in quiet]
-        if not building:
-            return
-        if now - start >= SECONDS_FOR_OTHER_BUILDS:
-            print(f"Going on, although these projects are still changing: {', '.join(building)}", flush=True)
-            return
-        if not announced:
-            print(f"Looking whether a lab is being built in: {', '.join(building)}", flush=True)
-            announced = True
-        time.sleep(SECONDS_BETWEEN_LOOKS)
-
-
-def new_project_name(owner: str, lab_id: str) -> str:
-    return f"{PROJECT_PREFIX}_{owner}_{lab_id}_{uuid.uuid4().hex[:8]}"
-
-
-def try_one(options: argparse.Namespace, catalog: Dict[str, Any], lab_id: str, name: str) -> Dict[str, Any]:
-    """Build the lab in a new project with this name, and say whether it works."""
-    args = build_generator_parser().parse_args(
-        ["--scenario", lab_id, "--server", options.server, "--name", name, "--out", str(options.out)]
-    )
-    apply_settings(args, load_app_config(None))
-    resolve_node_actions(args)
-    template_environment = create_template_environment(resolve_template_dirs(args, catalog))
-    started = time.monotonic()
-    result = {"lab": lab_id, "passed": False, "tested": True, "problem": ""}
-
-    def report_stage(stage: str) -> None:
-        print(f"\n===== {lab_id}: {stage} [{time.monotonic() - started:.0f} s] =====", flush=True)
-
-    try:
-        try_lab(args, catalog, template_environment, lab_id, report_stage)
-        result["passed"] = True
-    except TrialFailed as exc:
-        result.update(problem=str(exc), tested=not isinstance(exc, LabNotTested))
-    except Exception as exc:
-        # Also when the project could not be removed. The next labs would only add to the mess.
-        traceback.print_exc()
-        raise CannotTry(f"{lab_id} was interrupted, look for the project {name}. {explain_request_error(exc)}") from exc
-    result["seconds"] = round(time.monotonic() - started)
-    print(f"\n{lab_id}: {'works' if result['passed'] else result['problem']}", flush=True)
-    return result
+    projects = request_json("GET", server_url, "/v2/projects")
+    ours = [p for p in projects if p["name"].startswith(f"{PROJECT_PREFIX}_{owner}_")]
+    gone = abandoned(server_url, ours)
+    for project in gone:
+        print(f"Removing {project['name']}, left behind by an earlier run", flush=True)
+        delete_project(server_url, project["project_id"])
+    for name in sorted({p["name"] for p in ours} - {p["name"] for p in gone}):
+        print(f"Leaving {name}, which another run is using", flush=True)
 
 
 def summarize(results: List[Dict[str, Any]], without_checks: List[str]) -> str:
@@ -212,8 +112,40 @@ def summarize(results: List[Dict[str, Any]], without_checks: List[str]) -> str:
     return summary + (f". {len(without_checks)} changed without checks" if without_checks else "")
 
 
+def try_side_by_side(
+    options: argparse.Namespace, catalog: Dict[str, Any], lab_ids: List[str], results: List[Dict[str, Any]]
+) -> None:
+    """Try the labs, and add their results as they come. Every project is removed, also when it is stopped."""
+    waiting = list(lab_ids)
+    in_doubt: List[str] = []  # Projects that may not have been removed.
+    runs = LabRuns(options, catalog)
+    with tempfile.TemporaryDirectory() as logs:
+        try:
+            while waiting or runs.running:
+                if waiting and runs.has_room_for(waiting[0]):
+                    lab_id = waiting.pop(0)
+                    runs.start(lab_id, new_project_name(options.owner, lab_id), Path(logs, f"{lab_id}.log"))
+                for run in runs.wait():
+                    print_log(run.log)
+                    kind, content = run.ending
+                    if kind != "result":
+                        in_doubt.append(run.name)
+                    runs.forget(run)
+                    if kind != "result":
+                        raise CannotTry(f"{run.lab_id}: {content}")
+                    results.append(content)
+        finally:
+            for run in runs.stop_all("Stopping."):
+                print_log(run.log)
+                in_doubt.append(run.name)
+            try:
+                remove_projects(options.server, in_doubt)
+            except (requests.RequestException, RuntimeError, ValueError) as exc:
+                print(f"Look for these projects, they could not be removed: {', '.join(in_doubt)}. {exc}", flush=True)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Try labs on a real GNS3 server, one at a time.")
+    parser = argparse.ArgumentParser(description="Try labs on a real GNS3 server.")
     parser.add_argument("--server", required=True, help="GNS3 server URL.")
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("labs", nargs="*", default=[], help="Lab IDs.")
@@ -227,18 +159,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--remove-leftovers",
         action="store_true",
-        help="First remove projects of the same owner. Only when no other run of that owner is going on.",
+        help="First remove projects of the same owner that no run is using any more.",
     )
-    parser.add_argument("--memory-limit", type=int, default=80, help="Don't start above this percentage. Default: 80.")
-    parser.add_argument("--out", type=Path, default=Path("generated_labs"), help="Folder for the labs' files.")
+    add_shared_options(parser)
     parser.add_argument("--results", type=Path, help="Write the results to this JSON file.")
     return parser
-
-
-def stop_gently(*_: Any) -> None:
-    # Raises in the middle of the work, so that the lab in progress is removed on the way out.
-    signal.signal(signal.SIGTERM, signal.SIG_IGN)
-    raise KeyboardInterrupt
 
 
 def main(arguments: List[str] | None = None) -> int:
@@ -259,7 +184,7 @@ def main(arguments: List[str] | None = None) -> int:
         changed = options.changed_files.read_text(encoding="utf-8").splitlines()
         lab_ids, without_checks = affected_labs(catalog, changed)
     else:
-        lab_ids = options.labs
+        lab_ids = list(dict.fromkeys(options.labs))
         unknown = [lab_id for lab_id in lab_ids if lab_id not in labs_with_checks(catalog)]
         if unknown:
             parser.error(f"no such lab with checks: {', '.join(unknown)}")
@@ -273,17 +198,13 @@ def main(arguments: List[str] | None = None) -> int:
             check_server(options.server, options.memory_limit)
             if options.remove_leftovers:
                 remove_leftovers(options.server, options.owner)
-        projects_at_rest: Dict[str, Dict[str, Any]] = {}
-        for lab_id in lab_ids:
-            wait_for_other_builds(options.server, projects_at_rest)
-            check_server(options.server, options.memory_limit)
-            results.append(try_one(options, catalog, lab_id, new_project_name(options.owner, lab_id)))
+        try_side_by_side(options, catalog, lab_ids, results)
         exit_code = PASSED if all(result["passed"] for result in results) else FAILED
         summary = summarize(results, without_checks)
     except CannotTry as exc:
         exit_code, summary = NOT_TRIED, f"The labs could not be tried. {exc}"
     except KeyboardInterrupt:
-        exit_code, summary = NOT_TRIED, "The run was stopped. Its lab was removed."
+        exit_code, summary = NOT_TRIED, "The run was stopped. Its labs were removed."
     print(f"\n{summary}", flush=True)
     if options.results:
         report = {"exit_code": exit_code, "summary": summary, "labs": results, "without_checks": without_checks}

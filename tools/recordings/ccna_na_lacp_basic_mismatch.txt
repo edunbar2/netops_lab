@@ -1,0 +1,23 @@
+== See the problem for yourself
+PC1> ping -c 4 192.168.10.102
+== Look at the link from SW1
+SW1> show etherchannel summary | include Group|Po1
+== Look at the same link from SW2
+SW2> show etherchannel summary | include Group|Po1
+== Compare the settings
+SW1> show running-config interface Gi0/1
+SW2> show running-config interface Gi0/1
+== Rebuild the link on SW2
+SW2> configure terminal
+SW2> interface range Gi0/1 - 2
+SW2> shutdown
+SW2> no channel-group
+SW2> channel-group 1 mode active
+SW2> no shutdown
+SW2> end
+== Check both sides
+wait 40
+SW1> show etherchannel summary | include Group|Po1
+SW2> show etherchannel summary | include Group|Po1
+== Prove that it’s fixed
+PC1> ping -c 4 192.168.10.102

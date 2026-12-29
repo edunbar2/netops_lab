@@ -164,7 +164,7 @@ end
 
 - `router ospf 1` enters configuration mode for OSPF process `1` (`R1(config-router)#`). `1` matches the process already running on R1.
 - `network 10.0.12.0 0.0.0.3 area 0` turns on OSPF for any interface matching `10.0.12.0` with wildcard mask `0.0.0.3`, in `area 0`.
-- A **wildcard mask** is the opposite of a subnet mask: `0` means “must match” and non-zero bits mean “can differ.” Because `/30` is `255.255.255.252`, its wildcard mask is `0.0.0.3` (matching `10.0.12.0` through `10.0.12.3`, which covers R1’s `10.0.12.1`). Likewise, `/24` uses `0.0.0.255`.
+- A **wildcard mask** is the opposite of a subnet mask: a `0` bit means “must match” and a `1` bit means “can differ.” Because `/30` is `255.255.255.252`, its wildcard mask is `0.0.0.3` (matching `10.0.12.0` through `10.0.12.3`, which covers R1’s `10.0.12.1`). Likewise, `/24` uses `0.0.0.255`.
 - An **area** groups routers that share one map of the links inside it. All routers in this lab use `area 0`.
 
 ### What you should see

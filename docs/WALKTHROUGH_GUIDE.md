@@ -49,7 +49,11 @@ row says what that lab is to explain.
 | `ccna_na_portfast_missing` | spanning tree, briefly; the port states `BLK`, `LRN` and `FWD`; `shutdown` and `no shutdown`; PortFast and the `Edge` type |
 | `ccna_ip_static_route_missing` | `ip route`; the `S` line and `[1/0]`; `!H` in `traceroute` |
 | `ccna_ip_default_route_missing` | “Gateway of last resort”; a default route on a router and `S*` |
-| `ccna_svc_ssh_transport_missing` | VTY lines; `show ip ssh`; `\| section`; `line vty 0 4`; `transport input ssh` |
+| `ccna_ip_ipv6_static_route_missing` | `show ipv6 route` (`LC`, `/128`, `FF00::/8`); `ipv6 route`; `ping ipv6 ... source` |
+| `ccna_ip_ospf_network_missing` | OSPF, briefly; `show ip ospf neighbor`; `show ip protocols`; `\| section`; `show ip ospf interface brief`; `router ospf` and `network` with wildcard and area; `show ip route ospf` |
+| `ccna_ip_ospf_passive_wrong_link` | passive interfaces; `show ip ospf interface`; `no passive-interface` |
+| `ccna_ip_static_route_wrong_next_hop` | a next hop the router can't reach; `show ip route static`; removing a route with `no ip route` |
+| `ccna_svc_ssh_transport_missing` | VTY lines; `show ip ssh`; `line vty 0 4`; `transport input ssh` |
 | `ccna_svc_nat_inside_outside_swapped` | NAT, briefly; `ip nat inside` and `outside`; `show ip nat statistics` and `translations`; `exit` |
 | `ccna_svc_pat_overload_missing` | NAT pools; `overload` (PAT); `clear ip nat translation *` |
 | `ccna_svc_snmp_community_mismatch` | what SNMP is for; community strings; `show snmp community` |

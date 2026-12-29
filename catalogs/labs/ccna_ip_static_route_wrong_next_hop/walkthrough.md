@@ -73,7 +73,7 @@ ping 10.12.12.2
 (`| include` is explained in “Which router is this switch connected to?”, and `show ip interface brief` in “I can print, but no websites open”.)
 
 - `show ip route static` lists only the static routes that are currently active in the routing table.
-- A static route needs a next hop the router can actually reach (as taught in “How routers pick a route”). If a route points to a wrong next hop that the router cannot reach, the line stays in the running configuration—but the router leaves it **out** of the routing table. That is why checking both commands exposes the fault.
+- The next hop of a static route must be on a network the router can get to (the lesson “How routers pick a route” shows why). Here `10.12.12.99` is outside every network R1 knows, so the line stays in the running configuration, but the router leaves it **out** of the routing table. That is why checking both commands exposes the fault.
 
 ### What you should see
 

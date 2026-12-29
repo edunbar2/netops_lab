@@ -40,6 +40,10 @@ CREATE TABLE finished_lessons (lesson_id TEXT PRIMARY KEY, finished_at TEXT NOT 
 SCHEMA_VERSION = 1
 # Added after the first release, without a new version number, so that an older site still opens the database.
 MY_TRACKS = "CREATE TABLE my_tracks (track_id TEXT PRIMARY KEY, used_at TEXT NOT NULL)"
+# Also added later. `known` lists the titles of the modules that the learner can leave for later.
+SKILL_CHECKS = """
+CREATE TABLE IF NOT EXISTS skill_checks (track_id TEXT PRIMARY KEY, known TEXT NOT NULL, taken_at TEXT NOT NULL)
+"""
 JSON_FIELDS = ("nodes", "problems")
 
 
@@ -69,6 +73,7 @@ class LearningStore:
             self.new_to_tracks = not found
             if not found:
                 connection.execute(MY_TRACKS)
+            connection.execute(SKILL_CHECKS)
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=10)
@@ -142,6 +147,18 @@ class LearningStore:
 
     def leave_track(self, track_id: str) -> None:
         self._write("DELETE FROM my_tracks WHERE track_id = ?", track_id)
+
+    def save_skill_check(self, track_id: str, known: List[str]) -> None:
+        """Keep the result of a skill check in place of an earlier one."""
+        self._write("INSERT OR REPLACE INTO skill_checks VALUES (?, ?, ?)", track_id, json.dumps(known), _moment())
+
+    def skill_check(self, track_id: str) -> Optional[Dict[str, Any]]:
+        """Return the modules a learner knew, and when that was found out. None without a result."""
+        rows = self._query("SELECT known, taken_at FROM skill_checks WHERE track_id = ?", track_id)
+        return {"known": set(json.loads(rows[0]["known"])), "taken_at": rows[0]["taken_at"]} if rows else None
+
+    def forget_skill_check(self, track_id: str) -> None:
+        self._write("DELETE FROM skill_checks WHERE track_id = ?", track_id)
 
     def activity(self) -> Dict[tuple, str]:
         """Say when each lab was last started or finished, and each lesson finished.

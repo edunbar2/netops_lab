@@ -85,7 +85,7 @@ def without_added_fields(catalog: Dict[str, Any]) -> Dict[str, Any]:
     for lab in catalog["scenarios"].values():
         for step in lab.get("walkthrough_steps", []):
             step.pop("command_groups", None)
-    for site_part in ("tracks", "lessons"):
+    for site_part in ("tracks", "lessons", "skill_checks"):
         catalog.setdefault(site_part, {})
     return catalog
 

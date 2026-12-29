@@ -22,12 +22,18 @@ export function whySuggested(next: Suggestion) {
   switch (next.reason) {
     case 'start':
       return 'This is where the path starts.';
+    case 'placed':
+      return `Your skill check suggests starting with ${next.module}.`;
     case 'next':
       return `It comes next in ${next.module}.`;
     case 'retry':
       return 'You tried this one and haven’t solved it yet.';
     case 'skipped':
       return `You skipped this one in ${next.module}.`;
+    case 'practice':
+      return 'Your skill check says you know what’s left of the path. This is extra practice.';
+    case 'known':
+      return `Your skill check says you know ${next.module}. It’s here if you want the practice.`;
     case 'extra':
       return 'You’ve finished the path. This is extra practice.';
   }

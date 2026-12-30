@@ -1,6 +1,7 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { names } from './helpers';
 
 /**
@@ -38,6 +39,7 @@ type SessionView = {
   step_count: number;
   hints: string[];
   hint_count: number;
+  lab: { diagram: { devices: { name: string; console?: string }[] } };
   steps: SessionStep[];
 };
 type ChecksCatalog = {
@@ -112,6 +114,27 @@ async function screenIdle(page: Page) {
   await expect(screenFoot(page)).toContainText('Click in the screen to type', { timeout: 180_000 });
 }
 
+/** Latch the typing transition before clicking; an idle footer can belong to the previous box. */
+async function screenSend(page: Page, send: Locator, tab: Locator) {
+  const transition = await tab.locator('xpath=ancestor::section').evaluateHandle((console) => {
+    let seen = false;
+    const observer = new MutationObserver(() => {
+      seen ||= console.querySelector('.screen:not([hidden]) .foot')?.textContent?.includes('Typing for you') ?? false;
+    });
+    observer.observe(console, { subtree: true, childList: true, characterData: true });
+    return { seen: () => seen, stop: () => observer.disconnect() };
+  });
+  try {
+    await send.click();
+    await expect(tab).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => transition.evaluate((watch) => watch.seen()), { timeout: 180_000 }).toBe(true);
+    await screenIdle(page);
+  } finally {
+    await transition.evaluate((watch) => watch.stop());
+    await transition.dispose();
+  }
+}
+
 /**
  * Paste commands into a device's screen the way the browser does: one paste event carrying the
  * text, which the screen types key by key because the firewall's VNC server offers no clipboard.
@@ -166,12 +189,118 @@ async function openGuided(page: Page, id: string): Promise<SessionView> {
   return started;
 }
 
-/** Click each step's own "Send to <device>" button, so the page runs its catalog commands. */
-async function sendStep(page: Page, step: SessionStep) {
-  for (const group of step.command_groups) {
-    for (const device of group.devices) {
-      const send = page.getByRole('button', { name: `Send to ${device}` }).first();
-      if (await send.count()) await send.click();
+/** xterm renders one div per row; ignore the empty rows below the cursor. */
+async function terminalText(page: Page) {
+  return (await screenOf(page).locator(':scope > div').allTextContents()).join('\n').trimEnd();
+}
+
+const terminalPrompt = /^(?:[\w.-]+(?:\([^()]*\))?[>#]|(?:\[[^\]]+\]|[\w.@:~/+-]+ ?)[#$])$/;
+
+async function terminalDone(page: Page, before: string, commands: string[], confirm: boolean, leavePing: boolean) {
+  // Require the final command's echo, not the prompt from before the click or between commands.
+  // Match its tail without spaces so a long echo that wraps in xterm still counts.
+  const lastCommand = commands.at(-1)!;
+  const echo = lastCommand.replace(/\s/g, '').slice(-28);
+  const history = before.split('\n').slice(0, -1);
+  let sawEcho = false;
+  const waitFor = async (end: RegExp) => {
+    await expect.poll(async () => {
+      const text = await terminalText(page);
+      if (text === before) return '';
+      const rows = text.split('\n');
+      const last = rows.pop() ?? '';
+      let overlap = Math.min(history.length, rows.length);
+      while (overlap && !history.slice(-overlap).every((line, index) => line === rows[index])) overlap--;
+      // A single command may fill the screen and push its entire echo out of view.
+      const scrolledPastEcho = commands.length === 1 && history.length > 0 && !overlap && rows.length >= history.length;
+      sawEcho ||= rows.slice(overlap).join('').replace(/\s/g, '').includes(echo);
+      return scrolledPastEcho || sawEcho ? last : '';
+    }, { timeout: 180_000, message: `Console after ${lastCommand}` }).toMatch(end);
+  };
+  if (confirm) {
+    await waitFor(/\[confirm\]$/i);
+    await page.locator('.xterm-helper-textarea:visible').press('Enter');
+  }
+  // This walkthrough needs traffic to keep flowing while it reads the firewall tables.
+  await waitFor(leavePing ? /bytes from/i : terminalPrompt);
+}
+
+/** noVNC has pixels, not text. Read native canvas pixels for the ASAv's interactive prompts. */
+async function asaScreenText(page: Page) {
+  const image = await page.locator('.screen:visible .picture canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const enlarged = document.createElement('canvas');
+    enlarged.width = canvas.width * 2;
+    enlarged.height = canvas.height * 2;
+    const context = enlarged.getContext('2d')!;
+    context.imageSmoothingEnabled = false;
+    context.fillStyle = 'black';
+    context.fillRect(0, 0, enlarged.width, enlarged.height);
+    context.filter = 'grayscale(1) invert(1)';
+    context.drawImage(canvas, 0, 0, enlarged.width, enlarged.height);
+    return enlarged.toDataURL('image/png').split(',')[1];
+  });
+  // The real ASAv spec requires the host's Tesseract with English OCR data.
+  const result = spawnSync('tesseract', ['stdin', 'stdout', '--psm', '6'], {
+    input: Buffer.from(image, 'base64'), encoding: 'utf8', timeout: 10_000
+  });
+  if (result.status !== 0) throw new Error('Reading the ASAv screen requires working Tesseract OCR', { cause: result.error });
+  return result.stdout.trim().replace(/_$/, '').trimEnd();
+}
+
+const asaPrivileged = /^[\w.-]+\s*#$/;
+const asaConfig = /^[\w.-]+\s*\(config\)\s*#$/;
+
+async function asaPrompt(page: Page, wanted: RegExp, canAsk = false): Promise<'prompt' | 'question' | ''> {
+  let state: 'prompt' | 'question' | '' = '';
+  await expect.poll(async () => {
+    const lines = (await asaScreenText(page)).split('\n');
+    const lastLine = lines.at(-1)?.trim() ?? '';
+    // Some console fonts make the bracketed answer choices unreadable to OCR. The question
+    // itself must be at the bottom (above at most one line of choices), not in the history.
+    state = wanted.test(lastLine) ? 'prompt' : canAsk &&
+      /anonymous error reporting/i.test(lines.slice(-2).join(' ')) ? 'question' : '';
+    return state || lastLine;
+  }, { timeout: 60_000, message: `ASAv screen showing ${canAsk ? 'the reporting question or ' : ''}${wanted}` })
+    .toMatch(canAsk ? /^(prompt|question)$/ : /^prompt$/);
+  return state;
+}
+
+/** Send the visible buttons in DOM order: solution first, then the ordinary command boxes. */
+async function sendStep(page: Page, step: SessionStep, session: SessionView) {
+  const open = page.locator('ol.plain-list > li.open > .body');
+  await expect(open).toBeVisible();
+  if (step.solution) {
+    const summary = open.locator('details:not([open]) > summary').filter({ hasText: /^Show the commands$/ });
+    if (await summary.count()) await summary.click();
+  }
+  for (const send of await open.getByRole('button', { name: /^Send to .+$/ }).all()) {
+    const device = (await send.innerText()).trim().slice('Send to '.length);
+    const commands = (await send.locator('xpath=../following-sibling::pre').innerText()).trim().split('\n').map((line) => line.trim());
+    const lastCommand = commands.at(-1)!;
+    const screen = session.lab.diagram.devices.some((each) => each.name === device && each.console === 'vnc');
+    const tab = page.getByRole('region', { name: 'Console', exact: true }).getByRole('button', { name: device, exact: true });
+    // Take a baseline on the actual receiving device, not the previously selected console.
+    if (!screen && await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
+    const before = screen ? '' : await terminalText(page);
+    if (screen) {
+      await screenSend(page, send, tab);
+      if (commands[0] === 'enable' && /prompt ends in >/i.test(step.instructions)) {
+        await asaPrompt(page, asaPrivileged);
+      }
+      if (commands.length === 1 && lastCommand === 'configure terminal' &&
+          /anonymous error reporting/i.test(step.solution?.why ?? '')) {
+        if ((await asaPrompt(page, asaConfig, true)) === 'question') {
+          await paste(page, 'N\n');
+          await screenIdle(page);
+          await asaPrompt(page, asaConfig);
+        }
+      }
+    } else {
+      await send.click();
+      await expect(tab).toHaveAttribute('aria-pressed', 'true');
+      await terminalDone(page, before, commands,
+        /^clear counters\b/i.test(lastCommand) && /press Enter/i.test(step.instructions),
+        /^ping\s/.test(lastCommand) && /continuous ping/i.test(step.instructions) && !/\s-c\s/.test(lastCommand));
     }
   }
 }
@@ -180,7 +309,7 @@ async function sendStep(page: Page, step: SessionStep) {
 async function walkSteps(page: Page, session: SessionView) {
   for (const [index, step] of session.steps.entries()) {
     await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
-    await sendStep(page, step);
+    await sendStep(page, step, session);
     if (step.command_groups.length) {
       await expect(screenOf(page)).toContainText(seeLine(step), { timeout: 300_000 });
     }
@@ -191,14 +320,12 @@ async function walkSteps(page: Page, session: SessionView) {
 }
 
 /**
- * Walk the guided steps on a device with a screen instead of a terminal. The screen can't be
- * read, so the test waits for the footer to say the screen has finished typing the commands.
+ * Walk a lab with a VNC screen. The shared box logic also handles its text-console devices.
  */
 async function walkScreenSteps(page: Page, session: SessionView) {
   for (const [index, step] of session.steps.entries()) {
     await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
-    await sendStep(page, step);
-    if (step.command_groups.length) await screenIdle(page);
+    await sendStep(page, step, session);
     if (index < session.step_count - 1) {
       await page.getByRole('button', { name: 'I see it, next step' }).click();
     }

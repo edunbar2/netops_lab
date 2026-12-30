@@ -21,6 +21,10 @@
 //
 // The server's address never appears in anything this prints or writes: it is read from the
 // environment only and replaced with <server>.
+//
+// `npm run test:real -- --grep "<pattern>"` runs only the specs whose title matches that
+// Playwright grep pattern; the others are reported as not run. It is how the Ctrl+C proof
+// runs one long spec without doing the whole run.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -54,6 +58,24 @@ const FAILED = 1;
 const CANNOT_RUN = 2;
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+/** The Playwright grep pattern given after `--`, or '' when the whole suite should run. */
+function grepOf(argv) {
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--grep') {
+      const value = argv[index + 1];
+      if (!value) throw new Error('--grep needs a pattern, for example: npm run test:real -- --grep "2:"');
+      return value;
+    }
+    if (arg.startsWith('--grep=')) {
+      const value = arg.slice('--grep='.length);
+      if (!value) throw new Error('--grep needs a pattern, for example: npm run test:real -- --grep "2:"');
+      return value;
+    }
+  }
+  return '';
+}
 
 // ---------------------------------------------------------------------------------------
 // Keeping the server's address out of the output
@@ -390,7 +412,7 @@ const indent = (text, spaces) =>
     .map((line) => `${' '.repeat(spaces)}${line}`)
     .join('\n');
 
-function resultsMarkdown({ commit, started, finished, items, others, code, changed, leftovers }) {
+function resultsMarkdown({ commit, started, finished, items, others, code, changed, leftovers, grep }) {
   const count = (wanted) => items.filter((each) => each.result === wanted).length;
   const lines = [
     '# Real-server browser run (issue #274)',
@@ -399,6 +421,7 @@ function resultsMarkdown({ commit, started, finished, items, others, code, chang
     `- Started: ${started.toISOString()}`,
     `- Finished: ${finished.toISOString()}`,
     '- Server: <server>',
+    ...(grep ? [`- Only specs matching: ${grep}`] : []),
     `- Result: ${count('passed')} passed, ${count('failed')} failed, ${count('not run')} not run`,
     `- Exit code: ${code}`,
     ''
@@ -438,6 +461,13 @@ function resultsMarkdown({ commit, started, finished, items, others, code, chang
 // The run
 
 async function main() {
+  let grep = '';
+  try {
+    grep = grepOf(process.argv.slice(2));
+  } catch (error) {
+    trouble(error.message);
+    return CANNOT_RUN;
+  }
   const given = (process.env.NETOPS_GNS3_SERVER ?? '').trim();
   if (!given) {
     trouble('NETOPS_GNS3_SERVER is not set. Set it to the GNS3 server this run may use:');
@@ -507,10 +537,14 @@ async function main() {
       await waitForSite();
       if (!state.stopping) {
         say(`Running the specs against the site on ${SITE}...`);
-        state.running = command(process.execPath, [PLAYWRIGHT, 'test', '--config', CONFIG], {
-          cwd: WEB,
-          sink: (line) => say(line)
-        });
+        state.running = command(
+          process.execPath,
+          [PLAYWRIGHT, 'test', '--config', CONFIG, ...(grep ? ['--grep', grep] : [])],
+          {
+            cwd: WEB,
+            sink: (line) => say(line)
+          }
+        );
         pwCode = await state.running.done;
         state.running = null;
       }
@@ -589,7 +623,7 @@ async function main() {
     }
     await writeFile(
       join(RESULTS, 'results.md'),
-      resultsMarkdown({ commit, started, finished, items, others, code, changed, leftovers }) + '\n',
+      resultsMarkdown({ commit, started, finished, items, others, code, changed, leftovers, grep }) + '\n',
       'utf8'
     );
     await writeFile(
@@ -604,6 +638,7 @@ async function main() {
           server: '<server>',
           exit_code: code,
           playwright_exit_code: pwCode,
+          grep: grep || null,
           server_difference: changed,
           labs_left_behind: leftovers,
           items,

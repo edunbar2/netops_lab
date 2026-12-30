@@ -2,7 +2,7 @@
 
 ## Check the test traffic
 
-DIST1 already sends one probe to WAN1 (`10.100.12.2`) every 30 seconds for each traffic type: `101` for voice (UDP 16384), `102` for critical data (TCP 443), and `103` for default traffic (ICMP). Probe 102 shows “Socket connect error”, because nothing listens on TCP 443. That is expected and you don’t have to fix it, because its packets still leave the interface.
+`DIST1` already sends one probe out `Ethernet0/0` to `WAN1` (`10.100.12.2`) every 30 seconds for each traffic type: `101` for voice (UDP `16384`), `102` for critical data (TCP `443`), and `103` for default traffic (ICMP, which matches neither access list later). Probe `102` shows “Socket connect error” because nothing listens on TCP `443`. That is expected and you don’t have to fix it, because its packets still leave the interface.
 
 On DIST1:
 
@@ -13,11 +13,11 @@ show policy-map interface Ethernet0/0
 
 ### What you should see
 
-All three probes are running and no policy is attached.
+All three probes (`101`, `102`, and `103`) are running, and no policy is attached to `Ethernet0/0` yet.
 
 ## Match the traffic
 
-Create one extended access list for UDP 16384-32767 and one for TCP 443.
+Create two named extended access lists on `DIST1` to identify the traffic: `VOICE-TRAFFIC` for UDP ports `16384`–`32767` (any source to any destination) and `CRITICAL-TRAFFIC` for TCP port `443` (any source to any destination). Then verify them with `show access-lists`.
 
 On DIST1:
 
@@ -46,7 +46,7 @@ Both access lists exist with the right ports.
 
 ## Create the class maps
 
-Create VOICE and CRITICAL-DATA, and match the access lists by name.
+Create two class maps on `DIST1` — `VOICE` and `CRITICAL-DATA` — and match each one to its access list by name. Then verify with `show class-map`.
 
 On DIST1:
 
@@ -77,9 +77,13 @@ end
 
 Each class map points to its access list.
 
+### Why this matters
+
+Keeping classification (class maps) separate from actions (policy maps) lets you reuse the same classes across different interfaces or policies.
+
 ## Create the policy map
 
-In WAN-EDGE-OUT, set the queuing action and the DSCP value for both classes and for class-default.
+Create the policy map `WAN-EDGE-OUT` on `DIST1`. For `VOICE`, give it a strict priority queue of 20% and mark DSCP `ef`. For `CRITICAL-DATA`, guarantee 30% bandwidth and mark DSCP `af31`. For `class-default`, enable fair queuing and mark DSCP `default`. Then check it with `show policy-map`.
 
 On DIST1:
 
@@ -91,7 +95,7 @@ show policy-map
 
 - The policy evaluates classes from top to bottom. `class-default` is built in and catches everything the earlier classes did not match.
 - `priority percent 20` puts voice in a low-latency queue capped at 20% of the link so it cannot starve other traffic during congestion.
-- `bandwidth percent 30` guarantees 30% of the link to `CRITICAL-DATA`, and `fair-queue` divides leftover bandwidth fairly among flows in `class-default`.
+- `bandwidth percent 30` guarantees 30% of the link to `CRITICAL-DATA` (leaving room alongside `VOICE`’s 20% for other traffic), and `fair-queue` divides leftover bandwidth fairly among flows in `class-default`.
 - `set dscp default` sets DSCP `0` (best effort), and `af31` marks important data as Assured Forwarding 31.
 
 ### Commands to enter
@@ -121,7 +125,7 @@ The policy map shows the three classes with the required actions.
 
 ## Attach the policy
 
-Apply it outbound on Ethernet0/0. Priority and bandwidth queuing work only in the outbound direction.
+Apply `WAN-EDGE-OUT` outbound (`output`) on `Ethernet0/0`, the interface facing `WAN1`, then check with `show policy-map interface Ethernet0/0`. Priority and bandwidth queuing work only in the outbound direction, because congestion happens when packets wait to leave an interface.
 
 On DIST1:
 
@@ -148,7 +152,7 @@ The interface shows WAN-EDGE-OUT as its output policy.
 
 ## Verify the counters
 
-Clear the counters, confirm the prompt, wait about a minute so all three 30-second probes run again, and then check each class. The router asks you to confirm the first command, so press Enter on DIST1 before you send the second.
+Clear the counters on `DIST1`. The router asks you to confirm, so press Enter before you send the second command. Then wait about a minute so all three 30-second probes run again, and check each class. If any class still reads `0`, wait another 30 seconds and repeat the second command.
 
 On DIST1:
 

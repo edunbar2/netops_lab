@@ -2,7 +2,7 @@
 
 ## See the failure
 
-Request the page (`-s` hides progress output, and `-I` shows only the HTTP headers). Then check the normal suspects: the service and the file permissions.
+Request `http://localhost/index.html` (`-s` hides progress output, and `-I` shows only the HTTP response headers). Then check the normal suspects: whether `httpd` is active and the standard Linux permissions on `/srv/labsite`.
 
 On RHEL9_SRV:
 
@@ -14,11 +14,11 @@ ls -l /srv/labsite
 
 ### What you should see
 
-The answer is 403 although httpd runs and the file is readable for everyone.
+The answer is HTTP `403` (Forbidden) although `httpd` is `active` and `index.html` is readable by everyone. That rules out the service and normal file permissions, so SELinux is the next suspect.
 
 ## Find the denial
 
-Check that SELinux is `Enforcing` (`getenforce`) and search the audit log for recent denials (`-m AVC` picks SELinux denials, and `-ts recent` looks at the last 10 minutes). Note the source type, the target type and the file.
+Check that SELinux is `Enforcing` (`getenforce`), then search the audit log for recent denials (`-m AVC` filters for SELinux denials, and `-ts recent` looks at the last 10 minutes). Note the source context (`scontext`), target context (`tcontext`), and file name. If `ausearch` prints no matches, request the page again with `curl -sI http://localhost/index.html` so a fresh denial lands inside the 10-minute window.
 
 On RHEL9_SRV:
 
@@ -29,7 +29,7 @@ sudo ausearch -m AVC -ts recent
 
 ### What you should see
 
-You see httpd_t denied on a file with type user_home_t.
+A denial showing `httpd_t` refused access to a file with type `user_home_t`.
 
 ## Compare the labels
 
@@ -44,11 +44,11 @@ matchpathcon /srv/labsite/index.html
 
 ### What you should see
 
-The policy has no web type for /srv/labsite, so restorecon alone cannot fix it.
+`/var/www/html` has type `httpd_sys_content_t`, while `/srv/labsite` has `user_home_t`. `matchpathcon` reports a non-web default type for `/srv/labsite/index.html`, so running `restorecon` alone would not give it `httpd_sys_content_t`.
 
 ## Add the persistent rule
 
-Use `semanage fcontext` with the type `httpd_sys_content_t` and a pattern that covers the directory and everything in it. `-l -C` lists only local customizations instead of all built-in rules.
+Add a persistent `semanage fcontext` rule giving `/srv/labsite` and everything inside it type `httpd_sys_content_t`. (Unlike `chcon`, which only changes labels temporarily until the next relabel, a saved `fcontext` rule survives relabels.) Check existing local rules with `sudo semanage fcontext -l -C` — `-l -C` lists only local customizations instead of all built-in rules.
 
 On RHEL9_SRV:
 
@@ -72,11 +72,11 @@ sudo semanage fcontext -a -t httpd_sys_content_t '/srv/labsite(/.*)?'
 
 ### What you should see
 
-Your rule is listed as a local customization.
+Your `/srv/labsite(/.*)?` rule is listed as a local customization with type `httpd_sys_content_t`.
 
 ## Relabel the path
 
-Apply the rule with a recursive, verbose `restorecon`.
+Apply the new policy rule to the files on disk with a recursive, verbose `restorecon`, then confirm the labels with `ls -Z /srv/labsite`.
 
 On RHEL9_SRV:
 
@@ -96,7 +96,7 @@ sudo restorecon -Rv /srv/labsite
 
 ### What you should see
 
-The files have the type `httpd_sys_content_t`.
+`restorecon` lists the files it relabels, and `ls -Z /srv/labsite` shows type `httpd_sys_content_t`.
 
 ## Verify the page and the policy
 
@@ -112,4 +112,4 @@ sudo ausearch -m AVC -ts recent
 
 ### What you should see
 
-The page returns `"SELinux lab page"` and the second relabel prints nothing. The search can still list the old denials from before your fix (if less than 10 minutes have passed). Compare their times: none is newer.
+The page returns `SELinux lab page` and the second `restorecon` prints nothing (meaning the files already match the saved policy). `ausearch` can still list the old denials from before your fix if less than 10 minutes have passed; compare their timestamps to confirm none are newer.

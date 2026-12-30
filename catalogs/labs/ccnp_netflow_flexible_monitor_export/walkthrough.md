@@ -2,7 +2,7 @@
 
 ## Check the traffic path
 
-Ping COLLECTOR from APP_HOST. The request enters R1 on Ethernet0/0 and the reply enters on Ethernet0/2. Right after the lab is built, the network can still be starting. If the ping fails, wait a minute and repeat it.
+Ping `COLLECTOR` (`10.70.100.50`) from `APP_HOST` (`10.70.20.100`). The request enters `R1` on `Ethernet0/0` (from `R2`) and the reply enters on `Ethernet0/2`. Right after the lab is built, the network can still be starting. If the ping fails, wait a minute and repeat it. Then run `show flow monitor` on `R1` to confirm your starting point.
 
 On APP_HOST:
 
@@ -18,11 +18,15 @@ show flow monitor
 
 ### What you should see
 
-The ping works and no flow monitor exists.
+The ping succeeds and no flow monitor exists yet on `R1`.
+
+### Why this matters
+
+Testing reachability first proves traffic crosses `R1`, so if the NetFlow cache stays empty later you know the network itself is not the problem.
 
 ## Create the flow record
 
-Add the five match fields first, then collect the byte and packet counters.
+Create the flow record `IPV4-FLOW` on `R1` with the five standard match fields (source IPv4 address, destination IPv4 address, IPv4 protocol, source port, and destination port) plus byte and packet counters. Then check it with `show flow record IPV4-FLOW`.
 
 On R1:
 
@@ -61,7 +65,7 @@ The record lists five key fields and two counters.
 
 ## Create the exporter
 
-Set the destination, source interface and UDP port. Using `Ethernet0/2` as the source sends export packets from `10.70.100.1`, the interface facing `COLLECTOR`.
+Create the exporter `COLLECTOR` on `R1` with destination `10.70.100.50` (`COLLECTOR`), source interface `Ethernet0/2`, and transport `udp 2055` (the standard NetFlow port). Using `Ethernet0/2` as the source keeps export packets coming from `10.70.100.1`, the interface facing `COLLECTOR`, instead of changing if routing shifts. Then check it with `show flow exporter COLLECTOR`.
 
 On R1:
 
@@ -90,7 +94,7 @@ The exporter shows 10.70.100.50, Ethernet0/2 and port 2055.
 
 ## Create the monitor
 
-Create IPV4-MON and attach the record and the exporter.
+Create the flow monitor `IPV4-MON` on `R1`, attach the record (`IPV4-FLOW`) and the exporter (`COLLECTOR`), and then inspect it with `show flow monitor IPV4-MON`.
 
 On R1:
 
@@ -114,11 +118,15 @@ end
 
 ### What you should see
 
-The monitor lists both parts.
+The monitor lists both parts (`IPV4-FLOW` and `COLLECTOR`).
+
+### Why this matters
+
+The monitor holds the in-memory flow cache that groups matching packets into conversations before exporting summaries to the collector.
 
 ## Apply the monitor
 
-Apply it inbound on Ethernet0/0 and Ethernet0/2, so that you see both directions of a conversation.
+Apply `IPV4-MON` inbound (`input`) on both `Ethernet0/0` and `Ethernet0/2` on `R1`, then check with `show flow interface`. Applying `input` on both links captures requests arriving from `APP_HOST` (`Ethernet0/0`) and replies arriving from `COLLECTOR` (`Ethernet0/2`), without configuring both directions on one interface.
 
 On R1:
 
@@ -147,7 +155,7 @@ Both interfaces show the monitor in the input direction.
 
 ## Generate and read flows
 
-Ping COLLECTOR from APP_HOST again, then read the cache within 15 seconds. That is the default inactive timeout for a Flexible NetFlow cache; after that, idle flows expire and leave the cache.
+Open `R1`’s console first so you can inspect the cache right away. Ping `COLLECTOR` (`10.70.100.50`) from `APP_HOST` again, then read the cache on `R1` within 15 seconds. That is the default inactive timeout for a Flexible NetFlow cache; after that, idle flows expire and leave the cache.
 
 On APP_HOST:
 
@@ -167,11 +175,11 @@ ICMP (`ping`) does not use TCP or UDP ports, so protocol appears as `1` and IOS 
 
 ### What you should see
 
-Both directions of the ping (`10.70.20.100` to `10.70.100.50` and the reverse) are in the cache.
+Both directions of the ping (`APP_HOST` `10.70.20.100` to `COLLECTOR` `10.70.100.50`, and the reverse) are in the cache.
 
 ## Check the export
 
-Wait for the flows to expire (about 15 seconds), then check the exporter statistics. R1 exports flows over UDP, so it sends packets even though `COLLECTOR` is not running a NetFlow listener in this lab.
+Wait about 15 seconds for the flows to expire from the cache, then check the exporter statistics on `R1`. Because NetFlow exports over UDP, `R1` sends packets even though `COLLECTOR` is not running a NetFlow listener in this lab. If the count is still `0`, wait another 10 to 15 seconds and repeat the command.
 
 On R1:
 
@@ -182,3 +190,7 @@ show flow exporter COLLECTOR statistics
 ### What you should see
 
 The exporter counts `Successfully sent:` packets above zero with no errors.
+
+### Why this matters
+
+Non-zero sent packets prove the whole chain works together: the record tracks conversations, the monitor captures them on both interfaces, and the exporter ships summaries to `COLLECTOR`.

@@ -2,7 +2,7 @@
 
 ## Record the starting policy
 
-Find the active zone and its services (`--list-all` with no `--zone=` shows the default zone, `public`). Then test ports 22 and 80 from `CLIENT` and `COLLECTOR` using `nc` (`-v` verbose, `-z` test the port without sending data, `-w 3` wait at most 3 seconds). A web server already runs on port 80.
+Find the active zone and its rules on `RHEL9_SRV` (`10.150.50.20`). `--list-all` with no `--zone=` shows the default zone, `public`. Then run both `nc` port tests on `CLIENT` and again on `COLLECTOR` (`-v` verbose, `-z` test the port without sending data, `-w 3` wait at most 3 seconds). A web server already runs on port `80`.
 
 On RHEL9_SRV:
 
@@ -20,11 +20,11 @@ nc -vz -w 3 10.150.50.20 22
 
 ### What you should see
 
-SSH is open to both hosts and HTTP is blocked for both.
+SSH (port `22`) connects from both hosts, and HTTP (port `80`) is blocked for both, because `public` allows `ssh` and not `http`.
 
 ## Create the zone
 
-Create labservers as a permanent zone and reload firewalld, because a new zone is not available until then.
+Create `labservers` as a permanent zone on `RHEL9_SRV` and reload `firewalld`, because a new zone is not usable in memory until then. Check with `sudo firewall-cmd --get-zones`.
 
 On RHEL9_SRV:
 
@@ -45,11 +45,11 @@ sudo firewall-cmd --reload
 
 ### What you should see
 
-labservers is in the list.
+`labservers` appears in `--get-zones` (all defined zones). It does not appear in `--get-active-zones` yet because no interface or source address is assigned to it.
 
 ## Allow HTTP
 
-Add the `http` service to the permanent configuration of `labservers`. Pass `--permanent` to `--list-services` too because you haven’t reloaded yet.
+Add the `http` service to the permanent configuration of `labservers`. Pass `--permanent` to `--list-services` too, because you haven’t reloaded yet — without `--permanent`, `firewall-cmd` reads the empty runtime zone.
 
 On RHEL9_SRV:
 
@@ -69,11 +69,11 @@ sudo firewall-cmd --permanent --zone=labservers --add-service=http
 
 ### What you should see
 
-Only http is listed.
+Only `http` is listed (not even `ssh`, because a new custom zone starts empty).
 
 ## Add the rich rules
 
-Add an accept rule for SSH from `10.150.50.100/32` (`CLIENT`) and a reject rule for HTTP from `10.150.50.50/32` (`COLLECTOR`). `/32` matches that single IP address. At the same priority (the default `0`), `firewalld` evaluates `reject` rules before `accept` rules and zone services, so the reject rule overrides the `http` service for `COLLECTOR` alone.
+Because `labservers` starts empty, add a rich rule accepting SSH from `CLIENT` (`10.150.50.100/32`), then add a rich rule rejecting HTTP from `COLLECTOR` (`10.150.50.50/32`). Keep the single quotes around each rule and the double quotes inside it. `/32` matches that single IP address. At the same priority (the default `0`), `firewalld` evaluates `reject` rules before `accept` rules and zone services, so the reject rule overrides the `http` service for `COLLECTOR` alone.
 
 On RHEL9_SRV:
 
@@ -98,7 +98,7 @@ Both rules are listed with the right source and service.
 
 ## Move the connection
 
-Reload `firewalld` so the `labservers` zone and its rules are active, then set the zone on the NetworkManager profile (`LAB-RHEL9_SRV`) and bring it up. NetworkManager owns the interface, so set the zone there (`nmcli -f connection.zone` prints only that field). Work on the console, not over SSH, because restarting the connection or switching the zone can cut off your SSH session.
+Reload `firewalld` so the `http` service and both rich rules are active in memory, then set `labservers` on the NetworkManager profile `LAB-RHEL9_SRV` and bring it up. NetworkManager owns the interface on RHEL 9, so assign the zone on the profile (`nmcli -f connection.zone` prints only that field). Work on `RHEL9_SRV`’s console, not over SSH, because restarting the connection or switching the zone can drop your SSH session.
 
 On RHEL9_SRV:
 
@@ -121,11 +121,11 @@ sudo nmcli connection up LAB-RHEL9_SRV
 
 ### What you should see
 
-The interface is listed under labservers.
+`nmcli` prints `labservers`, and `sudo firewall-cmd --get-active-zones` lists `labservers` with the server’s interface underneath it.
 
 ## Test from both hosts
 
-Repeat the port tests.
+Repeat the same `nc` port tests from `CLIENT` (`10.150.50.100`) and `COLLECTOR` (`10.150.50.50`) against `RHEL9_SRV` (`10.150.50.20`).
 
 On CLIENT, COLLECTOR:
 
@@ -136,11 +136,11 @@ nc -vz -w 3 10.150.50.20 22
 
 ### What you should see
 
-CLIENT reaches both ports and COLLECTOR reaches neither.
+`CLIENT` reaches both port `80` (`http` service) and port `22` (SSH rich rule). `COLLECTOR` reaches neither: port `80` is blocked by the HTTP reject rule, and port `22` is blocked because `labservers` has no general `ssh` service.
 
 ## Compare runtime and permanent settings
 
-Reload once more and compare the runtime and permanent outputs to confirm the policy comes from disk and nothing depended on a runtime-only change.
+Reload `firewalld` once more and compare the runtime and permanent outputs to confirm the policy comes from disk and nothing depended on a runtime-only change.
 
 On RHEL9_SRV:
 
@@ -152,4 +152,4 @@ sudo firewall-cmd --permanent --zone=labservers --list-all
 
 ### What you should see
 
-Services and rich rules are the same in both.
+Services (`http`) and both rich rules match in both outputs. (It is normal if `interfaces:` appears only in the runtime output, because NetworkManager holds the interface-to-zone binding.)

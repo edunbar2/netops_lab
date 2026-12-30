@@ -15,7 +15,7 @@ import time
 from typing import Awaitable, Callable, Dict, List, Optional, Set, Tuple
 
 from netops_labs.consoles.commands import LOG_MESSAGE, NOT_UNDERSTOOD
-from netops_labs.consoles.screen_text import PromptLine, read_prompt, show_text
+from netops_labs.consoles.screen_text import KERNEL_MESSAGE, PromptLine, read_prompt, show_text
 from netops_labs.web.telnet_stream import TelnetDecoder, encode
 
 REMEMBERED_BYTES = 200_000
@@ -183,7 +183,13 @@ class DeviceConsole:
                 lines = show_text(text).split("\n")
                 typed_at = max(number for number, shown in enumerate(lines) if shown.endswith(asked))
                 messages = [shown for shown in lines[typed_at + 1 :] if LOG_MESSAGE.search(shown)]
-                answer = "\n".join(shown for shown in lines[typed_at + 1 : -1] if not LOG_MESSAGE.search(shown))
+                answer = "\n".join(
+                    shown
+                    for shown in lines[typed_at + 1 : -1]
+                    # A kernel message can leave the next prompt above the last line.
+                    if not LOG_MESSAGE.search(shown)
+                    and not (shown.startswith(line.prompt) and KERNEL_MESSAGE.search(shown))
+                )
                 if line.typed:
                     self._hidden.clear()
                     await self._write(line.typed)

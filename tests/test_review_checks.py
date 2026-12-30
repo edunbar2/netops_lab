@@ -4,6 +4,7 @@ import copy
 import io
 import unittest
 
+from netops_labs.catalog.checks_file import is_shown
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.consoles.cisco import should_push_node
@@ -17,6 +18,7 @@ from tools.try_labs import labs_with_checks
 NAT = "svc_nat_acl_wrong_source"
 GRE = "virt_gre_tunnel_source_wrong"
 ROCKY = "rhel9_nmcli_static_ip_dns"
+NXOS = "dc_nxos_peer_link_vlan_missing"
 
 
 class ReviewTests(unittest.TestCase):
@@ -35,6 +37,70 @@ class ReviewTests(unittest.TestCase):
         for lab_id in labs_with_checks(self.catalog):
             with self.subTest(lab_id):
                 self.assertEqual(self.mistakes(lab_id), [])
+
+    def review_nxos(self, *, shows=r"packets transmitted, [1-9]\d* packets received",
+                    ping="ping 10.200.0.1", fault_pattern=r"allowed vlan 10$",
+                    fault_command="show running-config | include allowed"):
+        lab = {
+            **self.catalog["scenarios"][NXOS],
+            "automatic_checks": {
+                "fault": [{"device": "NX2", "shows": fault_pattern, "command": fault_command}],
+                "checks": [{"device": "NX2", "command": ping, "shows": shows, "passes_at_start": True}],
+                "solution": [{"device": "NX2", "commands": [
+                    "configure terminal", "interface port-channel10", "switchport trunk allowed vlan 10,20", "end",
+                ]}],
+            },
+        }
+        return review_checks.review_lab({**self.catalog, "scenarios": {NXOS: lab}}, self.environment, NXOS)
+
+    def test_nxos_ping_accepts_received_packet_counts(self):
+        for shows in (r"packets transmitted, [1-9]\d* packets received",
+                      "packets transmitted, 0 packets received"):
+            with self.subTest(shows=shows):
+                self.assertEqual(self.review_nxos(shows=shows), ([], []))
+
+    def test_nxos_ping_rejects_other_devices_patterns(self):
+        for shows in ("Success rate is [1-9]", r"[1-9]\d* packets received"):
+            with self.subTest(shows=shows):
+                mistakes, _ = self.review_nxos(shows=shows)
+                self.assertIn("use one of these patterns", "\n".join(mistakes))
+
+    def test_nxos_ping_rejects_linux_options(self):
+        for option in ("-c", "-W"):
+            with self.subTest(option=option):
+                mistakes, _ = self.review_nxos(ping=f"ping {option} 4 10.200.0.1")
+                self.assertIn(f"an NX-OS switch doesn't use `{option}`", "\n".join(mistakes))
+
+    def test_nxos_fault_proof_reads_filtered_start_and_finished_config(self):
+        for pattern, expected in (
+            (r"allowed vlan 10$", []),
+            (r"allowed vlan 10,20$", ["fault 1: NX2 does not show this at the start",
+                                      "fault 1: NX2 still shows this in the finished lab"]),
+            (r"allowed vlan 10", ["fault 1: NX2 still shows this in the finished lab"]),
+        ):
+            with self.subTest(pattern=pattern):
+                mistakes, open_points = self.review_nxos(fault_pattern=pattern)
+                self.assertEqual([mistake for mistake in mistakes if mistake.startswith("fault ")], expected)
+                self.assertEqual(open_points, [])
+
+    def test_nxos_fault_proof_can_filter_one_interface(self):
+        command = "show running-config interface port-channel10 | include allowed"
+        self.assertEqual(self.review_nxos(fault_command=command), ([], []))
+
+    def test_nxos_feature_fault_can_use_filtered_running_config(self):
+        lab = self.catalog["scenarios"]["dc_nxos_vpc_feature_missing"]
+        topology = self.catalog["topologies"][lab["topology"]]
+        start, finish = render_start_and_finish(self.environment, topology, lab, "alpine")
+        command = "show running-config | include feature"
+        proof = {"shows": r"^feature lacp$", "lacks": r"^feature vpc$"}
+        self.assertTrue(is_shown(proof, review_checks.show_running_config(read_config(start["NX1"]), command)))
+        self.assertFalse(is_shown(proof, review_checks.show_running_config(read_config(finish["NX1"]), command)))
+
+    def test_unmodelled_nxos_fault_proofs_need_a_server(self):
+        for command in ("show feature | include vpc", "show running-config vpc"):
+            with self.subTest(command=command):
+                self.assertEqual(self.review_nxos(fault_command=command),
+                                 ([], ["whether the fault shows as described"]))
 
     def test_knows_every_command_that_opens_a_section(self):
         for lab_id, lab in self.catalog["scenarios"].items():
@@ -141,6 +207,11 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(review_checks.review_check(ping, {"R1"}, set(), addresses), [])
         ping["command"] = "ping 2001:db8:12::3"
         self.assertIn("2001:db8:12::3", review_checks.review_check(ping, {"R1"}, set(), addresses)[0])
+
+    def test_ios_ping_rejects_the_nxos_pattern(self):
+        ping = {"device": "R1", "command": "ping 10.0.0.1", "shows": r"packets transmitted, [1-9]\d* packets received"}
+        mistakes = review_checks.review_check(ping, {"R1"}, set(), {"10.0.0.1"})
+        self.assertIn("Success rate is [1-9]", "\n".join(mistakes))
 
     def test_shows_ipv6_addresses_like_a_router_does(self):
         config = review_checks.read_config("ipv6 route 2001:db8:20::/64 2001:db8:12::2\nntp server 10.0.0.1\n")

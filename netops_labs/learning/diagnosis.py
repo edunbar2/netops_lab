@@ -53,6 +53,9 @@ TRUNKS = Area(
     ("show interfaces trunk",),
     "Look at the mode, the native VLAN and the VLANs that are allowed, and compare both ends.",
 )
+VPC = Area(
+    "vPC on {device}", ("show feature", "show vpc brief"), "Compare the feature and peer status on both switches."
+)
 SUBINTERFACES = Area(
     "how {device} splits a port into VLANs",
     ("show vlans", "show ip interface brief"),
@@ -166,6 +169,7 @@ COMPUTER = Area(
 
 # The first pattern that fits decides. They are matched against "section | line".
 AREAS: Tuple[Tuple[str, Area], ...] = (
+    (r"^\| (?:no )?feature vpc$|^vpc domain |^interface [^|]*\| (?:no )?vpc peer-link$", VPC),
     (r"^interface Tunnel\S* \| (?!shutdown|ip ospf|ip nat)", TUNNELS),
     (r"^(?:interface [^|]*)?\| (?:no )?(?:standby|vrrp|glbp) ", GATEWAYS),
     (r"^interface [^|]*\| shutdown$", PORT_STATE),

@@ -45,6 +45,13 @@ def a_lab_without_checks():
 
 
 class ScreenTextTests(unittest.TestCase):
+    def test_nxos_prompts_use_the_cisco_parser(self):
+        for mode in ("", "(config)", "(config-if)"):
+            with self.subTest(mode=mode):
+                prompt = f"NX1{mode}#"
+                line = read_prompt(f"\r\n{prompt}", is_cisco=True)
+                self.assertEqual((line.prompt, line.typed, line.mode), (prompt, "", mode))
+
     def test_reads_what_is_on_the_line(self):
         cases = {
             ("\r\nR1#", True): ("R1#", ""),
@@ -111,6 +118,88 @@ class Chatty(CiscoDevice):
 
 
 @unittest.skipIf(consoles is None, "needs install/requirements-web.txt")
+class NexusWorkCheckTests(unittest.IsolatedAsyncioTestCase):
+    async def test_failed_check_reads_a_paged_nexus_config_and_hints_at_the_area(self):
+        catalog = load_catalog(None)
+        lab_id = "dc_nxos_vpc_feature_missing"
+        lab = catalog["scenarios"][lab_id]
+        topology = catalog["topologies"][lab["topology"]]
+        folders = resolve_template_dirs(argparse.Namespace(template_dir=None), catalog)
+        start, finish = render_start_and_finish(create_template_environment(folders), topology, lab, "alpine")
+
+        # Use the real console client with a scripted NX-OS peer. A space is required to see the config.
+        sent = []
+        prompt = b"NX1(config-if)#"
+
+        async def nexus(reader, writer):
+            try:
+                while data := await reader.readuntil(b"\r"):
+                    sent.append(data)
+                    writer.write(data + b"\n")
+                    if data == b"show vpc brief\r":
+                        writer.write(b"vPC is not enabled\r\n")
+                    elif data == b"show running-config\r":
+                        writer.write(b"!Command: show running-config\r\n--More--")
+                        await writer.drain()
+                        sent.append(await reader.readexactly(1))
+                        if sent[-1] != b" ":
+                            return
+                        writer.write(b"\b" * 8 + b" " * 8 + b"\b" * 8)
+                        writer.write(start["NX1"].replace("\n", "\r\n").encode() + b"\r\n")
+                    elif data != b"\r":
+                        writer.write(b"% Invalid command at '^' marker.\r\n")
+                    writer.write(prompt)
+                    await writer.drain()
+            except asyncio.IncompleteReadError:
+                pass
+            finally:
+                writer.close()
+                await writer.wait_closed()
+
+        server = await asyncio.start_server(nexus, "127.0.0.1", 0)
+        async def close_server():
+            server.close()
+            await server.wait_closed()
+
+        self.addAsyncCleanup(close_server)
+        hub = ConsoleHub()
+        self.addAsyncCleanup(hub.close_all)
+        address = unittest.mock.AsyncMock(return_value=server.sockets[0].getsockname())
+
+        # Keep NX1's real catalog node; replace the remaining devices and persistence with test doubles.
+        topology = {**topology, "nodes": {"NX1": topology["nodes"]["NX1"]}, "links": []}
+        catalog["topologies"][lab["topology"]] = topology
+        lab["automatic_checks"] = {"settle_seconds": 0, "checks": [{
+            "title": "The vPC peer link is up", "device": "NX1", "command": "show vpc brief",
+            "shows": "Peer status.*adjacency formed", "passes_at_start": False,
+        }]}
+        store = unittest.mock.Mock()
+        store.last_check.return_value = None
+        store.first_settings.return_value = {}
+        runner = unittest.mock.Mock()
+        runner.resetting.return_value = None
+        runner.start_and_finish.return_value = {"NX1": (start["NX1"], finish["NX1"])}
+        work = work_checks.WorkChecks(catalog, runner, store, hub, "alpine", address)
+        session = {"id": "lab", "lab_id": lab_id, "status": work_checks.READY}
+        self.assertEqual(work._kind(topology, "NX1"), "nxos")
+
+        work.start(session)
+        await asyncio.wait_for(work.running("lab").task, 8)
+        outcome = store.save_last_check.call_args.args[1]
+        # NX-OS accepts show commands directly in configuration mode (no IOS-style "do").
+        self.assertEqual(sent, [b"\r", b"show vpc brief\r", b"show running-config\r", b" "])
+        self.assertEqual(outcome["results"][0]["state"], work_checks.FAILS)
+        self.assertEqual(outcome["not_read"], [])
+        self.assertIn("vPC on NX1", outcome["hint"])
+        self.assertNotIn("feature vpc", outcome["hint"])
+        console = await hub.connect("lab", "NX1", address)
+        self.assertTrue(console._recent().endswith(prompt.decode()))
+        self.assertNotIn("show running-config", console._recent())
+        with self.assertRaisesRegex(ConsoleBusy, "NX1 did not accept"):
+            await work.ask(session, "NX1", "show bananas")
+
+
+@unittest.skipIf(consoles is None, "needs install/requirements-web.txt")
 class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
     async def open(self, device: Device):
         server = SimulatedConsole(device)
@@ -137,7 +226,7 @@ class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
         before = await self.screen(console)
         self.assertTrue(before.endswith("SW1(config-if)#switchport acc"))
 
-        answer = await console.ask("show running-config", "SW1", is_cisco=True)
+        answer = await console.ask("show running-config", "SW1", kind="cisco")
         self.assertIn("interface Ethernet0/1", answer)
         self.assertNotIn("SW1", answer)
         self.assertEqual(await self.screen(console), before)
@@ -147,7 +236,7 @@ class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_what_is_typed_meanwhile_comes_after_the_answer(self):
         console = await self.open(Computer("USER_PC", SimulatedLab()))
-        asking = asyncio.create_task(console.ask("ping -c 4 192.168.10.1", "USER_PC", is_cisco=False))
+        asking = asyncio.create_task(console.ask("ping -c 4 192.168.10.1", "USER_PC", kind="computer"))
         await asyncio.sleep(0.8)
         await console.type("echo hello\r")
         self.assertIn("100% packet loss", await asking)
@@ -159,7 +248,7 @@ class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
         console = await self.open(SlowSwitch("SW1", SimulatedLab()))
         await console.run(["configure terminal", "interface Ethernet0/1"])
         await self.screen(console)
-        asking = asyncio.create_task(console.ask("show running-config", "SW1", is_cisco=True))
+        asking = asyncio.create_task(console.ask("show running-config", "SW1", kind="cisco"))
         await asyncio.sleep(0.8)
         for key in "description test\r":
             await console.type(key)
@@ -173,13 +262,13 @@ class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
         await console.type("ping 10.0.0.1\r")
         with unittest.mock.patch.object(consoles, "SECONDS_TO_REACH_A_PROMPT", 0.6):
             with self.assertRaisesRegex(ConsoleBusy, "USER_PC is busy.*Ctrl\\+C"):
-                await console.ask("ip route", "USER_PC", is_cisco=False)
+                await console.ask("ip route", "USER_PC", kind="computer")
         await asyncio.sleep(1.5)
         self.assertNotIn("ip route", await self.screen(console))
 
     async def test_messages_of_the_device_still_reach_the_learner(self):
         console = await self.open(Chatty("R1", SimulatedLab()))
-        answer = await console.ask("show ip interface brief", "R1", is_cisco=True)
+        answer = await console.ask("show ip interface brief", "R1", kind="cisco")
         self.assertNotIn("ADJCHG", answer)
         shown = await self.screen(console)
         self.assertIn("ADJCHG", shown)
@@ -189,7 +278,7 @@ class ShareConsoleTests(unittest.IsolatedAsyncioTestCase):
     async def test_a_refused_command_is_no_answer(self):
         console = await self.open(CiscoDevice("R1", SimulatedLab()))
         with self.assertRaisesRegex(ConsoleBusy, "did not accept"):
-            await console.ask("show bananas", "R1", is_cisco=True)
+            await console.ask("show bananas", "R1", kind="cisco")
 
     async def test_only_commands_that_change_something_need_time_to_settle(self):
         console = await self.open(CiscoDevice("R1", SimulatedLab()))
@@ -262,6 +351,21 @@ class HintTests(unittest.TestCase):
         for with_first in (True, False):
             solved = self.add("R1", "ip route 192.168.20.0 255.255.255.0 10.12.12.2")
             self.assertIsNone(self.find(ROUTE, solved, with_first=with_first))
+
+    def test_rendered_nxos_vpc_and_trunk_faults_have_specific_areas(self):
+        lab_id = "dc_nxos_vpc_feature_missing"
+        _, finished = self.rendered(lab_id)["NX1"]
+        lines = diagnosis.read_lines(finished)
+        self.assertIn(("", "feature vpc"), lines)
+        self.assertIn(("vpc domain 10", ""), lines)
+        self.assertIn(("interface port-channel10", "vpc peer-link"), lines)
+        for scenario, device, area in (
+            (lab_id, "NX1", "vPC on {device}"),
+            ("dc_nxos_peer_link_vlan_missing", "NX2", "the trunks on {device}"),
+        ):
+            with self.subTest(lab_id=scenario):
+                finding = self.find(scenario, with_first=False)
+                self.assertEqual((finding.device, finding.area.name), (device, area))
 
     def test_a_wrong_attempt_stays_in_the_same_area(self):
         finding = self.find(ROUTE, self.add("R1", "ip route 192.168.20.0 255.255.255.0 10.12.12.9"))
@@ -471,10 +575,10 @@ class CheckMyWorkTests(SimulatedLabTestCase):
         advice = "SW1 is waiting to show more text."
         ask = consoles.DeviceConsole.ask
 
-        async def more_on_the_switch(console, command, device, is_cisco):
+        async def more_on_the_switch(console, command, device, kind):
             if device == "SW1":
                 raise ConsoleBusy(advice)
-            return await ask(console, command, device, is_cisco)
+            return await ask(console, command, device, kind)
 
         with unittest.mock.patch.object(consoles.DeviceConsole, "ask", more_on_the_switch):
             result = self.check(client, address).json()["check"]

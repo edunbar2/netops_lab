@@ -80,7 +80,7 @@ def check_server(server_url: str, memory_limit: int) -> None:
 def slowness(catalog: Dict[str, Any], lab_id: str) -> Tuple[int, int]:
     """Return a guess that is higher for a lab that takes longer: how long its network settles, then its size."""
     lab = catalog["scenarios"][lab_id]
-    return lab["automatic_checks"]["settle_seconds"], len(catalog["topologies"][lab["topology"]]["nodes"])
+    return lab.get("automatic_checks", {}).get("settle_seconds", 0), len(catalog["topologies"][lab["topology"]]["nodes"])
 
 
 def memory_for(catalog: Dict[str, Any], lab_id: str) -> int:
@@ -118,9 +118,12 @@ def try_one(
     # A lab waits with starting its devices until the server has the memory for them.
     args.memory_limit = options.memory_limit
     args.full_wait = getattr(options, "full_wait", False)
+    args.walkthrough_recordings = options.recordings if getattr(options, "walkthrough", False) else None
     template_environment = create_template_environment(resolve_template_dirs(args, catalog))
     started = time.monotonic()
     result = {"lab": lab_id, "passed": False, "tested": True, "problem": ""}
+    if args.walkthrough_recordings is not None:
+        result["walkthrough"] = True
 
     def report_stage(stage: str) -> None:
         on_stage(stage)
@@ -131,6 +134,8 @@ def try_one(
         result["passed"] = True
     except TrialFailed as exc:
         result.update(problem=str(exc), tested=not isinstance(exc, LabNotTested))
+        if exc.rejected:
+            result["rejected"] = [exc.rejected]
     except Exception as exc:
         # Also when the project could not be removed. The next labs would only add to the mess.
         traceback.print_exc()

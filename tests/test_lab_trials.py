@@ -2,6 +2,7 @@ import contextlib
 import copy
 import io
 import json
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,12 +19,27 @@ from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.catalog.storage import CatalogError, read_catalog
 from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer, answer_to
 from netops_labs.gns3.client import create_project
-from netops_labs.labs.trial import TrialFailed, confirm_fault, confirm_solution
+from netops_labs.labs.trial import TrialFailed, apply_walkthrough, build_project, confirm_fault, confirm_solution
 from netops_labs.paths import DEFAULT_CATALOG
 from tools import lab_runs, try_labs
 from tools.validate_catalog import CatalogValidator
 
 LAB = "ccna_nf_interface_shutdown"
+QUESTIONS_LAB = "ccna_wifi_wpa2_psk_mismatch"
+# Has checks.json, but no walkthrough_steps, so --walkthrough must leave it out instead of building it.
+NO_WALKTHROUGH_LAB = "ccna_auto_json_invalid"
+NO_CHECKS_LAB = "adv_route_bgp_network_mask_wrong"
+WALKTHROUGH_ANSWERS = {
+    LAB: {
+        **ANSWERS[LAB],
+        ("R1", "show interfaces Ethernet0/0"): (["Ethernet0/0 is administratively down"],) * 2,
+        ("R1", "show ip route"): (["Gateway of last resort is not set"],) * 2,
+    },
+    QUESTIONS_LAB: {
+        ("ANALYST_WS", "cat /root/ccna/api/wireless_notes.txt"): (["WLAN lab notes"],) * 2,
+        ("ANALYST_WS", "cat /root/ccna/api/security_notes.txt"): (["WLAN security notes"],) * 2,
+    },
+}
 
 
 def checks_example():
@@ -139,9 +155,24 @@ class LabTrialTests(unittest.TestCase):
         for lab_id in try_labs.labs_with_checks(cls.catalog):
             cls.catalog["scenarios"][lab_id]["automatic_checks"]["settle_seconds"] = 0
 
-    def try_labs(self, lab_id=LAB, arguments=(), over_telnet=False, problems=(), before=None, **script):
+    def try_labs(self, lab_id=LAB, arguments=(), over_telnet=False, problems=(), before=None,
+                 recordings=None, walkthrough=False, rejected=None, **script):
         """Run the command against pretend devices. Return its exit code, results, output and leftover projects."""
-        devices = scripted_devices(self.catalog, lab_id, **script)
+        fixture = self.catalog
+        if walkthrough and "automatic_checks" not in self.catalog["scenarios"][lab_id]:
+            # The device simulator expects a solution; don't add checks to the actual trial.
+            fixture = copy.deepcopy(self.catalog)
+            fixture["scenarios"][lab_id]["automatic_checks"] = {"solution": []}
+        with patch.dict(ANSWERS, WALKTHROUGH_ANSWERS if walkthrough else {}):
+            devices = scripted_devices(fixture, lab_id, **script)
+        if rejected:
+            device, command, message = rejected
+            run = devices[device].run
+
+            def reject_one(line):
+                return [message] if line == command else run(line)
+
+            devices[device].run = reject_one
         with (
             tempfile.TemporaryDirectory() as temporary,
             FakeGns3Server(self.catalog, open_console=scripted_consoles(devices)) as server,
@@ -157,11 +188,18 @@ class LabTrialTests(unittest.TestCase):
                 stack.enter_context(patch("netops_labs.labs.trial.LabConsoles", return_value=consoles))
                 stack.enter_context(patch("netops_labs.labs.builder.push_cisco_configs", return_value=list(problems)))
                 stack.enter_context(patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]))
+                if walkthrough:
+                    async def type_on_fake_device(_session, device, command):
+                        node = devices[device]
+                        return "\n".join([f"{node.prompt}{command}", *node.run(command)])
+
+                    stack.enter_context(patch("netops_labs.labs.replay._Session.enter", new=type_on_fake_device))
             if before:
                 before(server)
             results = Path(temporary) / "results.json"
+            mode = ["--walkthrough", "--recordings", str(recordings or Path(temporary, "recordings"))] if walkthrough else []
             exit_code = try_labs.main(
-                [*(arguments or [lab_id]), "--server", server.url, "--out", temporary, "--results", str(results)]
+                ["--server", server.url, *mode, "--out", temporary, "--results", str(results), *(arguments or [lab_id])]
             )
             left = [project["name"] for project in server.respond("GET", "/v2/projects", None)]
             return exit_code, json.loads(results.read_text(encoding="utf-8")), printed.getvalue(), left
@@ -172,6 +210,228 @@ class LabTrialTests(unittest.TestCase):
                 exit_code, report, printed, left = self.try_labs(lab_id)
                 self.assertEqual((exit_code, left), (0, []), printed)
                 self.assertEqual(report["summary"], "1 of 1 labs work")
+                self.assertEqual(set(report["labs"][0]), {"lab", "passed", "tested", "problem", "seconds"})
+
+    def test_walkthrough_passes_after_checks_and_keeps_recording_after_removal(self):
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch("netops_labs.labs.trial.build_project", wraps=build_project) as build,
+        ):
+            folder = Path(temporary, "recordings")
+            exit_code, report, printed, left = self.try_labs(walkthrough=True, recordings=folder)
+            self.assertEqual((exit_code, left), (0, []), printed)
+            self.assertEqual(report["summary"], "1 of 1 labs work")
+            self.assertIs(report["labs"][0]["walkthrough"], True)
+            self.assertNotIn("rejected", report["labs"][0])
+            build.assert_called_once()
+            self.assertLess(printed.index("looking for the fault"), printed.index("replaying the walkthrough"))
+            self.assertLess(printed.index("replaying the walkthrough"), printed.index("checking the solved lab"))
+            recording = (folder / f"{LAB}.txt").read_text(encoding="utf-8")
+            self.assertIn("Look at the router's interfaces", recording)
+            self.assertIn("R1#show interfaces Ethernet0/0", recording)
+            self.assertIn("Ethernet0/0 is administratively down", recording)
+            self.assertIn("Prove that it's fixed", recording)
+
+    def test_rejected_walkthrough_command_fails_even_when_checks_pass(self):
+        command = "ping 10.12.12.2"
+        message = "% Invalid input detected at '^' marker."
+        exit_code, report, printed, left = self.try_labs(walkthrough=True, rejected=("R1", command, message))
+        self.assertEqual((exit_code, left), (1, []), printed)
+        self.assertEqual(report["summary"], f"1 of 1 labs failed: {LAB}")
+        self.assertIn("[found] PC1 reaches PC2", printed.split("checking the solved lab", 1)[1])
+        result = report["labs"][0]
+        self.assertTrue(result["tested"])
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["walkthrough"])
+        self.assertEqual(result["rejected"], [{"device": "R1", "command": command, "message": message}])
+        for detail in ("R1", command, message):
+            self.assertIn(detail, result["problem"])
+
+    def test_walkthrough_still_requires_checks_to_pass(self):
+        exit_code, report, printed, left = self.try_labs(walkthrough=True, can_be_solved=False)
+        self.assertEqual((exit_code, left), (1, []), printed)
+        self.assertIn("The solution does not solve the lab", report["labs"][0]["problem"])
+        self.assertNotIn("rejected", report["labs"][0])
+
+    def test_named_questions_only_lab_replays_without_checks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary, "recordings")
+            exit_code, report, printed, left = self.try_labs(QUESTIONS_LAB, walkthrough=True, recordings=folder)
+            self.assertEqual((exit_code, left), (0, []), printed)
+            self.assertTrue(report["labs"][0]["walkthrough"])
+            self.assertNotIn("looking for the fault", printed)
+            self.assertNotIn("checking the solved lab", printed)
+            recording = (folder / f"{QUESTIONS_LAB}.txt").read_text(encoding="utf-8")
+            self.assertIn("Read the WLAN notes", recording)
+            self.assertIn("WLAN lab notes", recording)
+            self.assertIn("WLAN security notes", recording)
+
+    def test_walkthrough_refuses_named_lab_without_walkthrough_before_contacting_server(self):
+        catalog = copy.deepcopy(self.catalog)
+        del catalog["scenarios"][LAB]["walkthrough_steps"]
+        with (
+            patch("tools.try_labs.load_catalog", return_value=catalog),
+            patch("tools.try_labs.check_server") as check_server,
+            contextlib.redirect_stderr(io.StringIO()) as printed,
+            self.assertRaises(SystemExit) as error,
+        ):
+            try_labs.main(["--server", "http://127.0.0.1:1", "--walkthrough", LAB])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn(f"no walkthrough: {LAB}", printed.getvalue())
+        check_server.assert_not_called()
+
+    def test_named_lab_without_a_walkthrough_still_fails_before_anything_starts(self):
+        with (
+            patch("tools.try_labs.load_catalog", return_value=copy.deepcopy(self.catalog)),
+            patch("tools.try_labs.check_server") as check_server,
+            contextlib.redirect_stderr(io.StringIO()) as printed,
+            self.assertRaises(SystemExit) as error,
+        ):
+            try_labs.main(["--server", "http://127.0.0.1:1", "--walkthrough", NO_WALKTHROUGH_LAB])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn(f"no walkthrough: {NO_WALKTHROUGH_LAB}", printed.getvalue())
+        check_server.assert_not_called()
+
+    def plan(self, arguments):
+        """Run the command with the server stubbed out, pretending every lab passes.
+
+        Return the exit code, the labs it would build, the report and the output.
+        """
+        tried = []
+
+        def pretend(_options, _catalog, lab_ids, results):
+            tried.extend(lab_ids)
+            results.extend({"lab": lab_id, "passed": True} for lab_id in lab_ids)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            results = Path(temporary, "results.json")
+            with (
+                contextlib.redirect_stdout(io.StringIO()) as printed,
+                patch("tools.try_labs.load_catalog", return_value=copy.deepcopy(self.catalog)),
+                patch("tools.try_labs.check_server"),
+                patch("tools.try_labs.try_side_by_side", side_effect=pretend),
+            ):
+                exit_code = try_labs.main([
+                    "--server", "http://127.0.0.1:1", "--recordings", str(Path(temporary, "recordings")),
+                    "--results", str(results), *arguments,
+                ])
+            return exit_code, tried, json.loads(results.read_text(encoding="utf-8")), printed.getvalue()
+
+    def test_all_walkthrough_leaves_out_the_labs_that_have_no_walkthrough(self):
+        checked = try_labs.labs_with_checks(self.catalog)
+        labs = self.catalog["scenarios"]
+        walkthrough = sorted(lab_id for lab_id in checked if labs[lab_id].get("walkthrough_steps"))
+        without = sorted(lab_id for lab_id in checked if not labs[lab_id].get("walkthrough_steps"))
+        exit_code, tried, report, printed = self.plan(["--all", "--walkthrough"])
+        self.assertEqual(exit_code, 0, printed)
+        # The lab the review named, plus its twelve siblings and the two NX-OS labs from #295.
+        self.assertIn(NO_WALKTHROUGH_LAB, without)
+        self.assertEqual(report["without_walkthrough"], without)
+        self.assertEqual(sorted(tried), walkthrough)
+        for lab_id in without:
+            self.assertNotIn(lab_id, tried)
+        self.assertIn(f"Without a walkthrough: {', '.join(without)}", printed)
+        self.assertEqual(
+            report["summary"], f"{len(walkthrough)} of {len(walkthrough)} labs work. {len(without)} without a walkthrough"
+        )
+        self.assertEqual(report["without_checks"], [])
+
+    def test_changed_files_walkthrough_reports_labs_it_cannot_replay_and_keeps_a_lab_in_one_list(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            changed = Path(temporary, "changed.txt")
+            changed.write_text(
+                "\n".join(
+                    f"catalogs/labs/{lab_id}/lab.json" for lab_id in (LAB, NO_WALKTHROUGH_LAB, NO_CHECKS_LAB)
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            exit_code, tried, report, printed = self.plan(["--changed-files", str(changed), "--walkthrough"])
+        self.assertEqual(exit_code, 0, printed)
+        self.assertEqual(tried, [LAB])
+        self.assertEqual(report["without_walkthrough"], [NO_WALKTHROUGH_LAB])
+        self.assertEqual(report["without_checks"], [NO_CHECKS_LAB])
+        self.assertIn(f"Without a walkthrough: {NO_WALKTHROUGH_LAB}", printed)
+        self.assertIn(f"Changed, but without checks: {NO_CHECKS_LAB}", printed)
+        self.assertEqual(report["summary"], "1 of 1 labs work. 1 changed without checks. 1 without a walkthrough")
+
+    def test_changed_files_walkthrough_reports_a_lab_without_a_walkthrough_built_nowhere(self):
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch("netops_labs.labs.trial.build_project", wraps=build_project) as build,
+        ):
+            changed = Path(temporary, "changed.txt")
+            changed.write_text(
+                f"catalogs/labs/{LAB}/lab.json\ncatalogs/labs/{NO_WALKTHROUGH_LAB}/lab.json\n", encoding="utf-8"
+            )
+            exit_code, report, printed, left = self.try_labs(
+                walkthrough=True, arguments=["--changed-files", str(changed)]
+            )
+            self.assertEqual((exit_code, left), (0, []), printed)
+            build.assert_called_once()
+            self.assertEqual([result["lab"] for result in report["labs"]], [LAB])
+            self.assertEqual(report["without_walkthrough"], [NO_WALKTHROUGH_LAB])
+            self.assertEqual(report["without_checks"], [])
+            self.assertIn(f"Without a walkthrough: {NO_WALKTHROUGH_LAB}", printed)
+            self.assertLess(printed.index("Without a walkthrough: "), printed.index("replaying the walkthrough"))
+
+    def test_the_lab_selection_without_a_walkthrough_is_unchanged(self):
+        checked = try_labs.labs_with_checks(self.catalog)
+        exit_code, tried, report, printed = self.plan(["--all"])
+        self.assertEqual(exit_code, 0, printed)
+        self.assertEqual(sorted(tried), sorted(checked))
+        self.assertEqual(report["without_walkthrough"], [])
+        self.assertNotIn("Without a walkthrough", printed)
+        self.assertEqual(report["summary"], f"{len(checked)} of {len(checked)} labs work")
+        with tempfile.TemporaryDirectory() as temporary:
+            changed = Path(temporary, "changed.txt")
+            changed.write_text(f"catalogs/labs/{NO_WALKTHROUGH_LAB}/lab.json\n", encoding="utf-8")
+            exit_code, tried, report, printed = self.plan(["--changed-files", str(changed)])
+        self.assertEqual(exit_code, 0, printed)
+        self.assertIn(NO_WALKTHROUGH_LAB, tried)
+        self.assertEqual(report["without_walkthrough"], [])
+        self.assertNotIn("Without a walkthrough", printed)
+
+    def test_results_json_is_private_to_its_owner(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            changed = Path(temporary, "changed.txt")
+            changed.write_text("docs/LEARNING_SITE.md\n", encoding="utf-8")
+            results = Path(temporary, "results.json")
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                patch("tools.try_labs.load_catalog", return_value=copy.deepcopy(self.catalog)),
+                patch("tools.try_labs.check_server") as check_server,
+            ):
+                exit_code = try_labs.main(
+                    ["--server", "http://127.0.0.1:1", "--changed-files", str(changed), "--results", str(results)]
+                )
+            self.assertEqual(exit_code, 0)
+            check_server.assert_not_called()
+            self.assertEqual(stat.S_IMODE(results.stat().st_mode), 0o600)
+
+    def test_recordings_folder_inside_the_repository_is_refused(self):
+        root = try_labs.repo_root()
+        with (
+            contextlib.redirect_stderr(io.StringIO()) as printed,
+            self.assertRaises(SystemExit) as error,
+        ):
+            try_labs.main(
+                ["--server", "http://127.0.0.1:1", "--walkthrough", "--recordings", str(Path(root, "recordings")), LAB]
+            )
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("--recordings cannot be inside the repository", printed.getvalue())
+
+    def test_recordings_folder_inside_the_current_directory_is_refused(self):
+        self.assertIsNotNone(try_labs.recordings_folder_problem(Path.cwd() / "recordings"))
+
+    def test_default_recordings_folder_is_outside_the_checkout(self):
+        root = try_labs.repo_root().resolve()
+        default = try_labs.DEFAULT_RECORDINGS.resolve()
+        self.assertNotEqual(default, root)
+        self.assertNotIn(root, default.parents)
+        self.assertTrue(str(default).endswith(".local/state/netops-labs/recordings"))
+        options = try_labs.build_parser().parse_args(["--server", "http://127.0.0.1:1", "--walkthrough", LAB])
+        self.assertIsNone(options.recordings)
 
     def test_configures_and_checks_the_devices_over_telnet(self):
         exit_code, _report, printed, left = self.try_labs("svc_nat_acl_wrong_source", over_telnet=True)
@@ -241,6 +501,32 @@ class LabTrialTests(unittest.TestCase):
         exit_code, report, _printed, left = self.try_labs(problems=[problem])
         self.assertEqual((exit_code, left), (1, []))
         self.assertIn(problem, report["labs"][0]["problem"])
+
+    def test_silent_walkthrough_is_not_tested_and_recording_survives_removal(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary) / "recordings"
+            steps = [{"title": "Replay", "command_groups": [{
+                "devices": ["R1"], "commands": ["show ip interface brief", "show clock"],
+            }]}]
+
+            def apply(consoles, _checks):
+                async def enter(_session, device, command):
+                    if command == "show clock":
+                        raise NoAnswer("R1 went quiet")
+                    return consoles.enter(device, [command])
+
+                with patch("netops_labs.labs.replay._Session.enter", new=enter):
+                    apply_walkthrough(consoles, LAB, steps, folder)
+
+            with patch("netops_labs.labs.trial.apply_solution", side_effect=apply):
+                exit_code, report, _printed, left = self.try_labs()
+            self.assertEqual((exit_code, left), (1, []))
+            self.assertFalse(report["labs"][0]["tested"])
+            self.assertIn("A device stopped answering", report["labs"][0]["problem"])
+            text = (folder / f"{LAB}.txt").read_text(encoding="utf-8")
+            self.assertIn("administratively down", text)
+            self.assertIn("[no answer]", text)
+            self.assertNotIn("[problem]", text)
 
     def test_the_project_is_removed_when_the_trial_crashes(self):
         with patch("netops_labs.labs.trial.apply_solution", side_effect=RuntimeError("boom")):
@@ -328,6 +614,26 @@ class AffectedLabsTests(unittest.TestCase):
         self.assertEqual(
             self.affected("web/src/app.css", "netops_labs/web/app.py", "README.md", "catalogs/labs/gone/lab.json"),
             ([], []),
+        )
+
+
+class SummaryTests(unittest.TestCase):
+    def test_the_wording_without_a_walkthrough_list_is_unchanged(self):
+        worked = [{"lab": "a", "passed": True}]
+        self.assertEqual(try_labs.summarize(worked, []), "1 of 1 labs work")
+        self.assertEqual(try_labs.summarize(worked, ["b"]), "1 of 1 labs work. 1 changed without checks")
+        self.assertEqual(try_labs.summarize([], []), "No lab with checks is affected")
+        self.assertEqual(try_labs.summarize([{"lab": "a", "passed": False}], ["b"]), "1 of 1 labs failed: a")
+
+    def test_labs_without_a_walkthrough_are_counted_last(self):
+        worked = [{"lab": "a", "passed": True}]
+        self.assertEqual(
+            try_labs.summarize(worked, ["b"], ["c", "d"]),
+            "1 of 1 labs work. 1 changed without checks. 2 without a walkthrough",
+        )
+        self.assertEqual(
+            try_labs.summarize([{"lab": "a", "passed": False}], [], ["c"]),
+            "1 of 1 labs failed: a. 1 without a walkthrough",
         )
 
 

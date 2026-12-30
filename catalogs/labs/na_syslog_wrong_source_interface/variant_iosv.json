@@ -10,7 +10,6 @@
     }
   ],
   "legacy_variant": true,
-  "prerequisites": [],
   "progression_rank": [
     4,
     2,
@@ -18,9 +17,5 @@
     "Syslog",
     "Syslog Wrong Source Interface (IOSv/IOSvL2 Legacy)",
     "na_syslog_wrong_source_interface_iosv"
-  ],
-  "platforms": [
-    "gns3",
-    "cisco-iol"
   ]
 }

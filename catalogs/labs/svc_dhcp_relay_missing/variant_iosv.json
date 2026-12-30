@@ -2,7 +2,6 @@
   "title": "DHCP Relay Missing (IOSv/IOSvL2 Legacy)",
   "topology": "campus_dual_core_iosv",
   "legacy_variant": true,
-  "prerequisites": [],
   "progression_rank": [
     3,
     3,
@@ -10,9 +9,5 @@
     "Services",
     "DHCP Relay Missing (IOSv/IOSvL2 Legacy)",
     "svc_dhcp_relay_missing_iosv"
-  ],
-  "platforms": [
-    "gns3",
-    "cisco-iol"
   ]
 }

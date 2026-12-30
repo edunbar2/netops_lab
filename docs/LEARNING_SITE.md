@@ -95,6 +95,23 @@ npm run build && npm test               # The whole path in a browser.
 
 `npm test` needs Playwright's browser (`npx playwright install chromium`), or the path of another Chromium in `CHROMIUM_PATH`.
 
+## Run the browser checks against a real GNS3 server
+
+`npm test` uses the pretend server. The specs in `web/tests-real/` use a real one, built and started for them:
+
+```bash
+cd web
+NETOPS_GNS3_SERVER=http://<server> npm run test:real
+```
+
+`NETOPS_GNS3_SERVER` is the only place the server's address comes from; there is no default, and `npm run test:real` stops with exit code 2 when it is not set. The run then builds the pages, starts the site on port 8602 with a fresh temporary data folder and `--instance browser`, and runs the specs one at a time. It needs `npm ci` in `web/`, Playwright's browser, and a `python3` that has the site's packages (`install/requirements-web.txt`).
+
+- It runs only between 07:00 and 23:30 in New York, worked out with `America/New_York` rather than the computer's own clock. Outside those hours it refuses to start; at 23:30 it stops, cleans up and exits 2.
+- It refuses to start while the server has a project named `NetOpsLabsTrial_*` or `NetOpsLabs_browser_*`, and names that project in the message.
+- It remembers the server's project list before the run. Afterwards it removes every lab the run made (`NetOpsLabs_browser_*` only, and the run adds no other) also when a spec fails, times out, or the run is stopped with Ctrl+C, and then checks the project list is what it was. If anything is left over or missing, the run fails and prints the difference.
+- Exit code 0 means every item passed, 1 that a check failed, and 2 that the run could not start or finish. A spec whose title starts with `N:` counts as item N; the ten items of issue #274 are listed 1 to 10.
+- `web/browser-results/` holds everything it writes: `results.md` and `results.json` (the commit, then items 1 to 10 as passed, failed with the message, or not run), Playwright's own `report.json`, a screenshot of each failure under `artifacts/`, and `site.log`. It is gitignored, so results, screenshots, logs and traces are never committed, and traces are off. The server's address is written as `<server>` in all of it and in everything the run prints.
+
 ## Search for a lab
 
 The header of every page has a search box, which opens `/search?q=…`. The page lists the labs whose title, ticket, topic or tags start with every word you typed, and can be narrowed by difficulty, kind and “Guided steps only”. The words and the filters are in the address, so a reload or Back shows the same list again. A result holds only what the site already shows; the topic, the tags, the ticket, the hints and the steps are left out by `netops_labs/learning/student_view.py`, not by the page. `GET /api/search` returns that list.

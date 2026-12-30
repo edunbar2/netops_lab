@@ -384,10 +384,17 @@ test('10: close the browser and resume, light and dark, 1024 and 768 wide, keybo
   await expect(html).toHaveAttribute('data-theme', wasTheme);
 
   // 1024 and 768 wide: nothing spills sideways, and at 768 the Steps/Console switch appears.
+  // The layout reflows after a resize: at 1024 it still spilled 144 px a moment after the
+  // resize and none 1.5 seconds later, so poll for the settled width rather than reading it once.
   for (const width of [1024, 768]) {
     await page.setViewportSize({ width, height: 800 });
-    const spilled = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(spilled, `at ${width} px nothing spills sideways`).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), {
+        message: `at ${width} px nothing spills sideways`,
+        timeout: 5_000,
+        intervals: [100, 250, 500, 1_000]
+      })
+      .toBeLessThanOrEqual(1);
   }
   await page.getByRole('button', { name: 'Console', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Console' })).toBeVisible();

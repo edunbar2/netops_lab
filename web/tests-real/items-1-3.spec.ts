@@ -292,6 +292,17 @@ test('2: ccna_na_access_vlan_wrong Guided — check, hints, checkpoint, steps, f
   await expect(page.getByRole('button', { name: 'Checkpoints' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Checkpoints' })).toBeEnabled({ timeout: 180_000 });
 
+  // Put back worked: SW1's console opens again once it is ready, and the port is back in the
+  // VLAN it had before the break. The walkthrough proves it with `show interfaces ... switchport`.
+  await expect(screenOf(page)).toBeVisible();
+  await expect(screenOf(page)).toContainText(`${device}#`, { timeout: 120_000 });
+  const verifyCommand =
+    catalog.answer_key?.verification?.find((each) => each.includes(` ${port} `)) ??
+    `show interfaces ${port} switchport`;
+  await type(page, `${verifyCommand}\r`);
+  await expect(screenOf(page)).toContainText(`Access Mode VLAN: ${currentVlan}`, { timeout: 60_000 });
+  await expect(screenOf(page)).not.toContainText(`Access Mode VLAN: ${breakVlan}`);
+
   // Do the steps, sending each step's own commands and waiting for what it promises.
   for (const [index, step] of started.steps.entries()) {
     await expect(page.getByText(`Step ${index + 1} of ${stepCount}`)).toBeVisible();

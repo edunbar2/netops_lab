@@ -38,7 +38,7 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 | `fault` | Proves that the starting lab has the intended fault. It may look at the configuration |
 | `checks` | What works in the solved lab. Each one fails at the start, unless it says `passes_at_start` |
 | `solution` | Commands, typed exactly as they stand |
-| `settle_seconds` | How long the network needs after a start or a change. Default: 60. The learning site says "not yet" instead of "wrong" for three times as long |
+| `settle_seconds` | How long the network needs after a start or a change. Default: 60. A trial waits this long, at most 30 seconds unless `--full-wait` is given, before it confirms that the fault is still there. The learning site says "not yet" instead of "wrong" for three times as long |
 | `shows`, `lacks` | Regular expressions that the device's answer must match, or must not match |
 
 - **Check the outcome, not the configuration.** A ping or a route lets every valid solution pass.
@@ -77,6 +77,10 @@ python tools/try_labs.py --server http://gns3.example:3080 ccna_nf_interface_shu
 
 It builds the lab, confirms the fault, applies the solution, confirms that everything works, and removes the project, also when something fails. It only removes projects that it made. Labs run one at a time, unless `--at-once` says otherwise. None is started while the server uses more than 80% of its memory. Other commands, the learning site and runs on other computers can use the same server at the same time. A lab that got the same IOL device number as another one gets new devices, and a lab waits with starting its devices until the server has the memory for them and for the labs ahead of it. `--remove-leftovers` leaves the projects that another run is still using, and takes about half a minute to tell. `--all` tries every lab that has checks.
 
+Before each release, try them all with `--all --full-wait`. It waits the whole `settle_seconds` of every lab, so it also catches a fault that goes away by itself after more than 30 seconds. Without it, such a lab passes.
+
+The labs that are likely to take longest start first: those with the highest `settle_seconds`, then those with the most devices.
+
 With `--at-once 3`, up to three labs are tried side by side, each in a process of its own. The runner still lets GNS3 create the devices of only one lab at a time. Another lab starts next to those only if the memory that its devices can take fits within the limit, together with what the labs that are still starting can take. A lab that runs alone only needs the server to be under the limit when it starts. So the number is a maximum, and a server that is short of memory runs fewer. The limit doesn't look at the processor. If labs fail side by side that work alone, use a lower number.
 
 ## Try every lab, night after night
@@ -87,7 +91,7 @@ python tools/nightly_labs.py --server http://gns3.example:3080 --owner night --m
 
 It tries the labs one after the other and needs nobody to watch it.
 
-- It starts with the labs that were never tried, then those that waited longest. So it goes on where the last run stopped.
+- It starts with the labs that were never tried, then those that waited longest. So it goes on where the last run stopped. Of the labs last tried on the same day, the likely slowest start first.
 - A lab that fails doesn't stop the others. After three labs in a row that could not be tested, the run ends, because then the server is the problem.
 - When the server is full or away, it waits and tries again every 5 minutes.
 - When the minutes are over, it removes the lab in progress and stops. It starts no lab that would probably need longer.

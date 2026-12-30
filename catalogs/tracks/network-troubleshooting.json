@@ -32,6 +32,9 @@
       "goal": "Find where traffic stops on its way to the internet.",
       "items": [
         {
+          "lesson": "following-a-packet-hop-by-hop"
+        },
+        {
           "lab": "svc_edge_default_route_wrong"
         },
         {
@@ -121,6 +124,9 @@
       "title": "Change It Without Breaking It",
       "goal": "Prepare a change, prove that it works, and know how to undo it.",
       "items": [
+        {
+          "lesson": "planning-a-change-you-can-undo"
+        },
         {
           "lab": "nt_config_golden_baseline_campus_switch"
         },

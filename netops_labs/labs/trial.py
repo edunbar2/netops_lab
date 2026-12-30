@@ -25,6 +25,8 @@ STARTING = "starting and configuring the devices"
 REMOVING = "removing the lab"
 # The network may need longer than usual, but not forever.
 PATIENCE = 3
+# The longest a lab is left alone, to see that its fault is not only the network still starting.
+LONGEST_QUIET_WAIT = 30
 
 
 class TrialFailed(Exception):
@@ -77,12 +79,12 @@ def _wait_for_all(consoles: LabConsoles, proofs: List[Dict[str, Any]], seconds: 
         time.sleep(SECONDS_BETWEEN_ROUNDS)
 
 
-def confirm_fault(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
+def confirm_fault(consoles: LabConsoles, checks: Dict[str, Any], full_wait: bool = False) -> None:
     working = [check for check in checks["checks"] if check["passes_at_start"]]
     patience = checks["settle_seconds"] * PATIENCE
     _wait_for_all(consoles, checks["fault"] + working, patience, "The lab does not start as described")
     # In a network that is still starting, everything fails. That would look like a fault that works.
-    time.sleep(checks["settle_seconds"])
+    time.sleep(_quiet_wait(checks, full_wait))
     faults, answers = [], []
     for answer in ask_all(consoles, checks["fault"] + checks["checks"]):
         (answers if "title" in answer.proof else faults).append(answer)
@@ -107,9 +109,17 @@ def apply_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
             raise TrialFailed(f"The solution could not be entered. {exc}") from exc
 
 
-def confirm_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:
-    patience = checks["settle_seconds"] * PATIENCE
+def confirm_solution(consoles: LabConsoles, checks: Dict[str, Any], full_wait: bool = False) -> None:
+    # What the quiet wait was cut short by is waited here instead, if the lab needs it.
+    patience = checks["settle_seconds"] * PATIENCE + checks["settle_seconds"] - _quiet_wait(checks, full_wait)
     _wait_for_all(consoles, checks["checks"], patience, "The solution does not solve the lab")
+
+
+def _quiet_wait(checks: Dict[str, Any], full_wait: bool) -> int:
+    """Return how long to leave the lab alone. A full wait also catches a fault that heals late."""
+    if full_wait:
+        return checks["settle_seconds"]
+    return min(checks["settle_seconds"], LONGEST_QUIET_WAIT)
 
 
 class _TrialProgress(SharedProgress):
@@ -160,11 +170,12 @@ def try_lab(
         )
         try:
             report_stage("looking for the fault")
-            confirm_fault(consoles, checks)
+            full_wait = getattr(args, "full_wait", False)
+            confirm_fault(consoles, checks, full_wait)
             report_stage("applying the solution")
             apply_solution(consoles, checks)
             report_stage("checking the solved lab")
-            confirm_solution(consoles, checks)
+            confirm_solution(consoles, checks, full_wait)
         except NoAnswer as exc:
             raise LabNotTested(f"A device stopped answering. {exc}") from exc
         except CommandError as exc:

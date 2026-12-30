@@ -1,6 +1,6 @@
 {
   "title": "OSPF Area Mismatch",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "OSPF",
   "difficulty": "easy",
@@ -8,7 +8,7 @@
   "faults": [
     {
       "device": "DIST1",
-      "fault": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
+      "fault": "DIST1's uplink to CORE1 is configured in OSPF area 1 instead of area 0.",
       "fix": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0."
     }
   ],
@@ -28,9 +28,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "OSPF",
     "Infrastructure"
@@ -45,7 +43,7 @@
     "Expected OSPF routes appear in the routing table."
   ],
   "answer_key": {
-    "root_cause": "Gi0/0 is configured in OSPF area 1 instead of area 0.",
+    "root_cause": "DIST1's uplink to CORE1 is configured in OSPF area 1 instead of area 0.",
     "fix_summary": "Set DIST1 vars.interfaces.0.lines.0 back to ip ospf 10 area 0.",
     "verification": [
       "show ip ospf neighbor",

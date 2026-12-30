@@ -1,6 +1,6 @@
 {
   "title": "Syslog Wrong Source Interface",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Network Assurance",
   "topic": "Syslog",
   "difficulty": "easy",
@@ -25,9 +25,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 40,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "Syslog",
     "Network Assurance"

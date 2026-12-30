@@ -1,6 +1,6 @@
 {
   "title": "OSPF Passive Interface",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "OSPF",
   "difficulty": "easy",
@@ -8,8 +8,8 @@
   "faults": [
     {
       "device": "DIST2",
-      "fault": "Gi0/1 is not removed from passive-interface default.",
-      "fix": "Add no passive-interface Gi0/1 under router ospf 10."
+      "fault": "DIST2's uplink to CORE2 is still passive under passive-interface default.",
+      "fix": "Under router ospf 10 on DIST2, use no passive-interface for the uplink to CORE2."
     }
   ],
   "verification": [
@@ -28,9 +28,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "OSPF",
     "Infrastructure"
@@ -45,8 +43,8 @@
     "Expected OSPF routes appear in the routing table."
   ],
   "answer_key": {
-    "root_cause": "Gi0/1 is not removed from passive-interface default.",
-    "fix_summary": "Add no passive-interface Gi0/1 under router ospf 10.",
+    "root_cause": "DIST2's uplink to CORE2 is still passive under passive-interface default.",
+    "fix_summary": "Under router ospf 10 on DIST2, use no passive-interface for the uplink to CORE2.",
     "verification": [
       "show ip ospf neighbor",
       "show ip protocols",

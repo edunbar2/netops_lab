@@ -114,8 +114,8 @@
         "configure terminal",
         "router ospf 10",
         "passive-interface default",
-        "no passive-interface Gi0/0",
-        "no passive-interface Gi0/1",
+        "no passive-interface Ethernet0/0",
+        "no passive-interface Ethernet0/1",
         "end"
       ]
     },
@@ -125,8 +125,8 @@
         "configure terminal",
         "router ospf 10",
         "passive-interface default",
-        "no passive-interface Gi0/0",
-        "no passive-interface Gi0/1",
+        "no passive-interface Ethernet0/0",
+        "no passive-interface Ethernet0/1",
         "end"
       ]
     },
@@ -142,9 +142,9 @@
       "device": "DIST1",
       "commands": [
         "configure terminal",
-        "interface Gi0/0",
+        "interface Ethernet0/0",
         "ip ospf 10 area 0",
-        "interface Gi0/1",
+        "interface Ethernet0/1",
         "ip ospf 10 area 0",
         "interface Vlan10",
         "ip ospf 10 area 0",
@@ -157,9 +157,9 @@
       "device": "DIST2",
       "commands": [
         "configure terminal",
-        "interface Gi0/0",
+        "interface Ethernet0/0",
         "ip ospf 10 area 0",
-        "interface Gi0/1",
+        "interface Ethernet0/1",
         "ip ospf 10 area 0",
         "interface Vlan10",
         "ip ospf 10 area 0",

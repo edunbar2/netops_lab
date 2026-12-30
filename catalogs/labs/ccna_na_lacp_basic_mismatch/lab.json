@@ -106,5 +106,8 @@
       "Make both cables work as one LACP link, without changing SW1.",
       "Prove that PC1 can reach PC2 again."
     ]
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

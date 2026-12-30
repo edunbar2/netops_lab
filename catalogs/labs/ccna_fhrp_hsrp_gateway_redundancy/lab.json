@@ -110,5 +110,8 @@
   "learner": {
     "title": "Two gateways with HSRP",
     "topic": "FHRP/HSRP"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

@@ -88,5 +88,8 @@
   "learner": {
     "title": "Protect the router’s admin mode",
     "topic": "Enable secret"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

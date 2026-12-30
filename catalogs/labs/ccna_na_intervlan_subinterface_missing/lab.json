@@ -104,5 +104,8 @@
       "Fix it on the one device that needs it.",
       "Prove that USER_PC reaches MGMT_PC."
     ]
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

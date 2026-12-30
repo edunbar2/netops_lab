@@ -90,5 +90,8 @@
   "learner": {
     "title": "“The new branch can’t reach head office”",
     "topic": "OSPF"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

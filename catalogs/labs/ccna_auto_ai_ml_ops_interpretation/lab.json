@@ -85,5 +85,8 @@
   "learner": {
     "title": "What did the monitoring model find?",
     "topic": "AI and ML"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

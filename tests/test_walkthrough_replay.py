@@ -149,6 +149,39 @@ class WalkthroughReplayTests(unittest.TestCase):
             self.recording.read_text(),
         )
 
+    def test_expected_percent_messages_and_saved_recordings_are_not_refusals(self):
+        harmless = (
+            "% CDP is not enabled",
+            "% LLDP is not enabled",
+            "% No valid route for destination",
+            "% Please define a domain-name first.",
+            "% Key pair was generated at: 12:29:32 UTC Dec 29 2026",
+            "%Please create EC or RSA keys to enable SSH (and of atleast 2048 bits for SSH v2 in case of RSA).",
+            "% The key modulus size is 2048 bits",
+            "% Generating 2048 bit RSA keys, keys will be non-exportable...",
+        )
+        for system in ("ios", "nxos", "asa", "linux"):
+            for message in harmless:
+                with self.subTest(system=system, message=message):
+                    self.assertEqual(replay.find_refusals(message, system), [])
+            with self.subTest(system=system, message=INVALID):
+                self.assertEqual(replay.find_refusals(INVALID, system), [INVALID])
+        recordings = sorted((APP_DIR / "docs" / "recordings").glob("*.txt"))
+        self.assertTrue(recordings, "no saved recordings to check")
+        for path in recordings:
+            text = path.read_text(encoding="utf-8")
+            for system in ("ios", "nxos", "asa", "linux"):
+                with self.subTest(recording=path.name, system=system):
+                    self.assertEqual(replay.find_refusals(text, system), [])
+        # The replay accepts an expected % message and still stops on a refused command.
+        with patch.object(self.consoles, "enter", return_value="R1#show cdp neighbors\r\n% CDP is not enabled\r\nR1#"):
+            self.scripted_replay([step("show cdp neighbors")])
+        self.assertNotIn("[problem]", self.recording.read_text(encoding="utf-8"))
+        with patch.object(self.consoles, "enter", return_value=f"R1#bad\r\n{INVALID}\r\nR1#"):
+            with self.assertRaises(trial.TrialFailed) as caught:
+                self.scripted_replay([step("bad")])
+        self.assertIn(INVALID, str(caught.exception))
+
     def test_no_answer_is_not_a_rejection_and_keeps_previous_output(self):
         run = self.devices["R1"].run
 

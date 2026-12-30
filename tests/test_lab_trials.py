@@ -26,6 +26,9 @@ from tools.validate_catalog import CatalogValidator
 
 LAB = "ccna_nf_interface_shutdown"
 QUESTIONS_LAB = "ccna_wifi_wpa2_psk_mismatch"
+# Has checks.json, but no walkthrough_steps, so --walkthrough must leave it out instead of building it.
+NO_WALKTHROUGH_LAB = "ccna_auto_json_invalid"
+NO_CHECKS_LAB = "adv_route_bgp_network_mask_wrong"
 WALKTHROUGH_ANSWERS = {
     LAB: {
         **ANSWERS[LAB],
@@ -277,6 +280,118 @@ class LabTrialTests(unittest.TestCase):
         self.assertIn(f"no walkthrough: {LAB}", printed.getvalue())
         check_server.assert_not_called()
 
+    def test_named_lab_without_a_walkthrough_still_fails_before_anything_starts(self):
+        with (
+            patch("tools.try_labs.load_catalog", return_value=copy.deepcopy(self.catalog)),
+            patch("tools.try_labs.check_server") as check_server,
+            contextlib.redirect_stderr(io.StringIO()) as printed,
+            self.assertRaises(SystemExit) as error,
+        ):
+            try_labs.main(["--server", "http://127.0.0.1:1", "--walkthrough", NO_WALKTHROUGH_LAB])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn(f"no walkthrough: {NO_WALKTHROUGH_LAB}", printed.getvalue())
+        check_server.assert_not_called()
+
+    def plan(self, arguments):
+        """Run the command with the server stubbed out, pretending every lab passes.
+
+        Return the exit code, the labs it would build, the report and the output.
+        """
+        tried = []
+
+        def pretend(_options, _catalog, lab_ids, results):
+            tried.extend(lab_ids)
+            results.extend({"lab": lab_id, "passed": True} for lab_id in lab_ids)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            results = Path(temporary, "results.json")
+            with (
+                contextlib.redirect_stdout(io.StringIO()) as printed,
+                patch("tools.try_labs.load_catalog", return_value=copy.deepcopy(self.catalog)),
+                patch("tools.try_labs.check_server"),
+                patch("tools.try_labs.try_side_by_side", side_effect=pretend),
+            ):
+                exit_code = try_labs.main([
+                    "--server", "http://127.0.0.1:1", "--recordings", str(Path(temporary, "recordings")),
+                    "--results", str(results), *arguments,
+                ])
+            return exit_code, tried, json.loads(results.read_text(encoding="utf-8")), printed.getvalue()
+
+    def test_all_walkthrough_leaves_out_the_labs_that_have_no_walkthrough(self):
+        checked = try_labs.labs_with_checks(self.catalog)
+        labs = self.catalog["scenarios"]
+        walkthrough = sorted(lab_id for lab_id in checked if labs[lab_id].get("walkthrough_steps"))
+        without = sorted(lab_id for lab_id in checked if not labs[lab_id].get("walkthrough_steps"))
+        exit_code, tried, report, printed = self.plan(["--all", "--walkthrough"])
+        self.assertEqual(exit_code, 0, printed)
+        # The lab the review named, plus its twelve siblings and the two NX-OS labs from #295.
+        self.assertIn(NO_WALKTHROUGH_LAB, without)
+        self.assertEqual(report["without_walkthrough"], without)
+        self.assertEqual(sorted(tried), walkthrough)
+        for lab_id in without:
+            self.assertNotIn(lab_id, tried)
+        self.assertIn(f"Without a walkthrough: {', '.join(without)}", printed)
+        self.assertEqual(
+            report["summary"], f"{len(walkthrough)} of {len(walkthrough)} labs work. {len(without)} without a walkthrough"
+        )
+        self.assertEqual(report["without_checks"], [])
+
+    def test_changed_files_walkthrough_reports_labs_it_cannot_replay_and_keeps_a_lab_in_one_list(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            changed = Path(temporary, "changed.txt")
+            changed.write_text(
+                "\n".join(
+                    f"catalogs/labs/{lab_id}/lab.json" for lab_id in (LAB, NO_WALKTHROUGH_LAB, NO_CHECKS_LAB)
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            exit_code, tried, report, printed = self.plan(["--changed-files", str(changed), "--walkthrough"])
+        self.assertEqual(exit_code, 0, printed)
+        self.assertEqual(tried, [LAB])
+        self.assertEqual(report["without_walkthrough"], [NO_WALKTHROUGH_LAB])
+        self.assertEqual(report["without_checks"], [NO_CHECKS_LAB])
+        self.assertIn(f"Without a walkthrough: {NO_WALKTHROUGH_LAB}", printed)
+        self.assertIn(f"Changed, but without checks: {NO_CHECKS_LAB}", printed)
+        self.assertEqual(report["summary"], "1 of 1 labs work. 1 changed without checks. 1 without a walkthrough")
+
+    def test_changed_files_walkthrough_reports_a_lab_without_a_walkthrough_built_nowhere(self):
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch("netops_labs.labs.trial.build_project", wraps=build_project) as build,
+        ):
+            changed = Path(temporary, "changed.txt")
+            changed.write_text(
+                f"catalogs/labs/{LAB}/lab.json\ncatalogs/labs/{NO_WALKTHROUGH_LAB}/lab.json\n", encoding="utf-8"
+            )
+            exit_code, report, printed, left = self.try_labs(
+                walkthrough=True, arguments=["--changed-files", str(changed)]
+            )
+            self.assertEqual((exit_code, left), (0, []), printed)
+            build.assert_called_once()
+            self.assertEqual([result["lab"] for result in report["labs"]], [LAB])
+            self.assertEqual(report["without_walkthrough"], [NO_WALKTHROUGH_LAB])
+            self.assertEqual(report["without_checks"], [])
+            self.assertIn(f"Without a walkthrough: {NO_WALKTHROUGH_LAB}", printed)
+            self.assertLess(printed.index("Without a walkthrough: "), printed.index("replaying the walkthrough"))
+
+    def test_the_lab_selection_without_a_walkthrough_is_unchanged(self):
+        checked = try_labs.labs_with_checks(self.catalog)
+        exit_code, tried, report, printed = self.plan(["--all"])
+        self.assertEqual(exit_code, 0, printed)
+        self.assertEqual(sorted(tried), sorted(checked))
+        self.assertEqual(report["without_walkthrough"], [])
+        self.assertNotIn("Without a walkthrough", printed)
+        self.assertEqual(report["summary"], f"{len(checked)} of {len(checked)} labs work")
+        with tempfile.TemporaryDirectory() as temporary:
+            changed = Path(temporary, "changed.txt")
+            changed.write_text(f"catalogs/labs/{NO_WALKTHROUGH_LAB}/lab.json\n", encoding="utf-8")
+            exit_code, tried, report, printed = self.plan(["--changed-files", str(changed)])
+        self.assertEqual(exit_code, 0, printed)
+        self.assertIn(NO_WALKTHROUGH_LAB, tried)
+        self.assertEqual(report["without_walkthrough"], [])
+        self.assertNotIn("Without a walkthrough", printed)
+
     def test_results_json_is_private_to_its_owner(self):
         with tempfile.TemporaryDirectory() as temporary:
             changed = Path(temporary, "changed.txt")
@@ -499,6 +614,26 @@ class AffectedLabsTests(unittest.TestCase):
         self.assertEqual(
             self.affected("web/src/app.css", "netops_labs/web/app.py", "README.md", "catalogs/labs/gone/lab.json"),
             ([], []),
+        )
+
+
+class SummaryTests(unittest.TestCase):
+    def test_the_wording_without_a_walkthrough_list_is_unchanged(self):
+        worked = [{"lab": "a", "passed": True}]
+        self.assertEqual(try_labs.summarize(worked, []), "1 of 1 labs work")
+        self.assertEqual(try_labs.summarize(worked, ["b"]), "1 of 1 labs work. 1 changed without checks")
+        self.assertEqual(try_labs.summarize([], []), "No lab with checks is affected")
+        self.assertEqual(try_labs.summarize([{"lab": "a", "passed": False}], ["b"]), "1 of 1 labs failed: a")
+
+    def test_labs_without_a_walkthrough_are_counted_last(self):
+        worked = [{"lab": "a", "passed": True}]
+        self.assertEqual(
+            try_labs.summarize(worked, ["b"], ["c", "d"]),
+            "1 of 1 labs work. 1 changed without checks. 2 without a walkthrough",
+        )
+        self.assertEqual(
+            try_labs.summarize([{"lab": "a", "passed": False}], [], ["c"]),
+            "1 of 1 labs failed: a. 1 without a walkthrough",
         )
 
 

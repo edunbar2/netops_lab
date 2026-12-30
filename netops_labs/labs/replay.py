@@ -30,8 +30,8 @@ from netops_labs.consoles.endpoints import (
     log_in_to_linux_console,
     run_shell_line,
 )
+from netops_labs.consoles.nxos import COMMAND_REFUSAL as NXOS_COMMAND_REFUSAL
 from netops_labs.consoles.nxos import SECONDS_TO_LOG_IN as NXOS_LOGIN_SECONDS
-from netops_labs.consoles.rejections import find_rejected_commands
 from netops_labs.consoles.telnet import (
     TelnetPushError,
     gns3_server_host,
@@ -77,6 +77,19 @@ def _plain(text: str) -> str:
     text = OSC_ESCAPE.sub("", text)
     text = ANSI_ESCAPE.sub("", text).replace("\r", "")
     return CONTROL_CHARACTERS.sub("", text)
+
+
+def find_refusals(shown: str, system: str = "ios") -> List[str]:
+    """Return the console lines where the device refused to parse the walkthrough command.
+
+    Only a refusal to parse (invalid, incomplete, ambiguous or unknown command) ends a replay.
+    Other % lines, such as "% CDP is not enabled", are output a walkthrough shows on purpose.
+    """
+    lines = [line.rstrip() for line in _plain(shown).split("\n")]
+    refusals = [line for line in lines if NOT_UNDERSTOOD.search(line)]
+    if not refusals and system == "nxos":
+        refusals = [line for line in lines if NXOS_COMMAND_REFUSAL.search(line)]
+    return refusals
 
 
 def validate_command(device: str, command: Any) -> str:
@@ -359,11 +372,8 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
                     }
                     raise ReplayRejected(message, rejected=rejected) from exc
                 add(shown)
-                lines = [line.rstrip() for line in _plain(shown).split("\n")]
-                refusals = [line for line in lines if NOT_UNDERSTOOD.search(line)]
                 console = session.opened.get(device)
-                if not refusals and console and console.system != "linux":
-                    refusals = [message for _, message in find_rejected_commands("\n".join(lines), console.system)]
+                refusals = find_refusals(shown, console.system if console else "ios")
                 if refusals:
                     detail = "; ".join(refusals)
                     message = f"{step['title']}: {device} did not understand `{command}`: {detail}"

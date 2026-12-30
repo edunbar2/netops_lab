@@ -5,7 +5,8 @@
     python tools/try_labs.py --server http://gns3.example:3080 --all
     python tools/try_labs.py --server http://gns3.example:3080 --changed-files changed.txt
 
-By default only labs with a checks.json can be tried. With --walkthrough, a named questions-only lab can also be tried.
+By default only labs with a checks.json can be tried. With --walkthrough, a named questions-only lab can also be tried,
+and --all and --changed-files leave out the labs that have no walkthrough, so nothing is built that cannot be replayed.
 Labs run one after the other, to spare the server. With --at-once 3,
 up to three run side by side, as long as the server has the memory for another one.
 With --changed-files, a list of paths from a pull request, it tries the labs that those files affect.
@@ -24,7 +25,7 @@ import signal
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 import requests
 
@@ -99,6 +100,14 @@ def labs_with_checks(catalog: Dict[str, Any]) -> List[str]:
     return [lab_id for lab_id, lab in catalog["scenarios"].items() if "automatic_checks" in lab]
 
 
+def walkthrough_labs(catalog: Dict[str, Any], lab_ids: Iterable[str]) -> Tuple[List[str], List[str]]:
+    """Split these labs into the ones with walkthrough commands and the ones without any."""
+    labs = catalog["scenarios"]
+    with_steps = [lab_id for lab_id in lab_ids if labs[lab_id].get("walkthrough_steps")]
+    without_steps = [lab_id for lab_id in lab_ids if not labs[lab_id].get("walkthrough_steps")]
+    return with_steps, without_steps
+
+
 def affected_labs(catalog: Dict[str, Any], changed_files: Iterable[str]) -> Tuple[List[str], List[str]]:
     """Return the labs to try for these changes, and the changed labs that have no checks yet."""
     labs = catalog["scenarios"]
@@ -140,13 +149,18 @@ def remove_leftovers(server_url: str, owner: str) -> None:
         print(f"Leaving {name}, which another run is using", flush=True)
 
 
-def summarize(results: List[Dict[str, Any]], without_checks: List[str]) -> str:
+def summarize(
+    results: List[Dict[str, Any]], without_checks: List[str], without_walkthrough: Sequence[str] = ()
+) -> str:
     """Say in one line how it went. It becomes the text beside the check on a pull request."""
     failed = [result["lab"] for result in results if not result["passed"]]
     if failed:
-        return f"{len(failed)} of {len(results)} labs failed: {', '.join(failed)}"
-    summary = f"{len(results)} of {len(results)} labs work" if results else "No lab with checks is affected"
-    return summary + (f". {len(without_checks)} changed without checks" if without_checks else "")
+        summary = f"{len(failed)} of {len(results)} labs failed: {', '.join(failed)}"
+    else:
+        summary = f"{len(results)} of {len(results)} labs work" if results else "No lab with checks is affected"
+        if without_checks:
+            summary += f". {len(without_checks)} changed without checks"
+    return summary + (f". {len(without_walkthrough)} without a walkthrough" if without_walkthrough else "")
 
 
 def try_side_by_side(
@@ -230,11 +244,18 @@ def main(arguments: List[str] | None = None) -> int:
     catalog = load_catalog(None)
     apply_template_overrides(catalog, None)
     without_checks: List[str] = []
+    without_walkthrough: List[str] = []
     if options.all:
         lab_ids = labs_with_checks(catalog)
+        if options.walkthrough:
+            lab_ids, without_walkthrough = walkthrough_labs(catalog, lab_ids)
     elif options.changed_files:
         changed = options.changed_files.read_text(encoding="utf-8").splitlines()
         lab_ids, without_checks = affected_labs(catalog, changed)
+        if options.walkthrough:
+            # A changed lab without a walkthrough is reported, not built. One without checks stays reported as
+            # without checks, so a lab is never in both lists.
+            lab_ids, without_walkthrough = walkthrough_labs(catalog, lab_ids)
     else:
         lab_ids = list(dict.fromkeys(options.labs))
         labs = catalog["scenarios"]
@@ -252,9 +273,12 @@ def main(arguments: List[str] | None = None) -> int:
                 parser.error(f"no checks or questions: {', '.join(ungraded)}")
     # A slow lab that starts last would keep the run going after the others are done.
     lab_ids = sorted(lab_ids, key=lambda lab_id: slowness(catalog, lab_id), reverse=True)
+    without_walkthrough = sorted(without_walkthrough)
     print(f"Labs to try: {', '.join(lab_ids) or 'none'}", flush=True)
     if without_checks:
         print(f"Changed, but without checks: {', '.join(without_checks)}", flush=True)
+    if without_walkthrough:
+        print(f"Without a walkthrough: {', '.join(without_walkthrough)}", flush=True)
 
     results: List[Dict[str, Any]] = []
     try:
@@ -264,14 +288,20 @@ def main(arguments: List[str] | None = None) -> int:
                 remove_leftovers(options.server, options.owner)
         try_side_by_side(options, catalog, lab_ids, results)
         exit_code = PASSED if all(result["passed"] for result in results) else FAILED
-        summary = summarize(results, without_checks)
+        summary = summarize(results, without_checks, without_walkthrough)
     except CannotTry as exc:
         exit_code, summary = NOT_TRIED, f"The labs could not be tried. {exc}"
     except KeyboardInterrupt:
         exit_code, summary = NOT_TRIED, "The run was stopped. Its labs were removed."
     print(f"\n{summary}", flush=True)
     if options.results:
-        report = {"exit_code": exit_code, "summary": summary, "labs": results, "without_checks": without_checks}
+        report = {
+            "exit_code": exit_code,
+            "summary": summary,
+            "labs": results,
+            "without_checks": without_checks,
+            "without_walkthrough": without_walkthrough,
+        }
         try:
             write_private_file(options.results, json.dumps(report, indent=2) + "\n")
         except OSError as exc:

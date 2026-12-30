@@ -90,6 +90,7 @@ class NightTests(unittest.TestCase):
         self.removed = []
         self.check_server = lambda *_: None
         self.free_gigabytes = 1000
+        self.settle_seconds = {}
 
     def start(self, _options, _catalog, lab_id, name, log):
         self.assertFalse([run.lab_id for run in self.running if run.is_creating and not run.ending], "created together")
@@ -109,7 +110,11 @@ class NightTests(unittest.TestCase):
     def run_night(self, minutes=600, owner="night", at_once=1):
         """Return the exit code, the labs that were tried, and the summary."""
         self.tried, self.running, self.most_at_once = [], [], 0
-        catalog = {"scenarios": {lab_id: {"automatic_checks": {}} for lab_id in LABS} | {"unchecked": {}}}
+        labs = {
+            lab_id: {"topology": "small", "automatic_checks": {"settle_seconds": self.settle_seconds.get(lab_id, 30)}}
+            for lab_id in LABS
+        }
+        catalog = {"scenarios": labs | {"unchecked": {}}, "topologies": {"small": {"nodes": {}}}}
         with (
             patch.object(nightly_labs, "load_catalog", return_value=catalog),
             patch.object(nightly_labs, "apply_template_overrides"),
@@ -159,6 +164,13 @@ class NightTests(unittest.TestCase):
         self.clock_moves_on()
         # The known 10 minutes of a lab count from now on.
         self.assertEqual(self.run_night(minutes=26)[1], ["five", "one"])
+
+    def test_of_labs_that_waited_equally_long_starts_the_slowest_first(self):
+        self.settle_seconds = {"four": 360, "two": 60}
+        self.assertEqual(self.run_night()[1], ["four", "two", "one", "three", "five"])
+        # Tried a few seconds apart on one day, they have still waited equally long.
+        self.clock_moves_on()
+        self.assertEqual(self.run_night()[1], ["four", "two", "one", "three", "five"])
 
     def clock_moves_on(self):
         """Put the tries so far a day back, because the file only knows seconds."""

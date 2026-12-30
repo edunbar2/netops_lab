@@ -29,6 +29,8 @@ type Node = { template?: string };
 type Topology = { nodes?: Record<string, Node> };
 type CatalogLab = {
   title: string;
+  /** The title the lab's own page shows, when the catalog gives the learner one. */
+  learner?: { title?: string };
   topology?: string;
   verification?: string[];
   answer_key?: { verification?: string[] };
@@ -58,6 +60,15 @@ function catalogIds(): string[] {
 /** The catalog's own description of one lab. */
 function catalogLab(id: string): CatalogLab {
   return JSON.parse(readFileSync(join(LABS, id, 'lab.json'), 'utf8')) as CatalogLab;
+}
+
+/**
+ * The title the lab's page shows: the learner's title when the catalog ships one
+ * (student_view.py: learner.title or title), and the catalog's title otherwise.
+ */
+function shownTitle(id: string): string {
+  const entry = catalogLab(id);
+  return entry.learner?.title || entry.title;
 }
 
 /** The devices a lab's topology has, by name. */
@@ -147,7 +158,7 @@ async function questionsOfSession(page: Page): Promise<QuestionsView> {
 /** Start a lab from its page in Challenge mode, and open it on the server. */
 async function openChallenge(page: Page, id: string): Promise<SessionView> {
   await page.goto(`/labs/${id}`);
-  await expect(page.getByRole('heading', { name: catalogLab(id).title })).toBeVisible();
+  await expect(page.getByRole('heading', { name: shownTitle(id) })).toBeVisible();
   await page.getByRole('radio', { name: 'Challenge' }).check();
   await page.getByRole('button', { name: 'Start lab' }).click();
   await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 600_000 });
@@ -352,7 +363,7 @@ test('10: close the browser and resume, light and dark, 1024 and 768 wide, keybo
   // Any lab the site lists will do: take the smallest one the catalog ships.
   const listed = new Set((await labs(page)).map((each) => each.id));
   const id = smallest(catalogIds().filter((each) => listed.has(each))) ?? '';
-  const title = catalogLab(id).title;
+  const title = shownTitle(id);
   const before = await names(page);
   await openChallenge(page, id);
   const session = await sessionOf(page);

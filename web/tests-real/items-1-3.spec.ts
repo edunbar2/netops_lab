@@ -260,6 +260,10 @@ test('2: ccna_na_access_vlan_wrong Guided — check, hints, checkpoint, steps, f
 
   await page.getByRole('button', { name: 'Checkpoints' }).click();
   const dialog = page.getByRole('dialog', { name: 'Checkpoints' });
+  // The dialog opens on whichever device the page has in hand, so pick the faulty one.
+  await dialog.getByRole('combobox').selectOption(device);
+  await expect(dialog.getByRole('combobox')).toHaveValue(device);
+  await dialog.getByRole('combobox').selectOption(device);
   await expect(dialog.getByRole('combobox')).toHaveValue(device);
   await dialog.getByRole('textbox').fill('Broken as it started');
   await dialog.getByRole('button', { name: `Save ${device}` }).click();

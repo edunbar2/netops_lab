@@ -47,6 +47,8 @@ type ChecksCatalog = {
 };
 type LabCatalog = {
   title: string;
+  /** The title the lab's own page shows, when the catalog gives the learner one. */
+  learner?: { title?: string };
   verification?: string[];
   answer_key?: { verification?: string[] };
 };
@@ -67,6 +69,15 @@ function checksOf(id: string): ChecksCatalog {
 /** The catalog's own description of a lab. */
 function labCatalogOf(id: string): LabCatalog {
   return JSON.parse(readFileSync(join(CATALOG, 'labs', id, 'lab.json'), 'utf8')) as LabCatalog;
+}
+
+/**
+ * The title the lab's page shows: the learner's title when the catalog ships one
+ * (student_view.py: learner.title or title), and the catalog's title otherwise.
+ */
+function shownTitle(id: string): string {
+  const entry = labCatalogOf(id);
+  return entry.learner?.title || entry.title;
 }
 
 /** The console's text, as the learner sees it. */
@@ -114,7 +125,8 @@ function seeLine(step: SessionStep): string {
 /** Open one lab in Guided mode on a fresh lab of its own, through the page the learner uses. */
 async function openGuided(page: Page, id: string): Promise<SessionView> {
   await page.goto(`/labs/${id}`);
-  await expect(page.getByRole('heading', { name: labCatalogOf(id).title })).toBeVisible();
+  // The page shows the learner's title, which is not always the catalog's own one.
+  await expect(page.getByRole('heading', { name: shownTitle(id) })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Guided' })).toBeEnabled();
   await page.getByRole('radio', { name: 'Guided' }).check();
   await page.getByRole('button', { name: 'Start lab' }).click();

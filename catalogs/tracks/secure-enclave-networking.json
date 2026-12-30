@@ -25,6 +25,9 @@
           "lab": "svc_errdisable_recovery_missing"
         },
         {
+          "lesson": "how-a-switch-spots-false-servers"
+        },
+        {
           "lab": "svc_dhcp_snooping_vlan_missing"
         },
         {
@@ -85,6 +88,9 @@
       "goal": "Get traffic through a Cisco ASAv firewall, and see how it decides what to drop.",
       "items": [
         {
+          "lesson": "how-a-firewall-decides"
+        },
+        {
           "lab": "sec_asav_default_route_wrong"
         },
         {
@@ -111,6 +117,9 @@
       "title": "Publish a Service Safely",
       "goal": "Let the outside reach one server, and nothing behind it.",
       "items": [
+        {
+          "lesson": "what-a-firewall-does-to-addresses"
+        },
         {
           "lab": "sec_asav_static_nat_wrong_object"
         },
@@ -150,6 +159,9 @@
       "title": "Ready for an Audit",
       "goal": "Prove what happened and when, with correct clocks, central logs and a standard configuration.",
       "items": [
+        {
+          "lesson": "what-an-auditor-looks-for"
+        },
         {
           "lab": "na_ntp_wrong_server"
         },

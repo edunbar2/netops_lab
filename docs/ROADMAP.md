@@ -31,7 +31,7 @@ The order matters more than the version numbers, and no dates are set. Numbering
 | --- | --- | --- |
 | Pick a track | Six ordered paths: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations. A learner can join several under My tracks | The new tracks |
 | Choose a lab | Each path shows what comes next. Of the 237 labs, 199 are in a path and the other 38 are extra practice. A search page finds any of them, and no title gives the fault away | |
-| Read a lesson | Twenty-three lessons with quick questions: eight each for CCNA and ENCOR, four for ENARSI, and one each for Network Troubleshooting, Secure Enclave and RHEL9 | The rest of the [lesson plan](LESSON_PLAN.md) |
+| Read a lesson | Fifty-five lessons with quick questions. CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave and RHEL9 have every planned lesson | The lessons still planned for CCNA Foundations |
 | Build the lab | One Start button, with progress for each device and several devices set up at once | |
 | Follow the steps | 73 of the 237 labs have their own steps, including 53 of the 61 on the CCNA path and its extra practice. Every build lab walkthrough gives the commands | A walkthrough for every lab, with both reviews |
 | Use the consoles | Live terminals, the ASAv screen, a clickable diagram, and commands to copy or send | |

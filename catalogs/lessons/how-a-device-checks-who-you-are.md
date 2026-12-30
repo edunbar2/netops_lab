@@ -54,13 +54,13 @@ TACACS+ uses TCP port 49, encrypts the entire payload, and separates authorizati
 
 Fallback triggers only when the primary server is unreachable or returns an error. If the server responds and rejects a bad password, the login stops there.
 
-### An engineer creates a named AAA login method list, yet remote SSH logins still use the old default behavior. What is the most likely reason?
+### How does a default AAA method list differ from a named AAA method list?
 
-- [ ] Named method lists only work for RADIUS servers
-- [ ] Local user accounts override every named method list
-- [x] The named method list was not applied to the VTY lines
+- [ ] A default list works only for RADIUS, while a named list works only for TACACS+
+- [ ] A default list skips local fallback, while a named list ignores the AAA server
+- [x] A default list applies automatically unless overridden, while a named list applies only to the lines where it is attached
 
-A default method list applies automatically, while a named method list takes effect only on the lines where you explicitly reference its name.
+A router automatically applies the default method list to logins that do not specify another list. Named lists take effect only on lines configured to reference that exact name.
 
 ### An administrator logs in with a local account set to privilege level 1 instead of 15. What happens?
 

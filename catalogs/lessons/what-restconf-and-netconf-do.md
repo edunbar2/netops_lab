@@ -39,21 +39,21 @@ Having normal SSH CLI access working does not mean either protocol is ready. On 
 
 NETCONF runs over SSH on TCP port 830 and encodes its Remote Procedure Calls and YANG payloads in XML.
 
-### A RESTCONF request returns HTTP status 404 Not Found. What does this indicate?
+### Which RESTCONF HTTP method updates only part of an existing resource?
 
-- [ ] The router’s HTTPS server is turned off
-- [ ] The username or password was rejected
-- [x] The RESTCONF service answered, but the requested resource path does not exist
+- [ ] GET
+- [ ] DELETE
+- [x] PATCH
 
-A 404 response comes from the server itself and points to an incorrect endpoint path. Bad credentials return 401, and a disabled HTTPS server refuses the connection.
+RESTCONF uses GET to read, POST to create, PUT to replace, PATCH to modify part of a resource, and DELETE to remove it.
 
-### You can log into a router over regular SSH, yet your NETCONF automation script cannot open a session. Which cause fits best?
+### How does a RESTCONF exchange differ from a NETCONF session?
 
-- [x] The NETCONF service is disabled on the router or an access list blocks TCP port 830
-- [ ] NETCONF only works when Telnet is enabled on the VTY lines
-- [ ] NETCONF requires the router’s HTTPS server to be running
+- [x] RESTCONF sends stateless HTTPS requests carrying JSON or XML, whereas NETCONF runs XML RPCs inside a persistent SSH session
+- [ ] RESTCONF requires screen-scraping CLI output, whereas NETCONF sends plain text over UDP
+- [ ] RESTCONF uses TCP port 830 with candidate datastores, whereas NETCONF runs over HTTPS on TCP port 443
 
-Regular SSH uses TCP port 22, while NETCONF needs its own service enabled and TCP port 830 allowed through any firewall or access list.
+Both protocols access YANG-modeled data, but RESTCONF uses stateless web-style HTTPS calls while NETCONF keeps an SSH session open for XML Remote Procedure Calls and datastore operations.
 
 ### Why do engineers value a NETCONF candidate datastore when making complex changes?
 

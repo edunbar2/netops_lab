@@ -61,10 +61,10 @@ A floating static route must have a higher (less preferred) administrative dista
 
 PBR evaluates packets as they enter an interface and overrides the standard routing table lookup whenever the traffic matches the PBR route map and ACL.
 
-### Why would a tracked static route fail to withdraw during an upstream outage even though IP SLA is configured?
+### What causes a router to withdraw a static route that references an IP SLA track object?
 
-- [ ] IP SLA only works with dynamic protocols like BGP and never with static routes
-- [x] The IP SLA probe is testing the wrong target, or the static route references a different track object number than the one tied to the probe
-- [ ] Static routes with tracking always keep an administrative distance of 255
+- [ ] Only a physical cable unplug on the local exit interface
+- [x] The track object changing to down when its IP SLA health probe fails
+- [ ] An incoming PBR rule matching a different source subnet
 
-For conditional failover to trigger, the IP SLA must probe a target that actually becomes unreachable during the outage, and the static route must reference that exact track object.
+A plain static route stays installed while its exit port is up. Linking it to a track object lets failed remote IP SLA probes withdraw the route so failover can occur.

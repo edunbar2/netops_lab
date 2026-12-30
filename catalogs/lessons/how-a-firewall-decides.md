@@ -45,21 +45,21 @@ Finally, protect the gatehouse’s own doors as carefully as the traffic passing
 
 By default, a Cisco ASA permits traffic moving from a higher security level to a lower security level and denies traffic moving from lower to higher.
 
-### Inside users can browse external websites over TCP, yet pings to those same servers time out through a Cisco ASA. What is the most likely cause?
+### How does a stateful firewall allow return traffic for an allowed outbound TCP or UDP connection back through to a higher-security zone?
 
-- [ ] TCP bypasses the routing table while ICMP requires a static route
-- [x] ICMP inspection is not enabled, so returning ICMP echo replies are dropped on the outside interface
-- [ ] Security level 100 blocks all outbound ICMP requests by default
+- [ ] It creates a permanent rule permitting every inbound connection from the outside subnet
+- [x] It matches the returning packets against an active session entry recorded in its state table
+- [ ] It raises the outside interface’s security level to match the inside interface
 
-Outbound echo requests leave from level 100 to level 0, yet without ICMP inspection enabled on the ASA, the state table does not track them and the returning echo replies are dropped.
+A stateful firewall logs allowed outbound TCP and UDP flows with their addresses, protocol, and ports. Matching reply packets are allowed back automatically without opening the inbound path to unsolicited traffic.
 
-### Why can inside traffic still fail to reach the internet even when security levels and stateful inspection are configured properly?
+### What two questions must a firewall answer when deciding how to handle a packet?
 
-- [ ] Because stateful firewalls never use routing tables
-- [ ] Because every outbound TCP flow requires a matching inbound ACL on outside
-- [x] Because the firewall’s routing table is missing a valid default route or points to the wrong next hop
+- [ ] Which VLAN name to print in the log, and which switch port owns the MAC address
+- [ ] Whether the packet carries a DNS query, and whether the user has an SSH session open
+- [x] Where to forward the packet using its routing table, and whether security policy allows it
 
-A firewall must route packets as well as filter them. Without a valid default route pointing to the outside next hop, packets cannot leave the firewall.
+A firewall must both route the packet toward its destination and decide whether its rules and state table permit the flow.
 
 ### Where should administrative SSH access to a firewall be permitted?
 

@@ -87,5 +87,8 @@
   "learner": {
     "title": "“The script can’t find my router”",
     "topic": "Ansible"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

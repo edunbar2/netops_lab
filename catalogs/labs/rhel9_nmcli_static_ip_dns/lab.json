@@ -109,5 +109,8 @@
   ],
   "learner": {
     "title": "Set a static IP address and DNS with nmcli"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

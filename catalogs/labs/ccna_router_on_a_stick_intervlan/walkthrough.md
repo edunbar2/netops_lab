@@ -18,7 +18,7 @@ show ip interface brief
 
 ### What you should see
 
-You can see that SW1 Ethernet0/0 connects to R1 Ethernet0/0, and that no trunk is listed.
+The topology shows SW1 Ethernet0/0 connected to R1 Ethernet0/0. The trunk list on SW1 is empty.
 
 ## Create the VLANs
 

@@ -90,5 +90,8 @@
     "lesson": "how-routers-pick-a-route",
     "title": "“The other office went dark after a change”",
     "topic": "Static routes"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

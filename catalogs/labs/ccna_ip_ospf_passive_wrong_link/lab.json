@@ -90,5 +90,8 @@
   "learner": {
     "title": "“We added a router, but nobody can use it”",
     "topic": "OSPF"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

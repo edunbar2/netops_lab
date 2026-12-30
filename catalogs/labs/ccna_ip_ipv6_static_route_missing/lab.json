@@ -90,5 +90,8 @@
   "learner": {
     "title": "“The app works on IPv4, but not on IPv6”",
     "topic": "IPv6 routes"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

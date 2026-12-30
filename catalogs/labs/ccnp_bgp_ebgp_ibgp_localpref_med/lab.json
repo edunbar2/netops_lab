@@ -110,5 +110,8 @@
   ],
   "learner": {
     "title": "Steer BGP paths with local preference and MED"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

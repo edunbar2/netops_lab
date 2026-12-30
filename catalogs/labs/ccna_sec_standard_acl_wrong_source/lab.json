@@ -91,5 +91,8 @@
   "learner": {
     "title": "“The internet stopped working after the access list changed”",
     "topic": "Standard ACLs"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

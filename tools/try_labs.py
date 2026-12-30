@@ -10,6 +10,7 @@ and --all and --changed-files leave out the labs that have no walkthrough, so no
 Labs run one after the other, to spare the server. With --at-once 3,
 up to three run side by side, as long as the server has the memory for another one.
 With --changed-files, a list of paths from a pull request, it tries the labs that those files affect.
+A lab that fails because a device stopped answering is tried once more, from a fresh build.
 
 Exit code: 0 if every lab works or there was nothing to try, 1 if a lab does not work, 2 if the labs
 could not be tried.
@@ -160,22 +161,33 @@ def summarize(
         summary = f"{len(results)} of {len(results)} labs work" if results else "No lab with checks is affected"
         if without_checks:
             summary += f". {len(without_checks)} changed without checks"
-    return summary + (f". {len(without_walkthrough)} without a walkthrough" if without_walkthrough else "")
+    summary += f". {len(without_walkthrough)} without a walkthrough" if without_walkthrough else ""
+    retried = sum(1 for result in results if result.get("retried"))
+    if retried:
+        summary += ", 1 lab retried" if retried == 1 else f", {retried} retried"
+    return summary
 
 
 def try_side_by_side(
     options: argparse.Namespace, catalog: Dict[str, Any], lab_ids: List[str], results: List[Dict[str, Any]]
 ) -> None:
-    """Try the labs, and add their results as they come. Every project is removed, also when it is stopped."""
+    """Try the labs, and add their results as they come. Every project is removed, also when it is stopped.
+
+    A lab that fails because a device stopped answering is queued once more, to be built again from scratch.
+    """
     waiting = list(lab_ids)
     in_doubt: List[str] = []  # Projects that may not have been removed.
+    attempts: Dict[str, int] = {}  # How many tries each lab has had, so far.
+    first_problems: Dict[str, str] = {}  # Only for a lab that is being retried.
     runs = LabRuns(options, catalog)
     with tempfile.TemporaryDirectory() as logs:
         try:
             while waiting or runs.running:
                 if waiting and runs.has_room_for(waiting[0]):
                     lab_id = waiting.pop(0)
-                    runs.start(lab_id, new_project_name(options.owner, lab_id), Path(logs, f"{lab_id}.log"))
+                    attempt = attempts.get(lab_id, 0) + 1
+                    log = Path(logs, f"{lab_id}.log" if attempt == 1 else f"{lab_id}.retry.log")
+                    runs.start(lab_id, new_project_name(options.owner, lab_id), log)
                 for run in runs.wait():
                     print_log(run.log)
                     kind, content = run.ending
@@ -184,7 +196,18 @@ def try_side_by_side(
                     runs.forget(run)
                     if kind != "result":
                         raise CannotTry(f"{run.lab_id}: {content}")
-                    results.append(content)
+                    result = content
+                    lab_id = result["lab"]
+                    attempts[lab_id] = attempts.get(lab_id, 0) + 1
+                    if not result["passed"] and not result["tested"] and lab_id not in first_problems:
+                        # A device stopped answering: try the lab once more, in a fresh build of its own.
+                        first_problems[lab_id] = result["problem"]
+                        print(f"{lab_id}: retrying once from a fresh build \u2014 {result['problem']}", flush=True)
+                        waiting.append(lab_id)
+                        continue
+                    if lab_id in first_problems:
+                        result.update(retried=True, attempts=attempts[lab_id], first_problem=first_problems[lab_id])
+                    results.append(result)
         finally:
             for run in runs.stop_all("Stopping."):
                 print_log(run.log)

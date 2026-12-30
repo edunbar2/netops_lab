@@ -1,6 +1,7 @@
 import contextlib
 import copy
 import io
+import itertools
 import json
 import stat
 import tempfile
@@ -148,6 +149,20 @@ class SilentDeviceTests(unittest.TestCase):
                 consoles.enter("R1", ["configure terminal", "end"])
 
 
+class StopsAnswering:
+    """Consoles whose devices stop answering, and say which build that was."""
+
+    def __init__(self, consoles, reason):
+        self._consoles = consoles
+        self.reason = reason
+
+    def ask(self, device, command):
+        raise NoAnswer(f"{device} stopped answering: {self.reason}")
+
+    def __getattr__(self, name):
+        return getattr(self._consoles, name)
+
+
 class LabTrialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -156,7 +171,7 @@ class LabTrialTests(unittest.TestCase):
             cls.catalog["scenarios"][lab_id]["automatic_checks"]["settle_seconds"] = 0
 
     def try_labs(self, lab_id=LAB, arguments=(), over_telnet=False, problems=(), before=None,
-                 recordings=None, walkthrough=False, rejected=None, **script):
+                 recordings=None, walkthrough=False, rejected=None, consoles_for_build=None, **script):
         """Run the command against pretend devices. Return its exit code, results, output and leftover projects."""
         fixture = self.catalog
         if walkthrough and "automatic_checks" not in self.catalog["scenarios"][lab_id]:
@@ -185,7 +200,12 @@ class LabTrialTests(unittest.TestCase):
         ):
             if not over_telnet:
                 consoles = ScriptedConsoles(devices)
-                stack.enter_context(patch("netops_labs.labs.trial.LabConsoles", return_value=consoles))
+                builds = itertools.count(1)
+                make_consoles = consoles_for_build or (lambda _build, lab_consoles: lab_consoles)
+                stack.enter_context(patch(
+                    "netops_labs.labs.trial.LabConsoles",
+                    side_effect=lambda *_args, **_kwargs: make_consoles(next(builds), consoles),
+                ))
                 stack.enter_context(patch("netops_labs.labs.builder.push_cisco_configs", return_value=list(problems)))
                 stack.enter_context(patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]))
                 if walkthrough:
@@ -203,6 +223,66 @@ class LabTrialTests(unittest.TestCase):
             )
             left = [project["name"] for project in server.respond("GET", "/v2/projects", None)]
             return exit_code, json.loads(results.read_text(encoding="utf-8")), printed.getvalue(), left
+
+    def test_a_lab_that_stops_answering_is_retried_once_from_a_fresh_build(self):
+        builds = []
+
+        def stop_on_first(build, consoles):
+            builds.append(build)
+            return StopsAnswering(consoles, f"build {build}") if build == 1 else consoles
+
+        with patch("netops_labs.labs.builder.create_project", wraps=create_project) as create:
+            exit_code, report, printed, left = self.try_labs(consoles_for_build=stop_on_first)
+        self.assertEqual((exit_code, left), (0, []), printed)
+        self.assertEqual(builds, [1, 2])
+        self.assertEqual(create.call_count, 2)
+        result = report["labs"][0]
+        self.assertEqual((result["passed"], result["tested"]), (True, True))
+        self.assertIs(result["retried"], True)
+        self.assertEqual(result["attempts"], 2)
+        self.assertIn("A device stopped answering. R1 stopped answering: build 1", result["first_problem"])
+        self.assertIn(f"{LAB}: retrying once from a fresh build \u2014 A device stopped answering", printed)
+        self.assertEqual(report["summary"], "1 of 1 labs work, 1 lab retried")
+
+    def test_a_lab_whose_checks_fail_is_not_retried(self):
+        with patch("netops_labs.labs.builder.create_project", wraps=create_project) as create:
+            exit_code, report, printed, left = self.try_labs(starts_solved=True)
+        self.assertEqual((exit_code, left), (1, []), printed)
+        self.assertEqual(create.call_count, 1)
+        result = report["labs"][0]
+        self.assertEqual((result["passed"], result["tested"]), (False, True))
+        self.assertNotIn("retried", result)
+        self.assertNotIn("attempts", result)
+        self.assertNotIn("retrying", printed)
+        self.assertEqual(report["summary"], f"1 of 1 labs failed: {LAB}")
+
+    def test_a_lab_that_stops_answering_twice_is_built_twice_and_keeps_the_second_problem(self):
+        builds = []
+
+        def always_stops(build, consoles):
+            builds.append(build)
+            return StopsAnswering(consoles, f"build {build}")
+
+        with patch("netops_labs.labs.builder.create_project", wraps=create_project) as create:
+            exit_code, report, printed, left = self.try_labs(consoles_for_build=always_stops)
+        self.assertEqual((exit_code, left), (1, []), printed)
+        self.assertEqual(builds, [1, 2])
+        self.assertEqual(create.call_count, 2)
+        result = report["labs"][0]
+        self.assertEqual((result["passed"], result["tested"]), (False, False))
+        self.assertIs(result["retried"], True)
+        self.assertEqual(result["attempts"], 2)
+        self.assertIn("build 2", result["problem"])
+        self.assertNotIn("build 1", result["problem"])
+        self.assertIn("build 1", result["first_problem"])
+        self.assertEqual(report["summary"], f"1 of 1 labs failed: {LAB}, 1 lab retried")
+
+    def test_summary_counts_several_retried_labs(self):
+        results = [
+            {"lab": "one", "passed": True, "retried": True},
+            {"lab": "two", "passed": True, "retried": True},
+        ]
+        self.assertEqual(try_labs.summarize(results, []), "2 of 2 labs work, 2 retried")
 
     def test_labs_pass_with_their_fault_and_solution(self):
         for lab_id in ANSWERS:

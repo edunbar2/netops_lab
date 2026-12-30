@@ -9,7 +9,7 @@ Picture the access switch as the reception desk on the ground floor of an office
 Two control-plane guards block rogue infrastructure on untrusted host ports:
 
 - **RA Guard** (RFC 6105) inspects incoming **Router Advertisements (RAs)** and Router Redirects, dropping rogue RAs on untrusted access ports so a laptop cannot pose as the default gateway. Only trusted ports facing legitimate routers may send RAs (and policies can also check allowed prefixes).
-- **DHCPv6 Guard** (RFC 7610) blocks rogue DHCPv6 server Advertise and Reply messages on untrusted ports so clients accept addressing and DNS settings only from authorized servers.
+- **DHCPv6 Guard** (the protection RFC 7610 calls DHCPv6-Shield) blocks rogue DHCPv6 server Advertise and Reply messages on untrusted ports so clients accept addressing and DNS settings only from authorized servers.
 
 ```networks
 title: IPv6 First Hop Security layers on an access switch

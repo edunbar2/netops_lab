@@ -13,7 +13,7 @@ Built-in **event detectors** continuously monitor the device for triggers, inclu
 - **Timers and schedules:** running checks every few minutes or at set times of day.
 - **CLI events:** catching or blocking specific commands typed by an administrator.
 
-When the detector matches, the applet executes its actions in ascending order by label, such as `1.0`, `2.0`, and `3.0`. Actions can run CLI commands, write custom syslog alerts, send SNMP traps, or save diagnostic output before a transient problem disappears.
+When the detector matches, the applet executes its actions in the order of their labels, such as `1.0`, `2.0`, and `3.0`. The labels are sorted as text, not as numbers, so `10.0` runs before `2.0`. Actions can run CLI commands, write custom syslog alerts, send SNMP traps, or save diagnostic output before a transient problem disappears.
 
 ```networks
 title: Inside an EEM applet on a router
@@ -65,7 +65,7 @@ An EEM applet’s CLI session begins in user EXEC mode. Sending enable first mov
 ### How does an EEM applet determine the order in which to execute its actions?
 
 - [ ] It runs all syslog actions first and all CLI actions last
-- [x] It follows the ascending order of the action labels, such as 1.0, 2.0, and 3.0
+- [x] It sorts the action labels as text and runs them in that order
 - [ ] It runs whichever action takes the least CPU time first
 
-EEM executes actions strictly in ascending label order, which is why engineers use numbered labels like 1.0 and 2.0 to control the exact sequence.
+EEM sorts the labels character by character, so 10.0 comes before 2.0. Engineers pick labels that sort the way they should run.

@@ -11,7 +11,7 @@ Protocols handle missing seed metrics differently:
 - **OSPF** defaults to a seed metric of `20` for most redistributed protocols (such as static, EIGRP, or RIP) and `1` for BGP.
 - **EIGRP and RIP** default to an **infinite** seed metric (unreachable), silently dropping redistributed routes unless you set an explicit metric or `default-metric` (aside from narrow exceptions like connected interfaces in EIGRP).
 
-Cisco OSPF has another catch: omitting the **`subnets`** keyword redistributes only classful network boundaries and skips subnetted routes like `10.10.20.0/24`. Always include `subnets` so CIDR prefixes cross into OSPF.
+Older Cisco releases have another catch: without the **`subnets`** keyword, OSPF takes only whole classful networks and skips subnetted routes like `10.10.20.0/24`. Newer releases add the keyword for you, but you will still see it in many configurations, and writing it does no harm.
 
 ```networks
 title: Boundary router translating routes into OSPF
@@ -34,7 +34,7 @@ Finally, **two-way redistribution** across multiple boundary routers risks **rou
 
 - **Route redistribution:** copying active routes from the RIB of one source or protocol into another routing protocol.
 - **Seed metric:** the starting cost assigned to a route entering a new routing protocol.
-- **Subnets keyword:** an OSPF option needed to redistribute subnetted prefixes rather than only classful networks.
+- **Subnets keyword:** an OSPF option that older Cisco releases need to redistribute subnetted prefixes. Newer releases add it themselves.
 - **E1 and E2 routes:** OSPF external routes that add internal cost (`E1`) or keep a fixed external cost (`E2`).
 - **Default-information originate:** the OSPF command that advertises `0.0.0.0/0`, requiring a RIB default route unless `always` is set.
 
@@ -48,13 +48,13 @@ Finally, **two-way redistribution** across multiple boundary routers risks **rou
 
 EIGRP and RIP cannot translate another protocol’s metric directly and assign an infinite (unreachable) default seed metric, so you must specify a starting metric or default-metric.
 
-### What happens on a Cisco router when you redistribute 10.10.20.0/24 into OSPF without the subnets keyword?
+### What happens on an older Cisco release when you redistribute 10.10.20.0/24 into OSPF without the subnets keyword?
 
 - [x] OSPF skips the subnetted prefix and redistributes only classful networks
 - [ ] OSPF converts the route into an internal area 0 prefix
 - [ ] OSPF advertises the prefix as a default route instead
 
-Without the subnets keyword, Cisco OSPF redistributes only major classful boundaries and ignores subnetted prefixes such as 10.10.20.0/24.
+Older releases redistribute only whole classful networks without the subnets keyword, so 10.10.20.0/24 is skipped. Newer releases add the keyword themselves.
 
 ### How does an OSPF External Type 1 (E1) route differ from an External Type 2 (E2) route?
 

@@ -28,6 +28,9 @@
           "lab": "rhel9_chrony_ntp_hardening_and_drift_validation"
         },
         {
+          "lesson": "how-systemd-runs-services"
+        },
+        {
           "lab": "rhel9_systemd_service_recovery_journalctl"
         }
       ]
@@ -37,7 +40,13 @@
       "goal": "Open only the ports you need, and fix a website that SELinux blocks.",
       "items": [
         {
+          "lesson": "how-firewalld-uses-zones"
+        },
+        {
           "lab": "rhel9_firewalld_zones_services_richrules"
+        },
+        {
+          "lesson": "why-selinux-says-no"
         },
         {
           "lab": "rhel9_selinux_httpd_contexts_restorecon"
@@ -50,6 +59,9 @@
       "items": [
         {
           "lab": "rhel9_rsyslog_remote_forwarding_queue_hardening"
+        },
+        {
+          "lesson": "what-a-container-is"
         },
         {
           "lab": "rhel9_podman_systemd_container_autostart"

@@ -3,8 +3,10 @@ import copy
 import io
 import itertools
 import json
+import os
 import stat
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -171,7 +173,8 @@ class LabTrialTests(unittest.TestCase):
             cls.catalog["scenarios"][lab_id]["automatic_checks"]["settle_seconds"] = 0
 
     def try_labs(self, lab_id=LAB, arguments=(), over_telnet=False, problems=(), before=None,
-                 recordings=None, walkthrough=False, rejected=None, consoles_for_build=None, **script):
+                 recordings=None, walkthrough=False, rejected=None, consoles_for_build=None, enter_command=None,
+                 **script):
         """Run the command against pretend devices. Return its exit code, results, output and leftover projects."""
         fixture = self.catalog
         if walkthrough and "automatic_checks" not in self.catalog["scenarios"][lab_id]:
@@ -210,6 +213,10 @@ class LabTrialTests(unittest.TestCase):
                 stack.enter_context(patch("netops_labs.labs.builder.push_endpoint_configs", return_value=[]))
                 if walkthrough:
                     async def type_on_fake_device(_session, device, command):
+                        if enter_command is not None:
+                            answer = enter_command(device, command)
+                            if answer is not None:
+                                return answer
                         node = devices[device]
                         return "\n".join([f"{node.prompt}{command}", *node.run(command)])
 
@@ -311,6 +318,66 @@ class LabTrialTests(unittest.TestCase):
             self.assertIn("R1#show interfaces Ethernet0/0", recording)
             self.assertIn("Ethernet0/0 is administratively down", recording)
             self.assertIn("Prove that it's fixed", recording)
+            self.assertFalse((folder / f"{LAB}.first.txt").exists())
+
+    def test_a_retried_walkthrough_keeps_both_recordings(self):
+        builds = []
+
+        def count_builds(build, consoles):
+            builds.append(build)
+            return consoles
+
+        def stop_on_first_build(device, command):
+            if len(builds) == 1 and command == "show interfaces Ethernet0/0":
+                raise NoAnswer("R1 went quiet")
+            return None
+
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary, "recordings")
+            exit_code, report, printed, left = self.try_labs(
+                walkthrough=True,
+                recordings=folder,
+                consoles_for_build=count_builds,
+                enter_command=stop_on_first_build,
+            )
+            self.assertEqual((exit_code, left), (0, []), printed)
+            self.assertEqual(builds, [1, 2])
+            result = report["labs"][0]
+            self.assertEqual((result["passed"], result["tested"]), (True, True))
+            self.assertIs(result["retried"], True)
+            self.assertEqual(result["attempts"], 2)
+            first = folder / f"{LAB}.first.txt"
+            retry = folder / f"{LAB}.txt"
+            first_text = first.read_text(encoding="utf-8")
+            retry_text = retry.read_text(encoding="utf-8")
+            self.assertIn("Look at the router's interfaces", first_text)
+            self.assertIn("R1#show ip interface brief", first_text)
+            self.assertIn("[no answer]", first_text)
+            self.assertIn("R1 went quiet", first_text)
+            self.assertNotIn("Prove that it's fixed", first_text)
+            self.assertIn("Prove that it's fixed", retry_text)
+            self.assertNotIn("R1 went quiet", retry_text)
+            self.assertEqual(stat.S_IMODE(first.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(retry.stat().st_mode), 0o600)
+
+    def test_keep_first_recording_moves_only_a_file_written_by_this_attempt(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            recording = folder / f"{LAB}.txt"
+            started = time.time()
+            self.assertIsNone(try_labs.keep_first_recording(folder, LAB, started))
+            recording.write_text("stale answers\n", encoding="utf-8")
+            os.utime(recording, (started - 60, started - 60))
+            self.assertIsNone(try_labs.keep_first_recording(folder, LAB, started))
+            self.assertTrue(recording.exists())
+            os.utime(recording, (started + 1, started + 1))
+            kept = try_labs.keep_first_recording(folder, LAB, started)
+            self.assertEqual(kept, folder / f"{LAB}.first.txt")
+            self.assertFalse(recording.exists())
+            self.assertEqual(kept.read_text(encoding="utf-8"), "stale answers\n")
+            os.symlink(kept, recording)
+            self.assertIsNone(try_labs.keep_first_recording(folder, LAB, started))
+            self.assertTrue(recording.is_symlink())
 
     def test_rejected_walkthrough_command_fails_even_when_checks_pass(self):
         command = "ping 10.12.12.2"

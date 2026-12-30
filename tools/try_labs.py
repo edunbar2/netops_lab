@@ -10,7 +10,8 @@ and --all and --changed-files leave out the labs that have no walkthrough, so no
 Labs run one after the other, to spare the server. With --at-once 3,
 up to three run side by side, as long as the server has the memory for another one.
 With --changed-files, a list of paths from a pull request, it tries the labs that those files affect.
-A lab that fails because a device stopped answering is tried once more, from a fresh build.
+A lab that fails because a device stopped answering is tried once more, from a fresh build;
+with --walkthrough its first attempt's recording is kept as <lab>.first.txt beside the retry.
 
 Exit code: 0 if every lab works or there was nothing to try, 1 if a lab does not work, 2 if the labs
 could not be tried.
@@ -25,6 +26,7 @@ import re
 import signal
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
@@ -168,6 +170,28 @@ def summarize(
     return summary
 
 
+def keep_first_recording(folder: Path, lab_id: str, since: float) -> Optional[Path]:
+    """Move this attempt's walkthrough recording to <lab>.first.txt, so a retry does not overwrite it.
+
+    Only a regular file written since the attempt started (a second of slack for a coarse clock) is moved;
+    anything else at <lab>.txt is left for the retry to refuse or replace, as before.
+    """
+    folder = Path(folder)
+    recording = folder / f"{lab_id}.txt"
+    try:
+        if recording.is_symlink() or not recording.is_file():
+            return None
+        if recording.stat().st_mtime < since - 1:
+            return None
+        kept = folder / f"{lab_id}.first.txt"
+        os.replace(recording, kept)
+    except OSError as exc:
+        print(f"{lab_id}: could not keep its first recording: {exc}", flush=True)
+        return None
+    print(f"{lab_id}: kept its first walkthrough recording as {kept}", flush=True)
+    return kept
+
+
 def try_side_by_side(
     options: argparse.Namespace, catalog: Dict[str, Any], lab_ids: List[str], results: List[Dict[str, Any]]
 ) -> None:
@@ -178,6 +202,7 @@ def try_side_by_side(
     waiting = list(lab_ids)
     in_doubt: List[str] = []  # Projects that may not have been removed.
     attempts: Dict[str, int] = {}  # How many tries each lab has had, so far.
+    attempt_starts: Dict[str, float] = {}  # When each lab last started, to know which recording is its own.
     first_problems: Dict[str, str] = {}  # Only for a lab that is being retried.
     runs = LabRuns(options, catalog)
     with tempfile.TemporaryDirectory() as logs:
@@ -187,6 +212,7 @@ def try_side_by_side(
                     lab_id = waiting.pop(0)
                     attempt = attempts.get(lab_id, 0) + 1
                     log = Path(logs, f"{lab_id}.log" if attempt == 1 else f"{lab_id}.retry.log")
+                    attempt_starts[lab_id] = time.time()
                     runs.start(lab_id, new_project_name(options.owner, lab_id), log)
                 for run in runs.wait():
                     print_log(run.log)
@@ -202,6 +228,8 @@ def try_side_by_side(
                     if not result["passed"] and not result["tested"] and lab_id not in first_problems:
                         # A device stopped answering: try the lab once more, in a fresh build of its own.
                         first_problems[lab_id] = result["problem"]
+                        if getattr(options, "walkthrough", False):
+                            keep_first_recording(options.recordings, lab_id, attempt_starts.get(lab_id, 0.0))
                         print(f"{lab_id}: retrying once from a fresh build \u2014 {result['problem']}", flush=True)
                         waiting.append(lab_id)
                         continue
@@ -236,7 +264,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="First remove projects of the same owner that no run is using any more.",
     )
     add_shared_options(parser)
-    parser.add_argument("--walkthrough", action="store_true", help="Replay the walkthrough instead of the solution.")
+    parser.add_argument(
+        "--walkthrough",
+        action="store_true",
+        help="Replay the walkthrough instead of the solution. A retried lab keeps its first recording as "
+        "<lab>.first.txt.",
+    )
     parser.add_argument(
         "--recordings",
         type=Path,

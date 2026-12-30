@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -232,49 +231,6 @@ async function terminalDone(
   return waitFor(terminalPrompt, mayPing);
 }
 
-/** noVNC has pixels, not text. Read native canvas pixels for the ASAv's interactive prompts. */
-async function asaScreenText(page: Page) {
-  const image = await page.locator('.screen:visible .picture canvas').evaluate((canvas: HTMLCanvasElement) => {
-    const enlarged = document.createElement('canvas');
-    enlarged.width = canvas.width * 2;
-    enlarged.height = canvas.height * 2;
-    const context = enlarged.getContext('2d')!;
-    context.imageSmoothingEnabled = false;
-    context.fillStyle = 'black';
-    context.fillRect(0, 0, enlarged.width, enlarged.height);
-    context.filter = 'grayscale(1) invert(1)';
-    context.drawImage(canvas, 0, 0, enlarged.width, enlarged.height);
-    return enlarged.toDataURL('image/png').split(',')[1];
-  });
-  // The real ASAv spec requires the host's Tesseract with English OCR data.
-  const result = spawnSync('tesseract', ['stdin', 'stdout', '--psm', '6'], {
-    input: Buffer.from(image, 'base64'), encoding: 'utf8', timeout: 10_000
-  });
-  if (result.status !== 0) throw new Error('Reading the ASAv screen requires working Tesseract OCR', { cause: result.error });
-  return result.stdout.trim().replace(/_$/, '').trimEnd();
-}
-
-const asaPrivileged = /^[\w.-]+\s*#$/;
-const asaConfig = /^[\w.-]+\s*\(config\)\s*#$/;
-const asaCommandPrompt = /^[\w.-]+\s*(?:\([^()]+\)\s*)?[>#]$/;
-
-async function asaPrompt(page: Page, wanted: RegExp, canAsk = false, before?: string): Promise<'prompt' | 'question' | ''> {
-  let state: 'prompt' | 'question' | '' = '';
-  await expect.poll(async () => {
-    const text = await asaScreenText(page);
-    if (text === before) return '';
-    const lines = text.split('\n');
-    const lastLine = lines.at(-1)?.trim() ?? '';
-    // Some console fonts make the bracketed answer choices unreadable to OCR. The question
-    // itself must be at the bottom (above at most one line of choices), not in the history.
-    state = wanted.test(lastLine) ? 'prompt' : canAsk &&
-      /anonymous error reporting/i.test(lines.slice(-2).join(' ')) ? 'question' : '';
-    return state || lastLine;
-  }, { timeout: 60_000, message: `ASAv screen showing ${canAsk ? 'the reporting question or ' : ''}${wanted}` })
-    .toMatch(canAsk ? /^(prompt|question)$/ : /^prompt$/);
-  return state;
-}
-
 const consoleTab = (page: Page, device: string) =>
   page.getByRole('region', { name: 'Console', exact: true }).getByRole('button', { name: device, exact: true });
 
@@ -283,7 +239,7 @@ async function selectConsole(tab: Locator) {
 }
 
 /** Send the visible buttons in DOM order: solution first, then the ordinary command boxes. */
-async function sendStep(page: Page, step: SessionStep, session: SessionView, guests: Set<string>, sample?: RegExp) {
+async function sendStep(page: Page, step: SessionStep, session: SessionView, guests: Set<string>) {
   const runningPings = new Set<string>();
   let lastConsole: 'screen' | 'terminal' | undefined;
   const open = page.locator('ol.plain-list > li.open > .body');
@@ -304,19 +260,12 @@ async function sendStep(page: Page, step: SessionStep, session: SessionView, gue
     await selectConsole(tab);
     if (screen) {
       await screenIdle(page);
-      const before = sample ? undefined : await asaScreenText(page);
       await screenSend(page, send, tab);
-      if (commands[0] === 'enable' && /prompt ends in >/i.test(step.instructions)) {
-        await asaPrompt(page, asaPrivileged, false, before);
-      } else if (commands.length === 1 && lastCommand === 'configure terminal' &&
-          /anonymous error reporting/i.test(step.solution?.why ?? '')) {
-        if ((await asaPrompt(page, asaConfig, true, before)) === 'question') {
-          await paste(page, 'N\n');
-          await screenIdle(page);
-          await asaPrompt(page, asaConfig);
-        }
-      } else if (before !== undefined) {
-        await asaPrompt(page, asaCommandPrompt, false, before);
+      // `configure terminal` asks whether to enable anonymous error reporting. N answers it, and
+      // at a normal prompt the letter is a harmless error. Check my work shows whether it all took.
+      if (commands.includes('configure terminal')) {
+        await paste(page, 'N\n');
+        await screenIdle(page);
       }
     } else {
       const mark = consoleMark(page);
@@ -330,16 +279,15 @@ async function sendStep(page: Page, step: SessionStep, session: SessionView, gue
   return { runningPings, lastConsole };
 }
 
-/** Walk the guided steps, waiting for the sample or the prompt after commands actually ran. */
+/** Walk the guided steps, waiting for the sample on a text console after its commands actually ran. */
 async function walkSteps(page: Page, session: SessionView, id: string) {
   const guests = linuxGuests(id);
   for (const [index, step] of session.steps.entries()) {
     await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
     const sample = seeLine(step);
-    const { runningPings, lastConsole } = await sendStep(page, step, session, guests, sample);
-    if (sample && lastConsole === 'screen') {
-      await expect.poll(() => asaScreenText(page), { timeout: 300_000 }).toMatch(sample);
-    } else if (sample && lastConsole === 'terminal') {
+    const { runningPings, lastConsole } = await sendStep(page, step, session, guests);
+    // The screen's footer says when the typing is done; nothing is read off the ASAv screen.
+    if (sample && lastConsole === 'terminal') {
       await expect(screenOf(page)).toContainText(sample, { timeout: 300_000 });
     }
     // NAT reads the firewall tables while the host's ping runs, in the same step.

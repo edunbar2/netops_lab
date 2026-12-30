@@ -121,13 +121,17 @@ async function type(page: Page, text: string) {
  * A line from a step's "What you should see" block, to wait on after its commands run.
  * The first non-empty line of its first code block is what the walkthrough promises.
  */
-function seeLine(step: SessionView['steps'][number]): string {
+function seeLine(step: SessionView['steps'][number]): RegExp | string {
   for (const block of step.see.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
     const line = block[1]
       .split('\n')
       .map((each) => each.trim())
       .find((each) => each.length > 3);
-    if (line) return line;
+    if (line) {
+      // The example line is a sample of real output: a measured value in it, such as the
+      // `time=3.829 ms` of a ping, is a different number on every run. Match either number.
+      return new RegExp(plain(line).replace(/\d+\\\.\d+/g, '\\d+(?:\\.\\d+)?'));
+    }
   }
   const command = step.command_groups.flatMap((group) => group.commands).pop();
   expect(command, `step "${step.title}" shows something to wait for`).toBeTruthy();

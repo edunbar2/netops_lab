@@ -83,6 +83,27 @@ function shownTitle(id: string): string {
 /** The console's text, as the learner sees it. */
 const screenOf = (page: Page) => page.locator('.xterm-rows:visible');
 
+/** Type into the console that is on screen, key by key. */
+async function type(page: Page, text: string) {
+  await page.locator('.xterm-helper-textarea:visible').focus();
+  await page.keyboard.type(text, { delay: 20 });
+}
+
+/**
+ * The devices a lab's steps leave a ping running on: a `ping` with no count runs until it is
+ * stopped with Ctrl+C. The lab's own check will not check a device with a running command.
+ */
+function pingsLeftRunning(session: SessionView): string[] {
+  const devices = new Set<string>();
+  for (const step of session.steps) {
+    for (const group of step.command_groups) {
+      if (!group.commands.some((command) => /^ping\s/.test(command) && !/\s-c\s/.test(command))) continue;
+      for (const device of group.devices) devices.add(device);
+    }
+  }
+  return [...devices];
+}
+
 /** The footer under the screen of a device that has no text console (the ASAv). */
 const screenFoot = (page: Page) => page.locator('.screen:visible .foot');
 
@@ -109,13 +130,18 @@ async function paste(page: Page, text: string) {
  * A line from a step's "What you should see" block, to wait on after its commands run.
  * The first non-empty line of its first code block is what the walkthrough promises.
  */
-function seeLine(step: SessionStep): string {
+function seeLine(step: SessionStep): RegExp | string {
   for (const block of step.see.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
     const line = block[1]
       .split('\n')
       .map((each) => each.trim())
       .find((each) => each.length > 3);
-    if (line) return line;
+    if (line) {
+      // The example line is a sample of real output: a measured value in it, such as the
+      // `time=3.829 ms` of a ping, is a different number on every run. Match either number.
+      const escaped = line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(escaped.replace(/\d+\\\.\d+/g, '\\d+(?:\\.\\d+)?'));
+    }
   }
   const command = step.command_groups.flatMap((group) => group.commands).pop();
   expect(command, `step "${step.title}" shows something to wait for`).toBeTruthy();
@@ -220,6 +246,16 @@ test('4: senk_asav_inside_outside_nat Guided — paste into the ASAv screen, fin
 
   // Do each step from its own commands, with the ASAv's screen typing for the learner.
   await walkScreenSteps(page, started);
+
+  // A step that starts a ping with no count leaves it running on its device, and the lab's
+  // own check will not check a device that still has a command running: stop it with Ctrl+C,
+  // the way the walkthrough tells the learner to.
+  for (const device of pingsLeftRunning(started)) {
+    await page.getByRole('button', { name: `Open the ${device} console` }).click();
+    await expect(screenOf(page)).toContainText(/[#$](\s|$)/, { timeout: 120_000 });
+    await type(page, '\x03');
+    await expect(screenOf(page)).toContainText('ping statistics', { timeout: 120_000 });
+  }
 
   // Paste a verification command into the screen; the footer says when the typing is done.
   if (!(await page.locator('.picture:visible').count())) {

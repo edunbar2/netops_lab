@@ -1,0 +1,285 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { names } from './helpers';
+
+/**
+ * Issue #259, items 4-6, against the real GNS3 server. Each test starts its own lab and
+ * removes it again, so it also passes on its own against a fresh data folder.
+ *
+ * Solution commands, quiz answers and lab metadata all come from the catalog at run time
+ * (the site's API, or the catalog files this repo ships) instead of copies in this spec.
+ */
+
+const CATALOG = join(import.meta.dirname, '..', '..', 'catalogs');
+
+/** Finish (remove) every session the site still has, so each test starts with no lab open. */
+test.beforeEach(async ({ request, baseURL }) => {
+  for (const { id } of await (await request.get('/api/sessions')).json()) {
+    const answer = await request.post(`/api/sessions/${id}/discard`, {
+      headers: { origin: baseURL ?? '' }
+    });
+    expect(answer.ok()).toBe(true);
+  }
+});
+
+type SessionStep = {
+  title: string;
+  instructions: string;
+  command_groups: { devices: string[]; commands: string[] }[];
+  solution?: { why: string; command_groups: { devices: string[]; commands: string[] }[] };
+  see: string;
+};
+type SessionView = {
+  id: string;
+  status: string;
+  mode: 'guided' | 'challenge';
+  step: number;
+  step_count: number;
+  hints: string[];
+  hint_count: number;
+  steps: SessionStep[];
+};
+type ChecksCatalog = {
+  settle_seconds?: number;
+  checks: { title: string; device: string; command: string; shows: string; passes_at_start?: boolean }[];
+  solution?: { device: string; commands: string[] }[];
+};
+type LabCatalog = {
+  title: string;
+  verification?: string[];
+  answer_key?: { verification?: string[] };
+};
+
+/** The session the open lab page shows. */
+async function sessionOf(page: Page): Promise<SessionView> {
+  const id = new URL(page.url()).pathname.split('/').pop() ?? '';
+  const answer = await page.request.get(`/api/sessions/${id}`);
+  expect(answer.ok()).toBe(true);
+  return (await answer.json()) as SessionView;
+}
+
+/** The catalog's checks for a lab, read at run time. */
+function checksOf(id: string): ChecksCatalog {
+  return JSON.parse(readFileSync(join(CATALOG, 'labs', id, 'checks.json'), 'utf8')) as ChecksCatalog;
+}
+
+/** The catalog's own description of a lab. */
+function labCatalogOf(id: string): LabCatalog {
+  return JSON.parse(readFileSync(join(CATALOG, 'labs', id, 'lab.json'), 'utf8')) as LabCatalog;
+}
+
+/** The console's text, as the learner sees it. */
+const screenOf = (page: Page) => page.locator('.xterm-rows:visible');
+
+/** The footer under the screen of a device that has no text console (the ASAv). */
+const screenFoot = (page: Page) => page.locator('.screen:visible .foot');
+
+/** Wait until the VNC screen is connected and done typing the commands it was given. */
+async function screenIdle(page: Page) {
+  await expect(screenFoot(page)).toContainText('Click in the screen to type', { timeout: 180_000 });
+}
+
+/**
+ * Paste commands into a device's screen the way the browser does: one paste event carrying the
+ * text, which the screen types key by key because the firewall's VNC server offers no clipboard.
+ */
+async function paste(page: Page, text: string) {
+  const picture = page.locator('.picture:visible').first();
+  await expect(picture).toBeVisible({ timeout: 60_000 });
+  await picture.evaluate((element, value) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', value);
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+}
+
+/**
+ * A line from a step's "What you should see" block, to wait on after its commands run.
+ * The first non-empty line of its first code block is what the walkthrough promises.
+ */
+function seeLine(step: SessionStep): string {
+  for (const block of step.see.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
+    const line = block[1]
+      .split('\n')
+      .map((each) => each.trim())
+      .find((each) => each.length > 3);
+    if (line) return line;
+  }
+  const command = step.command_groups.flatMap((group) => group.commands).pop();
+  expect(command, `step "${step.title}" shows something to wait for`).toBeTruthy();
+  return command as string;
+}
+
+/** Open one lab in Guided mode on a fresh lab of its own, through the page the learner uses. */
+async function openGuided(page: Page, id: string): Promise<SessionView> {
+  await page.goto(`/labs/${id}`);
+  await expect(page.getByRole('heading', { name: labCatalogOf(id).title })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Guided' })).toBeEnabled();
+  await page.getByRole('radio', { name: 'Guided' }).check();
+  await page.getByRole('button', { name: 'Start lab' }).click();
+  await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 600_000 });
+  await expect(page).toHaveURL(/\/sessions\//);
+  const started = await sessionOf(page);
+  expect(started.mode).toBe('guided');
+  expect(started.step_count).toBeGreaterThan(0);
+  return started;
+}
+
+/** Click each step's own "Send to <device>" button, so the page runs its catalog commands. */
+async function sendStep(page: Page, step: SessionStep) {
+  for (const group of step.command_groups) {
+    for (const device of group.devices) {
+      const send = page.getByRole('button', { name: `Send to ${device}` }).first();
+      if (await send.count()) await send.click();
+    }
+  }
+}
+
+/** Walk the guided steps on terminals, waiting for what each step says the device shows. */
+async function walkSteps(page: Page, session: SessionView) {
+  for (const [index, step] of session.steps.entries()) {
+    await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
+    await sendStep(page, step);
+    if (step.command_groups.length) {
+      await expect(screenOf(page)).toContainText(seeLine(step), { timeout: 300_000 });
+    }
+    if (index < session.step_count - 1) {
+      await page.getByRole('button', { name: 'I see it, next step' }).click();
+    }
+  }
+}
+
+/**
+ * Walk the guided steps on a device with a screen instead of a terminal. The screen can't be
+ * read, so the test waits for the footer to say the screen has finished typing the commands.
+ */
+async function walkScreenSteps(page: Page, session: SessionView) {
+  for (const [index, step] of session.steps.entries()) {
+    await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
+    await sendStep(page, step);
+    if (step.command_groups.length) await screenIdle(page);
+    if (index < session.step_count - 1) {
+      await page.getByRole('button', { name: 'I see it, next step' }).click();
+    }
+  }
+}
+
+/** Check my work and wait for the panel to say what the check found. */
+async function checkWork(page: Page, wanted: string | RegExp, timeout: number) {
+  const panel = page.getByRole('region', { name: 'Your work' });
+  await page.getByRole('button', { name: 'Check my work' }).click();
+  await expect(panel).toContainText(wanted, { timeout });
+  return panel;
+}
+
+/** Finish the solved lab and confirm it is off the server again. */
+async function finishLab(page: Page, before: string[]) {
+  const panel = page.getByRole('region', { name: 'Your work' });
+  await panel.getByRole('button', { name: 'Finish lab' }).click();
+  await expect(page.getByRole('checkbox', { name: /I solved it/ })).toBeChecked();
+  await page.getByRole('button', { name: 'Save and remove lab' }).click();
+  await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
+  expect(await names(page)).toEqual(before);
+}
+
+/** A check the catalog says fails at the start of the lab, to read out of the before check. */
+function startsBroken(checks: ChecksCatalog): string {
+  const failing = checks.checks.find((each) => !each.passes_at_start);
+  expect(failing, 'the catalog names a check that fails at the start').toBeTruthy();
+  return failing!.title;
+}
+
+test('4: senk_asav_inside_outside_nat Guided — paste into the ASAv screen, finish every step, Check my work', async ({
+  page
+}) => {
+  test.setTimeout(1_800_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const id = 'senk_asav_inside_outside_nat';
+  const before = await names(page);
+  const checks = checksOf(id);
+  const catalog = labCatalogOf(id);
+  const firewall = checks.solution?.[0]?.device;
+  expect(firewall, 'the catalog names the device with the fix').toBeTruthy();
+
+  // Guided mode on the ASAv lab: every step leads to the firewall's screen.
+  const started = await openGuided(page, id);
+
+  // Do each step from its own commands, with the ASAv's screen typing for the learner.
+  await walkScreenSteps(page, started);
+
+  // Paste a verification command into the screen; the footer says when the typing is done.
+  if (!(await page.locator('.picture:visible').count())) {
+    await page.getByRole('button', { name: `Open the ${firewall} console` }).click();
+  }
+  await expect(page.locator('.screen:visible')).toBeVisible();
+  await screenIdle(page);
+  const verify = catalog.verification?.find((command) => /^show /.test(command));
+  expect(verify, 'the catalog suggests a show command to verify with').toBeTruthy();
+  await paste(page, `${verify}\n`);
+  await screenIdle(page);
+
+  // Check my work: every check passes and the lab can be finished.
+  await checkWork(page, 'It all works. You solved it!', 600_000);
+  await finishLab(page, before);
+  expect(errors).toEqual([]);
+});
+
+test('5: rhel9_nmcli_static_ip_dns Guided — Check my work before and after', async ({ page }) => {
+  test.setTimeout(1_800_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const id = 'rhel9_nmcli_static_ip_dns';
+  const before = await names(page);
+  const checks = checksOf(id);
+
+  const started = await openGuided(page, id);
+
+  // Before: something in the catalog's own checks fails, and no fix is shown.
+  const panel = await checkWork(page, 'Not solved yet', 300_000);
+  await expect(panel).toContainText(startsBroken(checks));
+  for (const group of checks.solution ?? []) {
+    for (const command of group.commands) {
+      await expect(panel).not.toContainText(command);
+    }
+  }
+
+  // Do the steps: each step's commands go to its device, and it shows what the step promises.
+  await walkSteps(page, started);
+
+  // After: everything works, so the lab can be finished and comes off the server.
+  await checkWork(page, 'It all works. You solved it!', 300_000);
+  await finishLab(page, before);
+  expect(errors).toEqual([]);
+});
+
+for (const id of ['ccnp_ospf_multi_area_abrs_filtering', 'ccnp_qos_classification_marking_policy']) {
+  test(`6: ${id} Guided — Check my work before and after`, async ({ page }) => {
+    // A CCNP lab can take six minutes to open, and the check after the last change settles.
+    test.setTimeout(2_700_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const before = await names(page);
+    const checks = checksOf(id);
+
+    const started = await openGuided(page, id);
+
+    // Before: something in the catalog's own checks fails, and the panel does not give the fix.
+    const panel = await checkWork(page, 'Not solved yet', 600_000);
+    await expect(panel).toContainText(startsBroken(checks));
+    for (const group of checks.solution ?? []) {
+      for (const command of group.commands) {
+        await expect(panel).not.toContainText(command);
+      }
+    }
+
+    // Do the steps: each step's commands go to its device, and it shows what the step promises.
+    await walkSteps(page, started);
+
+    // After: everything works, so the lab can be finished and comes off the server.
+    await checkWork(page, 'It all works. You solved it!', 600_000);
+    await finishLab(page, before);
+    expect(errors).toEqual([]);
+  });
+}

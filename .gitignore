@@ -24,6 +24,9 @@ __MACOSX/
 # Progress and notes of the learning site
 /data/
 
+# The real-server browser run: results, screenshots, logs and traces are never committed.
+web/browser-results/
+
 # Private files, kept out of this repository
 /private/
 

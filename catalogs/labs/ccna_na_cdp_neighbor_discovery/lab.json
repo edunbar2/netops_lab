@@ -90,5 +90,8 @@
   "learner": {
     "title": "“Which router is this switch connected to?”",
     "topic": "CDP"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

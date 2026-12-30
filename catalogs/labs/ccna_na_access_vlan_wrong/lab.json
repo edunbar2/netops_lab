@@ -103,5 +103,8 @@
       "Fix it with the smallest change you can.",
       "Prove that USER_PC reaches its gateway, and that MGMT_PC still works."
     ]
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

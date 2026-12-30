@@ -110,5 +110,8 @@
   "learner": {
     "title": "Harden the native VLAN on a trunk",
     "topic": "VLANs and Trunks"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

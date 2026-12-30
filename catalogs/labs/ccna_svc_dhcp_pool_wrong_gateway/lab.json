@@ -89,5 +89,8 @@
   "learner": {
     "title": "“I have an IP address, but no internet”",
     "topic": "DHCP"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

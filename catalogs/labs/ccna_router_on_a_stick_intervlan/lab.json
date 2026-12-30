@@ -106,5 +106,8 @@
   "learner": {
     "title": "Router-on-a-stick routing",
     "topic": "Inter-VLAN Routing"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

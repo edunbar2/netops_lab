@@ -111,5 +111,8 @@
   ],
   "learner": {
     "title": "Restrict chrony to one time source and verify sync"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

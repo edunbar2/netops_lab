@@ -21,6 +21,17 @@ PASSWORDS = ("", "admin")
 
 PROMPT = re.compile(r"[\r\n][A-Za-z0-9_.-]+#\s*$")
 CONFIG_PROMPT = re.compile(r"[\r\n][A-Za-z0-9_.-]+\([^)\r\n]*\)#\s*$")
+COMMAND_PROMPT_TEXT = r"[A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#"
+COMMAND_PROMPT = re.compile(rf"\n{COMMAND_PROMPT_TEXT}[ \t\n]*\Z")
+# A VDC log record can start right after the prompt, with no prompt redraw.
+# Match complete records only, preserving any prompt in front of the timestamp.
+COMMAND_SYSLOG = re.compile(
+    rf"^({COMMAND_PROMPT_TEXT}[ \t]+)?"
+    r"\d{4} [A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2} [A-Za-z0-9_.-]+ "
+    r"%\$ VDC-\d+ %\$ (?:%[A-Z0-9_]+(?:-[A-Z0-9_]+)*-[0-7]-[A-Z0-9_]+:|stp:)[^\n]*(?=\n)",
+    re.MULTILINE,
+)
+COMMAND_REFUSAL = re.compile(r"^% (?:Invalid|Incomplete) command at '\^' marker\.$", re.MULTILINE)
 
 
 async def prepare_nxos_console(reader: Any, writer: Any, hostname: str, timeout: int = SECONDS_TO_LOG_IN) -> str:

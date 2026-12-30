@@ -89,5 +89,8 @@
   "learner": {
     "title": "Lock down the empty desks",
     "topic": "Unused ports"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

@@ -40,7 +40,7 @@ CDP sees `R1.lab.local`, while LLDP says it is not turned on at all.
 
 ### Why this matters
 
-A neighbor from another brand will not speak CDP, so SW1 needs LLDP running to discover it.
+R1 is a Cisco router, so CDP finds it too. Devices from other makers often don’t speak CDP, so SW1 needs LLDP running to discover those.
 
 ## Find out why LLDP has none
 

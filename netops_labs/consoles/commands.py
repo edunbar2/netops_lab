@@ -7,6 +7,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional
 
+from netops_labs.consoles import nxos
 from netops_labs.consoles.asa import (
     ASA_PROMPT,
     ASA_QUESTION,
@@ -91,7 +92,7 @@ class LabConsoles:
     def ask(self, device: str, command: str) -> str:
         """Run one command and return its answer."""
         answer = answer_to(self._type(device, [command]), command)
-        if NOT_UNDERSTOOD.search(answer):
+        if NOT_UNDERSTOOD.search(answer) or (self._system(device) == "nxos" and nxos.COMMAND_REFUSAL.search(answer)):
             raise CommandError(f"{device} did not understand `{command}`:\n{answer}")
         return answer
 
@@ -107,6 +108,7 @@ class LabConsoles:
         require_telnetlib3()
         node_def = self.topology["nodes"][device]
         console_of = device
+        login_seconds = SECONDS_TO_LOG_IN
         if is_asa(node_def):
             # Its own console is a picture, so telnet to it from a router next to it.
             path = management_path(device, self.topology)
@@ -114,6 +116,10 @@ class LabConsoles:
                 raise CommandError(f"{device} has no router next to it that could reach its command line")
             console_of = path[0]
             typing = self._type_on_asa
+        elif self._system(device) == "nxos" and should_push_node(node_def):
+            typing = self._type_on_nxos
+            # Allow one extra command slot for the pager setup and connection overhead.
+            login_seconds = nxos.SECONDS_TO_LOG_IN + SECONDS_FOR_A_COMMAND
         elif should_push_node(node_def):
             typing = self._type_on_cisco
         elif endpoint_push_driver(node_def, self.host_type) == "linux-shell":
@@ -123,7 +129,7 @@ class LabConsoles:
         host = resolve_console_host(self.nodes[console_of], self.server_url)
         port = int(self.nodes[console_of].get("console") or 0)
         try:
-            seconds = SECONDS_TO_LOG_IN + SECONDS_FOR_A_COMMAND * len(commands)
+            seconds = login_seconds + SECONDS_FOR_A_COMMAND * len(commands)
             return run_on_console(self._connect(typing, host, port, device, commands), seconds)
         except (TelnetPushError, OSError) as exc:
             raise NoAnswer(f"{device}: {exc}") from exc
@@ -150,6 +156,41 @@ class LabConsoles:
         # The prompt can be an old one, from before the device went silent.
         answer_to(text, commands[-1])
         return text
+
+    async def _type_on_nxos(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:
+        await prepare_console(reader, writer, device, "nxos")
+
+        async def step(line: str, seconds: float, label: str) -> str:
+            deadline = time.monotonic() + seconds
+            echo = re.compile(rf"^(?:{nxos.COMMAND_PROMPT_TEXT})?[ \t]*{re.escape(line.strip())}[ \t]*\n", re.MULTILINE)
+            # CRLF is two Enters on NX-OS, which can also drop input while a command runs.
+            await type_line(writer, line)
+            text = ""
+            typed = None
+            while time.monotonic() < deadline:
+                chunk = await read_some(reader, 0.3)
+                text += chunk
+                plain = ANSI_ESCAPE.sub("", text).replace("\r", "")
+                plain = nxos.COMMAND_SYSLOG.sub(r"\1", plain)
+                typed = echo.search(plain)
+                # Ignore old prompts: completion must follow this command's echoed line.
+                if typed and nxos.COMMAND_PROMPT.search(plain, typed.end() - 1):
+                    return line + "\n" + plain[typed.end():].rstrip()
+                if not chunk:
+                    await asyncio.sleep(0.1)
+            # Identify the step without logging command arguments or raw console text.
+            status = "echo matched, no final prompt" if typed else "no matching echo"
+            raise NoAnswer(f"{device} {label} did not complete within {seconds}s ({status})")
+
+        # Disable paging, but don't depend on an unverified terminal width setting.
+        setup = await step("terminal length 0", SECONDS_FOR_A_LOGIN_STEP, "pager setup")
+        if find_rejected_commands(setup, "nxos"):
+            raise NoAnswer(f"{device} refused to disable NX-OS paging")
+        # Each command echo follows the previous prompt; keep it for refusal attribution.
+        log = [setup.splitlines()[-1]]
+        for number, line in enumerate(commands, 1):
+            log.append(await step(line, SECONDS_FOR_A_COMMAND, f"command {number}/{len(commands)}"))
+        return "".join(log)
 
     async def _type_on_asa(self, reader: Any, writer: Any, device: str, commands: List[str]) -> str:
         router, address = management_path(device, self.topology)

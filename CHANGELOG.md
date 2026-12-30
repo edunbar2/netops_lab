@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-- `npm run test:real` in `web/`: a repeatable browser run of issue #259 items 1-10 against a real GNS3 server. It removes every lab it made, also when a spec fails or the run is stopped with Ctrl+C, compares the server's project list with the one it found, and writes `web/browser-results/results.md` with each item passed, failed or not run.
-
 ## 0.5.1 - Checked work and progress
 
 The site now says whether your work is right, remembers what you have finished, and lets you undo a mistake on one device.

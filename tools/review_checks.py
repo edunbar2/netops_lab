@@ -57,7 +57,7 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
         elif line == "end":
             configuring = False
         elif not configuring:
-            if not re.match(r"(?:clear|show|write|copy|ping)\b", line):
+            if not re.match(r"(?:clear|show|write|copy|ping|archive config)\b", line):
                 problems.append(f"`{line}` is typed outside of `configure terminal` ... `end`")
         elif line == "exit":
             section = section.rpartition(" / ")[0]
@@ -86,16 +86,25 @@ def _remove(config: Config, section: str, line: str) -> bool:
     return bool(sections or matching)
 
 
+def _without_secret_value(line: str) -> str:
+    """A secret is typed by the learner: the value is never compared."""
+    return re.sub(r"( secret )\S.*$", r"\1*", line)
+
+
 def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
     """Compare the solved lab with the finished one."""
     found = []
     for section in sorted(actual.keys() | wanted.keys()):
         where = f" under `{section}`" if section else ""
         have, want = actual.get(section, []), wanted.get(section, [])
-        found += [f"`{line}` is missing{where}" for line in want if line not in have]
+        have_free = [_without_secret_value(line) for line in have]
+        want_free = [_without_secret_value(line) for line in want]
+        found += [f"`{line}` is missing{where}" for line in want
+                  if _without_secret_value(line) not in have_free]
         # Taking back a `no` can give what IOS does anyway, which the finished configuration needn't mention.
         defaults = [line for line in have if any(forbids(other, line) for other in start.get(section, []))]
-        found += [f"`{line}` is left over{where}" for line in have if line not in want + defaults]
+        found += [f"`{line}` is left over{where}" for line in have
+                  if _without_secret_value(line) not in want_free + [_without_secret_value(d) for d in defaults]]
         if section and (section in actual) != (section in wanted):
             found.append(f"the section `{section}` is {'left over' if section in actual else 'missing'}")
         # The order decides what an access list or a policy does.

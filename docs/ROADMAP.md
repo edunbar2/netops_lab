@@ -84,8 +84,8 @@ A learner goes from choosing a track to a cleaned-up server in one browser windo
 
 **Done when:**
 
-- CCNA Foundations is finished: all eight planned lessons, and a reviewed walkthrough for each of the 60 labs on its path and in its extra practice.
-- Every build lab and each of those 60 CCNA labs has checks.
+- CCNA Foundations is finished: all eight planned lessons, and a reviewed walkthrough for each of the 60 labs on its path and in its extra practice, except the seven held for CCNA v2.0.
+- Every build lab and each of those 60 CCNA labs has checks. A lab whose check isn’t ready when everything else is gets it in 0.5.2, and the release notes say so.
 - Each check fails on the starting lab and passes on the finished one, on a real server.
 - Labs without checks say so clearly.
 - A learner can return one device to a checkpoint while the others keep running.

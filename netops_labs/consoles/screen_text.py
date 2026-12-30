@@ -84,6 +84,10 @@ def show_text(raw: str) -> str:
 def read_prompt(raw: str, is_cisco: bool) -> Optional[PromptLine]:
     """Return the prompt that the console waits at, with what is typed there. None if it is not at a prompt."""
     line = show_line(raw.rpartition("\n")[2])
+    if not is_cisco and line is not None and (not line.strip() or KERNEL_MESSAGE.match(line)):
+        pushed = _prompt_above_kernel_messages(raw)
+        if pushed:
+            return pushed
     if line is None:
         return None
     if is_cisco:
@@ -96,3 +100,19 @@ def read_prompt(raw: str, is_cisco: bool) -> Optional[PromptLine]:
     if not found:
         return None
     return PromptLine(found["prompt"], KERNEL_MESSAGE.sub("", found["typed"]).strip())
+
+
+def _prompt_above_kernel_messages(raw: str) -> Optional[PromptLine]:
+    """Find an empty shell prompt that the kernel wrote over. The cursor is then below its messages."""
+    for earlier in reversed(raw.split("\n")[:-1]):
+        line = show_line(earlier)
+        if line is None:
+            break
+        if not line.strip() or KERNEL_MESSAGE.match(line):
+            continue
+        found = SHELL_LINE.match(line)
+        # Without a message on its own line, the prompt may have been entered and something runs now.
+        if found and KERNEL_MESSAGE.match(found["typed"]):
+            return PromptLine(found["prompt"])
+        break
+    return None

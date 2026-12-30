@@ -48,13 +48,13 @@ Link status only confirms the immediate local connection is physically and logic
 
 Defining an IP SLA operation only describes what to test. Scheduling the operation is what actually starts the probes and keeps them running.
 
-### A router’s primary link is completely healthy, yet IP SLA keeps failing and forcing traffic onto the backup ISP. What is the most likely cause?
+### What happens to the tracked object and traffic once a failed upstream link recovers and IP SLA probes succeed again?
 
-- [ ] The backup static route has a higher administrative distance than the primary route
-- [x] The IP SLA probe is pointed at a wrong or unreachable target IP address
-- [ ] The router has NTP enabled on its WAN interface
+- [ ] The router leaves the tracked object down permanently until an administrator reboots it
+- [x] The tracked object returns to up, allowing the tracked primary route to return automatically
+- [ ] The IP SLA operation deletes the backup floating static route from the configuration
 
-If the configured target IP does not exist or refuses probes, the IP SLA operation always fails and the tracked object stays down even while the link itself works fine.
+Because IP SLA keeps probing on schedule, successful replies flip the tracked object back to up so the tracked primary static route can return to the routing table automatically.
 
 ### How does a tracked object cause a backup static route to take over when an IP SLA probe fails?
 

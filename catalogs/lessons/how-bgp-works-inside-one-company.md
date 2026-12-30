@@ -54,10 +54,10 @@ Physical interface addresses go down when that cable or port fails, whereas a lo
 
 Inside one AS, iBGP split horizon stops routers from relaying iBGP-learned routes to other iBGP peers unless a full mesh or Route Reflector design is configured.
 
-### An internal router sees an eBGP prefix in its BGP table, but the route is not installed in the RIB because its next hop is unreachable. What is the standard fix on the edge router?
+### When an edge router advertises an eBGP-learned route to an iBGP peer by default, what value does it keep in the NEXT_HOP attribute?
 
-- [ ] Increase the BGP administrative distance to 255
-- [x] Configure next-hop-self toward the internal iBGP peer (or advertise the external next-hop subnet into the IGP)
-- [ ] Change the internal router’s AS number to match the provider
+- [ ] Its own loopback interface address
+- [x] The external eBGP peer’s IP address
+- [ ] The destination subnet’s broadcast address
 
-Edge routers leave the external eBGP next hop unchanged over iBGP by default. Enabling next-hop-self rewrites the next hop to the edge router’s own reachable address.
+By default, iBGP preserves the original eBGP peer address as NEXT_HOP so internal routers know which exit router and border link learned the prefix.

@@ -49,29 +49,29 @@ caption: YANG specifies what fields exist; JSON carries the actual values cleanl
 
 ## Check yourself
 
-### Why will a standard JSON parser refuse to load an inventory file that has a comma right before a closing curly brace?
+### Which JSON structure holds an ordered list of items?
 
-- [ ] JSON objects can only hold two keys
-- [x] Standard JSON forbids trailing commas after the last item in an object or array
-- [ ] Commas are only allowed inside arrays, never inside objects
+- [ ] An object wrapped in curly braces
+- [x] An array wrapped in square brackets
+- [ ] A boolean written without quotes
 
-Trailing commas violate strict JSON syntax, so the parser rejects the entire document until the extra comma is removed.
+JSON uses square brackets for ordered arrays and curly braces for objects made of key-value pairs. Simple values include strings, numbers, booleans, and null.
 
-### A valid JSON report stores traffic volume under the key octets, but an automation script looks up bytes. What happens?
+### In the sample JSON document, what type of value is true for enabled?
 
-- [x] The lookup misses the data because scripts must match the exact key name in the JSON
-- [ ] The JSON parser automatically renames octets to bytes
-- [ ] The JSON file becomes syntactically invalid
+- [x] A boolean value, written without quotes
+- [ ] A string value, because it contains letters
+- [ ] A null value, indicating an empty field
 
-Valid syntax alone is not enough. Scripts retrieve fields by exact key name, so mismatches like octets versus bytes cause missing data or errors.
+JSON defines true and false as unquoted boolean values. Text strings require straight double quotes, numbers are unquoted digits, and null represents an empty value.
 
-### An event script filters alerts by checking whether severity equals CRITICAL, while the JSON stores critical in lowercase. Why does the script return zero matches?
+### How does JSON treat uppercase and lowercase letters in key names and string comparisons?
 
-- [ ] JSON cannot store uppercase letters in strings
-- [ ] Lowercase values are treated as null by JSON parsers
-- [x] String comparisons are case-sensitive, so CRITICAL and critical do not match
+- [ ] It converts all key names and string values to lowercase automatically
+- [ ] Key names are case-sensitive, while string comparisons ignore letter case
+- [x] Both key names and string values are case-sensitive
 
-Exact letter case matters in both key names and string values unless the script explicitly normalizes case before comparing.
+Uppercase and lowercase letters are treated as distinct characters, so matching keys or values requires identical letter case unless a script normalizes case first.
 
 ### What is the role of YANG in network automation?
 

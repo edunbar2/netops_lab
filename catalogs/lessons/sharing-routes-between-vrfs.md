@@ -47,13 +47,13 @@ An RD makes overlapping IPv4 prefixes unique by forming a 96-bit VPNv4 prefix. I
 
 Every VRF on a router needs its own distinct RD so VPNv4 prefixes remain unambiguous and BGP can maintain separate VRF address families.
 
-### VRF FINANCE imports RT 64496:30 from VRF COMMON, and VRF COMMON exports RT 64496:30, yet pings from FINANCE to COMMON still fail. What is a common missing piece?
+### What job does a Route Target (RT) perform when sharing routes between VRFs with MP-BGP?
 
-- [ ] FINANCE and COMMON must be configured with the exact same Route Distinguisher
-- [ ] Route Targets only work between routers in different autonomous systems
-- [x] VRF COMMON is not importing FINANCE’s exported Route Target, so COMMON has no return route for reply packets
+- [ ] It creates a 96-bit VPNv4 prefix so overlapping IPv4 addresses never collide inside BGP
+- [ ] It encrypts packets moving between tenant routing tables on the router
+- [x] It acts as a BGP extended community controlling which VRFs export and import a route
 
-Traffic requires reachability in both directions. Importing COMMON into FINANCE gives FINANCE the forward path, while COMMON must import FINANCE (or the leaked subnet’s RT) to send replies back.
+Each VRF stamps outgoing routes with its export Route Target, and other VRFs pull in only the routes carrying a Route Target that matches their import policy.
 
 ### How can you leak only one specific subnet from VRF SALES into VRF HR while keeping SALES’s other subnets private?
 

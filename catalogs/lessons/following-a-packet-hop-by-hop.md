@@ -43,21 +43,21 @@ That is why you always trace both the outbound path and the return path. A packe
 
 Each router strips the incoming Layer 2 header and writes new source and destination MAC addresses for the next link. Without NAT, the Layer 3 source and destination IP addresses remain end to end.
 
-### Why does an inside PC see silence when its subnet is left out of the edge router’s NAT rule?
+### Which job does NAT perform on a packet leaving an office LAN for a public internet server?
 
-- [ ] The NAT access list drops all outbound packets from unlisted subnets immediately
-- [ ] The default gateway refuses to forward private IP addresses
-- [x] Packets leave with a private RFC 1918 source IP, so the remote server cannot route replies back
+- [ ] It drops the packet unless the destination is in 10.0.0.0/8, 172.16.0.0/12, or 192.168.0.0/16
+- [ ] It replaces the Layer 2 MAC address with a public Layer 2 hardware address
+- [x] It rewrites the private RFC 1918 source IP address to a public IP address so replies can be routed back
 
-A NAT matching list selects which addresses get translated rather than acting as a firewall drop rule. Untranslated private addresses cannot receive return traffic across the public internet.
+Public internet routers will not route back to private RFC 1918 addresses. NAT translates the internal source IP at the network boundary into a routable public address.
 
-### An office has one public IP address in its NAT pool, yet only the first PC to connect can reach the internet. What is most likely missing?
+### How does PAT (NAT overload) allow many office hosts to share one public IP address at the same time?
 
-- [x] PAT (NAT overload), which lets multiple hosts share one public IP using distinct port numbers
-- [ ] A second default gateway on the local LAN
-- [ ] A static MAC address on the ISP link
+- [x] It assigns each session a unique source port number so returning replies map back to the right host
+- [ ] It changes every host’s local IP address into a public address inside the office LAN
+- [ ] It sends every host’s traffic through a separate ISP router interface
 
-Without overload, a single public IP maps to only one inside host at a time. Enabling PAT lets the router track each host’s sessions by port number.
+PAT uses distinct port numbers alongside the shared public IP address so the router can match each returning reply to the internal host that opened that session.
 
 ### A ping from an office PC to an internet server times out. Which paths should you check?
 

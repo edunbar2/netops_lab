@@ -43,13 +43,13 @@ Finally, **route summarization** merges contiguous subnets into one shorter pref
 
 Without ge or le keywords, a prefix list requires an exact match on both the network bits and the prefix length.
 
-### You build a redistribution route map with only clause 10 set to deny 10.99.0.0/24 and no other clauses. What happens to all other routes?
+### In what order does a route map evaluate its numbered permit and deny clauses?
 
-- [ ] All other routes are permitted automatically by default
-- [x] All other routes are dropped by the implicit deny at the end of the route map
-- [ ] The router ignores the route map and redistributes every route unchanged
+- [ ] It runs all deny clauses last, after every permit clause has been checked
+- [x] It checks clauses from top to bottom and stops at the first clause that matches
+- [ ] It applies every matching clause at once and combines their set actions
 
-Every route map ends with an implicit deny. To allow unmatched routes through, you must add a higher-numbered permit clause with no match condition.
+A route map processes its numbered clauses in sequence from lowest to highest and stops at the first match, applying any set actions in that clause.
 
 ### You apply an inbound distribute list under OSPF on Router A to block 10.40.1.0/24. What happens to the OSPF LSDB and neighboring routers?
 

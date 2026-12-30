@@ -39,13 +39,13 @@ Because first match wins across sections, placing a broad dynamic NAT rule in Se
 
 ## Check yourself
 
-### On a Cisco ASA (version 8.3 or newer), a DMZ web server has real IP 10.10.30.100 and mapped public IP 203.0.113.100. Which destination IP must the outside inbound ACL permit?
+### In a Cisco ASA static NAT entry, what is the difference between the real IP address and the mapped IP address?
 
-- [ ] 203.0.113.100, the mapped public address
-- [x] 10.10.30.100, the server’s real IP address
-- [ ] The firewall’s own outside interface IP address
+- [ ] The real IP is used only for outside clients, and the mapped IP is assigned directly on the server’s network card
+- [x] The real IP is the server’s actual private address, and the mapped IP is the translated address shown to the outside network
+- [ ] Both addresses are always identical public IP addresses on the outside interface
 
-On ASA 8.3 and later, the firewall evaluates access lists against the host’s real IP address rather than its mapped public address.
+Static NAT pairs a host’s configured private real address with a fixed mapped address presented externally, creating a permanent one-to-one translation in both directions.
 
 ### In what order does a Cisco ASA evaluate its three NAT sections?
 
@@ -55,18 +55,18 @@ On ASA 8.3 and later, the firewall evaluates access lists against the host’s r
 
 The ASA checks Section 1 Manual NAT first in line order, then Section 2 Auto (Object) NAT, and finally Section 3 After-Auto NAT, stopping at the first match.
 
-### A DMZ web server has a Section 2 static NAT rule, yet connections it opens to the internet translate to the firewall’s outside interface IP instead. What is the most likely cause?
+### How does a Cisco ASA order rules inside Section 1 Manual (Twice) NAT compared with Section 2 Auto (Object) NAT?
 
-- [ ] Static NAT only works for inbound traffic and never translates outbound sessions
-- [ ] The outside ACL is blocking outbound HTTPS replies
-- [x] A broad dynamic NAT rule in Section 1 is matching first and shadowing the Section 2 static rule
+- [ ] Section 1 sorts rules alphabetically, and Section 2 always runs only for outbound traffic
+- [ ] Both sections ignore rule order and apply every matching NAT rule in sequence
+- [x] Section 1 is checked in line order, while Section 2 is sorted automatically by specificity, and the first match wins
 
-Because Section 1 is evaluated before Section 2, a broad manual dynamic NAT rule there catches outbound traffic from the DMZ server before its object static NAT rule is reached.
+The ASA stops at the first matching NAT rule. Manual NAT follows CLI order and can match both source and destination, whereas Auto NAT lives inside network objects and sorts by specificity.
 
-### You configured static NAT for a DMZ HTTPS server, yet external clients still cannot load the page on TCP port 443. What else must be in place?
+### What does a static NAT rule do by itself on a Cisco ASA?
 
-- [ ] A second static NAT rule in Section 3 for the same server
-- [x] An inbound ACL applied to the outside interface permitting TCP port 443 to the server’s real IP
-- [ ] Changing the DMZ interface to security level 0
+- [ ] It translates addresses and automatically permits all inbound traffic from outside to the DMZ
+- [x] It only maps one address to another and does not override security-level filtering
+- [ ] It opens TCP port 443 on every interface across the firewall
 
-Static NAT only translates addresses. Because external requests travel from lower security (outside) to higher security (DMZ), an inbound ACL on the outside interface must explicitly allow TCP port 443 to the real IP.
+Static NAT handles address translation only. Security zones and access lists separately decide which traffic is permitted to enter.

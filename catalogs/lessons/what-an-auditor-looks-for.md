@@ -52,13 +52,13 @@ Without synchronized clocks, log entries from separate devices disagree on when 
 
 Streaming logs to a central collector keeps records intact even if a device reboots, wraps its memory buffer, or suffers unauthorized access.
 
-### A router has the wrong IP address configured for its UDP syslog host. Why might the router itself show no delivery error?
+### How does standard UDP syslog behave when a device sends log messages to a central collector?
 
-- [ ] Because routers automatically discover the real syslog server using ARP
-- [ ] Because syslog only sends messages once per week
-- [x] Because standard UDP syslog sends log messages without waiting for an acknowledgment from the collector
+- [ ] It waits for the collector to acknowledge every message and stops logging until a reply arrives
+- [ ] It encrypts each message with SSH and stores a delivery receipt on the switch
+- [x] It sends messages without waiting for an acknowledgment from the collector
 
-UDP syslog is fire-and-forget. If the configured host address is wrong, messages are silently lost unless you verify that the collector is receiving them.
+Standard UDP syslog is fire-and-forget, so the sending device does not track whether each message reached the collector.
 
 ### Which setup best demonstrates least privilege and a golden baseline on network devices?
 

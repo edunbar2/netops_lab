@@ -169,6 +169,9 @@
         },
         {
           "lab": "skill_encor_campus_routing_intermediate"
+        },
+        {
+          "lesson": "how-multicast-reaches-many-screens"
         }
       ]
     },
@@ -176,6 +179,9 @@
       "title": "Tunnels and VRFs",
       "goal": "Run separate networks over the same devices, and connect sites through a network you don’t control.",
       "items": [
+        {
+          "lesson": "what-a-gre-tunnel-does"
+        },
         {
           "lab": "virt_gre_tunnel_destination_wrong"
         },
@@ -186,13 +192,22 @@
           "lab": "virt_gre_recursive_routing"
         },
         {
+          "lesson": "what-a-vrf-does"
+        },
+        {
           "lab": "virt_vrf_interface_wrong"
         },
         {
           "lab": "virt_vrf_route_leak_missing"
         },
         {
+          "lesson": "what-ipsec-protects"
+        },
+        {
           "lab": "senk_site2site_ipsec_ikev2_vti"
+        },
+        {
+          "lesson": "virtual-machines-virtual-switches-lisp-and-vxlan"
         }
       ]
     },
@@ -200,6 +215,9 @@
       "title": "Network Assurance",
       "goal": "Make devices report what they do, and use the reports to find a problem.",
       "items": [
+        {
+          "lesson": "how-devices-report-what-they-do"
+        },
         {
           "lab": "na_syslog_wrong_host"
         },
@@ -216,6 +234,9 @@
           "lab": "na_ntp_wrong_server"
         },
         {
+          "lesson": "copying-traffic-and-counting-it"
+        },
+        {
           "lab": "na_span_wrong_source_interface"
         },
         {
@@ -229,6 +250,9 @@
         },
         {
           "lab": "ccnp_netflow_flexible_monitor_export"
+        },
+        {
+          "lesson": "how-a-router-tests-a-path"
         },
         {
           "lab": "na_ipsla_wrong_target"
@@ -255,6 +279,9 @@
           "lab": "sec_ios_vty_acl_too_broad"
         },
         {
+          "lesson": "how-a-device-checks-who-you-are"
+        },
+        {
           "lab": "sec_aaa_method_list_wrong"
         },
         {
@@ -267,7 +294,13 @@
           "lab": "sec_acl_sequence_shadowing"
         },
         {
+          "lesson": "protecting-the-routers-own-processor"
+        },
+        {
           "lab": "sec_copp_blocks_bgp"
+        },
+        {
+          "lesson": "the-parts-of-a-secure-network-design"
         }
       ]
     },
@@ -275,6 +308,9 @@
       "title": "Data and Scripts",
       "goal": "Read JSON and Python, and fix small tools that work with network data.",
       "items": [
+        {
+          "lesson": "how-to-read-json-and-yang"
+        },
         {
           "lab": "auto_json_inventory_invalid"
         },
@@ -306,6 +342,9 @@
       "goal": "Talk to routers through RESTCONF and NETCONF, and let a router react to events by itself.",
       "items": [
         {
+          "lesson": "what-restconf-and-netconf-do"
+        },
+        {
           "lab": "auto_restconf_disabled"
         },
         {
@@ -330,6 +369,9 @@
           "lab": "auto_workflow_netconf_no_session"
         },
         {
+          "lesson": "when-a-router-reacts-by-itself"
+        },
+        {
           "lab": "auto_eem_wrong_syslog_pattern"
         },
         {
@@ -337,6 +379,9 @@
         },
         {
           "lab": "skill_encor_automation_assurance"
+        },
+        {
+          "lesson": "controllers-and-automation-tools"
         }
       ]
     }

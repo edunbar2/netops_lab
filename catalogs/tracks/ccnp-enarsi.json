@@ -64,6 +64,9 @@
       "goal": "Pass routes between protocols, and decide which ones get through.",
       "items": [
         {
+          "lesson": "passing-routes-between-protocols"
+        },
+        {
           "lab": "adv_route_default_originate_missing"
         },
         {
@@ -74,6 +77,9 @@
         },
         {
           "lab": "adv_route_metric_type_wrong"
+        },
+        {
+          "lesson": "how-prefix-lists-and-route-maps-decide"
         },
         {
           "lab": "adv_route_prefix_list_too_specific"
@@ -93,6 +99,9 @@
       "title": "Choosing the Path",
       "goal": "Make traffic take the path you want, and a backup when that one fails.",
       "items": [
+        {
+          "lesson": "which-route-wins-and-how-to-overrule-it"
+        },
         {
           "lab": "adv_route_floating_static_ad_wrong"
         },
@@ -118,6 +127,9 @@
           "lab": "adv_route_bgp_network_mask_wrong"
         },
         {
+          "lesson": "how-bgp-works-inside-one-company"
+        },
+        {
           "lab": "bgp_next_hop_unreachable"
         },
         {
@@ -125,6 +137,9 @@
         },
         {
           "lab": "adv_route_bgp_redistribute_ospf_missing"
+        },
+        {
+          "lesson": "how-bgp-chooses-the-best-path"
         },
         {
           "lab": "ccnp_bgp_ebgp_ibgp_localpref_med"
@@ -138,6 +153,9 @@
       "title": "VRFs and Tunnels",
       "goal": "Keep customers or departments apart on shared routers, and share only what they need.",
       "items": [
+        {
+          "lesson": "sharing-routes-between-vrfs"
+        },
         {
           "lab": "virt_vrf_rd_duplicate"
         },
@@ -179,6 +197,9 @@
         },
         {
           "lab": "senk_aaa_tacacs_local_fallback"
+        },
+        {
+          "lesson": "protecting-the-first-hop-on-ipv6"
         }
       ]
     }

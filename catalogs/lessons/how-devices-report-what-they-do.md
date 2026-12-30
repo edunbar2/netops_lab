@@ -45,13 +45,13 @@ In syslog, lower numbers represent more severe events. Setting a trap level of 4
 
 Managers query SNMP agents on UDP port 161, while agents push asynchronous traps and informs to the manager on UDP port 162.
 
-### Why might an SNMPv2c collector still fail to poll a router even when the community string matches exactly?
+### How does SNMPv3 improve security compared with SNMPv2c?
 
-- [ ] Because SNMPv2c only works if NTP is at Stratum 1
-- [ ] Because SNMPv2c cannot send data across IPv4 subnets
-- [x] Because an SNMP access control list on the router does not permit the collector’s IP address
+- [ ] It switches SNMP traffic from UDP to TCP port 514
+- [ ] It replaces monitoring servers with local NTP stratum clocks
+- [x] It can add per-user authentication and encryption instead of relying on cleartext community strings
 
-Engineers commonly restrict SNMP access with an ACL. If the collector’s address is not permitted by that ACL, the router rejects its queries regardless of the community string.
+SNMPv2c sends shared community strings in cleartext, while SNMPv3 supports authentication and encryption per user to protect credentials and management data.
 
 ### Why is NTP essential when troubleshooting with syslog across multiple routers and switches?
 

@@ -46,21 +46,21 @@ Two practical details trip people up the most when writing EEM applets:
 
 EEM lives inside the device’s own operating system, allowing immediate local reactions even when central management tools are unreachable.
 
-### An EEM applet is registered on a router, yet it never fires when a monitored interface goes down. What should you check first?
+### How does an EEM syslog event detector compare incoming log lines against its configured pattern?
 
-- [ ] Whether RESTCONF is enabled on TCP port 443
-- [x] Whether the applet’s syslog pattern matches the exact log message and interface name the router actually produces
-- [ ] Whether the router has a RADIUS server configured
+- [ ] It translates the pattern into an SNMP query sent to an external collector
+- [x] It evaluates the configured pattern as a regular expression against incoming syslog messages
+- [ ] It compares only the numeric severity level and ignores the message text
 
-If the syslog pattern has a typo or watches the wrong interface name or message code, the event detector will never match and the applet will never trigger.
+An EEM syslog detector checks each local log line using the configured pattern as a regular expression, waking the applet whenever a message matches.
 
-### An EEM applet triggers correctly when an interface flaps, but its privileged diagnostic command fails. What is a common missing step?
+### Which two parts make up a Cisco EEM applet configuration?
 
-- [ ] Putting the actions in reverse numerical order
-- [ ] Switching the router from SSH to Telnet
-- [x] Including an enable command as the first CLI action before privileged commands
+- [ ] A central syslog server IP and a NETCONF candidate datastore
+- [ ] An external polling schedule and an SSH key pair
+- [x] An event to watch for and a labeled list of actions to run when it triggers
 
-An EEM applet’s CLI session begins in user EXEC mode. Sending enable first moves the session into privileged EXEC mode so administrative commands can run.
+An EEM applet pairs a local trigger monitored by an event detector with an ordered sequence of actions, such as CLI commands, syslog messages, or SNMP traps.
 
 ### How does an EEM applet determine the order in which to execute its actions?
 

@@ -44,21 +44,21 @@ Two practical catches come with GRE:
 
 GRE encapsulates internal packets, including multicast traffic like OSPF or EIGRP hellos, inside standard outer IP packets so intermediate routers can forward them without knowing the inner routes.
 
-### What happens if a router’s GRE tunnel destination points to an IP address that is not reachable in the underlay?
+### When a router wraps a packet in GRE, which addresses appear in the outer IP header?
 
-- [x] The router cannot deliver the outer encapsulated packets, so the tunnel cannot pass traffic
-- [ ] The router automatically discovers the correct remote router using ARP
-- [ ] The tunnel switches to Layer 2 bridging across the internet
+- [x] The configured tunnel source as sender and the configured tunnel destination as receiver
+- [ ] The private LAN addresses of the two office PCs communicating inside the tunnel
+- [ ] The Layer 2 MAC addresses of the branch switches connected to the routers
 
-The outer IP header depends on underlay reachability to the configured tunnel destination. Without a valid underlay path to the matching remote endpoint, encapsulated packets cannot get there.
+GRE builds an outer IP envelope using the tunnel source and destination underlay addresses so transit routers can deliver the packet without knowing the inner routes.
 
-### What causes a GRE tunnel to flap repeatedly due to recursive routing?
+### Which part of a GRE-encapsulated packet do transit routers in the underlay inspect to forward it between branches?
 
-- [ ] The tunnel MTU is reduced from 1500 bytes to 1476 bytes
-- [ ] Both ends of the tunnel use different private overlay subnets
-- [x] The router learns a route to the remote tunnel destination address through the tunnel interface itself
+- [ ] The inner private IP header carrying the branch LAN subnet
+- [ ] The GRE payload carrying OSPF or EIGRP multicast hellos
+- [x] Only the outer IP header, which carries the packet as IP protocol 47
 
-If the overlay routing protocol advertises the remote underlay destination, the router tries to reach the tunnel endpoint through the tunnel itself, tearing the tunnel down and repeating the cycle once the bad route clears.
+Because GRE wraps the original packet inside a new outer IP header, intermediate underlay routers forward it strictly by the outer header and never need routes for the inner subnets.
 
 ### Which statement is true about plain GRE tunneling over IPv4?
 

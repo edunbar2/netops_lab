@@ -47,13 +47,13 @@ If the exporter points to the wrong collector IP, or nobody applies the flow mon
 
 SPAN duplicates complete packets for deep inspection in a packet analyzer. NetFlow tracks only conversation metadata and counters without payloads.
 
-### What special requirement makes an RSPAN VLAN carry mirrored frames properly across trunks between switches?
+### How do RSPAN and ERSPAN differ when mirroring traffic to an analyzer on another device?
 
-- [x] The VLAN must be explicitly configured as a remote-span VLAN so normal MAC learning is disabled on it
-- [ ] The VLAN must have an IPv4 address assigned on every access port
-- [ ] The VLAN must be blocked on all trunk links between the switches
+- [x] RSPAN carries mirrored frames across Layer 2 trunks in a dedicated VLAN, while ERSPAN wraps them in GRE to cross Layer 3 networks
+- [ ] RSPAN works only on a single switch, while ERSPAN replaces trunks with UDP syslog messages
+- [ ] RSPAN summarizes byte counts without payloads, while ERSPAN copies full packets on the same switch
 
-RSPAN relies on a dedicated VLAN marked with the remote-span attribute so switches flood the mirrored copies across trunks toward the destination switch without learning MAC addresses on that VLAN.
+Use local SPAN on one switch, RSPAN across switched Layer 2 trunks using a dedicated VLAN, and ERSPAN when mirrored packets must cross routed Layer 3 links inside GRE.
 
 ### In Flexible NetFlow, which component ties a flow record and a flow exporter together and is applied directly to an interface?
 
@@ -63,10 +63,10 @@ RSPAN relies on a dedicated VLAN marked with the remote-span attribute so switch
 
 A flow record defines what to measure and a flow exporter defines where to send it; the flow monitor binds those two together and activates them on an interface.
 
-### A router has a valid flow record and flow monitor applied to its uplink, yet the NetFlow collector receives nothing. Which misconfiguration explains this?
+### In Flexible NetFlow, which details does the flow exporter define?
 
-- [ ] The switch connected to the router does not have an RSPAN VLAN
-- [x] The flow exporter points to the wrong destination IP address for the collector
-- [ ] NetFlow cannot monitor IPv4 traffic unless encryption is enabled
+- [ ] Which interface receives the policy in the input or output direction
+- [x] The collector’s IP address, transport port, and export protocol for sending summaries
+- [ ] The dedicated trunk VLAN that disables MAC learning for mirrored frames
 
-Even with a proper flow record and interface monitor, summaries go to the wrong place if the flow exporter’s destination address does not match the actual collector.
+The flow exporter controls where and how NetFlow sends conversation summaries, while the flow record chooses what fields to collect and the flow monitor binds them to an interface.

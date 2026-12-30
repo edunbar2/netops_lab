@@ -37,21 +37,21 @@ Like DHCP snooping, DAI treats every port as untrusted by default and uses its o
 
 ## Check yourself
 
-### DHCP snooping is enabled globally on an access switch, yet a rogue DHCP server at a desk in VLAN 10 is still handing out leases. What is most likely missing?
+### Which scope controls where a switch applies DHCP snooping?
 
-- [ ] Port security was not set to protect mode
-- [x] VLAN 10 was not added to the DHCP snooping VLAN list
-- [ ] The desk port was not marked as a trusted port
+- [ ] Enabling it on one trunk port automatically protects every VLAN on the switch
+- [x] Enabling it globally and listing each VLAN you want protected
+- [ ] Setting a static ARP access list on every PC connected to the switch
 
-DHCP snooping requires both a global command and a per-VLAN list. Turning it on globally protects no VLANs until those VLANs are explicitly listed.
+DHCP snooping uses both a global setting and a per-VLAN list, so it protects only the VLANs where it is enabled.
 
-### Right after enabling DHCP snooping on VLAN 10, no PCs on the switch can get IP addresses from the real DHCP server upstream. What was most likely forgotten?
+### On a VLAN protected by DHCP snooping, how does an untrusted port handle DHCP messages?
 
-- [x] Configuring the uplink port toward the legitimate DHCP server as trusted
-- [ ] Marking every user desk port as trusted
-- [ ] Clearing the MAC address table on the switch
+- [x] It allows client requests such as DHCPDISCOVER and DHCPREQUEST, and drops server replies such as DHCPOFFER, DHCPACK, and DHCPNAK
+- [ ] It drops all DHCP packets in both directions, including client requests
+- [ ] It forwards server replies from any device but blocks DHCPDISCOVER requests from PCs
 
-All switch ports are untrusted by default, so the switch drops genuine DHCP offers arriving on an untrusted uplink until you mark that uplink trusted.
+Allowing client requests while dropping server replies lets PCs ask for a lease while blocking a rogue DHCP server plugged into an access port.
 
 ### How does Dynamic ARP Inspection decide whether an ARP packet arriving on an untrusted desk port is legitimate?
 
@@ -61,10 +61,10 @@ All switch ports are untrusted by default, so the switch drops genuine DHCP offe
 
 DAI uses the DHCP snooping binding table as its trusted source of truth (along with static ARP access lists for manually addressed hosts) and drops mismatches.
 
-### Why must uplinks to upstream switches or routers normally be marked trusted for DAI as well?
+### How does Dynamic ARP Inspection treat a port that is configured as trusted for DAI?
 
-- [ ] Because routers never send ARP packets on local links
-- [x] Because the local switch has no binding entries for devices behind those uplinks, and DAI trust is set separately from DHCP snooping trust
-- [ ] Because DAI automatically disables DHCP snooping on untrusted uplinks
+- [ ] It drops all ARP packets arriving on that port and logs them as forged
+- [x] It forwards ARP packets arriving on that port without checking them against the binding table
+- [ ] It automatically adds every sender IP and MAC on that port to the DHCP snooping binding table
 
-The access switch only records DHCP leases that pass through its own untrusted ports. Without separate DAI trust on the uplink, legitimate ARP packets from upstream routers and switches get dropped.
+A DAI-trusted port bypasses binding-table checks so ARP traffic is accepted there, while untrusted ports have every incoming ARP packet validated.

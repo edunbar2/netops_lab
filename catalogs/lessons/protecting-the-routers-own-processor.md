@@ -63,10 +63,10 @@ CoPP protects the router’s processor by classifying and rate-limiting packets 
 
 Class maps match and group traffic (often using access lists), and the policy map defines the rate limits or drop actions for each class.
 
-### Right after applying a new CoPP policy, BGP neighbor sessions drop even though the link between routers is up. What is the most likely cause?
+### In a CoPP policy map that drops excess traffic, how are packets handled relative to the class’s rate limit?
 
-- [x] The CoPP policy is matching TCP port 179 in a class that drops or overly restricts it
-- [ ] CoPP automatically disables dynamic routing protocols on all interfaces
-- [ ] Transit user packets are now being processed by the data plane
+- [x] Traffic within the allowed rate is transmitted, while excess bursts above the limit are dropped
+- [ ] Traffic within the allowed rate is dropped, while excess bursts bypass the CPU in hardware
+- [ ] Every packet is queued indefinitely until the CPU is completely idle
 
-BGP runs over TCP port 179 and terminates on the router’s CPU. A misclassified or overly strict CoPP rule can block those packets and tear down adjacencies.
+Policing transmits traffic conforming to the configured rate limit and drops excess bursts when configured to do so. Unclassified packets fall into the catch-all default class.

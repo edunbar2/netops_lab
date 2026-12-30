@@ -3,7 +3,7 @@
   "fault": [
     {
       "device": "DIST1",
-      "command": "show running-config interface Gi0/1",
+      "command": "show running-config interface Ethernet0/1",
       "lacks": "ip ospf cost"
     }
   ],
@@ -23,10 +23,10 @@
       "passes_at_start": true
     },
     {
-      "title": "DIST1 uses the planned OSPF cost on Gi0/1",
+      "title": "DIST1 uses the planned OSPF cost on Ethernet0/1",
       "device": "DIST1",
       "command": "show ip ospf interface brief",
-      "shows": "^Gi0/1 .* 100 "
+      "shows": "^Et0/1 .* 100 "
     },
     {
       "title": "DIST1 has kept a copy of its configuration",
@@ -61,7 +61,7 @@
       "device": "DIST1",
       "commands": [
         "configure terminal",
-        "interface Gi0/1",
+        "interface Ethernet0/1",
         "ip ospf cost 100",
         "end"
       ]

@@ -1,4 +1,4 @@
-"""Issue #285: see docs/KNOWN_LIMITATIONS.md, 'IOL2-64 does not enforce DHCP snooping'."""
+"""Issue #285: enforce the IOL2-64 compatibility decisions in docs/KNOWN_LIMITATIONS.md."""
 
 import json
 import re
@@ -56,6 +56,18 @@ class IOL2LimitsTests(unittest.TestCase):
                             # JSON string literals stay on one source line, even with escapes.
                             for literal in JSON_STRING.findall(line):
                                 self.assertNotRegex(json.loads(literal), pattern, where)
+
+    def test_only_issue_285_stay_labs_use_campus_iosvl2(self):
+        stay_labs = {
+            path.parent.name
+            for path in (CATALOG_DIR / "labs").glob("*/lab.json")
+            if json.loads(path.read_text(encoding="utf-8"))["topology"] == "campus_dual_core_iosvl2"
+        }
+        self.assertEqual(stay_labs, {
+            "auto_eem_interface_event",
+            "ccna_fhrp_hsrp_gateway_redundancy",
+            "nt_config_change_window_checkpoint_rollback",
+        })
 
     def test_labs_do_not_name_refused_commands(self):
         self.assertTrue(self.labs, "No IOL2-64 labs found in the catalogue")

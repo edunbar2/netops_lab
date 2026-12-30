@@ -1,6 +1,6 @@
 {
   "title": "EEM Interface Event",
-  "topology": "campus_dual_core",
+  "topology": "campus_dual_core_iosvl2",
   "domain": "Automation",
   "topic": "EEM",
   "difficulty": "medium",
@@ -25,14 +25,16 @@
   "curriculum_track": "ENCOR",
   "domain_order": 60,
   "difficulty_order": 3,
-  "prerequisites": [],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
   "skills": [
     "EEM",
     "Automation"
   ],
   "hints": [
     "The script that should write the message is stored on DIST1. It waits for one exact line in the log, so find out which line it waits for.",
-    "On DIST1, run “show event manager policy registered” and read the pattern. Then turn the uplink to CORE1 off and on again, and run “show logging” to see the real message. What is different?",
+    "On DIST1, run “show event manager policy registered” and read the pattern. Then turn one of the uplinks off and on again, and run “show logging” to see the real message. What is different?",
     "The script, which IOS calls an applet, compares each log message with its pattern. The interface name and the words after it both have to match an event that really happens on the monitored uplink."
   ],
   "expected_results": [
@@ -79,7 +81,8 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol"
+    "cisco-iol",
+    "cisco-iosv"
   ],
   "exam_alignment": [
     "ENCOR"

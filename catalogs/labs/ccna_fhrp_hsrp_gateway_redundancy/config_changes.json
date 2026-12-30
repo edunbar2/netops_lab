@@ -30,13 +30,13 @@
       "device": "DIST1",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "track 10 interface Ethernet0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
+      "value": "track 10 interface Gi0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
     },
     {
       "device": "DIST2",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "track 10 interface Ethernet0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
+      "value": "track 10 interface Gi0/0 line-protocol\n!\ninterface Vlan10\n standby 10 track 10 decrement 30\n!\ninterface Vlan20\n standby 20 track 10 decrement 30"
     }
   ]
 }

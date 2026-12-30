@@ -82,7 +82,7 @@
       "device": "DIST1",
       "commands": [
         "configure terminal",
-        "track 10 interface Ethernet0/0 line-protocol",
+        "track 10 interface Gi0/0 line-protocol",
         "interface Vlan10",
         "standby 10 track 10 decrement 30",
         "interface Vlan20",
@@ -94,7 +94,7 @@
       "device": "DIST2",
       "commands": [
         "configure terminal",
-        "track 10 interface Ethernet0/0 line-protocol",
+        "track 10 interface Gi0/0 line-protocol",
         "interface Vlan10",
         "standby 10 track 10 decrement 30",
         "interface Vlan20",

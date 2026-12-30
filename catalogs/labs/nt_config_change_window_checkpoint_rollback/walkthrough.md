@@ -67,7 +67,7 @@ One archive file is listed and you have written down its name.
 
 ## Make the planned change
 
-Set the OSPF cost of Ethernet0/1 to 100. Change nothing else in the window.
+Set the OSPF cost of Gi0/1 to 100. Change nothing else in the window.
 
 On DIST1:
 
@@ -84,7 +84,7 @@ On DIST1:
 
 ```
 configure terminal
-interface Ethernet0/1
+interface GigabitEthernet0/1
 ip ospf cost 100
 end
 ```
@@ -126,7 +126,7 @@ show ip ospf interface brief
 
 ### What you should see
 
-The cost of Ethernet0/1 matches your notes from before the change.
+The cost of Gi0/1 matches your notes from before the change.
 
 ## Close the change
 
@@ -148,7 +148,7 @@ On DIST1:
 
 ```
 configure terminal
-interface Ethernet0/1
+interface GigabitEthernet0/1
 ip ospf cost 100
 end
 ```

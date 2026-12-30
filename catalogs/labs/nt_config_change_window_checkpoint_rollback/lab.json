@@ -1,7 +1,7 @@
 {
   "concept_id": "nt_config_change_window_checkpoint_rollback",
   "title": "NT Guided Build: Change Window Checkpoint and Rollback",
-  "topology": "campus_dual_core",
+  "topology": "campus_dual_core_iosvl2",
   "exam_blueprints": [
     "CCNA",
     "ENCOR"
@@ -16,7 +16,7 @@
     "On DIST1, configure a configuration archive at path flash0:DIST1-archive that keeps five copies.",
     "Log configuration commands to the change log and to syslog, and keep informational messages in a 64000-byte buffer.",
     "Take a checkpoint before the change.",
-    "Planned change: set the OSPF cost of DIST1 Ethernet0/1 to 100, so that traffic leaves through CORE1.",
+    "Planned change: set the OSPF cost of DIST1 Gi0/1 to 100, so that traffic leaves through CORE1.",
     "Accept the change only if DIST1 still has two FULL OSPF neighbors and its route to 10.255.2.2 points to 10.0.0.5.",
     "Rehearse the rollback to the checkpoint, then apply the change again and save."
   ],
@@ -40,7 +40,9 @@
     "Change Management",
     "Configuration"
   ],
-  "prerequisites": [],
+  "prerequisites": [
+    "The switches run IOSvL2 and take about 4 minutes to start."
+  ],
   "hints": [
     "Before you change anything, make sure that you can go back. Look at what DIST1 can already save, and write down what works now.",
     "Run “show archive” to see whether copies of the configuration are kept, and “show ip ospf neighbor” and “show ip route 10.255.2.2” for the state before the change. Run the last two again afterwards and compare.",
@@ -50,7 +52,7 @@
     "show archive lists at least one checkpoint.",
     "The change log records the commands you entered.",
     "With the change in place, the route to 10.255.2.2 uses 10.0.0.5 and both neighbors are FULL.",
-    "After the rollback, the OSPF cost of Ethernet0/1 is back to its default."
+    "After the rollback, the OSPF cost of Gi0/1 is back to its default."
   ],
   "answer_key": {
     "root_cause": "DIST1 has no checkpoint, change log or tested rollback procedure.",

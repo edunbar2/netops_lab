@@ -2,7 +2,6 @@
   "title": "VTY Access-Class Blocks Admin (IOSv/IOSvL2 Legacy)",
   "topology": "campus_dual_core_iosv",
   "legacy_variant": true,
-  "prerequisites": [],
   "progression_rank": [
     5,
     3,
@@ -10,9 +9,5 @@
     "Management Plane",
     "VTY Access-Class Blocks Admin (IOSv/IOSvL2 Legacy)",
     "sec_vty_acl_blocks_admin_iosv"
-  ],
-  "platforms": [
-    "gns3",
-    "cisco-iol"
   ]
 }

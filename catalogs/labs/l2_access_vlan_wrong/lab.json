@@ -1,6 +1,6 @@
 {
   "title": "Access Port in Wrong VLAN",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "VLANs",
   "difficulty": "easy",
@@ -8,14 +8,14 @@
   "faults": [
     {
       "device": "ACC1",
-      "fault": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
-      "fix": "Set switchport access vlan 10 on ACC1 Gi0/2."
+      "fault": "The ACC1 port connected to PC1 is in VLAN 20 instead of 10.",
+      "fix": "Set switchport access vlan 10 on the ACC1 port connected to PC1."
     }
   ],
   "verification": [
     "show interfaces status",
     "show vlan brief",
-    "show interfaces Gi0/2 switchport"
+    "show interfaces switchport"
   ],
   "exam_blueprints": [
     "CCNA",
@@ -27,16 +27,14 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "VLANs",
     "Infrastructure"
   ],
   "hints": [
     "PC1 can’t even reach its own gateway, so the fault is close to the PC. Start at the switch port that it’s plugged into, on ACC1.",
-    "On ACC1, run “show vlan brief” and find the port to PC1. Which VLAN is it listed under? “show interfaces status” shows the same in its Vlan column.",
+    "Find the ACC1 port on the link to PC1 in the topology, then look it up in “show vlan brief”. Which VLAN is it listed under? “show interfaces status” shows the same in its Vlan column.",
     "A switch port puts a PC into exactly one VLAN. The PC’s address belongs to the network 10.10.10.0/24, and its gateway only exists in the VLAN for that network."
   ],
   "expected_results": [
@@ -44,12 +42,12 @@
     "Suggested verification commands show the intended state."
   ],
   "answer_key": {
-    "root_cause": "PC1 port Gi0/2 is in VLAN 20 instead of 10.",
-    "fix_summary": "Set switchport access vlan 10 on ACC1 Gi0/2.",
+    "root_cause": "The ACC1 port connected to PC1 is in VLAN 20 instead of 10.",
+    "fix_summary": "Set switchport access vlan 10 on the ACC1 port connected to PC1.",
     "verification": [
       "show interfaces status",
       "show vlan brief",
-      "show interfaces Gi0/2 switchport"
+      "show interfaces switchport"
     ]
   },
   "qa_status": "reviewed",
@@ -86,8 +84,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA",

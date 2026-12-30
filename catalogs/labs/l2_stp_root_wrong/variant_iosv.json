@@ -2,7 +2,6 @@
   "title": "STP Root Bridge Wrong (IOSv/IOSvL2 Legacy)",
   "topology": "campus_dual_core_iosv",
   "legacy_variant": true,
-  "prerequisites": [],
   "progression_rank": [
     3,
     3,
@@ -10,9 +9,5 @@
     "STP",
     "STP Root Bridge Wrong (IOSv/IOSvL2 Legacy)",
     "l2_stp_root_wrong_iosv"
-  ],
-  "platforms": [
-    "gns3",
-    "cisco-iol"
   ]
 }

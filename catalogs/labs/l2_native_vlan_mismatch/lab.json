@@ -1,6 +1,6 @@
 {
   "title": "Native VLAN Mismatch",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "Layer 2 Trunking",
   "difficulty": "easy",
@@ -8,8 +8,8 @@
   "faults": [
     {
       "device": "ACC1",
-      "fault": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
-      "fix": "Set native VLAN back to 100 on ACC1 Gi0/0."
+      "fault": "On the ACC1–DIST1 trunk, ACC1 uses native VLAN 999 while DIST1 uses 100.",
+      "fix": "Set the native VLAN back to 100 on the ACC1 trunk to DIST1."
     }
   ],
   "verification": [
@@ -27,9 +27,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "Layer 2 Trunking",
     "Infrastructure"
@@ -44,8 +42,8 @@
     "Suggested verification commands show the intended state."
   ],
   "answer_key": {
-    "root_cause": "Gi0/0 uses native VLAN 999 while DIST1 Gi0/3 uses 100.",
-    "fix_summary": "Set native VLAN back to 100 on ACC1 Gi0/0.",
+    "root_cause": "On the ACC1–DIST1 trunk, ACC1 uses native VLAN 999 while DIST1 uses 100.",
+    "fix_summary": "Set the native VLAN back to 100 on the ACC1 trunk to DIST1.",
     "verification": [
       "show interfaces trunk",
       "show cdp neighbors detail",
@@ -88,8 +86,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA",

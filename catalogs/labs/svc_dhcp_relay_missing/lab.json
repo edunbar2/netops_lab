@@ -1,6 +1,6 @@
 {
   "title": "DHCP Relay Missing",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "Services",
   "difficulty": "medium",
@@ -27,9 +27,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 3,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "Services",
     "Infrastructure"

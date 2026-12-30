@@ -1,6 +1,6 @@
 {
   "title": "HSRP Wrong Virtual IP",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "HSRP",
   "difficulty": "easy",
@@ -27,9 +27,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "HSRP",
     "Infrastructure"
@@ -88,8 +86,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA",

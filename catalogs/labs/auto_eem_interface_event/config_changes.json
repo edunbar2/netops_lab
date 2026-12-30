@@ -4,7 +4,7 @@
       "device": "DIST1",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface GigabitEthernet1/3, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
+      "value": "event manager applet WATCH_WRONG_LINK\n event syslog pattern \"Interface Ethernet0/2, changed state to administratively down\"\n action 1.0 syslog msg \"ENCOR LAB: monitored uplink changed state\""
     }
   ]
 }

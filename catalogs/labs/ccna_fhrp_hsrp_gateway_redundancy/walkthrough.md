@@ -95,7 +95,7 @@ DIST1 is active for VLAN 10 and DIST2 is active for VLAN 20.
 
 ## Track the uplink
 
-On both switches, create track object 10 for the Gi0/0 line protocol. Add it to both groups with a decrement of 30, which moves 110 below the peer's 90.
+On both switches, create track object 10 for the Ethernet0/0 line protocol. Add it to both groups with a decrement of 30, which moves 110 below the peer's 90.
 
 On DIST1, DIST2:
 
@@ -112,7 +112,7 @@ On DIST1, DIST2:
 
 ```
 configure terminal
-track 10 interface GigabitEthernet0/0 line-protocol
+track 10 interface Ethernet0/0 line-protocol
 interface Vlan10
 standby 10 track 10 decrement 30
 interface Vlan20
@@ -126,7 +126,7 @@ Track 10 is up and both groups list it.
 
 ## Force a failover
 
-Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done. The switches need about 15 seconds to change roles.
+Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Ethernet0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done. The switches need about 15 seconds to change roles.
 
 On PC1:
 
@@ -138,7 +138,7 @@ On DIST1:
 
 ```
 configure terminal
-interface GigabitEthernet0/0
+interface Ethernet0/0
 shutdown
 end
 ```
@@ -156,13 +156,13 @@ DIST2 becomes active for group 10 and the ping recovers after a few lost packets
 
 ## Restore the uplink
 
-Bring Gi0/0 back up on DIST1 and watch preemption return the role. Wait about a minute before you check, so that the port comes up and HSRP changes roles.
+Bring Ethernet0/0 back up on DIST1 and watch preemption return the role. Wait about a minute before you check, so that the port comes up and HSRP changes roles.
 
 On DIST1:
 
 ```
 configure terminal
-interface GigabitEthernet0/0
+interface Ethernet0/0
 no shutdown
 end
 ```

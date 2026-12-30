@@ -13,7 +13,9 @@
 //     stopped with Ctrl+C, SIGTERM or the 23:30 deadline.
 //  5. Writes web/browser-results/results.md and results.json: the commit, then items 1..10
 //     as passed, failed (with the message) or not run. A spec whose title starts with `N:`
-//     belongs to item N.
+//     belongs to item N. A stop (4) reaches Playwright as one SIGINT, so it writes its own
+//     report and the items that had already finished are kept; the one still running and the
+//     ones not started are `not run`.
 //
 // Exit codes: 0 every item passed or was not run, 1 a check failed, 2 the run could not start
 // or finish. A `not run` item (its spec skipped itself at run time, or it has no spec) is not
@@ -221,7 +223,9 @@ function command(name, args, { cwd, sink = () => {} }) {
   return {
     done,
     output: () => output,
-    kill: (signal = 'SIGTERM') => {
+    // SIGINT, not SIGTERM: Playwright writes its report (and so keeps the items that already
+    // finished) when it is stopped with SIGINT; on SIGTERM it writes no report.
+    kill: (signal = 'SIGINT') => {
       try {
         child.kill(signal);
       } catch {
@@ -247,7 +251,9 @@ function stop(why) {
   state.stopping = why;
   state.stoppingAt = Date.now();
   trouble(`\nStopping: ${why}. Cleaning up...`);
-  state.running?.kill();
+  // Once: the guard above means the 23:30 deadline, a SIGTERM and a Ctrl+C reach the child
+  // as a single SIGINT, and Playwright ignores a Ctrl+C the terminal also sent it directly.
+  state.running?.kill('SIGINT');
 }
 
 // One Ctrl+C in a terminal reaches this process once. `npm run test:real` forwards the same

@@ -2,8 +2,55 @@
 
 ## Unreleased
 
-- Pasting works on a device's screen, such as the ASAv firewall's. The site types the text for you.
-- Ctrl+V pastes into a text console on Windows and Linux. On a Mac, use Cmd+V.
+## 0.5.1 - Checked work and progress
+
+The site now says whether your work is right, remembers what you have finished, and lets you undo a mistake on one device.
+
+Before you upgrade:
+
+- If you run your own GNS3 server, create the `Alpine Linux Python` template once (see “The Alpine lab PC” in the README), or labs with a lab PC will not build. If you ran setup before, also set the `alpine` `template_id` in `config/template_overrides.local.json`.
+- Install the Python requirements again and build the pages in `web/` again. The container image and `tools/run_latest.sh` do both.
+
+### Check my work
+
+- “Check my work” on the lab page says what works, what doesn’t yet, and where to look. It never gives the fix, and any solution that works passes. The lab start page says whether a lab can check your work.
+- Every build lab and every lab on the CCNA Foundations path, except its skill check lab, can check your work. That includes the ASAv and TACACS+ labs.
+- The Finish dialog ticks “I solved it” when the last check passed.
+- In labs with nothing to repair, “Check my work” asks a few questions instead.
+
+### Progress and where to start
+
+- My tracks and the track page show progress in each module, lessons included, and the time left.
+- The site suggests the next lab or lesson and says why. Skipping something no longer holds the suggestion back. Labs that were tried but not solved are listed on the track page.
+- CCNA Foundations has a skill check: 18 quick questions that suggest which module to start with. Other tracks can get one from a file in `catalogs/skill_checks/`.
+
+### Working in a lab
+
+- Checkpoints save the settings of a router or switch, and put only that device back to them.
+- Pasting works on a device’s screen, such as the ASAv firewall’s. The site types the text for you. Ctrl+V pastes into a text console on Windows and Linux. On a Mac, use Cmd+V.
+- Labs with Cisco routers or switches give the password for `enable`.
+
+### Lessons and walkthroughs
+
+- CCNA Foundations has all eight of its lessons. CCNP ENCOR has new lessons on gateway redundancy, SD-WAN and SD-Access, OSPF neighbors, BGP, OSPF for IPv6 and quality of service.
+- All but seven labs on the CCNA path have step-by-step walkthroughs written from real device output. Those seven wait for CCNA v2.0.
+- Every build lab walkthrough gives the commands to enter, which you can open when you want them.
+
+### Fixes
+
+- Repaired 14 CCNA labs whose fault or answer did not show.
+- The floating static route lab has a real backup link.
+- The CCNA lab about a missing SSH domain name starts without a rejected command, and the CCNA services network has a working time server and the right log server address.
+- The lab PC now has Python, so the labs that run scripts or check JSON work.
+- On a busy server, a lab computer is no longer left without its network, and you are told if one is.
+- “Check my work” no longer calls a Linux server busy when a kernel message has covered its prompt.
+- The VLAN trunk and native VLAN hardening lab uses IOL-L2 64 switches, so a switch no longer stops answering partway through.
+- Labs started at the same time no longer get the same IOL device numbers.
+
+### For lab authors
+
+- `tools/record_labs.py` records what a lab’s devices show, and walkthrough steps can explain how a command works.
+- `--at-once` tries several labs side by side, and the lab tools can run at the same time from different computers.
 
 ## 0.5.0 - The learner's path in the browser
 

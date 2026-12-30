@@ -31,6 +31,7 @@ type SessionStep = {
   solution?: { why: string; command_groups: { devices: string[]; commands: string[] }[] };
   see: string;
 };
+type SessionDevice = { name: string; kind: string; console?: string };
 type SessionView = {
   id: string;
   status: string;
@@ -39,7 +40,7 @@ type SessionView = {
   step_count: number;
   hints: string[];
   hint_count: number;
-  lab: { diagram: { devices: { name: string; console?: string }[] } };
+  lab: { diagram: { devices: SessionDevice[] } };
   steps: SessionStep[];
 };
 type ChecksCatalog = {
@@ -49,6 +50,7 @@ type ChecksCatalog = {
 };
 type LabCatalog = {
   title: string;
+  topology: string;
   /** The title the lab's own page shows, when the catalog gives the learner one. */
   learner?: { title?: string };
   verification?: string[];
@@ -85,25 +87,20 @@ function shownTitle(id: string): string {
 /** The console's text, as the learner sees it. */
 const screenOf = (page: Page) => page.locator('.xterm-rows:visible');
 
-/** Type into the console that is on screen, key by key. */
-async function type(page: Page, text: string) {
-  await page.locator('.xterm-helper-textarea:visible').focus();
-  await page.keyboard.type(text, { delay: 20 });
+/** Explicit Linux guests (a portable `host` is resolved by the server instead). */
+function linuxGuests(id: string): Set<string> {
+  const { nodes } = JSON.parse(readFileSync(join(CATALOG, 'topologies', `${labCatalogOf(id).topology}.json`), 'utf8')) as {
+    nodes: Record<string, { template: string }>;
+  };
+  const templates = JSON.parse(readFileSync(join(CATALOG, 'device_templates.json'), 'utf8')) as Record<string, { role: string }>;
+  return new Set(Object.entries(nodes).filter(([, { template }]) =>
+    ['linux_host', 'lightweight_host'].includes(templates[template]?.role)).map(([device]) => device));
 }
 
-/**
- * The devices a lab's steps leave a ping running on: a `ping` with no count runs until it is
- * stopped with Ctrl+C. The lab's own check will not check a device with a running command.
- */
-function pingsLeftRunning(session: SessionView): string[] {
-  const devices = new Set<string>();
-  for (const step of session.steps) {
-    for (const group of step.command_groups) {
-      if (!group.commands.some((command) => /^ping\s/.test(command) && !/\s-c\s/.test(command))) continue;
-      for (const device of group.devices) devices.add(device);
-    }
-  }
-  return [...devices];
+/** Could this box leave a Linux ping running? Portable computers still need Linux output. */
+function pingsLeftRunning(command: string, device: SessionDevice, guests: Set<string>): boolean {
+  return device.console !== 'vnc' && (device.kind === 'computer' || guests.has(device.name)) &&
+    /^ping\s/.test(command) && !/\s-c(?:\s|\d|$)/.test(command);
 }
 
 /** The footer under the screen of a device that has no text console (the ASAv). */
@@ -153,7 +150,7 @@ async function paste(page: Page, text: string) {
  * A line from a step's "What you should see" block, to wait on after its commands run.
  * The first non-empty line of its first code block is what the walkthrough promises.
  */
-function seeLine(step: SessionStep): RegExp | string {
+function seeLine(step: SessionStep): RegExp | undefined {
   for (const block of step.see.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
     const line = block[1]
       .split('\n')
@@ -168,9 +165,7 @@ function seeLine(step: SessionStep): RegExp | string {
       return new RegExp(escaped.replace(/\s+/g, '\\s+').replace(/\d+\\\.\d+/g, '\\d+(?:\\.\\d+)?'));
     }
   }
-  const command = step.command_groups.flatMap((group) => group.commands).pop();
-  expect(command, `step "${step.title}" shows something to wait for`).toBeTruthy();
-  return command as string;
+  return undefined;
 }
 
 /** Open one lab in Guided mode on a fresh lab of its own, through the page the learner uses. */
@@ -195,15 +190,18 @@ async function terminalText(page: Page) {
 }
 
 const terminalPrompt = /^(?:[\w.-]+(?:\([^()]*\))?[>#]|(?:\[[^\]]+\]|[\w.@:~/+-]+ ?)[#$])$/;
+// iputils and BusyBox use these forms; a portable `host` can also resolve to VPCS.
+const linuxPing = /(?:^PING .*\b(?:bytes of data|data bytes)\b|\bbytes from .*\bicmp_seq[= ])/m;
 
-async function terminalDone(page: Page, before: string, commands: string[], confirm: boolean, leavePing: boolean) {
+async function terminalDone(page: Page, before: string, commands: string[], confirm: boolean, mayPing: boolean) {
   // Require the final command's echo, not the prompt from before the click or between commands.
   // Match its tail without spaces so a long echo that wraps in xterm still counts.
   const lastCommand = commands.at(-1)!;
   const echo = lastCommand.replace(/\s/g, '').slice(-28);
   const history = before.split('\n').slice(0, -1);
   let sawEcho = false;
-  const waitFor = async (end: RegExp) => {
+  const waitFor = async (end: RegExp, allowPing = false) => {
+    let pingRunning = false;
     await expect.poll(async () => {
       const text = await terminalText(page);
       if (text === before) return '';
@@ -213,16 +211,20 @@ async function terminalDone(page: Page, before: string, commands: string[], conf
       while (overlap && !history.slice(-overlap).every((line, index) => line === rows[index])) overlap--;
       // A single command may fill the screen and push its entire echo out of view.
       const scrolledPastEcho = commands.length === 1 && history.length > 0 && !overlap && rows.length >= history.length;
-      sawEcho ||= rows.slice(overlap).join('').replace(/\s/g, '').includes(echo);
-      return scrolledPastEcho || sawEcho ? last : '';
-    }, { timeout: 180_000, message: `Console after ${lastCommand}` }).toMatch(end);
+      const fresh = rows.slice(overlap);
+      sawEcho ||= fresh.join('').replace(/\s/g, '').includes(echo);
+      if (!scrolledPastEcho && !sawEcho) return '';
+      pingRunning = allowPing && !end.test(last) && linuxPing.test([...fresh, last].join('\n'));
+      return pingRunning ? 'Linux ping running' : last;
+    }, { timeout: 180_000, message: `Console after ${lastCommand}` })
+      .toMatch(allowPing ? new RegExp(`${end.source}|^Linux ping running$`) : end);
+    return pingRunning;
   };
   if (confirm) {
     await waitFor(/\[confirm\]$/i);
     await page.locator('.xterm-helper-textarea:visible').press('Enter');
   }
-  // This walkthrough needs traffic to keep flowing while it reads the firewall tables.
-  await waitFor(leavePing ? /bytes from/i : terminalPrompt);
+  return waitFor(terminalPrompt, mayPing);
 }
 
 /** noVNC has pixels, not text. Read native canvas pixels for the ASAv's interactive prompts. */
@@ -249,11 +251,14 @@ async function asaScreenText(page: Page) {
 
 const asaPrivileged = /^[\w.-]+\s*#$/;
 const asaConfig = /^[\w.-]+\s*\(config\)\s*#$/;
+const asaCommandPrompt = /^[\w.-]+\s*(?:\([^()]+\)\s*)?[>#]$/;
 
-async function asaPrompt(page: Page, wanted: RegExp, canAsk = false): Promise<'prompt' | 'question' | ''> {
+async function asaPrompt(page: Page, wanted: RegExp, canAsk = false, before?: string): Promise<'prompt' | 'question' | ''> {
   let state: 'prompt' | 'question' | '' = '';
   await expect.poll(async () => {
-    const lines = (await asaScreenText(page)).split('\n');
+    const text = await asaScreenText(page);
+    if (text === before) return '';
+    const lines = text.split('\n');
     const lastLine = lines.at(-1)?.trim() ?? '';
     // Some console fonts make the bracketed answer choices unreadable to OCR. The question
     // itself must be at the bottom (above at most one line of choices), not in the history.
@@ -265,8 +270,17 @@ async function asaPrompt(page: Page, wanted: RegExp, canAsk = false): Promise<'p
   return state;
 }
 
+const consoleTab = (page: Page, device: string) =>
+  page.getByRole('region', { name: 'Console', exact: true }).getByRole('button', { name: device, exact: true });
+
+async function selectConsole(tab: Locator) {
+  if (await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
+}
+
 /** Send the visible buttons in DOM order: solution first, then the ordinary command boxes. */
-async function sendStep(page: Page, step: SessionStep, session: SessionView) {
+async function sendStep(page: Page, step: SessionStep, session: SessionView, guests: Set<string>, sample?: RegExp) {
+  const runningPings = new Set<string>();
+  let lastConsole: 'screen' | 'terminal' | undefined;
   const open = page.locator('ol.plain-list > li.open > .body');
   await expect(open).toBeVisible();
   if (step.solution) {
@@ -277,55 +291,63 @@ async function sendStep(page: Page, step: SessionStep, session: SessionView) {
     const device = (await send.innerText()).trim().slice('Send to '.length);
     const commands = (await send.locator('xpath=../following-sibling::pre').innerText()).trim().split('\n').map((line) => line.trim());
     const lastCommand = commands.at(-1)!;
-    const screen = session.lab.diagram.devices.some((each) => each.name === device && each.console === 'vnc');
-    const tab = page.getByRole('region', { name: 'Console', exact: true }).getByRole('button', { name: device, exact: true });
+    const target = session.lab.diagram.devices.find((each) => each.name === device)!;
+    const screen = target.console === 'vnc';
+    lastConsole = screen ? 'screen' : 'terminal';
+    const tab = consoleTab(page, device);
     // Take a baseline on the actual receiving device, not the previously selected console.
-    if (!screen && await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
-    const before = screen ? '' : await terminalText(page);
+    await selectConsole(tab);
     if (screen) {
+      await screenIdle(page);
+      const before = sample ? undefined : await asaScreenText(page);
       await screenSend(page, send, tab);
       if (commands[0] === 'enable' && /prompt ends in >/i.test(step.instructions)) {
-        await asaPrompt(page, asaPrivileged);
-      }
-      if (commands.length === 1 && lastCommand === 'configure terminal' &&
+        await asaPrompt(page, asaPrivileged, false, before);
+      } else if (commands.length === 1 && lastCommand === 'configure terminal' &&
           /anonymous error reporting/i.test(step.solution?.why ?? '')) {
-        if ((await asaPrompt(page, asaConfig, true)) === 'question') {
+        if ((await asaPrompt(page, asaConfig, true, before)) === 'question') {
           await paste(page, 'N\n');
           await screenIdle(page);
           await asaPrompt(page, asaConfig);
         }
+      } else if (before !== undefined) {
+        await asaPrompt(page, asaCommandPrompt, false, before);
       }
     } else {
+      const before = await terminalText(page);
       await send.click();
       await expect(tab).toHaveAttribute('aria-pressed', 'true');
-      await terminalDone(page, before, commands,
+      if (await terminalDone(page, before, commands,
         /^clear counters\b/i.test(lastCommand) && /press Enter/i.test(step.instructions),
-        /^ping\s/.test(lastCommand) && /continuous ping/i.test(step.instructions) && !/\s-c\s/.test(lastCommand));
+        pingsLeftRunning(lastCommand, target, guests))) runningPings.add(device);
     }
   }
+  return { runningPings, lastConsole };
 }
 
-/** Walk the guided steps on terminals, waiting for what each step says the device shows. */
-async function walkSteps(page: Page, session: SessionView) {
+/** Walk the guided steps, waiting for the sample or the prompt after commands actually ran. */
+async function walkSteps(page: Page, session: SessionView, id: string) {
+  const guests = linuxGuests(id);
   for (const [index, step] of session.steps.entries()) {
     await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
-    await sendStep(page, step, session);
-    if (step.command_groups.length) {
-      await expect(screenOf(page)).toContainText(seeLine(step), { timeout: 300_000 });
+    const sample = seeLine(step);
+    const { runningPings, lastConsole } = await sendStep(page, step, session, guests, sample);
+    if (sample && lastConsole === 'screen') {
+      await expect.poll(() => asaScreenText(page), { timeout: 300_000 }).toMatch(sample);
+    } else if (sample && lastConsole === 'terminal') {
+      await expect(screenOf(page)).toContainText(sample, { timeout: 300_000 });
     }
-    if (index < session.step_count - 1) {
-      await page.getByRole('button', { name: 'I see it, next step' }).click();
+    // NAT reads the firewall tables while the host's ping runs, in the same step.
+    for (const device of runningPings) {
+      await selectConsole(consoleTab(page, device));
+      const before = await terminalText(page);
+      if (terminalPrompt.test(before.split('\n').at(-1) ?? '')) continue;
+      await page.locator('.xterm-helper-textarea:visible').press('Control+c');
+      await expect.poll(async () => {
+        const after = await terminalText(page);
+        return after === before ? '' : after.split('\n').at(-1);
+      }, { timeout: 120_000, message: `${device} prompt after stopping ping` }).toMatch(terminalPrompt);
     }
-  }
-}
-
-/**
- * Walk a lab with a VNC screen. The shared box logic also handles its text-console devices.
- */
-async function walkScreenSteps(page: Page, session: SessionView) {
-  for (const [index, step] of session.steps.entries()) {
-    await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
-    await sendStep(page, step, session);
     if (index < session.step_count - 1) {
       await page.getByRole('button', { name: 'I see it, next step' }).click();
     }
@@ -374,17 +396,7 @@ test('4: senk_asav_inside_outside_nat Guided — paste into the ASAv screen, fin
   const started = await openGuided(page, id);
 
   // Do each step from its own commands, with the ASAv's screen typing for the learner.
-  await walkScreenSteps(page, started);
-
-  // A step that starts a ping with no count leaves it running on its device, and the lab's
-  // own check will not check a device that still has a command running: stop it with Ctrl+C,
-  // the way the walkthrough tells the learner to.
-  for (const device of pingsLeftRunning(started)) {
-    await page.getByRole('button', { name: `Open the ${device} console` }).click();
-    await expect(screenOf(page)).toContainText(/[#$](\s|$)/, { timeout: 120_000 });
-    await type(page, '\x03');
-    await expect(screenOf(page)).toContainText('ping statistics', { timeout: 120_000 });
-  }
+  await walkSteps(page, started, id);
 
   // Paste a verification command into the screen; the footer says when the typing is done.
   if (!(await page.locator('.picture:visible').count())) {
@@ -423,10 +435,30 @@ test('5: rhel9_nmcli_static_ip_dns Guided — Check my work before and after', a
   }
 
   // Do the steps: each step's commands go to its device, and it shows what the step promises.
-  await walkSteps(page, started);
+  await walkSteps(page, started, id);
 
   // After: everything works, so the lab can be finished and comes off the server.
-  await checkWork(page, 'It all works. You solved it!', 300_000);
+  const solved = 'It all works. You solved it!';
+  try {
+    await checkWork(page, solved, 300_000);
+  } catch (error) {
+    const result = await panel.innerText({ timeout: 5_000 }).catch(() => '');
+    const tails: string[] = [];
+    for (const name of new Set(checks.checks.map((check) => check.device))) {
+      if (!result.includes(`${name} is busy.`)) continue;
+      try {
+        const tab = consoleTab(page, name);
+        if (await tab.getAttribute('aria-pressed', { timeout: 5_000 }) !== 'true') await tab.click({ timeout: 5_000 });
+        const tail = (await terminalText(page)).split('\n').slice(-20).join('\n');
+        tails.push(`${name} console (last 20 lines):\n${tail}`);
+      } catch {
+        tails.push(`${name} console tail unavailable`);
+      }
+    }
+    if (!tails.length) throw error;
+    if (error instanceof Error) error.message += `\n\n${tails.join('\n\n')}`;
+    throw error;
+  }
   await finishLab(page, before);
   expect(errors).toEqual([]);
 });
@@ -452,7 +484,7 @@ for (const id of ['ccnp_ospf_multi_area_abrs_filtering', 'ccnp_qos_classificatio
     }
 
     // Do the steps: each step's commands go to its device, and it shows what the step promises.
-    await walkSteps(page, started);
+    await walkSteps(page, started, id);
 
     // After: everything works, so the lab can be finished and comes off the server.
     await checkWork(page, 'It all works. You solved it!', 600_000);

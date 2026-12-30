@@ -21,23 +21,23 @@ The interface moves into the browser at 0.5.0, before large features are added. 
 
 The order matters more than the version numbers, and no dates are set. Numbering restarted at 0.4.1, the first tagged release; 1.0.0 is the full replacement. Everything listed under the releases before it is in place by then.
 
-0.4.1 and 0.5.0 come first. Until they are done, more CCNA walkthroughs and lessons are written only where that doesn't slow them down. Students get access at 0.5.3, after 0.5.2 has confirmed that all existing content is complete.
+0.4.1, 0.5.0 and 0.5.1 are released, and 0.5.2 is the current release. Students get access at 0.5.3, after 0.5.2 has confirmed that all existing content is complete.
 
 ## Where the app stands today
 
-[The learning site](LEARNING_SITE.md) takes a learner from picking a track to cleanup in the browser. Much of the content for it still has to be written. Checked on December 28, 2026.
+[The learning site](LEARNING_SITE.md) takes a learner from picking a track to cleanup in the browser. Much of the content for it still has to be written. Checked on December 29, 2026, with the 0.5.1 release.
 
 | Step | Today on the site | Missing |
 | --- | --- | --- |
 | Pick a track | Six ordered paths: CCNA Foundations, CCNP ENCOR, CCNP ENARSI, Network Troubleshooting, Secure Enclave Networking and RHEL9 Operations. A learner can join several under My tracks | The new tracks |
 | Choose a lab | Each path shows what comes next. Of the 237 labs, 199 are in a path and the other 38 are extra practice. A search page finds any of them, and no title gives the fault away | |
-| Read a lesson | Thirteen lessons with quick questions: four for CCNA, four for ENARSI, two for ENCOR, and one each for Network Troubleshooting, Secure Enclave and RHEL9 | The rest of the CCNA lessons, and the [38 other lessons](LESSON_PLAN.md) |
+| Read a lesson | Twenty-three lessons with quick questions: eight each for CCNA and ENCOR, four for ENARSI, and one each for Network Troubleshooting, Secure Enclave and RHEL9 | The rest of the [lesson plan](LESSON_PLAN.md) |
 | Build the lab | One Start button, with progress for each device and several devices set up at once | |
-| Follow the steps | 31 of the 237 labs have their own steps, but only 6 of the 55 on the CCNA path, plus the 5 extra practice labs. The rest of that path opens in Challenge mode | A walkthrough for every lab, with both reviews, and the commands in 17 build labs |
+| Follow the steps | 73 of the 237 labs have their own steps, including 53 of the 61 on the CCNA path and its extra practice. Every build lab walkthrough gives the commands | A walkthrough for every lab, with both reviews |
 | Use the consoles | Live terminals, the ASAv screen, a clickable diagram, and commands to copy or send | |
-| Check the work | Nothing on the site. Command-line tools test the 13 labs that have checks | Pass or fail for each lab |
-| Clean up | Finish saves notes and removes the lab from GNS3. Discard removes it and saves nothing. Start over redoes one device or the whole lab | |
-| Track progress | One record of lessons and labs, progress in each module, a suggested next lab, and a return to the same step | A separate record for each person |
+| Check the work | “Check my work” on 83 labs, including every build lab and every lab on the CCNA path except its skill check lab | Pass or fail for the other labs |
+| Clean up | Finish saves notes and removes the lab from GNS3. Discard removes it and saves nothing. Start over redoes one device or the whole lab, and checkpoints put one router or switch back to saved settings | |
+| Track progress | One record of lessons and labs, progress in each module, a suggested next lab, a CCNA skill check, and a return to the same step | A separate record for each person |
 
 Topologies can only be viewed, not changed. Editing a topology, snapshots, packet capture and managing device templates still need GNS3.
 
@@ -188,7 +188,7 @@ No big new features. This release makes NetOps Labs a full replacement for the G
 
 ## Lab content, alongside every release
 
-Every lab should walk the student through all the steps it takes, in plain language. Today 31 of the 237 distinct labs have their own steps, and most of those have not had both reviews.
+Every lab should walk the student through all the steps it takes, in plain language. Today 73 of the 237 distinct labs have their own steps, and not all of those have had both reviews.
 
 - **Modular labs:** each lab has its own folder with its description, walkthrough, starting and finished configuration, and later its checks. Topologies, lessons and track paths are separate files. Adding a lab should need no change to the app's code.
 - **Full walkthroughs:** each step says what to do, why, on which device, which commands to use and what the student should see. Troubleshooting labs walk through the diagnosis as well as the fix. New tracks are written this way from the start. Existing labs are rewritten track by track, starting with CCNA Foundations.

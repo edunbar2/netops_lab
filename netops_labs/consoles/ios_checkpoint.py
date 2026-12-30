@@ -37,8 +37,31 @@ def can_keep_checkpoints(node: Dict[str, Any]) -> bool:
 
 
 def is_complete(running_config: str) -> bool:
-    lines = running_config.split()
-    return bool(lines) and lines[-1] == "end" and "\nhostname " in running_config
+    lines = running_config.rstrip().splitlines()
+    return bool(lines) and lines[-1] == "end" and bool(re.search(r"^hostname \S+", running_config, re.MULTILINE))
+
+
+def without_banners(text: str) -> str:
+    """Keep exact command lines, dropping multiline text whose contents are not commands."""
+    lines = []
+    delimiter = ""
+    macro = False
+    for raw in text.splitlines():
+        if delimiter:
+            if (raw.strip() == "@" if delimiter == "@" and macro else delimiter in raw):
+                delimiter = ""
+            continue
+        if banner := re.match(r"\s*ban(?:n(?:e(?:r)?)?)?\s+\S+\s+(\^C|\S)(.*)", raw, re.IGNORECASE):
+            sign, body = banner.groups()
+            macro = False
+            if sign not in body:
+                delimiter = sign
+        elif re.match(r"\s*macro name\s", raw, re.IGNORECASE):
+            delimiter = "@"
+            macro = True
+        else:
+            lines.append(raw)
+    return "\n" + "\n".join(lines)
 
 
 def settings_to_type(running_config: str, vlans: str = "", ssh_keys: str = "") -> str:

@@ -7,7 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -313,6 +313,8 @@ class LostConfigTests(unittest.TestCase):
             if crash_at and line == crash_at:
                 state["prompt"] = after_crash
                 return f"{line}\r\n{CRASH}"
+            if line == "show running-config":
+                return f"{line}\r\nhostname {name}\r\nend\r\n{state['prompt']}"
             return f"{line}\r\n{state['prompt']}" if state["prompt"] else ""
 
         console = ScriptedConsole(f"\r\n{name}#", answer)
@@ -326,6 +328,7 @@ class LostConfigTests(unittest.TestCase):
                 self.assertEqual(len(problems), 1, problems)
                 self.assertIn("SW1: the config was not pushed completely. It crashed or restarted", problems[0])
                 self.assertIn("Unexpected exception to CPU", self.logs["SW1_push.log"])
+                self.assertNotIn("show running-config", console.typed)
 
     def test_a_crash_while_other_devices_are_configured_is_reported(self):
         with self.switch() as first, self.switch("SW2") as second:
@@ -398,6 +401,8 @@ class LostConfigTests(unittest.TestCase):
 class RejectedCommandTests(unittest.TestCase):
     def test_push_reports_what_the_router_refused(self):
         def answer(line):
+            if line == "show running-config":
+                return f"{line}\r\nhostname R1\r\nend\r\nR1#"
             return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
 
         with ScriptedConsole("\r\nR1#", answer) as console, tempfile.TemporaryDirectory() as folder:
@@ -417,6 +422,8 @@ class RejectedCommandTests(unittest.TestCase):
         boot = "\r\ninterface Serial2/0\r\n" + REJECTION + "R1#"
 
         def answer(line):
+            if line == "show running-config":
+                return f"{line}\r\nhostname R1\r\nend\r\nR1#"
             return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
 
         with ScriptedConsole(boot, answer) as console, tempfile.TemporaryDirectory() as folder:
@@ -449,6 +456,151 @@ class RejectedCommandTests(unittest.TestCase):
         self.assertEqual(
             find_rejected_commands(log), [("vrf forwarding RED", "% VRF RED does not exist or does not have a RD.")]
         )
+
+
+class IOSReadbackTests(unittest.TestCase):
+    @staticmethod
+    def console(name, response):
+        def answer(line):
+            if line == "show running-config":
+                return f"{line}\r\n{response()}"
+            return f"{line}\r\n{name}#"
+        return ScriptedConsole(f"\r\n{name}#", answer)
+
+    @staticmethod
+    def running(name, body=""):
+        return f"Building configuration...\r\n\r\nhostname {name}\r\n{body}end\r\n{name}#"
+
+    def push(self, sent, consoles, node_defs=None):
+        node_defs = node_defs or {name: {"device_os": "ios"} for name in consoles}
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()) as output:
+            problems = push_cisco_configs(
+                "LAB", {"nodes": node_defs}, {name: console.node for name, console in consoles.items()},
+                sent, Path(folder), 5, "",
+            )
+        self.output = output.getvalue()
+        return problems
+
+    def test_expansion_reordering_and_defaults_are_not_missing(self):
+        sent = (
+            "hostname R1\nint gi0/0\n ip add 10.0.0.1 255.255.255.0\n description uplink\n"
+            " no shutdown\n speed auto\n duplex auto\n!\nint gi0/1\n sw mo acc\n no ip address\n"
+            "!\nvlan 10\n name LAB\n!\nline con 0\n login\n"
+            "!\nbanner motd ~A note\ninterface GigabitEthernet0/0\n description banner text\n~\nend\n"
+        )
+        shown = (
+            "banner motd ^CReload requested\r\nR1#\r\n"
+            "interface GigabitEthernet0/0\r\n description banner text\r\n^C\r\n"
+            "!\r\ninterface GigabitEthernet0/1\r\n switchport mode access\r\n!\r\n"
+            "interface GigabitEthernet0/0\r\n description uplink\r\n ip address 10.0.0.1 255.255.255.0\r\n"
+        )
+        with self.console("R1", lambda: self.running("R1", shown)) as console:
+            self.assertEqual(self.push({"R1": sent}, {"R1": console}), [])
+        self.assertIn("R1: its settings match what was sent", self.output.splitlines())
+        self.assertEqual(console.typed.count("show running-config"), 1)
+        self.assertEqual(console.typed.count("configure terminal"), 1)
+        self.assertEqual(console.typed.count("write memory"), 1)
+        self.assertLess(console.typed.index("write memory"), console.typed.index("show running-config"))
+
+    def test_missing_line_is_reported_verbatim_once_and_in_its_section(self):
+        line = "  DeSc  remote uplink  "
+        sent = f"hostname R1\nint gi0/0\n description old\n{line}\n!\nint gi0/1\n{line}\nend\n"
+        shown = (
+            "interface GigabitEthernet0/0\r\n!\r\ninterface GigabitEthernet0/1\r\n!\r\n"
+            "interface GigabitEthernet0/2\r\n description remote uplink\r\n"
+        )
+        with self.console("R1", lambda: self.running("R1", shown)) as console:
+            self.assertEqual(self.push({"R1": sent}, {"R1": console}), [
+                f"R1 is missing `{line}`: it is not in its running configuration",
+            ])
+
+    def test_incomplete_running_config_reports_why_without_comparing(self):
+        with self.console("R1", lambda: "Building configuration...\r\nhostname R1\r\nR1#") as console:
+            problems = self.push({"R1": "hostname R1\n"}, {"R1": console})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertRegex(problems[0], r"^R1: its running configuration could not be read\. .*incomplete")
+
+    def test_restart_during_show_is_an_unreadable_device(self):
+        with self.console("R1", lambda: CRASH) as console:
+            problems = self.push({"R1": "hostname R1\n"}, {"R1": console})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("R1: its running configuration could not be read. It crashed or restarted", problems[0])
+
+    def test_read_only_console_never_answers_setup_or_authentication(self):
+        for question in (
+            "Would you like to terminate autoinstall? [yes]: ",
+            "Password:\x1b[0m ",
+        ):
+            with self.subTest(question), ScriptedConsole(f"\r\n{question}", lambda _line: "") as console:
+                with self.assertRaisesRegex(TelnetPushError, "authentication or initial setup"):
+                    asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "R1"))
+                self.assertEqual(console.typed, [])
+
+    def test_read_only_greeting_can_contain_restart_like_banner_text(self):
+        with ScriptedConsole(
+            "\r\nReload requested\r\nR1#",
+            lambda line: f"{line}\r\n" + (self.running("R1") if line == "show running-config" else "R1#"),
+        ) as console:
+            running = asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "R1"))
+        self.assertIn("hostname R1", running)
+        self.assertEqual(console.typed, ["terminal length 0", "show running-config"])
+
+    def test_unindented_no_description_cancels_earlier_description(self):
+        sent = "hostname R1\nint gi0/0\n description old\nspeed auto\nno desc\n"
+        running = "hostname R1\ninterface GigabitEthernet0/0\nend\n"
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+
+    def test_unindented_negotiation_keeps_interface_context(self):
+        sent = "int gi0/0\nnegotiation auto\ndescription uplink\n"
+        running = "interface GigabitEthernet0/0\n description other\nend\n"
+        self.assertEqual(cisco.missing_settings(sent, running), ["description uplink"])
+
+    def test_short_vrf_forwarding_can_clear_a_preceding_address(self):
+        for command in ("ip vrf for BLUE", "vrf for BLUE"):
+            with self.subTest(command):
+                sent = f"int gi0/0\n ip address 10.0.0.1 255.255.255.0\n{command}\n"
+                running = "interface GigabitEthernet0/0\n ip vrf forwarding BLUE\nend\n"
+                self.assertEqual(cisco.missing_settings(sent, running), [])
+
+    def test_faulted_starting_address_is_the_reference(self):
+        sent = "hostname R1\ninterface GigabitEthernet0/0\n ip address 10.0.0.99 255.255.255.0\n"
+        shown = "interface GigabitEthernet0/0\r\n ip address 10.0.0.99 255.255.255.0\r\n"
+        with self.console("R1", lambda: self.running("R1", shown)) as console:
+            self.assertEqual(self.push({"R1": sent}, {"R1": console}), [])
+        self.assertIn("R1: its settings match what was sent", self.output.splitlines())
+
+    def test_readbacks_overlap(self):
+        both_reading = threading.Barrier(2)
+
+        def response(name):
+            try:
+                both_reading.wait(timeout=3)
+            except threading.BrokenBarrierError:
+                return f"\r\n{name}#"
+            return self.running(name)
+
+        with ExitStack() as stack:
+            consoles = {
+                name: stack.enter_context(self.console(name, lambda name=name: response(name)))
+                for name in ("R1", "R2")
+            }
+            self.assertEqual(self.push({name: f"hostname {name}\n" for name in consoles}, consoles), [])
+        self.assertFalse(both_reading.broken)
+        for name, console in consoles.items():
+            self.assertEqual(console.typed.count("show running-config"), 1, name)
+
+    def test_asa_linux_and_opted_out_ios_are_not_read(self):
+        with ExitStack() as stack:
+            node_defs = {
+                "ASA": {"device_os": "asa"}, "PC": {"device_os": "linux"},
+                "R1": {"device_os": "ios", "push_config": False},
+            }
+            consoles = {
+                name: stack.enter_context(self.console(name, lambda: "")) for name in node_defs
+            }
+            self.assertEqual(self.push({name: f"hostname {name}\n" for name in consoles}, consoles, node_defs), [])
+        for console in consoles.values():
+            self.assertNotIn("show running-config", console.typed)
 
 
 def nexus(password=""):
@@ -489,6 +641,7 @@ class NexusTests(unittest.TestCase):
         with ScriptedConsole("", nexus()) as console:
             problems = self.push(console, config)
             typed = [line for line in console.typed if line]
+        self.assertNotIn("show running-config", typed)
         self.assertEqual(typed[:2], ["skip", "admin"])
         self.assertEqual(typed.count("skip"), 1)
         self.assertNotIn("write memory", typed)

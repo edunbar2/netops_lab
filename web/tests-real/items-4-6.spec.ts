@@ -138,9 +138,11 @@ function seeLine(step: SessionStep): RegExp | string {
       .find((each) => each.length > 3);
     if (line) {
       // The example line is a sample of real output: a measured value in it, such as the
-      // `time=3.829 ms` of a ping, is a different number on every run. Match either number.
+      // `time=3.829 ms` of a ping, is a different number on every run, and the columns of a
+      // table such as `show interfaces status` are spaced differently by every device. Match
+      // any number, and any run of spaces.
       const escaped = line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(escaped.replace(/\d+\\\.\d+/g, '\\d+(?:\\.\\d+)?'));
+      return new RegExp(escaped.replace(/\s+/g, '\\s+').replace(/\d+\\\.\d+/g, '\\d+(?:\\.\\d+)?'));
     }
   }
   const command = step.command_groups.flatMap((group) => group.commands).pop();

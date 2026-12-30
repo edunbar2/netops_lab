@@ -106,3 +106,63 @@ export async function lab(page: Page, id: string): Promise<Lab> {
   }
   return (await answer.json()) as Lab;
 }
+
+type ConsoleChunk = { seq: number; device: string; bytes: Buffer };
+type ConsoleWatch = { counter: number; chunks: ConsoleChunk[] };
+
+const consoleWatches = new WeakMap<Page, ConsoleWatch>();
+
+/**
+ * Record what each device's console WebSocket receives, from the first navigation on.
+ * The console keeps one socket per page load (and a fresh one after a reload), so every socket
+ * for a device is merged into one stream. Call once per test before the page navigates.
+ */
+export function watchConsoles(page: Page): void {
+  if (consoleWatches.has(page)) return;
+  const watch: ConsoleWatch = { counter: 0, chunks: [] };
+  consoleWatches.set(page, watch);
+  page.on('websocket', (socket) => {
+    const path = new URL(socket.url()).pathname;
+    const marker = '/consoles/';
+    const at = path.lastIndexOf(marker);
+    if (at < 0) return;
+    const device = decodeURIComponent(path.slice(at + marker.length).replace(/\/.*$/, ''));
+    if (!device) return;
+    socket.on('framereceived', ({ payload }) => {
+      // Binary frames are the console's raw terminal output; text frames are JSON error notices.
+      if (typeof payload === 'string') return;
+      watch.counter += 1;
+      watch.chunks.push({ seq: watch.counter, device, bytes: Buffer.from(payload) });
+    });
+  });
+}
+
+function consoleWatch(page: Page): ConsoleWatch {
+  const watch = consoleWatches.get(page);
+  if (!watch) throw new Error('watchConsoles(page) must be called before the page navigates.');
+  return watch;
+}
+
+/** A monotonic mark; consoleText(device, mark) then reads only what arrived after it. */
+export function consoleMark(page: Page): number {
+  return consoleWatch(page).counter;
+}
+
+/** One device console's received bytes as plain text, optionally only after a mark. */
+export function consoleText(page: Page, device: string, since = 0): string {
+  const chunks = consoleWatch(page).chunks.filter((chunk) => chunk.device === device && chunk.seq > since);
+  if (!chunks.length) return '';
+  return plainText(Buffer.concat(chunks.map((chunk) => chunk.bytes)).toString('utf8'));
+}
+
+/** Strip escape sequences and control characters; call `\r\n` and lone `\r` newlines. */
+function plainText(raw: string): string {
+  return raw
+    .replace(/\u001b\][^\u0007\u001b\u009c]*(?:\u0007|\u001b\\|\u009c|$)/g, '')
+    .replace(/\u001b[PX^_][^\u001b]*(?:\u001b\\|$)/g, '')
+    .replace(/(?:\u001b\[|\u009b)[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/\u001b[ -/]*[0-~]/g, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, '');
+}

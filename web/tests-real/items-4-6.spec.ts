@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { names } from './helpers';
+import { consoleMark, consoleText, names, watchConsoles } from './helpers';
 
 /**
  * Issue #259, items 4-6, against the real GNS3 server. Each test starts its own lab and
@@ -15,7 +15,8 @@ import { names } from './helpers';
 const CATALOG = join(import.meta.dirname, '..', '..', 'catalogs');
 
 /** Finish (remove) every session the site still has, so each test starts with no lab open. */
-test.beforeEach(async ({ request, baseURL }) => {
+test.beforeEach(async ({ request, baseURL, page }) => {
+  watchConsoles(page);
   for (const { id } of await (await request.get('/api/sessions')).json()) {
     const answer = await request.post(`/api/sessions/${id}/discard`, {
       headers: { origin: baseURL ?? '' }
@@ -193,31 +194,35 @@ const terminalPrompt = /^(?:[\w.-]+(?:\([^()]*\))?[>#]|(?:\[[^\]]+\]|[\w.@:~/+-]
 // iputils and BusyBox use these forms; a portable `host` can also resolve to VPCS.
 const linuxPing = /(?:^PING .*\b(?:bytes of data|data bytes)\b|\bbytes from .*\bicmp_seq[= ])/m;
 
-async function terminalDone(page: Page, before: string, commands: string[], confirm: boolean, mayPing: boolean) {
+async function terminalDone(
+  page: Page,
+  device: string,
+  since: number,
+  commands: string[],
+  confirm: boolean,
+  mayPing: boolean
+) {
   // Require the final command's echo, not the prompt from before the click or between commands.
-  // Match its tail without spaces so a long echo that wraps in xterm still counts.
+  // Match its tail without spaces so a long echo that wraps still counts.
   const lastCommand = commands.at(-1)!;
   const echo = lastCommand.replace(/\s/g, '').slice(-28);
-  const history = before.split('\n').slice(0, -1);
-  let sawEcho = false;
+  let pingRunning = false;
   const waitFor = async (end: RegExp, allowPing = false) => {
-    let pingRunning = false;
     await expect.poll(async () => {
-      const text = await terminalText(page);
-      if (text === before) return '';
-      const rows = text.split('\n');
-      const last = rows.pop() ?? '';
-      let overlap = Math.min(history.length, rows.length);
-      while (overlap && !history.slice(-overlap).every((line, index) => line === rows[index])) overlap--;
-      // A single command may fill the screen and push its entire echo out of view.
-      const scrolledPastEcho = commands.length === 1 && history.length > 0 && !overlap && rows.length >= history.length;
-      const fresh = rows.slice(overlap);
-      sawEcho ||= fresh.join('').replace(/\s/g, '').includes(echo);
-      if (!scrolledPastEcho && !sawEcho) return '';
-      pingRunning = allowPing && !end.test(last) && linuxPing.test([...fresh, last].join('\n'));
+      const text = consoleText(page, device, since);
+      const last = text.trimEnd().split('\n').at(-1)?.trim() ?? '';
+      if (!text.replace(/\s/g, '').includes(echo)) {
+        return `no echo of "${lastCommand}" yet; last 400 chars received: ${text.slice(-400)}`;
+      }
+      pingRunning = allowPing && !end.test(last) && linuxPing.test(text);
       return pingRunning ? 'Linux ping running' : last;
     }, { timeout: 180_000, message: `Console after ${lastCommand}` })
-      .toMatch(allowPing ? new RegExp(`${end.source}|^Linux ping running$`) : end);
+      .toMatch(allowPing ? new RegExp(`${end.source}|^Linux ping running$`) : end)
+      .catch((error) => {
+        const received = consoleText(page, device, since).slice(-400);
+        if (error instanceof Error) error.message += `\nLast 400 chars received on ${device} console:\n${received}`;
+        throw error;
+      });
     return pingRunning;
   };
   if (confirm) {
@@ -314,10 +319,10 @@ async function sendStep(page: Page, step: SessionStep, session: SessionView, gue
         await asaPrompt(page, asaCommandPrompt, false, before);
       }
     } else {
-      const before = await terminalText(page);
+      const mark = consoleMark(page);
       await send.click();
       await expect(tab).toHaveAttribute('aria-pressed', 'true');
-      if (await terminalDone(page, before, commands,
+      if (await terminalDone(page, device, mark, commands,
         /^clear counters\b/i.test(lastCommand) && /press Enter/i.test(step.instructions),
         pingsLeftRunning(lastCommand, target, guests))) runningPings.add(device);
     }

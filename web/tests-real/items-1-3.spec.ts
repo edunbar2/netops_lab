@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { lab, names } from './helpers';
+import { consoleMark, consoleText, lab, names, watchConsoles } from './helpers';
 
 /**
  * Issue #259, items 1-3, against the real GNS3 server. Each test starts its own lab and
@@ -20,7 +20,8 @@ function plain(text: string): string {
 }
 
 /** Finish (remove) every session the site still has, so each test starts with no lab open. */
-test.beforeEach(async ({ request, baseURL }) => {
+test.beforeEach(async ({ request, baseURL, page }) => {
+  watchConsoles(page);
   for (const { id } of await (await request.get('/api/sessions')).json()) {
     const answer = await request.post(`/api/sessions/${id}/discard`, {
       headers: { origin: baseURL ?? '' }
@@ -299,9 +300,12 @@ test('2: ccna_na_access_vlan_wrong Guided — check, hints, checkpoint, steps, f
   const verifyCommand =
     catalog.answer_key?.verification?.find((each) => each.includes(` ${port} `)) ??
     `show interfaces ${port} switchport`;
+  const mark = consoleMark(page);
   await type(page, `${verifyCommand}\r`);
-  await expect(screenOf(page)).toContainText(`Access Mode VLAN: ${currentVlan}`, { timeout: 60_000 });
-  await expect(screenOf(page)).not.toContainText(`Access Mode VLAN: ${breakVlan}`);
+  await expect
+    .poll(async () => consoleText(page, device, mark), { timeout: 60_000, message: `${device} console after ${verifyCommand}` })
+    .toContain(`Access Mode VLAN: ${currentVlan}`);
+  expect(consoleText(page, device, mark)).not.toContain(`Access Mode VLAN: ${breakVlan}`);
 
   // Do the steps, sending each step's own commands and waiting for what it promises.
   for (const [index, step] of started.steps.entries()) {

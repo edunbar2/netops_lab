@@ -218,10 +218,10 @@ class WorkChecks:
     # ---------- Asking devices ----------
 
     def _kind(self, topology: Dict[str, Any], device: str) -> str:
-        """Return "cisco" or "computer", or nothing for a device that can't be asked yet."""
+        """Return "cisco", "nxos", "computer", or nothing for a device that can't be asked yet."""
         node = topology["nodes"][device]
         if should_push_node(node):
-            return "" if node.get("device_os") == "nxos" else "cisco"
+            return "nxos" if node.get("device_os") == "nxos" else "cisco"
         return "computer" if endpoint_push_driver(node, self.host_type) == "linux-shell" else ""
 
     async def ask(self, session: Dict[str, Any], device: str, command: str) -> str:
@@ -238,7 +238,7 @@ class WorkChecks:
             raise ConsoleBusy(str(exc)) from exc
         except (OSError, asyncio.TimeoutError, requests.RequestException) as exc:
             raise ConsoleBusy(f"The console of {device} can’t be reached. Try again in a moment.") from exc
-        return await console.ask(command, device, kind == "cisco")
+        return await console.ask(command, device, kind)
 
     async def _read_settings(self, session: Dict[str, Any], devices: List[str]) -> Tuple[Dict[str, str], List[str]]:
         """Read the settings of several devices at once. For each one that can't be asked, say why."""
@@ -248,7 +248,7 @@ class WorkChecks:
 
         async def read(device: str) -> str:
             kind = self._kind(topology, device)
-            commands = ["show running-config"] if kind == "cisco" else ["ip addr show", "ip route"]
+            commands = ["show running-config"] if kind in ("cisco", "nxos") else ["ip addr show", "ip route"]
             try:
                 return "\n".join([await self.ask(session, device, command) for command in commands])
             except ConsoleBusy as exc:

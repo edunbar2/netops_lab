@@ -30,6 +30,12 @@ On R1:
 show flow record IPV4-FLOW
 ```
 
+### How it works
+
+- `match` lines are **key fields**: together they define what counts as one unique flow (conversation).
+- `collect` lines are **non-key fields**: extra values tracked for each flow, here byte and packet counts.
+- `long` asks for 64-bit counters instead of 32-bit counters so busy links don’t wrap around as quickly.
+
 ### Commands to enter
 
 The match lines decide what makes one flow different from another. The collect lines say what to count.
@@ -55,7 +61,7 @@ The record lists five key fields and two counters.
 
 ## Create the exporter
 
-Set the destination, source interface and UDP port.
+Set the destination, source interface and UDP port. Using `Ethernet0/2` as the source sends export packets from `10.70.100.1`, the interface facing `COLLECTOR`.
 
 On R1:
 
@@ -94,7 +100,7 @@ show flow monitor IPV4-MON
 
 ### Commands to enter
 
-The monitor is the cache that joins the record and the exporter.
+The monitor joins the record and the exporter and holds the flow cache.
 
 On R1:
 
@@ -141,7 +147,7 @@ Both interfaces show the monitor in the input direction.
 
 ## Generate and read flows
 
-Ping COLLECTOR from APP_HOST again, then read the cache within 15 seconds. After that the flows expire and the cache is empty.
+Ping COLLECTOR from APP_HOST again, then read the cache within 15 seconds. That is the default inactive timeout for a Flexible NetFlow cache; after that, idle flows expire and leave the cache.
 
 On APP_HOST:
 
@@ -155,13 +161,17 @@ On R1:
 show flow monitor IPV4-MON cache
 ```
 
+### How it works
+
+ICMP (`ping`) does not use TCP or UDP ports, so protocol appears as `1` and IOS encodes ICMP type/code information in the port fields rather than leaving them blank.
+
 ### What you should see
 
-Both directions of the ping are in the cache.
+Both directions of the ping (`10.70.20.100` to `10.70.100.50` and the reverse) are in the cache.
 
 ## Check the export
 
-Wait for the flows to expire, then check the exporter statistics.
+Wait for the flows to expire (about 15 seconds), then check the exporter statistics. R1 exports flows over UDP, so it sends packets even though `COLLECTOR` is not running a NetFlow listener in this lab.
 
 On R1:
 
@@ -171,4 +181,4 @@ show flow exporter COLLECTOR statistics
 
 ### What you should see
 
-The exporter counts sent packets.
+The exporter counts `Successfully sent:` packets above zero with no errors.

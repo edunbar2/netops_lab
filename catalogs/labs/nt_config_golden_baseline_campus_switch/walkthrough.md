@@ -14,7 +14,7 @@ show ip ssh
 
 ### What you should see
 
-You have a list of the missing items.
+Look for what is missing: no `Vlan99` management address in `show ip interface brief`, SSH disabled in `show ip ssh`, and no `netops` user, `ip default-gateway`, `logging`, `ntp`, or PortFast/BPDU Guard settings in `show running-config`. Notice that `ip domain name lab.local` is already configured, which SSH will need in a later step.
 
 ## Add the local administrator
 
@@ -28,7 +28,7 @@ show running-config | include username
 
 ### Commands to enter
 
-A secret is stored as a hash. The password here is for this lab only.
+A secret is stored as a hash. `service password-encryption` obscures any plain-text passwords elsewhere in the configuration using weak reversible encryption, without changing `secret`. The password here is for this lab only.
 
 On ACCESS1:
 
@@ -77,7 +77,7 @@ Vlan99 is up/up and the ping works.
 
 ## Allow only SSH
 
-Generate the key, set SSH version 2, limit the VTY lines to SSH with a 10 minute timeout, and turn off the HTTP server.
+Generate the key, set SSH version 2, limit the VTY lines to SSH with a 10 minute idle timeout (`exec-timeout 10 0`), and turn off the HTTP server. `ACCESS1` already has `ip domain name lab.local` set, so key generation works straight away.
 
 On ACCESS1:
 
@@ -117,7 +117,7 @@ SSH version 2 is enabled and the VTY lines accept only SSH.
 
 ## Protect the host ports
 
-Add PortFast and BPDU Guard to the three host ports. The port to PHONE is a trunk, so it needs `spanning-tree portfast trunk` instead of `spanning-tree portfast`.
+Add PortFast and BPDU Guard to the three host ports: `Gi0/2` goes to `USER_PC`, `Gi0/3` to `DHCP_SERVER`, and `Gi1/0` to `PHONE`. Because the port to `PHONE` is a trunk, it needs `spanning-tree portfast trunk` instead of `spanning-tree portfast`.
 
 On ACCESS1:
 
@@ -148,11 +148,11 @@ end
 
 ### What you should see
 
-All three ports have both settings.
+`show running-config | section interface` shows both settings on all three ports (`portfast trunk` on `Gi1/0`). `show spanning-tree summary` summarizes PortFast/BPDU Guard on the switch.
 
 ## Configure logging and NTP
 
-Set the log host, the buffer and the NTP server, with Vlan99 as the source.
+Set the log host, the buffer (`64000` bytes at severity `informational` and higher, rather than the default `debugging`), and the NTP server, with `Vlan99` as the source so logs and NTP packets always use `10.130.99.2`. In this lab `DHCP_SERVER` (`10.130.99.50`) also acts as the NTP server, and does not run a syslog receiver, so you verify the logging settings on `ACCESS1`.
 
 On ACCESS1:
 
@@ -182,7 +182,7 @@ The log host and NTP server are listed. After about 15 minutes, an asterisk in f
 
 ## Test SSH from the network
 
-From DHCP_SERVER, open port 22 on 10.130.99.2.
+From `DHCP_SERVER` (which is a Cisco IOS router in this lab), open TCP port 22 on `10.130.99.2`. Using `telnet` with a port number tests whether SSH is listening without logging in.
 
 On DHCP_SERVER:
 
@@ -216,4 +216,4 @@ show logging
 
 ### What you should see
 
-Port 23 is refused.
+Port 23 is refused. Save the `ACCESS1` outputs to a text file on your computer to confirm the completed baseline (`Vlan99` up/up, SSH version 2 enabled, PortFast/BPDU Guard on all three host ports, and logging pointed at `10.130.99.50`).

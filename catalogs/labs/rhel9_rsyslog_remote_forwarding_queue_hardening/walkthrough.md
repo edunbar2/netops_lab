@@ -2,7 +2,7 @@
 
 ## Start the collector
 
-On COLLECTOR, start a TCP listener on port 514 that writes to a file. With `-e`, it hands each connection to a small command, so it keeps listening when a connection ends.
+On COLLECTOR, start a TCP listener on port 514 that writes to a file. `-l` listens, `-k` keeps listening after each connection closes, `-p 514` picks port 514, `-e` hands each connection to a small command, and `&` runs it in the background so your prompt returns (press Enter if job text covers it). `netstat -ltn` lists listening (`-l`) TCP (`-t`) ports by number (`-n`).
 
 On COLLECTOR:
 
@@ -17,7 +17,7 @@ COLLECTOR listens on port 514.
 
 ## Record the starting state
 
-Send a test message and check where it goes.
+Send a test syslog message (`-p local0.notice` sets facility `local0` and severity `notice`) and check where it goes.
 
 On RHEL9_SRV:
 
@@ -46,6 +46,15 @@ On RHEL9_SRV:
 cat /etc/rsyslog.d/50-lab-forward.conf
 ```
 
+### How it works
+
+- `local0.notice;authpriv.warning` selects `local0` messages at `notice` or higher severity, and `authpriv` messages at `warning` or higher.
+- `action(type="omfwd" ...)` uses rsyslog’s forwarding module to send over TCP to `10.150.50.50:514`.
+- `queue.type="LinkedList"` paired with `queue.filename="lab_forward"` creates a disk-assisted queue: messages stay in memory first, and overflow or shutdown backlogs spill to files starting with `lab_forward` in `/var/lib/rsyslog`.
+- `queue.maxDiskSpace="100m"` caps disk use at 100 MB, and `queue.saveOnShutdown="on"` saves queued messages when `rsyslog` stops.
+- `action.resumeRetryCount="-1"` retries forever, every `10` seconds (`action.resumeInterval="10"`).
+- `sudo tee ... >/dev/null <<'EOF'` writes the block into a root-owned file (shell `>` redirection does not inherit `sudo`).
+
 ### Commands to enter
 
 The queue holds messages while the collector is away, and the retry count of -1 means that rsyslog never gives up.
@@ -66,7 +75,7 @@ The file contains one action with all of the required settings.
 
 ## Check the syntax and restart
 
-Never restart rsyslog with an unchecked file.
+Never restart rsyslog with an unchecked file. `-N1` checks the syntax without restarting the running service.
 
 On RHEL9_SRV:
 
@@ -84,11 +93,11 @@ tail -n 5 /tmp/lab-syslog.log
 
 ### What you should see
 
-The check is clean and the message arrives on COLLECTOR.
+The check is clean and `forwarding-works` arrives on `COLLECTOR`.
 
 ## Simulate an outage
 
-Stop the listener on COLLECTOR and send ten numbered messages from the server. The first one or two can be lost, because plain TCP syslog notices a closed connection only on a later write.
+Stop the listener on COLLECTOR (`%1` means background job 1 from this same console session; if it says there is no such job, check `jobs` or use `pkill nc`) and send ten numbered messages from the server. The first one or two can be lost, because plain TCP syslog notices a closed connection only on a later write.
 
 On COLLECTOR:
 

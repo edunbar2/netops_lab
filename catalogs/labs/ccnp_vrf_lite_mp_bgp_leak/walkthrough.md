@@ -2,7 +2,7 @@
 
 ## Record the starting table
 
-All four branch networks are in the global table. Save the output, and note each interface address because the next steps remove them.
+All four branch networks are in the global table. Save the output, and note the IP addresses of `Ethernet0/1`, `Loopback10`, `Loopback11`, and `Loopback12` because the next steps remove them. (`Ethernet0/0` and `Loopback0` stay in the global table.)
 
 On R4_BRANCH:
 
@@ -13,7 +13,7 @@ show ip interface brief
 
 ### What you should see
 
-You have the four addresses written down.
+You have the four interface addresses written down (`10.140.200.1`, `10.140.201.1`, `10.140.202.1`, and `10.140.203.1`, all `/24`).
 
 ## Create the VRFs
 
@@ -54,7 +54,7 @@ Both VRFs are listed with the right RD.
 
 ## Move the interfaces
 
-Assign each interface to its VRF. IOS removes the IP address when you do this, so enter it again.
+Assign each interface to its VRF. IOS removes the IP address when you do this (printing a notice that IPv4 was disabled), so enter it again.
 
 On R4_BRANCH:
 
@@ -89,7 +89,7 @@ end
 
 ### What you should see
 
-Each VRF shows its two connected networks and nothing else.
+`show vrf` lists `Ethernet0/1` and `Loopback10` under `RED`, and `Loopback11` and `Loopback12` under `BLUE`. Each VRF routing table shows its two connected networks and nothing else.
 
 ## Enable MP-BGP
 
@@ -100,6 +100,10 @@ On R4_BRANCH:
 ```
 show bgp vpnv4 unicast all
 ```
+
+### How it works
+
+`bgp router-id 10.140.4.4` sets a predictable router ID matching `Loopback0`. Redistributing connected routes under each VRF’s address family puts them into the VPNv4 table with their RD and export route target. (Route distinguishers and route targets are explained in the lesson “Sharing routes between VRFs”.)
 
 ### Commands to enter
 
@@ -136,6 +140,11 @@ show bgp vpnv4 unicast vrf RED 10.140.200.0
 show bgp vpnv4 unicast vrf BLUE 10.140.202.0
 ```
 
+### How it works
+
+- `additive` adds the leak route target (`65010:98` for `RED`’s shared route, `65010:99` for `BLUE`’s) alongside the VRF’s own route target instead of replacing it.
+- The empty `permit 20` statement keeps the private prefixes exporting with their normal route target; without it, the route map’s implicit deny would block them.
+
 ### Commands to enter
 
 Only the approved prefix gets the extra tag. The empty permit lets the other routes keep their normal tag.
@@ -169,7 +178,7 @@ end
 
 ### What you should see
 
-Only the two approved prefixes carry the extra route target.
+`10.140.200.0/24` carries both `65010:10` and `65010:98`, and `10.140.202.0/24` carries both `65010:20` and `65010:99`. The private prefixes keep only their own route target.
 
 ## Import the leak
 
@@ -203,11 +212,11 @@ end
 
 ### What you should see
 
-Each VRF gains exactly one BGP route.
+Each VRF gains exactly one BGP (`B`) route: `RED` learns `10.140.202.0/24`, and `BLUE` learns `10.140.200.0/24`.
 
 ## Check the isolation
 
-Look for the private prefixes in the other VRF, then try the approved path from RED.
+Look for the private prefixes in the other VRF, then try the approved path from RED. `source Ethernet0/1` uses `10.140.200.1`, which is the prefix leaked into BLUE; if you pinged from `Loopback10` (`10.140.201.1`), BLUE would have no route back.
 
 On R4_BRANCH:
 
@@ -219,4 +228,4 @@ ping vrf RED 10.140.202.1 source Ethernet0/1
 
 ### What you should see
 
-The private prefixes are not in the other table.
+Neither private prefix is in the other VRF’s table, and the ping from `Ethernet0/1` to `10.140.202.1` succeeds.

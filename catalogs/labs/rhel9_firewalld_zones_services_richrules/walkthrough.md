@@ -2,7 +2,7 @@
 
 ## Record the starting policy
 
-Find the active zone and its services. Then test ports 22 and 80 from CLIENT and COLLECTOR. A web server already runs on port 80.
+Find the active zone and its services (`--list-all` with no `--zone=` shows the default zone, `public`). Then test ports 22 and 80 from `CLIENT` and `COLLECTOR` using `nc` (`-v` verbose, `-z` test the port without sending data, `-w 3` wait at most 3 seconds). A web server already runs on port 80.
 
 On RHEL9_SRV:
 
@@ -49,7 +49,7 @@ labservers is in the list.
 
 ## Allow HTTP
 
-Add the http service to the permanent configuration of labservers.
+Add the `http` service to the permanent configuration of `labservers`. Pass `--permanent` to `--list-services` too because you haven’t reloaded yet.
 
 On RHEL9_SRV:
 
@@ -73,7 +73,7 @@ Only http is listed.
 
 ## Add the rich rules
 
-Add an accept rule for SSH from 10.150.50.100 and a reject rule for HTTP from 10.150.50.50. Firewalld checks reject rules before allow rules of the same priority.
+Add an accept rule for SSH from `10.150.50.100/32` (`CLIENT`) and a reject rule for HTTP from `10.150.50.50/32` (`COLLECTOR`). `/32` matches that single IP address. At the same priority (the default `0`), `firewalld` evaluates `reject` rules before `accept` rules and zone services, so the reject rule overrides the `http` service for `COLLECTOR` alone.
 
 On RHEL9_SRV:
 
@@ -98,7 +98,7 @@ Both rules are listed with the right source and service.
 
 ## Move the connection
 
-Reload firewalld, then set the zone on the NetworkManager profile and bring it up. NetworkManager owns the interface, so set the zone there. Work on the console, not over SSH.
+Reload `firewalld` so the `labservers` zone and its rules are active, then set the zone on the NetworkManager profile (`LAB-RHEL9_SRV`) and bring it up. NetworkManager owns the interface, so set the zone there (`nmcli -f connection.zone` prints only that field). Work on the console, not over SSH, because restarting the connection or switching the zone can cut off your SSH session.
 
 On RHEL9_SRV:
 
@@ -140,7 +140,7 @@ CLIENT reaches both ports and COLLECTOR reaches neither.
 
 ## Compare runtime and permanent settings
 
-Reload once more and compare the two outputs.
+Reload once more and compare the runtime and permanent outputs to confirm the policy comes from disk and nothing depended on a runtime-only change.
 
 On RHEL9_SRV:
 

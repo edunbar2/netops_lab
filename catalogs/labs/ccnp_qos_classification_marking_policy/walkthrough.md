@@ -2,7 +2,7 @@
 
 ## Check the test traffic
 
-DIST1 already sends one probe for each traffic type. Probe 102 shows “Socket connect error”, because nothing listens on TCP 443. That is expected and you don’t have to fix it, because its packets still leave the interface.
+DIST1 already sends one probe to WAN1 (`10.100.12.2`) every 30 seconds for each traffic type: `101` for voice (UDP 16384), `102` for critical data (TCP 443), and `103` for default traffic (ICMP). Probe 102 shows “Socket connect error”, because nothing listens on TCP 443. That is expected and you don’t have to fix it, because its packets still leave the interface.
 
 On DIST1:
 
@@ -54,6 +54,10 @@ On DIST1:
 show class-map
 ```
 
+### How it works
+
+`match-any` tells the class to match a packet if it fits any condition listed inside the class. (Here each class has one `match` line, referencing an extended access list by name.)
+
 ### Commands to enter
 
 A policy works with classes, not with access lists.
@@ -82,6 +86,13 @@ On DIST1:
 ```
 show policy-map
 ```
+
+### How it works
+
+- The policy evaluates classes from top to bottom. `class-default` is built in and catches everything the earlier classes did not match.
+- `priority percent 20` puts voice in a low-latency queue capped at 20% of the link so it cannot starve other traffic during congestion.
+- `bandwidth percent 30` guarantees 30% of the link to `CRITICAL-DATA`, and `fair-queue` divides leftover bandwidth fairly among flows in `class-default`.
+- `set dscp default` sets DSCP `0` (best effort), and `af31` marks important data as Assured Forwarding 31.
 
 ### Commands to enter
 
@@ -137,7 +148,7 @@ The interface shows WAN-EDGE-OUT as its output policy.
 
 ## Verify the counters
 
-Clear the counters, wait about a minute for the probes, and check each class. The router asks you to confirm the first command, so press Enter on DIST1 before you send the second.
+Clear the counters, confirm the prompt, wait about a minute so all three 30-second probes run again, and then check each class. The router asks you to confirm the first command, so press Enter on DIST1 before you send the second.
 
 On DIST1:
 
@@ -153,4 +164,4 @@ show policy-map interface Ethernet0/0
 
 ### What you should see
 
-All three classes count packets and marking is shown for each.
+All three classes (`VOICE`, `CRITICAL-DATA`, and `class-default`) count packets above zero, and DSCP marking (`ef`, `af31`, and `default`) is shown for each.

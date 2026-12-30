@@ -263,8 +263,6 @@ test('2: ccna_na_access_vlan_wrong Guided — check, hints, checkpoint, steps, f
   // The dialog opens on whichever device the page has in hand, so pick the faulty one.
   await dialog.getByRole('combobox').selectOption(device);
   await expect(dialog.getByRole('combobox')).toHaveValue(device);
-  await dialog.getByRole('combobox').selectOption(device);
-  await expect(dialog.getByRole('combobox')).toHaveValue(device);
   await dialog.getByRole('textbox').fill('Broken as it started');
   await dialog.getByRole('button', { name: `Save ${device}` }).click();
   await expect(dialog.getByRole('status')).toHaveText(`Saved ${device}.`, { timeout: 60_000 });
@@ -281,6 +279,7 @@ test('2: ccna_na_access_vlan_wrong Guided — check, hints, checkpoint, steps, f
   await page.reload();
   await page.getByRole('button', { name: `Open the ${device} console` }).click();
   await page.getByRole('button', { name: 'Checkpoints' }).click();
+  await dialog.getByRole('combobox').selectOption(device);
   await dialog.getByRole('button', { name: 'Put back' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: `Setting up ${device} again` })).toBeVisible();

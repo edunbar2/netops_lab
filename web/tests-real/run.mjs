@@ -15,7 +15,9 @@
 //     as passed, failed (with the message) or not run. A spec whose title starts with `N:`
 //     belongs to item N.
 //
-// Exit codes: 0 everything passed, 1 a check failed, 2 the run could not start or finish.
+// Exit codes: 0 every item passed or was not run, 1 a check failed, 2 the run could not start
+// or finish. A `not run` item (its spec skipped itself at run time, or it has no spec) is not
+// a failure; a run in which no item ran at all exits 2.
 //
 // The server's address never appears in anything this prints or writes: it is read from the
 // environment only and replaced with <server>.
@@ -300,7 +302,11 @@ function checkOf(spec) {
   let outcome = tests.length === 0 ? 'skipped' : 'passed';
   let message = '';
   let seconds = 0;
+  let skipped = '';
   for (const test of tests) {
+    for (const annotation of test.annotations ?? []) {
+      if (annotation?.type === 'skip' && annotation.description) skipped = String(annotation.description);
+    }
     for (const result of test.results ?? []) {
       seconds += (result.duration ?? 0) / 1000;
       if (result.error?.message) message = result.error.message;
@@ -312,7 +318,9 @@ function checkOf(spec) {
     title: String(spec.title ?? ''),
     outcome,
     seconds: Math.round(seconds * 10) / 10,
-    message: tidy(message)
+    message: tidy(message),
+    // Why a spec skipped itself at run time, when it said why (test.skip(why) or test.skip(true, why)).
+    skipped: hide(skipped)
   };
 }
 
@@ -351,7 +359,7 @@ function readItems(report) {
       item.message = failed.map((one) => `${one.title}\n${one.message}`).join('\n\n');
     } else if (skipped.length === checks.length) {
       item.result = 'not run';
-      item.message = 'every check was skipped';
+      item.message = skipped.map((one) => one.skipped).filter(Boolean).join('; ') || 'every check was skipped';
     } else if (skipped.length > 0) {
       item.result = 'failed';
       item.message = `${skipped.length} of ${checks.length} checks were skipped: ${skipped
@@ -563,11 +571,14 @@ async function main() {
     } else if (none) {
       trouble(`No item ran: no spec title started with 1: to ${ITEMS}: (see ${REPORT}).`);
       code = CANNOT_RUN;
-    } else if (pwCode !== 0 && items.every((each) => each.result === 'passed')) {
-      trouble(`Playwright exited ${pwCode} although every item passed: a spec may have failed to load.`);
+    } else if (pwCode !== 0 && items.every((each) => each.result !== 'failed')) {
+      trouble(`Playwright exited ${pwCode} although no item failed: a spec may have failed to load.`);
       code = FAILED;
     } else {
-      code = items.every((each) => each.result === 'passed') ? PASSED : FAILED;
+      // `not run` is not a failure: an item whose spec skips itself at run time (there is no lab
+      // for it any more), or has no spec at all, leaves the run at 0 as long as no item failed.
+      // A run in which no item ran at all was already sent to CANNOT_RUN above.
+      code = items.every((each) => each.result === 'passed' || each.result === 'not run') ? PASSED : FAILED;
     }
 
     const commit = commitOf();

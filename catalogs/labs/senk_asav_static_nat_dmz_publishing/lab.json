@@ -105,5 +105,8 @@
   ],
   "learner": {
     "title": "Publish a DMZ web server with ASAv static NAT"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

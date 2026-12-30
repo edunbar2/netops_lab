@@ -90,5 +90,8 @@
   "learner": {
     "title": "“We blocked that traffic, but it still gets through”",
     "topic": "Extended ACLs"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

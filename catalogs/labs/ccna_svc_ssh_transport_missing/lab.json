@@ -88,5 +88,8 @@
   "learner": {
     "title": "“I can’t log in to the router over SSH”",
     "topic": "SSH"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

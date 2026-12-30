@@ -91,5 +91,8 @@
   "learner": {
     "title": "“I can reach the router, but not the internet”",
     "topic": "NAT"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

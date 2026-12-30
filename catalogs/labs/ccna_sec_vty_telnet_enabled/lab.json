@@ -88,5 +88,8 @@
   "learner": {
     "title": "Make remote access encrypted only",
     "topic": "VTY access"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

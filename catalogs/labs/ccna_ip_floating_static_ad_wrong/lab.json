@@ -89,5 +89,8 @@
     "lesson": "how-routers-pick-a-route",
     "title": "“Why does our traffic use the slow backup link?”",
     "topic": "Floating routes"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

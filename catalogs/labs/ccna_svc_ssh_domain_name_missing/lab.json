@@ -90,5 +90,8 @@
   "learner": {
     "title": "“The router won’t let me turn on SSH”",
     "topic": "SSH"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

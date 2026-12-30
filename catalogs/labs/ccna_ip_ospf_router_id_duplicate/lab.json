@@ -15,7 +15,7 @@
     {
       "device": "R3",
       "fault": "R3 uses the same OSPF router ID as R2.",
-      "fix": "Give R3 a router ID that no other router has, such as 3.3.3.3. This IOS version uses it right away."
+      "fix": "Give R3 a router ID that no other router has, such as 3.3.3.3. R3 has no neighbors yet, so it uses the new ID right away."
     }
   ],
   "verification": [
@@ -27,7 +27,7 @@
   "hints": [
     "The cables and addresses are fine. Look at how the routers identify themselves to each other.",
     "Run “show ip ospf neighbor” on R2 to see which neighbor is missing. Then run “show ip ospf” on every router and write down the ID in the first line.",
-    "Every OSPF router needs an ID that no other router has. Routers ignore a neighbor that seems to have their own ID. On R3, a new ID counts right away. Some other routers only use it after “clear ip ospf process”."
+    "Every OSPF router needs an ID that no other router has. Routers ignore a neighbor that seems to have their own ID. R3 has no neighbors yet, so a new ID counts right away. A router that already has neighbors only uses it after “clear ip ospf process” or a reload."
   ],
   "expected_results": [
     "Every router has its own OSPF router ID.",
@@ -36,7 +36,7 @@
   ],
   "answer_key": {
     "root_cause": "R3 uses the same OSPF router ID as R2.",
-    "fix_summary": "Give R3 a router ID that no other router has, such as 3.3.3.3. This IOS version uses it right away.",
+    "fix_summary": "Give R3 a router ID that no other router has, such as 3.3.3.3. R3 has no neighbors yet, so it uses the new ID right away.",
     "verification": [
       "show ip ospf",
       "show ip ospf neighbor",
@@ -90,5 +90,8 @@
   "learner": {
     "title": "“Nobody can reach the branch office”",
     "topic": "OSPF"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

@@ -88,5 +88,8 @@
   "learner": {
     "title": "“We had an outage, but the log server missed it”",
     "topic": "Syslog"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

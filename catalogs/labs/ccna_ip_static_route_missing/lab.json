@@ -90,5 +90,8 @@
     "lesson": "how-routers-pick-a-route",
     "title": "“We can’t reach the other office”",
     "topic": "Static routes"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

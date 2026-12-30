@@ -4,7 +4,7 @@
     python tools/content_report.py              counts for each track
     python tools/content_report.py --all        also every lab and lesson with what it lacks
 
-The points come from "A lab is done when" in docs/ROADMAP.md. A lab counts as checked when it has a
+The points come from "A lab is done when" and the 0.5.2 section of docs/ROADMAP.md. A lab counts as checked when it has a
 checks.json, or questions.md for a lab with nothing to configure. The two walkthrough reviews are read
 from lab.json, and count only when both names are there:
 
@@ -39,6 +39,16 @@ TRACKS = [
     "rhel9-operations",
 ]
 POINTS = ["walkthrough", "check", "hints", "reviews"]
+# These move to the CCNA v2.0 update, so 0.5.2 asks nothing of their walkthroughs. See docs/ROADMAP.md.
+HELD_FOR_CCNA_V2 = {
+    "ccna_svc_ntp_wrong_server",
+    "ccna_auto_rest_wrong_http_verb",
+    "ccna_auto_crud_mapping",
+    "ccna_auto_api_auth_type",
+    "ccna_auto_json_invalid",
+    "ccna_auto_controller_roles",
+    "ccna_wifi_guest_isolation_requirement",
+}
 
 
 def labs_of(track: Dict[str, Any]) -> List[str]:
@@ -48,14 +58,16 @@ def labs_of(track: Dict[str, Any]) -> List[str]:
 
 def missing(folder: Path, lab: Dict[str, Any]) -> List[str]:
     lacks = []
-    if not (folder / "walkthrough.md").is_file():
+    # A walkthrough would give a skill check away, so it needs none.
+    needs_walkthrough = lab.get("lab_type") != "skill-check" and folder.name not in HELD_FOR_CCNA_V2
+    if needs_walkthrough and not (folder / "walkthrough.md").is_file():
         lacks.append("walkthrough")
     if not ((folder / "checks.json").is_file() or (folder / "questions.md").is_file()):
         lacks.append("check")
     if lab.get("lab_type") == "troubleshooting" and not lab.get("hints"):
         lacks.append("hints")
     reviews = lab.get("reviews") or {}
-    if not (reviews.get("writing") and reviews.get("hands_on")):
+    if needs_walkthrough and not (reviews.get("writing") and reviews.get("hands_on")):
         lacks.append("reviews")
     return lacks
 

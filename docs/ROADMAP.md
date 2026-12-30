@@ -100,6 +100,10 @@ Every existing walkthrough, lab and lesson is finished and verified before any s
 **Done when:**
 
 - Each of the 237 labs meets every point under "A lab is done when" below, including both reviews and automatic checks. A lab that isn't worth finishing is removed, if the maintainer agrees.
+  - Skill check labs need a check and hints, but no walkthrough, which would give the answers away.
+  - Seven CCNA labs move to the CCNA v2.0 update and get their walkthroughs there: `ccna_svc_ntp_wrong_server`, `ccna_auto_rest_wrong_http_verb`, `ccna_auto_crud_mapping`, `ccna_auto_api_auth_type`, `ccna_auto_json_invalid`, `ccna_auto_controller_roles` and `ccna_wifi_guest_isolation_requirement`.
+  - The hands-on review may replay the walkthrough's commands on a real server, if someone other than the writer then reads the output as a student would. It also checks the lab's hints against that output. An ASAv step that can't be replayed is checked by hand.
+- After a lab loads, each device's settings are compared with what was sent, and a difference is reported.
 - Each existing track has a written list of the lessons it needs. All of them are written, have quick questions and have passed the writing review.
 - Each track has been taken on the site from its first item to its last, in order, on a real server.
 - A report lists every lab and lesson with what it still lacks, and shows nothing missing.

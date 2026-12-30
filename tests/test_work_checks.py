@@ -60,6 +60,18 @@ class ScreenTextTests(unittest.TestCase):
                 line = read_prompt(raw, is_cisco)
                 self.assertEqual((line.prompt, line.typed), expected)
 
+    def test_finds_a_prompt_that_kernel_messages_covered(self):
+        prompt = "[cloud-user@rhel9 ~]$ "
+        raw = (
+            f"\r\n{prompt}[   75.059931] hrtimer: interrupt took 3541332 ns\r\n"
+            "[   77.716217] block vda: the capability attribute has been deprecated.\r\n"
+        )
+        line = read_prompt(raw, is_cisco=False)
+        self.assertEqual((line.prompt, line.typed), (prompt, ""))
+        # A command that was entered may still be running, whatever the kernel says.
+        self.assertIsNone(read_prompt(f"\r\n{prompt}sleep 60\r\n[   75.059931] hrtimer: slow\r\n", is_cisco=False))
+        self.assertIsNone(read_prompt(f"\r\n{prompt}\r\n[   75.059931] hrtimer: slow\r\n", is_cisco=False))
+
     def test_knows_when_there_is_no_prompt(self):
         for raw, is_cisco in (
             ("\r\nR1#ping 10.0.0.1\r\n!!!", True),

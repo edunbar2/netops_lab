@@ -7,6 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
+from collections import deque
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -15,8 +16,9 @@ from unittest.mock import AsyncMock, Mock
 
 from support.fake_gns3 import HOST, TELNET_NEGOTIATION
 
-from netops_labs.consoles import cisco
+from netops_labs.consoles import cisco, nxos
 from netops_labs.consoles.cisco import push_cisco_configs
+from netops_labs.consoles.commands import SECONDS_FOR_A_COMMAND, CommandError, LabConsoles, NoAnswer
 from netops_labs.consoles.endpoints import (
     choose_linux_login,
     endpoint_push_driver,
@@ -30,6 +32,124 @@ from netops_labs.consoles.telnet import TelnetPushError, run_on_console
 
 RHEL9 = {"default_username": "cloud-user", "default_password": "redhat"}
 REJECTION = "               ^\r\n% Invalid input detected at '^' marker.\r\n\r\n"
+
+
+class _NXOSConsole:
+    """Scripted reader/writer: CR and LF are separate Enters, and busy input is lost."""
+
+    def __init__(self, steps):
+        self.steps = steps
+        self.pending = deque()
+        self.typed = []
+
+    def write(self, data):
+        for line in re.split(r"[\r\n]", data)[:-1]:
+            self.typed.append(line)
+            if self.pending:
+                if line:
+                    raise AssertionError(f"Sent {line!r} before reading the previous prompt")
+                continue
+            output, prompt = self.steps[line]
+            if line == "bad command":
+                # A redraw of the old prompt arrives before the echo.
+                self.pending.extend(("\r\nNX1(config)#", ""))
+            self.pending.extend((f"{line}\r\n{output}", prompt))
+
+    async def read(self, size):
+        return self.pending.popleft() if self.pending else ""
+
+    async def drain(self):
+        pass
+
+    def close(self):
+        self.pending.clear()
+
+
+class NXOSLabConsolesTests(unittest.TestCase):
+    def setUp(self):
+        self.console = _NXOSConsole({
+            "": ("", "NX1#"),
+            "terminal length 0": ("", "NX1#"),
+            "terminal width 511": ("% Invalid command at '^' marker.\r\n", "NX1#"),
+            "show feature": ("vpc                   1          enabled\r\n", "NX1#"),
+            "configure terminal": ("", "NX1(config)#"),
+            "interface Ethernet1/1": ("", "NX1(config-if)#"),
+            "no shutdown": ("", "NX1(config-if)#"),
+            "end": ("", "NX1#"),
+            "bad command": ("  ^\r\n% Invalid command at '^' marker.\r\n", "NX1(config)#"),
+            "show bad": ("  ^\r\n% Invalid command at '^' marker.\r\n", "NX1#"),
+            "show": ("% Incomplete command at '^' marker.\r\n", "NX1#"),
+        })
+        self.lab = LabConsoles(
+            {"nodes": {"NX1": {"device_os": "nxos", "push_config": True}}},
+            {"NX1": {"console": 5000}}, {}, "http://gns3.example", "gns3",
+        )
+        connect = mock.patch.object(cisco.telnetlib3, "open_connection", new_callable=AsyncMock)
+        connect.start().return_value = (self.console, self.console)
+        self.addCleanup(connect.stop)
+
+    def test_ask_returns_show_output_and_allows_cold_boot(self):
+        with mock.patch("netops_labs.consoles.commands.run_on_console", wraps=run_on_console) as run:
+            self.assertEqual(self.lab.ask("NX1", "show feature"), "vpc                   1          enabled")
+        self.assertEqual(self.console.typed, ["", "terminal length 0", "show feature"])
+        self.assertGreaterEqual(run.call_args.args[1], nxos.SECONDS_TO_LOG_IN + SECONDS_FOR_A_COMMAND)
+
+    def test_enter_types_each_solution_line_once(self):
+        commands = ["configure terminal", "interface Ethernet1/1", "no shutdown", "end"]
+        self.lab.enter("NX1", commands)
+        self.assertEqual(self.console.typed, ["", "terminal length 0", *commands])
+
+    def test_enter_continues_when_vpc_syslog_follows_the_prompt(self):
+        # Prompt and STP messages can arrive in one read, with no prompt redraw.
+        # These shapes were seen in the NX2 and sibling NX1 initial-push logs.
+        self.console.steps["interface port-channel10"] = ("", "NX1(config-if)#")
+        for prelude, line, response in (
+            ([], "vpc domain 10", (
+                "NX1(config-vpc-domain)# 2026 Dec 30 13:57:34 NX1 %$ VDC-1 %$ "
+                "%STP-2-VPC_PEERSWITCH_CONFIG_DISABLED: vPC peer-switch configuration is disabled. "
+                'Please make sure to change spanning tree "bridge" priority as per the recommended guidelines.\r\r\n'
+            )),
+            (["interface port-channel10"], "vpc peer-link", (
+                "NX1(config-if)# 2026 Dec 30 14:10:36 NX1 %$ VDC-1 %$ "
+                "%STP-2-BRIDGE_ASSURANCE_WARNING: Bridge Assurance MUST be enabled at the remotely connected interface\r\r\n"
+                "2026 Dec 30 14:10:36 NX1 %$ VDC-1 %$ stp: Please note that spanning tree port type is "
+                'changed to "network" port type on vPC peer-link. This will enable spanning tree Bridge '
+                "Assurance on vPC peer-link provided the STP Bridge Assurance (which is enabled by default) "
+                "is not disabled. \r\r\n"
+            )),
+        ):
+            with self.subTest(line=line), mock.patch("netops_labs.consoles.commands.SECONDS_FOR_A_COMMAND", 1):
+                self.console.typed.clear()
+                self.console.steps[line] = ("", response)
+                commands = ["configure terminal", *prelude, line, "end"]
+                transcript = self.lab.enter("NX1", commands)
+                self.assertEqual(self.console.typed, ["", "terminal length 0", *commands])
+                self.assertIn(line + "\nNX1(config-", transcript)
+                self.assertNotIn("%$ VDC-1", transcript)
+
+    def test_enter_does_not_continue_past_a_confirmation_question(self):
+        self.console.steps["feature vpc"] = ("", "NX1(config)#\r\nDo you want to continue? [y/n]")
+        with mock.patch("netops_labs.consoles.commands.SECONDS_FOR_A_COMMAND", 1):
+            with self.assertRaisesRegex(NoAnswer, r"NX1 command 2/3 .*echo matched, no final prompt"):
+                self.lab.enter("NX1", ["configure terminal", "feature vpc", "end"])
+        self.assertEqual(self.console.typed, ["", "terminal length 0", "configure terminal", "feature vpc"])
+
+    def test_enter_names_the_refused_line(self):
+        with self.assertRaisesRegex(CommandError, r"NX1 rejected `bad command`: % Invalid command"):
+            self.lab.enter("NX1", ["configure terminal", "bad command", "end"])
+
+    def test_preserves_push_config_opt_out(self):
+        self.lab.topology["nodes"]["NX1"]["push_config"] = False
+        with self.assertRaisesRegex(CommandError, "can't be checked yet"):
+            self.lab.ask("NX1", "show feature")
+        self.assertEqual(self.console.typed, [])
+
+    def test_ask_raises_command_error_on_refusal(self):
+        for command, message in (("show bad", "Invalid"), ("show", "Incomplete")):
+            with self.subTest(command=command), self.assertRaisesRegex(
+                CommandError, rf"did not understand `{command}`:[\s\S]*% {message} command",
+            ):
+                self.lab.ask("NX1", command)
 
 
 class ScriptedConsole(socketserver.ThreadingTCPServer):

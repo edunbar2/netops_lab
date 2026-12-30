@@ -526,6 +526,45 @@ class IOSReadbackTests(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("R1: its running configuration could not be read. It crashed or restarted", problems[0])
 
+    def test_a_switch_that_answers_show_running_config_late_is_read_back(self):
+        # In the 2026-12-30 server trial every IOSvL2 node (SW1, SW2, ACC1, ACC2, DIST1, DIST2,
+        # ACCESS1) answered `show running-config` more than 15 seconds after it was typed, and the
+        # 15 second read-back wait called those healthy switches unreadable.
+        def late_answer():
+            time.sleep(16)
+            return self.running("SW1")
+
+        with self.console("SW1", late_answer) as console:
+            problems = self.push({"SW1": "hostname SW1\n"}, {"SW1": console})
+        self.assertEqual(problems, [])
+        self.assertIn("SW1: its settings match what was sent", self.output.splitlines())
+
+    def test_the_read_back_waits_as_long_as_the_push(self):
+        prepare_waits = []
+        real_prepare = cisco.prepare_console
+
+        async def record_prepare(*args, **kwargs):
+            prepare_waits.append(kwargs.get("timeout"))
+            return await real_prepare(*args, **kwargs)
+
+        limits = {}
+        real_run = cisco.run_on_console
+
+        def record_run(work, seconds, grace=15):
+            limits[work.cr_code.co_name] = seconds
+            return real_run(work, seconds, grace)
+
+        with self.console("R1", lambda: self.running("R1")) as console, mock.patch.object(
+            cisco, "prepare_console", record_prepare
+        ), mock.patch.object(cisco, "run_on_console", record_run):
+            self.assertEqual(self.push({"R1": "hostname R1\n"}, {"R1": console}), [])
+        # push() was given 5 seconds for a console: the read-back gets the same 5 seconds for its
+        # prompt, and enough in all to wait for that prompt and both of its answers.
+        self.assertEqual(prepare_waits, [5, 5])
+        self.assertGreaterEqual(limits["read_ios_running_config"], 5 + 2 * cisco.READBACK_SECONDS)
+        # Not the 15 seconds that called seven healthy switches unreadable.
+        self.assertGreaterEqual(cisco.READBACK_SECONDS, cisco.SECONDS_TO_FINISH)
+
     def test_read_only_console_never_answers_setup_or_authentication(self):
         for question in (
             "Would you like to terminate autoinstall? [yes]: ",

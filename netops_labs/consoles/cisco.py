@@ -33,7 +33,11 @@ DIALOG_RETRY_SECONDS = 30
 QUIET_SECONDS = 3  # Press Enter again after the console has said nothing for this long.
 NUDGE_SECONDS = 15  # ... or after this long, if log messages keep arriving.
 SECONDS_TO_FINISH = 180  # For the device to work through its config, after everything is typed.
-READBACK_SECONDS = 15  # A configured, responsive console should answer promptly.
+# An IOSvL2 switch answers `show running-config` in its own time: in the 2026-12-30 server trial
+# every IOSvL2 node (SW1, SW2, ACC1, ACC2, DIST1, DIST2, ACCESS1) was still sending its config
+# after 15 seconds, and the wait of 15 seconds called those healthy switches unreadable. Wait as
+# long for a read as a push waits for a device to work through its config.
+READBACK_SECONDS = SECONDS_TO_FINISH
 
 SETUP_DIALOGS = (
     ("would you like to enter the initial configuration dialog", "no"),
@@ -315,7 +319,9 @@ async def run_ios_commands_on_console(
     return "".join(log)
 
 
-async def read_ios_running_config(host: str, port: int, device: str) -> str:
+async def read_ios_running_config(
+    host: str, port: int, device: str, login_timeout: int = READBACK_SECONDS,
+) -> str:
     """Read running settings without entering configuration mode or saving anything."""
     # ios_checkpoint also uses should_push_node; avoid a module-level import cycle.
     from netops_labs.consoles.ios_checkpoint import RUNNING_CONFIG, is_complete, without_banners
@@ -323,7 +329,8 @@ async def read_ios_running_config(host: str, port: int, device: str) -> str:
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
     try:
-        greeting = await prepare_console(reader, writer, device, "ios", timeout=READBACK_SECONDS, read_only=True)
+        # The same time the pusher gives a console to reach its prompt.
+        greeting = await prepare_console(reader, writer, device, "ios", timeout=login_timeout, read_only=True)
         name = LAST_PROMPT.search(greeting)
         if not name:
             raise TelnetPushError("no privileged exec prompt was found")
@@ -418,7 +425,12 @@ def push_cisco_configs(
         from netops_labs.consoles.ios_checkpoint import without_banners
 
         try:
-            running = run_on_console(read_ios_running_config(host, port, device), READBACK_SECONDS + 5)
+            # The read may wait for the prompt (the pusher's console timeout), then for each of
+            # terminal length 0 and show running-config to be answered (READBACK_SECONDS).
+            running = run_on_console(
+                read_ios_running_config(host, port, device, timeout),
+                timeout + 2 * READBACK_SECONDS + 60,
+            )
         except (TelnetPushError, OSError) as exc:
             # Do not include raw running config or connection addresses in the problem report.
             reason = (

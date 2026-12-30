@@ -42,7 +42,7 @@ logging host 192.168.51.200
 ```
 
 - `logging host 192.168.51.200` is already right.
-- `logging trap critical` limits remote logs to level `2` (`critical`) and more urgent (`0` and `1`). That drops levels `3` through `6`—including link changes (`%LINK-3-UPDOWN`) and config changes (`%SYS-5-CONFIG_I`).
+- `logging trap critical` limits remote logs to level `2` (`critical`) and more urgent (`0` and `1`). That drops levels `3` through `7`, including link changes (`%LINK-3-UPDOWN`) and config changes (`%SYS-5-CONFIG_I`).
 
 ### Why this matters
 

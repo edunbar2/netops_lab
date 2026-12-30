@@ -93,5 +93,8 @@
   "learner": {
     "title": "“I plugged in, but I never get an address”",
     "topic": "DHCP snooping"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

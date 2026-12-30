@@ -1,6 +1,6 @@
 {
   "title": "Allowed VLAN Missing on Trunk",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "Layer 2 Trunking",
   "difficulty": "easy",
@@ -9,7 +9,7 @@
     {
       "device": "DIST2",
       "fault": "VLAN 20 is missing from allowed VLAN list toward ACC2.",
-      "fix": "Restore allowed vlan 10,20,100 on DIST2 Gi0/3."
+      "fix": "Restore allowed VLANs 10,20,100 on the DIST2 trunk to ACC2."
     }
   ],
   "verification": [
@@ -27,9 +27,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 2,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "Layer 2 Trunking",
     "Infrastructure"
@@ -45,7 +43,7 @@
   ],
   "answer_key": {
     "root_cause": "VLAN 20 is missing from allowed VLAN list toward ACC2.",
-    "fix_summary": "Restore allowed vlan 10,20,100 on DIST2 Gi0/3.",
+    "fix_summary": "Restore allowed VLANs 10,20,100 on the DIST2 trunk to ACC2.",
     "verification": [
       "show interfaces trunk",
       "show vlan brief",
@@ -88,8 +86,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA",

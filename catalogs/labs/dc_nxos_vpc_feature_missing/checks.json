@@ -1,0 +1,41 @@
+{
+  "settle_seconds": 90,
+  "fault": [
+    {
+      "device": "NX1",
+      "command": "show running-config | include feature",
+      "shows": "^feature[ \\t]+lacp[ \\t]*\\r?$",
+      "lacks": "^feature[ \\t]+vpc[ \\t]*\\r?$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "APP_SRV reaches its gateway",
+      "device": "APP_SRV",
+      "command": "ping -c 4 10.10.10.2",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "NX2 forms a vPC adjacency with NX1",
+      "device": "NX2",
+      "command": "show vpc brief",
+      "shows": "(?i)^Peer status[ \\t]*:[ \\t]*peer adjacency formed ok[ \\t]*\\r?$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "NX1",
+      "commands": [
+        "configure terminal",
+        "feature vpc",
+        "vpc domain 10",
+        "peer-keepalive destination 10.200.0.2 source 10.200.0.1 vrf default",
+        "exit",
+        "interface port-channel10",
+        "vpc peer-link",
+        "end"
+      ]
+    }
+  ]
+}

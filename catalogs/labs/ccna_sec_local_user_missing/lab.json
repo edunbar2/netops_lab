@@ -90,5 +90,8 @@
   "learner": {
     "title": "“My login doesn’t work on the router”",
     "topic": "Local users"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

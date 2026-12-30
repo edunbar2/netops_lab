@@ -29,3 +29,6 @@ web/browser-results/
 
 # Private files, kept out of this repository
 /private/
+
+# Walkthrough recordings hold the answer-key commands
+recordings/

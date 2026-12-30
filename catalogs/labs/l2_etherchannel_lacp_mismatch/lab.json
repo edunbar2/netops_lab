@@ -1,6 +1,6 @@
 {
   "title": "EtherChannel LACP Mismatch",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "EtherChannel",
   "difficulty": "medium",
@@ -9,7 +9,7 @@
     {
       "device": "ACC2",
       "fault": "ACC2 uses static mode on while ACC1 uses LACP active.",
-      "fix": "Set channel-group 12 mode active on ACC2 Gi0/1."
+      "fix": "Set channel-group 12 mode active on the ACC2 port connected to ACC1."
     }
   ],
   "verification": [
@@ -27,9 +27,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 3,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "EtherChannel",
     "Infrastructure"
@@ -45,7 +43,7 @@
   ],
   "answer_key": {
     "root_cause": "ACC2 uses static mode on while ACC1 uses LACP active.",
-    "fix_summary": "Set channel-group 12 mode active on ACC2 Gi0/1.",
+    "fix_summary": "Set channel-group 12 mode active on the ACC2 port connected to ACC1.",
     "verification": [
       "show etherchannel summary",
       "show interfaces trunk",
@@ -85,8 +83,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA",

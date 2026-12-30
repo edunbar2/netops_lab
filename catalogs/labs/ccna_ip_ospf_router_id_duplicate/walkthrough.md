@@ -134,7 +134,7 @@ end
 (Configuration levels and `end` are explained in “I can’t reach the shared folder on the other side”, and `router ospf 1` in “The new branch can’t reach head office”.)
 
 - `router-id 3.3.3.3` replaces the old `router-id 2.2.2.2` line inside OSPF process `1`.
-- On this router’s IOS version, the new ID takes effect right away. (Some other routers only switch after `clear ip ospf process`.)
+- R3 has no neighbors yet, so the new ID takes effect right away. A router that already has neighbors keeps its old ID until you restart OSPF (`clear ip ospf process`) or reload it.
 
 ### What you should see
 

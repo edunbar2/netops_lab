@@ -1,6 +1,6 @@
 {
   "title": "OSPF Suboptimal Path",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Infrastructure",
   "topic": "OSPF",
   "difficulty": "medium",
@@ -8,14 +8,13 @@
   "faults": [
     {
       "device": "DIST1",
-      "fault": "Gi0/0 has an artificially high OSPF cost.",
-      "fix": "Remove ip ospf cost 500 under Gi0/0."
+      "fault": "DIST1's uplink to CORE1 has an artificially high OSPF cost.",
+      "fix": "Remove ip ospf cost 500 from DIST1's uplink to CORE1."
     }
   ],
   "verification": [
     "show ip route 10.255.1.1",
-    "show ip ospf interface Gi0/0",
-    "show ip ospf interface Gi0/1"
+    "show ip ospf interface"
   ],
   "exam_blueprints": [
     "CCNA",
@@ -28,16 +27,14 @@
   "curriculum_track": "ENCOR",
   "domain_order": 30,
   "difficulty_order": 3,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "OSPF",
     "Infrastructure"
   ],
   "hints": [
     "Everything is reachable, so nothing is down. OSPF picks the path with the lowest total cost, so find out which uplink looks expensive to DIST1.",
-    "On DIST1, run “show ip route 10.255.1.1” to see which core switch the traffic goes to first. Then run “show ip ospf interface brief” and compare the Cost column of the two uplinks.",
+    "On DIST1, run “show ip route 10.255.1.1” to see which core switch the traffic goes to first. Then run “show ip ospf interface brief” and compare the Cost column of the uplinks to CORE1 and CORE2.",
     "OSPF works out the cost of a link from its speed, so two equal links should cost the same. If one is much higher, somebody probably set it by hand."
   ],
   "expected_results": [
@@ -45,12 +42,11 @@
     "Expected OSPF routes appear in the routing table."
   ],
   "answer_key": {
-    "root_cause": "Gi0/0 has an artificially high OSPF cost.",
-    "fix_summary": "Remove ip ospf cost 500 under Gi0/0.",
+    "root_cause": "DIST1's uplink to CORE1 has an artificially high OSPF cost.",
+    "fix_summary": "Remove ip ospf cost 500 from DIST1's uplink to CORE1.",
     "verification": [
       "show ip route 10.255.1.1",
-      "show ip ospf interface Gi0/0",
-      "show ip ospf interface Gi0/1"
+      "show ip ospf interface"
     ]
   },
   "qa_status": "reviewed",

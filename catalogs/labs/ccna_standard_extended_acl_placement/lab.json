@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_standard_extended_acl_placement",
   "title": "CCNA Guided Build: Standard vs Extended ACL Placement",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -39,9 +39,7 @@
     "Policy Placement",
     "Traffic Verification"
   ],
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "hints": [
     "Write the two lists first and apply them afterwards. For each one, write down who should get through, to where, and with what.",
     "Run “show access-lists” before and after a test. The number of matches shows which line caught your traffic. “show ip interface Vlan10” shows whether a list is applied there, and in which direction. For the remote login lines, use “show running-config | section line vty”.",
@@ -98,8 +96,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA"
@@ -111,5 +108,8 @@
   "learner": {
     "title": "Where to place an ACL",
     "topic": "ACLs"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

@@ -38,6 +38,16 @@ If it prints an address, keep a copy of `/etc/hosts`, then comment out the line 
 
 The image (tested with IOS XE 17.16.1a) accepts the DHCP snooping commands and reports snooping as on, but lets every DHCP answer through. Labs that need DHCP snooping must use IOSvL2. It also refuses `storm-control` and `mls qos trust`.
 
+## IOL2-64 command rejections in the campus labs
+
+Issue #285 server testing found three more differences on DIST1 with the `iol2_64` template:
+
+- **HSRP Gateway Redundancy Baseline:** the switch rejects `track 10 interface Ethernet0/0 line-protocol`, which the lab needs to lower HSRP priority when the uplink goes down. This does not rule out HSRP without tracking.
+- **EEM Interface Event:** the switch rejects `event manager applet WATCH_WRONG_LINK`, the applet's syslog pattern and action lines, and `show event manager policy registered`. The lab cannot seed or display the faulty policy.
+- **Change Window Checkpoint and Rollback:** the switch rejects `path flash0:DIST1-archive` under `archive`. No alternate archive path was verified on this image.
+
+These three labs use `campus_dual_core_iosvl2` to keep their original exercises intact.
+
 ## Template dependencies
 
 The catalog expects matching GNS3 template names and IDs. The generator performs preflight checks, but users may still need to update the local catalog template metadata when moving to a new GNS3 environment.

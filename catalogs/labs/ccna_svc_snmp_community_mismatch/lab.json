@@ -88,5 +88,8 @@
   "learner": {
     "title": "“The monitoring page says the router is down”",
     "topic": "SNMP"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

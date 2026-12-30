@@ -47,6 +47,7 @@ from tools.lab_runs import (  # noqa: E402
     new_project_name,
     print_log,
     remove_projects,
+    slowness,
     stop_gently,
 )
 from tools.try_labs import labs_with_checks  # noqa: E402
@@ -86,11 +87,16 @@ class Night:
         self._server_problem = ""
 
     def labs_in_order(self) -> List[str]:
-        """Return first the lab that was cut off, then those that were never tried, then those that waited longest."""
+        """Return first the lab that was cut off, then those that were never tried, then those that waited longest.
 
-        def place(lab_id: str) -> Tuple[bool, str]:
+        Labs that were last tried on the same day have waited equally long. Of those, the slowest goes first,
+        so that the run does not end with a single lab still going.
+        """
+
+        def place(lab_id: str) -> Tuple[bool, str, int, int]:
             last = self.state.get(lab_id, {})
-            return not last.get("try_again"), last.get("tried_at", "")
+            settle, devices = slowness(self.catalog, lab_id)
+            return not last.get("try_again"), last.get("tried_at", "")[:10], -settle, -devices
 
         return sorted(labs_with_checks(self.catalog), key=place)
 

@@ -18,7 +18,7 @@ from netops_labs.catalog.scenarios import is_legacy_scenario
 from netops_labs.catalog.storage import CatalogError, read_catalog
 from netops_labs.consoles.commands import CommandError, LabConsoles, NoAnswer, answer_to
 from netops_labs.gns3.client import create_project
-from netops_labs.labs.trial import TrialFailed, confirm_fault
+from netops_labs.labs.trial import TrialFailed, confirm_fault, confirm_solution
 from netops_labs.paths import DEFAULT_CATALOG
 from tools import lab_runs, try_labs
 from tools.validate_catalog import CatalogValidator
@@ -205,6 +205,30 @@ class LabTrialTests(unittest.TestCase):
             self.assertRaisesRegex(TrialFailed, "The fault disappeared by itself"),
         ):
             confirm_fault(ScriptedConsoles(devices), self.catalog["scenarios"][LAB]["automatic_checks"])
+
+    def test_waits_at_most_half_a_minute_before_looking_at_the_fault_again(self):
+        for settle_seconds, waited in ((10, 10), (360, 30)):
+            checks = {**self.catalog["scenarios"][LAB]["automatic_checks"], "settle_seconds": settle_seconds}
+            with (
+                patch("netops_labs.labs.trial.time.sleep") as sleep,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                confirm_fault(ScriptedConsoles(scripted_devices(self.catalog, LAB)), checks)
+            sleep.assert_called_once_with(waited)
+
+    def test_a_full_wait_waits_all_of_the_settle_time(self):
+        checks = {**self.catalog["scenarios"][LAB]["automatic_checks"], "settle_seconds": 360}
+        with patch("netops_labs.labs.trial.time.sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            confirm_fault(ScriptedConsoles(scripted_devices(self.catalog, LAB)), checks, full_wait=True)
+        sleep.assert_called_once_with(360)
+        with patch("netops_labs.labs.trial._wait_for_all") as wait_for_all:
+            confirm_solution(None, {"settle_seconds": 360, "checks": []}, full_wait=True)
+        self.assertEqual(wait_for_all.call_args.args[2], 3 * 360)
+
+    def test_a_shorter_wait_does_not_take_time_from_the_solution(self):
+        with patch("netops_labs.labs.trial._wait_for_all") as wait_for_all:
+            confirm_solution(None, {"settle_seconds": 360, "checks": []})
+        self.assertEqual(wait_for_all.call_args.args[2], 3 * 360 + 330)
 
     def test_a_solution_that_does_not_help_fails(self):
         exit_code, report, _printed, left = self.try_labs(can_be_solved=False)

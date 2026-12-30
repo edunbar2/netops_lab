@@ -39,6 +39,7 @@ from tools.lab_runs import (  # noqa: E402
     new_project_name,
     print_log,
     remove_projects,
+    slowness,
     stop_gently,
 )
 
@@ -188,6 +189,8 @@ def main(arguments: List[str] | None = None) -> int:
         unknown = [lab_id for lab_id in lab_ids if lab_id not in labs_with_checks(catalog)]
         if unknown:
             parser.error(f"no such lab with checks: {', '.join(unknown)}")
+    # A slow lab that starts last would keep the run going after the others are done.
+    lab_ids = sorted(lab_ids, key=lambda lab_id: slowness(catalog, lab_id), reverse=True)
     print(f"Labs to try: {', '.join(lab_ids) or 'none'}", flush=True)
     if without_checks:
         print(f"Changed, but without checks: {', '.join(without_checks)}", flush=True)

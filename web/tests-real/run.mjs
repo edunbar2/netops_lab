@@ -238,20 +238,27 @@ const state = {
   site: null,
   running: null,
   data: '',
-  stopping: ''
+  stopping: '',
+  stoppingAt: 0
 };
 
 function stop(why) {
   if (state.stopping) return;
   state.stopping = why;
+  state.stoppingAt = Date.now();
   trouble(`\nStopping: ${why}. Cleaning up...`);
   state.running?.kill();
 }
 
+// One Ctrl+C in a terminal reaches this process once. `npm run test:real` forwards the same
+// Ctrl+C to it as well, so that one press arrives twice within a few milliseconds: only a press
+// that comes later than that is the learner asking it to give up on the cleanup.
+const GIVE_UP_AFTER = 1_000;
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     // A second Ctrl+C gives up at once rather than waiting for the cleanup.
-    if (state.stopping) process.exit(CANNOT_RUN);
+    if (state.stopping && Date.now() - state.stoppingAt >= GIVE_UP_AFTER) process.exit(CANNOT_RUN);
     stop(signal);
   });
 }

@@ -12,7 +12,7 @@
       "title": "COMPA_EDGE1 tracks IP SLA 1 reachability",
       "device": "COMPA_EDGE1",
       "command": "show track",
-      "shows": "IP SLA 1 reachability",
+      "shows": "(?s)IP SLA 1 reachability.*Tracked by:.*Static",
       "passes_at_start": true
     },
     {

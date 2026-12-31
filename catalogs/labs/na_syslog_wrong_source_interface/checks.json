@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "CORE1",
+      "command": "show logging",
+      "shows": "(?s)Logging Source-Interface:.*?Ethernet0/1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CORE1 still sends syslog to PC1",
+      "device": "CORE1",
+      "command": "show logging",
+      "shows": "10\\.10\\.10\\.101",
+      "passes_at_start": true
+    },
+    {
+      "title": "CORE1 sends syslog from Loopback0",
+      "device": "CORE1",
+      "command": "show logging",
+      "shows": "(?s)Logging Source-Interface:.*?Loopback0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "CORE1",
+      "commands": [
+        "configure terminal",
+        "no logging source-interface Ethernet0/1",
+        "logging source-interface Loopback0",
+        "end"
+      ]
+    }
+  ]
+}

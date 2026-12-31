@@ -1,6 +1,7 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the DMZ trusted like inside
-DMZ_WEB> ping -c 4 10.80.20.100
+== See the DMZ path to inside
+ASAV1> packet-tracer input inside tcp 10.80.99.100 12345 10.80.30.100 443
 == Check the interface levels
 ASAV1> show nameif
 ASAV1> show access-list
@@ -13,4 +14,4 @@ ASAV1> end
 wait 30
 == Prove that it's fixed
 ASAV1> show nameif
-DMZ_WEB> ping -c 4 10.80.20.100
+ASAV1> packet-tracer input inside tcp 10.80.99.100 12345 10.80.30.100 443

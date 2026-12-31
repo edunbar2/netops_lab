@@ -1,7 +1,6 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the HTTPS problem from outside
-== Check HTTPS from outside (OUTSIDE_IN permits TCP only)
-OUTSIDE_CLIENT> curl -k -m 5 -s -o /dev/null -w '%{http_code}\n' https://203.0.113.100/
+== Check the firewall's path for HTTPS from outside
 == Look at the outside ACL and the static NAT
 ASAV1> show access-list
 ASAV1> show nat detail

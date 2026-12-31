@@ -1,7 +1,6 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the problem from outside
-== Check HTTPS from outside (OUTSIDE_IN permits TCP only)
-OUTSIDE_CLIENT> curl -k -m 5 -s -o /dev/null -w '%{http_code}\n' https://203.0.113.100/
+== Check the firewall's path for HTTPS from outside
 == Check where OUTSIDE_IN is applied
 ASAV1> show access-group
 ASAV1> show access-list

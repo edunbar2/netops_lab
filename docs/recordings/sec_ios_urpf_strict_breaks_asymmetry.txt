@@ -1,0 +1,117 @@
+sec_ios_urpf_strict_breaks_asymmetry
+Recorded 2026-12-31 from commit 421daaf
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_ios_urpf_strict_breaks_asymmetry_e81a1d44
+Devices: EDGE_R is iol3, ASAV1 is asav, ISP_R is iol3, USER_PC is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, PARTNER_APP is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+Ping the outside client from the user PC
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look at the firewall-facing port on EDGE_R
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 141 bytes
+!
+interface Ethernet0/0
+ description to ASAV inside
+ ip address 10.150.254.1 255.255.255.252
+ ip verify unicast source reachable-via rx
+end
+EDGE_R#show ip interface Ethernet0/0
+Ethernet0/0 is up, line protocol is up
+  Internet address is 10.150.254.1/30
+  Broadcast address is 255.255.255.255
+  Address determined by setup command
+  MTU is 1500 bytes
+  Helper address is not set
+  Directed broadcast forwarding is disabled
+  Multicast reserved groups joined: 224.0.0.5 224.0.0.6
+  Outgoing Common access list is not set 
+  Outgoing access list is not set
+  Inbound Common access list is not set 
+  Inbound  access list is not set
+  Proxy ARP is enabled
+  Local Proxy ARP is disabled
+  Security level is default
+  Split horizon is enabled
+  ICMP redirects are always sent
+  ICMP unreachables are always sent
+  ICMP mask replies are never sent
+  IP fast switching is enabled
+  IP Flow switching is disabled
+  IP CEF switching is enabled
+  IP CEF switching turbo vector
+  IP Null turbo vector
+  Associated unicast routing topologies:
+        Topology "base", operation state is UP
+  IP multicast fast switching is enabled
+  IP multicast distributed fast switching is disabled
+  IP route-cache flags are Fast, CEF
+  Router Discovery is disabled
+  IP output packet accounting is disabled
+  IP access violation accounting is disabled
+  TCP/IP header compression is disabled
+  RTP/IP header compression is disabled
+  Probe proxy name replies are disabled
+  Policy routing is disabled
+  Network address translation is disabled
+  BGP Policy Mapping is disabled
+  Input features: uRPF, MCI Check
+  IPv4 WCCP Redirect outbound is disabled
+  IPv4 WCCP Redirect inbound is disabled
+  IPv4 WCCP Redirect exclude is disabled
+  IP verify source reachable-via RX
+   4 verification drops
+   0 suppressed verification drops
+   0 verification drop-rate
+  IP Clear Dont Fragment is disabled
+EDGE_R#show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "static", distance 1, metric 0, candidate default path
+  Routing Descriptor Blocks:
+  * 10.150.254.2
+      Route metric is 0, traffic share count is 1
+
+======================================================================
+Allow the default route in the source check
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE_R(config)#interface Ethernet0/0
+EDGE_R(config-if)#no ip verify unicast source reachable-via rx
+EDGE_R(config-if)#ip verify unicast source reachable-via rx allow-default
+EDGE_R(config-if)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=14.408 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=12.857 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=11.746 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=12.065 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 11.746/12.769/14.408 ms

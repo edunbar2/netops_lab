@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/build_inventory.py",
+      "shows": "KeyError"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The inventory script is present",
+      "device": "AUTO_WS",
+      "command": "ls /root/lab/scripts/build_inventory.py",
+      "shows": "build_inventory\\.py",
+      "passes_at_start": true
+    },
+    {
+      "title": "The inventory script prints EDGE1 with its management IP",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/build_inventory.py",
+      "shows": "(?m)^EDGE1 ansible_host=10\\.160\\.99\\.1 platform=iosxe$"
+    },
+    {
+      "title": "The inventory script prints BR1 with its management IP",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/build_inventory.py",
+      "shows": "(?m)^BR1 ansible_host=10\\.160\\.99\\.3 platform=ios$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i 's/management_ip/mgmt_ip/' /root/lab/scripts/build_inventory.py"
+      ]
+    }
+  ]
+}

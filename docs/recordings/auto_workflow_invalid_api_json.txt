@@ -1,0 +1,36 @@
+auto_workflow_invalid_api_json
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_workflow_invalid_api_json_3406622f
+Devices: EDGE1 is iol3, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See the parser error
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 -m json.tool /root/lab/api/devices.json
+Illegal trailing comma before end of array: line 3 column 73 (char 89)
+
+======================================================================
+Remove the trailing comma
+======================================================================
+
+----- AUTO_WS console -----
+/ # sed -i 's/},$/}/' /root/lab/api/devices.json
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 -m json.tool /root/lab/api/devices.json
+{
+    "devices": [
+        {
+            "hostname": "EDGE1",
+            "mgmt_ip": "10.160.99.1",
+            "platform": "iosxe"
+        }
+    ]
+}

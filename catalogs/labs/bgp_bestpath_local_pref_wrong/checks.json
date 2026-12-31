@@ -1,5 +1,5 @@
 {
-  "settle_seconds": 90,
+  "settle_seconds": 180,
   "fault": [
     {
       "device": "COMPA_EDGE1",

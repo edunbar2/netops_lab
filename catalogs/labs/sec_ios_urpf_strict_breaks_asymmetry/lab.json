@@ -10,20 +10,19 @@
   "difficulty": "hard",
   "lab_type": "troubleshooting",
   "estimated_minutes": 25,
-  "symptom": "Traffic is dropped on a user-facing interface after uRPF is enabled, even though routing exists.",
+  "symptom": "PCs on the user LAN get no replies from the outside client, though the firewall and the routes look right.",
   "faults": [
     {
       "device": "EDGE_R",
-      "fault": "Strict uRPF is enabled where asymmetric return paths are possible.",
-      "fix": "Use the correct uRPF mode/design or remove strict checking from asymmetric interfaces."
+      "fault": "Strict uRPF is enabled on the firewall-facing port, where the only route back to the outside client is the default route.",
+      "fix": "Allow the default route in the source check with allow-default, or remove strict checking on a port whose return path can differ."
     }
   ],
   "verification": [
-    "show access-lists",
-    "show ip interface",
-    "show running-config | section line vty",
-    "show ip cef",
-    "show running-config interface Ethernet0/1"
+    "show running-config interface Ethernet0/0",
+    "show ip interface Ethernet0/0",
+    "show ip route 0.0.0.0",
+    "show ip cef 198.51.100.100"
   ],
   "curriculum_track": "ENCOR",
   "skills": [
@@ -32,23 +31,22 @@
   ],
   "prerequisites": [],
   "hints": [
-    "EDGE_R checks the sender address of packets that come from the user side. Find out how strict that check is.",
-    "On EDGE_R, run “show running-config interface” for the port to USER_PC and look for the word “verify”. “show ip interface” for the same port counts the packets that the check has dropped.",
-    "The check asks: would I send the answer back through this same port? In strict mode, the packet is dropped if not. That goes wrong where traffic leaves one way and returns another, or where only a default route fits."
+    "The outside client's replies come back into EDGE_R on the port to the firewall, not on the port to the users. Start with that port.",
+    "On EDGE_R, run “show running-config interface Ethernet0/0” and look for the word “verify”. “show ip interface Ethernet0/0” shows how the check is set and how many packets it has dropped.",
+    "The check asks: would EDGE_R send an answer for this source back out the port it arrived on? Here the only route to 198.51.100.100 is the default route, so strict mode drops the reply unless the default route is allowed."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",
     "Unintended broad access or exposure is removed."
   ],
   "answer_key": {
-    "root_cause": "Strict uRPF is enabled where asymmetric return paths are possible.",
-    "fix_summary": "Use the correct uRPF mode/design or remove strict checking from asymmetric interfaces.",
+    "root_cause": "Strict uRPF is enabled on the firewall-facing port, where the only route back to the outside client is the default route.",
+    "fix_summary": "Allow the default route in the source check with allow-default, or remove strict checking on a port whose return path can differ.",
     "verification": [
-      "show access-lists",
-      "show ip interface",
-      "show running-config | section line vty",
-      "show ip cef",
-      "show running-config interface Ethernet0/1"
+      "show running-config interface Ethernet0/0",
+      "show ip interface Ethernet0/0",
+      "show ip route 0.0.0.0",
+      "show ip cef 198.51.100.100"
     ]
   },
   "qa_status": "reviewed",

@@ -4,7 +4,7 @@
     {
       "device": "ASAV1",
       "command": "show access-list",
-      "shows": "permit tcp any host 203\\.0\\.113\\.100 eq 443"
+      "shows": "permit tcp any host 203\\.0\\.113\\.100 eq (443|https)"
     }
   ],
   "checks": [

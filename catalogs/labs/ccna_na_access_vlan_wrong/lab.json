@@ -105,6 +105,7 @@
     ]
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

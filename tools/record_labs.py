@@ -43,8 +43,9 @@ sys.path.insert(0, str(ROOT))
 from netops_labs.catalog.loader import apply_template_overrides, load_catalog  # noqa: E402
 from netops_labs.cli import apply_settings, resolve_node_actions  # noqa: E402
 from netops_labs.cli import build_parser as build_generator_parser  # noqa: E402
+from netops_labs.consoles.asa import is_asa, management_path  # noqa: E402
 from netops_labs.consoles.cisco import prepare_console, should_push_node  # noqa: E402
-from netops_labs.consoles.commands import NOT_UNDERSTOOD  # noqa: E402
+from netops_labs.consoles.commands import NOT_UNDERSTOOD, LabConsoles  # noqa: E402
 from netops_labs.consoles.endpoints import (  # noqa: E402
     ANSI_ESCAPE,
     choose_linux_login,
@@ -52,6 +53,7 @@ from netops_labs.consoles.endpoints import (  # noqa: E402
     log_in_to_linux_console,
     run_shell_line,
 )
+from netops_labs.consoles.session import ConsoleSession  # noqa: E402
 from netops_labs.consoles.telnet import (  # noqa: E402
     TelnetPushError,
     read_some,
@@ -65,6 +67,7 @@ from netops_labs.gns3.client import delete_project, request_json  # noqa: E402
 from netops_labs.gns3.interfaces import resolve_node_template_key  # noqa: E402
 from netops_labs.labs.builder import build_project  # noqa: E402
 from netops_labs.labs.config_rendering import create_template_environment, resolve_template_dirs  # noqa: E402
+from netops_labs.labs.faults import apply_data_patches  # noqa: E402
 from netops_labs.labs.sharing import SharedProgress  # noqa: E402
 from netops_labs.settings import load_app_config  # noqa: E402
 from tools import lab_runs, try_labs  # noqa: E402
@@ -159,8 +162,7 @@ class CiscoDevice(Device):
         await prepare_console(self.reader, self.writer, self.name, self.system)
         await self.waiting()
         # A wide terminal keeps long lines whole.
-        setup = ("terminal pager 0",) if self.system == "asa" else ("terminal length 0", "terminal width 511")
-        for command in setup:
+        for command in ("terminal length 0", "terminal width 511"):
             await self.type(command)
         shown = await self.type("")
         self.prompt = shown.rstrip("\r\n ").splitlines()[-1].strip()
@@ -205,6 +207,27 @@ class LinuxDevice(Device):
             raise
 
 
+class AsaDevice:
+    """An ASAv console whose connection and login are owned by the shared session."""
+
+    async def open(self, session: ConsoleSession, name: str) -> None:
+        self.console = await session.device(name)
+
+    @property
+    def prompt(self) -> str:
+        return self.console.prompt
+
+    @prompt.setter
+    def prompt(self, prompt: str) -> None:
+        self.console.prompt = prompt
+
+    def command_label(self, command: str) -> str:
+        return self.console.command_label(command)
+
+    async def type(self, command: str) -> str:
+        return await self.console.type(command)
+
+
 class Recording:
     """The text of one lab's recording. It is written to its file after every command."""
 
@@ -233,13 +256,26 @@ class LabSession:
 
     def __init__(self, args: argparse.Namespace, catalog: Dict[str, Any], lab: Dict[str, Any], nodes: Dict[str, Any]):
         self.args, self.catalog, self.nodes = args, catalog, nodes
-        self.topology = catalog["topologies"][lab["topology"]]
-        self.devices: Dict[str, Device] = {}
+        self.topology = apply_data_patches(catalog["topologies"][lab["topology"]], lab)
+        self.devices: Dict[str, Device | AsaDevice] = {}
+        self.asa_session = ConsoleSession(LabConsoles(
+            self.topology, nodes, catalog["templates"], args.server, args.host_type,
+            args.linux_endpoint_username, args.linux_endpoint_password or "",
+        ))
+        self.asa_routers: Dict[str, str] = {}
 
-    async def device(self, name: str) -> Device:
+    async def device(self, name: str) -> Device | AsaDevice:
         if name in self.devices:
             return self.devices[name]
         node = self.topology["nodes"][name]
+        if is_asa(node):
+            asa = AsaDevice()
+            self._reserve_asa_router(name)
+            await asa.open(self.asa_session, name)
+            self.devices[name] = asa
+            return asa
+        if name in self.asa_routers:
+            raise TelnetPushError(f"{name}'s console is in use by {self.asa_routers[name]}")
         if should_push_node(node):
             kind = CiscoDevice
         elif endpoint_push_driver(node, self.args.host_type) == "linux-shell":
@@ -263,6 +299,25 @@ class LabSession:
         self.devices[name] = device
         return device
 
+    def _reserve_asa_router(self, name: str) -> None:
+        # Use the same path lookup as the shared session, only to coordinate console ownership.
+        path = management_path(name, self.topology)
+        if not path:
+            return  # The shared session reports the missing management path.
+        router, _ = path
+        if self.asa_routers.get(router) == name:
+            raise TelnetPushError("ASAv setup did not finish; start a new recording to reconnect safely")
+        if router in self.asa_routers:
+            raise TelnetPushError(f"{router}'s console is in use by {self.asa_routers[router]}")
+        previous = self.devices.get(router)
+        if isinstance(previous, CiscoDevice):
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+#", previous.prompt):
+                raise TelnetPushError(f"{name} needs {router} at its privileged exec prompt for management telnet")
+            previous.writer.close()
+            del self.devices[router]
+        # Do not reopen the router while it could still be inside the ASAv's telnet session.
+        self.asa_routers[router] = name
+
     async def record(self, items: List[Item], recording: Recording) -> str:
         """Type everything in order. run_on_console expects a text back, which stays empty."""
         shown_last = ""
@@ -279,15 +334,25 @@ class LabSession:
                     shown_last = await self._command(item, shown_last, recording)
         finally:
             for device in self.devices.values():
-                device.writer.close()
+                if isinstance(device, Device):
+                    device.writer.close()
+            await self.asa_session.close()
         return ""
 
     async def _command(self, item: Item, shown_last: str, recording: Recording) -> str:
         """Type one command and add it to the recording. Return the device it was typed on."""
-        print(f"{item.device}> {item.text}", flush=True)
+        asa = is_asa(self.topology["nodes"][item.device])
+        label = None if asa else item.text
+        if label is not None:
+            print(f"{item.device}> {label}", flush=True)
         try:
             device = await self.device(item.device)
-            meanwhile = await device.waiting()
+            if isinstance(device, AsaDevice):
+                label = device.command_label(item.text)
+                print(f"{item.device}> {label}", flush=True)
+                meanwhile = ""  # Only the shared ASAv session may read and filter its console.
+            else:
+                meanwhile = await device.waiting()
             if shown_last != item.device:
                 recording.add(f"\n----- {item.device} console -----")
             if meanwhile.strip():
@@ -295,8 +360,9 @@ class LabSession:
             started = time.monotonic()
             answer = await device.type(item.text)
         except (TelnetPushError, OSError) as exc:
-            recording.problem(f"{item.device}> {item.text}: {exc}")
-            if getattr(exc, "console_log", ""):
+            where = item.device if label is None else f"{item.device}> {label}"
+            recording.problem(f"{where}: {exc}")
+            if not asa and getattr(exc, "console_log", ""):
                 recording.add(exc.console_log[-4000:])
             return ""
         lines = ANSI_ESCAPE.sub("", answer).replace("\r", "").split("\n")
@@ -308,7 +374,7 @@ class LabSession:
         if seconds >= 5:
             recording.add(f"[took {seconds:.0f} seconds]")
         if NOT_UNDERSTOOD.search("\n".join(line.rstrip() for line in lines)):
-            recording.problem(f"{item.device} did not understand `{item.text}`")
+            recording.problem(f"{item.device} did not understand `{label}`")
         return item.device
 
 

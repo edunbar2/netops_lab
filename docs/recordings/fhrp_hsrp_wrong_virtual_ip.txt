@@ -1,0 +1,85 @@
+fhrp_hsrp_wrong_virtual_ip
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_fhrp_hsrp_wrong_virtual_ip_b5869e6f
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the gateway fail from PC1
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 10.10.10.1
+PING 10.10.10.1 (10.10.10.1): 56 data bytes
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.779 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.746 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.494 ms
+
+--- 10.10.10.1 ping statistics ---
+4 packets transmitted, 3 packets received, 25% packet loss
+round-trip min/avg/max = 2.494/2.673/2.779 ms
+
+======================================================================
+Compare the two distribution switches
+======================================================================
+
+----- DIST1 console -----
+DIST1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   110 P Active  local           unknown         10.10.10.1
+Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
+
+----- DIST2 console -----
+DIST2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   90  P Active  local           unknown         10.10.10.254
+Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
+
+======================================================================
+Fix the virtual IP on DIST2
+======================================================================
+
+----- DIST2 console -----
+DIST2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST2(config)#interface Vlan10
+DIST2(config-if)#no standby 10 ip 10.10.10.254
+DIST2(config-if)#standby 10 ip 10.10.10.1
+*Dec 31 14:44:24.819: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Active -> Disabled
+DIST2(config-if)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST2 console -----
+[appeared by itself]
+*Dec 31 14:44:26.882: %SYS-5-CONFIG_I: Configured from console by console
+DIST2#
+*Dec 31 14:44:48.237: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Speak -> Standby
+DIST2#
+[end of what appeared by itself]
+DIST2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   90  P Standby 10.10.10.2      local           10.10.10.1
+Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
+
+----- PC1 console -----
+/ # ping -c 4 10.10.10.1
+PING 10.10.10.1 (10.10.10.1): 56 data bytes
+64 bytes from 10.10.10.1: seq=0 ttl=255 time=4.136 ms
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.949 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=3.153 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.624 ms
+
+--- 10.10.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.624/3.215/4.136 ms

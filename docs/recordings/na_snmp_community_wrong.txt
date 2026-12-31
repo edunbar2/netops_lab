@@ -1,0 +1,57 @@
+na_snmp_community_wrong
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_na_snmp_community_wrong_0197e095
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
+
+======================================================================
+See what R1 answers
+======================================================================
+
+----- R1 console -----
+R1#show snmp community
+
+Community name: WRONGRO
+Community Index: WRONGRO
+Community SecurityName: WRONGRO
+storage-type: nonvolatile	 active	access-list: 70
+
+R1#show running-config | include snmp-server community
+snmp-server community WRONGRO RO 70
+
+======================================================================
+Compare with the ACL that allows the collector
+======================================================================
+
+----- R1 console -----
+R1#show access-lists 70
+Standard IP access list 70
+    10 permit 10.70.100.0, wildcard bits 0.0.0.255
+
+======================================================================
+Restore the expected community string
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#no snmp-server community WRONGRO RO 70
+R1(config)#snmp-server community LABRO RO 70
+R1(config)#end
+*Dec 31 14:54:58.996: %SNMP-5-WARMSTART: SNMP agent on host R1 is undergoing a warm start
+*Dec 31 14:54:59.917: %SYS-5-CONFIG_I: Configured from console by console
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+R1#show snmp community
+
+Community name: LABRO
+Community Index: LABRO
+Community SecurityName: LABRO
+storage-type: nonvolatile	 active	access-list: 70
+

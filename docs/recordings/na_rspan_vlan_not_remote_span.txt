@@ -1,0 +1,123 @@
+na_rspan_vlan_not_remote_span
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_na_rspan_vlan_not_remote_span_81298ccb
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
+
+======================================================================
+See the RSPAN VLAN on SW2
+======================================================================
+
+----- RSPAN_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+2764
+
+----- R1 console -----
+R1#ping 10.70.100.60 size 1000 repeat 100
+Type escape sequence to abort.
+Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/5 ms
+
+----- RSPAN_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+2764
+
+----- SW2 console -----
+SW2#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Et1/0, Et1/1, Et1/2, Et1/3, Et2/0, Et2/1, Et2/2, Et2/3, Et3/0, Et3/1, Et3/2, Et3/3, Et4/0, Et4/1, Et4/2, Et4/3, Et5/0, Et5/1, Et5/2, Et5/3, Et6/0, Et6/1, Et6/2, Et6/3, Et7/0, Et7/1, Et7/2, Et7/3
+100  MGMT                             active    
+200  APP                              active    Et0/1, Et0/3
+999  RSPAN                            active    
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+SW2#show vlan remote-span
+
+Remote SPAN VLANs
+------------------------------------------------------------------------------
+SW2#show running-config | section monitor session
+monitor session 2 destination interface Et0/2
+monitor session 2 source remote vlan 999 
+
+======================================================================
+Compare with SW1's RSPAN session
+======================================================================
+
+----- SW1 console -----
+SW1#show monitor session all
+Session 1
+---------
+Type                     : Local Session
+Source Ports             : 
+    Both                 : Et0/0
+Destination Ports        : Et0/3
+    Encapsulation        : Native
+
+
+Session 2
+---------
+Type                     : Remote Source Session
+Source Ports             : 
+    Both                 : Et1/0
+Dest RSPAN VLAN          : 999
+
+
+======================================================================
+Mark VLAN 999 as the remote-span VLAN
+======================================================================
+
+----- SW2 console -----
+SW2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW2(config)#vlan 999
+SW2(config-vlan)#remote-span
+SW2(config-vlan)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- SW2 console -----
+[appeared by itself]
+*Dec 31 14:51:34.664: %SYS-5-CONFIG_I: Configured from console by console
+SW2#
+[end of what appeared by itself]
+SW2#show vlan remote-span
+
+Remote SPAN VLANs
+------------------------------------------------------------------------------
+999
+
+----- RSPAN_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+4264
+
+----- R1 console -----
+R1#ping 10.70.100.60 size 1000 repeat 100
+Type escape sequence to abort.
+Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
+
+----- RSPAN_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+207064
+
+----- SW2 console -----
+SW2#show monitor session all
+Session 2
+---------
+Type                     : Remote Destination Session
+Source RSPAN VLAN        : 999
+Destination Ports        : Et0/2
+    Encapsulation        : Native
+

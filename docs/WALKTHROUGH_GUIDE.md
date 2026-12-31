@@ -158,6 +158,14 @@ row says what that lab is to explain.
 | `mcast_remote_receiver_lan_missing_join` | comparing a working receiver router against one missing `ip igmp join-group` (no new commands) |
 | `mcast_source_lan_missing_pim` | `show ip pim interface` (columns, `v2/S`, `Nbr Count` `0` on a host-facing LAN); `ip pim sparse-mode` on a source LAN |
 | `mcast_multicast_boundary_blocks_group` | `ip multicast boundary <acl>`; `Incoming interface: Null` on the RP itself; `no ip multicast boundary` and `no ip access-list standard` |
+| `fhrp_hsrp_wrong_virtual_ip` | recognizing split HSRP groups (both switches `Active`, `Standby` shown as `unknown`); replacing a virtual IP with `no standby <group> ip` and `standby <group> ip` |
+| `qos_priority_queue_missing` | `show policy-map <name>`; `class-map` (`match-any`, `match dscp`) in `show running-config \| section class-map`; `policy-map`, `class`, `no bandwidth percent`, and `priority percent` |
+| `na_snmp_community_wrong` | an ACL number attached to `snmp-server community ... RO <acl>` (`access-list: 70` in `show snmp community`); getting the expected community string from the ticket or hints rather than device output |
+| `na_snmp_acl_blocks_collector` | removing and adding a subnet entry in a numbered standard ACL with `no access-list <num> permit` and `access-list <num> permit` |
+| `na_span_wrong_source_interface` | `show monitor session all` (`Local Session`, `Remote Source Session`, `Source Ports`, `Destination Ports`, `Encapsulation: Native`); `cat /sys/class/net/eth0/statistics/rx_bytes`; extended router `ping <ip> size <bytes> repeat <count>`; `no monitor session <id> source interface` and `monitor session <id> source interface` |
+| `na_rspan_vlan_not_remote_span` | `show vlan remote-span`; `Remote Destination Session` and `Source RSPAN VLAN` in `show monitor session all`; marking a VLAN with `vlan <id>` and `remote-span` |
+| `na_netflow_missing_interface_monitor` | `show flow interface` (empty output when unapplied); `show flow monitor <name> cache` (summary counts, timeouts, and table columns); `ip flow monitor <name> input` |
+| `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

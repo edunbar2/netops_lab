@@ -168,6 +168,15 @@ row says what that lab is to explain.
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
+| `l3_ospf_auth_mismatch` | `Cryptographic authentication enabled` and `Youngest key id` in `show ip ospf interface`; `ip ospf authentication message-digest` and `ip ospf message-digest-key <id> md5 <key>`; removing them with `no` on both ends |
+| `l3_ospf_network_type_mismatch` | `Network Type` (`NON_BROADCAST` vs `BROADCAST`), `State WAITING` (`WAIT`), and `Timer intervals configured` (`Hello`, `Dead`, `Wait`) in `show ip ospf interface`; `no ip ospf network non-broadcast` |
+| `l3_ospf_stub_area_mismatch` | `show ip ospf` (`It is an area border router`, `normal`/`stub`/`nssa`, `It is a stub area`, `Area ranges`); `area <area> stub` and `no area <area> stub`; `O IA` and `O E2` in `show ip route ospf` |
+| `l3_ospf_summary_too_broad` | `area <area> range <network> <mask>` and `no area <area> range`; `is a summary, ..., Null0` discard route; `show ip ospf database summary` (`Summary Net Link States`, `Link State ID`, `Advertising Router`, `Network Mask`, `Metric`) |
+| `igp_ospf_to_edge_passive` | equal-cost multipath (two next hops listed under one `O` route in `show ip route ospf`) |
+| `l3_ospfv3_passive_interface` | `show ipv6 ospf interface brief` (`Intf ID` column); `show ipv6 protocols`; `passive-interface` and `no passive-interface` under `ipv6 router ospf` |
+| `l3_ospfv3_router_id_duplicate` | `show ipv6 ospf`; distinguishing the two `router-id` lines from `show running-config \| include router-id` (first is IPv4 OSPF, second is OSPFv3); `%OSPFv3-6-NEW_RTRID` taking effect immediately |
+| `l3_ospfv3_network_type_mismatch` | `show ipv6 ospf interface <interface>`; `ipv6 ospf network point-to-point` and `no ipv6 ospf network point-to-point`; why `POINT_TO_POINT` vs `BROADCAST` reaches `FULL` (`FULL/  -` vs `FULL/BDR`) yet routes go the long way |
+| `adv_route_default_originate_missing` | `default-information originate` under `router ospf`; `O*E2  0.0.0.0/0 [110/1]` (candidate default, seed metric `1`) |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

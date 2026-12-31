@@ -1,0 +1,18 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the HTTPS problem from outside
+OUTSIDE_CLIENT> ping -c 4 203.0.113.100
+== Look at the outside ACL and the static NAT
+ASAV1> show access-list
+ASAV1> show nat detail
+ASAV1> show running-config object
+ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
+== Permit the real address of DMZ_WEB
+ASAV1> configure terminal
+ASAV1> no access-list OUTSIDE_IN extended permit tcp any host 203.0.113.100 eq 443
+ASAV1> access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show access-list
+ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
+OUTSIDE_CLIENT> ping -c 4 203.0.113.100

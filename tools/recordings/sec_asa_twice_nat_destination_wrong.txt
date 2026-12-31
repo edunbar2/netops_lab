@@ -1,0 +1,17 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the traffic to PARTNER_APP
+DMZ_WEB> ping -c 4 10.150.40.100
+== Check the no-translation rule
+ASAV1> show nat detail
+ASAV1> show running-config object
+ASAV1> packet-tracer input dmz tcp 10.150.30.100 12345 10.150.40.100 8443
+== Replace the rule so its destination is PARTNER_APP
+ASAV1> configure terminal
+ASAV1> no nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static DMZ_WEB DMZ_WEB no-proxy-arp route-lookup
+ASAV1> nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show nat detail
+ASAV1> packet-tracer input dmz tcp 10.150.30.100 12345 10.150.40.100 8443
+DMZ_WEB> ping -c 4 10.150.40.100

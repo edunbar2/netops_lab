@@ -1,4 +1,8 @@
 ccna_na_cdp_neighbor_discovery
+Recorded 2026-12-28 from commit 5b638c5
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_recording_ccna_na_cdp_neighbor_discovery_f8c6f3e4
+Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
 
 ======================================================================
 Ask the switch for its neighbors
@@ -28,23 +32,49 @@ Enter configuration commands, one per line.  End with CNTL/Z.
 SW1(config)#cdp run
 SW1(config)#end
 
+[waited 90 seconds]
+
 ======================================================================
 Find the router
 ======================================================================
 
 ----- SW1 console -----
+[appeared by itself]
+*Dec 28 23:58:49.875: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
 SW1#show cdp neighbors
 Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
                   S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone, 
                   D - Remote, C - CVTA, M - Two-port Mac Relay 
 
 Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R1.lab.local     Eth 0/0           127               R    Linux Uni Eth 0/0
 
-Total cdp entries displayed : 0
-*Dec 31 00:01:11.496: %SYS-5-CONFIG_I: Configured from console by console
+Total cdp entries displayed : 1
 SW1#show cdp neighbors detail
+-------------------------
+Device ID: R1.lab.local
+Entry address(es): 
+  IP address: 192.168.10.1
+Platform: Linux Unix,  Capabilities: Router 
+Interface: Ethernet0/0,  Port ID (outgoing port): Ethernet0/0
+Holdtime : 126 sec
 
-Total cdp entries displayed : 0
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX-ADVENTERPRISEK9-M), Version 17.16.1a, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2024 by Cisco Systems, Inc.
+Compiled Thu 19-Dec-24 17:54 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0100
+Duplex: full
+Management address(es): 
+  IP address: 192.168.10.1
+
+
+Total cdp entries displayed : 1
 SW1#show cdp
 Global CDP information:
 	Sending CDP packets every 60 seconds

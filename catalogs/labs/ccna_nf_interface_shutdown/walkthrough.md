@@ -52,7 +52,7 @@ traceroute -n -w 2 -q 1 -m 4 192.168.20.100
 
 (`ip route` is explained in “I can print, but no websites open”.)
 
-`traceroute` lists each router (hop) along the path to a destination by sending probes that expire one hop further each time. Routers that answer identify themselves by their address. Round-trip times vary between runs.
+`traceroute` lists each router (hop) along the path to a destination by sending probes that expire one hop further each time. Each router replies with its own address.
 
 - `-n` prints numeric IP addresses instead of looking up names.
 - `-w 2` waits up to `2` seconds for a reply at each hop.
@@ -77,8 +77,8 @@ From `traceroute` on PC1:
 
 ```text
 traceroute to 192.168.20.100 (192.168.20.100), 4 hops max, 46 byte packets
- 1  192.168.10.1  1.445 ms
- 2  192.168.10.1  1.204 ms !H
+ 1  192.168.10.1  1.309 ms
+ 2  192.168.10.1  1.111 ms !H
 ```
 
 - Line `1` reaches `192.168.10.1` (R1).
@@ -115,11 +115,11 @@ show ip route
 From `show ip interface brief`, leaving out the unused ports between `Ethernet0/2` and `Loopback0`:
 
 ```text
-Interface              IP-Address      OK? Method Status                Protocol
-Ethernet0/0            10.12.12.1      YES manual administratively down down
-Ethernet0/1            192.168.10.1    YES manual up                    up
-Ethernet0/2            unassigned      YES NVRAM  administratively down down
-Loopback0              1.1.1.1         YES manual up                    up
+Interface    IP-Address    Status                 Protocol
+Ethernet0/0  10.12.12.1    administratively down  down
+Ethernet0/1  192.168.10.1  up                     up
+Ethernet0/2  unassigned    administratively down  down
+Loopback0    1.1.1.1       up                     up
 ```
 
 - `Status` is the state of the port itself (power, cable, or whether someone turned it off).
@@ -134,7 +134,7 @@ From the top of `show interfaces Ethernet0/0`:
 
 ```text
 Ethernet0/0 is administratively down, line protocol is down
-  Hardware is AmdP2, address is aabb.cc00.0300 (bia aabb.cc00.0300)
+  Hardware is AmdP2, address is aabb.cc00.0a00 (bia aabb.cc00.0a00)
   Description: to R2
   Internet address is 10.12.12.1/30
 ```
@@ -142,7 +142,7 @@ Ethernet0/0 is administratively down, line protocol is down
 - The first line confirms `Ethernet0/0` is turned off in the configuration, so its line protocol is `down` too.
 - `Description: to R2` shows this is the link to R2.
 - `Internet address is 10.12.12.1/30` shows its IPv4 address.
-- You can ignore the `Hardware` line (its MAC address can differ) and the counters below these lines.
+- You can ignore the `Hardware` line and all the counters below these lines here.
 
 From `show ip route`, leaving out most of the code legend:
 
@@ -199,15 +199,22 @@ Enter configuration commands, one per line.  End with CNTL/Z.
 R1(config)#interface Ethernet0/0
 R1(config-if)#no shutdown
 R1(config-if)#end
+R1#
 ```
 
-Log messages can appear at the prompt or even in the middle of later command output:
+A few seconds later, log messages appear on their own (your timestamps will differ):
+
+```text
+*Dec 28 22:13:51.800: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 28 22:13:52.872: %LINK-3-UPDOWN: Interface Ethernet0/0, changed state to up
+*Dec 28 22:13:53.872: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up
+```
 
 - `%SYS-5-CONFIG_I` notes that someone changed the configuration.
 - `%LINK-3-UPDOWN` shows `Ethernet0/0` itself changed state to `up`.
 - `%LINEPROTO-5-UPDOWN` shows its line protocol changed state to `up`.
 
-These are not errors or prompts. Give the port a few seconds to come up before running the checks below.
+That takes only a few seconds. None of these messages are errors.
 
 ### Why this matters
 
@@ -237,18 +244,46 @@ ping 10.12.12.2
 From `show ip interface brief`, leaving out the unused ports between `Ethernet0/2` and `Loopback0`:
 
 ```text
-Interface              IP-Address      OK? Method Status                Protocol
-Ethernet0/0            10.12.12.1      YES manual up                    up
-Ethernet0/1            192.168.10.1    YES manual up                    up
-Ethernet0/2            unassigned      YES NVRAM  administratively down down
-Loopback0              1.1.1.1         YES manual up                    up
+Interface    IP-Address    Status                 Protocol
+Ethernet0/0  10.12.12.1    up                     up
+Ethernet0/1  192.168.10.1  up                     up
+Ethernet0/2  unassigned    administratively down  down
+Loopback0    1.1.1.1       up                     up
 ```
 
 `Ethernet0/0` now shows `up` in both `Status` and `Protocol`.
 
-In `show ip route`, look for the `C` entry for `10.12.12.0/30`, the `L` entry for `10.12.12.1/32`, and the `S` route for `192.168.20.0/24` via `10.12.12.2`. If those entries are still missing even though the brief shows `up` in both columns, wait a few seconds and repeat `show ip route`. The routing table can lag behind the interface display.
+From `show ip route`, leaving out most of the code legend:
 
-For `ping 10.12.12.2`, Cisco sends five probes. The replay got `Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms` when it pinged during link startup. If the first probe times out while the link comes up, let the ping finish and repeat it once the link has settled. Each `!` is a reply from R2.
+```text
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+
+Gateway of last resort is not set
+
+      1.0.0.0/32 is subnetted, 1 subnets
+C        1.1.1.1 is directly connected, Loopback0
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.12.12.0/30 is directly connected, Ethernet0/0
+L        10.12.12.1/32 is directly connected, Ethernet0/0
+      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.10.0/24 is directly connected, Ethernet0/1
+L        192.168.10.1/32 is directly connected, Ethernet0/1
+S     192.168.20.0/24 [1/0] via 10.12.12.2
+```
+
+- The `C` and `L` entries for `10.12.12.0/30` and `10.12.12.1/32` are back.
+- The `S` (static) route `192.168.20.0/24 [1/0] via 10.12.12.2` returned by itself once the link came up. (You can ignore `[1/0]` here.)
+
+From `ping 10.12.12.2`:
+
+```text
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.12.12.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+```
+
+Five `!` marks and `Success rate is 100 percent (5/5)` prove R1 can reach R2.
 
 ### Why this matters
 
@@ -270,14 +305,14 @@ traceroute -n -w 2 -q 1 -m 4 192.168.20.100
 From `ping -c 4 192.168.20.100`:
 
 ```text
-64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.854 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.087 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.933 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=3.078 ms
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.987 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.643 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.630 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.651 ms
 
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.854/2.988/3.087 ms
+round-trip min/avg/max = 2.630/2.727/2.987 ms
 ```
 
 All four replies came back with `0% packet loss` and `ttl=62` (two routers crossed).
@@ -286,9 +321,9 @@ From `traceroute -n -w 2 -q 1 -m 4 192.168.20.100`:
 
 ```text
 traceroute to 192.168.20.100 (192.168.20.100), 4 hops max, 46 byte packets
- 1  192.168.10.1  1.275 ms
- 2  10.12.12.2  1.924 ms
- 3  192.168.20.100  2.451 ms
+ 1  192.168.10.1  1.349 ms
+ 2  10.12.12.2  1.961 ms
+ 3  192.168.20.100  2.131 ms
 ```
 
 The `!H` is gone. Traffic goes from PC1 to R1 (`192.168.10.1`), across to R2 (`10.12.12.2`), and on to PC2 (`192.168.20.100`).

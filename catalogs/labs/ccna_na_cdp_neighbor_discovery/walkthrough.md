@@ -96,10 +96,10 @@ SW1(config)#cdp run
 SW1(config)#end
 ```
 
-A message may appear on its own, sometimes among the output of the next command (your timestamp will differ):
+A message also appears on its own (your timestamp will differ):
 
 ```text
-*Dec 31 00:01:11.496: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 28 23:58:49.875: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
 That message only notes that the configuration changed. Wait about 90 seconds before checking for neighbors.
@@ -122,12 +122,10 @@ show cdp
 
 ### How it works
 
-- When SW1 has learned a neighbor, `detail` at the end of `show cdp neighbors detail` shows fields such as its IP address, software version, and duplex.
+- `detail` at the end of `show cdp neighbors detail` shows full details for each neighbor, including its IP address, software version, and duplex.
 - `show cdp` now prints how often SW1 sends CDP packets, the holdtime it advertises, and which CDP version it uses.
 
 ### What you should see
-
-An enabled switch can still show `Total cdp entries displayed : 0` in both neighbor commands before it learns R1. This is different from `% CDP is not enabled`. The examples below show what a learned entry looks like.
 
 From `show cdp neighbors`, leaving out the capability code legend and the `Platform` column (`Linux Uni` here):
 
@@ -185,4 +183,4 @@ SW1 sends a packet every `60` seconds with a holdtime of `180` seconds, using CD
 
 ### Why this matters
 
-Network documentation says which port connects to which device, and CDP lets you check it. Once SW1 lists R1 as in the example, you can see that SW1’s `Eth 0/0` leads to `Eth 0/0` on `R1.lab.local`, at `192.168.10.1`.
+Network documentation says which port connects to which device, and CDP lets you check it. Here, SW1’s `Eth 0/0` leads to `Eth 0/0` on `R1.lab.local`, at `192.168.10.1`.

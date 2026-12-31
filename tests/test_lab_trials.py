@@ -31,7 +31,7 @@ LAB = "ccna_nf_interface_shutdown"
 QUESTIONS_LAB = "ccna_wifi_wpa2_psk_mismatch"
 # Has checks.json, but no walkthrough_steps, so --walkthrough must leave it out instead of building it.
 NO_WALKTHROUGH_LAB = "ccna_auto_json_invalid"
-NO_CHECKS_LAB = "l3_pbr_acl_mismatch"
+NO_CHECKS_LAB = "arch_underlay_overlay_mapping_error"
 WALKTHROUGH_ANSWERS = {
     LAB: {
         **ANSWERS[LAB],

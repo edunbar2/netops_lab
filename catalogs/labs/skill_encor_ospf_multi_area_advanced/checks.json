@@ -39,6 +39,24 @@
       "device": "R2_AREA0",
       "command": "show ip route ospf",
       "shows": "10\\.10\\.0\\.0/16"
+    },
+    {
+      "title": "R2_AREA0 has FULL neighbors",
+      "device": "R2_AREA0",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL"
+    },
+    {
+      "title": "R3_AREA10 has a FULL neighbor on the area 0 side",
+      "device": "R3_AREA10",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL"
+    },
+    {
+      "title": "R4_ASBR has a FULL neighbor in area 0",
+      "device": "R4_ASBR",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL"
     }
   ],
   "solution": [

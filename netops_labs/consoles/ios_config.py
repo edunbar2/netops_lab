@@ -104,11 +104,48 @@ HOSTNAME = re.compile(r"hostname [A-Za-z0-9_.-]+")
 ROUTE = re.compile(rf"ip route {IPV4} {IPV4} {IPV4}(?: \d+)?$")
 ROUTER = re.compile(r"router (ospf|eigrp|bgp)(?: |$)")
 ROUTER_ID = re.compile(rf"router-id {IPV4}$")
+# IOS prints these by itself while a command runs, and they can land anywhere on the console:
+# "*Dec 31 14:15:22.317: %PKI-2-NON_AUTHORITATIVE_CLOCK: ..." or "%SYS-5-CONFIG_I: ...".
+LOG_MESSAGE = re.compile(
+    r"^(?:\*?[A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}(?:\.\d+)?: )?%[A-Z0-9_]+(?:-[A-Z0-9_]+)*-[0-7]-[A-Z0-9_]+:"
+)
 NETWORKS = {
     "ospf": re.compile(rf"network {IPV4} {IPV4} area \d+$"),
     "eigrp": re.compile("network " + IPV4 + r"(?: 0(?:\.\d{1,3}){3})?$"),
     "bgp": re.compile(rf"network {IPV4}(?: mask {IPV4})?$"),
 }
+BGP_NETWORK = re.compile(rf"network ({IPV4})(?: mask ({IPV4}))?$")
+EIGRP_NETWORK = re.compile(rf"network ({IPV4})(?: (0(?:\.\d{{1,3}}){{3}}))?$")
+
+
+def without_log_messages(text: str) -> str:
+    """Drop the log messages IOS prints by itself, which can appear between config lines."""
+    return "\n".join(line for line in text.splitlines() if not LOG_MESSAGE.match(line))
+
+
+def _classful_defaults(address: str) -> Tuple[str, str]:
+    """Return the classful mask and wildcard of an address, or empty strings when it has none."""
+    first = int(address.split(".", 1)[0])
+    if 1 <= first <= 126:
+        return "255.0.0.0", "0.255.255.255"
+    if 128 <= first <= 191:
+        return "255.255.0.0", "0.0.255.255"
+    if 192 <= first <= 223:
+        return "255.255.255.0", "0.0.0.255"
+    return "", ""
+
+
+def _normalize_network(router: str, line: str) -> str:
+    """Write a network line as IOS shows it: a classful mask or wildcard is left out."""
+    if router == "bgp":
+        match = BGP_NETWORK.fullmatch(line)
+        if match and match[2] and match[2] == _classful_defaults(match[1])[0]:
+            return f"network {match[1]}"
+    if router == "eigrp":
+        match = EIGRP_NETWORK.fullmatch(line)
+        if match and match[2] and match[2] == _classful_defaults(match[1])[1]:
+            return f"network {match[1]}"
+    return line
 # Only the header of a named ACL is compared: IOS renders its entries with sequence numbers,
 # port names (`eq telnet`) and merged wildcard bits, so an entry line is not compared as text.
 NAMED_ACL = re.compile(r"ip access-list (?:standard|extended) ([A-Za-z][A-Za-z0-9_.-]*)$")
@@ -200,7 +237,7 @@ def missing_settings(sent: str, running: str) -> List[str]:
     expected = read_config(
         sent, normalize=_normalize_setting, originals=originals, interface_subcommand=_interface_subcommand,
     )
-    actual = read_config(running, normalize=_normalize_setting)
+    actual = read_config(without_log_messages(running), normalize=_normalize_setting)
     # Bulk edits are not represented by individual interface sections in the sent text.
     bulk_edit = any(
         section.lower().startswith("interface rang") or line.startswith(("default interface ", "no interface "))
@@ -220,6 +257,8 @@ def missing_settings(sent: str, running: str) -> List[str]:
         )
         shown_modes = {other.removeprefix("switchport mode ") for other in shown} & set(MODES)
         router = ROUTER.match(section) if " / " not in section else None
+        if router and section in actual:
+            shown = {_normalize_network(router[1], other) for other in shown}
         # Only named ACLs are listed under `ip access-list`: IOS rewrites the numbered form
         # as `access-list N ...`, and NAMED_ACL already requires a name that starts with a letter.
         acl = NAMED_ACL.fullmatch(section) if section.startswith("ip access-list ") and " / " not in section else None
@@ -232,7 +271,8 @@ def missing_settings(sent: str, running: str) -> List[str]:
             if (match := TRUNK_ALLOWED.fullmatch(other)) and (vlans := _vlan_set(match[1]))
         }
         for line in lines:
-            if line in shown:
+            compared = _normalize_network(router[1], line) if router and section in actual else line
+            if compared in shown:
                 continue
             if section == GLOBAL:
                 comparable = bool(HOSTNAME.fullmatch(line)) or bool(ROUTE.fullmatch(line))

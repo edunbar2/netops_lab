@@ -10,6 +10,7 @@ import re
 from typing import Any, Dict, List
 
 from netops_labs.consoles.cisco import should_push_node
+from netops_labs.consoles.ios_config import without_log_messages
 
 RUNNING_CONFIG = "show running-config"
 # Not every device knows these. Without VLANs or keys, there is nothing to keep.
@@ -30,6 +31,8 @@ NOT_TYPED = re.compile(
 )
 # From here on, a server that can't be reached may have to allow each command. So these are typed last.
 TYPED_LAST = re.compile(r"aaa (?:authorization|accounting) ")
+# A console prompt alone on a line, such as "CORE1#" or "CORE1(config)#".
+PROMPT_LINE = re.compile(r"^[A-Za-z0-9_.-]+(?:\([^)]*\))?[#>]\s*$")
 
 
 def can_keep_checkpoints(node: Dict[str, Any]) -> bool:
@@ -37,8 +40,14 @@ def can_keep_checkpoints(node: Dict[str, Any]) -> bool:
 
 
 def is_complete(running_config: str) -> bool:
-    lines = running_config.rstrip().splitlines()
-    return bool(lines) and lines[-1] == "end" and bool(re.search(r"^hostname \S+", running_config, re.MULTILINE))
+    lines = without_log_messages(running_config).splitlines()
+    while lines and (not lines[-1].strip() or PROMPT_LINE.match(lines[-1].strip())):
+        lines.pop()
+    return (
+        bool(lines)
+        and lines[-1].strip() == "end"
+        and bool(re.search(r"^hostname \S+", running_config, re.MULTILINE))
+    )
 
 
 def without_banners(text: str) -> str:
@@ -66,7 +75,7 @@ def without_banners(text: str) -> str:
 
 def settings_to_type(running_config: str, vlans: str = "", ssh_keys: str = "") -> str:
     """Return the settings as the lab builder types them into a new device."""
-    text = BANNER.sub(_retype_banner, running_config)
+    text = BANNER.sub(_retype_banner, without_log_messages(running_config))
     first: List[str] = []
     ports: List[str] = []
     last: List[str] = []

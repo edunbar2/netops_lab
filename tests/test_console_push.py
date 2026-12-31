@@ -755,6 +755,76 @@ class IOSReadbackTests(unittest.TestCase):
             cisco.missing_settings(sent, without_wildcard), [" network 10.180.0.0 0.0.255.255"]
         )
 
+    def test_a_classful_bgp_network_mask_matches_the_line_shown_without_it(self):
+        for address, mask in (
+            ("10.0.0.0", "255.0.0.0"),
+            ("172.16.0.0", "255.255.0.0"),
+            ("198.51.100.0", "255.255.255.0"),
+        ):
+            with_mask = f"hostname R1\nrouter bgp 65010\n network {address} mask {mask}\nend\n"
+            without_mask = f"hostname R1\nrouter bgp 65010\n network {address}\nend\n"
+            with self.subTest(address=address, sent="with mask"):
+                self.assertEqual(cisco.missing_settings(with_mask, without_mask), [])
+            with self.subTest(address=address, sent="without mask"):
+                self.assertEqual(cisco.missing_settings(without_mask, with_mask), [])
+
+    def test_a_bgp_network_with_a_different_mask_is_still_reported(self):
+        sent = "hostname R1\nrouter bgp 65010\n network 10.0.0.0 mask 255.255.0.0\nend\n"
+        shown = "hostname R1\nrouter bgp 65010\n network 10.0.0.0\nend\n"
+        self.assertEqual(
+            cisco.missing_settings(sent, shown), [" network 10.0.0.0 mask 255.255.0.0"]
+        )
+
+    def test_a_classful_eigrp_wildcard_matches_the_line_shown_without_it(self):
+        for address, wildcard in (
+            ("10.0.0.0", "0.255.255.255"),
+            ("172.16.0.0", "0.0.255.255"),
+            ("192.168.1.0", "0.0.0.255"),
+        ):
+            with_wildcard = f"hostname R1\nrouter eigrp 100\n network {address} {wildcard}\nend\n"
+            without_wildcard = f"hostname R1\nrouter eigrp 100\n network {address}\nend\n"
+            with self.subTest(address=address, sent="with wildcard"):
+                self.assertEqual(cisco.missing_settings(with_wildcard, without_wildcard), [])
+            with self.subTest(address=address, sent="without wildcard"):
+                self.assertEqual(cisco.missing_settings(without_wildcard, with_wildcard), [])
+
+    def test_an_eigrp_network_with_a_different_wildcard_is_still_reported(self):
+        sent = "hostname R1\nrouter eigrp 100\n network 10.0.0.0 0.0.255.255\nend\n"
+        shown = "hostname R1\nrouter eigrp 100\n network 10.0.0.0\nend\n"
+        self.assertEqual(
+            cisco.missing_settings(sent, shown), [" network 10.0.0.0 0.0.255.255"]
+        )
+
+    def test_a_log_line_after_end_and_the_prompt_keeps_the_configuration_readable(self):
+        pki = (
+            "*Dec 31 14:15:22.317: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized "
+            "until an authoritative time source, like NTP, can be obtained."
+        )
+        shown = f"Building configuration...\r\n\r\nhostname CORE1\r\nend\r\nCORE1#\r\n{pki}\r\nCORE1#"
+        with self.console("CORE1", lambda: shown) as console:
+            running = asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "CORE1"))
+        self.assertIn("hostname CORE1", running)
+        self.assertNotIn("%PKI-2-NON_AUTHORITATIVE_CLOCK", running)
+        self.assertEqual(cisco.missing_settings("hostname CORE1\nend\n", running), [])
+
+    def test_a_log_line_in_the_middle_of_the_running_config_hides_no_setting(self):
+        sent = "hostname R1\nint gi0/0\n description uplink\n ip address 10.0.0.1 255.255.255.0\nend\n"
+        shown = (
+            "hostname R1\r\ninterface GigabitEthernet0/0\r\n"
+            "*Dec 31 14:15:22.317: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up\r\n"
+            " description uplink\r\n ip address 10.0.0.1 255.255.255.0\r\n!\r\nend\r\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, shown), [])
+
+    def test_a_cut_off_configuration_is_still_rejected(self):
+        cut_off = (
+            "Building configuration...\r\n\r\nhostname R1\r\ninterface GigabitEthernet0/0\r\n"
+            " description half of a line"
+        )
+        with self.console("R1", lambda: f"{cut_off}\r\nR1#") as console:
+            with self.assertRaisesRegex(TelnetPushError, "incomplete"):
+                asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "R1"))
+
     def test_static_route_is_compared(self):
         sent = (
             "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"

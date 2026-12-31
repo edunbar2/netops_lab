@@ -324,7 +324,12 @@ async def read_ios_running_config(
 ) -> str:
     """Read running settings without entering configuration mode or saving anything."""
     # ios_checkpoint also uses should_push_node; avoid a module-level import cycle.
-    from netops_labs.consoles.ios_checkpoint import RUNNING_CONFIG, is_complete, without_banners
+    from netops_labs.consoles.ios_checkpoint import (
+        RUNNING_CONFIG,
+        is_complete,
+        without_banners,
+        without_log_messages,
+    )
 
     require_telnetlib3()
     reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
@@ -339,7 +344,11 @@ async def read_ios_running_config(
         await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt)
         await type_line(writer, RUNNING_CONFIG, 0)
         output = await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt, visible=without_banners)
-        running = prompt.sub("", output)
+        # A log line can arrive between `end` and the prompt that follows it.
+        prompt_line = re.compile(
+            r"^[ \t]*" + re.escape(name[1]) + r"(?:\([^)]*\))?#[ \t]*$", re.MULTILINE
+        )
+        running = prompt.sub("", prompt_line.sub("", without_log_messages(output)))
         if not is_complete(running):
             raise TelnetPushError("show running-config returned an incomplete configuration")
         return running

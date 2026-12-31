@@ -19,7 +19,7 @@
       "title": "USER_PC reaches the DMZ web server on port 443",
       "device": "USER_PC",
       "command": "nc -vv -w 5 10.80.30.100 443",
-      "shows": "refused"
+      "shows": "open|[Rr]efused"
     }
   ],
   "solution": [

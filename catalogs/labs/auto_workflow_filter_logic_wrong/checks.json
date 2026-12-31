@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/find_down_interfaces.py",
+      "lacks": "administratively down"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The script lists EDGE1's up interfaces",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/find_down_interfaces.py",
+      "shows": "(?m)^EDGE1 Ethernet0/0 up/up",
+      "passes_at_start": true
+    },
+    {
+      "title": "The script lists the administratively down interface on DIST1",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/find_down_interfaces.py",
+      "shows": "(?m)^DIST1 Ethernet0/1 administratively down/down"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i \"s/intf\\['status'\\] == 'up' and intf\\['protocol'\\] == 'up'/intf['status'] != 'up' or intf['protocol'] != 'up'/\" /root/lab/scripts/find_down_interfaces.py"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: the fix can also be made in the workflow inventory, and no check on EDGE1 accepts that fix.
+== See the community on EDGE1
+EDGE1> show snmp community
+== Restore the expected community
+EDGE1> configure terminal
+EDGE1> no snmp-server community WRONGRO RO
+EDGE1> snmp-server community LABRO RO
+EDGE1> end
+== Prove that it's fixed
+EDGE1> show snmp community

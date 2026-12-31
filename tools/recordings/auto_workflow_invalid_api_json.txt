@@ -1,0 +1,7 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the parser error
+AUTO_WS> python3 -m json.tool /root/lab/api/devices.json
+== Remove the trailing comma
+AUTO_WS> sed -i 's/},$/}/' /root/lab/api/devices.json
+== Prove that it's fixed
+AUTO_WS> python3 -m json.tool /root/lab/api/devices.json

@@ -1,6 +1,6 @@
 {
   "concept_id": "sec_aaa_method_list_wrong",
-  "title": "AAA Method List Not Applied to VTY",
+  "title": "AAA VTY Login Method Set to None",
   "topology": "security_hardening_lab",
   "exam_blueprints": [
     "ENCOR"
@@ -10,7 +10,7 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "AAA is configured on EDGE1, but remote logins to its VTY lines are accepted without a password.",
+  "symptom": "A known username gets in on EDGE1's VTY lines with any password, because the VTY_AUTH login list says none. Exec authorization is still local.",
   "faults": [
     {
       "device": "EDGE1",
@@ -40,8 +40,8 @@
     "Unintended broad access or exposure is removed."
   ],
   "answer_key": {
-    "root_cause": "The VTY lines use the default login behavior instead of `login authentication VTY_AUTH`.",
-    "fix_summary": "Apply the correct AAA method list under line vty 0 4.",
+    "root_cause": "The VTY_AUTH login list says none, so VTY logins skip the password check.",
+    "fix_summary": "Set the VTY_AUTH login list to local.",
     "verification": [
       "show running-config | section aaa",
       "show running-config | section line vty",
@@ -73,7 +73,7 @@
     3,
     2,
     "AAA",
-    "AAA Method List Not Applied to VTY",
+    "AAA VTY Login Method Set to None",
     "sec_aaa_method_list_wrong"
   ],
   "study_paths": [
@@ -87,6 +87,6 @@
     "ENCOR"
   ],
   "learner": {
-    "title": "“The login policy we set up isn’t used for remote access”"
+    "title": "“Remote logins don’t ask for a password”"
   }
 }

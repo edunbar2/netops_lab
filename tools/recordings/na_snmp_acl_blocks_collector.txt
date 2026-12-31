@@ -5,6 +5,8 @@ R1> show access-lists 70
 R1> show snmp community
 == Check reachability to R1 from the collector side
 COLLECTOR> ping -c 4 10.70.1.1
+== See the collector's own address
+COLLECTOR> ip addr show eth0
 == Permit the collector subnet
 R1> configure terminal
 R1> no access-list 70 permit 10.70.200.0 0.0.0.255

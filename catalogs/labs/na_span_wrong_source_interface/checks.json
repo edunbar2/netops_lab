@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "SW1",
+      "command": "show monitor session 1",
+      "shows": "Ethernet0/1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the collector",
+      "device": "R1",
+      "command": "ping 10.70.100.50",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "SW1 copies R1's port into the local monitor session",
+      "device": "SW1",
+      "command": "show monitor session 1",
+      "shows": "Ethernet0/0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW1",
+      "commands": [
+        "configure terminal",
+        "no monitor session 1 source interface Ethernet0/1",
+        "monitor session 1 source interface Ethernet0/0",
+        "end"
+      ]
+    }
+  ]
+}

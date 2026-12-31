@@ -1,6 +1,9 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 # No checks.json: the analyzer only receives a copy on its own host, which a router or switch check cannot show.
 == See the RSPAN VLAN on SW2
+RSPAN_ANALYZER> cat /sys/class/net/eth0/statistics/rx_bytes
+R1> ping 10.70.100.60 size 1000 repeat 100
+RSPAN_ANALYZER> cat /sys/class/net/eth0/statistics/rx_bytes
 SW2> show vlan brief
 SW2> show vlan remote-span
 SW2> show running-config | section monitor session
@@ -14,4 +17,7 @@ SW2> end
 wait 70
 == Prove that it's fixed
 SW2> show vlan remote-span
+RSPAN_ANALYZER> cat /sys/class/net/eth0/statistics/rx_bytes
+R1> ping 10.70.100.60 size 1000 repeat 100
+RSPAN_ANALYZER> cat /sys/class/net/eth0/statistics/rx_bytes
 SW2> show monitor session all

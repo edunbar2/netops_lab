@@ -5,6 +5,8 @@ R1> show flow exporter
 R1> show running-config | section flow exporter
 == Find the collector address the lab uses
 R1> show logging
+== See the collector's own address
+COLLECTOR> ip addr show eth0
 == Set the exporter destination
 R1> configure terminal
 R1> flow exporter COLLECTOR

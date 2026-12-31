@@ -12,20 +12,21 @@
       "title": "DIST1 uses the shared virtual IP for group 10",
       "device": "DIST1",
       "command": "show standby brief",
-      "shows": "10\\.10\\.10\\.1 ",
+      "shows": "10\\.10\\.10\\.1\\s*$",
       "passes_at_start": true
     },
     {
       "title": "PC1 reaches its default gateway",
       "device": "PC1",
       "command": "ping -c 4 10.10.10.1",
-      "shows": "[1-9]\\d* packets received"
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
     },
     {
       "title": "DIST2 uses the shared virtual IP for group 10",
       "device": "DIST2",
       "command": "show standby brief",
-      "shows": "10\\.10\\.10\\.1 "
+      "shows": "10\\.10\\.10\\.1\\s*$"
     }
   ],
   "solution": [

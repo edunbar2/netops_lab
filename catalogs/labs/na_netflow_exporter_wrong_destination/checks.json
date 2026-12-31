@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show flow exporter",
+      "shows": "Destination IP address: 10\\.70\\.100\\.250"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the collector",
+      "device": "R1",
+      "command": "ping 10.70.100.50",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The exporter sends to the collector",
+      "device": "R1",
+      "command": "show flow exporter",
+      "shows": "Destination IP address: 10\\.70\\.100\\.50"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "flow exporter COLLECTOR",
+        "no destination 10.70.100.250",
+        "destination 10.70.100.50",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

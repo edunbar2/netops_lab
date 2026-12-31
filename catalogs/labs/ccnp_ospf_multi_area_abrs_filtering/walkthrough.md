@@ -40,6 +40,7 @@ ip ospf 10 area 0
 interface Loopback0
 ip ospf 10 area 0
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -89,6 +90,7 @@ ip ospf 10 area 10
 interface Loopback0
 ip ospf 10 area 10
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -137,6 +139,7 @@ configure terminal
 router ospf 10
 area 10 range 10.10.0.0 255.255.0.0
 end
+<!-- wait 10 -->
 ```
 
 ### What you should see
@@ -172,6 +175,7 @@ ip prefix-list INTO_AREA10 seq 10 permit 0.0.0.0/0 le 32
 router ospf 10
 area 10 filter-list prefix INTO_AREA10 in
 end
+<!-- wait 10 -->
 ```
 
 ### What you should see

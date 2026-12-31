@@ -78,6 +78,7 @@ interface Ethernet0/0
 switchport trunk encapsulation dot1q
 switchport mode trunk
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -115,6 +116,7 @@ configure terminal
 interface Ethernet0/0
 switchport trunk native vlan 999
 end
+<!-- wait 30 -->
 ```
 
 ### What you should see
@@ -192,6 +194,7 @@ spanning-tree portfast
 switchport access vlan 20
 spanning-tree bpduguard enable
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

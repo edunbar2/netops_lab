@@ -163,6 +163,7 @@ no channel-group
 channel-group 1 mode active
 no shutdown
 end
+<!-- wait 40 -->
 ```
 
 ### How it works

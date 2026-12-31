@@ -1,7 +1,7 @@
 ccna_na_cdp_neighbor_discovery
-Recorded 2026-12-28 from commit 5b638c5
+Recorded 2026-12-31 from commit 2b76903
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_na_cdp_neighbor_discovery_f8c6f3e4
+project NetOpsLabsTrial_lab305_ccna_na_cdp_neighbor_discovery_4e4058d5
 Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
 
 ======================================================================
@@ -40,7 +40,7 @@ Find the router
 
 ----- SW1 console -----
 [appeared by itself]
-*Dec 28 23:58:49.875: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 06:28:51.423: %SYS-5-CONFIG_I: Configured from console by console
 SW1#
 [end of what appeared by itself]
 SW1#show cdp neighbors
@@ -68,7 +68,7 @@ Copyright (c) 1986-2024 by Cisco Systems, Inc.
 Compiled Thu 19-Dec-24 17:54 by mcpre
 
 advertisement version: 2
-Peer Source MAC: aabb.cc00.0100
+Peer Source MAC: aabb.cc00.0d00
 Duplex: full
 Management address(es): 
   IP address: 192.168.10.1

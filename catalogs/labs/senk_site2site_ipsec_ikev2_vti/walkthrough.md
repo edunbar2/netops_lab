@@ -7,6 +7,7 @@ Make sure that the two WAN addresses reach each other and that the two PCs do no
 On COMPB_EDGE1:
 
 ```
+<!-- wait 60 -->
 ping 198.51.100.14
 show ip route 198.51.100.14
 ```
@@ -175,6 +176,7 @@ tunnel mode ipsec ipv4
 tunnel destination 198.51.100.10
 tunnel protection ipsec profile LAB-IPSEC
 end
+<!-- wait 30 -->
 ```
 
 ### What you should see

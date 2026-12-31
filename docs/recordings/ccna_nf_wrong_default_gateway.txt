@@ -1,8 +1,4 @@
 ccna_nf_wrong_default_gateway
-Recorded 2026-12-28 from commit f80321f
-Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_nf_wrong_default_gateway_5ea2acbe
-Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
 
 ======================================================================
 See the problem for yourself
@@ -14,7 +10,6 @@ PING 192.168.20.100 (192.168.20.100): 56 data bytes
 
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
-[took 13 seconds]
 
 ======================================================================
 Find how far you get
@@ -23,26 +18,26 @@ Find how far you get
 ----- PC1 console -----
 / # ping -c 4 192.168.10.1
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.390 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.568 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.448 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.332 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.575 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.651 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.562 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.535 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.332/1.684/2.390 ms
+round-trip min/avg/max = 1.535/1.580/1.651 ms
 
 ----- PC2 console -----
 / # ping -c 4 192.168.20.1
 PING 192.168.20.1 (192.168.20.1): 56 data bytes
-64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.330 ms
-64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.504 ms
-64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.438 ms
-64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.528 ms
+64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.533 ms
+64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.676 ms
+64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.865 ms
+64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.448 ms
 
 --- 192.168.20.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.330/1.450/1.528 ms
+round-trip min/avg/max = 1.448/1.630/1.865 ms
 
 ======================================================================
 Read the PC's settings
@@ -50,13 +45,13 @@ Read the PC's settings
 
 ----- PC1 console -----
 / # ip addr show eth0
-924: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
-    link/ether 02:42:62:52:70:00 brd ff:ff:ff:ff:ff:ff
+2556: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:84:4e:89:00 brd ff:ff:ff:ff:ff:ff
     inet 192.168.10.100/24 scope global eth0
        valid_lft forever preferred_lft forever
-    inet6 2001:db8:10:0:42:62ff:fe52:7000/64 scope global dynamic flags 100 
-       valid_lft 2591945sec preferred_lft 604745sec
-    inet6 fe80::42:62ff:fe52:7000/64 scope link 
+    inet6 2001:db8:10:0:42:84ff:fe4e:8900/64 scope global dynamic flags 100 
+       valid_lft 2591950sec preferred_lft 604750sec
+    inet6 fe80::42:84ff:fe4e:8900/64 scope link 
        valid_lft forever preferred_lft forever
 / # ip route
 default via 192.168.10.254 dev eth0 
@@ -66,7 +61,6 @@ PING 192.168.10.254 (192.168.10.254): 56 data bytes
 
 --- 192.168.10.254 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
-[took 13 seconds]
 
 ======================================================================
 Compare with the router
@@ -116,7 +110,6 @@ Serial9/1              unassigned      YES unset  administratively down down
 Serial9/2              unassigned      YES unset  administratively down down    
 Serial9/3              unassigned      YES unset  administratively down down    
 Loopback0              1.1.1.1         YES manual up                    up      
-R1#
 
 ======================================================================
 Set the right gateway
@@ -135,23 +128,23 @@ Prove that it's fixed
 ----- PC1 console -----
 / # ping -c 4 192.168.20.100
 PING 192.168.20.100 (192.168.20.100): 56 data bytes
-64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.611 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.661 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.706 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.629 ms
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.878 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.065 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=3.023 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=3.066 ms
 
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.611/2.651/2.706 ms
+round-trip min/avg/max = 2.878/3.008/3.066 ms
 
 ----- PC2 console -----
 / # ping -c 4 192.168.10.100
 PING 192.168.10.100 (192.168.10.100): 56 data bytes
-64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.584 ms
-64 bytes from 192.168.10.100: seq=1 ttl=62 time=2.292 ms
-64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.401 ms
-64 bytes from 192.168.10.100: seq=3 ttl=62 time=2.604 ms
+64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.728 ms
+64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.041 ms
+64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.818 ms
+64 bytes from 192.168.10.100: seq=3 ttl=62 time=3.244 ms
 
 --- 192.168.10.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.292/2.470/2.604 ms
+round-trip min/avg/max = 2.728/2.957/3.244 ms

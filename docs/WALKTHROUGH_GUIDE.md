@@ -166,6 +166,8 @@ row says what that lab is to explain.
 | `na_rspan_vlan_not_remote_span` | `show vlan remote-span`; `Remote Destination Session` and `Source RSPAN VLAN` in `show monitor session all`; marking a VLAN with `vlan <id>` and `remote-span` |
 | `na_netflow_missing_interface_monitor` | `show flow interface` (empty output when unapplied); `show flow monitor <name> cache` (summary counts, timeouts, and table columns); `ip flow monitor <name> input` |
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
+| `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
+| `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

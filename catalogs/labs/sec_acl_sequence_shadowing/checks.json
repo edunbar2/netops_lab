@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "CORE1",
+      "command": "show running-config | section ip access-list extended USER_TO_SERVER",
+      "shows": "(?s)deny ip 10\\.80\\.10\\.0 0\\.0\\.0\\.255 any log.*permit tcp 10\\.80\\.10\\.0 0\\.0\\.0\\.255 10\\.80\\.20\\.0 0\\.0\\.0\\.255 eq 443"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.80.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC reaches SERVER1 on port 443",
+      "device": "USER_PC",
+      "command": "nc -vv -w 5 10.80.20.100 443",
+      "shows": "refused"
+    }
+  ],
+  "solution": [
+    {
+      "device": "CORE1",
+      "commands": [
+        "configure terminal",
+        "ip access-list extended USER_TO_SERVER",
+        "no deny ip 10.80.10.0 0.0.0.255 any log",
+        "end"
+      ]
+    }
+  ]
+}

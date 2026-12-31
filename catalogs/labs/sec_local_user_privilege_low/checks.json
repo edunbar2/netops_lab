@@ -4,7 +4,8 @@
     {
       "device": "EDGE1",
       "command": "show running-config | include ^username admin",
-      "shows": "privilege 1 "
+      "shows": "^username admin ",
+      "lacks": "privilege 15"
     }
   ],
   "checks": [

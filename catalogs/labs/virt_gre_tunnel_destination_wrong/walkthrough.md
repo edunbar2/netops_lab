@@ -139,6 +139,7 @@ configure terminal
 interface Tunnel0
 tunnel destination 100.64.0.6
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

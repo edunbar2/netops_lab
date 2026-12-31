@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPA_EDGE2",
+      "command": "show running-config | include network",
+      "shows": "network 10\\.100\\.0\\.0 0\\.0\\.0\\.3 area 0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The core reaches the first edge router on the direct link",
+      "device": "COMPA_CORE",
+      "command": "ping 10.100.0.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core reaches the second edge router on the direct link",
+      "device": "COMPA_CORE",
+      "command": "ping 10.100.0.9",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core has an OSPF neighbor with the second edge router",
+      "device": "COMPA_CORE",
+      "command": "show ip ospf neighbor",
+      "shows": "^10\\.10\\.10\\.2 .*FULL"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE2",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no network 10.100.0.0 0.0.0.3 area 0",
+        "network 10.100.0.0 0.0.0.255 area 0",
+        "end"
+      ]
+    }
+  ]
+}

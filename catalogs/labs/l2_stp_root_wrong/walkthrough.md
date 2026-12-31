@@ -121,6 +121,7 @@ On ACC1:
 configure terminal
 no spanning-tree vlan 10 priority 0
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

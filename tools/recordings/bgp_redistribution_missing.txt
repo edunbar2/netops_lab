@@ -1,0 +1,18 @@
+== See the problem for yourself
+ISP1> show ip route bgp
+COMPA_EDGE1> ping 10.100.0.6
+== Find which company routes the edge learns
+COMPA_EDGE1> show ip route ospf
+COMPA_EDGE1> show ip bgp summary
+COMPA_EDGE1> show running-config | section router bgp
+== Compare with what the ISP receives
+ISP1> show ip bgp
+== Redistribute OSPF into BGP
+COMPA_EDGE1> configure terminal
+COMPA_EDGE1> router bgp 65100
+COMPA_EDGE1> redistribute ospf 10
+COMPA_EDGE1> end
+wait 60
+== Prove that it's fixed
+ISP1> show ip route bgp
+ISP1> show ip bgp 10.10.10.0

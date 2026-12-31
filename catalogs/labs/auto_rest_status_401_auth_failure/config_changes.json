@@ -3,8 +3,16 @@
     {
       "device": "AUTOMATION_WS",
       "action": "set",
-      "path": "vars.restconf_response_json",
-      "value": "{\n  \"status\": 401,\n  \"error\": \"unauthorized\",\n  \"hint\": \"check username/password and HTTP authentication method\"\n}"
+      "path": "vars.restconf_request_json",
+      "value": "{\n  \"router\": \"10.90.100.1\",\n  \"path\": \"/restconf/data/Cisco-IOS-XE-native:native/hostname\",\n  \"user\": \"admin\",\n  \"password\": \"wrong-password\"\n}"
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "AUTOMATION_WS",
+      "action": "set",
+      "path": "vars.restconf_request_json",
+      "value": "{\n  \"router\": \"10.90.100.1\",\n  \"path\": \"/restconf/data/Cisco-IOS-XE-native:native/hostname\",\n  \"user\": \"admin\",\n  \"password\": \"admin\"\n}"
     }
   ]
 }

@@ -116,6 +116,7 @@ configure terminal
 router bgp 65301
 network 10.31.31.0 mask 255.255.255.0
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

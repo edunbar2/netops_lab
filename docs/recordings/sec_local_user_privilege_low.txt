@@ -1,0 +1,36 @@
+sec_local_user_privilege_low
+Recorded 2026-12-31 from commit 5d051b7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_local_user_privilege_low_bde617d3
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the admin privilege
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show running-config | include username admin
+username admin secret 9 $9$Hf9jsw90Du9ySE$ZTGTttk.zVyIyBBBORHIWZpju7LiN8Gighe.F8srOPE
+
+======================================================================
+Restore privilege 15
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#username admin privilege 15 secret admin
+EDGE1(config)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE1 console -----
+[appeared by itself]
+*Dec 31 17:39:54.975: %AAA-6-USER_PRIVILEGE_UPDATE: username: admin privilege updated with priv-15
+EDGE1#
+[end of what appeared by itself]
+EDGE1#show running-config | include username admin
+
+*Dec 31 17:39:55.754: %SYS-5-CONFIG_I: Configured from console by consoleusername admin privilege 15 secret 9 $9$175buTiC22wGv.$aGv7C5wuEAfu4kQ8Kx4VUedOi4sXq6nYcoCfbbnPCbU

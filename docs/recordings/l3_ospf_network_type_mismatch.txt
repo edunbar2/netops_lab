@@ -1,0 +1,159 @@
+l3_ospf_network_type_mismatch
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospf_network_type_mismatch_a3dc7f91
+Devices: R1_ABR is iol3, R2_AREA0 is iol3, R3_AREA10 is iol3, R4_ASBR is iol3, AREA10_PC is alpine, SERVER_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AREA10_PC console -----
+/ # ping -c 4 10.10.10.1
+PING 10.10.10.1 (10.10.10.1): 56 data bytes
+64 bytes from 10.10.10.1: seq=0 ttl=255 time=1.014 ms
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=0.973 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=0.996 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=1.025 ms
+
+--- 10.10.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 0.973/1.002/1.025 ms
+
+----- R1_ABR console -----
+R1_ABR#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:38    10.0.12.2       Ethernet0/0
+
+======================================================================
+Find the link on both ends
+======================================================================
+
+----- R3_AREA10 console -----
+R3_AREA10#show ip ospf interface Ethernet0/0
+Ethernet0/0 is up, line protocol is up 
+  Internet Address 10.0.13.2/30, Interface ID 2, Area 10
+  Attached via Interface Enable
+  Process ID 10, Router ID 3.3.3.3, Network Type NON_BROADCAST, Cost: 10
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           10        no          no            Base
+  Enabled by interface config, including secondary ip addresses
+  Transmit Delay is 1 sec, State WAITING, Priority 1
+  No designated router on this network
+  No backup designated router on this network
+  Timer intervals configured, Hello 30, Dead 120, Wait 120, Retransmit 5
+    oob-resync timeout 120
+    Hello due in 00:00:02
+    Wait time before Designated router selection 00:00:38
+  Supports Link-local Signaling (LLS)
+  Cisco NSF helper support enabled
+  IETF NSF helper support enabled
+  Can be protected by per-prefix Loop-Free FastReroute
+  Can be used for per-prefix Loop-Free FastReroute repair paths
+  Not Protected by per-prefix TI-LFA
+  Index 1/1/1, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 0, maximum is 0
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 0, Adjacent neighbor count is 0 
+  Suppress hello for 0 neighbor(s)
+
+----- R1_ABR console -----
+R1_ABR#show ip ospf interface Ethernet0/1
+Ethernet0/1 is up, line protocol is up 
+  Internet Address 10.0.13.1/30, Interface ID 3, Area 10
+  Attached via Interface Enable
+  Process ID 10, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 10
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           10        no          no            Base
+  Enabled by interface config, including secondary ip addresses
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 1.1.1.1, Interface address 10.0.13.1
+  No backup designated router on this network
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    oob-resync timeout 40
+    Hello due in 00:00:03
+  Supports Link-local Signaling (LLS)
+  Cisco NSF helper support enabled
+  IETF NSF helper support enabled
+  Can be protected by per-prefix Loop-Free FastReroute
+  Can be used for per-prefix Loop-Free FastReroute repair paths
+  Not Protected by per-prefix TI-LFA
+  Index 1/1/2, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 0, maximum is 0
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 0, Adjacent neighbor count is 0 
+  Suppress hello for 0 neighbor(s)
+
+----- R3_AREA10 console -----
+R3_AREA10#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 141 bytes
+!
+interface Ethernet0/0
+ description to R1_ABR
+ ip address 10.0.13.2 255.255.255.252
+ ip ospf network non-broadcast
+ ip ospf 10 area 10
+end
+
+======================================================================
+Compare the network type
+======================================================================
+
+----- R3_AREA10 console -----
+R3_AREA10#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          10    10              10.10.3.3/32       1     LOOP  0/0
+Et0/1        10    10              10.10.10.1/24      10    DR    0/0
+Et0/0        10    10              10.0.13.2/30       10    WAIT  0/0
+
+----- R1_ABR console -----
+R1_ABR#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          10    0               10.255.1.1/32      1     LOOP  0/0
+Et0/0        10    0               10.0.12.1/30       10    BDR   1/1
+Et0/1        10    10              10.0.13.1/30       10    DR    0/0
+
+======================================================================
+Change the network type back
+======================================================================
+
+----- R3_AREA10 console -----
+R3_AREA10#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3_AREA10(config)#interface Ethernet0/0
+R3_AREA10(config-if)#no ip ospf network non-broadcast
+R3_AREA10(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_ABR console -----
+[appeared by itself]
+*Dec 31 16:56:34.901: %OSPF-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+R1_ABR#
+[end of what appeared by itself]
+R1_ABR#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:31    10.0.12.2       Ethernet0/0
+3.3.3.3           1   FULL/BDR        00:00:34    10.0.13.2       Ethernet0/1
+
+----- AREA10_PC console -----
+/ # ping -c 4 10.20.20.101
+PING 10.20.20.101 (10.20.20.101): 56 data bytes
+64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.380 ms
+64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.643 ms
+64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.821 ms
+64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.477 ms
+
+--- 10.20.20.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.380/3.580/3.821 ms

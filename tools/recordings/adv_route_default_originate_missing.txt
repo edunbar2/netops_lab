@@ -1,0 +1,19 @@
+== See the problem for yourself
+R1_CORE> show ip route 0.0.0.0
+R4_BRANCH> ping 203.0.113.1
+== Find the edge router's default route
+R2_EDGE> show ip route 0.0.0.0
+R2_EDGE> show running-config | include default
+R2_EDGE> show ip protocols
+== Look at what the core learns
+R1_CORE> show ip route ospf
+R1_CORE> show ip ospf database summary
+== Turn on default origination in OSPF
+R2_EDGE> configure terminal
+R2_EDGE> router ospf 10
+R2_EDGE> default-information originate
+R2_EDGE> end
+wait 60
+== Prove that it's fixed
+R1_CORE> show ip route ospf
+R4_BRANCH> ping 203.0.113.1

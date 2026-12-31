@@ -1,0 +1,19 @@
+== See the problem for yourself
+R2> show ipv6 ospf neighbor
+R2> ping 10.60.24.2
+== Find the link that has no neighbor
+R2> show ipv6 ospf interface brief
+R4> show ipv6 ospf neighbor
+== Look for the setting on the router
+R2> show running-config | include passive-interface
+R2> show ipv6 protocols
+== Turn the link back into an OSPFv3 link
+R2> configure terminal
+R2> ipv6 router ospf 10
+R2> no passive-interface Ethernet0/1
+R2> end
+wait 60
+== Prove that it's fixed
+R2> show ipv6 ospf neighbor
+R2> show ipv6 route ospf
+SVC_SRV> ping -c 4 10.60.40.1

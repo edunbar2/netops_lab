@@ -1,7 +1,7 @@
 na_ipsla_wrong_target
-Recorded 2026-12-31 from commit 7f5b0ba
+Recorded 2026-12-31 from commit 2590f12
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_na_ipsla_wrong_target_64f81b93
+project NetOpsLabsTrial_haiku-pc_na_ipsla_wrong_target_a58ed15d
 Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
 
 ======================================================================
@@ -13,7 +13,7 @@ R1#show track 10
 Track 10
   IP SLA 10 reachability
   Reachability is Down
-    1 change, last change 00:01:30
+    1 change, last change 00:01:29
   Latest operation return code: Timeout
   Tracked by:
     Static IP Routing 0
@@ -60,9 +60,9 @@ Check the route that depends on it
 R1#show ip route 10.70.30.0
 Routing entry for 10.70.30.0/24
   Known via "ospf 10", distance 110, metric 20, type intra area
-  Last update from 10.70.13.2 on Ethernet0/1, 00:00:46 ago
+  Last update from 10.70.13.2 on Ethernet0/1, 00:00:51 ago
   Routing Descriptor Blocks:
-  * 10.70.13.2, from 3.3.3.3, 00:00:46 ago, via Ethernet0/1
+  * 10.70.13.2, from 3.3.3.3, 00:00:51 ago, via Ethernet0/1
       Route metric is 20, traffic share count is 1
 
 ======================================================================
@@ -71,11 +71,11 @@ See the probe target's own address
 
 ----- PROBE_TARGET console -----
 / # ip addr show eth0
-3328: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
-    link/ether 02:42:d8:92:92:00 brd ff:ff:ff:ff:ff:ff
+3370: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:59:e7:1b:00 brd ff:ff:ff:ff:ff:ff
     inet 10.70.30.100/24 scope global eth0
        valid_lft forever preferred_lft forever
-    inet6 fe80::42:d8ff:fe92:9200/64 scope link 
+    inet6 fe80::42:59ff:fee7:1b00/64 scope link 
        valid_lft forever preferred_lft forever
 
 ======================================================================
@@ -113,18 +113,18 @@ Prove that it's fixed
 
 ----- R1 console -----
 [appeared by itself]
-*Dec 31 14:47:53.210: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 15:05:46.409: %SYS-5-CONFIG_I: Configured from console by console
 R1#
-*Dec 31 14:47:56.084: %TRACK-6-STATE: 10 ip sla 10 reachability Down -> Up
+*Dec 31 15:05:49.801: %TRACK-6-STATE: 10 ip sla 10 reachability Down -> Up
 R1#
 [end of what appeared by itself]
 R1#show track 10
 Track 10
   IP SLA 10 reachability
   Reachability is Up
-    2 changes, last change 00:01:08
+    2 changes, last change 00:01:07
   Latest operation return code: OK
-  Latest RTT (millisecs) 3
+  Latest RTT (millisecs) 2
   Tracked by:
     Static IP Routing 0
 R1#show ip sla configuration 10
@@ -161,3 +161,9 @@ History Statistics:
    Number of history Buckets kept: 15
    History Filter Type: None
 
+R1#show ip route 10.70.30.0
+Routing entry for 10.70.30.0/24
+  Known via "static", distance 1, metric 0
+  Routing Descriptor Blocks:
+  * 10.70.13.2
+      Route metric is 0, traffic share count is 1

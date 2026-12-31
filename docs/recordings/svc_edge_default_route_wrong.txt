@@ -1,0 +1,119 @@
+svc_edge_default_route_wrong
+Recorded 2026-12-30 from commit 841f121
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_edge_default_route_wrong_46fdf8b4
+Devices: EDGE is iol3, ISP is iol3, INSIDE_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Check the translation is in place
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip nat translations
+EDGE#show running-config | include ip nat
+ ip nat outside
+ ip nat inside
+ip nat inside source list 100 interface Ethernet0/0 overload
+
+======================================================================
+Check the default route
+======================================================================
+
+----- EDGE console -----
+EDGE#show ip route 0.0.0.0
+% Network not in table
+EDGE#show running-config | include ^ip route
+ip route 0.0.0.0 0.0.0.0 203.0.113.254
+EDGE#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            203.0.113.2     YES manual up                    up      
+Ethernet0/1            10.50.50.1      YES manual up                    up      
+Ethernet0/2            unassigned      YES NVRAM  administratively down down    
+Ethernet0/3            unassigned      YES NVRAM  administratively down down    
+Ethernet1/0            unassigned      YES NVRAM  administratively down down    
+Ethernet1/1            unassigned      YES NVRAM  administratively down down    
+Ethernet1/2            unassigned      YES NVRAM  administratively down down    
+Ethernet1/3            unassigned      YES NVRAM  administratively down down    
+Ethernet2/0            unassigned      YES unset  administratively down down    
+Ethernet2/1            unassigned      YES unset  administratively down down    
+Ethernet2/2            unassigned      YES unset  administratively down down    
+Ethernet2/3            unassigned      YES unset  administratively down down    
+Ethernet3/0            unassigned      YES unset  administratively down down    
+Ethernet3/1            unassigned      YES unset  administratively down down    
+Ethernet3/2            unassigned      YES unset  administratively down down    
+Ethernet3/3            unassigned      YES unset  administratively down down    
+Ethernet4/0            unassigned      YES unset  administratively down down    
+Ethernet4/1            unassigned      YES unset  administratively down down    
+Ethernet4/2            unassigned      YES unset  administratively down down    
+Ethernet4/3            unassigned      YES unset  administratively down down    
+Ethernet5/0            unassigned      YES unset  administratively down down    
+Ethernet5/1            unassigned      YES unset  administratively down down    
+Ethernet5/2            unassigned      YES unset  administratively down down    
+Ethernet5/3            unassigned      YES unset  administratively down down    
+Ethernet6/0            unassigned      YES unset  administratively down down    
+Ethernet6/1            unassigned      YES unset  administratively down down    
+Ethernet6/2            unassigned      YES unset  administratively down down    
+Ethernet6/3            unassigned      YES unset  administratively down down    
+Ethernet7/0            unassigned      YES unset  administratively down down    
+Ethernet7/1            unassigned      YES unset  administratively down down    
+Ethernet7/2            unassigned      YES unset  administratively down down    
+Ethernet7/3            unassigned      YES unset  administratively down down    
+Serial8/0              unassigned      YES unset  administratively down down    
+Serial8/1              unassigned      YES unset  administratively down down    
+Serial8/2              unassigned      YES unset  administratively down down    
+Serial8/3              unassigned      YES unset  administratively down down    
+Serial9/0              unassigned      YES unset  administratively down down    
+Serial9/1              unassigned      YES unset  administratively down down    
+Serial9/2              unassigned      YES unset  administratively down down    
+Serial9/3              unassigned      YES unset  administratively down down    
+Loopback0              10.255.50.1     YES manual up                    up      
+
+======================================================================
+Point the default route at the provider
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no ip route 0.0.0.0 0.0.0.0 203.0.113.254
+EDGE(config)#ip route 0.0.0.0 0.0.0.0 203.0.113.1
+EDGE(config)#end
+
+[waited 20 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.659 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.466 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.472 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.474 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.466/2.517/2.659 ms
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 31 03:42:49.979: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show ip cef 198.51.100.100
+0.0.0.0/0
+  nexthop 203.0.113.1 Ethernet0/0

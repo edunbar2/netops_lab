@@ -75,27 +75,78 @@ class ScriptedLab:
 
 
 class ScriptedDevice(Device):
+    keep_command_indentation = True
+
     def __init__(self, name: str, lab: ScriptedLab, is_computer: bool):
         super().__init__(name, lab)
         self.is_computer = is_computer
+        self.in_config = False
+        self.section = ""
+        self.hostname = f"hostname {name}"
+        self.global_lines: List[str] = []
+        self.sections: Dict[str, List[str]] = {}
 
     @property
     def prompt(self) -> str:
         return "/ # " if self.is_computer else f"{self.name}#"
 
     def run(self, command: str) -> List[str]:
+        indented = bool(command and command[0].isspace())
+        command = command.strip()
         self.lab.typed(self.name, command)
         if (self.name, command) in self.lab.answers:
             log_message = "*Dec 27 18:22:07.685: %LINK-3-UPDOWN: Interface Ethernet0/3, changed state to up"
             return [log_message, *self.lab.answers[self.name, command][self.lab.solved]]
-        if command.startswith("ping"):
+        if command.startswith("ping "):
             return EVERYBODY if self.is_computer else ["!!!!!", "Success rate is 100 percent (5/5)"]
-        if command.startswith("show"):
-            # The lab builder reads the running config back after pushing one, like on a real device.
-            if not self.is_computer and command.strip() == "show running-config":
-                return ["Building configuration...", "", f"hostname {self.name}", "end"]
-            return ["         ^", "% Invalid input detected at '^' marker."]
-        return []
+        if not command or command.startswith("!"):
+            return []
+        if not self.is_computer:
+            if command == "show running-config":
+                return self._running_config()
+            if command in (
+                "terminal length 0", "terminal width 511", "enable", "write memory", "clear ip nat translation *"
+            ):
+                return []
+            if command in ("conf", "conf t", "configure terminal", "end"):
+                self.in_config, self.section = command != "end", ""
+                return []
+            if command == "exit":
+                self.in_config, self.section = bool(self.section), ""
+                return []
+            if self.in_config and not command.startswith("show"):
+                # Store the supplied config; this fake does not validate IOS configuration syntax.
+                self._remember(command, indented)
+                return []
+        elif not command.startswith("show"):
+            return []  # The pretend computers accept the shell setup sent by the lab builder.
+        return ["         ^", "% Invalid input detected at '^' marker."]
+
+    def _remember(self, line: str, indented: bool) -> None:
+        if not indented:
+            self.section = ""
+            if line.startswith(("interface ", "router ", "ip access-list ", "ip vrf ", "vlan ", "line ")):
+                self.section = line
+                self.sections.setdefault(line, [])
+                return
+        lines = self.sections[self.section] if self.section else self.global_lines
+        if line.startswith("no "):
+            target = line[3:]
+            lines[:] = [other for other in lines if other != target]
+            if not self.section:
+                self.sections.pop(target, None)
+                if target == self.hostname:
+                    self.hostname = f"hostname {self.name}"
+        elif not self.section and line.startswith("hostname "):
+            self.hostname = line
+        else:
+            lines.append(line)
+
+    def _running_config(self) -> List[str]:
+        rows = ["Building configuration...", "", self.hostname, *self.global_lines]
+        for header, lines in self.sections.items():
+            rows.extend([header, *(f" {line}" for line in lines)])
+        return [*rows, "end"]
 
 
 def scripted_devices(

@@ -34,6 +34,8 @@ class SimulatedLab:
 
 
 class Device:
+    keep_command_indentation = False
+
     def __init__(self, name: str, lab: SimulatedLab):
         self.name = name
         self.lab = lab
@@ -272,7 +274,8 @@ class SimulatedConsole(socketserver.ThreadingTCPServer):
 
     def _enter(self) -> None:
         self._show("\r\n")
-        output = self.device.run(self._line.strip())
+        command = self._line if self.device.keep_command_indentation else self._line.strip()
+        output = self.device.run(command)
         self._line = ""
         self._show("".join(f"{line}\r\n" for line in output) + self.device.prompt)
 

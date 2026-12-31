@@ -1,0 +1,99 @@
+na_netflow_missing_interface_monitor
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_na_netflow_missing_interface_monitor_a9542c82
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
+
+======================================================================
+See the flow monitor and the interface
+======================================================================
+
+----- R1 console -----
+R1#show flow interface
+R1#show flow monitor IPV4-MON cache
+% Flow Monitor: 'IPV4-MON' has no cache.
+R1#show running-config interface Ethernet0/2
+Building configuration...
+
+Current configuration : 113 bytes
+!
+interface Ethernet0/2
+ description to SW1 management/collector VLAN
+ ip address 10.70.100.1 255.255.255.0
+end
+
+======================================================================
+Send traffic through the interface
+======================================================================
+
+----- COLLECTOR console -----
+/ # ping -c 4 10.70.100.1
+PING 10.70.100.1 (10.70.100.1): 56 data bytes
+64 bytes from 10.70.100.1: seq=0 ttl=255 time=2.683 ms
+64 bytes from 10.70.100.1: seq=1 ttl=255 time=2.330 ms
+64 bytes from 10.70.100.1: seq=2 ttl=255 time=2.460 ms
+64 bytes from 10.70.100.1: seq=3 ttl=255 time=2.628 ms
+
+--- 10.70.100.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.330/2.525/2.683 ms
+
+======================================================================
+Apply the monitor to the collector-facing interface
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#interface Ethernet0/2
+R1(config-if)#ip flow monitor IPV4-MON input
+R1(config-if)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 31 14:51:21.751: %SYS-5-CONFIG_I: Configured from console by console
+R1#
+[end of what appeared by itself]
+R1#show flow interface
+Interface Ethernet0/2
+  FNF:  monitor:          IPV4-MON
+        direction:        Input
+        traffic(ip):      on
+
+----- COLLECTOR console -----
+/ # ping -c 4 10.70.100.1
+PING 10.70.100.1 (10.70.100.1): 56 data bytes
+64 bytes from 10.70.100.1: seq=0 ttl=255 time=2.675 ms
+64 bytes from 10.70.100.1: seq=1 ttl=255 time=2.806 ms
+64 bytes from 10.70.100.1: seq=2 ttl=255 time=2.920 ms
+64 bytes from 10.70.100.1: seq=3 ttl=255 time=2.787 ms
+
+--- 10.70.100.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.675/2.797/2.920 ms
+
+----- R1 console -----
+R1#show flow monitor IPV4-MON cache
+  Cache type:                               Normal
+  Cache size:                                 4096
+  Current entries:                               2
+  High Watermark:                                2
+
+  Flows added:                                   6
+  Flows aged:                                    4
+    - Active timeout      (  1800 secs)          0
+    - Inactive timeout    (    15 secs)          4
+    - Event aged                                 0
+    - Watermark aged                             0
+    - Emergency aged                             0
+
+IPV4 SRC ADDR    IPV4 DST ADDR    TRNS SRC PORT  TRNS DST PORT            bytes long             pkts long
+===============  ===============  =============  =============  ====================  ====================
+10.70.100.50     10.70.100.1                  0            771                   108                     1
+10.70.100.50     10.70.100.1                  0           2048                   336                     4

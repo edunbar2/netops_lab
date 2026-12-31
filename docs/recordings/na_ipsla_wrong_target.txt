@@ -1,0 +1,163 @@
+na_ipsla_wrong_target
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_na_ipsla_wrong_target_64f81b93
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
+
+======================================================================
+See the track is down
+======================================================================
+
+----- R1 console -----
+R1#show track 10
+Track 10
+  IP SLA 10 reachability
+  Reachability is Down
+    1 change, last change 00:01:30
+  Latest operation return code: Timeout
+  Tracked by:
+    Static IP Routing 0
+R1#show ip sla configuration 10
+IP SLAs Infrastructure Engine-III
+Entry number: 10
+Owner: 
+Tag: 
+Operation timeout (milliseconds): 5000
+Type of operation to perform: icmp-echo
+Target address/Source interface: 10.70.30.250/Ethernet0/1
+Type Of Service parameter: 0x0
+Request size (ARR data portion): 28
+Data pattern: 0xABCDABCD
+Verify data: No
+Vrf Name: 
+Do not fragment: No
+Schedule:
+   Operation frequency (seconds): 10  (not considered if randomly scheduled)
+   Next Scheduled Start Time: Start Time already passed
+   Group Scheduled : FALSE
+   Randomly Scheduled : FALSE
+   Life (seconds): Forever
+   Entry Ageout (seconds): never
+   Recurring (Starting Everyday): FALSE
+   Status of entry (SNMP RowStatus): Active
+Threshold (milliseconds): 5000
+Distribution Statistics:
+   Number of statistic hours kept: 2
+   Number of statistic distribution buckets kept: 1
+   Statistic distribution interval (milliseconds): 20
+Enhanced History:
+History Statistics:
+   Number of history Lives kept: 0
+   Number of history Buckets kept: 15
+   History Filter Type: None
+
+
+======================================================================
+Check the route that depends on it
+======================================================================
+
+----- R1 console -----
+R1#show ip route 10.70.30.0
+Routing entry for 10.70.30.0/24
+  Known via "ospf 10", distance 110, metric 20, type intra area
+  Last update from 10.70.13.2 on Ethernet0/1, 00:00:46 ago
+  Routing Descriptor Blocks:
+  * 10.70.13.2, from 3.3.3.3, 00:00:46 ago, via Ethernet0/1
+      Route metric is 20, traffic share count is 1
+
+======================================================================
+See the probe target's own address
+======================================================================
+
+----- PROBE_TARGET console -----
+/ # ip addr show eth0
+3328: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:d8:92:92:00 brd ff:ff:ff:ff:ff:ff
+    inet 10.70.30.100/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:d8ff:fe92:9200/64 scope link 
+       valid_lft forever preferred_lft forever
+
+======================================================================
+Probe the right target from R1
+======================================================================
+
+----- R1 console -----
+R1#ping 10.70.30.100 source Ethernet0/1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.70.30.100, timeout is 2 seconds:
+Packet sent with a source address of 10.70.13.1 
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/2 ms
+
+======================================================================
+Fix the IP SLA target
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#no ip sla 10
+R1(config)#ip sla 10
+R1(config-ip-sla)#icmp-echo 10.70.30.100 source-interface Ethernet0/1
+R1(config-ip-sla-echo)#frequency 10
+R1(config-ip-sla-echo)#exit
+R1(config)#ip sla schedule 10 life forever start-time now
+R1(config)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 31 14:47:53.210: %SYS-5-CONFIG_I: Configured from console by console
+R1#
+*Dec 31 14:47:56.084: %TRACK-6-STATE: 10 ip sla 10 reachability Down -> Up
+R1#
+[end of what appeared by itself]
+R1#show track 10
+Track 10
+  IP SLA 10 reachability
+  Reachability is Up
+    2 changes, last change 00:01:08
+  Latest operation return code: OK
+  Latest RTT (millisecs) 3
+  Tracked by:
+    Static IP Routing 0
+R1#show ip sla configuration 10
+IP SLAs Infrastructure Engine-III
+Entry number: 10
+Owner: 
+Tag: 
+Operation timeout (milliseconds): 5000
+Type of operation to perform: icmp-echo
+Target address/Source interface: 10.70.30.100/Ethernet0/1
+Type Of Service parameter: 0x0
+Request size (ARR data portion): 28
+Data pattern: 0xABCDABCD
+Verify data: No
+Vrf Name: 
+Do not fragment: No
+Schedule:
+   Operation frequency (seconds): 10  (not considered if randomly scheduled)
+   Next Scheduled Start Time: Start Time already passed
+   Group Scheduled : FALSE
+   Randomly Scheduled : FALSE
+   Life (seconds): Forever
+   Entry Ageout (seconds): never
+   Recurring (Starting Everyday): FALSE
+   Status of entry (SNMP RowStatus): Active
+Threshold (milliseconds): 5000
+Distribution Statistics:
+   Number of statistic hours kept: 2
+   Number of statistic distribution buckets kept: 1
+   Statistic distribution interval (milliseconds): 20
+Enhanced History:
+History Statistics:
+   Number of history Lives kept: 0
+   Number of history Buckets kept: 15
+   History Filter Type: None
+

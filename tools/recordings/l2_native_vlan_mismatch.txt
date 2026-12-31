@@ -1,0 +1,13 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+ACC1> show interfaces Ethernet0/0 switchport
+== Find the native VLAN on the other end
+DIST1> show interfaces Ethernet0/3 switchport
+== Set the native VLAN back to 100
+ACC1> configure terminal
+ACC1> interface Ethernet0/0
+ACC1> switchport trunk native vlan 100
+ACC1> end
+wait 30
+== Prove that it's fixed
+ACC1> show interfaces Ethernet0/0 switchport

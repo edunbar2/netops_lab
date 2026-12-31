@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include ip nat inside source static",
+      "shows": "ip nat inside source static 10\\.50\\.50\\.250 203\\.0\\.113\\.50"
+    }
+  ],
+  "checks": [
+    {
+      "title": "INSIDE_PC reaches its gateway",
+      "device": "INSIDE_PC",
+      "command": "ping -c 4 10.50.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE reaches the provider",
+      "device": "EDGE",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The ISP reaches INSIDE_PC at its public address",
+      "device": "ISP",
+      "command": "ping 203.0.113.50",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "no ip nat inside source static 10.50.50.250 203.0.113.50",
+        "ip nat inside source static 10.50.50.101 203.0.113.50",
+        "end"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "ACC1",
+      "command": "show running-config | include spanning-tree vlan 10",
+      "shows": "spanning-tree vlan 10 priority 0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "ACC1 is not the root for VLAN 10",
+      "device": "ACC1",
+      "command": "show spanning-tree vlan 10",
+      "lacks": "This bridge is the root"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACC1",
+      "commands": [
+        "configure terminal",
+        "no spanning-tree vlan 10 priority 0",
+        "end"
+      ]
+    }
+  ]
+}

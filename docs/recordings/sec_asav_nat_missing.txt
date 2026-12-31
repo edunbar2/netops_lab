@@ -1,0 +1,50 @@
+sec_asav_nat_missing
+Recorded 2026-12-31 from commit 4ce707b
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_asav_nat_missing_ce332a6b
+Devices: OUTSIDE_R is iol3, ASAV1 is asav, INSIDE_R is iol3, DMZ_R is iol3, INSIDE_PC is alpine, DMZ_SRV is alpine, INET_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.101
+PING 198.51.100.101 (198.51.100.101): 56 data bytes
+
+--- 198.51.100.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Check that the firewall is reachable
+======================================================================
+
+----- INSIDE_R console -----
+INSIDE_R#ping 10.10.10.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.10.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 4/6/18 ms
+
+======================================================================
+Check the translation on the firewall
+======================================================================
+
+======================================================================
+Add the missing dynamic NAT rule
+======================================================================
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.101
+PING 198.51.100.101 (198.51.100.101): 56 data bytes
+
+--- 198.51.100.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]

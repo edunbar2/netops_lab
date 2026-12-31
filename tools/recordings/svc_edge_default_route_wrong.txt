@@ -1,0 +1,19 @@
+# Draft, not yet run on a server. Open question: the ISP's address is taken from the lab's files only.
+== See the problem for yourself
+INSIDE_PC> ping -c 4 198.51.100.100
+== Check the translation is in place
+EDGE> show ip nat translations
+EDGE> show running-config | include ip nat
+== Check the default route
+EDGE> show ip route 0.0.0.0
+EDGE> show running-config | include ^ip route
+EDGE> show ip interface brief
+== Point the default route at the provider
+EDGE> configure terminal
+EDGE> no ip route 0.0.0.0 0.0.0.0 203.0.113.254
+EDGE> ip route 0.0.0.0 0.0.0.0 203.0.113.1
+EDGE> end
+wait 20
+== Prove that it's fixed
+INSIDE_PC> ping -c 4 198.51.100.100
+EDGE> show ip cef 198.51.100.100

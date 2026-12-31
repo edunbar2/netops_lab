@@ -749,7 +749,8 @@ class AffectedLabsTests(unittest.TestCase):
 
     def test_a_topology_affects_the_labs_on_it(self):
         self.assertEqual(
-            self.affected("catalogs/topologies/nat_edge_enterprise.json"), (["svc_nat_acl_wrong_source"], [])
+            self.affected("catalogs/topologies/nat_edge_enterprise.json"),
+            (["svc_edge_default_route_wrong", "svc_nat_acl_wrong_source"], []),
         )
 
     def test_shared_code_affects_every_lab_with_checks(self):

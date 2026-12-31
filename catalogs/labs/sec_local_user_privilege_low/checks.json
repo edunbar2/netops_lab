@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show running-config | include ^username admin",
+      "shows": "privilege 1 "
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE1 still has the admin user",
+      "device": "EDGE1",
+      "command": "show running-config | include ^username admin",
+      "shows": "^username admin",
+      "passes_at_start": true
+    },
+    {
+      "title": "The admin user on EDGE1 has privilege 15",
+      "device": "EDGE1",
+      "command": "show running-config | include ^username admin",
+      "shows": "privilege 15"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "no username admin",
+        "username admin privilege 15 secret admin",
+        "end"
+      ]
+    }
+  ]
+}

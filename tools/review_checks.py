@@ -42,7 +42,7 @@ PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 # Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
 PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
 # No command shows which method list a line uses, so only the configuration can answer that.
-ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| section (?:aaa|line vty)$")
+ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| (?:section (?:aaa|line vty)|include \^username admin)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.

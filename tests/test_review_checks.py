@@ -115,6 +115,10 @@ class ReviewTests(unittest.TestCase):
                     if following.startswith(" ") and not line.startswith(" "):
                         self.assertRegex(line, SECTION, lab_id)
 
+    def test_a_check_may_read_the_admin_login_line(self):
+        self.assertTrue(review_checks.ONLY_IN_THE_CONFIG.match("show running-config | include ^username admin"))
+        self.assertFalse(review_checks.ONLY_IN_THE_CONFIG.match("show running-config | include ntp"))
+
     def test_an_exit_only_leaves_the_section(self):
         config = review_checks.read_config("interface Ethernet0/0\n shutdown\nexit\nip dhcp snooping")
         self.assertEqual(config, {"interface Ethernet0/0": ["shutdown"], "": ["ip dhcp snooping"]})

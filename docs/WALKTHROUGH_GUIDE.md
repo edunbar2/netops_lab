@@ -130,6 +130,16 @@ row says what that lab is to explain.
 | `svc_edge_default_route_wrong` | `^` at the start of an `\| include` filter; `% Network not in table` from `show ip route 0.0.0.0`; `show ip cef <address>` |
 | `bgp_wrong_remote_as` | `show ip bgp summary` and its columns (`local AS number`, `State/PfxRcd`); `router bgp` and `neighbor ... remote-as`; `%BGP-3-NOTIFICATION` (`peer in wrong AS`) and ignoring `%BGP-4-MSGDUMP`; `show ip route bgp` (`B`, `[20/0]`) |
 | `l2_allowed_vlan_missing` | keeping existing VLANs when replacing `switchport trunk allowed vlan`; reading `none` in the spanning tree forwarding table on a standby port-channel |
+| `l2_native_vlan_mismatch` | `Trunking Native Mode VLAN` (`(NATIVE)` and `(Inactive)`); `switchport trunk native vlan <vlan>` |
+| `l2_etherchannel_lacp_mismatch` | `SD`, `SU` and `(s)` in `show etherchannel summary`; removing a static channel group with `no channel-group` before switching to `mode active` |
+| `l2_stp_root_wrong` | `show spanning-tree vlan <vlan>`; `Root ID` against `Bridge ID` and `sys-id-ext`; `no spanning-tree vlan <vlan> priority` |
+| `fhrp_hsrp_no_preempt` | `show standby brief` and its columns (including `P`); `standby <group> preempt` |
+| `l3_ospf_passive_interface` | `passive-interface default` |
+| `l3_ospf_area_mismatch` | `%OSPF-4-ERRRCV` (`mismatched area ID`); `ip ospf <process> area <area>` on an interface |
+| `bgp_missing_network_statement` | `show ip bgp` (key columns, `*`, `>`, `i`, `Path`); `show ip bgp summary` (`State/PfxRcd`); BGP `network ... mask` |
+| `svc_nat_inside_outside_reversed` | `CEF Translated packets` in `show ip nat statistics` |
+| `svc_static_nat_wrong_inside_local` | `ip nat inside source static` and the `---` static row in `show ip nat translations` |
+| `virt_gre_tunnel_destination_wrong` | `tunnel source` and `tunnel destination` on a tunnel interface; why GRE can show `up`/`up` while broken; `FULL/  -` on a point-to-point link |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

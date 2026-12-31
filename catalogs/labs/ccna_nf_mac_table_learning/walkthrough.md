@@ -30,25 +30,25 @@ PING 192.168.10.1 (192.168.10.1): 56 data bytes
 From PC1:
 
 ```text
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.222 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.176 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.418 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.434 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.683 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.741 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.825 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.694 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.176/2.812/4.222 ms
+round-trip min/avg/max = 2.683/2.735/2.825 ms
 ```
 
-(`ping`, `-c`, and reading replies are explained in “I can print, but no websites open”.) PC2 gets `100% packet loss`, while PC1 gets all four replies with `0% packet loss`.
+(Round-trip times can vary. `ping`, `-c`, and reading replies are explained in “I can print, but no websites open”.) PC2 gets `100% packet loss`, while PC1 gets all four replies with `0% packet loss`.
 
 ### Why this matters
 
-PC1 can reach the router, so the router itself is working. You now have a failing test on PC2 to run again after your fix.
+PC1 can reach the router, so the router is reachable from at least one port on SW1. You now have a failing test on PC2 to run again after your fix.
 
 ## See what the switch has learned
 
-Both PCs plug into SW1, and SW1 connects to R1. Ask SW1 which devices it has learned about and where it saw them.
+Both PCs plug into SW1, and SW1 connects to R1. Read SW1’s MAC table soon after the pings so you can see recently learned entries.
 
 On SW1:
 
@@ -60,7 +60,7 @@ show mac address-table dynamic
 
 (`show` commands and the `#` prompt are explained in “I can print, but no websites open”.)
 
-A MAC address is the built-in hardware address on a device’s network port. Linux showed it with colons on the `link/ether` line in “I can print, but no websites open”. Cisco switches write the same 12 digits in three groups of four, separated by dots (like `0242.5d8b.8b00`).
+A MAC address is the link-layer address a device uses on its network port. Linux showed it with colons on the `link/ether` line in “I can print, but no websites open”. Cisco switches write the same 12 digits in three groups of four, separated by dots (like `0242.30e8.1400`).
 
 A switch keeps a table of which MAC address lives behind each port. When traffic arrives on a port, the switch reads the sender’s MAC address and writes down that address, the port, and that port’s VLAN. It does this on its own, which is called learning.
 
@@ -79,9 +79,9 @@ On SW1, `Et0/0` leads to R1, `Et0/1` leads to PC1, and `Et0/2` leads to PC2. (Th
 
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
-  10    0242.da96.9b00    DYNAMIC     Et0/1
-  10    aabb.cc00.0a00    DYNAMIC     Et0/0
-  20    0242.5d8b.8b00    DYNAMIC     Et0/2
+  10    0242.5996.7700    DYNAMIC     Et0/1
+  10    aabb.cc00.0300    DYNAMIC     Et0/0
+  20    0242.30e8.1400    DYNAMIC     Et0/2
 Total Mac Addresses for this criterion: 3
 ```
 
@@ -90,7 +90,7 @@ Total Mac Addresses for this criterion: 3
 - `Type` says `DYNAMIC`, meaning SW1 learned it from traffic rather than from a hand-typed entry.
 - `Ports` is the port where that traffic arrived (`Et0/1` is short for `Ethernet0/1`).
 
-PC2’s ping in the first step sent traffic into `Et0/2`, so SW1 learned PC2’s address (`0242.5d8b.8b00`) even though no reply came back. Look at the `Vlan` column: PC1 (`Et0/1`) and R1 (`Et0/0`) are in VLAN `10`, while PC2 (`Et0/2`) is in VLAN `20`.
+SW1 learned PC2’s address (`0242.30e8.1400`) on `Et0/2` even though no ping reply came back. Traffic from PC2, such as an ARP request when it tries to reach the router, gives SW1 a source address to learn. Look at the `Vlan` column: PC1 (`Et0/1`) and R1 (`Et0/0`) are in VLAN `10`, while PC2 (`Et0/2`) is in VLAN `20`.
 
 ### Why this matters
 
@@ -125,7 +125,7 @@ VLAN Name   Status  Ports
 
 - `VLAN` is the number the switch uses.
 - `Name` is a label for people.
-- `Status` says `active` when the VLAN is in use.
+- `Status` can read `active` even if no ports are listed, as for VLAN `99`.
 - `Ports` lists the ports placed in that VLAN.
 
 You will also see VLAN `1` (the default VLAN) and VLANs `1002` to `1005`, which are kept for old kinds of network. You can ignore them here.
@@ -151,7 +151,7 @@ You have found the cause: `Ethernet0/2` is assigned to VLAN `20` instead of VLAN
 
 ## Move the port to the right VLAN
 
-Move `Ethernet0/2` into VLAN `10`. That is the only change you need.
+Move `Ethernet0/2` into VLAN `10`. That is the only change you need. After `end`, wait about 40 seconds before repeating PC2’s ping.
 
 On SW1:
 
@@ -207,19 +207,19 @@ show mac address-table dynamic
 From PC2:
 
 ```text
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.928 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.645 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.808 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.727 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.504 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.378 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.399 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.443 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.645/3.277/4.928 ms
+round-trip min/avg/max = 2.378/2.931/4.504 ms
 ```
 
 All four replies come back with `0% packet loss`.
 
-From SW1 (the MAC addresses for PC1 and PC2 will differ on your lab):
+From SW1 (the MAC addresses can differ on your lab):
 
 ```text
           Mac Address Table
@@ -227,13 +227,13 @@ From SW1 (the MAC addresses for PC1 and PC2 will differ on your lab):
 
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
-  10    0242.5d8b.8b00    DYNAMIC     Et0/2
-  10    0242.da96.9b00    DYNAMIC     Et0/1
-  10    aabb.cc00.0a00    DYNAMIC     Et0/0
+  10    0242.30e8.1400    DYNAMIC     Et0/2
+  10    0242.5996.7700    DYNAMIC     Et0/1
+  10    aabb.cc00.0300    DYNAMIC     Et0/0
 Total Mac Addresses for this criterion: 3
 ```
 
-PC2’s address (`0242.5d8b.8b00`) on `Et0/2` is now learned in VLAN `10`, alongside PC1 (`Et0/1`) and R1 (`Et0/0`).
+PC2’s address (`0242.30e8.1400`) on `Et0/2` is now learned in VLAN `10`, alongside PC1 (`Et0/1`) and R1 (`Et0/0`).
 
 ### Why this matters
 

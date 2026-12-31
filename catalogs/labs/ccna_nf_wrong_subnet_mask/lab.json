@@ -26,9 +26,9 @@
   ],
   "requirements": [],
   "hints": [
-    "Each PC reaches its own router, and the routers know the way. So compare the network settings of the two PCs, and then compare each PC with its router.",
+    "Each PC reaches its own router. Compare the PCs’ network settings, then check whether the settings on PC2 agree with its router’s LAN settings.",
     "On each PC, run “ip addr show eth0” and look at the number after the slash. On R2, run “show ip interface | include Internet address”, which shows the same kind of number. Do they match on PC2’s network?",
-    "The mask tells a device which addresses are in its own network. It looks for those directly and sends everything else to its router. With PC2’s mask, which of the two happens to 192.168.10.100? When you remove an address from a PC, its default route disappears too, so check “ip route” at the end."
+    "The mask tells a device which addresses are in its own network. It looks for those directly and sends everything else to its router. With PC2’s mask, which of the two happens to 192.168.10.100? In this lab, removing PC2’s address also removes its default route, so check “ip route” at the end."
   ],
   "expected_results": [
     "PC2 uses the same mask as R2.",
@@ -95,6 +95,7 @@
     "topic": "Subnet masks"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

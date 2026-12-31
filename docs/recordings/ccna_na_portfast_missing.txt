@@ -1,7 +1,7 @@
 ccna_na_portfast_missing
-Recorded 2026-12-28 from commit 5b638c5
+Recorded 2026-12-31 from commit 2b76903
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_na_portfast_missing_130c441b
+project NetOpsLabsTrial_lab305_ccna_na_portfast_missing_d3889d94
 Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
 
 ======================================================================
@@ -57,12 +57,9 @@ SW1#show spanning-tree interface Ethernet0/1
 Vlan                Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 VLAN0010            Desg BLK 100       128.2    P2p 
+*Dec 31 06:35:23.485: %SYS-5-CONFIG_I: Configured from console by console
 
 [waited 15 seconds]
-[appeared by itself]
-*Dec 28 23:58:59.104: %SYS-5-CONFIG_I: Configured from console by console
-SW1#
-[end of what appeared by itself]
 SW1#show spanning-tree interface Ethernet0/1
 
 Vlan                Role Sts Cost      Prio.Nbr Type
@@ -101,7 +98,10 @@ Prove that it's fixed
 ----- SW1 console -----
 SW1#configure terminal
 Enter configuration commands, one per line.  End with CNTL/Z.
-*Dec 28 23:59:40.799: %SYS-5-CONFIG_I: Configured from console by console
+[appeared by itself]
+*Dec 31 06:36:04.846: %SYS-5-CONFIG_I: Configured from console by console
+SW1(config)#
+[end of what appeared by itself]
 SW1(config)#interface Ethernet0/1
 SW1(config-if)#shutdown
 SW1(config-if)#no shutdown
@@ -111,7 +111,6 @@ SW1#show spanning-tree interface Ethernet0/1
 Vlan                Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 VLAN0010            Desg FWD 100       128.2    P2p Edge 
-*Dec 28 23:59:45.511: %SYS-5-CONFIG_I: Configured from console by console
 SW1#show spanning-tree interface Ethernet0/1 detail
  Port 2 (Ethernet0/1) of VLAN0010 is designated forwarding 
    Port path cost 100, Port priority 128, Port Identifier 128.2.
@@ -123,15 +122,16 @@ SW1#show spanning-tree interface Ethernet0/1 detail
    The port is in the portfast mode
    Link type is point-to-point by default
    BPDU: sent 2, received 0
+*Dec 31 06:36:09.686: %SYS-5-CONFIG_I: Configured from console by console
 
 ----- PC1 console -----
 / # ping -c 4 192.168.10.1
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=10.877 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.534 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.651 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.427 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=5.078 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.773 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.902 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.537 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.427/4.622/10.877 ms
+round-trip min/avg/max = 2.537/3.322/5.078 ms

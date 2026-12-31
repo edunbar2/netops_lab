@@ -1,0 +1,83 @@
+qos_wan_policy_missing
+Recorded 2026-12-31 from commit 5d051b7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_qos_wan_policy_missing_cdbba73b
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See the WAN link policy
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/0
+
+======================================================================
+Apply the WAN policy outbound
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/0
+DIST1(config-if)#service-policy output WAN-EDGE-OUT
+DIST1(config-if)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/0
+ Ethernet0/0 
+
+  Service-policy output: WAN-EDGE-OUT
+
+    queue stats for all priority classes:
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops) 0/0/0
+      (pkts output/bytes output) 0/0
+
+    Class-map: VOICE (match-any)  
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp ef (46)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      Priority: 20% (2000 kbps), burst bytes 50000, b/w exceed drops: 0
+      
+
+    Class-map: VIDEO (match-any)  
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp af41 (34)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops) 0/0/0
+      (pkts output/bytes output) 0/0
+      bandwidth 25% (2500 kbps)
+
+    Class-map: CRITICAL-DATA (match-any)  
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp af31 (26)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops) 0/0/0
+      (pkts output/bytes output) 0/0
+      bandwidth 20% (2000 kbps)
+
+    Class-map: class-default (match-any)  
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops/flowdrops) 0/0/0/0
+      (pkts output/bytes output) 0/0
+      Fair-queue: per-flow queue limit 16 packets
+*Dec 31 17:19:48.186: %SYS-5-CONFIG_I: Configured from console by console

@@ -1,0 +1,42 @@
+qos_access_port_trust_boundary_wrong
+Recorded 2026-12-31 from commit 5d051b7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_qos_access_port_trust_boundary_wrong_1bea9e5c
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See the policy on the user VLAN
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/1.10
+
+======================================================================
+Apply the user policy to the user VLAN
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/1.10
+DIST1(config-subif)#service-policy input FROM-USERS
+DIST1(config-subif)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/1.10
+ Ethernet0/1.10 
+
+  Service-policy input: FROM-USERS
+
+    Class-map: class-default (match-any)  
+      1 packets, 62 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      QoS Set
+        dscp default
+          Packets marked 1
+*Dec 31 17:14:52.369: %SYS-5-CONFIG_I: Configured from console by console

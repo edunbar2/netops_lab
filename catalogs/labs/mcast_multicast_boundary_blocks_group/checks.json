@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_RP",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip multicast boundary MCAST_BOUNDARY"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2_RECEIVER reaches the RP loopback",
+      "device": "R2_RECEIVER",
+      "command": "ping 10.120.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_RP forwards 239.1.1.1 toward R2_RECEIVER",
+      "device": "R1_RP",
+      "command": "show ip mroute 239.1.1.1",
+      "shows": "Ethernet0/0, Forward/Sparse"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_RP",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip multicast boundary MCAST_BOUNDARY",
+        "exit",
+        "no ip access-list standard MCAST_BOUNDARY",
+        "end"
+      ]
+    }
+  ]
+}

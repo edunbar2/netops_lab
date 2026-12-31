@@ -1,0 +1,21 @@
+# Draft, not yet run on a server. Written from the lab's files only.
+== See the problem for yourself
+PC1> ping -c 4 10.10.10.1
+PC2> ping -c 4 10.10.20.1
+== Check the PC's own settings
+PC1> ip addr show eth0
+PC1> ip route
+== Find the PC's port on the switch
+ACC1> show interfaces status
+== Check which VLAN the port is in
+ACC1> show vlan brief
+ACC1> show interfaces Ethernet0/2 switchport
+== Move the port to the right VLAN
+ACC1> configure terminal
+ACC1> interface Ethernet0/2
+ACC1> switchport access vlan 10
+ACC1> end
+wait 30
+== Prove that it's fixed
+PC1> ping -c 4 10.10.10.1
+PC1> ping -c 4 10.10.20.102

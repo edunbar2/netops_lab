@@ -1,0 +1,26 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== Make DIST1 fail and come back, so DIST2 takes over
+DIST1> configure terminal
+DIST1> interface Vlan10
+DIST1> shutdown
+DIST1> end
+wait 15
+DIST1> configure terminal
+DIST1> interface Vlan10
+DIST1> no shutdown
+DIST1> end
+wait 30
+== Compare the two gateway switches
+DIST1> show standby brief
+DIST2> show standby brief
+== Find the preempt setting
+DIST2> show running-config interface Vlan10
+DIST1> show running-config interface Vlan10
+== Turn preempt on for DIST1
+DIST1> configure terminal
+DIST1> interface Vlan10
+DIST1> standby 10 preempt
+DIST1> end
+wait 30
+== Prove that it's fixed
+DIST1> show standby brief

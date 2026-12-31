@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2_RECEIVER",
+      "command": "show running-config | include ip multicast|ip pim rp-address",
+      "shows": "ip pim rp-address",
+      "lacks": "^ip multicast-routing"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2_RECEIVER reaches the RP loopback",
+      "device": "R2_RECEIVER",
+      "command": "ping 10.120.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R2_RECEIVER has the group 239.1.1.1 in its multicast table",
+      "device": "R2_RECEIVER",
+      "command": "show ip mroute 239.1.1.1",
+      "shows": "\\(\\*, 239\\.1\\.1\\.1\\)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2_RECEIVER",
+      "commands": [
+        "configure terminal",
+        "ip multicast-routing",
+        "end"
+      ]
+    }
+  ]
+}

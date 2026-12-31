@@ -28,11 +28,49 @@ Before you write, read the table below. After you write, add what your walkthrou
 3. `How it works`, only if there is something new to explain.
 4. `What you should see`: the lines that matter, and what they tell you.
 5. `Why this matters`.
+6. A wait mark, if the learner has to pause for the network to settle. See [Waiting for the network](#waiting-for-the-network).
 
 Keep to the lab's task. Don't add side trips or extra commands to explore.
 
 In a build lab, the configuration that a step asks for goes under `### Commands to enter`, so that the learner
 can try first. See the [authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
+
+## Waiting for the network
+
+When a step asks the learner to wait before checking, put a wait mark in the step. The walkthrough replay
+reads it and sleeps there, so a recording shows the same pause the learner takes.
+
+The mark is `<!-- wait 30 -->`.
+
+Put it on its own line inside a plain fenced command block that has at least one command. It may sit under
+`### Commands to enter` as well. Use exactly the spaces shown, with no indentation and nothing after it.
+Put it straight after the command the learner runs before pausing, and the replay sleeps there before it
+types the next step's commands.
+
+In a block for one device it can go before, between or after the commands. In a block for several devices
+(`On DIST1, DIST2:`) it can go only before the first command or after the last one, because the replay
+waits once for the whole group.
+
+The number is the seconds to wait: a whole number from 1 to 120, with no leading zero.
+
+The site does not show the mark to the learner, so the prose still has to say the wait: "Wait about 30
+seconds before you check." In a recording the pause is a line of its own, `[wait 30 seconds]`.
+
+Use a wait only where the walkthrough asks the learner to wait for the network to settle or change state:
+neighbours to form, a group to preempt, an interface to come up, spanning tree to converge, a route to come
+back. Do not add one for a command that takes its own time, such as a `ping` with no replies. Do not use
+the mark instead of saying the wait in the prose.
+
+Here is the end of the commands in "Configure DIST2" of `ccna_fhrp_hsrp_gateway_redundancy`:
+
+```
+standby 20 preempt
+end
+<!-- wait 30 -->
+```
+
+A mark that is malformed or longer than 120 seconds is refused when the walkthrough is read, with an error
+that names the step.
 
 ## What has been explained, in path order
 

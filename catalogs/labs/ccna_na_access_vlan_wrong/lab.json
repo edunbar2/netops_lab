@@ -10,7 +10,7 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "USER_PC cannot reach the VLAN 10 gateway because its switchport is in the wrong VLAN.",
+  "symptom": "USER_PC is plugged into SW1 but cannot reach its default gateway.",
   "faults": [
     {
       "device": "SW1",
@@ -105,6 +105,7 @@
     ]
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

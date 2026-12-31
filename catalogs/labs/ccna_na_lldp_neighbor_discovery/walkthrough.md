@@ -83,6 +83,7 @@ On SW1:
 configure terminal
 lldp run
 end
+<!-- wait 90 -->
 ```
 
 ### How it works

@@ -1,0 +1,38 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+USER_PC> ping -c 4 10.130.10.1
+DIST1> show standby brief
+DIST1> show track 10
+== Make the upstream link fail and see what DIST1 does
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> shutdown
+DIST1> end
+wait 15
+DIST1> show standby brief
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> no shutdown
+DIST1> end
+wait 15
+== Find which interface the track follows
+DIST1> show interfaces description
+== Track the upstream link instead
+DIST1> configure terminal
+DIST1> no track 10 interface Ethernet0/0 line-protocol
+DIST1> track 10 interface Ethernet0/2 line-protocol
+DIST1> end
+wait 15
+== Prove that it's fixed: fail the upstream link again
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> shutdown
+DIST1> end
+wait 15
+DIST1> show standby brief
+DIST2> show standby brief
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> no shutdown
+DIST1> end
+wait 15

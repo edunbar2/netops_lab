@@ -1,7 +1,7 @@
 ccna_na_lldp_neighbor_discovery
-Recorded 2026-12-29 from commit a5d185c
+Recorded 2026-12-31 from commit 2b76903
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_na_lldp_neighbor_discovery_d0e81edf
+project NetOpsLabsTrial_lab305_ccna_na_lldp_neighbor_discovery_cd069120
 Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
 
 ======================================================================
@@ -48,7 +48,7 @@ Find the router
 
 ----- SW1 console -----
 [appeared by itself]
-*Dec 29 12:21:37.588: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 06:32:07.034: %SYS-5-CONFIG_I: Configured from console by console
 SW1#
 [end of what appeared by itself]
 SW1#show lldp neighbors

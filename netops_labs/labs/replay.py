@@ -8,7 +8,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, FrozenSet, Iterator, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, Iterator, List, Optional, Tuple, Union
 
 from netops_labs.consoles.asa import (
     ASA_LOGIN_FIELDS,
@@ -46,6 +46,7 @@ from netops_labs.consoles.telnet import (
 from netops_labs.gns3.interfaces import resolve_node_template_key
 
 SECONDS_FOR_A_COMMAND = 180
+WAIT_TRANSCRIPT_LINE = "[wait {seconds} seconds]"
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^\n)]*\))?#\s*")
@@ -103,11 +104,29 @@ def validate_command(device: str, command: Any) -> str:
 
 def walkthrough_commands(step: Dict[str, Any]) -> Iterator[Tuple[str, str]]:
     """Yield device and command in the learner's order, including Commands to enter."""
-    # The parsed structure keeps learner tasks and Commands to enter in separate fields.
-    for group in [*step["command_groups"], *step.get("solution", {}).get("command_groups", [])]:
-        for device in group["devices"]:
-            for command in group["commands"]:
-                yield device, validate_command(device, command)
+    for action in _walkthrough_actions(step):
+        if not isinstance(action, int):
+            yield action
+
+
+def _walkthrough_actions(step: Dict[str, Any]) -> Iterator[Union[int, Tuple[str, str]]]:
+    """Yield commands and replay-only pauses; a multi-device block shares its boundary waits."""
+    waits = step.get("replay_waits", {})
+    for key, groups in (("main", step["command_groups"]),
+                        ("solution", step.get("solution", {}).get("command_groups", []))):
+        for index, group in enumerate(groups):
+            commands = group["commands"]
+            before: Dict[int, List[int]] = {}
+            for offset, seconds in waits.get(key, {}).get(index, []):
+                before.setdefault(offset, []).append(seconds)
+            yield from before.get(0, ())
+            for device in group["devices"]:
+                for offset, command in enumerate(commands):
+                    if offset:
+                        yield from before.get(offset, ())
+                    yield device, validate_command(device, command)
+            if commands:
+                yield from before.get(len(commands), ())
 
 
 def _ios_split_echo(lines: List[str], command: str) -> bool:
@@ -345,7 +364,12 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
         for step in steps:
             add(f"\n{rule}\n{step['title']}\n{rule}")
             last_device = None
-            for device, command in walkthrough_commands(step):
+            for action in _walkthrough_actions(step):
+                if isinstance(action, int):
+                    add(WAIT_TRANSCRIPT_LINE.format(seconds=action))
+                    await asyncio.sleep(action)
+                    continue
+                device, command = action
                 if device != last_device:
                     add(f"\n----- {device} console -----")
                     last_device = device
@@ -386,14 +410,19 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
 
 def _open_transcript(file: Path) -> Any:
     """Open a recording private to its owner (0600), refusing a symbolic link at the target."""
+    # Windows has no O_NOFOLLOW, and no fchmod before Python 3.13. There a link is looked for first.
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if not nofollow and file.is_symlink():
+        raise ReplayRejected(f"{file} is a symbolic link, so the walkthrough will not be recorded there")
     try:
-        fd = os.open(file, os.O_CREAT | os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        fd = os.open(file, os.O_CREAT | os.O_WRONLY | os.O_TRUNC | nofollow, 0o600)
     except OSError as exc:
         if exc.errno == errno.ELOOP:
             raise ReplayRejected(f"{file} is a symbolic link, so the walkthrough will not be recorded there") from exc
         raise
     try:
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
     except OSError:
         os.close(fd)
         raise
@@ -402,7 +431,14 @@ def _open_transcript(file: Path) -> Any:
 
 def replay_walkthrough(consoles: LabConsoles, lab_id: str, steps: List[Dict[str, Any]], folder: Path) -> Path:
     """Replay the walkthrough, returning the recording path on success. Keep partial recordings on failure."""
-    commands = [device for step in steps for device, _ in walkthrough_commands(step)]
+    commands = []
+    wait_seconds = 0
+    for step in steps:
+        for action in _walkthrough_actions(step):
+            if isinstance(action, int):
+                wait_seconds += action
+            else:
+                commands.append(action[0])
     if not commands:
         raise ReplayRejected(f"{lab_id} has no walkthrough commands")
     folder = Path(folder)
@@ -415,7 +451,7 @@ def replay_walkthrough(consoles: LabConsoles, lab_id: str, steps: List[Dict[str,
         try:
             # Each device can need a full login; NX-OS has the largest allowance.
             seconds = len(set(commands)) * (NXOS_LOGIN_SECONDS + 600) + len(commands) * SECONDS_FOR_A_COMMAND
-            run_on_console(_record(_Session(consoles), steps, output), seconds)
+            run_on_console(_record(_Session(consoles), steps, output), seconds + wait_seconds)
         except TelnetPushError as exc:
             raise NoAnswer(str(exc)) from exc
     return file

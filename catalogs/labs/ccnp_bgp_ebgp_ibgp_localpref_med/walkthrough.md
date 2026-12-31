@@ -7,6 +7,7 @@ iBGP between loopbacks depends on OSPF. Make sure that the edges reach each othe
 On COMPA_EDGE1:
 
 ```
+<!-- wait 60 -->
 show ip route ospf
 ping 10.255.10.2 source Loopback0
 ping 198.51.100.5
@@ -59,6 +60,7 @@ bgp log-neighbor-changes
 neighbor 198.51.100.17 remote-as 65000
 neighbor 198.51.100.17 timers 10 30
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -100,6 +102,7 @@ neighbor 10.255.10.1 remote-as 65100
 neighbor 10.255.10.1 update-source Loopback0
 neighbor 10.255.10.1 next-hop-self
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -127,6 +130,7 @@ configure terminal
 router bgp 65100
 network 10.10.10.0 mask 255.255.255.0
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -168,6 +172,7 @@ set local-preference 100
 router bgp 65100
 neighbor 198.51.100.17 route-map FROM-ISP2 in
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -182,6 +187,7 @@ On COMPA_EDGE1, COMPA_EDGE2:
 
 ```
 clear ip bgp * soft out
+<!-- wait 20 -->
 ```
 
 On ISP1, ISP2:
@@ -237,6 +243,7 @@ configure terminal
 interface Ethernet0/0
 shutdown
 end
+<!-- wait 40 -->
 ```
 
 On A_PC1:
@@ -252,6 +259,7 @@ configure terminal
 interface Ethernet0/0
 no shutdown
 end
+<!-- wait 60 -->
 ```
 
 On A_PC1:

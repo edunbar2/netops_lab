@@ -27,8 +27,8 @@
   "requirements": [],
   "hints": [
     "PC1 works and PC2 doesn’t, although both are plugged into SW1. Look for what is different between their two ports.",
-    "On SW1, run “show mac address-table dynamic”. It lists which device was seen on which port, and in which VLAN. Ping from both PCs first, so that they show up.",
-    "A switch keeps a separate list of devices for each VLAN, and devices in different VLANs can’t reach each other. “show vlan brief” shows which VLAN each port belongs to."
+    "On SW1, run “show mac address-table dynamic”. It lists the source MAC addresses SW1 learned, the ports it learned them on, and their VLANs. Run both pings just before reading the table so each PC has recently sent traffic.",
+    "A switch keeps a separate list of devices for each VLAN, and traffic between different VLANs needs a router. “show vlan brief” shows which VLAN each port belongs to."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -95,6 +95,7 @@
     "topic": "MAC table"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

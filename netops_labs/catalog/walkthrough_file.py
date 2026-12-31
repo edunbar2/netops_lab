@@ -44,12 +44,19 @@ groups of devices, and one group can name several devices: "On DIST1, DIST2:".
 The site shows the text as Markdown, so it can have lists and `code`. A block that names a
 language, such as ```text, is an example to read, not commands to type.
 Text above the first step is for people who edit the file, and is not shown to students.
+
+To pause a replay, put `<!-- wait N -->` on its own line inside a plain fenced command block
+with at least one command, including under "Commands to enter". Use exactly the spaces shown,
+with no indentation or trailing spaces. N is an ASCII decimal integer from 1 through 120 seconds
+(no leading zeroes). In a single-device block it can go before, between, or after commands.
+In a multi-device block it can go before the first or after the last command only: replay waits
+once, before or after the entire group. The mark is not sent to consoles or shown to learners.
 """
 
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 STEP_HEADING = "## "
 SECTION_HEADING = "### "
@@ -61,6 +68,11 @@ HOW_SECTION = "How it works"
 OPTIONAL_SECTIONS = {HOW_SECTION: "how", WHY_SECTION: "why"}
 DEVICES_LINE = re.compile(r"^On (?P<devices>[^:]+):$")
 FENCE = "```"
+WAIT_PREFIX = re.compile(r"<!--\s*wait(?:\b|[0-9_])", re.IGNORECASE)
+WAIT_MARK = re.compile(r"<!-- wait ([1-9][0-9]{0,2}) -->")
+MAX_WAIT_SECONDS = 120
+# Block index -> (number of preceding command lines, seconds), in source order.
+BlockWaits = Dict[int, List[Tuple[int, int]]]
 
 
 class WalkthroughError(ValueError):
@@ -83,11 +95,14 @@ def parse_walkthrough(text: str) -> List[Dict[str, Any]]:
         if line.startswith(STEP_HEADING) and not in_code:
             if title is not None:
                 steps.append(_parse_step(title, current))
+            elif WAIT_PREFIX.search("\n".join(current)):
+                raise WalkthroughError("a replay wait mark is outside a step")
             title, current = line[len(STEP_HEADING) :].strip(), []
         else:
             current.append(line)
     if in_code:
-        raise WalkthroughError("a block of commands is not closed")
+        location = f"step '{title}': " if title is not None else ""
+        raise WalkthroughError(f"{location}a block of commands is not closed")
     if title is None:
         raise WalkthroughError("there are no steps. Start each one with a '## ' heading")
     steps.append(_parse_step(title, current))
@@ -95,6 +110,10 @@ def parse_walkthrough(text: str) -> List[Dict[str, Any]]:
 
 
 def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
+    if WAIT_PREFIX.search(title):
+        raise WalkthroughError(f"step '{title}' has a wait mark in its heading")
+    if any("\n" in mark[0] for mark in WAIT_PREFIX.finditer("\n".join(lines))):
+        raise WalkthroughError(f"step '{title}' has a wait mark split across lines")
     text: Dict[str, List[str]] = {"": []}
     groups: List[Dict[str, List[str]]] = []
     solution: List[Dict[str, List[str]]] = []
@@ -102,13 +121,34 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
     devices: Optional[List[str]] = None
     commands: Optional[List[str]] = None
     in_example = False
+    waits: Dict[str, BlockWaits] = {}
+    block_waits: List[Tuple[int, int]] = []
     for line in lines:
-        if in_example or (commands is None and line.startswith(FENCE) and line.rstrip() != FENCE):
+        if WAIT_PREFIX.search(line):
+            if commands is None or line.startswith(FENCE):
+                raise WalkthroughError(f"step '{title}' has a wait mark outside a command block")
+            mark = WAIT_MARK.fullmatch(line)
+            if not mark or int(mark[1]) > MAX_WAIT_SECONDS:
+                raise WalkthroughError(
+                    f"step '{title}' needs a wait mark of the form '<!-- wait N -->' (1–{MAX_WAIT_SECONDS} seconds)"
+                )
+            block_waits.append((len(commands), int(mark[1])))
+        elif in_example or (commands is None and line.startswith(FENCE) and line.rstrip() != FENCE):
             text[section].append(line.rstrip())
             in_example = not (in_example and line.startswith(FENCE))
         elif commands is not None:
             if line.startswith(FENCE):
                 target = solution if section == SOLUTION_SECTION else groups
+                if block_waits:
+                    if line.rstrip() != FENCE:
+                        raise WalkthroughError(f"step '{title}' needs a plain closing fence for a block with a wait")
+                    if not commands:
+                        raise WalkthroughError(f"step '{title}' has a wait in a block without commands")
+                    if devices and len(devices) > 1 and any(0 < offset < len(commands) for offset, _ in block_waits):
+                        raise WalkthroughError(f"step '{title}' has a wait between commands in a multi-device block")
+                    key = "solution" if section == SOLUTION_SECTION else "main"
+                    waits.setdefault(key, {})[len(target)] = block_waits
+                    block_waits = []
                 target.append({"devices": devices or [], "commands": commands})
                 devices = commands = None
             elif line.strip():
@@ -140,6 +180,8 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
         "done_when": _as_text(text.get(SEE_SECTION, [])),
         "command_groups": groups,
     }
+    if waits:
+        step["replay_waits"] = waits
     for name, field in OPTIONAL_SECTIONS.items():
         if name in text:
             step[field] = _as_text(text[name])
@@ -189,12 +231,13 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
         groups = step.get("command_groups")
         if groups is None:
             groups = [{"devices": step["devices"], "commands": step["commands"]}]
-        parts += _write_groups(groups)
+        waits = step.get("replay_waits", {})
+        parts += _write_groups(groups, waits.get("main", {}))
         if step.get("solution"):
             parts.append(f"{SECTION_HEADING}{SOLUTION_SECTION}")
             if step["solution"]["why"]:
                 parts.append(step["solution"]["why"])
-            parts += _write_groups(step["solution"]["command_groups"])
+            parts += _write_groups(step["solution"]["command_groups"], waits.get("solution", {}))
         if step.get("how"):
             parts += [f"{SECTION_HEADING}{HOW_SECTION}", step["how"]]
         parts += [f"{SECTION_HEADING}{SEE_SECTION}", step["done_when"]]
@@ -203,8 +246,11 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-def _write_groups(groups: List[Dict[str, List[str]]]) -> List[str]:
+def _write_groups(groups: List[Dict[str, List[str]]], waits: BlockWaits) -> List[str]:
     parts: List[str] = []
-    for group in groups:
-        parts += [f"On {', '.join(group['devices'])}:", "\n".join([FENCE, *group["commands"], FENCE])]
+    for index, group in enumerate(groups):
+        lines = list(group["commands"])
+        for offset, seconds in reversed(waits.get(index, [])):
+            lines.insert(offset, f"<!-- wait {seconds} -->")
+        parts += [f"On {', '.join(group['devices'])}:", "\n".join([FENCE, *lines, FENCE])]
     return parts

@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2_RECEIVER",
+      "command": "show running-config interface Ethernet0/1",
+      "shows": "ip igmp join-group 239\\.1\\.1\\.99"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2_RECEIVER reaches the RP loopback",
+      "device": "R2_RECEIVER",
+      "command": "ping 10.120.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R2_RECEIVER has joined 239.1.1.1 on its receiver LAN",
+      "device": "R2_RECEIVER",
+      "command": "show ip igmp groups",
+      "shows": "239\\.1\\.1\\.1\\s+Ethernet0/1"
+    },
+    {
+      "title": "R2_RECEIVER has the group 239.1.1.1 in its multicast table",
+      "device": "R2_RECEIVER",
+      "command": "show ip mroute 239.1.1.1",
+      "shows": "\\(\\*, 239\\.1\\.1\\.1\\)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2_RECEIVER",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "no ip igmp join-group 239.1.1.99",
+        "ip igmp join-group 239.1.1.1",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

@@ -78,6 +78,7 @@ On SW1:
 configure terminal
 cdp run
 end
+<!-- wait 90 -->
 ```
 
 ### How it works
@@ -153,7 +154,7 @@ Platform: Linux Unix,  Capabilities: Router
 Interface: Ethernet0/0,  Port ID (outgoing port): Ethernet0/0
 Holdtime : 126 sec
 advertisement version: 2
-Peer Source MAC: aabb.cc00.0100
+Peer Source MAC: aabb.cc00.0d00
 Duplex: full
 Management address(es):
   IP address: 192.168.10.1
@@ -161,7 +162,7 @@ Management address(es):
 Total cdp entries displayed : 1
 ```
 
-`Platform` says `Linux Unix` because this lab router runs Cisco IOS Software on Linux.
+`Platform` says `Linux Unix` because this lab router runs Cisco IOS Software on Linux. The peer source MAC address can differ in your lab.
 
 Network documentation says which port connects to which device, and CDP lets you check it against what is really plugged in. Read each piece from the output above:
 

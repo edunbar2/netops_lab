@@ -1,15 +1,26 @@
 # Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
-# Open question: no check yet. The fault is clear from the lab files; the trial's proof for IPv6 forwarding needs a host behind R3 whose address is not in the files.
 == See the problem
-R3> show running-config | include ipv6
-R2> show running-config | include ipv6
-== Compare the two routers' IPv6 settings
-R3> show ipv6 route
+R1> ping 2001:db8:60:13::2
+R1> ping 2001:db8:60:30::101
+R1> show ipv6 ospf neighbor
+R3> show running-config | include ipv6 unicast
+== Compare with R2, which routes IPv6
+R2> show running-config | include ipv6 unicast
 == Turn on IPv6 routing on R3
 R3> configure terminal
 R3> ipv6 unicast-routing
+R3> ipv6 router ospf 10
+R3> router-id 3.3.3.3
+R3> interface Ethernet0/0
+R3> ipv6 ospf 10 area 0
+R3> interface Ethernet0/1
+R3> ipv6 ospf 10 area 0
+R3> interface Ethernet0/2
+R3> ipv6 ospf 10 area 0
+R3> interface Loopback0
+R3> ipv6 ospf 10 area 0
 R3> end
 wait 60
 == Prove that it's fixed
-R3> show ipv6 route
 R1> show ipv6 ospf neighbor
+R1> ping 2001:db8:60:30::101

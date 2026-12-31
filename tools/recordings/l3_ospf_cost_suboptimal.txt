@@ -1,5 +1,7 @@
 # Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
 == See the problem
+DIST1> show ip route 10.255.1.1
+DIST1> show ip ospf interface brief
 DIST1> show ip ospf interface Ethernet0/0
 PC1> ping -c 4 10.10.10.1
 == Compare with the other uplink, which has no extra cost
@@ -12,4 +14,6 @@ DIST1> no ip ospf cost 500
 DIST1> end
 wait 60
 == Prove that it's fixed
+DIST1> show ip route 10.255.1.1
+DIST1> show ip ospf interface brief
 DIST1> show ip ospf interface Ethernet0/0

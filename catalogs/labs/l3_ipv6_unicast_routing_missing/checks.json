@@ -1,0 +1,46 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R3",
+      "command": "show running-config | include ipv6",
+      "shows": "ipv6 ospf 10 area 0",
+      "lacks": "ipv6 unicast-routing"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches R3 over IPv6 on the transit link",
+      "device": "R1",
+      "command": "ping 2001:db8:60:13::2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 reaches BRANCH_PC over IPv6",
+      "device": "R1",
+      "command": "ping 2001:db8:60:30::101",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R3",
+      "commands": [
+        "configure terminal",
+        "ipv6 unicast-routing",
+        "ipv6 router ospf 10",
+        "router-id 3.3.3.3",
+        "interface Ethernet0/0",
+        "ipv6 ospf 10 area 0",
+        "interface Ethernet0/1",
+        "ipv6 ospf 10 area 0",
+        "interface Ethernet0/2",
+        "ipv6 ospf 10 area 0",
+        "interface Loopback0",
+        "ipv6 ospf 10 area 0",
+        "end"
+      ]
+    }
+  ]
+}

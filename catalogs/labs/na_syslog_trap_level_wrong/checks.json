@@ -19,7 +19,7 @@
       "title": "R1 sends operational messages to the collector",
       "device": "R1",
       "command": "show logging",
-      "shows": "Trap logging: level (informational|debugging|notifications|warnings|errors|critical|alerts)"
+      "shows": "Trap logging: level (notifications|informational|debugging)"
     }
   ],
   "solution": [

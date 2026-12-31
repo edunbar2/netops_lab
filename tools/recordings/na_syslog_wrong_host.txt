@@ -1,8 +1,9 @@
 # Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
-# Open question: the collector's address 10.70.100.50 is taken from the lab's fix and symptom text; the topology does not list an address for COLLECTOR.
 == See the problem
 R1> show running-config | include logging host
 R1> show logging
+== Check the collector's address
+COLLECTOR> ip addr
 == Check the collector subnet is reachable
 R1> ping 10.70.100.50
 == Point the logs at the collector

@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "login local",
+      "lacks": "login authentication VTY_AUTH"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE1 reaches ASAV1 on the link",
+      "device": "EDGE1",
+      "command": "ping 10.80.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The VTY lines use the VTY_AUTH method list",
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "login authentication VTY_AUTH"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "line vty 0 4",
+        "login authentication VTY_AUTH",
+        "authorization exec VTY_AUTH",
+        "end"
+      ]
+    }
+  ]
+}

@@ -9,5 +9,18 @@
     "Multicast",
     "Multicast RPF Path Wrong (IOSv Legacy)",
     "mcast_rpf_path_wrong_iosv"
+  ],
+  "symptom": "Group 239.1.1.1 from SOURCE_A never reaches the receiver router R2_RECEIVER, although the unicast path to the source looks normal.",
+  "faults": [
+    {
+      "device": "R2_RECEIVER",
+      "fault": "An OSPF cost of 500 on Gi0/0 moves the unicast path back to the source onto Gi0/2, a link where PIM is not enabled.",
+      "fix": "Remove the cost and enable PIM on Gi0/2."
+    }
+  ],
+  "hints": [
+    "Start with the receiver router. For multicast, R2_RECEIVER asks: which interface would I use to reach the source? Run “show ip rpf 10.120.30.100” on R2_RECEIVER and note that interface.",
+    "Now check that interface for PIM. Run “show ip pim neighbor” on R2_RECEIVER. Which neighbors does it have, and is the RPF interface one of them?",
+    "Multicast follows the normal unicast route back to the source. If an OSPF cost moves that route onto a link without PIM, the join has nowhere to go. Fix the cost and the PIM setting on that link."
   ]
 }

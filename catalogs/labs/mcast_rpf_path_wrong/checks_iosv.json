@@ -1,0 +1,40 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2_RECEIVER",
+      "command": "show ip rpf 10.120.30.100",
+      "shows": "RPF interface: Gi0/2"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2_RECEIVER has a PIM neighbor on its link to R1_RP",
+      "device": "R2_RECEIVER",
+      "command": "show ip pim neighbor",
+      "shows": "10\\.120\\.12\\.1",
+      "passes_at_start": true
+    },
+    {
+      "title": "R2_RECEIVER has a PIM neighbor on its link to R4_REMOTE",
+      "device": "R2_RECEIVER",
+      "command": "show ip pim neighbor",
+      "shows": "10\\.120\\.24\\.2"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2_RECEIVER",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/0",
+        "no ip ospf cost 500",
+        "exit",
+        "interface Gi0/2",
+        "ip pim sparse-mode",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

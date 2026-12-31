@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show running-config | include ip route",
+      "shows": "ip route 0\\.0\\.0\\.0 0\\.0\\.0\\.0 198\\.51\\.100\\.5 track 2"
+    }
+  ],
+  "checks": [
+    {
+      "title": "COMPA_EDGE1 tracks IP SLA 1 reachability",
+      "device": "COMPA_EDGE1",
+      "command": "show track",
+      "shows": "IP SLA 1 reachability",
+      "passes_at_start": true
+    },
+    {
+      "title": "COMPA_EDGE1 default route is in the routing table",
+      "device": "COMPA_EDGE1",
+      "command": "show ip route 0.0.0.0",
+      "shows": "198\\.51\\.100\\.5"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "no ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2",
+        "ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 1",
+        "end"
+      ]
+    }
+  ]
+}

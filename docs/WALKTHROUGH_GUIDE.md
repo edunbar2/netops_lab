@@ -128,6 +128,8 @@ row says what that lab is to explain.
 | `ccna_auto_ai_ml_ops_interpretation` | anomaly detection against fixed rules |
 | `l2_access_vlan_wrong` | losing the first ping replies while devices learn each other’s hardware addresses |
 | `svc_edge_default_route_wrong` | `^` at the start of an `\| include` filter; `% Network not in table` from `show ip route 0.0.0.0`; `show ip cef <address>` |
+| `bgp_wrong_remote_as` | `show ip bgp summary` and its columns (`local AS number`, `State/PfxRcd`); `router bgp` and `neighbor ... remote-as`; `%BGP-3-NOTIFICATION` (`peer in wrong AS`) and ignoring `%BGP-4-MSGDUMP`; `show ip route bgp` (`B`, `[20/0]`) |
+| `l2_allowed_vlan_missing` | keeping existing VLANs when replacing `switchport trunk allowed vlan`; reading `none` in the spanning tree forwarding table on a standby port-channel |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

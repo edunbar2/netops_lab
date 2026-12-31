@@ -25,7 +25,7 @@
   "requirements": [],
   "hints": [
     "The PC gets online after a delay. What state is its switch port in just after link-up?",
-    "On SW1, compare the detailed spanning tree output for Ethernet0/1 and Ethernet0/2. Which edge-port setting appears on only one of them?",
+    "On SW1, compare the detailed spanning tree output for the two PC-facing ports. Which edge-port setting appears on only one of them?",
     "Spanning tree can delay forwarding when a link comes up. Compare the port’s operational state with its running configuration: is a setting present that lets a PC-facing port skip that wait?"
   ],
   "expected_results": [

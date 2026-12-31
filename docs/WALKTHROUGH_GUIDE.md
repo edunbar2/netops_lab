@@ -168,6 +168,12 @@ row says what that lab is to explain.
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
+| `qos_phone_port_not_trusting_cos` | `show policy-map interface <interface>` (`Service-policy input`, `match-any`, `QoS Set`, `Packets marked`, `5 minute offered rate`); replacing an input policy with `no service-policy input` and `service-policy input` |
+| `qos_access_port_trust_boundary_wrong` | empty output from `show policy-map interface <interface>` when no policy is attached |
+| `qos_wan_policy_missing` | `service-policy output`; outbound queueing lines in `show policy-map interface` (`queue stats for all priority classes`, `queue limit`, `Priority`, `bandwidth`, `Fair-queue`, `flowdrops`, `af41 (34)`, `af31 (26)`) |
+| `qos_voice_class_matches_wrong_dscp` | `show class-map <name>` (`match-any`, `id`, `Match dscp`); changing a class map with `class-map match-any`, `no match dscp`, and `match dscp` |
+| `arch_wrong_default_gateway_placement` | `(default 100)` vs `(configured ...)` and `(MAC In Use)` vs `(MAC Not In Use)` in `show standby <interface>`; changing HSRP priority with `standby <group> priority <value>` |
+| `sec_local_user_privilege_low` | Cisco IOS omitting `privilege 1` from a `username` line in `show running-config` because level `1` is the default |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

@@ -130,6 +130,7 @@ interface Ethernet0/1
 no ip nat outside
 ip nat inside
 end
+<!-- wait 30 -->
 ```
 
 ### What you should see

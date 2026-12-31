@@ -1,0 +1,15 @@
+== See the problem for yourself
+AUTO_WS> nc -zvv -w 3 10.160.99.1 22; echo exit=$?
+== Find where the fault is
+EDGE1> show ip access-lists MGMT-IN
+== Make the fix
+EDGE1> configure terminal
+EDGE1> interface GigabitEthernet2
+EDGE1> no ip access-group MGMT-IN in
+EDGE1> exit
+EDGE1> no ip access-list extended MGMT-IN
+EDGE1> end
+wait 60
+== Prove that it's fixed
+AUTO_WS> nc -zvv -w 3 10.160.99.1 22; echo exit=$?
+AUTO_WS> nc -zvv -w 3 10.160.99.1 830; echo exit=$?

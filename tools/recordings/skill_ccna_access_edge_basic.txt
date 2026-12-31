@@ -1,0 +1,65 @@
+== Before: the access edge has no security or services
+ACCESS1> show running-config interface Gi0/2
+ACCESS1> show vlan brief
+ACCESS1> show interfaces trunk
+ACCESS1> show ip dhcp snooping
+DIST1> ping 10.130.0.2
+USER_PC> ping -c 4 10.130.10.12
+PHONE> ping 10.130.20.12
+== Build the access edge: snooping, DAI, port security, BPDU Guard, errdisable
+ACCESS1> configure terminal
+ACCESS1> ip dhcp snooping
+ACCESS1> ip dhcp snooping vlan 10,20
+ACCESS1> arp access-list STATIC-HOSTS
+ACCESS1> permit ip host 10.130.10.100 mac any
+ACCESS1> permit ip host 10.130.10.101 mac any
+ACCESS1> permit ip host 10.130.20.100 mac any
+ACCESS1> exit
+ACCESS1> ip arp inspection filter STATIC-HOSTS vlan 10,20
+ACCESS1> ip arp inspection vlan 10,20
+ACCESS1> errdisable recovery cause psecure-violation
+ACCESS1> errdisable recovery cause bpduguard
+ACCESS1> errdisable recovery interval 300
+ACCESS1> ip device tracking
+ACCESS1> interface Gi0/0
+ACCESS1> description trusted uplink to DIST1
+ACCESS1> switchport trunk allowed vlan 10,20,99
+ACCESS1> ip dhcp snooping trust
+ACCESS1> ip arp inspection trust
+ACCESS1> exit
+ACCESS1> interface Gi0/1
+ACCESS1> description trusted uplink to DIST2
+ACCESS1> switchport trunk allowed vlan 10,20,99
+ACCESS1> ip dhcp snooping trust
+ACCESS1> ip arp inspection trust
+ACCESS1> exit
+ACCESS1> interface Gi0/2
+ACCESS1> description USER_PC
+ACCESS1> switchport access vlan 10
+ACCESS1> switchport port-security
+ACCESS1> switchport port-security maximum 2
+ACCESS1> switchport port-security violation restrict
+ACCESS1> spanning-tree portfast
+ACCESS1> spanning-tree bpduguard enable
+ACCESS1> exit
+ACCESS1> interface Gi0/3
+ACCESS1> description DHCP_SERVER
+ACCESS1> switchport access vlan 99
+ACCESS1> spanning-tree portfast
+ACCESS1> exit
+ACCESS1> interface Gi1/0
+ACCESS1> description PHONE
+ACCESS1> switchport trunk encapsulation dot1q
+ACCESS1> switchport trunk native vlan 10
+ACCESS1> switchport trunk allowed vlan 10,20
+ACCESS1> switchport mode trunk
+ACCESS1> switchport port-security
+ACCESS1> switchport port-security maximum 3
+ACCESS1> spanning-tree portfast trunk
+ACCESS1> spanning-tree bpduguard enable
+ACCESS1> end
+== After: the checks pass
+USER_PC> ping -c 4 10.130.10.12
+PHONE> ping 10.130.20.12
+ACCESS1> show port-security interface Gi0/2
+ACCESS1> show ip dhcp snooping

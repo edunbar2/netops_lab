@@ -1,0 +1,40 @@
+== Before: the enterprise routers have no routing
+HQ_EDGE1> show running-config | include hostname|router ospf
+HQ_USER> ping -c 4 10.200.20.100
+FO1_USER> ping -c 4 10.200.20.100
+== Build HQ: static defaults and OSPF on HQ_EDGE1, backup static on HQ_EDGE2, OSPF on HQ_CORE
+HQ_EDGE1> configure terminal
+HQ_EDGE1> ip route 0.0.0.0 0.0.0.0 100.64.1.1
+HQ_EDGE1> router ospf 10
+HQ_EDGE1> router-id 1.1.1.1
+HQ_EDGE1> network 10.200.0.0 0.0.255.255 area 0
+HQ_EDGE1> default-information originate
+HQ_EDGE1> end
+HQ_EDGE2> configure terminal
+HQ_EDGE2> ip route 0.0.0.0 0.0.0.0 100.64.2.1 10
+HQ_EDGE2> router ospf 10
+HQ_EDGE2> router-id 1.1.1.2
+HQ_EDGE2> network 10.200.0.0 0.0.255.255 area 0
+HQ_EDGE2> end
+HQ_CORE> configure terminal
+HQ_CORE> router ospf 10
+HQ_CORE> router-id 1.1.1.10
+HQ_CORE> network 10.200.0.0 0.0.255.255 area 0
+HQ_CORE> end
+== Field offices and partners: static defaults toward the ISP
+FO1_R> configure terminal
+FO1_R> ip route 0.0.0.0 0.0.0.0 100.64.11.1
+FO1_R> end
+FO2_R> configure terminal
+FO2_R> ip route 0.0.0.0 0.0.0.0 100.64.12.1
+FO2_R> end
+FO3_R> configure terminal
+FO3_R> ip route 0.0.0.0 0.0.0.0 100.64.13.1
+FO3_R> end
+== After: every requirement is reachable
+HQ_CORE> show ip route ospf
+HQ_EDGE2> show ip route static
+HQ_USER> ping -c 4 10.201.10.100
+HQ_USER> ping -c 4 10.210.10.100
+FO1_USER> ping -c 4 10.200.20.100
+PARTNER_A_HOST> ping -c 4 10.200.20.100

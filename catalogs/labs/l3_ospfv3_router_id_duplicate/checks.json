@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4",
+      "command": "show running-config | include router-id",
+      "shows": "router-id 3\\.3\\.3\\.3"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The branch router reaches the services router across the link",
+      "device": "R3",
+      "command": "ping 10.60.34.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The branch router reaches the services server over IPv4",
+      "device": "R3",
+      "command": "ping 10.60.40.101",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The branch router has an OSPFv3 neighbor with the services router",
+      "device": "R3",
+      "command": "show ipv6 ospf neighbor",
+      "shows": "4\\.4\\.4\\.4\\s+\\d+\\s+FULL"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4",
+      "commands": [
+        "configure terminal",
+        "ipv6 router ospf 10",
+        "router-id 4.4.4.4",
+        "end"
+      ]
+    }
+  ]
+}

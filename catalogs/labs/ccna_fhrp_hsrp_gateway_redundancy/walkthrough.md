@@ -127,12 +127,12 @@ Track 10 is up and both groups list it.
 
 ## Force a failover
 
-Start a continuous ping to 10.10.10.1 on PC1 and leave it running. Then shut down Gi0/0 on DIST1 and look at both switches. Press Ctrl+C on PC1 when you’re done. The switches need about 15 seconds to change roles.
+Check that PC1 reaches the gateway, shut down Gi0/0 on DIST1, then look at both switches and ping again. The switches need about 15 seconds to change roles.
 
 On PC1:
 
 ```
-ping 10.10.10.1
+ping -c 4 10.10.10.1
 ```
 
 On DIST1:
@@ -152,9 +152,15 @@ show standby brief
 show track
 ```
 
+On PC1:
+
+```
+ping -c 4 10.10.10.1
+```
+
 ### What you should see
 
-DIST2 becomes active for group 10 and the ping recovers after a few lost packets at most.
+DIST2 becomes active for group 10, and PC1 still reaches 10.10.10.1.
 
 ## Restore the uplink
 

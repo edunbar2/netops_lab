@@ -160,6 +160,7 @@ configure terminal
 interface Ethernet0/2
 switchport access vlan 10
 end
+<!-- wait 40 -->
 ```
 
 ### How it works

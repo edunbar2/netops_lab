@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "aaa authentication login VTY_AUTH none"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE1 reaches ASAV1 on the link",
+      "device": "EDGE1",
+      "command": "ping 10.80.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The VTY_AUTH list checks logins against the local users",
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "aaa authentication login VTY_AUTH local"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "no aaa authentication login VTY_AUTH none",
+        "aaa authentication login VTY_AUTH local",
+        "end"
+      ]
+    }
+  ]
+}

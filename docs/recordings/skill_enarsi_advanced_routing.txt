@@ -1,0 +1,250 @@
+skill_enarsi_advanced_routing
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_skill_enarsi_advanced_routing_c49cd646
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+C        10.140.1.1/32 is directly connected, Loopback0
+C        10.140.12.0/30 is directly connected, Ethernet0/0
+L        10.140.12.1/32 is directly connected, Ethernet0/0
+C        10.140.13.0/30 is directly connected, Ethernet0/1
+L        10.140.13.1/32 is directly connected, Ethernet0/1
+
+----- R4_BRANCH console -----
+R4_BRANCH#ping 203.0.113.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 11 seconds]
+
+======================================================================
+Find what the starter has left out
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show running-config | include router
+
+----- R2_EDGE console -----
+R2_EDGE#show running-config | include router
+R2_EDGE#show ip route static
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+======================================================================
+Build OSPF from the inside out
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1_CORE(config)#router ospf 10
+R1_CORE(config-router)#router-id 1.1.1.1
+R1_CORE(config-router)#
+*Dec 31 17:33:22.804: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:33:23.720: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R1_CORE(config-router)#network 10.140.0.0 0.0.255.255 area 0
+R1_CORE(config-router)#end
+
+----- R3_DIST console -----
+R3_DIST#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3_DIST(config)#router ospf 10
+R3_DIST(config-router)#router-id 3.3.3.3
+*Dec 31 17:33:30.957: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:33:31.860: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R3_DIST(config-router)#network 10.140.13.0 0.0.0.3 area 0
+R3_DIST(config-router)#network 10.140.34.0 0.0.0.3 area 0
+R3_DIST(config-router)#network 10.140.3.3 0.0.0.0 area 0
+R3_DIST(config-router)#network 10.140.100.0 0.0.3.255 area 10
+R3_DIST(config-router)#area 10 range 10.140.100.0 255.255.252.0
+R3_DIST(config-router)#end
+
+----- R4_BRANCH console -----
+R4_BRANCH#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4_BRANCH(config)#router ospf 10
+R4_BRANCH(config-router)#router-id 4.4.4.4
+*Dec 31 17:33:39.602: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:33:40.538: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R4_BRANCH(config-router)#network 10.140.34.0 0.0.0.3 area 0
+R4_BRANCH(config-router)#network 10.140.4.4 0.0.0.0 area 0
+R4_BRANCH(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove the OSPF neighbors and routes
+======================================================================
+
+----- R1_CORE console -----
+[appeared by itself]
+*Dec 31 17:33:25.490: %SYS-5-CONFIG_I: Configured from console by console
+R1_CORE#
+*Dec 31 17:34:13.213: %OSPF-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+R1_CORE#
+[end of what appeared by itself]
+R1_CORE#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/DR         00:00:34    10.140.13.2     Ethernet0/1
+
+----- R4_BRANCH console -----
+[appeared by itself]
+*Dec 31 17:33:43.725: %SYS-5-CONFIG_I: Configured from console by console
+R4_BRANCH#
+*Dec 31 17:34:21.825: %OSPF-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/0 from LOADING to FULL, Loading Done
+R4_BRANCH#
+[end of what appeared by itself]
+R4_BRANCH#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 14 subnets, 4 masks
+O        10.140.1.1/32 [110/21] via 10.140.34.1, 00:00:24, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.34.1, 00:00:24, Ethernet0/0
+O        10.140.12.0/30 [110/30] via 10.140.34.1, 00:00:24, Ethernet0/0
+O        10.140.13.0/30 [110/20] via 10.140.34.1, 00:00:24, Ethernet0/0
+O IA     10.140.100.0/22 [110/11] via 10.140.34.1, 00:00:24, Ethernet0/0
+
+======================================================================
+Add the default route and BGP on the edge
+======================================================================
+
+----- R2_EDGE console -----
+R2_EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2_EDGE(config)#ip route 0.0.0.0 0.0.0.0 203.0.113.1
+R2_EDGE(config)#router ospf 10
+R2_EDGE(config-router)#router-id 2.2.2.2
+R2_EDGE(config-router)#
+*Dec 31 17:34:48.633: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:34:49.546: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R2_EDGE(config-router)#network 10.140.0.0 0.0.255.255 area 0
+R2_EDGE(config-router)#default-information originate
+R2_EDGE(config-router)#router bgp 65010
+R2_EDGE(config-router)#bgp log-neighbor-changes
+R2_EDGE(config-router)#neighbor 203.0.113.1 remote-as 65000
+R2_EDGE(config-router)#network 10.140.2.2 mask 255.255.255.255
+R2_EDGE(config-router)#redistribute ospf 10 match internal external 1 external 2
+R2_EDGE(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Filter what the branch sends into OSPF
+======================================================================
+
+----- R4_BRANCH console -----
+R4_BRANCH#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4_BRANCH(config)#ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24
+R4_BRANCH(config)#ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24
+R4_BRANCH(config)#ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24
+R4_BRANCH(config)#route-map CONNECTED-TO-OSPF permit 10
+R4_BRANCH(config-route-map)#match ip address prefix-list BRANCH_CONNECTED
+R4_BRANCH(config-route-map)#router ospf 10
+R4_BRANCH(config-router)#redistribute connected subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_CORE console -----
+[appeared by itself]
+*Dec 31 17:34:59.684: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Ethernet0/0 from LOADING to FULL, Loading Done
+R1_CORE#
+[end of what appeared by itself]
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:02:07, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:02:07, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:02:53, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:02:40, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:02:44, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:02:53, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:01, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:01, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:01, Ethernet0/1
+
+----- R4_BRANCH console -----
+[appeared by itself]
+*Dec 31 17:36:05.170: %SYS-5-CONFIG_I: Configured from console by console
+R4_BRANCH#
+[end of what appeared by itself]
+R4_BRANCH#ping 203.0.113.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/4 ms
+
+----- R1_CORE console -----
+R1_CORE#ping 10.140.201.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.140.201.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/3 ms

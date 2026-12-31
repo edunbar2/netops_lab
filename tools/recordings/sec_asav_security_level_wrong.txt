@@ -1,7 +1,7 @@
-# No checks.json: DMZ-to-inside is blocked at level 100 as well as at 50, so no host test changes between the two states. Only packet-tracer shows the difference.
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the DMZ trusted like inside
 == See the DMZ path to inside
+USER_PC> ping -c 4 10.80.30.100
 ASAV1> packet-tracer input inside tcp 10.80.99.100 12345 10.80.30.100 443
 == Check the interface levels
 ASAV1> show nameif
@@ -14,5 +14,6 @@ ASAV1> security-level 50
 ASAV1> end
 wait 30
 == Prove that it's fixed
+USER_PC> ping -c 4 10.80.30.100
 ASAV1> show nameif
 ASAV1> packet-tracer input inside tcp 10.80.99.100 12345 10.80.30.100 443

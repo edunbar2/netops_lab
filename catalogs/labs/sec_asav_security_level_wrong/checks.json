@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show nameif",
+      "shows": "(?s)GigabitEthernet0/3.*?security-level 100"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches SERVER1 on the inside",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.80.20.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC reaches the DMZ web server",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.80.30.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "interface GigabitEthernet0/3",
+        "no security-level 100",
+        "security-level 50",
+        "end"
+      ]
+    }
+  ]
+}

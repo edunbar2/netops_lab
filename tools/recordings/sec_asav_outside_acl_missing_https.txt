@@ -1,5 +1,6 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the HTTPS problem from outside
+OUTSIDE_CLIENT> nc -vv -w 5 203.0.113.100 443
 == Check the firewall's path for HTTPS from outside
 == Check the outside ACL and the static NAT
 ASAV1> show access-list
@@ -14,3 +15,5 @@ wait 30
 == Prove that it's fixed
 ASAV1> show access-list
 ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
+== Prove that it's fixed from outside
+OUTSIDE_CLIENT> nc -vv -w 5 203.0.113.100 443

@@ -14,3 +14,5 @@ wait 30
 == Prove that it's fixed
 ASAV1> show access-list
 ASAV1> packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254
+== Prove that it's fixed from outside
+OUTSIDE_R> ping 10.10.20.254

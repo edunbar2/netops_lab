@@ -3,7 +3,7 @@
   "fault": [
     {
       "device": "ASAV1",
-      "command": "show access-group",
+      "command": "show running-config access-group",
       "shows": "access-group OUTSIDE_IN in interface inside"
     }
   ],

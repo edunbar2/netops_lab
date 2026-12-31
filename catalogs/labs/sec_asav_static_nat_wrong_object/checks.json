@@ -28,7 +28,6 @@
       "commands": [
         "configure terminal",
         "object network DMZ_WEB",
-        "no host 10.80.30.200",
         "host 10.80.30.100",
         "end"
       ]

@@ -4,7 +4,7 @@
     {
       "device": "ASAV1",
       "command": "show access-list",
-      "shows": "permit icmp any any",
+      "shows": "permit icmp any4? any4?",
       "lacks": "host 10\\.80\\.30\\.100 eq (443|https)"
     }
   ],

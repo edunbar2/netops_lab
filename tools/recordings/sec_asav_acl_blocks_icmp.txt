@@ -3,7 +3,7 @@
 OUTSIDE_R> ping 10.10.20.254
 == Check the outside ACL
 ASAV1> show access-list
-ASAV1> show access-group
+ASAV1> show running-config access-group
 ASAV1> packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254
 == Permit the ICMP test traffic
 ASAV1> configure terminal

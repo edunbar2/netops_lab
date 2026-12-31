@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat",
     "show route",
     "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
@@ -49,7 +49,7 @@
     "fix_summary": "Set DMZ_WEB back to host 10.80.30.100.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat",
       "show route",
       "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"

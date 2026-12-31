@@ -70,6 +70,11 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
             elif not removed:
                 problems.append(f"`{line}` removes something that is not there")
         else:
+            if section.startswith("object network ") and line.split(" ")[0] in ("host", "subnet", "range"):
+                # An ASA object holds one address: a new host, subnet or range line replaces the old one.
+                lines = config.get(section, [])
+                for other in [o for o in lines if o.split(" ")[0] in ("host", "subnet", "range")]:
+                    lines.remove(other)
             section = enter_line(config, section, line)
     if configuring:
         problems.append("the last command has to be `end`")

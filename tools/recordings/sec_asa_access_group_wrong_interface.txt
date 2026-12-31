@@ -2,7 +2,7 @@
 == See the problem from outside
 == Check the firewall's path for HTTPS from outside
 == Check where OUTSIDE_IN is applied
-ASAV1> show access-group
+ASAV1> show running-config access-group
 ASAV1> show access-list
 ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
 == Apply OUTSIDE_IN to the outside interface
@@ -12,5 +12,5 @@ ASAV1> access-group OUTSIDE_IN in interface outside
 ASAV1> end
 wait 30
 == Prove that it's fixed
-ASAV1> show access-group
+ASAV1> show running-config access-group
 ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443

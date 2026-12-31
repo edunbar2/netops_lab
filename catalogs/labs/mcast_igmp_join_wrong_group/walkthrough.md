@@ -92,6 +92,7 @@ interface Ethernet0/1
 no ip igmp join-group 239.1.1.99
 ip igmp join-group 239.1.1.1
 end
+<!-- wait 70 -->
 ```
 
 ### How it works

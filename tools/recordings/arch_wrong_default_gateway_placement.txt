@@ -1,0 +1,12 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See which router is the VLAN 10 gateway
+DIST1> show standby Ethernet0/1.10
+DIST2> show standby Ethernet0/1.10
+== Set DIST1's priority for VLAN 10 so it wins
+DIST1> configure terminal
+DIST1> interface Ethernet0/1.10
+DIST1> standby 10 priority 110
+DIST1> end
+wait 30
+== Prove that it's fixed
+DIST1> show standby Ethernet0/1.10

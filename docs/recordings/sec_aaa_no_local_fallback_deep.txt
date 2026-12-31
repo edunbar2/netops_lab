@@ -1,0 +1,4 @@
+sec_aaa_no_local_fallback_deep
+Recorded 2026-12-31 from commit 7b75953
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_aaa_no_local_fallback_deep_74fa0dc9

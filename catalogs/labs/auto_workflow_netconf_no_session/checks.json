@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show ip access-lists MGMT-IN",
+      "shows": "deny tcp any any eq 830"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The workstation reaches EDGE1 over SSH",
+      "device": "AUTO_WS",
+      "command": "nc -zvv -w 3 10.160.99.1 22; echo exit=$?",
+      "shows": "exit=0",
+      "passes_at_start": true
+    },
+    {
+      "title": "NETCONF port 830 opens on EDGE1 from the workstation",
+      "device": "AUTO_WS",
+      "command": "nc -zvv -w 3 10.160.99.1 830; echo exit=$?",
+      "shows": "exit=0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "interface GigabitEthernet2",
+        "no ip access-group MGMT-IN in",
+        "exit",
+        "no ip access-list extended MGMT-IN",
+        "end"
+      ]
+    }
+  ]
+}

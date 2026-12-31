@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2",
+      "command": "show running-config | include passive-interface",
+      "shows": "passive-interface Ethernet0/1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The distribution router reaches the transit neighbor across the link",
+      "device": "R2",
+      "command": "ping 10.60.24.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The distribution router reaches the services server over IPv4",
+      "device": "R2",
+      "command": "ping 10.60.40.101",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The distribution router has an OSPFv3 neighbor with the services router",
+      "device": "R2",
+      "command": "show ipv6 ospf neighbor",
+      "shows": "4\\.4\\.4\\.4\\s+\\d+\\s+FULL"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2",
+      "commands": [
+        "configure terminal",
+        "ipv6 router ospf 10",
+        "no passive-interface Ethernet0/1",
+        "end"
+      ]
+    }
+  ]
+}

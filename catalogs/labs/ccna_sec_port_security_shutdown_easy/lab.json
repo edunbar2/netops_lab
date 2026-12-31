@@ -89,5 +89,8 @@
   "learner": {
     "title": "“My port stopped working when I plugged in a new laptop”",
     "topic": "Port security"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

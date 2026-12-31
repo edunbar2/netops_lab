@@ -1,7 +1,7 @@
 {
   "concept_id": "ccna_ospf_single_area_baseline",
   "title": "CCNA Guided Build: OSPF Single-Area Baseline",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "exam_blueprints": [
     "CCNA"
   ],
@@ -16,7 +16,7 @@
     "Set the router IDs to 1.1.1.1 (CORE1), 2.2.2.2 (CORE2), 11.11.11.11 (DIST1) and 22.22.22.22 (DIST2).",
     "Advertise the 10.0.0.0/30 to 10.0.0.16/30 transit links in area 0.",
     "Advertise the CORE loopbacks (10.255.1.1/32 and 10.255.2.2/32) and the DIST user networks (10.10.10.0/24 and 10.10.20.0/24) in area 0.",
-    "On DIST1 and DIST2, make every interface passive except Gi0/0 and Gi0/1. On the CORE routers, make Loopback0 passive.",
+    "On DIST1 and DIST2, make every interface passive except Ethernet0/0 and Ethernet0/1. On the CORE routers, make Loopback0 passive.",
     "Verify full adjacencies and learned OSPF routes on every router."
   ],
   "faults": [
@@ -38,9 +38,7 @@
     "Routing Baseline",
     "Verification Discipline"
   ],
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "hints": [
     "Start with one pair, CORE1 and CORE2. Get them to become neighbors, and then add the other two switches.",
     "Run “show ip ospf interface brief” to see which ports take part, and “show ip ospf neighbor” to see who has been found. A missing neighbor often means that a port isn’t in OSPF, or is passive.",
@@ -96,8 +94,7 @@
   ],
   "platforms": [
     "gns3",
-    "cisco-iol",
-    "cisco-iosv"
+    "cisco-iol"
   ],
   "exam_alignment": [
     "CCNA"
@@ -109,5 +106,8 @@
   "learner": {
     "title": "Single-area OSPF",
     "topic": "OSPF"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

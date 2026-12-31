@@ -120,13 +120,13 @@ class CiscoDevice(Device):
             self.mode = "(config)" if self.mode in ("(config-if)", "(config-vlan)") else ""
             return []
         if self.mode and words[0] != "do":
-            self._configure(words)
+            self._configure(words, command)
             return []
         if self.mode:
             command = command.partition(" ")[2]
         return self._show(command.lower())
 
-    def _configure(self, words: List[str]) -> None:
+    def _configure(self, words: List[str], command: str) -> None:
         if words[0].startswith("int") and len(words) > 1:
             port = re.sub(r"^e[a-z]*", "Ethernet", words[1])
             self.mode, self.interface = "(config-if)", port
@@ -136,7 +136,8 @@ class CiscoDevice(Device):
             self.mode = "(config-vlan)"
         if self.mode == "(config-vlan)":
             return  # The VLANs are the same for every lab here, and real switches don't show them in the config.
-        self._remember(" ".join(words))
+        # Real IOS keeps the spelling of what was typed, including the case of names and descriptions.
+        self._remember(command.strip())
         if self.name == "SW1" and words[:3] == ["switchport", "access", "vlan"]:
             self.lab.vlans[self.interface] = int(words[3])
 

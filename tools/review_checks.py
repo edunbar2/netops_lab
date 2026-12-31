@@ -36,6 +36,8 @@ RUNNING_CONFIG = re.compile(r"show run\S*(?: interface (?P<port>\S+))?(?: \| (?P
 PING = re.compile(r"ping (?:-[cW] ?\d+ )*(?P<address>[\d.]+|[\da-fA-F]*:[\da-fA-F:]+)(?: source \S+)?$")
 IPV6 = re.compile(r"(?<![\w:])[\da-f]*:[\da-f:]+(?![\w:])", re.IGNORECASE)
 PATTERNS_ON_ROUTERS = {r"Success rate is [1-9]", r"Success rate is 0 percent"}
+# NX-OS reports packet counts; the loss percentage can have decimal places.
+PATTERNS_ON_NXOS = {r"packets transmitted, [1-9]\d* packets received", "packets transmitted, 0 packets received"}
 PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 # Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
 PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
@@ -114,7 +116,7 @@ def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
 
 
 def show_running_config(config: Config, command: str) -> str | None:
-    """Answer a `show running-config` command roughly like IOS. None if the command shows something else."""
+    """Answer a simple `show running-config` from the rendered config, or None if not modelled."""
     asked = RUNNING_CONFIG.match(command)
     if not asked:
         return None
@@ -138,6 +140,7 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
     nodes = topology["nodes"]
     start_texts, finished_texts = render_start_and_finish(environment, topology, lab, HOST_TYPE)
     routers = {name for name, node in nodes.items() if should_push_node(node)}
+    nxos = {name for name in routers if nodes[name].get("device_os") == "nxos"}
     rocky = {name for name, node in nodes.items() if node["template"] == "rocky9"}
     # An ASAv is not pushed to, but its configuration can be compared like a router's.
     firewalls = {name for name, node in nodes.items() if is_asa(node)}
@@ -188,7 +191,7 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
 
     addresses = known_addresses([*start_texts.values(), *finished_texts.values()])
     for number, check in enumerate(checks["checks"], start=1):
-        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses)]
+        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses, nxos=nxos)]
     if not any(check["passes_at_start"] for check in checks["checks"]):
         mistakes.append("no check has passes_at_start, so a lab that is completely broken would look right")
     return mistakes, open_points
@@ -209,7 +212,8 @@ def _ipv6(text: str) -> str:
         return ""
 
 
-def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str]) -> List[str]:
+def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str],
+                 *, nxos: Set[str] | frozenset[str] = frozenset()) -> List[str]:
     problems = []
     if "show run" in check["command"] and not ONLY_IN_THE_CONFIG.match(check["command"]):
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
@@ -219,12 +223,20 @@ def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addr
             problems.append("write the ping as `ping -c 4 <address>` on a computer and `ping <address>` on a router")
         return problems
     is_router = check["device"] in routers
+    is_nxos = check["device"] in nxos
     if (_ipv6(ping["address"]) or ping["address"]) not in addresses:
         problems.append(f"no device in this lab has or uses the address {ping['address']}")
-    if is_router == ("-c" in check["command"]):
+    if is_nxos:
+        if "-c" in check["command"]:
+            problems.append("an NX-OS switch doesn't use `-c`. Write `ping <address>`")
+        elif check["command"].startswith("ping -W"):
+            problems.append("an NX-OS switch doesn't use `-W`. Write `ping <address>`")
+    elif is_router == ("-c" in check["command"]):
         problems.append("a computer needs `-c 4`, or the ping never ends. A router doesn't know that option")
     allowed = PATTERNS_ON_COMPUTERS
-    if is_router:
+    if is_nxos:
+        allowed = PATTERNS_ON_NXOS
+    elif is_router:
         allowed = PATTERNS_ON_ROUTERS
     elif check["device"] in rocky:
         allowed = PATTERNS_ON_ROCKY

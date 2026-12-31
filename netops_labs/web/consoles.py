@@ -15,6 +15,7 @@ import time
 from typing import Awaitable, Callable, Dict, List, Optional, Set, Tuple
 
 from netops_labs.consoles.commands import LOG_MESSAGE, NOT_UNDERSTOOD
+from netops_labs.consoles.nxos import COMMAND_REFUSAL as NXOS_COMMAND_REFUSAL
 from netops_labs.consoles.screen_text import KERNEL_MESSAGE, PromptLine, read_prompt, show_text
 from netops_labs.web.telnet_stream import TelnetDecoder, encode
 
@@ -158,14 +159,15 @@ class DeviceConsole:
 
     # ---------- Asking without disturbing ----------
 
-    async def ask(self, command: str, device: str, is_cisco: bool) -> str:
+    async def ask(self, command: str, device: str, kind: str) -> str:
         """Run a command that only looks, and return its answer. The learner's screen stays as it is.
 
         What the learner types meanwhile waits until the answer is there. A command that they have half
-        typed is taken off the line and put back afterwards. In a configuration mode, Cisco devices take
-        the command with a "do" in front, so the mode stays too.
+        typed is taken off the line and put back afterwards. In configuration mode, IOS needs "do"
+        but NX-OS accepts show commands directly, so neither has to leave the mode.
         Raise ConsoleBusy, without typing anything, if the console is not at a prompt.
         """
+        is_cisco = kind in ("cisco", "nxos")
         async with self._typing:
             line = await self._wait_for_prompt(device, is_cisco)
             self._hidden = bytearray()
@@ -177,7 +179,7 @@ class DeviceConsole:
                     if not await self._until(lambda: not self._line_now(is_cisco, "x").typed, 3):
                         raise ConsoleBusy(f"{device} has a half-typed command. Enter it or clear it first.")
                     self._hidden.clear()
-                asked = f"do {command}" if line.mode else command
+                asked = f"do {command}" if kind == "cisco" and line.mode else command
                 await self._write(f"{asked}\r")
                 text = await self._read_answer(asked, line, device, is_cisco)
                 lines = show_text(text).split("\n")
@@ -204,7 +206,7 @@ class DeviceConsole:
             if messages:
                 shown_again = "\r\n".join(["", *messages, f"{line.prompt}{line.typed}"])
                 self._show(shown_again.encode())
-        if NOT_UNDERSTOOD.search(answer):
+        if NOT_UNDERSTOOD.search(answer) or (kind == "nxos" and NXOS_COMMAND_REFUSAL.search(answer)):
             enable = " Type “enable” on its console, then try again." if line.prompt.endswith(">") else ""
             raise NotUnderstood(f"{device} did not accept a command that the site needs.{enable}")
         return answer

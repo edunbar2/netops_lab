@@ -1,6 +1,6 @@
 {
   "title": "AAA No Local Fallback",
-  "topology": "campus_dual_core_iosvl2",
+  "topology": "campus_dual_core",
   "domain": "Security",
   "topic": "AAA",
   "difficulty": "medium",
@@ -26,9 +26,7 @@
   "curriculum_track": "ENCOR",
   "domain_order": 50,
   "difficulty_order": 3,
-  "prerequisites": [
-    "The switches run IOSvL2 and take about 4 minutes to start."
-  ],
+  "prerequisites": [],
   "skills": [
     "AAA",
     "Security"

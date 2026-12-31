@@ -92,5 +92,8 @@
     "lesson": "what-an-ip-address-does",
     "title": "“I can print, but no websites open”",
     "topic": "Default gateway"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

@@ -90,5 +90,8 @@
   "learner": {
     "title": "“Nobody can get online since the router was replaced”",
     "topic": "NAT"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

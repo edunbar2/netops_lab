@@ -85,5 +85,8 @@
   "learner": {
     "title": "“This router doesn’t match its documentation”",
     "topic": "Config drift"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

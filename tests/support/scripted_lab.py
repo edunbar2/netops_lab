@@ -91,6 +91,9 @@ class ScriptedDevice(Device):
         if command.startswith("ping"):
             return EVERYBODY if self.is_computer else ["!!!!!", "Success rate is 100 percent (5/5)"]
         if command.startswith("show"):
+            # The lab builder reads the running config back after pushing one, like on a real device.
+            if not self.is_computer and command.strip() == "show running-config":
+                return ["Building configuration...", "", f"hostname {self.name}", "end"]
             return ["         ^", "% Invalid input detected at '^' marker."]
         return []
 

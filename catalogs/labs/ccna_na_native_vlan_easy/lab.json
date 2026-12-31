@@ -102,5 +102,8 @@
       "Undo the one setting that causes it.",
       "Prove that MGMT_PC reaches its gateway, and that USER_PC still works."
     ]
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

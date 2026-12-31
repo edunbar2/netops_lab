@@ -34,10 +34,39 @@ SECONDS_TO_BOOT = 600  # A first boot takes about three minutes on a free server
 SECONDS_BETWEEN_PINGS = 10
 ADDRESS = re.compile(r"^\s*ip address (\d[\d.]+) ([\d.]+)", re.MULTILINE)
 ANSWERED = re.compile(r"Success rate is [1-9]")
+ASA_PROMPT = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?P<mode>\([^()\n]*\))?# ?$")
+ASA_USER_PROMPT = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+> ?$")
+# The first `configure terminal` of an ASAv asks whether it may report errors to Cisco.
+ASA_QUESTION = re.compile(r"\[Y\]es, \[N\]o, \[A\]sk later:\s*$")
+# An ASAv asks for a password on the way to its user prompt and again for enable.
+ASA_PASSWORD_PROMPT = re.compile(r"Password: ?$")
+
+# The defaults `config_templates/asa_firewall.j2` writes when a lab does not set its own login.
+ASA_LOGIN_FIELDS = {"username": "admin", "password": "admin", "enable_secret": "admin"}
 
 
 def is_asa(node: Dict[str, Any]) -> bool:
     return node.get("device_os") == "asa"
+
+
+def management_login(node: Dict[str, Any]) -> Dict[str, str]:
+    """The login an ASAv is given over its management telnet: the lab's, else the template's default."""
+    variables = node.get("vars", {}) or {}
+    return {field: variables.get(field) or default for field, default in ASA_LOGIN_FIELDS.items()}
+
+
+def management_login_steps(address: str, login: Dict[str, str]) -> List[Tuple[str, re.Pattern]]:
+    """The lines that log in to an ASAv over telnet, each with the prompt it answers.
+
+    Typed at a router's console next to the firewall: telnet to it, its user login, then enable.
+    """
+    return [
+        (f"telnet {address}", re.compile(r"Username: ?$")),
+        (login["username"], ASA_PASSWORD_PROMPT),
+        (login["password"], ASA_USER_PROMPT),
+        ("enable", ASA_PASSWORD_PROMPT),
+        (login["enable_secret"], ASA_PROMPT),
+    ]
 
 
 def management_path(device: str, topology: Dict[str, Any]) -> Optional[Tuple[str, str]]:

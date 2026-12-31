@@ -154,7 +154,7 @@ Loopback0, Vlan10 and Vlan20 appear in area 0.
 
 ## Set the passive interfaces
 
-On the DIST switches, make all interfaces passive by default and then exempt Gi0/0 and Gi0/1. Their adjacencies drop for a moment. On the CORE routers, make Loopback0 passive. Wait about a minute before you check the neighbors.
+On the DIST switches, make all interfaces passive by default and then exempt Ethernet0/0 and Ethernet0/1. Their adjacencies drop for a moment. On the CORE routers, make Loopback0 passive. Wait about a minute before you check the neighbors.
 
 On CORE1, CORE2, DIST1, DIST2:
 
@@ -173,8 +173,8 @@ On DIST1, DIST2:
 configure terminal
 router ospf 10
 passive-interface default
-no passive-interface GigabitEthernet0/0
-no passive-interface GigabitEthernet0/1
+no passive-interface Ethernet0/0
+no passive-interface Ethernet0/1
 end
 ```
 

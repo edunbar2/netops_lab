@@ -94,5 +94,8 @@
   "learner": {
     "title": "“Nothing works since the security change”",
     "topic": "ARP inspection"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-30"
   }
 }

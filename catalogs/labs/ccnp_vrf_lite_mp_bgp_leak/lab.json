@@ -107,5 +107,8 @@
   ],
   "learner": {
     "title": "Isolate VRFs and leak approved routes with MP-BGP"
+  },
+  "reviews": {
+    "writing": "Gemini, https://github.com/edunbar2/netops_lab/pull/300"
   }
 }

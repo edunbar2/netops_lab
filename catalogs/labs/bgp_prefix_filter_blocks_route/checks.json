@@ -33,7 +33,8 @@
         "no route-map FILTER_BR2 deny 10",
         "no route-map FILTER_BR2 permit 20",
         "no ip prefix-list DENY_BR2",
-        "end"
+        "end",
+        "clear ip bgp 198.51.100.10 out"
       ]
     }
   ]

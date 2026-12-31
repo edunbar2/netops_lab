@@ -5,6 +5,11 @@
       "device": "COMPA_EDGE1",
       "command": "show route-map SET_LOW_LOCAL_PREF",
       "shows": "local-preference 50"
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show ip route 10.32.32.0",
+      "shows": "10\\.255\\.10\\.2"
     }
   ],
   "checks": [

@@ -1,3 +1,4 @@
+# No checks.json: the source address seen outside is not visible from any router or host in this topology, so no outcome test is honest.
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the public address DMZ_WEB uses
 == Check the NAT order on the firewall

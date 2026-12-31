@@ -1,3 +1,4 @@
+# No checks.json: the traffic still passes with the fault, so no host test changes with the fix; only packet-tracer shows it.
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the traffic to PARTNER_APP
 == Check the no-translation rule

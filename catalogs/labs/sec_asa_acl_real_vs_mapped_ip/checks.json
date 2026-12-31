@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show access-list",
+      "shows": "permit tcp any host 203\\.0\\.113\\.100 eq 443"
+    }
+  ],
+  "checks": [
+    {
+      "title": "ISP_R reaches the outside of the firewall",
+      "device": "ISP_R",
+      "command": "ping 203.0.113.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "OUTSIDE_CLIENT reaches the published HTTPS server through the firewall",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -vv -w 5 203.0.113.100 443",
+      "shows": "refused"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "no access-list OUTSIDE_IN extended permit tcp any host 203.0.113.100 eq 443",
+        "access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443",
+        "end"
+      ]
+    }
+  ]
+}

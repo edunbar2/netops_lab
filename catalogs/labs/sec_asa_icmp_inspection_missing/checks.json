@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show service-policy",
+      "shows": "global_policy"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.150.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC pings the outside client",
+      "device": "USER_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "policy-map global_policy",
+        "class inspection_default",
+        "inspect icmp",
+        "exit",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

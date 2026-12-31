@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show running-config object",
+      "shows": "host 10\\.80\\.30\\.100"
+    }
+  ],
+  "checks": [
+    {
+      "title": "OUTSIDE_CLIENT reaches its gateway",
+      "device": "OUTSIDE_CLIENT",
+      "command": "ping -c 4 198.51.100.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "OUTSIDE_CLIENT reaches the published server",
+      "device": "OUTSIDE_CLIENT",
+      "command": "ping -c 4 203.0.113.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "object network DMZ_WEB",
+        "no host 10.80.30.200",
+        "host 10.80.30.100",
+        "end"
+      ]
+    }
+  ]
+}

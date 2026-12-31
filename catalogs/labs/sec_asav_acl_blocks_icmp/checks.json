@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show access-list",
+      "shows": "permit icmp any any"
+    }
+  ],
+  "checks": [
+    {
+      "title": "INSIDE_R reaches the firewall inside address",
+      "device": "INSIDE_R",
+      "command": "ping 10.10.10.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "OUTSIDE_R pings DMZ_R through the firewall",
+      "device": "OUTSIDE_R",
+      "command": "ping 10.10.20.254",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "no access-list OUTSIDE_IN extended deny icmp any any",
+        "access-list OUTSIDE_IN extended permit icmp any any",
+        "end"
+      ]
+    }
+  ]
+}

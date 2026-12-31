@@ -1,0 +1,176 @@
+l3_ospfv3_router_id_duplicate
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospfv3_router_id_duplicate_762fbeed
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R3 console -----
+R3#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (3.3.3.3) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+1.1.1.1           1   FULL/BDR        00:00:37    2               Ethernet0/0
+R3#ping 10.60.34.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.34.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+
+======================================================================
+Find the router ID on both ends
+======================================================================
+
+----- R3 console -----
+R3#show running-config | include router-id
+ router-id 3.3.3.3
+ router-id 3.3.3.3
+
+----- R4 console -----
+R4#show running-config | include router-id
+ router-id 4.4.4.4
+ router-id 3.3.3.3
+R4#show ipv6 ospf
+ Routing Process "ospfv3 10" with ID 3.3.3.3
+ Supports NSSA (compatible with RFC 3101)
+ Supports Database Exchange Summary List Optimization (RFC 5243)
+ Maximum number of non self-generated LSA allowed 50000
+    Current number of non self-generated LSA 7
+    Threshold for warning message 75%
+    Ignore-time 5 minutes, reset-time 10 minutes
+    Ignore-count allowed 5, current ignore-count 0
+ Event-log enabled, Maximum number of events: 1000, Mode: cyclic
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 50 msecs
+ Minimum hold time between two consecutive SPFs 200 msecs
+ Maximum wait time between two consecutive SPFs 5000 msecs
+ Per-prefix-distribution disabled
+ Initial LSA throttle delay 50 msecs
+ Minimum hold time for LSA throttle 200 msecs
+ Maximum wait time for LSA throttle 5000 msecs
+ Minimum LSA arrival 100 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Retransmission limit dc 24 non-dc 24
+ EXCHANGE/LOADING adjacency limit: initial 300, process maximum 300
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Graceful restart helper support enabled
+ Reference bandwidth unit is 100 mbps
+ RFC1583 compatibility enabled
+    Area BACKBONE(0)
+	Number of interfaces in this area is 4
+	SPF algorithm executed 17 times
+	Number of LSA 14. Checksum Sum 0x040553
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 4
+ Maintenance Mode ID:     139926565057792
+ Maintenance Mode:        disabled
+ Maintenance Mode Timer:  stopped (0)
+  Graceful Reload FSU Global status : None (global: None)
+
+======================================================================
+Compare the IDs
+======================================================================
+
+----- R2 console -----
+R2#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (2.2.2.2) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+3.3.3.3           1   FULL/DR         00:00:39    1               Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:39    1               Ethernet0/0
+
+----- R3 console -----
+R3#show ipv6 ospf
+ Routing Process "ospfv3 10" with ID 3.3.3.3
+ Supports NSSA (compatible with RFC 3101)
+ Supports Database Exchange Summary List Optimization (RFC 5243)
+ Maximum number of non self-generated LSA allowed 50000
+    Current number of non self-generated LSA 7
+    Threshold for warning message 75%
+    Ignore-time 5 minutes, reset-time 10 minutes
+    Ignore-count allowed 5, current ignore-count 0
+ Event-log enabled, Maximum number of events: 1000, Mode: cyclic
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 50 msecs
+ Minimum hold time between two consecutive SPFs 200 msecs
+ Maximum wait time between two consecutive SPFs 5000 msecs
+ Per-prefix-distribution disabled
+ Initial LSA throttle delay 50 msecs
+ Minimum hold time for LSA throttle 200 msecs
+ Maximum wait time for LSA throttle 5000 msecs
+ Minimum LSA arrival 100 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Retransmission limit dc 24 non-dc 24
+ EXCHANGE/LOADING adjacency limit: initial 300, process maximum 300
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Graceful restart helper support enabled
+ Reference bandwidth unit is 100 mbps
+ RFC1583 compatibility enabled
+    Area BACKBONE(0)
+	Number of interfaces in this area is 4
+	SPF algorithm executed 18 times
+	Number of LSA 14. Checksum Sum 0x043185
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 4
+ Maintenance Mode ID:     140553897649344
+ Maintenance Mode:        disabled
+ Maintenance Mode Timer:  stopped (0)
+  Graceful Reload FSU Global status : None (global: None)
+
+======================================================================
+Set a unique OSPFv3 router ID on the services router
+======================================================================
+
+----- R4 console -----
+R4#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4(config)#ipv6 router ospf 10
+R4(config-rtr)#router-id 4.4.4.4
+*Dec 31 17:02:42.263: %OSPFv3-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPFv3-10-IPv6 they will be reset
+R4(config-rtr)#end
+*Dec 31 17:02:42.362: %OSPFv3-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Ethernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:02:42.368: %OSPFv3-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Ethernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:02:42.371: %OSPFv3-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R4 console -----
+[appeared by itself]
+*Dec 31 17:02:43.572: %SYS-5-CONFIG_I: Configured from console by console
+R4#
+[end of what appeared by itself]
+R4#show running-config | include router-id
+ router-id 4.4.4.4
+ router-id 4.4.4.4
+
+----- R3 console -----
+[appeared by itself]
+*Dec 31 17:02:42.370: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from LOADING to FULL, Loading Done
+R3#
+[end of what appeared by itself]
+R3#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (3.3.3.3) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+4.4.4.4           1   FULL/BDR        00:00:35    2               Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:30    2               Ethernet0/0

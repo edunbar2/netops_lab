@@ -34,7 +34,7 @@
   ],
   "hints": [
     "The tunnel comes up and goes down again and again. Before you look at the tunnel itself, ask how HQ reaches the other end of it.",
-    "On HQ, run “show ip route 100.64.0.6” several times and look at the interface that the route uses. “show logging | include TUN” shows the router’s own explanation.",
+    "On HQ, “show logging | include TUN” gives the router’s own explanation. Then run “show running-config | include ip route” and check how each route would send packets to the far end of the tunnel, 100.64.0.6.",
     "A tunnel puts packets inside other packets, and those have to travel over the real network. If the way to the far end leads into the tunnel itself, the tunnel can’t work."
   ],
   "expected_results": [

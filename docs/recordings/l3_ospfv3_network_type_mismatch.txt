@@ -1,0 +1,234 @@
+l3_ospfv3_network_type_mismatch
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospfv3_network_type_mismatch_07c25320
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R3 console -----
+R3#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (3.3.3.3) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+4.4.4.4           0   FULL/  -        00:00:34    2               Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:32    2               Ethernet0/0
+
+----- R4 console -----
+R4#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (4.4.4.4) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+3.3.3.3           1   FULL/BDR        00:00:39    2               Ethernet0/1
+2.2.2.2           1   FULL/BDR        00:00:38    2               Ethernet0/0
+
+----- R3 console -----
+R3#ping 10.60.34.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.34.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+R3#ping 10.60.40.101
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.40.101, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find the network type on both ends
+======================================================================
+
+----- R3 console -----
+R3#show ipv6 ospf interface Ethernet0/1
+Ethernet0/1 is up, line protocol is up 
+  Link Local Address FE80::A8BB:CCFF:FE00:910, Interface ID 2 (snmp-if-index)
+  Area 0, Process ID 10, Instance ID 0, Router ID 3.3.3.3
+  Network Type POINT_TO_POINT, Cost: 10
+  Transmit Delay is 1 sec, State POINT_TO_POINT
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    Hello due in 00:00:05
+  Graceful restart helper support enabled
+  Index 1/2/2, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 1
+  Last flood scan time is 0 msec, maximum is 1 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1 
+    Adjacent with neighbor 4.4.4.4
+  Suppress hello for 0 neighbor(s)
+
+----- R4 console -----
+R4#show ipv6 ospf interface Ethernet0/1
+Ethernet0/1 is up, line protocol is up 
+  Link Local Address FE80::A8BB:CCFF:FE00:1810, Interface ID 2 (snmp-if-index)
+  Area 0, Process ID 10, Instance ID 0, Router ID 4.4.4.4
+  Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 4.4.4.4, local address FE80::A8BB:CCFF:FE00:1810
+  Backup Designated router (ID) 3.3.3.3, local address FE80::A8BB:CCFF:FE00:910
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    Hello due in 00:00:04
+  Graceful restart helper support enabled
+  Index 1/2/2, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 3
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1 
+    Adjacent with neighbor 3.3.3.3  (Backup Designated Router)
+  Suppress hello for 0 neighbor(s)
+
+----- R3 console -----
+R3#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 177 bytes
+!
+interface Ethernet0/1
+ description to R4
+ ip address 10.60.34.1 255.255.255.252
+ ipv6 address 2001:DB8:60:34::1/64
+ ipv6 ospf 10 area 0
+ ipv6 ospf network point-to-point
+end
+
+======================================================================
+See which way the routes leave
+======================================================================
+
+----- R3 console -----
+R3#show ipv6 route ospf
+IPv6 Routing Table - default - 15 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+O   2001:DB8:60:1::1/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:2::2/128 [110/20]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:4::4/128 [110/30]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:12::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:20::/64 [110/30]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:24::/64 [110/30]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:40::/64 [110/40]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+
+----- R4 console -----
+R4#show ipv6 route ospf
+IPv6 Routing Table - default - 15 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+O   2001:DB8:60:1::1/128 [110/20]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+O   2001:DB8:60:2::2/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+O   2001:DB8:60:3::3/128 [110/30]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+O   2001:DB8:60:12::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+O   2001:DB8:60:13::/64 [110/30]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+O   2001:DB8:60:20::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+O   2001:DB8:60:30::/64 [110/40]
+     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+
+======================================================================
+Remove the point-to-point setting on the branch side
+======================================================================
+
+----- R3 console -----
+R3#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#interface Ethernet0/1
+R3(config-if)#no ipv6 ospf network point-to-point
+R3(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R3 console -----
+[appeared by itself]
+*Dec 31 17:06:24.129: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:06:24.134: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 17:06:25.044: %SYS-5-CONFIG_I: Configured from console by console
+R3#
+[end of what appeared by itself]
+R3#show ipv6 ospf interface Ethernet0/1
+Ethernet0/1 is up, line protocol is up 
+  Link Local Address FE80::A8BB:CCFF:FE00:910, Interface ID 2 (snmp-if-index)
+  Area 0, Process ID 10, Instance ID 0, Router ID 3.3.3.3
+  Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State BDR, Priority 1
+  Designated Router (ID) 4.4.4.4, local address FE80::A8BB:CCFF:FE00:1810
+  Backup Designated router (ID) 3.3.3.3, local address FE80::A8BB:CCFF:FE00:910
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    Hello due in 00:00:04
+  Graceful restart helper support enabled
+  Index 1/2/2, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 2
+  Last flood scan time is 0 msec, maximum is 1 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1 
+    Adjacent with neighbor 4.4.4.4  (Designated Router)
+  Suppress hello for 0 neighbor(s)
+R3#show ipv6 route ospf
+IPv6 Routing Table - default - 15 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+O   2001:DB8:60:1::1/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:2::2/128 [110/20]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
+O   2001:DB8:60:4::4/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
+O   2001:DB8:60:12::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+O   2001:DB8:60:20::/64 [110/30]
+     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
+O   2001:DB8:60:24::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
+O   2001:DB8:60:40::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
+R3#ping 10.60.40.101
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.40.101, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms

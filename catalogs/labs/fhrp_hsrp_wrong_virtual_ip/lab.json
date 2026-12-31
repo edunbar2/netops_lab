@@ -4,7 +4,7 @@
   "domain": "Infrastructure",
   "topic": "HSRP",
   "difficulty": "easy",
-  "symptom": "PC1 cannot reach its default gateway even though both distribution switches show HSRP configured.",
+  "symptom": "Both distribution switches show HSRP as Active for VLAN 10, with different gateway addresses. PC1 works for now, but it would lose its gateway if DIST1 failed.",
   "faults": [
     {
       "device": "DIST2",

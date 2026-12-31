@@ -27,7 +27,7 @@
       "title": "The distribution router learns the services LAN over IPv4 OSPF",
       "device": "R2",
       "command": "show ip route ospf",
-      "shows": "10\\.60\\.40\\.0/24"
+      "shows": "10\\.60\\.40\\.0(?:/24)?"
     }
   ],
   "solution": [

@@ -1,0 +1,69 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "WAN1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "Service-policy input:\\s+MARK-VOICE"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 keeps the WAN output policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "Service-policy output:\\s+WAN-EDGE-OUT",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 applies a user policy to the user VLAN",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.10",
+      "shows": "Service-policy input:\\s+\\S+"
+    },
+    {
+      "title": "DIST1 applies a policy to the phone VLAN",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.20",
+      "shows": "Service-policy input:\\s+\\S+"
+    },
+    {
+      "title": "DIST1 applies a policy to the video VLAN",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.30",
+      "shows": "Service-policy input:\\s+\\S+"
+    },
+    {
+      "title": "WAN1 no longer marks traffic from DIST1 as EF",
+      "device": "WAN1",
+      "command": "show policy-map interface Ethernet0/0",
+      "lacks": "Service-policy input:\\s+MARK-VOICE"
+    }
+  ],
+  "solution": [
+    {
+      "device": "WAN1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no service-policy input MARK-VOICE",
+        "exit",
+        "no policy-map MARK-VOICE",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1.10",
+        "service-policy input FROM-USERS",
+        "interface Ethernet0/1.20",
+        "service-policy input FROM-PHONE",
+        "interface Ethernet0/1.30",
+        "service-policy input FROM-VIDEO",
+        "end"
+      ]
+    }
+  ]
+}

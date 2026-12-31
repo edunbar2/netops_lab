@@ -1,0 +1,29 @@
+== Before: interfaces are in areas, but OSPF is not running
+R1_ABR> show running-config | include ospf
+AREA10_PC> ping -c 4 10.20.20.101
+R1_ABR> ping 10.0.12.2
+== Build OSPF 10 on each router, then the area 10 summary on the ABR
+R1_ABR> configure terminal
+R1_ABR> router ospf 10
+R1_ABR> router-id 1.1.1.1
+R1_ABR> area 10 range 10.10.0.0 255.255.0.0
+R1_ABR> end
+R2_AREA0> configure terminal
+R2_AREA0> router ospf 10
+R2_AREA0> router-id 2.2.2.2
+R2_AREA0> end
+R3_AREA10> configure terminal
+R3_AREA10> router ospf 10
+R3_AREA10> router-id 3.3.3.3
+R3_AREA10> end
+R4_ASBR> configure terminal
+R4_ASBR> ip route 172.16.100.0 255.255.255.0 Null0
+R4_ASBR> router ospf 10
+R4_ASBR> router-id 4.4.4.4
+R4_ASBR> redistribute static subnets
+R4_ASBR> end
+== After: neighbors are FULL, the summary is used, and the hosts reach each other
+R1_ABR> show ip ospf neighbor
+R2_AREA0> show ip route ospf
+AREA10_PC> ping -c 4 10.20.20.101
+SERVER_PC> ping -c 4 10.10.10.101

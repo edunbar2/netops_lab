@@ -1,0 +1,45 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_ABR",
+      "command": "show running-config | include area 10 range",
+      "shows": "area 10 range 10\\.0\\.0\\.0 255\\.0\\.0\\.0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The area 10 PC reaches its gateway",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The area 10 PC reaches the server",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.20.20.101",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The backbone learns the area 10 networks as one summary of the right size",
+      "device": "R2_AREA0",
+      "command": "show ip route ospf",
+      "shows": "^O IA +10\\.10\\.(0\\.0/16|10\\.0/24) ",
+      "lacks": "^O IA +10\\.0\\.0\\.0/8"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_ABR",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no area 10 range 10.0.0.0 255.0.0.0",
+        "area 10 range 10.10.0.0 255.255.0.0",
+        "end"
+      ]
+    }
+  ]
+}

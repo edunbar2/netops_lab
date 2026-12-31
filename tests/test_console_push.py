@@ -8,7 +8,7 @@ import threading
 import time
 import unittest
 from collections import deque
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -433,6 +433,8 @@ class LostConfigTests(unittest.TestCase):
             if crash_at and line == crash_at:
                 state["prompt"] = after_crash
                 return f"{line}\r\n{CRASH}"
+            if line == "show running-config":
+                return f"{line}\r\nhostname {name}\r\nend\r\n{state['prompt']}"
             return f"{line}\r\n{state['prompt']}" if state["prompt"] else ""
 
         console = ScriptedConsole(f"\r\n{name}#", answer)
@@ -446,6 +448,7 @@ class LostConfigTests(unittest.TestCase):
                 self.assertEqual(len(problems), 1, problems)
                 self.assertIn("SW1: the config was not pushed completely. It crashed or restarted", problems[0])
                 self.assertIn("Unexpected exception to CPU", self.logs["SW1_push.log"])
+                self.assertNotIn("show running-config", console.typed)
 
     def test_a_crash_while_other_devices_are_configured_is_reported(self):
         with self.switch() as first, self.switch("SW2") as second:
@@ -518,6 +521,8 @@ class LostConfigTests(unittest.TestCase):
 class RejectedCommandTests(unittest.TestCase):
     def test_push_reports_what_the_router_refused(self):
         def answer(line):
+            if line == "show running-config":
+                return f"{line}\r\nhostname R1\r\nend\r\nR1#"
             return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
 
         with ScriptedConsole("\r\nR1#", answer) as console, tempfile.TemporaryDirectory() as folder:
@@ -537,6 +542,8 @@ class RejectedCommandTests(unittest.TestCase):
         boot = "\r\ninterface Serial2/0\r\n" + REJECTION + "R1#"
 
         def answer(line):
+            if line == "show running-config":
+                return f"{line}\r\nhostname R1\r\nend\r\nR1#"
             return f"{line}\r\n{REJECTION if line == 'bad command' else ''}R1#"
 
         with ScriptedConsole(boot, answer) as console, tempfile.TemporaryDirectory() as folder:
@@ -580,6 +587,458 @@ class RejectedCommandTests(unittest.TestCase):
         )
 
 
+class IOSReadbackTests(unittest.TestCase):
+    @staticmethod
+    def console(name, response):
+        def answer(line):
+            if line == "show running-config":
+                return f"{line}\r\n{response()}"
+            return f"{line}\r\n{name}#"
+        return ScriptedConsole(f"\r\n{name}#", answer)
+
+    @staticmethod
+    def running(name, body=""):
+        return f"Building configuration...\r\n\r\nhostname {name}\r\n{body}end\r\n{name}#"
+
+    def push(self, sent, consoles, node_defs=None):
+        node_defs = node_defs or {name: {"device_os": "ios"} for name in consoles}
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()) as output:
+            problems = push_cisco_configs(
+                "LAB", {"nodes": node_defs}, {name: console.node for name, console in consoles.items()},
+                sent, Path(folder), 5, "",
+            )
+        self.output = output.getvalue()
+        return problems
+
+    def test_expansion_reordering_and_defaults_are_not_missing(self):
+        sent = (
+            "hostname R1\nint gi0/0\n ip add 10.0.0.1 255.255.255.0\n description uplink\n"
+            " no shutdown\n speed auto\n duplex auto\n!\nint gi0/1\n sw mo acc\n no ip address\n"
+            "!\nvlan 10\n name LAB\n!\nline con 0\n login\n"
+            "!\nbanner motd ~A note\ninterface GigabitEthernet0/0\n description banner text\n~\nend\n"
+        )
+        shown = (
+            "banner motd ^CReload requested\r\nR1#\r\n"
+            "interface GigabitEthernet0/0\r\n description banner text\r\n^C\r\n"
+            "!\r\ninterface GigabitEthernet0/1\r\n switchport mode access\r\n!\r\n"
+            "interface GigabitEthernet0/0\r\n description uplink\r\n ip address 10.0.0.1 255.255.255.0\r\n"
+        )
+        with self.console("R1", lambda: self.running("R1", shown)) as console:
+            self.assertEqual(self.push({"R1": sent}, {"R1": console}), [])
+        self.assertIn("R1: its settings match what was sent", self.output.splitlines())
+        self.assertEqual(console.typed.count("show running-config"), 1)
+        self.assertEqual(console.typed.count("configure terminal"), 1)
+        self.assertEqual(console.typed.count("write memory"), 1)
+        self.assertLess(console.typed.index("write memory"), console.typed.index("show running-config"))
+
+    def test_missing_line_is_reported_verbatim_once_and_in_its_section(self):
+        line = "  DeSc  remote uplink  "
+        sent = f"hostname R1\nint gi0/0\n description old\n{line}\n!\nint gi0/1\n{line}\nend\n"
+        shown = (
+            "interface GigabitEthernet0/0\r\n!\r\ninterface GigabitEthernet0/1\r\n!\r\n"
+            "interface GigabitEthernet0/2\r\n description remote uplink\r\n"
+        )
+        with self.console("R1", lambda: self.running("R1", shown)) as console:
+            self.assertEqual(self.push({"R1": sent}, {"R1": console}), [
+                f"R1 is missing `{line}`: it is not in its running configuration",
+            ])
+
+    def test_incomplete_running_config_reports_why_without_comparing(self):
+        with self.console("R1", lambda: "Building configuration...\r\nhostname R1\r\nR1#") as console:
+            problems = self.push({"R1": "hostname R1\n"}, {"R1": console})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertRegex(problems[0], r"^R1: its running configuration could not be read\. .*incomplete")
+
+    def test_restart_during_show_is_an_unreadable_device(self):
+        with self.console("R1", lambda: CRASH) as console:
+            problems = self.push({"R1": "hostname R1\n"}, {"R1": console})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("R1: its running configuration could not be read. It crashed or restarted", problems[0])
+
+    def test_a_switch_that_answers_show_running_config_late_is_read_back(self):
+        # In the 2026-12-30 server trial every IOSvL2 node (SW1, SW2, ACC1, ACC2, DIST1, DIST2,
+        # ACCESS1) answered `show running-config` more than 15 seconds after it was typed, and the
+        # 15 second read-back wait called those healthy switches unreadable.
+        def late_answer():
+            time.sleep(16)
+            return self.running("SW1")
+
+        with self.console("SW1", late_answer) as console:
+            problems = self.push({"SW1": "hostname SW1\n"}, {"SW1": console})
+        self.assertEqual(problems, [])
+        self.assertIn("SW1: its settings match what was sent", self.output.splitlines())
+
+    def test_the_read_back_waits_as_long_as_the_push(self):
+        prepare_waits = []
+        real_prepare = cisco.prepare_console
+
+        async def record_prepare(*args, **kwargs):
+            prepare_waits.append(kwargs.get("timeout"))
+            return await real_prepare(*args, **kwargs)
+
+        limits = {}
+        real_run = cisco.run_on_console
+
+        def record_run(work, seconds, grace=15):
+            limits[work.cr_code.co_name] = seconds
+            return real_run(work, seconds, grace)
+
+        with self.console("R1", lambda: self.running("R1")) as console, mock.patch.object(
+            cisco, "prepare_console", record_prepare
+        ), mock.patch.object(cisco, "run_on_console", record_run):
+            self.assertEqual(self.push({"R1": "hostname R1\n"}, {"R1": console}), [])
+        # push() was given 5 seconds for a console: the read-back gets the same 5 seconds for its
+        # prompt, and enough in all to wait for that prompt and both of its answers.
+        self.assertEqual(prepare_waits, [5, 5])
+        self.assertGreaterEqual(limits["read_ios_running_config"], 5 + 2 * cisco.READBACK_SECONDS)
+        # Not the 15 seconds that called seven healthy switches unreadable.
+        self.assertGreaterEqual(cisco.READBACK_SECONDS, cisco.SECONDS_TO_FINISH)
+
+    def test_read_only_console_never_answers_setup_or_authentication(self):
+        for question in (
+            "Would you like to terminate autoinstall? [yes]: ",
+            "Password:\x1b[0m ",
+        ):
+            with self.subTest(question), ScriptedConsole(f"\r\n{question}", lambda _line: "") as console:
+                with self.assertRaisesRegex(TelnetPushError, "authentication or initial setup"):
+                    asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "R1"))
+                self.assertEqual(console.typed, [])
+
+    def test_read_only_greeting_can_contain_restart_like_banner_text(self):
+        with ScriptedConsole(
+            "\r\nReload requested\r\nR1#",
+            lambda line: f"{line}\r\n" + (self.running("R1") if line == "show running-config" else "R1#"),
+        ) as console:
+            running = asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "R1"))
+        self.assertIn("hostname R1", running)
+        self.assertEqual(console.typed, ["terminal length 0", "show running-config"])
+
+    def test_unindented_no_description_cancels_earlier_description(self):
+        sent = "hostname R1\nint gi0/0\n description old\nspeed auto\nno desc\n"
+        running = "hostname R1\ninterface GigabitEthernet0/0\nend\n"
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+
+    def test_unindented_negotiation_keeps_interface_context(self):
+        sent = "int gi0/0\nnegotiation auto\ndescription uplink\n"
+        running = "interface GigabitEthernet0/0\n description other\nend\n"
+        self.assertEqual(cisco.missing_settings(sent, running), ["description uplink"])
+
+    def test_short_vrf_forwarding_can_clear_a_preceding_address(self):
+        for command in ("ip vrf for BLUE", "vrf for BLUE"):
+            with self.subTest(command):
+                sent = f"int gi0/0\n ip address 10.0.0.1 255.255.255.0\n{command}\n"
+                running = "interface GigabitEthernet0/0\n ip vrf forwarding BLUE\nend\n"
+                self.assertEqual(cisco.missing_settings(sent, running), [])
+
+    def test_faulted_starting_address_is_the_reference(self):
+        sent = "hostname R1\ninterface GigabitEthernet0/0\n ip address 10.0.0.99 255.255.255.0\n"
+        shown = "interface GigabitEthernet0/0\r\n ip address 10.0.0.99 255.255.255.0\r\n"
+        with self.console("R1", lambda: self.running("R1", shown)) as console:
+            self.assertEqual(self.push({"R1": sent}, {"R1": console}), [])
+        self.assertIn("R1: its settings match what was sent", self.output.splitlines())
+
+    def test_routing_process_network_and_router_id_are_compared(self):
+        sent = (
+            "hostname R1\n!\nrouter ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n"
+            "!\nrouter eigrp 100\n network 10.180.0.0 0.0.255.255\n"
+            "!\nrouter bgp 65010\n network 10.140.2.0 mask 255.255.255.0\nend\n"
+        )
+        running = (
+            "hostname R1\n!\nrouter ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n"
+            "!\nrouter eigrp 100\n network 10.180.0.0 0.0.255.255\n"
+            "!\nrouter bgp 65010\n network 10.140.2.0 mask 255.255.255.0\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_network = running.replace(" network 10.0.0.0 0.0.0.255 area 0\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_network), [" network 10.0.0.0 0.0.0.255 area 0"]
+        )
+        without_router_id = running.replace(" router-id 1.1.1.1\n", "", 1)
+        self.assertEqual(cisco.missing_settings(sent, without_router_id), [" router-id 1.1.1.1"])
+        without_bgp_network = running.replace(" network 10.140.2.0 mask 255.255.255.0\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_bgp_network), [" network 10.140.2.0 mask 255.255.255.0"]
+        )
+        without_wildcard = running.replace(" network 10.180.0.0 0.0.255.255\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_wildcard), [" network 10.180.0.0 0.0.255.255"]
+        )
+
+    def test_a_classful_bgp_network_mask_matches_the_line_shown_without_it(self):
+        for address, mask in (
+            ("10.0.0.0", "255.0.0.0"),
+            ("172.16.0.0", "255.255.0.0"),
+            ("198.51.100.0", "255.255.255.0"),
+        ):
+            with_mask = f"hostname R1\nrouter bgp 65010\n network {address} mask {mask}\nend\n"
+            without_mask = f"hostname R1\nrouter bgp 65010\n network {address}\nend\n"
+            with self.subTest(address=address, sent="with mask"):
+                self.assertEqual(cisco.missing_settings(with_mask, without_mask), [])
+            with self.subTest(address=address, sent="without mask"):
+                self.assertEqual(cisco.missing_settings(without_mask, with_mask), [])
+
+    def test_a_bgp_network_with_a_different_mask_is_still_reported(self):
+        sent = "hostname R1\nrouter bgp 65010\n network 10.0.0.0 mask 255.255.0.0\nend\n"
+        shown = "hostname R1\nrouter bgp 65010\n network 10.0.0.0\nend\n"
+        self.assertEqual(
+            cisco.missing_settings(sent, shown), [" network 10.0.0.0 mask 255.255.0.0"]
+        )
+
+    def test_a_classful_eigrp_wildcard_matches_the_line_shown_without_it(self):
+        for address, wildcard in (
+            ("10.0.0.0", "0.255.255.255"),
+            ("172.16.0.0", "0.0.255.255"),
+            ("192.168.1.0", "0.0.0.255"),
+        ):
+            with_wildcard = f"hostname R1\nrouter eigrp 100\n network {address} {wildcard}\nend\n"
+            without_wildcard = f"hostname R1\nrouter eigrp 100\n network {address}\nend\n"
+            with self.subTest(address=address, sent="with wildcard"):
+                self.assertEqual(cisco.missing_settings(with_wildcard, without_wildcard), [])
+            with self.subTest(address=address, sent="without wildcard"):
+                self.assertEqual(cisco.missing_settings(without_wildcard, with_wildcard), [])
+
+    def test_an_eigrp_network_with_a_different_wildcard_is_still_reported(self):
+        sent = "hostname R1\nrouter eigrp 100\n network 10.0.0.0 0.0.255.255\nend\n"
+        shown = "hostname R1\nrouter eigrp 100\n network 10.0.0.0\nend\n"
+        self.assertEqual(
+            cisco.missing_settings(sent, shown), [" network 10.0.0.0 0.0.255.255"]
+        )
+
+    def test_a_log_line_after_end_and_the_prompt_keeps_the_configuration_readable(self):
+        pki = (
+            "*Dec 31 14:15:22.317: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized "
+            "until an authoritative time source, like NTP, can be obtained."
+        )
+        shown = f"Building configuration...\r\n\r\nhostname CORE1\r\nend\r\nCORE1#\r\n{pki}\r\nCORE1#"
+        with self.console("CORE1", lambda: shown) as console:
+            running = asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "CORE1"))
+        self.assertIn("hostname CORE1", running)
+        self.assertNotIn("%PKI-2-NON_AUTHORITATIVE_CLOCK", running)
+        self.assertEqual(cisco.missing_settings("hostname CORE1\nend\n", running), [])
+
+    def test_a_log_line_in_the_middle_of_the_running_config_hides_no_setting(self):
+        sent = "hostname R1\nint gi0/0\n description uplink\n ip address 10.0.0.1 255.255.255.0\nend\n"
+        shown = (
+            "hostname R1\r\ninterface GigabitEthernet0/0\r\n"
+            "*Dec 31 14:15:22.317: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up\r\n"
+            " description uplink\r\n ip address 10.0.0.1 255.255.255.0\r\n!\r\nend\r\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, shown), [])
+
+    def test_a_cut_off_configuration_is_still_rejected(self):
+        cut_off = (
+            "Building configuration...\r\n\r\nhostname R1\r\ninterface GigabitEthernet0/0\r\n"
+            " description half of a line"
+        )
+        with self.console("R1", lambda: f"{cut_off}\r\nR1#") as console:
+            with self.assertRaisesRegex(TelnetPushError, "incomplete"):
+                asyncio.run(cisco.read_ios_running_config(HOST, console.node["console"], "R1"))
+
+    def test_static_route_is_compared(self):
+        sent = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n!\n"
+            "ip route 10.20.0.0 255.255.255.0 192.168.12.2\nend\n"
+        )
+        running = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n!\n"
+            "ip route 10.20.0.0 255.255.255.0 192.168.12.2\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_route = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n!\nend\n"
+        )
+        self.assertEqual(
+            cisco.missing_settings(sent, without_route), ["ip route 10.20.0.0 255.255.255.0 192.168.12.2"]
+        )
+
+    def test_named_acl_header_is_compared(self):
+        sent = (
+            "hostname R1\n!\nip access-list extended WEB_FILTER\n"
+            " permit tcp any host 198.51.100.10 eq 443\n deny ip any any\n"
+            "!\nip access-list standard MGMT\n permit 10.0.0.0 0.0.0.255\nend\n"
+        )
+        running = (
+            "hostname R1\n!\nip access-list extended WEB_FILTER\n"
+            " permit tcp any host 198.51.100.10 eq 443\n deny ip any any\n"
+            "!\nip access-list standard MGMT\n permit 10.0.0.0 0.0.0.255\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_acl = "hostname R1\n!\nend\n"
+        self.assertEqual(
+            cisco.missing_settings(sent, without_acl),
+            ["ip access-list extended WEB_FILTER", "ip access-list standard MGMT"],
+        )
+
+    def test_named_acl_entries_are_not_compared(self):
+        # Trial 2 false alarm: IOS renders named-ACL entries with sequence numbers and port
+        # names (docs/recordings/ccna_sec_extended_acl_wrong_direction_easy.txt), so entry
+        # lines are not compared; a missed entry is preferred to a false alarm.
+        sent = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n"
+            " permit 192.168.50.0 0.0.0.255\n"
+            "!\nip access-list extended USER_FILTER\n"
+            " deny tcp any any eq 23\n permit ip any any\nend\n"
+        )
+        ios_rendered = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n"
+            " 10 permit 192.168.50.0 0.0.0.255\n"
+            "!\nip access-list extended USER_FILTER\n"
+            " 10 deny tcp any any eq telnet\n 20 permit ip any any\n!\nend\n"
+        )
+        agreeing = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n"
+            " permit 192.168.50.0 0.0.0.255\n"
+            "!\nip access-list extended USER_FILTER\n"
+            " deny tcp any any eq 23\n permit ip any any\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, agreeing), [])
+        self.assertEqual(cisco.missing_settings(sent, ios_rendered), [])
+        headers_kept = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n!\n"
+            "ip access-list extended USER_FILTER\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, headers_kept), [])
+
+    def test_trunk_allowed_vlan_is_compared(self):
+        sent = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk allowed vlan 10,20,30\nend\n"
+        )
+        running = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk allowed vlan 10,20,30\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        reordered = running.replace(
+            "switchport trunk allowed vlan 10,20,30", "switchport trunk allowed vlan 30,20,10"
+        )
+        self.assertEqual(cisco.missing_settings(sent, reordered), [])
+        shortened = running.replace(
+            "switchport trunk allowed vlan 10,20,30", "switchport trunk allowed vlan 10,20"
+        )
+        self.assertEqual(
+            cisco.missing_settings(sent, shortened), [" switchport trunk allowed vlan 10,20,30"]
+        )
+
+    def test_trunk_native_vlan_is_compared(self):
+        sent = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk native vlan 99\nend\n"
+        )
+        running = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk native vlan 99\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        changed = running.replace("switchport trunk native vlan 99", "switchport trunk native vlan 10")
+        self.assertEqual(
+            cisco.missing_settings(sent, changed), [" switchport trunk native vlan 99"]
+        )
+        default_native = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk native vlan 1\nend\n"
+        )
+        running_default = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(default_native, running_default), [])
+
+    def test_channel_group_is_compared(self):
+        sent = "hostname SW1\n!\ninterface GigabitEthernet0/1\n channel-group 1 mode active\nend\n"
+        running = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n channel-group 1 mode active\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        wrong_mode = running.replace("channel-group 1 mode active", "channel-group 1 mode on")
+        self.assertEqual(
+            cisco.missing_settings(sent, wrong_mode), [" channel-group 1 mode active"]
+        )
+
+    def test_ip_helper_address_is_compared(self):
+        sent = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description user lan\n"
+            " ip address 10.130.10.1 255.255.255.0\n ip helper-address 10.130.99.50\nend\n"
+        )
+        running = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description user lan\n"
+            " ip address 10.130.10.1 255.255.255.0\n ip helper-address 10.130.99.50\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_helper = running.replace(" ip helper-address 10.130.99.50\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_helper), [" ip helper-address 10.130.99.50"]
+        )
+
+    def test_standby_is_compared(self):
+        sent = (
+            "hostname DIST1\n!\ninterface Vlan10\n ip address 10.10.10.2 255.255.255.0\n"
+            " standby 10 ip 10.10.10.1\n standby 10 priority 110\n standby 10 preempt\nend\n"
+        )
+        running = (
+            "hostname DIST1\n!\ninterface Vlan10\n ip address 10.10.10.2 255.255.255.0\n"
+            " standby 10 ip 10.10.10.1\n standby 10 priority 110\n standby 10 preempt\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_priority = running.replace(" standby 10 priority 110\n", "", 1)
+        self.assertEqual(cisco.missing_settings(sent, without_priority), [" standby 10 priority 110"])
+        without_preempt = running.replace(" standby 10 preempt\n", "", 1)
+        self.assertEqual(cisco.missing_settings(sent, without_preempt), [" standby 10 preempt"])
+
+    def test_standby_default_priority_is_not_compared(self):
+        # Trial 2 false alarm: priority 100 is the HSRP default and IOS leaves it out of
+        # running-config, so a sent `standby <n> priority 100` must not be reported missing.
+        sent = (
+            "hostname DIST2\n!\ninterface Vlan10\n ip address 10.130.10.2 255.255.255.0\n"
+            " standby 10 ip 10.130.10.1\n standby 10 priority 100\n standby 10 preempt\nend\n"
+        )
+        agreeing = (
+            "hostname DIST2\n!\ninterface Vlan10\n ip address 10.130.10.2 255.255.255.0\n"
+            " standby 10 ip 10.130.10.1\n standby 10 priority 100\n standby 10 preempt\n!\nend\n"
+        )
+        ios_rendered = (
+            "hostname DIST2\n!\ninterface Vlan10\n ip address 10.130.10.2 255.255.255.0\n"
+            " standby 10 ip 10.130.10.1\n standby 10 preempt\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, agreeing), [])
+        self.assertEqual(cisco.missing_settings(sent, ios_rendered), [])
+
+    def test_readbacks_overlap(self):
+        both_reading = threading.Barrier(2)
+
+        def response(name):
+            try:
+                both_reading.wait(timeout=3)
+            except threading.BrokenBarrierError:
+                return f"\r\n{name}#"
+            return self.running(name)
+
+        with ExitStack() as stack:
+            consoles = {
+                name: stack.enter_context(self.console(name, lambda name=name: response(name)))
+                for name in ("R1", "R2")
+            }
+            self.assertEqual(self.push({name: f"hostname {name}\n" for name in consoles}, consoles), [])
+        self.assertFalse(both_reading.broken)
+        for name, console in consoles.items():
+            self.assertEqual(console.typed.count("show running-config"), 1, name)
+
+    def test_asa_linux_and_opted_out_ios_are_not_read(self):
+        with ExitStack() as stack:
+            node_defs = {
+                "ASA": {"device_os": "asa"}, "PC": {"device_os": "linux"},
+                "R1": {"device_os": "ios", "push_config": False},
+            }
+            consoles = {
+                name: stack.enter_context(self.console(name, lambda: "")) for name in node_defs
+            }
+            self.assertEqual(self.push({name: f"hostname {name}\n" for name in consoles}, consoles, node_defs), [])
+        for console in consoles.values():
+            self.assertNotIn("show running-config", console.typed)
+
+
 def nexus(password=""):
     """A Nexus switch: a new one without a password, or one that was set up before."""
     state = {"at": "question" if not password else "login", "name": "switch"}
@@ -618,6 +1077,7 @@ class NexusTests(unittest.TestCase):
         with ScriptedConsole("", nexus()) as console:
             problems = self.push(console, config)
             typed = [line for line in console.typed if line]
+        self.assertNotIn("show running-config", typed)
         self.assertEqual(typed[:2], ["skip", "admin"])
         self.assertEqual(typed.count("skip"), 1)
         self.assertNotIn("write memory", typed)

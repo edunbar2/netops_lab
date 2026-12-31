@@ -1,0 +1,19 @@
+== See the problem for yourself
+AREA10_PC> ping -c 4 10.10.10.1
+R1_ABR> show ip ospf neighbor
+== Find the link on both ends
+R3_AREA10> show ip ospf interface Ethernet0/0
+R1_ABR> show ip ospf interface Ethernet0/1
+R3_AREA10> show running-config interface Ethernet0/0
+== Compare the network type
+R3_AREA10> show ip ospf interface brief
+R1_ABR> show ip ospf interface brief
+== Change the network type back
+R3_AREA10> configure terminal
+R3_AREA10> interface Ethernet0/0
+R3_AREA10> no ip ospf network non-broadcast
+R3_AREA10> end
+wait 60
+== Prove that it's fixed
+R1_ABR> show ip ospf neighbor
+AREA10_PC> ping -c 4 10.20.20.101

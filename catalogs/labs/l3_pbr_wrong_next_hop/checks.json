@@ -4,7 +4,7 @@
     {
       "device": "COMPA_CORE",
       "command": "show route-map",
-      "shows": "set ip next-hop 10\\.10\\.10\\.101"
+      "shows": "ip next-hop 10\\.10\\.10\\.101"
     }
   ],
   "checks": [

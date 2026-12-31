@@ -4,7 +4,7 @@
     {
       "device": "DIST1",
       "command": "show policy-map WAN-EDGE-OUT",
-      "shows": "(?is)class VOICE.*?bandwidth percent 20"
+      "shows": "(?is)class VOICE.*?bandwidth(\\s+percent\\s+|\\s+)20(\\s*\\(%\\))?"
     }
   ],
   "checks": [

@@ -20,6 +20,12 @@
       "device": "ACC1",
       "command": "show spanning-tree vlan 10",
       "lacks": "This bridge is the root"
+    },
+    {
+      "title": "DIST1 is the root for VLAN 10",
+      "device": "DIST1",
+      "command": "show spanning-tree vlan 10",
+      "shows": "This bridge is the root"
     }
   ],
   "solution": [

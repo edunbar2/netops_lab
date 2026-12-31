@@ -12,8 +12,7 @@
       "title": "INSIDE_PC reaches its gateway",
       "device": "INSIDE_PC",
       "command": "ping -c 4 10.50.50.1",
-      "shows": "[1-9]\\d* packets received",
-      "passes_at_start": true
+      "shows": "[1-9]\\d* packets received"
     },
     {
       "title": "EDGE reaches the provider",

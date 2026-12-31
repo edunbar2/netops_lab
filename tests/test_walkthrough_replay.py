@@ -294,6 +294,42 @@ The clock is shown.
             self.assertEqual(asyncio.run(console.cisco("show clock", require_echo=True)), shown + "\r\nR1#")
         self.assertEqual([call.args[1] for call in write.await_args_list], ["show clock", ""])
 
+    def test_asa_accepts_the_end_of_an_echo_it_scrolled_for_a_long_line(self):
+        # The scrolled form is assumed, not captured from a device: "$" and then the end of the line.
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443"
+        answer = f"$ extended permit tcp any host 10.80.30.100 eq 443\r\nDMZ-FW(config)# "
+        for output, accepted in ((answer, True), ("$ eq 443\r\nDMZ-FW(config)# ", False)):
+            with self.subTest(output=output):
+                reader = MagicMock()
+                reader.at_eof.return_value = True
+                console = console_session._Console(reader, MagicMock(), "asa")
+                console.prompt = "DMZ-FW(config)#"
+                with (
+                    patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+                    patch.object(console_session, "type_line", AsyncMock()),
+                ):
+                    if accepted:
+                        self.assertEqual(asyncio.run(console.cisco(command, require_echo=True)), output)
+                        continue
+                    with self.assertRaises(TelnetPushError) as caught:
+                        asyncio.run(console.cisco(command, require_echo=True))
+                    self.assertIn("a prompt was seen, but not the command's echo", caught.exception.diagnostics)
+
+    def test_a_timeout_records_the_escaped_bytes_and_what_the_extra_enter_brought(self):
+        shown = "cl\x08ock\r\n%PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        reader = MagicMock()
+        reader.at_eof.side_effect = [False, True]
+        console = console_session._Console(reader, MagicMock(), "ios")
+        with (
+            patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[shown, "", "R1>", ""])),
+            patch.object(console_session, "write_line", AsyncMock()),
+        ):
+            with self.assertRaises(TelnetPushError) as caught:
+                asyncio.run(console.cisco("show clock", require_echo=True))
+        self.assertIn(repr(shown), caught.exception.diagnostics)
+        self.assertIn("Enter sent for a hidden prompt; received after it: 'R1>'", caught.exception.diagnostics)
+
     def test_ios_waits_for_prompt_after_echo_split_by_syslog(self):
         command = "no passive-interface GigabitEthernet0/1"
         prompt = "DIST1(config-router)#"

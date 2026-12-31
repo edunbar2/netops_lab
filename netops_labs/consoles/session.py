@@ -104,6 +104,31 @@ def _ios_split_echo(lines: List[str], command: str) -> bool:
     return bool(in_syslog and suffix and lines[-1].rstrip().endswith(suffix))
 
 
+def _asa_scrolled_echo(lines: List[str], command: str) -> bool:
+    """Recognize the end of an echo an ASAv scrolled sideways, behind a "$", for a long line."""
+    for line in lines:
+        _, marker, tail = line.rstrip().rpartition("$")
+        tail = tail.strip()
+        if marker and len(tail) >= 20 and command.endswith(tail):
+            return True
+    return False
+
+
+def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) -> str:
+    """Describe a command that never finished, with the console's bytes escaped so nothing is hidden."""
+    before, after = (text, "") if enter_at is None else (text[:enter_at], text[enter_at:])
+    shown = [
+        "[diagnostics] a prompt was seen, but not the command's echo" if prompt_seen
+        else "[diagnostics] no prompt was accepted",
+        f"[diagnostics] received since the command was typed: {before[-4000:]!r}",
+    ]
+    if enter_at is None:
+        shown.append("[diagnostics] the Enter for a hidden prompt was not sent")
+    else:
+        shown.append(f"[diagnostics] Enter sent for a hidden prompt; received after it: {after[-2000:]!r}")
+    return "\n".join(shown)
+
+
 class _AsaAuthenticationError(CommandError):
     """An ASAv returned a login prompt instead of accepting a credential."""
 
@@ -174,6 +199,8 @@ class _Console:
         text = initial
         asked = False
         heard = time.monotonic()
+        enter_at = None
+        prompt_seen = False
         while time.monotonic() < deadline:
             chunk = await read_some(self.reader)
             if chunk:
@@ -193,6 +220,7 @@ class _Console:
                 if ready is ASA_PROMPT and ASA_USER_PROMPT.search(plain):
                     raise _AsaAuthenticationError("ASAv authentication failed: privileged prompt not reached")
             if ready.search(plain):
+                prompt_seen = True
                 lines = plain.split("\n")[:-1]
                 expected = command.strip()
                 if (
@@ -202,6 +230,7 @@ class _Console:
                     or answering_password
                     or any(line.rstrip().endswith(expected) for line in lines)
                     or (self.system == "ios" and _ios_split_echo(lines, expected))
+                    or (self.system == "asa" and _asa_scrolled_echo(lines, expected))
                 ):
                     return text
             if self.reader.at_eof():
@@ -213,10 +242,15 @@ class _Console:
                 and time.monotonic() - heard >= SECONDS_QUIET_BEFORE_ENTER
                 and LOG_MESSAGE.search(plain.rstrip().rsplit("\n", 1)[-1])
             ):
+                enter_at = len(text)
                 await write_line(self.writer, "", 0.0)
                 heard = time.monotonic()
             await asyncio.sleep(0.1)
-        raise TelnetPushError("the console did not return a prompt", "" if answering_password else text)
+        error = TelnetPushError("the console did not return a prompt", "" if answering_password else text)
+        # Only for typed walkthrough lines: console setup types logins, which are never recorded.
+        if require_echo and not answering_password:
+            error.diagnostics = _console_diagnostics(text, enter_at, prompt_seen)
+        raise error
 
     async def enter(self, device: str, command: str) -> str:
         command = validate_command(device, command)
@@ -307,7 +341,9 @@ class ConsoleSession:
             return await console.enter(device, command)
         except TelnetPushError as exc:
             # Never record the login exchange, even if console setup fails.
-            raise _InterruptedCommand(str(exc), exc.console_log) from exc
+            error = _InterruptedCommand(str(exc), exc.console_log)
+            error.diagnostics = exc.diagnostics
+            raise error from exc
 
     async def device(self, device: str) -> _Console:
         """Open a console for raw recording, without exposing any ASAv setup output."""

@@ -1,0 +1,154 @@
+l3_ospf_cost_suboptimal
+Recorded 2026-12-31 from commit 62ba0e3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospf_cost_suboptimal_74ce46f9
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- DIST1 console -----
+DIST1#show ip route 10.255.1.1
+Routing entry for 10.255.1.1/32
+  Known via "ospf 10", distance 110, metric 21, type intra area
+  Last update from 10.0.0.13 on Ethernet0/1, 00:00:35 ago
+  Routing Descriptor Blocks:
+  * 10.0.0.13, from 1.1.1.1, 00:00:35 ago, via Ethernet0/1
+      Route metric is 21, traffic share count is 1
+DIST1#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/1        10    0               10.0.0.14/30       10    DR    1/1
+Et0/0        10    0               10.0.0.6/30        500   DR    1/1
+Vl10         10    0               10.10.10.2/24      1     DR    0/0
+Vl20         10    0               10.10.20.2/24      1     DR    0/0
+DIST1#show ip ospf interface Ethernet0/0
+Ethernet0/0 is up, line protocol is up (connected) 
+  Internet Address 10.0.0.6/30, Interface ID 36, Area 0
+  Attached via Interface Enable
+  Process ID 10, Router ID 11.11.11.11, Network Type BROADCAST, Cost: 500
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           500       no          no            Base
+  Enabled by interface config, including secondary ip addresses
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 11.11.11.11, Interface address 10.0.0.6
+  Backup Designated router (ID) 1.1.1.1, Interface address 10.0.0.5
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    oob-resync timeout 40
+    Hello due in 00:00:08
+  Supports Link-local Signaling (LLS)
+  Cisco NSF helper support enabled
+  IETF NSF helper support enabled
+  Can not be protected by per-prefix Loop-Free FastReroute
+  Can not be used for per-prefix Loop-Free FastReroute repair paths
+  Not Protected by per-prefix TI-LFA
+  Index 1/4/4, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 2
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1 
+    Adjacent with neighbor 1.1.1.1  (Backup Designated Router)
+  Suppress hello for 0 neighbor(s)
+
+----- PC1 console -----
+/ # ping -c 4 10.10.10.1
+PING 10.10.10.1 (10.10.10.1): 56 data bytes
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.741 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.464 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.810 ms
+
+--- 10.10.10.1 ping statistics ---
+4 packets transmitted, 3 packets received, 25% packet loss
+round-trip min/avg/max = 2.464/2.671/2.810 ms
+
+======================================================================
+Compare with the other uplink, which has no extra cost
+======================================================================
+
+----- DIST1 console -----
+DIST1#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 140 bytes
+!
+interface Ethernet0/0
+ description to CORE1
+ no switchport
+ ip address 10.0.0.6 255.255.255.252
+ ip ospf 10 area 0
+ ip ospf cost 500
+end
+DIST1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 123 bytes
+!
+interface Ethernet0/1
+ description to CORE2
+ no switchport
+ ip address 10.0.0.14 255.255.255.252
+ ip ospf 10 area 0
+end
+
+======================================================================
+Remove the extra cost from the uplink to CORE1
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/0
+DIST1(config-if)#no ip ospf cost 500
+DIST1(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 07:27:47.471: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show ip route 10.255.1.1
+Routing entry for 10.255.1.1/32
+  Known via "ospf 10", distance 110, metric 11, type intra area
+  Last update from 10.0.0.5 on Ethernet0/0, 00:01:02 ago
+  Routing Descriptor Blocks:
+  * 10.0.0.5, from 1.1.1.1, 00:01:02 ago, via Ethernet0/0
+      Route metric is 11, traffic share count is 1
+DIST1#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/1        10    0               10.0.0.14/30       10    DR    1/1
+Et0/0        10    0               10.0.0.6/30        10    DR    1/1
+Vl10         10    0               10.10.10.2/24      1     DR    0/0
+Vl20         10    0               10.10.20.2/24      1     DR    0/0
+DIST1#show ip ospf interface Ethernet0/0
+Ethernet0/0 is up, line protocol is up (connected) 
+  Internet Address 10.0.0.6/30, Interface ID 36, Area 0
+  Attached via Interface Enable
+  Process ID 10, Router ID 11.11.11.11, Network Type BROADCAST, Cost: 10
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           10        no          no            Base
+  Enabled by interface config, including secondary ip addresses
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 11.11.11.11, Interface address 10.0.0.6
+  Backup Designated router (ID) 1.1.1.1, Interface address 10.0.0.5
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+    oob-resync timeout 40
+    Hello due in 00:00:01
+  Supports Link-local Signaling (LLS)
+  Cisco NSF helper support enabled
+  IETF NSF helper support enabled
+  Can not be protected by per-prefix Loop-Free FastReroute
+  Can not be used for per-prefix Loop-Free FastReroute repair paths
+  Not Protected by per-prefix TI-LFA
+  Index 1/4/4, flood queue length 0
+  Next 0x0(0)/0x0(0)/0x0(0)
+  Last flood scan length is 1, maximum is 2
+  Last flood scan time is 0 msec, maximum is 0 msec
+  Neighbor Count is 1, Adjacent neighbor count is 1 
+    Adjacent with neighbor 1.1.1.1  (Backup Designated Router)
+  Suppress hello for 0 neighbor(s)

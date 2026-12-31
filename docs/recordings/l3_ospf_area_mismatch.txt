@@ -1,0 +1,92 @@
+l3_ospf_area_mismatch
+Recorded 2026-12-31 from commit b8f34f7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospf_area_mismatch_b5114b70
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 06:28:41.319: %OSPF-4-ERRRCV: Received invalid packet: mismatched area ID from backbone area from 10.0.0.5, Ethernet0/0
+DIST1#
+[end of what appeared by itself]
+DIST1#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/BDR        00:00:39    10.0.0.13       Ethernet0/1
+
+----- CORE1 console -----
+CORE1#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+22.22.22.22       1   FULL/DR         00:00:35    10.0.0.10       Ethernet0/2
+2.2.2.2           1   FULL/DR         00:00:34    10.0.0.2        Ethernet0/0
+
+======================================================================
+Find the area on the link to CORE1
+======================================================================
+
+----- DIST1 console -----
+DIST1#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 122 bytes
+!
+interface Ethernet0/0
+ description to CORE1
+ no switchport
+ ip address 10.0.0.6 255.255.255.252
+ ip ospf 10 area 1
+end
+
+======================================================================
+Compare with the link to CORE2, which is in area 0
+======================================================================
+
+----- DIST1 console -----
+DIST1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 123 bytes
+!
+interface Ethernet0/1
+ description to CORE2
+ no switchport
+ ip address 10.0.0.14 255.255.255.252
+ ip ospf 10 area 0
+end
+
+======================================================================
+Put the CORE1 link back in area 0
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/0
+*Dec 31 06:28:50.648: %OSPF-4-ERRRCV: Received invalid packet: mismatched area ID from backbone area from 10.0.0.5, Ethernet0/0
+DIST1(config-if)#no ip ospf 10 area 1
+DIST1(config-if)#ip ospf 10 area 0
+DIST1(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 06:28:54.282: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+*Dec 31 06:29:00.320: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on Ethernet0/0 from LOADING to FULL, Loading Done
+DIST1#
+[end of what appeared by itself]
+DIST1#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           1   FULL/DR         00:00:33    10.0.0.5        Ethernet0/0
+2.2.2.2           1   FULL/BDR        00:00:34    10.0.0.13       Ethernet0/1

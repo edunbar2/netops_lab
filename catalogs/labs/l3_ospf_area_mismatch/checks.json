@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip ospf 10 area 1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 has a full OSPF neighbor on CORE1",
+      "device": "DIST1",
+      "command": "show ip ospf neighbor",
+      "shows": "1\\.1\\.1\\.1\\s+\\d+\\s+FULL"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip ospf 10 area 1",
+        "ip ospf 10 area 0",
+        "end"
+      ]
+    }
+  ]
+}

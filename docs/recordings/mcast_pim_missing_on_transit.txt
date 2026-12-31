@@ -1,0 +1,104 @@
+mcast_pim_missing_on_transit
+Recorded 2026-12-31 from commit 1fa7753
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_mcast_pim_missing_on_transit_ece6c220
+Devices: R1_RP is iol3, R2_RECEIVER is iol3, R3_SOURCE is iol3, R4_REMOTE is iol3, RECEIVER_A is alpine, SOURCE_A is alpine, RECEIVER_B is alpine
+
+======================================================================
+See the PIM neighbors
+======================================================================
+
+----- R1_RP console -----
+R1_RP#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.13.2                             Ethernet0/1              00:01:15/00:01:27 v2    1 / DR S P G
+10.120.14.2                             Ethernet0/2              00:01:15/00:01:28 v2    1 / DR S P G
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.24.2                             Ethernet0/2              00:01:19/00:01:24 v2    1 / DR S P G
+
+======================================================================
+Look at the RP-facing interface on R1
+======================================================================
+
+----- R1_RP console -----
+R1_RP#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 97 bytes
+!
+interface Ethernet0/0
+ description to R2_RECEIVER
+ ip address 10.120.12.1 255.255.255.252
+end
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 111 bytes
+!
+interface Ethernet0/0
+ description to R1_RP
+ ip address 10.120.12.2 255.255.255.252
+ ip pim sparse-mode
+end
+
+======================================================================
+Add PIM to the interface
+======================================================================
+
+----- R1_RP console -----
+R1_RP#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1_RP(config)#interface Ethernet0/0
+R1_RP(config-if)#ip pim sparse-mode
+R1_RP(config-if)#end
+*Dec 31 08:34:44.762: %PIM-5-NBRCHG: neighbor 10.120.12.2 UP on interface Ethernet0/0 
+*Dec 31 08:34:44.772: %PIM-5-DRCHG: DR change from neighbor 0.0.0.0 to 10.120.12.2 on interface Ethernet0/0
+*Dec 31 08:34:45.679: %SYS-5-CONFIG_I: Configured from console by console
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_RP console -----
+R1_RP#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.13.2                             Ethernet0/1              00:02:36/00:01:35 v2    1 / DR S P G
+10.120.14.2                             Ethernet0/2              00:02:36/00:01:35 v2    1 / DR S P G
+10.120.12.2                             Ethernet0/0              00:01:12/00:01:32 v2    1 / DR S P G
+
+----- R2_RECEIVER console -----
+[appeared by itself]
+*Dec 31 08:34:44.760: %PIM-5-NBRCHG: neighbor 10.120.12.1 UP on interface Ethernet0/0 
+R2_RECEIVER#
+[end of what appeared by itself]
+R2_RECEIVER#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.12.1                             Ethernet0/0              00:01:13/00:01:30 v2    1 / S P G
+10.120.24.2                             Ethernet0/2              00:02:37/00:01:34 v2    1 / DR S P G

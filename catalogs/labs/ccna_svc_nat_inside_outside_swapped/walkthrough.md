@@ -152,6 +152,7 @@ interface Ethernet0/1
 no ip nat inside
 ip nat outside
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

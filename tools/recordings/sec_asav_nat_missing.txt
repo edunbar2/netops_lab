@@ -1,0 +1,18 @@
+# Draft, not yet run on a server. record_labs.py cannot open an ASAv (no driver, push_config is false), so the ASAV1 steps are notes here. Run them by hand on the ASAv, or by the trial, which types them over telnet from INSIDE_R.
+== See the problem for yourself
+INSIDE_PC> ping -c 4 198.51.100.101
+== Check that the firewall is reachable
+INSIDE_R> ping 10.10.10.1
+== Check the translation on the firewall
+# ASAV1> packet-tracer input inside icmp 10.10.11.101 8 0 198.51.100.101
+# ASAV1> show nat
+# ASAV1> show running-config object network INSIDE_NET
+== Add the missing dynamic NAT rule
+# ASAV1> configure terminal
+# ASAV1> object network INSIDE_NET
+# ASAV1> nat (inside,outside) dynamic interface
+# ASAV1> end
+wait 30
+== Prove that it's fixed
+INSIDE_PC> ping -c 4 198.51.100.101
+# ASAV1> show xlate

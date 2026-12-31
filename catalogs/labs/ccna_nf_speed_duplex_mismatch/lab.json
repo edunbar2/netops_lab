@@ -10,7 +10,7 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "The switch port to PC1 runs at 10 Mb/s half duplex, although the cable and both ends can do more.",
+  "symptom": "The switch port to PC1 runs at 10 Mb/s half duplex, even though the comparable PC2 port uses automatic settings.",
   "faults": [
     {
       "device": "SW1",
@@ -94,6 +94,7 @@
     "topic": "Speed and duplex"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

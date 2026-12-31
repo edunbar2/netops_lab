@@ -1,0 +1,85 @@
+fhrp_hsrp_no_preempt
+Recorded 2026-12-31 from commit b8f34f7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_fhrp_hsrp_no_preempt_e8626c14
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Compare the two gateway switches
+======================================================================
+
+----- DIST1 console -----
+DIST1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   110   Active  local           10.10.10.3      10.10.10.1
+Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
+
+----- DIST2 console -----
+DIST2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   90  P Standby 10.10.10.2      local           10.10.10.1
+Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
+
+======================================================================
+Find the preempt setting
+======================================================================
+
+----- DIST2 console -----
+DIST2#show running-config interface Vlan10
+Building configuration...
+
+Current configuration : 150 bytes
+!
+interface Vlan10
+ ip address 10.10.10.3 255.255.255.0
+ standby 10 ip 10.10.10.1
+ standby 10 priority 90
+ standby 10 preempt
+ ip ospf 10 area 0
+end
+
+----- DIST1 console -----
+DIST1#show running-config interface Vlan10
+Building configuration...
+
+Current configuration : 131 bytes
+!
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+ standby 10 ip 10.10.10.1
+ standby 10 priority 110
+ ip ospf 10 area 0
+end
+
+======================================================================
+Turn preempt on for DIST1
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Vlan10
+DIST1(config-if)#standby 10 preempt
+DIST1(config-if)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 06:23:02.789: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   110 P Active  local           10.10.10.3      10.10.10.1
+Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1

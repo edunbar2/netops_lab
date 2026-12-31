@@ -1,0 +1,141 @@
+l2_native_vlan_mismatch
+Recorded 2026-12-31 from commit b8f34f7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l2_native_vlan_mismatch_e43f311e
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- ACC1 console -----
+ACC1#show interfaces Ethernet0/0 switchport
+Name: Et0/0
+Switchport: Enabled
+Administrative Mode: trunk
+Operational Mode: trunk
+Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 999 (Inactive)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: 10,20,100
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none
+
+======================================================================
+Find the native VLAN on the other end
+======================================================================
+
+----- DIST1 console -----
+DIST1#show interfaces Ethernet0/3 switchport
+Name: Et0/3
+Switchport: Enabled
+Administrative Mode: trunk
+Operational Mode: trunk
+Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 100 (NATIVE)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: 10,20,100
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none
+
+======================================================================
+Set the native VLAN back to 100
+======================================================================
+
+----- ACC1 console -----
+ACC1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACC1(config)#interface Ethernet0/0
+ACC1(config-if)#switchport trunk native vlan 100
+ACC1(config-if)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACC1 console -----
+[appeared by itself]
+*Dec 31 06:26:15.433: %SYS-5-CONFIG_I: Configured from console by console
+ACC1#
+[end of what appeared by itself]
+ACC1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      100
+Po12           on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          10,20,100
+Po12           10,20,100
+ACC1#show interfaces Ethernet0/0 switchport
+Name: Et0/0
+Switchport: Enabled
+Administrative Mode: trunk
+Operational Mode: trunk
+Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 100 (NATIVE)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: 10,20,100
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none

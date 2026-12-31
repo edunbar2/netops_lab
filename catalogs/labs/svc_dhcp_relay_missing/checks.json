@@ -20,7 +20,7 @@
       "title": "PC1 gets an address in VLAN 10 from the DHCP server",
       "device": "PC1",
       "command": "udhcpc -i eth0 -n -q; ip -4 addr show eth0",
-      "shows": "10\\.10\\.10\\.\\d+"
+      "shows": "lease of 10\\.10\\.10\\.\\d+ obtained"
     }
   ],
   "solution": [

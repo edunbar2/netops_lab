@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "HQ",
+      "command": "show running-config interface Tunnel0",
+      "shows": "tunnel destination 100\\.64\\.0\\.9"
+    }
+  ],
+  "checks": [
+    {
+      "title": "HQ_PC reaches its gateway",
+      "device": "HQ_PC",
+      "command": "ping -c 4 10.1.1.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "HQ reaches BRANCH's tunnel address",
+      "device": "HQ",
+      "command": "ping 172.16.0.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": false
+    },
+    {
+      "title": "HQ_PC reaches BRANCH_PC",
+      "device": "HQ_PC",
+      "command": "ping -c 4 10.2.2.101",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "HQ",
+      "commands": [
+        "configure terminal",
+        "interface Tunnel0",
+        "tunnel destination 100.64.0.6",
+        "end"
+      ]
+    }
+  ]
+}

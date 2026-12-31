@@ -155,6 +155,7 @@ On COLLECTOR:
 
 ```
 nc -lk -p 514 -e sh -c 'cat >> /tmp/lab-syslog.log' &
+<!-- wait 30 -->
 ```
 
 On COLLECTOR:

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include logging host",
+      "shows": "logging host 10.70.100.250"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the collector address",
+      "device": "R1",
+      "command": "ping 10.70.100.50",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 logs to the collector",
+      "device": "R1",
+      "command": "show logging",
+      "shows": "Logging to 10\\.70\\.100\\.50"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "no logging host 10.70.100.250",
+        "logging host 10.70.100.50",
+        "end"
+      ]
+    }
+  ]
+}

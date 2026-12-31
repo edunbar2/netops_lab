@@ -221,6 +221,7 @@ description VLAN 99 management
 encapsulation dot1Q 99
 ip address 192.168.99.1 255.255.255.0
 end
+<!-- wait 15 -->
 ```
 
 ### How it works

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Vlan10",
+      "lacks": "standby 10 preempt"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 is active for VLAN 10 with preempt on",
+      "device": "DIST1",
+      "command": "show standby brief",
+      "shows": "Vl10\\s+10\\s+\\d+\\s+P\\s+Active"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "standby 10 preempt",
+        "end"
+      ]
+    }
+  ]
+}

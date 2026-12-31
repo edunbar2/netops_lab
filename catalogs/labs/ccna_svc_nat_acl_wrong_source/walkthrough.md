@@ -87,6 +87,7 @@ ip access-list standard NAT_INSIDE
 no permit 192.168.60.0 0.0.0.255
 permit 192.168.50.0 0.0.0.255
 end
+<!-- wait 10 -->
 ```
 
 ### How it works

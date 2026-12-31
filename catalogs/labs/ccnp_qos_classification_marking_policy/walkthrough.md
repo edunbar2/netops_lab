@@ -158,6 +158,7 @@ On DIST1:
 
 ```
 clear counters Ethernet0/0
+<!-- wait 60 -->
 ```
 
 On DIST1:

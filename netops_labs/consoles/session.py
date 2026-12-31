@@ -284,6 +284,10 @@ class ConsoleSession:
             console.writer.close()
         self.opened.clear()
 
+    async def wait(self, seconds: int) -> None:
+        """Pause between walkthrough commands, leaving every opened console open."""
+        await asyncio.sleep(seconds)
+
     async def enter(self, device: str, command: str) -> str:
         console = await self._device(device)
         try:

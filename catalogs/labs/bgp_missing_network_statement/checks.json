@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "BRANCH1",
+      "command": "show running-config | section router bgp",
+      "shows": "neighbor 198.51.100.21 remote-as 65000",
+      "lacks": "network 10\\.31\\.31\\.0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "BRANCH1 reaches ISP2 on the link",
+      "device": "BRANCH1",
+      "command": "ping 198.51.100.21",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "BR1_PC reaches its gateway",
+      "device": "BR1_PC",
+      "command": "ping -c 4 10.31.31.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "ISP2 learns BRANCH1's LAN",
+      "device": "ISP2",
+      "command": "show ip bgp",
+      "shows": "10\\.31\\.31\\.0/24"
+    }
+  ],
+  "solution": [
+    {
+      "device": "BRANCH1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65301",
+        "network 10.31.31.0 mask 255.255.255.0",
+        "end"
+      ]
+    }
+  ]
+}

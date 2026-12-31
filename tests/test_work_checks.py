@@ -367,6 +367,14 @@ class HintTests(unittest.TestCase):
                 finding = self.find(scenario, with_first=False)
                 self.assertEqual((finding.device, finding.area.name), (device, area))
 
+    def test_global_multicast_lines_have_their_own_area(self):
+        finding = self.find("mcast_wrong_rp_address", with_first=False)
+        self.assertEqual((finding.device, finding.area), ("R3_SOURCE", diagnosis.MULTICAST))
+
+    def test_the_multicast_area_covers_multicast_routing(self):
+        finding = self.find("mcast_multicast_routing_disabled", with_first=False)
+        self.assertEqual((finding.device, finding.area), ("R2_RECEIVER", diagnosis.MULTICAST))
+
     def test_a_wrong_attempt_stays_in_the_same_area(self):
         finding = self.find(ROUTE, self.add("R1", "ip route 192.168.20.0 255.255.255.0 10.12.12.9"))
         self.assertEqual((finding.device, finding.area, finding.tried), ("R1", diagnosis.STATIC_ROUTES, True))

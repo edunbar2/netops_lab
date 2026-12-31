@@ -1,0 +1,38 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+# Open question: the decrement value 30 comes from the base config, not the fault text.
+== See the problem: the tracked link fails
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> shutdown
+DIST1> end
+wait 15
+DIST1> show standby brief
+DIST2> show standby brief
+== Bring the link back
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> no shutdown
+DIST1> end
+wait 15
+== Look at the priority settings
+DIST1> show standby Ethernet0/1.10
+DIST1> show running-config | section Ethernet0/1.10
+== Let the priority fall more when the link fails
+DIST1> configure terminal
+DIST1> interface Ethernet0/1.10
+DIST1> no standby 10 track 10 decrement 5
+DIST1> standby 10 track 10 decrement 30
+DIST1> end
+== Prove that it's fixed: fail the link again
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> shutdown
+DIST1> end
+wait 15
+DIST1> show standby brief
+DIST2> show standby brief
+DIST1> configure terminal
+DIST1> interface Ethernet0/2
+DIST1> no shutdown
+DIST1> end
+wait 15

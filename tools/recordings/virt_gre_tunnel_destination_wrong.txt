@@ -1,0 +1,20 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+HQ_PC> ping -c 4 10.2.2.101
+HQ> show ip ospf neighbor
+== Check HQ's own addresses
+HQ> show ip interface brief
+== Check the tunnel on HQ
+HQ> show running-config interface Tunnel0
+== Check the tunnel on BRANCH
+BRANCH> show running-config interface Tunnel0
+BRANCH> show ip interface brief
+== Point HQ's tunnel at BRANCH's address
+HQ> configure terminal
+HQ> interface Tunnel0
+HQ> tunnel destination 100.64.0.6
+HQ> end
+wait 60
+== Prove that it's fixed
+HQ_PC> ping -c 4 10.2.2.101
+HQ> show ip ospf neighbor

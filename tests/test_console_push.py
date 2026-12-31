@@ -554,6 +554,15 @@ class RejectedCommandTests(unittest.TestCase):
         self.assertIn("Serial2/0", log)
         self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
 
+    def test_a_new_key_that_replaces_old_keys_is_not_a_rejection(self):
+        log = (
+            "EDGE_R(config)#crypto key generate rsa modulus 2048\r\n"
+            "% You already have RSA keys defined named EDGE_R.lab.local.\r\n"
+            "% They will be replaced. Do you really want to replace them? [yes/no]: yes\r\n"
+            "% Generating 2048 bit RSA keys ...\r\n[OK]\r\n"
+        )
+        self.assertEqual(find_rejected_commands(log), [])
+
     def test_log_messages_and_remarks_are_not_rejections(self):
         log = (
             "R1(config)#crypto key generate rsa modulus 2048\r\n"

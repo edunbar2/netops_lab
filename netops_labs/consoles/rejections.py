@@ -21,6 +21,7 @@ REMARKS = re.compile(
     r"|Only classful networks will be redistributed"
     r"|Access VLAN does not exist\. Creating"
     r"|Interface \S+ IPv[46] disabled and address"
+    r"|You already have RSA keys defined|They will be replaced"
     r")",
     re.IGNORECASE,
 )

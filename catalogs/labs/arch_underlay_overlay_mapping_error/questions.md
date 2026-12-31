@@ -9,7 +9,7 @@ This lab has nothing to configure. On `WAN1`, a design note is written into the 
 - [x] `show running-config | include DESIGN FAULT`
 - [ ] `show interfaces description`
 
-The note is written as a comment line that starts with `! DESIGN FAULT:`. The `include` filter finds that line without showing the whole configuration.
+The note is written into the description of WAN1's interface that faces DIST1, after the words `DESIGN FAULT:`. The `include` filter finds that line without showing the whole configuration.
 
 ### What does a healthy OSPF neighbor on WAN1 prove?
 

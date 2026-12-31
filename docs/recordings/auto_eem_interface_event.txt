@@ -1,0 +1,289 @@
+auto_eem_interface_event
+Recorded 2026-12-31 from commit 9c1ba4c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_eem_interface_event_16276d46
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iosvl2, DIST2 is iosvl2, ACC1 is iosvl2, ACC2 is iosvl2, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- DIST1 console -----
+DIST1#show event manager policy registered
+No.  Class     Type    Event Type          Trap  Time Registered           Name
+1    applet    user    syslog              Off   Thu Dec 31 17:54:25 2026  WATCH_WRONG_LINK
+ pattern {Interface GigabitEthernet1/3, changed state to administratively down}
+ maxrun 20.000
+ action 1.0 syslog msg "ENCOR LAB: monitored uplink changed state"
+
+======================================================================
+Turn the uplink toward CORE1 off and on again
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface GigabitEthernet0/0
+DIST1(config-if)#shutdown
+DIST1(config-if)#no shutdown
+*Dec 31 17:56:04.468: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+DIST1(config-if)#end
+
+[waited 20 seconds]
+[appeared by itself]
+*Dec 31 17:56:08.169: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+*Dec 31 17:56:11.428: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+DIST1#
+[end of what appeared by itself]
+DIST1#show logging
+Syslog logging: enabled (0 messages dropped, 17 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 80 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 97 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (8192 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+    Trap logging: level informational, 101 message lines logged
+        Logging Source-Interface:       VRF Name:
+
+Log Buffer (8192 bytes):
+p
+*Dec 31 17:52:08.991: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/3, changed state to up
+*Dec 31 17:52:08.994: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0, changed state to up
+*Dec 31 17:52:08.996: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/1, changed state to up
+*Dec 31 17:52:08.999: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/2, changed state to up
+*Dec 31 17:52:09.001: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/3, changed state to up
+*Dec 31 17:52:09.004: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/0, changed state to up
+*Dec 31 17:52:09.007: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/1, changed state to up
+*Dec 31 17:52:09.009: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/2, changed state to up
+*Dec 31 17:52:09.012: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/3, changed state to up
+*Dec 31 17:52:09.014: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/0, changed state to up
+*Dec 31 17:52:09.017: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/1, changed state to up
+*Dec 31 17:52:09.019: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/2, changed state to up
+*Dec 31 17:52:09.022: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/3, changed state to up
+*Dec 31 17:52:10.691: %LINK-3-UPDOWN: Interface GigabitEthernet3/3, changed state to down
+*Dec 31 17:52:10.695: %LINK-3-UPDOWN: Interface GigabitEthernet3/2, changed state to down
+*Dec 31 17:52:10.698: %LINK-3-UPDOWN: Interface GigabitEthernet3/1, changed state to down
+*Dec 31 17:52:10.701: %LINK-3-UPDOWN: Interface GigabitEthernet3/0, changed state to down
+*Dec 31 17:52:10.704: %LINK-3-UPDOWN: Interface GigabitEthernet2/3, changed state to down
+*Dec 31 17:52:10.707: %LINK-3-UPDOWN: Interface GigabitEthernet2/2, changed state to down
+*Dec 31 17:52:10.711: %LINK-3-UPDOWN: Interface GigabitEthernet2/1, changed state to down
+*Dec 31 17:52:10.713: %LINK-3-UPDOWN: Interface GigabitEthernet2/0, changed state to down
+*Dec 31 17:52:10.716: %LINK-3-UPDOWN: Interface GigabitEthernet1/3, changed state to down
+*Dec 31 17:52:10.718: %LINK-3-UPDOWN: Interface GigabitEthernet1/2, changed state to down
+*Dec 31 17:52:10.953: %LINK-3-UPDOWN: Interface GigabitEthernet1/1, changed state to down
+*Dec 31 17:52:10.955: %LINK-3-UPDOWN: Interface GigabitEthernet1/0, changed state to down
+*Dec 31 17:52:10.957: %LINK-3-UPDOWN: Interface GigabitEthernet0/3, changed state to up
+*Dec 31 17:52:10.964: %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to up
+*Dec 31 17:52:10.969: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+*Dec 31 17:52:10.975: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up
+*Dec 31 17:52:11.909: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/3, changed state to down
+*Dec 31 17:52:11.911: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/2, changed state to down
+*Dec 31 17:52:11.912: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/1, changed state to down
+*Dec 31 17:52:11.913: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/0, changed state to down
+*Dec 31 17:52:11.915: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/3, changed state to down
+*Dec 31 17:52:11.916: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/2, changed state to down
+*Dec 31 17:52:11.918: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/1, changed state to down
+*Dec 31 17:52:11.919: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/0, changed state to down
+*Dec 31 17:52:11.921: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/3, changed state to down
+*Dec 31 17:52:11.923: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/2, changed state to down
+*Dec 31 17:52:12.151: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/1, changed state to down
+*Dec 31 17:52:12.153: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0, changed state to down
+*Dec 31 17:52:41.355: %SYS-5-RESTART: System restarted --
+Cisco IOS Software, vios_l2 Software (vios_l2-ADVENTERPRISEK9-M), Version 15.2(CML_NIGHTLY_20180619)FLO_DSGS7, EARLY DEPLOYMENT DEVELOPMENT BUILD, synced to  V152_6_0_81_E
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2018 by Cisco Systems, Inc.
+Compiled Tue 19-Jun-18 06:06 by mmen
+*Dec 31 17:53:50.671: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/2 (1), with DIST2.lab.local GigabitEthernet0/2 (100).
+*Dec 31 17:53:50.672: %SPANTREE-2-RECV_PVID_ERR: Received BPDU with inconsistent peer vlan id 100 on GigabitEthernet0/2 VLAN1.
+*Dec 31 17:53:50.673: %SPANTREE-2-BLOCK_PVID_LOCAL: Blocking GigabitEthernet0/2 on VLAN0001. Inconsistent local vlan.
+*Dec 31 17:53:57.060: %SPANTREE-2-BLOCK_PVID_PEER: Blocking GigabitEthernet0/2 on VLAN0100. Inconsistent peer vlan.
+*Dec 31 17:53:57.607: %SPANTREE-2-RECV_PVID_ERR: 
+*Dec 31 17:57:17.457: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verificationReceived BPDU with inconsistent peer vlan id 100 on GigabitEthernet0/3 VLAN1.
+*Dec 31 17:53:57.609: %SPANTREE-2-BLOCK_PVID_PEER: Blocking GigabitEthernet0/3 on VLAN0100. Inconsistent peer vlan.
+*Dec 31 17:53:57.611: %SPANTREE-2-BLOCK_PVID_LOCAL: Blocking GigabitEthernet0/3 on VLAN0001. Inconsistent local vlan.
+*Dec 31 17:53:58.968: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up
+*Dec 31 17:54:00.032: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up
+*Dec 31 17:54:01.388: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:54:02.256: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+*Dec 31 17:54:03.263: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up
+*Dec 31 17:54:07.360: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 17:54:11.603: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to down
+*Dec 31 17:54:14.920: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan20, changed state to down
+*Dec 31 17:54:15.662: %LINK-3-UPDOWN: Interface Vlan10, changed state to up
+*Dec 31 17:54:16.683: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to up
+*Dec 31 17:54:18.080: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:54:18.082: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:54:18.327: %LINK-3-UPDOWN: Interface Vlan20, changed state to up
+*Dec 31 17:54:18.927: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:54:19.252: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 17:54:19.519: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan20, changed state to up
+*Dec 31 17:54:19.901: %SPANTREE-2-UNBLOCK_CONSIST_PORT: Unblocking GigabitEthernet0/2 on VLAN0100. Port consistency restored.
+*Dec 31 17:54:23.091: %SPANTREE-2-UNBLOCK_CONSIST_PORT: Unblocking GigabitEthernet0/3 on VLAN0100. Port consistency restored.
+*Dec 31 17:54:25.804: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 17:54:40.126: %GRUB-5-CONFIG_WRITING: GRUB configuration is being updated on disk. Please wait...
+*Dec 31 17:54:41.872: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Standby -> Active
+*Dec 31 17:54:42.305: %GRUB-5-CONFIG_WRITTEN: GRUB configuration was written to disk successfully.
+*Dec 31 17:54:47.065: %HSRP-5-STATECHANGE: Vlan20 Grp 20 state Speak -> Standby
+*Dec 31 17:56:04.468: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:56:08.169: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 17:56:11.428: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+[took 61 seconds]
+
+======================================================================
+Fix the applet so it watches the uplink toward CORE1
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#event manager applet WATCH_WRONG_LINK
+DIST1(config-applet)#no event syslog pattern
+DIST1(config-applet)#event syslog pattern "Interface GigabitEthernet0/0, changed state to administratively down"
+DIST1(config-applet)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+DIST1#show event manager policy registered
+No.  Class     Type    Event Type          Trap  Time Registered           Name
+1    applet    user    syslog              Off   Thu Dec 31 17:57:31 2026  WATCH_WRONG_LINK
+ pattern {Interface GigabitEthernet0/0, changed state to administratively down}
+ maxrun 20.000
+ action 1.0 syslog msg "ENCOR LAB: monitored uplink changed state"
+
+*Dec 31 17:57:31.394: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface GigabitEthernet0/0
+DIST1(config-if)#shutdown
+DIST1(config-if)#no shutdown
+DIST1(config-if)#
+*Dec 31 17:57:36.491: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detachedend
+
+[waited 20 seconds]
+[appeared by itself]
+*Dec 31 17:57:38.733: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+*Dec 31 17:57:43.600: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:57:50.435: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Config Wizard)
+DIST1#
+[end of what appeared by itself]
+DIST1#show logging
+Syslog logging: enabled (0 messages dropped, 17 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 86 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 103 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (8192 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+    Trap logging: level informational, 107 message lines logged
+        Logging Source-Interface:       VRF Name:
+
+Log Buffer (8192 bytes):
+hernet2/0, changed state to up
+*Dec 31 17:52:09.007: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/1, changed state to up
+*Dec 31 17:52:09.009: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/2, changed state to up
+*Dec 31 17:52:09.012: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/3, changed state to up
+*Dec 31 17:52:09.014: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/0, changed state to up
+*Dec 31 17:52:09.017: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/1, changed state to up
+*Dec 31 17:52:09.019: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/2, changed state to up
+*Dec 31 17:52:09.022: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/3, changed state to up
+*Dec 31 17:52:10.691: %LINK-3-UPDOWN: Interface GigabitEthernet3/3, changed state to down
+*Dec 31 17:52:10.695: %LINK-3-UPDOWN: Interface GigabitEthernet3/2, changed state to down
+*Dec 31 17:52:10.698: %LINK-3-UPDOWN: Interface GigabitEthernet3/1, changed state to down
+*Dec 31 17:52:10.701: %LINK-3-UPDOWN: Interface GigabitEthernet3/0, changed state to down
+*Dec 31 17:52:10.704: %LINK-3-UPDOWN: Interface GigabitEthernet2/3, changed state to down
+*Dec 31 17:52:10.707: %LINK-3-UPDOWN: Interface GigabitEthernet2/2, changed state to down
+*Dec 31 17:52:10.711: %LINK-3-UPDOWN: Interface GigabitEthernet2/1, changed state to down
+*Dec 31 17:52:10.713: %LINK-3-UPDOWN: Interface GigabitEthernet2/0, changed state to down
+*Dec 31 17:52:10.716: %LINK-3-UPDOWN: Interface GigabitEthernet1/3, changed state to down
+*Dec 31 17:52:10.718: %LINK-3-UPDOWN: Interface GigabitEthernet1/2, changed state to down
+*Dec 31 17:52:10.953: %LINK-3-UPDOWN: Interface GigabitEthernet1/1, changed state to down
+*Dec 31 17:52:10.955: %LINK-3-UPDOWN: Interface GigabitEthernet1/0, changed state to down
+*Dec 31 17:52:10.957: %LINK-3-UPDOWN: Interface GigabitEthernet0/3, changed state to up
+*Dec 31 17:52:10.964: %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to up
+*Dec 31 17:52:10.969: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+*Dec 31 17:52:10.975: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up
+*Dec 31 17:52:11.909: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/3, changed state to down
+*Dec 31 17:52:11.911: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/2, changed state to down
+*Dec 31 17:52:11.912: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/1, changed state to down
+*Dec 31 17:52:11.913: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3/0, changed state to down
+*Dec 31 17:52:11.915: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/3, changed state to down
+*Dec 31 17:52:11.916: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/2, changed state to down
+*Dec 31 17:52:11.918: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/1, changed state to down
+*Dec 31 17:52:11.919: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2/0, changed state to down
+*Dec 31 17:52:11.921: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/3, changed state to down
+*Dec 31 17:52:11.923: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/2, changed state to down
+*Dec 31 17:52:12.151: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/1, changed state to down
+*Dec 31 17:52:12.153: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0, changed state to down
+*Dec 31 17:52:41.355: %SYS-5-RESTART: System restarted --
+Cisco IOS Software, vios_l2 Software (vios_l2-ADVENTERPRISEK9-M), Version 15.2(CML_NIGHTLY_20180619)FLO_DSGS7, EARLY DEPLOYMENT DEVELOPMENT BUILD, synced to  V152_6_0_81_E
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2018 by Cisco Systems, Inc.
+Compiled Tue 19-Jun-18 06:06 by mmen
+*Dec 31 17:53:50.671: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/2 (1), with DIST2.lab.local GigabitEthernet0/2 (100).
+*Dec 31 17:53:50.672: %SPANTREE-2-RECV_PVID_ERR: Received BPDU with inconsistent peer vlan id 100 on GigabitEthernet0/2 VLAN1.
+*Dec 31 17:53:50.673: %SPANTREE-2-BLOCK_PVID_LOCAL: Blocking GigabitEthernet0/2 on VLAN0001. Inconsistent local vlan.
+*Dec 31 17:53:57.060: %SPANTREE-2-BLOCK_PVID_PEER: Blocking GigabitEthernet0/2 on VLAN0100. Inconsistent peer vlan.
+*Dec 31 17:53:57.607: %SPANTREE-2-RECV_PVID_ERR: Received BPDU with inconsistent peer vlan id 100 on GigabitEthernet0/3 VLAN1.
+*Dec 31 17:53:57.609: %SPANTREE-2-BLOCK_PVID_PEER: Blocking GigabitEthernet0/3 on VLAN0100. Inconsistent peer vlan.
+*Dec 31 17:53:57.611: %SPANTREE-2-BLOCK_PVID_LOCAL: Blocking GigabitEthernet0/3 on VLAN0001. Inconsistent local vlan.
+*Dec 31 17:53:58.968: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up
+*Dec 31 17:54:00.032: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up
+*Dec 31 17:54:01.388: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:54:02.256: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+*Dec 31 17:54:03.263: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up
+*Dec 31 17:54:07.360: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 17:54:11.603: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to down
+*Dec 31 17:54:14.920: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan20, changed state to down
+*Dec 31 17:54:15.662: %LINK-3-UPDOWN: Interface Vlan10, changed state to up
+*Dec 31 17:54:16.683: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to up
+*Dec 31 17:54:18.080: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:54:18.082: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:54:18.327: %LINK-3-UPDOWN: Interface Vlan20, changed state to up
+*Dec 31 17:54:18.927: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:54:19.252: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 17:54:19.519: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan20, changed state to up
+*Dec 31 17:54:19.901: %SPANTREE-2-UNBLOCK_CONSIST_PORT: Unblocking GigabitEthernet0/2 on VLAN0100. Port consistency restored.
+*Dec 31 17:54:23.091: %SPANTREE-2-UNBLOCK_CONSIST_PORT: Unblocking GigabitEthernet0/3 on VLAN0100. Port consistency restored.
+*Dec 31 17:54:25.804: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 17:54:40.126: %GRUB-5-CONFIG_WRITING: GRUB configuration is being updated on disk. Please wait...
+*Dec 31 17:54:41.872: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Standby -> Active
+*Dec 31 17:54:42.305: %GRUB-5-CONFIG_WRITTEN: GRUB configuration was written to disk successfully.
+*Dec 31 17:54:47.065: %HSRP-5-STATECHANGE: Vlan20 Grp 20 state Speak -> Standby
+*Dec 31 17:56:04.468: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:56:08.169: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 17:56:11.428: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:57:17.457: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verification
+*Dec 31 17:57:31.394: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 17:57:36.491: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 17:57:38.733: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 17:57:43.600: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:57:50.435: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Config Wizard)
+[took 22 seconds]

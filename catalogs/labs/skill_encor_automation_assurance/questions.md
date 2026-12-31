@@ -4,19 +4,19 @@ This lab has nothing to configure. You are investigating an incident. The facts 
 
 ### Which device and interface has a real operational problem?
 
-- [ ] DIST1 Ethernet0/1
-- [ ] EDGE1 Ethernet0/0
-- [x] BR1 Ethernet0/0, the WAN circuit
-- [ ] EDGE1 Ethernet0/1
+- [ ] DIST1's unused interface
+- [ ] EDGE1's uplink to DIST1
+- [x] BR1's WAN circuit interface
+- [ ] EDGE1's internet interface
 
-The interface list in `/root/lab/api/interfaces.json` shows BR1 Ethernet0/0 as `up`, but its protocol is `down`. The other options are either up and up or shut on purpose.
+The interface list in `/root/lab/api/interfaces.json` shows BR1's WAN circuit interface as `up`, but its protocol is `down`. The other options are either up and up or shut on purpose.
 
 ### Which event came first?
 
 - [ ] The OSPF neighbor `10.160.13.1` went down
 - [ ] The admin login on EDGE1
-- [x] The line protocol on BR1 Ethernet0/0 changed to down at 10:01
-- [ ] The poll of DIST1 Ethernet0/1 showed down
+- [x] The line protocol on BR1's WAN circuit interface changed to down at 10:01
+- [ ] The poll of DIST1's unused interface showed down
 
 The events in `/root/lab/api/events.json` are in time order. The BR1 line protocol change at 10:01 is the first. The OSPF neighbor loss at 10:02 is a result of it.
 
@@ -25,11 +25,11 @@ The events in `/root/lab/api/events.json` are in time order. The BR1 line protoc
 - [ ] `Apr 30 10:04:00 EDGE1 %SEC_LOGIN-5-LOGIN_SUCCESS`
 - [x] `Apr 30 10:02:00 BR1 %OSPF-5-ADJCHG`, with neighbor `10.160.13.1` going from FULL to DOWN
 - [ ] `Apr 30 10:01:00 BR1 %LINEPROTO-5-UPDOWN`
-- [ ] The SNMP poll for DIST1 Ethernet0/1
+- [ ] The SNMP poll for DIST1's unused interface
 
-The syslog sample in `/root/lab/telemetry/syslog_sample.log` records the adjacency change at 10:02, from FULL to DOWN, on BR1 Ethernet0/0.
+The syslog sample in `/root/lab/telemetry/syslog_sample.log` records the adjacency change at 10:02, from FULL to DOWN, on BR1's WAN circuit interface.
 
-### The SNMP poll in `/root/lab/telemetry/snmp_poll.json` says DIST1 Ethernet0/1 is down. What should you conclude?
+### The SNMP poll in `/root/lab/telemetry/snmp_poll.json` says DIST1's unused interface is down. What should you conclude?
 
 - [x] It is shut on purpose, so it is not the incident
 - [ ] It is the cause of the OSPF neighbor loss

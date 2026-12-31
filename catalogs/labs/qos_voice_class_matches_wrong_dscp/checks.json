@@ -4,7 +4,7 @@
     {
       "device": "DIST1",
       "command": "show class-map VOICE",
-      "shows": "[Mm]atch (ip )?dscp af41\\b"
+      "shows": "[Mm]atch:? +(ip +)?dscp +af41\\b"
     }
   ],
   "checks": [
@@ -19,7 +19,7 @@
       "title": "The VOICE class matches expedited forwarding",
       "device": "DIST1",
       "command": "show class-map VOICE",
-      "shows": "[Mm]atch (ip )?dscp ef\\b"
+      "shows": "[Mm]atch:? +(ip +)?dscp +ef\\b"
     }
   ],
   "solution": [

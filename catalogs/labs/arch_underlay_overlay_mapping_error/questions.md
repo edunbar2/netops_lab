@@ -7,7 +7,7 @@ This lab has nothing to configure. On `WAN1`, a design note is written into the 
 - [ ] `show ip ospf neighbor`
 - [ ] `show cdp neighbors`
 - [x] `show running-config | include DESIGN FAULT`
-- [ ] `show interfaces description`
+- [ ] `show ip route`
 
 The note is written into the description of WAN1's interface that faces DIST1, after the words `DESIGN FAULT:`. The `include` filter finds that line without showing the whole configuration.
 

@@ -1,4 +1,3 @@
-# No checks.json yet: the learner hints cannot yet name the area for a global `ip multicast-routing` line, and the hint test fails without that. The checks drafted for it are kept outside the repository until that area exists.
 # Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
 == See what R2 does with multicast
 R2_RECEIVER> show ip pim neighbor

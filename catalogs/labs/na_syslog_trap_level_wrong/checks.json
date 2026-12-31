@@ -1,0 +1,35 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show logging",
+      "shows": "Trap logging: level emergencies"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the collector address",
+      "device": "R1",
+      "command": "ping 10.70.100.50",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 sends operational messages to the collector",
+      "device": "R1",
+      "command": "show logging",
+      "shows": "Trap logging: level (notifications|informational|debugging)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "logging trap informational",
+        "end"
+      ]
+    }
+  ]
+}

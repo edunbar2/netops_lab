@@ -1,0 +1,15 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+R1> show ipv6 ospf neighbor
+R3> show running-config interface Ethernet0/0
+== Compare with a working OSPFv3 interface
+R1> show running-config interface Ethernet0/1
+== Enable OSPFv3 on R3's link to R1
+R3> configure terminal
+R3> interface Ethernet0/0
+R3> ipv6 ospf 10 area 0
+R3> end
+wait 60
+== Prove that it's fixed
+R1> show ipv6 ospf neighbor
+R3> ping 2001:db8:60:13::1

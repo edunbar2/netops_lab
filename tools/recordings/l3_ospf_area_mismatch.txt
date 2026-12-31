@@ -1,0 +1,17 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+DIST1> show ip ospf neighbor
+CORE1> show ip ospf neighbor
+== Find the area on the link to CORE1
+DIST1> show running-config interface Ethernet0/0
+== Compare with the link to CORE2, which is in area 0
+DIST1> show running-config interface Ethernet0/1
+== Put the CORE1 link back in area 0
+DIST1> configure terminal
+DIST1> interface Ethernet0/0
+DIST1> no ip ospf 10 area 1
+DIST1> ip ospf 10 area 0
+DIST1> end
+wait 60
+== Prove that it's fixed
+DIST1> show ip ospf neighbor

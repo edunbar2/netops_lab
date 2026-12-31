@@ -74,6 +74,7 @@ configure terminal
 interface Ethernet0/1
 switchport voice vlan 20
 end
+<!-- wait 10 -->
 ```
 
 ### How it works

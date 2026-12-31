@@ -153,6 +153,11 @@ PROBES = Area(
     "how {device} watches a path", ("show ip sla summary", "show track"), "Check what is tested, and its result."
 )
 VLANS = Area("the VLANs on {device}", ("show vlan brief",), "Every VLAN that a port uses has to exist.")
+MULTICAST = Area(
+    "the multicast settings of {device}",
+    ("show ip pim rp mapping", "show running-config | include multicast|rp-address"),
+    "Multicast routing has to be on, and every router has to use the same RP.",
+)
 OTHER_PORT = Area(
     "the settings of {device}’s ports",
     ("show running-config | section interface",),
@@ -205,6 +210,7 @@ AREAS: Tuple[Tuple[str, Area], ...] = (
     ),
     (r"^interface [^|]*\| (?:no )?(?:ip flow|lldp|cdp)", SERVICES),
     (r"^vlan|\| (?:no )?(?:vlan|vtp) ", VLANS),
+    (r"^\| (?:no )?ip (?:multicast-routing|pim rp-address)", MULTICAST),
     (r"^interface", OTHER_PORT),
 )
 _PATTERNS = [(re.compile(pattern, re.IGNORECASE), area) for pattern, area in AREAS]

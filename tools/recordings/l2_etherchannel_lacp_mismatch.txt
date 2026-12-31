@@ -1,0 +1,17 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+ACC1> show etherchannel summary
+== Check the mode on the ACC2 port
+ACC2> show running-config interface Ethernet0/1
+== Check the mode on the other end
+ACC1> show running-config interface Ethernet0/1
+== Use LACP on the ACC2 port too
+ACC2> configure terminal
+ACC2> interface Ethernet0/1
+ACC2> no channel-group 12
+ACC2> channel-group 12 mode active
+ACC2> end
+wait 60
+== Prove that it's fixed
+ACC1> show etherchannel summary
+ACC2> show etherchannel summary

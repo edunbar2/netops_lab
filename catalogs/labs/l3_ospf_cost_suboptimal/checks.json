@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show ip ospf interface Ethernet0/0",
+      "shows": "Cost: 500"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1's uplink to CORE1 uses a normal OSPF cost",
+      "device": "DIST1",
+      "command": "show ip ospf interface Ethernet0/0",
+      "shows": "Cost: \\d+",
+      "lacks": "Cost: 500"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip ospf cost 500",
+        "end"
+      ]
+    }
+  ]
+}

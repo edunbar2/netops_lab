@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config | include track",
+      "shows": "track 10 interface Ethernet0/0 line-protocol"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.130.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 tracks the link toward the core",
+      "device": "DIST1",
+      "command": "show track 10",
+      "shows": "Ethernet0/2 line-protocol"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "no track 10 interface Ethernet0/0 line-protocol",
+        "track 10 interface Ethernet0/2 line-protocol",
+        "end"
+      ]
+    }
+  ]
+}

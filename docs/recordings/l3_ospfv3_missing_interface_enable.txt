@@ -1,0 +1,88 @@
+l3_ospfv3_missing_interface_enable
+Recorded 2026-12-31 from commit 62ba0e3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospfv3_missing_interface_enable_da6a53ba
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- R1 console -----
+R1#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (1.1.1.1) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+2.2.2.2           1   FULL/DR         00:00:33    1               Ethernet0/0
+
+----- R3 console -----
+R3#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 122 bytes
+!
+interface Ethernet0/0
+ description to R1
+ ip address 10.60.13.2 255.255.255.252
+ ipv6 address 2001:DB8:60:13::2/64
+end
+
+======================================================================
+Compare with a working OSPFv3 interface
+======================================================================
+
+----- R1 console -----
+R1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 143 bytes
+!
+interface Ethernet0/1
+ description to R3
+ ip address 10.60.13.1 255.255.255.252
+ ipv6 address 2001:DB8:60:13::1/64
+ ipv6 ospf 10 area 0
+end
+
+======================================================================
+Enable OSPFv3 on R3's link to R1
+======================================================================
+
+----- R3 console -----
+R3#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#interface Ethernet0/0
+R3(config-if)#ipv6 ospf 10 area 0
+R3(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 31 07:27:35.343: %OSPFv3-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+R1#
+[end of what appeared by itself]
+R1#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (1.1.1.1) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+3.3.3.3           1   FULL/BDR        00:00:35    1               Ethernet0/1
+2.2.2.2           1   FULL/DR         00:00:39    1               Ethernet0/0
+
+----- R3 console -----
+[appeared by itself]
+*Dec 31 07:27:35.344: %OSPFv3-5-ADJCHG: Process 10, Nbr 1.1.1.1 on Ethernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 07:27:36.252: %SYS-5-CONFIG_I: Configured from console by console
+R3#
+[end of what appeared by itself]
+R3#ping 2001:db8:60:13::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:13::1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/5 ms

@@ -15,7 +15,7 @@
     {
       "device": "R3",
       "fault": "IPv6 unicast routing is disabled on R3.",
-      "fix": "Enable `ipv6 unicast-routing` on R3."
+      "fix": "Turn on IPv6 unicast routing on R3, then set up OSPFv3 again: process 10, router ID 3.3.3.3, and area 0 on R3's three links and its loopback. IOS keeps no OSPFv3 settings while routing is off."
     }
   ],
   "verification": [
@@ -39,7 +39,7 @@
   "hints": [
     "IPv4 works on R3, so its cables and ports are fine. Compare what R3 does with IPv6 with what the other routers do.",
     "Run “show ipv6 ospf neighbor” on R1. R3 is missing there. Then run “show running-config | include ^ipv6” on R1 and on R3. It shows the IPv6 lines for the whole router. Which line does only R1 have?",
-    "A Cisco router can have IPv6 addresses and still not forward IPv6 for others. That has to be turned on once for the whole router. The router may refuse OSPFv3 commands before that, so check afterwards that they are there."
+    "A Cisco router can have IPv6 addresses and still not forward IPv6 for others. That has to be turned on once for the whole router. While it is off, the router keeps no OSPFv3 settings, so set OSPFv3 up again after turning it on, then check that the neighbors come back."
   ],
   "expected_results": [
     "The symptom is resolved.",
@@ -47,7 +47,7 @@
   ],
   "answer_key": {
     "root_cause": "IPv6 unicast routing is disabled on R3.",
-    "fix_summary": "Enable `ipv6 unicast-routing` on R3.",
+    "fix_summary": "Turn on IPv6 unicast routing on R3, then set up OSPFv3 again: process 10, router ID 3.3.3.3, and area 0 on R3's three links and its loopback. IOS keeps no OSPFv3 settings while routing is off.",
     "verification": [
       "show ipv6 interface brief",
       "show ipv6 ospf neighbor",

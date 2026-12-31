@@ -1,0 +1,87 @@
+l3_ospfv3_area_mismatch
+Recorded 2026-12-31 from commit 62ba0e3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospfv3_area_mismatch_6b7c8910
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- R1 console -----
+R1#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (1.1.1.1) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+3.3.3.3           1   FULL/DR         00:00:34    1               Ethernet0/1
+R1#ping 2001:db8:60:12::2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:12::2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/6 ms
+
+======================================================================
+Check the area on each end
+======================================================================
+
+----- R2 console -----
+R2#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 143 bytes
+!
+interface Ethernet0/0
+ description to R1
+ ip address 10.60.12.2 255.255.255.252
+ ipv6 address 2001:DB8:60:12::2/64
+ ipv6 ospf 10 area 1
+end
+
+----- R1 console -----
+[appeared by itself]
+*Dec 31 07:30:24.789: %OSPFv3-4-AREA_MISMATCH: OSPFv3-10-IPv6 Received packet with incorrect area from FE80::A8BB:CCFF:FE00:200, Ethernet0/0, area 0.0.0.0, packet area 0.0.0.1
+R1#
+[end of what appeared by itself]
+R1#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 143 bytes
+!
+interface Ethernet0/0
+ description to R2
+ ip address 10.60.12.1 255.255.255.252
+ ipv6 address 2001:DB8:60:12::1/64
+ ipv6 ospf 10 area 0
+end
+
+======================================================================
+Put R2's link back in area 0
+======================================================================
+
+----- R2 console -----
+R2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)#interface Ethernet0/0
+R2(config-if)#no ipv6 ospf 10 area 1
+R2(config-if)#ipv6 ospf 10 area 0
+R2(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+[appeared by itself]
+*Dec 31 07:30:36.140: %OSPFv3-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Ethernet0/0 from LOADING to FULL, Loading Done
+R1#
+[end of what appeared by itself]
+R1#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (1.1.1.1) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+3.3.3.3           1   FULL/DR         00:00:37    1               Ethernet0/1
+2.2.2.2           1   FULL/BDR        00:00:34    1               Ethernet0/0

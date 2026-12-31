@@ -1,0 +1,17 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+ISP2> show ip bgp
+BRANCH1> show ip bgp summary
+== Check what BRANCH1 announces
+BRANCH1> show running-config | section router bgp
+== Compare with BRANCH2, which announces its LAN
+BRANCH2> show running-config | section router bgp
+== Announce the LAN from BRANCH1
+BRANCH1> configure terminal
+BRANCH1> router bgp 65301
+BRANCH1> network 10.31.31.0 mask 255.255.255.0
+BRANCH1> end
+wait 60
+== Prove that it's fixed
+ISP2> show ip bgp
+BR1_PC> ping -c 4 10.31.31.1

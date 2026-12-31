@@ -1,0 +1,16 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+R1> show running-config | include logging host
+R1> show logging
+== Check the collector's address
+COLLECTOR> ip addr
+== Check the collector subnet is reachable
+R1> ping 10.70.100.50
+== Point the logs at the collector
+R1> configure terminal
+R1> no logging host 10.70.100.250
+R1> logging host 10.70.100.50
+R1> end
+wait 30
+== Prove that it's fixed
+R1> show logging

@@ -131,6 +131,7 @@ On USER:
 
 ```
 udhcpc -i eth0 -n -q
+<!-- wait 10 -->
 ```
 
 ### How it works

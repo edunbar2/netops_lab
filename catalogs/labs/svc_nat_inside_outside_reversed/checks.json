@@ -1,0 +1,46 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip nat inside"
+    }
+  ],
+  "checks": [
+    {
+      "title": "INSIDE_PC reaches its gateway",
+      "device": "INSIDE_PC",
+      "command": "ping -c 4 10.50.50.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "EDGE reaches the provider",
+      "device": "EDGE",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "INSIDE_PC reaches the ISP loopback",
+      "device": "INSIDE_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip nat inside",
+        "ip nat outside",
+        "interface Ethernet0/1",
+        "no ip nat outside",
+        "ip nat inside",
+        "end"
+      ]
+    }
+  ]
+}

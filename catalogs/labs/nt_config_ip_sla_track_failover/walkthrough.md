@@ -69,6 +69,7 @@ On COMPA_EDGE1:
 configure terminal
 track 10 ip sla 10 reachability
 end
+<!-- wait 15 -->
 ```
 
 ### What you should see
@@ -140,6 +141,7 @@ configure terminal
 interface Ethernet0/1
 shutdown
 end
+<!-- wait 15 -->
 ```
 
 On ISP1:
@@ -171,6 +173,7 @@ configure terminal
 interface Ethernet0/1
 no shutdown
 end
+<!-- wait 20 -->
 ```
 
 On ISP1:

@@ -114,6 +114,7 @@ no speed
 no duplex
 negotiation auto
 end
+<!-- wait 45 -->
 ```
 
 ### How it works

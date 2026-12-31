@@ -160,6 +160,7 @@ no ipv6 address 2001:db8:60:200::1/64
 ipv6 address 2001:db8:60:20::1/64
 ipv6 ospf 10 area 0
 end
+<!-- wait 45 -->
 ```
 
 ### How it works

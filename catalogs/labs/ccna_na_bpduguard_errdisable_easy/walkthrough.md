@@ -138,6 +138,7 @@ no spanning-tree portfast
 shutdown
 no shutdown
 end
+<!-- wait 45 -->
 ```
 
 ### How it works

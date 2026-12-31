@@ -127,6 +127,7 @@ configure terminal
 router ospf 1
 router-id 3.3.3.3
 end
+<!-- wait 90 -->
 ```
 
 ### How it works

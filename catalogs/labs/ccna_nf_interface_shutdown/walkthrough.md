@@ -175,6 +175,7 @@ configure terminal
 interface Ethernet0/0
 no shutdown
 end
+<!-- wait 5 -->
 ```
 
 ### How it works

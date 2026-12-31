@@ -111,6 +111,7 @@ interface Ethernet0/0
 no ip access-group USER_FILTER out
 ip access-group USER_FILTER in
 end
+<!-- wait 10 -->
 ```
 
 ### How it works

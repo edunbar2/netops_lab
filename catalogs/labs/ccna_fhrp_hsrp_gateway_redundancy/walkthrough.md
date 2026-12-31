@@ -87,6 +87,7 @@ standby 20 ip 10.10.20.1
 standby 20 priority 110
 standby 20 preempt
 end
+<!-- wait 30 -->
 ```
 
 ### What you should see
@@ -141,6 +142,7 @@ configure terminal
 interface GigabitEthernet0/0
 shutdown
 end
+<!-- wait 15 -->
 ```
 
 On DIST1, DIST2:
@@ -165,6 +167,7 @@ configure terminal
 interface GigabitEthernet0/0
 no shutdown
 end
+<!-- wait 60 -->
 ```
 
 On DIST1, DIST2:

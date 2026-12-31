@@ -19,13 +19,13 @@
       "title": "R3_SOURCE uses R1_RP as the RP for 239.1.1.1",
       "device": "R3_SOURCE",
       "command": "show ip pim rp mapping",
-      "shows": "RP 10\\.120\\.1\\.1 "
+      "shows": "RP:? 10\\.120\\.1\\.1 "
     },
     {
       "title": "R2_RECEIVER uses R1_RP as the RP for 239.1.1.1",
       "device": "R2_RECEIVER",
       "command": "show ip pim rp mapping",
-      "shows": "RP 10\\.120\\.1\\.1 ",
+      "shows": "RP:? 10\\.120\\.1\\.1 ",
       "passes_at_start": true
     }
   ],

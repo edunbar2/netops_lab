@@ -1,0 +1,75 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2",
+      "command": "show running-config | include hostname|^router ospf 10",
+      "shows": "hostname R2",
+      "lacks": "^router ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The distribution router reaches R4 on the IPv4 link",
+      "device": "R2",
+      "command": "ping 10.60.24.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The distribution router reaches the services LAN gateway over IPv6",
+      "device": "R2",
+      "command": "ping 2001:db8:60:40::1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The distribution router learns the services LAN over IPv4 OSPF",
+      "device": "R2",
+      "command": "show ip route ospf",
+      "shows": "10\\.60\\.40\\.0/24"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 1.1.1.1",
+        "network 10.60.0.0 0.0.255.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "R2",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 2.2.2.2",
+        "network 10.60.0.0 0.0.255.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "R3",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 3.3.3.3",
+        "network 10.60.0.0 0.0.255.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "R4",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 4.4.4.4",
+        "network 10.60.0.0 0.0.255.255 area 0",
+        "end"
+      ]
+    }
+  ]
+}

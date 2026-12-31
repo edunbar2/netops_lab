@@ -1,0 +1,57 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2_EDGE",
+      "command": "show running-config | include hostname|router bgp",
+      "shows": "hostname R2_EDGE",
+      "lacks": "^router bgp 65010"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The edge router reaches the ISP on the direct link",
+      "device": "R2_EDGE",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The edge router has an established eBGP session with the ISP",
+      "device": "R2_EDGE",
+      "command": "show ip bgp summary",
+      "shows": "203\\.0\\.113\\.1\\s+4\\s+65000"
+    },
+    {
+      "title": "The edge router learns the ISP's network over BGP",
+      "device": "R2_EDGE",
+      "command": "show ip route bgp",
+      "shows": "^B +198\\.51\\.100\\.0/24 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2_EDGE",
+      "commands": [
+        "configure terminal",
+        "router bgp 65010",
+        "bgp log-neighbor-changes",
+        "neighbor 203.0.113.1 remote-as 65000",
+        "network 10.140.2.2 mask 255.255.255.255",
+        "redistribute ospf 10 match internal external 1 external 2",
+        "end"
+      ]
+    },
+    {
+      "device": "ISP",
+      "commands": [
+        "configure terminal",
+        "router bgp 65000",
+        "bgp log-neighbor-changes",
+        "neighbor 203.0.113.2 remote-as 65010",
+        "network 198.51.100.0 mask 255.255.255.0",
+        "end"
+      ]
+    }
+  ]
+}

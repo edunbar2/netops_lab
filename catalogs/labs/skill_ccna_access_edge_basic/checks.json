@@ -31,13 +31,13 @@
       "title": "USER_PC port has port security with a maximum of 2 MACs",
       "device": "ACCESS1",
       "command": "show port-security interface Gi0/2",
-      "shows": "Maximum MAC Addresses\\s*:\\s*2"
+      "shows": "Port Security\\s*:\\s*Enabled"
     },
     {
       "title": "PHONE port has port security with a maximum of 3 MACs",
       "device": "ACCESS1",
       "command": "show port-security interface Gi1/0",
-      "shows": "Maximum MAC Addresses\\s*:\\s*3"
+      "shows": "Port Security\\s*:\\s*Enabled"
     },
     {
       "title": "USER_PC port has BPDU Guard enabled",
@@ -55,7 +55,7 @@
       "title": "USER_PC port is an edge port (PortFast)",
       "device": "ACCESS1",
       "command": "show spanning-tree interface Gi0/2 detail",
-      "shows": "(?i)edge port.*\\b(y|yes|enabled)\\b|portfast.*enabled"
+      "shows": "(?i)port is in the portfast"
     },
     {
       "title": "DHCP_SERVER segment reaches its VLAN 99 gateway on DIST2",

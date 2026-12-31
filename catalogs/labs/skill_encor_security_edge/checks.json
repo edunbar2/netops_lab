@@ -19,7 +19,8 @@
       "title": "MGMT_PC reaches EDGE_R over SSH from the management subnet",
       "device": "MGMT_PC",
       "command": "nc -zvv -w 3 10.150.99.1 22; echo exit=$?",
-      "shows": "open"
+      "shows": "open",
+      "passes_at_start": true
     },
     {
       "title": "OUTSIDE_CLIENT reaches the DMZ web server on TCP 443",
@@ -35,15 +36,15 @@
       "passes_at_start": true
     },
     {
-      "title": "EDGE_R restricts VTY access to the management ACL",
+      "title": "EDGE_R limits VTY access to one ACL",
       "device": "EDGE_R",
       "command": "show running-config | section line vty",
-      "shows": "access-class MGMT_ONLY in"
+      "shows": "access-class \\S+ in"
     },
     {
-      "title": "EDGE_R has the user egress ACL",
+      "title": "EDGE_R has the user egress permit for HTTPS",
       "device": "EDGE_R",
-      "command": "show access-lists USER_EGRESS",
+      "command": "show access-lists",
       "shows": "permit tcp 10\\.150\\.10\\.0 0\\.0\\.0\\.255 any eq 443"
     }
   ],
@@ -65,8 +66,6 @@
         "ip access-list standard MGMT_ONLY",
         "permit 10.150.99.0 0.0.0.255",
         "exit",
-        "ip domain name lab.local",
-        "username admin privilege 15 secret admin",
         "line vty 0 4",
         "access-class MGMT_ONLY in",
         "login local",

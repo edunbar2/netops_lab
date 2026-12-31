@@ -14,8 +14,6 @@ EDGE_R> exit
 EDGE_R> ip access-list standard MGMT_ONLY
 EDGE_R> permit 10.150.99.0 0.0.0.255
 EDGE_R> exit
-EDGE_R> ip domain name lab.local
-EDGE_R> username admin privilege 15 secret admin
 EDGE_R> line vty 0 4
 EDGE_R> access-class MGMT_ONLY in
 EDGE_R> login local
@@ -46,7 +44,7 @@ wait 60
 == Prove that it's fixed
 USER_PC> ping -c 4 198.51.100.100
 EDGE_R> show running-config | section line vty
-EDGE_R> show access-lists USER_EGRESS
+EDGE_R> show access-lists
 MGMT_PC> nc -zvv -w 3 10.150.99.1 22; echo exit=$?
 OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 443
 OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 22

@@ -1,0 +1,14 @@
+== See the problem for yourself
+INSIDE_PC> ping -c 4 198.51.100.100
+EDGE> show ip nat statistics
+== Find the ACL that selects the inside users
+EDGE> show access-lists
+== Match the users' subnet
+EDGE> configure terminal
+EDGE> no access-list 100 permit ip 10.60.60.0 0.0.0.255 any
+EDGE> access-list 100 permit ip 10.50.50.0 0.0.0.255 any
+EDGE> end
+wait 40
+== Prove that it's fixed
+INSIDE_PC> ping -c 4 198.51.100.100
+EDGE> show ip nat translations

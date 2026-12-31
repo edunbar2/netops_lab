@@ -1,0 +1,14 @@
+== See the problem for yourself
+USER_PC> ping -c 4 198.51.100.100
+== Find the uRPF check on the user port
+EDGE_R> show ip interface Ethernet0/1
+== Allow the default route as the reverse path
+EDGE_R> configure terminal
+EDGE_R> interface Ethernet0/1
+EDGE_R> no ip verify unicast source reachable-via rx
+EDGE_R> ip verify unicast source reachable-via rx allow-default
+EDGE_R> end
+wait 40
+== Prove that it's fixed
+USER_PC> ping -c 4 198.51.100.100
+EDGE_R> show ip interface Ethernet0/1

@@ -1,0 +1,15 @@
+== See the problem for yourself
+USER_PC> ping -c 4 10.30.30.101
+VRF_RTR> show ip route vrf USERS
+VRF_RTR> show ip route vrf SERVERS
+== Find the route targets
+VRF_RTR> show running-config | section ip vrf
+== Import the shared route target into USERS
+VRF_RTR> configure terminal
+VRF_RTR> ip vrf USERS
+VRF_RTR> route-target import 65000:30
+VRF_RTR> end
+wait 60
+== Prove that it's fixed
+VRF_RTR> show ip route vrf USERS
+USER_PC> ping -c 4 10.30.30.101

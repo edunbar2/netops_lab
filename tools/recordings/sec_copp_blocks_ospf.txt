@@ -1,0 +1,15 @@
+== See the problem for yourself
+EDGE1> show ip ospf neighbor
+== Find the control-plane list that drops OSPF
+EDGE1> show access-lists CONTROL-PLANE-OSPF
+== Let OSPF through the control plane
+EDGE1> configure terminal
+EDGE1> ip access-list extended CONTROL-PLANE-OSPF
+EDGE1> no deny ospf any any
+EDGE1> permit ospf any any
+EDGE1> no permit ip any any
+EDGE1> end
+wait 60
+== Prove that it's fixed
+EDGE1> show access-lists CONTROL-PLANE-OSPF
+EDGE1> show ip ospf neighbor

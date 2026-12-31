@@ -25,7 +25,7 @@
       "title": "The parser reports no error",
       "device": "AUTOMATION_WS",
       "command": "python3 -m json.tool /root/lab/inventory.json",
-      "lacks": "Expecting|Extra data"
+      "lacks": "Expecting|Extra data|Illegal trailing comma"
     }
   ],
   "solution": [

@@ -20,7 +20,7 @@
       "device": "AUTO_WS",
       "command": "python3 -m json.tool /root/lab/api/devices.json",
       "shows": "\"hostname\": \"EDGE1\"",
-      "lacks": "Expecting|Extra data"
+      "lacks": "Expecting|Extra data|Illegal trailing comma"
     }
   ],
   "solution": [

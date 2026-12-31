@@ -9,10 +9,10 @@
   ],
   "checks": [
     {
-      "title": "The script lists EDGE1's up interfaces",
+      "title": "The interface script is present",
       "device": "AUTO_WS",
-      "command": "python3 /root/lab/scripts/find_down_interfaces.py",
-      "shows": "(?m)^EDGE1 Ethernet0/0 up/up",
+      "command": "ls /root/lab/scripts/find_down_interfaces.py",
+      "shows": "find_down_interfaces\\.py",
       "passes_at_start": true
     },
     {

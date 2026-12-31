@@ -1,7 +1,5 @@
 == See the problem for yourself
 OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 443
-== Find where the fault is
-ASAV1> show running-config | include hostname|nat
 == Build the EDGE_R side
 EDGE_R> configure terminal
 EDGE_R> ip route 0.0.0.0 0.0.0.0 10.150.254.2
@@ -19,6 +17,10 @@ EDGE_R> access-class MGMT_ONLY in
 EDGE_R> login local
 EDGE_R> transport input ssh
 EDGE_R> end
+EDGE_R> show running-config | section line vty
+EDGE_R> show access-lists
+== Find where the fault is
+ASAV1> show running-config | include hostname|nat
 == Build the firewall side
 ASAV1> configure terminal
 ASAV1> same-security-traffic permit inter-interface
@@ -46,8 +48,6 @@ ASAV1> end
 wait 60
 == Prove that it's fixed
 USER_PC> ping -c 4 198.51.100.100
-EDGE_R> show running-config | section line vty
-EDGE_R> show access-lists
 MGMT_PC> nc -zvv -w 3 10.150.99.1 22; echo exit=$?
 OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 443
 OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 22

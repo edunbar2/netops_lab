@@ -1,0 +1,119 @@
+mcast_rpf_path_wrong
+Recorded 2026-12-31 from commit 1fa7753
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_mcast_rpf_path_wrong_d9346fd9
+Devices: R1_RP is iol3, R2_RECEIVER is iol3, R3_SOURCE is iol3, R4_REMOTE is iol3, RECEIVER_A is alpine, SOURCE_A is alpine, RECEIVER_B is alpine
+
+======================================================================
+See the RPF path toward the source on R2
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip rpf 10.120.30.100
+RPF information for ? (10.120.30.100)
+  RPF interface: Ethernet0/2
+  RPF neighbor: ? (10.120.24.2)
+  RPF route/mask: 10.120.30.0/24
+  RPF type: unicast (ospf 10)
+  Doing distance-preferred lookups across tables
+  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
+R2_RECEIVER#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 129 bytes
+!
+interface Ethernet0/0
+ description to R1_RP
+ ip address 10.120.12.2 255.255.255.252
+ ip pim sparse-mode
+ ip ospf cost 500
+end
+R2_RECEIVER#show ip route 10.120.30.0
+Routing entry for 10.120.30.0/24
+  Known via "ospf 10", distance 110, metric 30, type intra area
+  Last update from 10.120.24.2 on Ethernet0/2, 00:00:31 ago
+  Routing Descriptor Blocks:
+  * 10.120.24.2, from 3.3.3.3, 00:00:31 ago, via Ethernet0/2
+      Route metric is 30, traffic share count is 1
+
+======================================================================
+Look at the path on R4
+======================================================================
+
+----- R4_REMOTE console -----
+R4_REMOTE#show ip route 10.120.30.0
+Routing entry for 10.120.30.0/24
+  Known via "ospf 10", distance 110, metric 20, type intra area
+  Last update from 10.120.34.1 on Ethernet0/2, 00:00:37 ago
+  Routing Descriptor Blocks:
+  * 10.120.34.1, from 3.3.3.3, 00:00:37 ago, via Ethernet0/2
+      Route metric is 20, traffic share count is 1
+R4_REMOTE#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 133 bytes
+!
+interface Ethernet0/1
+ description to R2_RECEIVER
+ ip address 10.120.24.2 255.255.255.252
+ ip pim sparse-mode
+ ip ospf cost 1
+end
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip rpf 10.120.1.1
+RPF information for ? (10.120.1.1)
+  RPF interface: Ethernet0/2
+  RPF neighbor: ? (10.120.24.2)
+  RPF route/mask: 10.120.1.1/32
+  RPF type: unicast (ospf 10)
+  Doing distance-preferred lookups across tables
+  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
+
+======================================================================
+Change the OSPF cost on one path (learners may choose another fix)
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2_RECEIVER(config)#interface Ethernet0/0
+R2_RECEIVER(config-if)#no ip ospf cost 500
+R2_RECEIVER(config-if)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2_RECEIVER console -----
+[appeared by itself]
+*Dec 31 08:43:55.357: %SYS-5-CONFIG_I: Configured from console by console
+R2_RECEIVER#
+[end of what appeared by itself]
+R2_RECEIVER#show ip rpf 10.120.1.1
+RPF information for ? (10.120.1.1)
+  RPF interface: Ethernet0/0
+  RPF neighbor: ? (10.120.12.1)
+  RPF route/mask: 10.120.1.1/32
+  RPF type: unicast (ospf 10)
+  Doing distance-preferred lookups across tables
+  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
+R2_RECEIVER#show ip rpf 10.120.30.100
+RPF information for ? (10.120.30.100)
+  RPF interface: Ethernet0/2
+  RPF neighbor: ? (10.120.24.2)
+  RPF route/mask: 10.120.30.0/24
+  RPF type: unicast (ospf 10)
+  Doing distance-preferred lookups across tables
+  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
+R2_RECEIVER#show ip route 10.120.30.0
+Routing entry for 10.120.30.0/24
+  Known via "ospf 10", distance 110, metric 30, type intra area
+  Last update from 10.120.12.1 on Ethernet0/0, 00:01:14 ago
+  Routing Descriptor Blocks:
+  * 10.120.24.2, from 3.3.3.3, 00:01:54 ago, via Ethernet0/2
+      Route metric is 30, traffic share count is 1
+    10.120.12.1, from 3.3.3.3, 00:01:14 ago, via Ethernet0/0
+      Route metric is 30, traffic share count is 1

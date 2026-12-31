@@ -16,8 +16,10 @@ DIST1> event syslog pattern "Interface GigabitEthernet0/0, changed state to admi
 DIST1> end
 == Prove that it's fixed
 DIST1> show event manager policy registered
+DIST1> configure terminal
 DIST1> interface GigabitEthernet0/0
 DIST1> shutdown
 DIST1> no shutdown
+DIST1> end
 wait 20
 DIST1> show logging

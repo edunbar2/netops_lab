@@ -8,6 +8,7 @@ from test_learning_site import CONSOLES, LAB, SiteTestCase
 from test_work_checks import SimulatedLabTestCase
 
 from netops_labs.consoles.ios_checkpoint import is_complete, settings_to_type
+from netops_labs.consoles.ios_config import missing_settings
 from netops_labs.learning.store import DATABASE_NAME, LearningStore
 
 # Shortened from a real IOSv switch, with parts of other devices added.
@@ -135,6 +136,34 @@ end
         self.assertTrue(is_complete(SWITCH))
         self.assertFalse(is_complete(SWITCH[:900]))
         self.assertFalse(is_complete(""))
+
+    def test_a_log_line_and_prompt_after_end_keep_the_configuration_complete(self):
+        pki = (
+            "*Dec 31 14:15:22.317: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized "
+            "until an authoritative time source, like NTP, can be obtained."
+        )
+        self.assertTrue(is_complete(SWITCH + f"CORE1#\r\n{pki}\r\nCORE1#\r\n"))
+        self.assertTrue(is_complete(SWITCH + "%SYS-5-CONFIG_I: Configured from console by console\r\nACCESS1#\r\n"))
+
+    def test_a_cut_off_configuration_with_a_prompt_is_still_not_kept(self):
+        cut_off = SWITCH[: SWITCH.index("interface GigabitEthernet0/0") + 40]
+        self.assertFalse(is_complete(cut_off))
+        self.assertFalse(is_complete(cut_off + "ACCESS1#\r\n"))
+
+    def test_a_log_line_in_the_middle_of_a_configuration_is_left_out_of_the_settings(self):
+        log_line = "*Dec 31 14:15:22.317: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up"
+        config = (
+            "hostname R1\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\nend\n"
+        )
+        with_log = config.replace(" description uplink\n", f"{log_line}\n description uplink\n")
+        expected = (
+            "hostname R1\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n no shutdown\nend\n"
+        )
+        self.assertEqual(settings_to_type(with_log), expected)
+        self.assertEqual(settings_to_type(with_log), settings_to_type(config))
+        self.assertEqual(missing_settings(config, with_log), [])
 
 
 class CheckpointTests(SimulatedLabTestCase):

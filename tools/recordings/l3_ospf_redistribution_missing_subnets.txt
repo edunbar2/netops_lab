@@ -1,0 +1,19 @@
+== See the problem for yourself
+R2_AREA0> show ip route ospf
+R1_ABR> ping 10.255.4.4
+== Find the static route on the ASBR
+R4_ASBR> show ip route static
+R4_ASBR> show running-config | include ip route
+R4_ASBR> show ip route 10.20.30.2
+== See what the routing table holds for the next hop
+R4_ASBR> show ip route connected
+R4_ASBR> show ip protocols
+== Point the static route at Null0
+R4_ASBR> configure terminal
+R4_ASBR> no ip route 172.16.100.0 255.255.255.0 10.20.30.2
+R4_ASBR> ip route 172.16.100.0 255.255.255.0 Null0
+R4_ASBR> end
+wait 60
+== Prove that it's fixed
+R4_ASBR> show ip route static
+R2_AREA0> show ip route ospf

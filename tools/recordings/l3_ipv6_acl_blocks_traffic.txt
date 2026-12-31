@@ -1,0 +1,20 @@
+== See the problem for yourself
+USER_PC> ping -c 4 10.60.40.101
+USER_PC> ping -c 4 2001:db8:60:40::101
+== Find the path the user PC takes
+USER_PC> ping -c 4 10.60.20.1
+R2> show ipv6 route 2001:db8:60:40::/64
+R2> show ipv6 access-list
+== Look at the filter on the user interface
+R2> show running-config interface Ethernet0/2
+== Remove the filter and the access list
+R2> configure terminal
+R2> interface Ethernet0/2
+R2> no ipv6 traffic-filter USERS_V6_IN in
+R2> exit
+R2> no ipv6 access-list USERS_V6_IN
+R2> end
+wait 60
+== Prove that it's fixed
+R2> show running-config | include ipv6
+USER_PC> ping -c 4 2001:db8:60:40::101

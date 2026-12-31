@@ -78,6 +78,7 @@ On SW1:
 configure terminal
 cdp run
 end
+<!-- wait 90 -->
 ```
 
 ### How it works

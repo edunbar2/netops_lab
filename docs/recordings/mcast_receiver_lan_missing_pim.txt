@@ -1,0 +1,99 @@
+mcast_receiver_lan_missing_pim
+Recorded 2026-12-31 from commit 1fa7753
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_mcast_receiver_lan_missing_pim_cc6049e4
+Devices: R1_RP is iol3, R2_RECEIVER is iol3, R3_SOURCE is iol3, R4_REMOTE is iol3, RECEIVER_A is alpine, SOURCE_A is alpine, RECEIVER_B is alpine
+
+======================================================================
+See the group on the receiver LAN
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+239.1.1.1        Ethernet0/1              00:01:15  never     10.120.20.1     
+224.0.1.40       Ethernet0/0              00:01:15  00:02:51  10.120.12.2     
+R2_RECEIVER#show ip mroute 239.1.1.1
+IP Multicast Routing Table
+Flags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, C - Connected,
+       L - Local, P - Pruned, R - RP-bit set, F - Register flag,
+       T - SPT-bit set, J - Join SPT, M - MSDP created entry, E - Extranet,
+       X - Proxy Join Timer Running, A - Candidate for MSDP Advertisement,
+       U - URD, I - Received Source Specific Host Report, 
+       Z - Multicast Tunnel, z - MDT-data group sender, 
+       Y - Joined MDT-data group, y - Sending to MDT-data group, 
+       G - Received BGP C-Mroute, g - Sent BGP C-Mroute, 
+       N - Received BGP Shared-Tree Prune, n - BGP C-Mroute suppressed, 
+       Q - Received BGP S-A Route, q - Sent BGP S-A Route, 
+       V - RD & Vector, v - Vector, p - PIM Joins on route, 
+       x - VxLAN group, c - PFP-SA cache created entry, 
+       * - determined by Assert, # - iif-starg configured on rpf intf, 
+       e - encap-helper tunnel flag, l - LISP decap ref count contributor
+Outgoing interface flags: H - Hardware switched, A - Assert winner, p - PIM Join
+                          t - LISP transit group
+ Timers: Uptime/Expires
+ Interface state: Interface, Next-Hop or VCD, State/Mode
+
+(*, 239.1.1.1), 00:00:32/00:02:57, RP 10.120.1.1, flags: SJPL
+  Incoming interface: Ethernet0/0, RPF nbr 10.120.12.1
+  Outgoing interface list: Null
+R2_RECEIVER#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 123 bytes
+!
+interface Ethernet0/1
+ description receiver LAN
+ ip address 10.120.20.1 255.255.255.0
+ ip igmp join-group 239.1.1.1
+end
+
+======================================================================
+Restore PIM on the receiver LAN
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2_RECEIVER(config)#interface Ethernet0/1
+R2_RECEIVER(config-if)#ip pim sparse-mode
+R2_RECEIVER(config-if)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2_RECEIVER console -----
+[appeared by itself]
+*Dec 31 08:34:47.159: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 08:34:47.883: %PIM-5-DRCHG: DR change from neighbor 0.0.0.0 to 10.120.20.1 on interface Ethernet0/1
+R2_RECEIVER#
+[end of what appeared by itself]
+R2_RECEIVER#show ip mroute 239.1.1.1
+IP Multicast Routing Table
+Flags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, C - Connected,
+       L - Local, P - Pruned, R - RP-bit set, F - Register flag,
+       T - SPT-bit set, J - Join SPT, M - MSDP created entry, E - Extranet,
+       X - Proxy Join Timer Running, A - Candidate for MSDP Advertisement,
+       U - URD, I - Received Source Specific Host Report, 
+       Z - Multicast Tunnel, z - MDT-data group sender, 
+       Y - Joined MDT-data group, y - Sending to MDT-data group, 
+       G - Received BGP C-Mroute, g - Sent BGP C-Mroute, 
+       N - Received BGP Shared-Tree Prune, n - BGP C-Mroute suppressed, 
+       Q - Received BGP S-A Route, q - Sent BGP S-A Route, 
+       V - RD & Vector, v - Vector, p - PIM Joins on route, 
+       x - VxLAN group, c - PFP-SA cache created entry, 
+       * - determined by Assert, # - iif-starg configured on rpf intf, 
+       e - encap-helper tunnel flag, l - LISP decap ref count contributor
+Outgoing interface flags: H - Hardware switched, A - Assert winner, p - PIM Join
+                          t - LISP transit group
+ Timers: Uptime/Expires
+ Interface state: Interface, Next-Hop or VCD, State/Mode
+
+(*, 239.1.1.1), 00:01:48/00:02:51, RP 10.120.1.1, flags: SJCL
+  Incoming interface: Ethernet0/0, RPF nbr 10.120.12.1
+  Outgoing interface list:
+    Ethernet0/1, Forward/Sparse, 00:01:10/00:02:51, flags: 

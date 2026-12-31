@@ -1,0 +1,157 @@
+virt_gre_recursive_routing
+Recorded 2026-12-31 from commit 62ba0e3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_virt_gre_recursive_routing_21562a94
+Devices: HQ is iol3, ISP_TRANSIT is iol3, BRANCH is iol3, HQ_PC is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- HQ_PC console -----
+/ # ping -c 4 10.2.2.101
+PING 10.2.2.101 (10.2.2.101): 56 data bytes
+
+--- 10.2.2.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- HQ console -----
+[appeared by itself]
+*Dec 31 07:39:59.367: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Dec 31 07:39:59.367: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to down
+HQ#
+[end of what appeared by itself]
+HQ#show logging | include TUN
+*Dec 31 07:38:49.361: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Dec 31 07:39:59.367: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Dec 31 07:39:59.368: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Tunnel0 from EXSTART to DOWN, Neighbor Down: Interface down or detached
+HQ#show running-config | include ip route
+ip route 0.0.0.0 0.0.0.0 100.64.0.1
+ip route 100.64.0.6 255.255.255.255 Tunnel0
+HQ#show ip route 100.64.0.6
+% Subnet not in table
+HQ#show interfaces Tunnel0
+Tunnel0 is up, line protocol is down 
+  Hardware is Tunnel
+  Internet address is 172.16.0.1/30
+  MTU 17916 bytes, BW 100 Kbit/sec, DLY 50000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation TUNNEL, loopback not set
+  Keepalive not set
+  Tunnel linestate evaluation down - no output interface
+  Tunnel source 100.64.0.2 (Ethernet0/0), destination 100.64.0.6
+   Tunnel Subblocks:
+      src-track:
+         Tunnel0 source tracking subblock associated with Ethernet0/0
+          Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
+  Tunnel protocol/transport GRE/IP
+    Key disabled, sequencing disabled
+    Checksumming of packets disabled
+  Tunnel TTL 255, Fast tunneling enabled
+  Tunnel transport MTU 1476 bytes
+  Tunnel transmit bandwidth 8000 (kbps)
+  Tunnel receive bandwidth 8000 (kbps)
+  Tunnel state info: 
+    State change to up   : Dec 31 2026 07:39:49
+    State change to down : Dec 31 2026 07:39:59
+  Last input 00:00:06, output 00:00:14, output hang never
+  Last clearing of "show interface" counters 00:01:34
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 7
+  Queueing strategy: fifo
+  Output queue: 0/0 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     10 packets input, 1208 bytes, 0 no buffer
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     9 packets output, 1000 bytes, 0 underruns
+     Output 0 broadcasts (0 IP multicasts)
+     0 output errors, 0 collisions, 0 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+
+======================================================================
+Route the tunnel's destination through the underlay
+======================================================================
+
+----- HQ console -----
+HQ#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+HQ(config)#no ip route 100.64.0.6 255.255.255.255 Tunnel0
+HQ(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- HQ console -----
+[appeared by itself]
+*Dec 31 07:40:06.170: %SYS-5-CONFIG_I: Configured from console by console
+HQ#
+*Dec 31 07:40:59.371: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to up
+HQ#
+*Dec 31 07:40:59.385: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Tunnel0 from LOADING to FULL, Loading Done
+HQ#
+[end of what appeared by itself]
+HQ#show logging | include TUN
+*Dec 31 07:38:49.361: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Dec 31 07:39:59.367: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+HQ#show ip route 100.64.0.6
+% Subnet not in table
+HQ#show interfaces Tunnel0
+Tunnel0 is up, line protocol is up 
+  Hardware is Tunnel
+  Internet address is 172.16.0.1/30
+  MTU 17916 bytes, BW 100 Kbit/sec, DLY 50000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation TUNNEL, loopback not set
+  Keepalive not set
+  Tunnel linestate evaluation up
+  Tunnel source 100.64.0.2 (Ethernet0/0), destination 100.64.0.6
+   Tunnel Subblocks:
+      src-track:
+         Tunnel0 source tracking subblock associated with Ethernet0/0
+          Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
+  Tunnel protocol/transport GRE/IP
+    Key disabled, sequencing disabled
+    Checksumming of packets disabled
+  Tunnel TTL 255, Fast tunneling enabled
+  Tunnel transport MTU 1476 bytes
+  Tunnel transmit bandwidth 8000 (kbps)
+  Tunnel receive bandwidth 8000 (kbps)
+  Tunnel state info: 
+    State change to up   : Dec 31 2026 07:40:59
+    State change to down : Dec 31 2026 07:39:59
+    Last state info      : down - no output interface
+  Last input 00:00:05, output 00:00:00, output hang never
+  Last clearing of "show interface" counters 00:02:39
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 7
+  Queueing strategy: fifo
+  Output queue: 0/0 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     24 packets input, 2824 bytes, 0 no buffer
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     19 packets output, 2080 bytes, 0 underruns
+     Output 0 broadcasts (0 IP multicasts)
+     0 output errors, 0 collisions, 0 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+
+----- HQ_PC console -----
+/ # ping -c 4 10.2.2.101
+PING 10.2.2.101 (10.2.2.101): 56 data bytes
+64 bytes from 10.2.2.101: seq=0 ttl=62 time=3.877 ms
+64 bytes from 10.2.2.101: seq=1 ttl=62 time=3.960 ms
+64 bytes from 10.2.2.101: seq=2 ttl=62 time=3.806 ms
+64 bytes from 10.2.2.101: seq=3 ttl=62 time=3.576 ms
+
+--- 10.2.2.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.576/3.804/3.960 ms

@@ -164,6 +164,7 @@ configure terminal
 interface Ethernet0/0
 no switchport trunk native vlan
 end
+<!-- wait 40 -->
 ```
 
 ### How it works

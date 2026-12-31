@@ -1,0 +1,15 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+== See the remote receiver's joins
+R4_REMOTE> show ip igmp groups
+R4_REMOTE> show running-config interface Ethernet0/3
+== Look at the core RP mapping and PIM
+R1_RP> show ip pim rp mapping
+R1_RP> show ip pim neighbor
+== Restore the join on the remote receiver LAN
+R4_REMOTE> configure terminal
+R4_REMOTE> interface Ethernet0/3
+R4_REMOTE> ip igmp join-group 239.1.1.1
+R4_REMOTE> end
+wait 40
+== Prove that it's fixed
+R4_REMOTE> show ip igmp groups

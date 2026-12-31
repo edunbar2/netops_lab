@@ -1,0 +1,13 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+== See the group on the receiver LAN
+R2_RECEIVER> show ip igmp groups
+R2_RECEIVER> show ip mroute 239.1.1.1
+R2_RECEIVER> show running-config interface Ethernet0/1
+== Restore PIM on the receiver LAN
+R2_RECEIVER> configure terminal
+R2_RECEIVER> interface Ethernet0/1
+R2_RECEIVER> ip pim sparse-mode
+R2_RECEIVER> end
+wait 40
+== Prove that it's fixed
+R2_RECEIVER> show ip mroute 239.1.1.1

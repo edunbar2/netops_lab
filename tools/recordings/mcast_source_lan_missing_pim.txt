@@ -1,0 +1,13 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+== See the source-facing interface on R3
+R3_SOURCE> show running-config interface Ethernet0/1
+R3_SOURCE> show ip pim interface
+R3_SOURCE> show ip pim neighbor
+== Add PIM to the source LAN
+R3_SOURCE> configure terminal
+R3_SOURCE> interface Ethernet0/1
+R3_SOURCE> ip pim sparse-mode
+R3_SOURCE> end
+wait 40
+== Prove that it's fixed
+R3_SOURCE> show ip pim interface

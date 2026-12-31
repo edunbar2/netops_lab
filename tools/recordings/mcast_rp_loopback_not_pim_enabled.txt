@@ -1,0 +1,13 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+# No checks.json: the RP loopback check has no outcome that shows the fault without a source sending traffic, so the fault proof alone would not test the fix.
+== See what R1_RP has on its RP loopback
+R1_RP> show running-config interface Loopback0
+R1_RP> show ip pim rp mapping
+== Enable PIM on the RP loopback
+R1_RP> configure terminal
+R1_RP> interface Loopback0
+R1_RP> ip pim sparse-mode
+R1_RP> end
+wait 40
+== Prove that it's fixed
+R1_RP> show running-config interface Loopback0

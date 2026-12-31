@@ -1,0 +1,19 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+== See the neighbors and the RP mapping are fine
+R1_RP> show ip pim neighbor
+R1_RP> show ip pim rp mapping
+== Look for the filter on the receiver-facing interface
+R1_RP> show running-config interface Ethernet0/0
+R1_RP> show running-config | section MCAST_BOUNDARY
+R1_RP> show ip mroute 239.1.1.1
+== Remove the boundary
+R1_RP> configure terminal
+R1_RP> interface Ethernet0/0
+R1_RP> no ip multicast boundary MCAST_BOUNDARY
+R1_RP> exit
+R1_RP> no ip access-list standard MCAST_BOUNDARY
+R1_RP> end
+wait 40
+== Prove that it's fixed
+R1_RP> show ip mroute 239.1.1.1
+R2_RECEIVER> show ip mroute 239.1.1.1

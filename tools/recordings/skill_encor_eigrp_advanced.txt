@@ -16,6 +16,20 @@ HQ_R1> exit-af-interface
 HQ_R1> eigrp router-id 1.1.1.1
 HQ_R1> exit-address-family
 HQ_R1> end
+== Configure named EIGRP on the branch router
+BR_R3> configure terminal
+BR_R3> router eigrp ENCOR
+BR_R3> address-family ipv4 unicast autonomous-system 100
+BR_R3> network 10.180.0.0 0.0.255.255
+BR_R3> af-interface Ethernet0/2
+BR_R3> passive-interface
+BR_R3> exit-af-interface
+BR_R3> topology base
+BR_R3> variance 2
+BR_R3> exit-af-topology
+BR_R3> eigrp router-id 3.3.3.3
+BR_R3> exit-address-family
+BR_R3> end
 == Configure named EIGRP on the distribution router
 DIST_R2> configure terminal
 DIST_R2> router eigrp ENCOR

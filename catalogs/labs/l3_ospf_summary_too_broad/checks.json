@@ -27,7 +27,7 @@
       "device": "R2_AREA0",
       "command": "show ip route ospf",
       "shows": "^O IA +10\\.10\\.(0\\.0/16|10\\.0/24) ",
-      "lacks": "10\\.0\\.0\\.0/8"
+      "lacks": "^O IA +10\\.0\\.0\\.0/8"
     }
   ],
   "solution": [

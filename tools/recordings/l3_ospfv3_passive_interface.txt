@@ -16,4 +16,4 @@ wait 60
 == Prove that it's fixed
 R2> show ipv6 ospf neighbor
 R2> show ipv6 route ospf
-SVC_SRV> ping -c 4 10.60.40.1
+R2> ping 10.60.40.101

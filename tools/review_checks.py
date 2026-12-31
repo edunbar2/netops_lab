@@ -70,6 +70,10 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
             elif not removed:
                 problems.append(f"`{line}` removes something that is not there")
         else:
+            if configuring and section == GLOBAL and line.startswith("username "):
+                # A new username line replaces the earlier one for the same name, as IOS does.
+                name = line.split()[1]
+                config[GLOBAL] = [other for other in config.get(GLOBAL, []) if other.split()[:2] != ["username", name]]
             section = enter_line(config, section, line)
     if configuring:
         problems.append("the last command has to be `end`")

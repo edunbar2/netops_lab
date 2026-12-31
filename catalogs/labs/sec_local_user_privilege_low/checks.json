@@ -27,7 +27,6 @@
       "device": "EDGE1",
       "commands": [
         "configure terminal",
-        "no username admin",
         "username admin privilege 15 secret admin",
         "end"
       ]

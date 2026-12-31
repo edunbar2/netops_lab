@@ -33,7 +33,7 @@
   "hints": [
     "EDGE1 has a named list for remote logins. Find out what that list says to do with a login first.",
     "Run “show running-config | section aaa” on EDGE1. The line vty section already refers to the list, so the problem is in the words of the list itself.",
-    "A method called none lets anyone in without a password. For these logins, the method that checks the router's own usernames is local."
+    "A method called none accepts any password, so these logins are not checked. For these logins, the method that checks the router's own usernames is local."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",
@@ -87,6 +87,6 @@
     "ENCOR"
   ],
   "learner": {
-    "title": "“Remote logins don’t ask for a password”"
+    "title": "“Remote logins accept any password”"
   }
 }

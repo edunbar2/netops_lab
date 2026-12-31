@@ -1,0 +1,85 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_ABR",
+      "command": "show running-config | include ospf",
+      "shows": "ip ospf 10 area 0",
+      "lacks": "router ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1_ABR is FULL with its area 0 neighbor",
+      "device": "R1_ABR",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL"
+    },
+    {
+      "title": "The area 0 link between R1_ABR and R2_AREA0 still pings",
+      "device": "R1_ABR",
+      "command": "ping 10.0.12.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "AREA10_PC reaches SERVER_PC across the areas",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.20.20.101",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "SERVER_PC reaches AREA10_PC across the areas",
+      "device": "SERVER_PC",
+      "command": "ping -c 4 10.10.10.101",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "R2_AREA0 installs the area 10 summary, not the detail",
+      "device": "R2_AREA0",
+      "command": "show ip route ospf",
+      "shows": "10\\.10\\.0\\.0/16"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_ABR",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 1.1.1.1",
+        "area 10 range 10.10.0.0 255.255.0.0",
+        "end"
+      ]
+    },
+    {
+      "device": "R2_AREA0",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 2.2.2.2",
+        "end"
+      ]
+    },
+    {
+      "device": "R3_AREA10",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 3.3.3.3",
+        "end"
+      ]
+    },
+    {
+      "device": "R4_ASBR",
+      "commands": [
+        "configure terminal",
+        "ip route 172.16.100.0 255.255.255.0 Null0",
+        "router ospf 10",
+        "router-id 4.4.4.4",
+        "redistribute static subnets",
+        "end"
+      ]
+    }
+  ]
+}

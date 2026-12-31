@@ -1,0 +1,22 @@
+== See that PC1 can reach CORE1 but cannot log in
+PC1> ping -c 4 10.255.1.1
+PC1> nc -vz -w 3 10.255.1.1 23
+PC2> ping -c 4 10.255.1.1
+PC2> nc -vz -w 3 10.255.1.1 23
+# PC1 gets replies to its ping but its login connection is refused, while from PC2 the same port is open.
+== Look at what guards the login lines
+CORE1> show running-config | section line vty
+CORE1> show access-lists
+PC1> ip addr show eth0
+# The access-class on line vty 0 4 uses ACL 10, and its first line denies PC1's subnet 10.10.10.0/24.
+== Remove the access list that shuts PC1 out
+CORE1> configure terminal
+CORE1> line vty 0 4
+CORE1> no access-class 10 in
+CORE1> exit
+CORE1> no access-list 10
+CORE1> end
+== Prove that it is fixed
+PC1> nc -vz -w 3 10.255.1.1 23
+CORE1> show running-config | section line vty
+CORE1> show access-lists

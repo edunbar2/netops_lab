@@ -1,0 +1,65 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "CORE1",
+      "command": "show running-config | section line vty",
+      "shows": "access-class 10 in"
+    },
+    {
+      "device": "CORE1",
+      "command": "show running-config | include access-list 10",
+      "shows": "access-list 10 deny 10\\.10\\.10\\.0 0\\.0\\.0\\.255"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC2 reaches its gateway",
+      "device": "PC2",
+      "command": "ping -c 4 10.10.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches CORE1",
+      "device": "PC1",
+      "command": "ping -c 4 10.255.1.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC2 can open Telnet to CORE1",
+      "device": "PC2",
+      "command": "nc -vz -w 3 10.255.1.1 23 || echo closed",
+      "shows": "\\bopen\\b",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 can open Telnet to CORE1",
+      "device": "PC1",
+      "command": "nc -vz -w 3 10.255.1.1 23 || echo closed",
+      "shows": "\\bopen\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "CORE1",
+      "commands": [
+        "configure terminal",
+        "line vty 0 4",
+        "no access-class 10 in",
+        "exit",
+        "no access-list 10",
+        "no crypto key generate rsa",
+        "end"
+      ]
+    }
+  ]
+}

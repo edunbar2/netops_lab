@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "CORE1",
+      "command": "show running-config interface Ethernet0/2",
+      "shows": "ip access-group USER_TO_SERVER in"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CORE1 reaches EDGE1 on the link",
+      "device": "CORE1",
+      "command": "ping 10.80.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC pings the server",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.80.20.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "CORE1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/2",
+        "no ip access-group USER_TO_SERVER in",
+        "exit",
+        "interface Ethernet0/1",
+        "ip access-group USER_TO_SERVER in",
+        "end"
+      ]
+    }
+  ]
+}

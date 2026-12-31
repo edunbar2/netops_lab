@@ -1,0 +1,14 @@
+== See the problem for yourself
+EDGE1> ping 10.80.254.2
+== Find where the fault is
+EDGE1> show running-config | include login
+== Make the fix
+EDGE1> configure terminal
+EDGE1> line vty 0 4
+EDGE1> login authentication VTY_AUTH
+EDGE1> authorization exec VTY_AUTH
+EDGE1> end
+wait 60
+== Prove that it's fixed
+EDGE1> ping 10.80.254.2
+EDGE1> show running-config | include login

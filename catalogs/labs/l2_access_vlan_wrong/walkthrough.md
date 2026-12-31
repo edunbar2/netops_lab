@@ -50,7 +50,7 @@ round-trip min/avg/max = 2.661/2.731/2.842 ms
 
 ### Why this matters
 
-You now have a failing test on `PC1` to repeat after your fix, and `PC2` proves the rest of the campus gateways are alive.
+You now have a failing test on `PC1` to repeat after your fix, and `PC2` shows that its own gateway (`10.10.20.1`) still answers.
 
 ## Check the PC’s own settings
 

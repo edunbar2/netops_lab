@@ -35,6 +35,9 @@ Keep to the lab's task. Don't add side trips or extra commands to explore.
 In a build lab, the configuration that a step asks for goes under `### Commands to enter`, so that the learner
 can try first. See the [authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
 
+In such a step, the commands above `### Commands to enter` check the result. The walkthrough replay types the
+configuration first and those commands after it.
+
 ## Waiting for the network
 
 When a step asks the learner to wait before checking, put a wait mark in the step. The walkthrough replay

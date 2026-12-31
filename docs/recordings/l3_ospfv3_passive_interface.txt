@@ -1,0 +1,126 @@
+l3_ospfv3_passive_interface
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospfv3_passive_interface_dc517f75
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R2 console -----
+R2#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (2.2.2.2) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+1.1.1.1           1   FULL/BDR        00:00:33    1               Ethernet0/0
+R2#ping 10.60.24.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.24.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find the link that has no neighbor
+======================================================================
+
+----- R2 console -----
+R2#show ipv6 ospf interface brief
+Interface    PID   Area            Intf ID    Cost  State Nbrs F/C
+Lo0          10    0               43         1     LOOP  0/0
+Et0/2        10    0               4          10    DR    0/0
+Et0/1        10    0               3          10    DR    0/0
+Et0/0        10    0               2          10    DR    1/1
+
+----- R4 console -----
+R4#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (4.4.4.4) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+3.3.3.3           1   FULL/BDR        00:00:39    2               Ethernet0/1
+
+======================================================================
+Look for the setting on the router
+======================================================================
+
+----- R2 console -----
+R2#show running-config | include passive-interface
+ passive-interface Ethernet0/1
+R2#show ipv6 protocols
+IPv6 Routing Protocol is "connected"
+IPv6 Routing Protocol is "application"
+IPv6 Routing Protocol is "ND"
+IPv6 Routing Protocol is "ospf 10"
+  Router ID 2.2.2.2
+  Number of areas: 1 normal, 0 stub, 0 nssa
+  Interfaces (Area 0):
+    Loopback0
+    Ethernet0/2
+    Ethernet0/1
+    Ethernet0/0
+  Redistribution:
+    None
+
+======================================================================
+Turn the link back into an OSPFv3 link
+======================================================================
+
+----- R2 console -----
+R2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)#ipv6 router ospf 10
+R2(config-rtr)#no passive-interface Ethernet0/1
+R2(config-rtr)#end
+*Dec 31 16:59:37.541: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 16:59:38.460: %SYS-5-CONFIG_I: Configured from console by console
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2 console -----
+R2#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (2.2.2.2) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+4.4.4.4           1   FULL/DR         00:00:37    1               Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:35    1               Ethernet0/0
+R2#show ipv6 route ospf
+IPv6 Routing Table - default - 15 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+O   2001:DB8:60:1::1/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
+O   2001:DB8:60:3::3/128 [110/20]
+     via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
+O   2001:DB8:60:4::4/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
+O   2001:DB8:60:13::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
+O   2001:DB8:60:30::/64 [110/30]
+     via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
+O   2001:DB8:60:34::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
+O   2001:DB8:60:40::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
+R2#ping 10.60.40.101
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.40.101, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms

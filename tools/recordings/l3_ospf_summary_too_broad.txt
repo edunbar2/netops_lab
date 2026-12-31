@@ -1,0 +1,20 @@
+== See the problem for yourself
+AREA10_PC> ping -c 4 10.20.20.101
+R2_AREA0> show ip route ospf
+== Find the summary on the area border router
+R1_ABR> show ip route ospf
+R1_ABR> show running-config | include area 10 range
+== Compare with the networks in area 10
+R3_AREA10> show ip route
+R1_ABR> show ip ospf database summary
+== Make the summary cover only area 10
+R1_ABR> configure terminal
+R1_ABR> router ospf 10
+R1_ABR> no area 10 range 10.0.0.0 255.0.0.0
+R1_ABR> area 10 range 10.10.0.0 255.255.0.0
+R1_ABR> end
+wait 60
+== Prove that it's fixed
+R1_ABR> show running-config | include area 10 range
+R2_AREA0> show ip route ospf
+AREA10_PC> ping -c 4 10.20.20.101

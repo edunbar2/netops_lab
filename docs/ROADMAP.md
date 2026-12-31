@@ -164,7 +164,7 @@ Learners only ever connect to NetOps Labs, which talks to GNS3 for them. GNS3 2.
 ## 0.8 Deeper tracks
 
 - Network Automation.
-- More RHEL9 labs, plus the missing EIGRP, MPLS and DMVPN labs.
+- More RHEL9 and Network Troubleshooting labs, plus the missing EIGRP, MPLS and DMVPN labs.
 - Longer projects, such as building a small company's network over several labs.
 
 **Done when:** Network Automation has guided builds, the listed gaps have labs, and one project can be finished from end to end.
@@ -223,7 +223,7 @@ The five existing tracks stay: CCNA Foundations, CCNP Enterprise, Secure Enclave
 | 3. Troubleshooting Foundations (new) | A repeatable method, practiced on small broken setups that mix Linux and networking, including packet captures | Network Troubleshooting |
 | 4. Security Foundations (new) | SSH keys, firewalls, least privilege, patching, spotting suspicious activity in logs and captures | Secure Enclave Networking |
 
-Each track opens with lessons, and labs begin once there is something to practice. Troubleshooting labs read like a real ticket, such as "I can't open the intranet". The first two tracks are finished before students join at 0.5.3, Troubleshooting Foundations at 0.6 and Security Foundations at 0.7. RHEL9 Operations (8 labs) also needs more labs, and CCNP ENARSI has only one for EIGRP and none for MPLS or DMVPN.
+Each track opens with lessons, and labs begin once there is something to practice. Troubleshooting labs read like a real ticket, such as "I can't open the intranet". The first two tracks are finished before students join at 0.5.3, Troubleshooting Foundations at 0.6 and Security Foundations at 0.7. RHEL9 Operations (8 labs) and Network Troubleshooting also need more labs, and CCNP ENARSI has only one for EIGRP and none for MPLS or DMVPN.
 
 **Linux and services (new):** web servers, DNS, databases and backups, after Linux Foundations. It arrives at 0.6.
 

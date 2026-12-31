@@ -19,7 +19,7 @@ from netops_labs.consoles.asa import (
     management_path,
 )
 from netops_labs.consoles.cisco import prepare_console, should_push_node
-from netops_labs.consoles.commands import CommandError, LabConsoles
+from netops_labs.consoles.commands import LOG_MESSAGE, CommandError, LabConsoles
 from netops_labs.consoles.endpoints import (
     ANSI_ESCAPE,
     choose_linux_login,
@@ -41,6 +41,8 @@ from netops_labs.gns3.interfaces import resolve_node_template_key
 
 
 SECONDS_FOR_A_COMMAND = 180
+# How long a console says nothing behind a log message before it is asked for its prompt again.
+SECONDS_QUIET_BEFORE_ENTER = 5
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re.IGNORECASE | re.MULTILINE)
@@ -171,10 +173,12 @@ class _Console:
         deadline = time.monotonic() + (SECONDS_FOR_A_COMMAND if seconds is None else seconds)
         text = initial
         asked = False
+        heard = time.monotonic()
         while time.monotonic() < deadline:
             chunk = await read_some(self.reader)
             if chunk:
                 text += chunk
+                heard = time.monotonic()
                 if self.system == "asa" and ready is CISCO_READY and not asked and ASA_QUESTION.search(_plain(text)):
                     # It asks once, when the first line enters a configuration mode.
                     asked = True
@@ -202,6 +206,15 @@ class _Console:
                     return text
             if self.reader.at_eof():
                 break
+            # A log message printed after the prompt hides it. One Enter brings a new prompt.
+            if (
+                self.system == "ios"
+                and not answering_password
+                and time.monotonic() - heard >= SECONDS_QUIET_BEFORE_ENTER
+                and LOG_MESSAGE.search(plain.rstrip().rsplit("\n", 1)[-1])
+            ):
+                await write_line(self.writer, "", 0.0)
+                heard = time.monotonic()
             await asyncio.sleep(0.1)
         raise TelnetPushError("the console did not return a prompt", "" if answering_password else text)
 

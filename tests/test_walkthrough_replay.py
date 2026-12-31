@@ -280,6 +280,20 @@ The clock is shown.
         ):
             self.assertEqual(asyncio.run(console.enter("R1", "show clock")), "R1#show clock\n12:00:00")
 
+    def test_ios_asks_for_a_new_prompt_when_a_log_message_hides_it(self):
+        shown = "show clock\r\n12:00:00\r\nR1#\r\n*Dec 31 15:30:00.000: %PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        reader = MagicMock()
+        reader.at_eof.return_value = False
+        console = console_session._Console(reader, MagicMock(), "ios")
+        read = AsyncMock(side_effect=[shown, "", "\r\nR1#", ""])
+        with (
+            patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+            patch.object(console_session, "read_some", read),
+            patch.object(console_session, "write_line", AsyncMock()) as write,
+        ):
+            self.assertEqual(asyncio.run(console.cisco("show clock", require_echo=True)), shown + "\r\nR1#")
+        self.assertEqual([call.args[1] for call in write.await_args_list], ["show clock", ""])
+
     def test_ios_waits_for_prompt_after_echo_split_by_syslog(self):
         command = "no passive-interface GigabitEthernet0/1"
         prompt = "DIST1(config-router)#"

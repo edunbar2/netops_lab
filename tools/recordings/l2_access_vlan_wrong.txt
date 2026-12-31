@@ -9,7 +9,7 @@ PC1> ip route
 ACC1> show interfaces status
 == Check which VLAN the port is in
 ACC1> show vlan brief
-ACC1> show interfaces switchport
+ACC1> show interfaces Ethernet0/2 switchport
 == Move the port to the right VLAN
 ACC1> configure terminal
 ACC1> interface Ethernet0/2

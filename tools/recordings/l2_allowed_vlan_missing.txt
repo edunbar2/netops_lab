@@ -1,6 +1,4 @@
-# Draft, not yet run on a server. Open question: the output of "show interfaces trunk" on DIST2 is not known until a server run; the check's pattern may need changing.
-== See the problem for yourself
-PC2> ping -c 4 10.10.20.1
+# Draft, not yet run on a server. Open question: the output of "show interfaces trunk" on DIST2 and ACC2 is not known until a server run; the check's pattern may need changing.
 == Find the trunk to ACC2 on DIST2
 DIST2> show interfaces trunk
 DIST2> show running-config interface Ethernet0/3
@@ -14,4 +12,4 @@ DIST2> end
 wait 30
 == Prove that it's fixed
 DIST2> show interfaces trunk
-PC2> ping -c 4 10.10.20.1
+ACC2> show interfaces trunk

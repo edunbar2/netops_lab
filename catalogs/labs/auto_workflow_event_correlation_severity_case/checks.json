@@ -4,7 +4,7 @@
     {
       "device": "AUTO_WS",
       "command": "python3 /root/lab/scripts/correlate_events.py",
-      "lacks": "critical|warning"
+      "shows": "^0 events matched$"
     }
   ],
   "checks": [

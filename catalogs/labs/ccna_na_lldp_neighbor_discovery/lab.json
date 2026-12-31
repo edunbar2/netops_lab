@@ -28,7 +28,7 @@
   "hints": [
     "Cisco’s own protocol, CDP, mostly finds only Cisco devices. There is also a standard one, LLDP, that works between brands. Find out whether SW1 uses it.",
     "On SW1, run “show lldp” and then “show lldp neighbors”. The first command tells you whether the protocol is running at all.",
-    "LLDP only shows neighbors that use it too. The device on the other end already does, so SW1 is the one to change. Then give both devices up to a minute to hear each other."
+    "LLDP only shows neighbors that use it too. Does SW1’s output point to the protocol being off, or to LLDP running but not yet having learned a neighbor?"
   ],
   "expected_results": [
     "LLDP is active on SW1.",

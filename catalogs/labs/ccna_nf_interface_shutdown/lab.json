@@ -10,7 +10,7 @@
   "difficulty": "intro",
   "lab_type": "troubleshooting",
   "estimated_minutes": 10,
-  "symptom": "PC1 cannot reach PC2 because a routed interface is administratively down.",
+  "symptom": "PC1 cannot reach PC2, even though each PC can reach its local router.",
   "faults": [
     {
       "device": "R1",
@@ -26,7 +26,7 @@
   ],
   "requirements": [],
   "hints": [
-    "Find out how far the traffic gets. From PC1, ping its gateway, 192.168.10.1, and then 10.12.12.2, which is R2.",
+    "Find out how far the traffic gets. Can each PC ping its own router? In PC1’s trace to PC2, which router replies just before the trace stops?",
     "On R1, run “show ip interface brief” and read the Status and Protocol columns. A port that works says “up” in both.",
     "“Down” and “administratively down” don’t mean the same. The second one says that somebody turned the port off in the configuration."
   ],

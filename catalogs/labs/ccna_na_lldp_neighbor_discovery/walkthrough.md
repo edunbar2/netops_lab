@@ -25,7 +25,7 @@ From `show cdp neighbors`, leaving out the capability code legend and the `Platf
 
 ```text
 Device ID    Local Intrfce Holdtme Capability Port ID
-R1.lab.local Eth 0/0       104     R          Eth 0/0
+R1.lab.local Eth 0/0       88      R          Eth 0/0
 
 Total cdp entries displayed : 1
 ```
@@ -36,7 +36,7 @@ From `show lldp neighbors`:
 % LLDP is not enabled
 ```
 
-CDP sees `R1.lab.local`, while LLDP says it is not turned on at all.
+CDP sees `R1.lab.local`, while LLDP says it is not turned on at all. The CDP holdtime counts down, so yours may differ.
 
 ### Why this matters
 
@@ -100,7 +100,7 @@ SW1(config)#lldp run
 SW1(config)#end
 ```
 
-The `%SYS-5-CONFIG_I` message appears afterward, only noting that the configuration changed. Wait about 90 seconds before checking for neighbors.
+The `%SYS-5-CONFIG_I` message may appear later, even among the output of the next command. It only notes that the configuration changed. Wait about 90 seconds before checking for neighbors.
 
 ### Why this matters
 
@@ -120,9 +120,11 @@ show lldp
 
 ### How it works
 
-- `detail` adds full information for each LLDP neighbor, including its port description, software description, and management IP address.
+- Once SW1 has learned a neighbor, `detail` shows fields such as its port description, software description, and management IP address.
 
 ### What you should see
+
+An enabled switch can still show `Total entries displayed: 0` in both LLDP neighbor commands before it learns R1. This is different from `% LLDP is not enabled`. The examples below show what a learned entry looks like.
 
 From `show lldp neighbors`, leaving out the capability code legend:
 
@@ -170,7 +172,7 @@ Global LLDP Information:
     LLDP interface reinitialisation delay is 2 seconds
 ```
 
-LLDP sends packets every `30` seconds and uses a `120`-second hold time (faster than CDP’s `60` and `180` seconds).
+LLDP sends packets every `30` seconds and uses a `120`-second hold time (shorter intervals than CDP’s `60` and `180` seconds).
 
 Just like CDP, LLDP neighbor output lets you check network documentation against what is really plugged in. Read each piece from the output above:
 
@@ -181,4 +183,4 @@ Just like CDP, LLDP neighbor output lets you check network documentation against
 
 ### Why this matters
 
-Neighbor output is how you verify network documentation when you cannot trace every cable by hand. Here, LLDP proves SW1’s `Et0/0` connects to `Et0/0` on `R1.lab.local` (`192.168.10.1`).
+Neighbor output is how you verify network documentation when you cannot trace every cable by hand. Once SW1 lists R1 as in the example, LLDP shows that SW1’s `Et0/0` connects to `Et0/0` on `R1.lab.local` (`192.168.10.1`).

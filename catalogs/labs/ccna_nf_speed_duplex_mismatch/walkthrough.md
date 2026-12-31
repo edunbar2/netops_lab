@@ -14,17 +14,17 @@ ping -c 4 192.168.10.1
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=39.169 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=16.474 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=15.732 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=12.335 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=9.393 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=15.746 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=12.893 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=27.107 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 12.335/20.927/39.169 ms
+round-trip min/avg/max = 9.393/16.284/27.107 ms
 ```
 
-(`ping` and `-c` are explained in “I can print, but no websites open”.) All four replies come back with `0% packet loss`.
+(`ping` and `-c` are explained in “I can print, but no websites open”.) All four replies come back with `0% packet loss`; round-trip times vary.
 
 ### Why this matters
 
@@ -137,12 +137,12 @@ SW1(config-if)#negotiation auto
 SW1(config-if)#end
 ```
 
-During the 45-second wait, log messages appear on their own (your timestamps will differ):
+The reset, configuration, and link-up messages are asynchronous. They may appear while you wait or alongside the next `show` output, as they do in this recording (your timestamps will differ):
 
 ```text
-*Dec 29 12:09:50.282: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to reset
-*Dec 29 12:09:50.966: %SYS-5-CONFIG_I: Configured from console by console
-*Dec 29 12:09:52.853: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+*Dec 31 00:06:01.081: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to reset
+*Dec 31 00:06:01.263: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 00:06:03.498: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
 ```
 
 The port resets briefly, logs the configuration change, and comes back `up`.
@@ -199,18 +199,18 @@ From PC1:
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=11.828 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=18.965 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=26.344 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=16.364 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=12.572 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=11.830 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=15.625 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=22.591 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 11.828/18.375/26.344 ms
+round-trip min/avg/max = 11.830/15.654/22.591 ms
 ```
 
-All four replies come back with `0% packet loss`.
+All four replies come back with `0% packet loss`; round-trip times vary.
 
 ### Why this matters
 
-Checking both `show interfaces status` and `show interfaces Gi0/1` confirms the port is back on automatic negotiation with clean counters, and the ping proves PC1 still reaches its gateway.
+The two `show` commands confirm automatic negotiation and zero input errors, output errors, and collisions in this snapshot. The pings prove reachability, not an increase in throughput. Neither `Auto Speed` nor the `BW` field is a measurement of actual link speed.

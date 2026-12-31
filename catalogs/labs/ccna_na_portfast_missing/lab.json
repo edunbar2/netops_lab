@@ -24,9 +24,9 @@
   ],
   "requirements": [],
   "hints": [
-    "The PC gets online in the end, so its settings are fine. What does the switch do in the time before that?",
-    "On SW1, run “show spanning-tree vlan 10” and look at the Type column. Which port has the word “Edge” there, and which doesn’t? “Edge” means that the switch expects a PC, not another switch.",
-    "A switch checks for loops before it uses a new connection, and that takes about 30 seconds. A port that only ever connects to a PC can skip the wait. “show running-config interface” shows whether that is set."
+    "The PC gets online after a delay. What state is its switch port in just after link-up?",
+    "On SW1, compare the detailed spanning tree output for Ethernet0/1 and Ethernet0/2. Which edge-port setting appears on only one of them?",
+    "Spanning tree can delay forwarding when a link comes up. Compare the port’s operational state with its running configuration: is a setting present that lets a PC-facing port skip that wait?"
   ],
   "expected_results": [
     "The stated symptom is resolved.",

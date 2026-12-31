@@ -36,7 +36,7 @@
   "hints": [
     "IPv4 works, so the cables are fine. Test the first step of the IPv6 path: can USER_PC reach its own IPv6 gateway?",
     "On USER_PC, run “ip -6 addr show eth0” and “ip -6 route” to see its address and gateway. Then run “show ipv6 interface brief” on R2 and find its address on the port to the users.",
-    "With /64, two devices are on the same IPv6 network only if the first four groups of their addresses match exactly. Compare those of USER_PC and R2, one group at a time."
+    "With /64, two devices are on the same IPv6 network only if the first four groups of their addresses match exactly. Compare USER_PC’s static global address (the one not marked “dynamic”) with R2’s global address on the user-facing port, one group at a time."
   ],
   "expected_results": [
     "The symptom is resolved.",

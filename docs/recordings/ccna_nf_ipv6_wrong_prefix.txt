@@ -1,8 +1,4 @@
 ccna_nf_ipv6_wrong_prefix
-Recorded 2026-12-28 from commit b5ecceb
-Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_nf_ipv6_wrong_prefix_130184a8
-Devices: R1 is iol3, R2 is iol3, PC1 is alpine, PC2 is alpine
 
 ======================================================================
 See the problem for yourself
@@ -14,7 +10,6 @@ Type escape sequence to abort.
 Sending 5, 100-byte ICMP Echos to 2001:DB8:12::2, timeout is 2 seconds:
 .....
 Success rate is 0 percent (0/5)
-[took 10 seconds]
 
 ======================================================================
 Check the link without IPv6
@@ -34,10 +29,10 @@ Compare the two ends of the link
 ----- R1 console -----
 R1#show ipv6 interface brief
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:A00
+    FE80::A8BB:CCFF:FE00:100
     2001:DB8:12::1
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:A10
+    FE80::A8BB:CCFF:FE00:110
     2001:DB8:10::1
 Ethernet0/2            [administratively down/down]
     unassigned
@@ -116,16 +111,16 @@ Serial9/2              [administratively down/down]
 Serial9/3              [administratively down/down]
     unassigned
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:A00
+    FE80::A8BB:CCFF:FE00:100
     2001:DB8:1::1
 
 ----- R2 console -----
 R2#show ipv6 interface brief
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:21::2
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:B10
+    FE80::A8BB:CCFF:FE00:210
     2001:DB8:20::1
 Ethernet0/2            [administratively down/down]
     unassigned
@@ -204,13 +199,11 @@ Serial9/2              [administratively down/down]
 Serial9/3              [administratively down/down]
     unassigned
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:2::2
 
 ----- R1 console -----
 R1#show ipv6 neighbors
-IPv6 Address                              Age Link-layer Addr State Interface
-FE80::42:49FF:FE7C:4200                     1 0242.497c.4200  STALE Et0/1
 
 ======================================================================
 Give R2 the right address
@@ -223,18 +216,12 @@ R2(config)#interface Ethernet0/0
 R2(config-if)#no ipv6 address 2001:db8:21::2/64
 R2(config-if)#ipv6 address 2001:db8:12::2/64
 R2(config-if)#end
-
-[waited 20 seconds]
-[appeared by itself]
-*Dec 28 23:37:36.296: %SYS-5-CONFIG_I: Configured from console by console
-R2#
-[end of what appeared by itself]
 R2#show ipv6 interface brief
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:12::2
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:B10
+    FE80::A8BB:CCFF:FE00:210
     2001:DB8:20::1
 Ethernet0/2            [administratively down/down]
     unassigned
@@ -313,8 +300,9 @@ Serial9/2              [administratively down/down]
 Serial9/3              [administratively down/down]
     unassigned
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:2::2
+*Dec 31 00:10:53.442: %SYS-5-CONFIG_I: Configured from console by console
 
 ======================================================================
 Prove that it's fixed
@@ -328,6 +316,5 @@ Sending 5, 100-byte ICMP Echos to 2001:DB8:12::2, timeout is 2 seconds:
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/5 ms
 R1#show ipv6 neighbors
 IPv6 Address                              Age Link-layer Addr State Interface
-2001:DB8:12::2                              0 aabb.cc00.0b00  REACH Et0/0
-FE80::A8BB:CCFF:FE00:B00                    0 aabb.cc00.0b00  REACH Et0/0
-FE80::42:49FF:FE7C:4200                     1 0242.497c.4200  STALE Et0/1
+2001:DB8:12::2                              0 aabb.cc00.0200  REACH Et0/0
+FE80::A8BB:CCFF:FE00:200                    0 aabb.cc00.0200  DELAY Et0/0

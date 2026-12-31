@@ -27,7 +27,7 @@
       "device": "R4_BRANCH",
       "commands": [
         "configure terminal",
-        "no ip prefix-list BRANCH_CONNECTED seq 5",
+        "no ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.1/32",
         "ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24",
         "ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24",
         "ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24",

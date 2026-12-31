@@ -8,7 +8,7 @@ R4_BRANCH> show ip prefix-list BRANCH_CONNECTED
 R4_BRANCH> show ip interface brief
 == Fix the first prefix-list line and restore the other two
 R4_BRANCH> configure terminal
-R4_BRANCH> no ip prefix-list BRANCH_CONNECTED seq 5
+R4_BRANCH> no ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.1/32
 R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24
 R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24
 R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24

@@ -126,6 +126,8 @@ row says what that lab is to explain.
 | `ccna_auto_iac_config_drift` | desired and observed state; configuration drift |
 | `ccna_auto_ansible_inventory_basic` | Ansible inventories; `sh`; `sed -i` |
 | `ccna_auto_ai_ml_ops_interpretation` | anomaly detection against fixed rules |
+| `l2_access_vlan_wrong` | losing the first ping replies while devices learn each other’s hardware addresses |
+| `svc_edge_default_route_wrong` | `^` at the start of an `\| include` filter; `% Network not in table` from `show ip route 0.0.0.0`; `show ip cef <address>` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

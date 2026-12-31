@@ -78,6 +78,9 @@
       "commands": [
         "configure terminal",
         "same-security-traffic permit inter-interface",
+        "class-map inspection_default",
+        "match default-inspection-traffic",
+        "exit",
         "policy-map global_policy",
         "class inspection_default",
         "inspect icmp",

@@ -22,6 +22,9 @@ EDGE_R> end
 == Build the firewall side
 ASAV1> configure terminal
 ASAV1> same-security-traffic permit inter-interface
+ASAV1> class-map inspection_default
+ASAV1> match default-inspection-traffic
+ASAV1> exit
 ASAV1> policy-map global_policy
 ASAV1> class inspection_default
 ASAV1> inspect icmp

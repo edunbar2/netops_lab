@@ -1,0 +1,13 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+== See the RP R3_SOURCE uses
+R3_SOURCE> show ip pim rp mapping
+R3_SOURCE> show running-config | include rp-address
+R2_RECEIVER> show ip pim rp mapping
+== Point R3_SOURCE at the right RP
+R3_SOURCE> configure terminal
+R3_SOURCE> no ip pim rp-address 10.120.99.99
+R3_SOURCE> ip pim rp-address 10.120.1.1
+R3_SOURCE> end
+wait 70
+== Prove that it's fixed
+R3_SOURCE> show ip pim rp mapping

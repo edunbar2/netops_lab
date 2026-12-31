@@ -96,6 +96,7 @@ ip arp inspection trust
 interface Gi0/2
 ip arp inspection trust
 end
+<!-- wait 10 -->
 ```
 
 ### How it works

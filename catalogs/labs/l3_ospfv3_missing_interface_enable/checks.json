@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R3",
+      "command": "show running-config interface Ethernet0/0",
+      "lacks": "ipv6 ospf 10 area 0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R3 reaches R1 over the transit link",
+      "device": "R3",
+      "command": "ping 2001:db8:60:13::1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 has an OSPFv3 neighbor R3",
+      "device": "R1",
+      "command": "show ipv6 ospf neighbor",
+      "shows": "3\\.3\\.3\\.3\\s+\\d+\\s+FULL"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R3",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "ipv6 ospf 10 area 0",
+        "end"
+      ]
+    }
+  ]
+}

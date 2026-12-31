@@ -1,0 +1,15 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+ACC1> show spanning-tree vlan 10
+== Find the setting on ACC1
+ACC1> show running-config | include spanning-tree
+== Compare with the distribution switch
+DIST1> show spanning-tree vlan 10
+== Remove the low priority
+ACC1> configure terminal
+ACC1> no spanning-tree vlan 10 priority 0
+ACC1> end
+wait 30
+== Prove that it's fixed
+ACC1> show spanning-tree vlan 10
+DIST1> show spanning-tree vlan 10

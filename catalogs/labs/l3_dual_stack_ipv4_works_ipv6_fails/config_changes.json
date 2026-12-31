@@ -5,6 +5,15 @@
       "action": "set",
       "path": "vars.interfaces.2.ipv6",
       "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ipv6 enable",
+        "ipv6 ospf 10 area 0"
+      ]
     }
   ]
 }

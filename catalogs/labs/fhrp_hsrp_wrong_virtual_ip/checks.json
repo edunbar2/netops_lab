@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST2",
+      "command": "show standby brief",
+      "shows": "10\\.10\\.10\\.254"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 uses the shared virtual IP for group 10",
+      "device": "DIST1",
+      "command": "show standby brief",
+      "shows": "10\\.10\\.10\\.1 ",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches its default gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "DIST2 uses the shared virtual IP for group 10",
+      "device": "DIST2",
+      "command": "show standby brief",
+      "shows": "10\\.10\\.10\\.1 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "no standby 10 ip 10.10.10.254",
+        "standby 10 ip 10.10.10.1",
+        "end"
+      ]
+    }
+  ]
+}

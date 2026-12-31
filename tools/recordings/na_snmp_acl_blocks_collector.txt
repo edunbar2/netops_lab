@@ -1,0 +1,15 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: a poll from the collector can only be seen on the collector host, which a router check cannot show.
+== See the ACL that guards SNMP
+R1> show access-lists 70
+R1> show snmp community
+== Check reachability to R1 from the collector side
+COLLECTOR> ping -c 4 10.70.1.1
+== Permit the collector subnet
+R1> configure terminal
+R1> no access-list 70 permit 10.70.200.0 0.0.0.255
+R1> access-list 70 permit 10.70.100.0 0.0.0.255
+R1> end
+wait 70
+== Prove that it's fixed
+R1> show access-lists 70

@@ -1,0 +1,22 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: the IP SLA and track reply depends on how IOS handles the re-entered IP SLA entry. Only a server run can confirm that.
+== See the track is down
+R1> show track 10
+R1> show ip sla configuration 10
+== Check the route that depends on it
+R1> show ip route 10.70.30.0
+== Probe the right target from R1
+R1> ping 10.70.30.100 source Ethernet0/1
+== Fix the IP SLA target
+R1> configure terminal
+R1> no ip sla 10
+R1> ip sla 10
+R1> icmp-echo 10.70.30.100 source-interface Ethernet0/1
+R1> frequency 10
+R1> exit
+R1> ip sla schedule 10 life forever start-time now
+R1> end
+wait 70
+== Prove that it's fixed
+R1> show track 10
+R1> show ip sla configuration 10

@@ -1,0 +1,16 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: how IOS treats a default route that tracks an object which does not exist is not verified, so no check can be trusted until a server run confirms it.
+== See the static default route and its track
+COMPA_EDGE1> show running-config | include track
+COMPA_EDGE1> show ip route 0.0.0.0
+COMPA_EDGE1> show track 1
+COMPA_EDGE1> show track 2
+== Fix the tracked object on the default route
+COMPA_EDGE1> configure terminal
+COMPA_EDGE1> no ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2
+COMPA_EDGE1> ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 1
+COMPA_EDGE1> end
+wait 70
+== Prove that it's fixed
+COMPA_EDGE1> show running-config | include track
+COMPA_EDGE1> show track 1

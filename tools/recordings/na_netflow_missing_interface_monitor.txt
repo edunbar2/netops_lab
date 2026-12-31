@@ -1,0 +1,13 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: the flow cache fills only with user traffic, which a test could not make reliable.
+== See the flow monitor and the interface
+R1> show flow monitor IPV4-MON cache
+R1> show running-config interface Ethernet0/2
+== Apply the monitor to the collector-facing interface
+R1> configure terminal
+R1> interface Ethernet0/2
+R1> ip flow monitor IPV4-MON input
+R1> end
+wait 70
+== Prove that it's fixed
+R1> show flow monitor IPV4-MON cache

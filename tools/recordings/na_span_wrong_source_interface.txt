@@ -1,0 +1,15 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: the analyzer only receives a copy on its own host, which a router or switch check cannot show.
+== See the SPAN session on SW1
+SW1> show monitor session all
+SW1> show running-config | section monitor session
+== Compare with the port that carries R1's traffic
+SW1> show interfaces trunk
+== Point the source back at SW1 Ethernet0/0
+SW1> configure terminal
+SW1> no monitor session 1 source interface Ethernet0/1
+SW1> monitor session 1 source interface Ethernet0/0
+SW1> end
+wait 70
+== Prove that it's fixed
+SW1> show monitor session all

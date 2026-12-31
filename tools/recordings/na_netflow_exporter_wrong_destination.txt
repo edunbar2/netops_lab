@@ -1,0 +1,16 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: an export only reaches the collector host, which a router check cannot show.
+== See the exporter on R1
+R1> show flow exporter
+R1> show running-config | section flow exporter
+== Find the collector address the lab uses
+R1> show logging
+== Set the exporter destination
+R1> configure terminal
+R1> flow exporter COLLECTOR
+R1> no destination 10.70.100.250
+R1> destination 10.70.100.50
+R1> end
+wait 70
+== Prove that it's fixed
+R1> show flow exporter

@@ -54,6 +54,8 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
     section = GLOBAL
     for raw in commands:
         line = " ".join(raw.split())
+        # The ASA stores 'any' as 'any4', and a command typed with either word means the same.
+        line = re.sub(r"\bany4\b", "any", line)
         if line == "configure terminal":
             configuring, section = True, GLOBAL
         elif line == "end":

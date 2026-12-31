@@ -140,6 +140,16 @@ row says what that lab is to explain.
 | `svc_nat_inside_outside_reversed` | `CEF Translated packets` in `show ip nat statistics` |
 | `svc_static_nat_wrong_inside_local` | `ip nat inside source static` and the `---` static row in `show ip nat translations` |
 | `virt_gre_tunnel_destination_wrong` | `tunnel source` and `tunnel destination` on a tunnel interface; why GRE can show `up`/`up` while broken; `FULL/  -` on a point-to-point link |
+| `svc_hsrp_track_wrong_interface` | HSRP, briefly; `show standby brief` and its columns; `show track 10`; `show interfaces description`; `track ... interface ... line-protocol` and `no track` |
+| `svc_hsrp_decrement_too_low` | `show standby <interface>`; track decrement values and priority math; `standby ... track ... decrement` |
+| `l3_dual_stack_ipv4_works_ipv6_fails` | `show ipv6 route ospf`; `show ipv6 route <prefix>`; `ipv6 enable` vs a global `ipv6 address`; `% No valid route for destination` in `ping ipv6` |
+| `l3_ipv6_unicast_routing_missing` | `ipv6 unicast-routing`; `show ipv6 ospf neighbor`; `ipv6 router ospf` and `ipv6 ospf ... area`; IOS keeping no OSPFv3 settings while IPv6 routing is off; `ping` recognizing an IPv6 address without `ipv6` |
+| `l3_ospfv3_missing_interface_enable` | the `Interface ID` column in `show ipv6 ospf neighbor`; enabling OSPFv3 per interface |
+| `l3_ospfv3_area_mismatch` | `%OSPFv3-4-AREA_MISMATCH` and reading mismatched area IDs; changing an interface’s OSPFv3 area |
+| `l3_ospf_cost_suboptimal` | OSPF interface cost and route metric; `Cost` in `show ip ospf interface brief` and `show ip ospf interface`; `no ip ospf cost` |
+| `na_syslog_wrong_host` | `Logging Source-Interface` and the per-host counter resetting when `logging host` changes; `ip addr` |
+| `na_syslog_trap_level_wrong` | `link down` vs `link up` under `Logging to` in `show logging`; `emergencies` (level `0`) blocking operational logs |
+| `virt_gre_recursive_routing` | GRE tunnels and `show interfaces Tunnel0`; recursive routing and `%TUN-5-RECURDOWN`; `% Subnet not in table` from `show ip route <address>` when only a default route covers it |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

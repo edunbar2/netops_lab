@@ -8,8 +8,8 @@
     },
     {
       "device": "CORE1",
-      "command": "show running-config | include access-list 10",
-      "shows": "access-list 10 deny 10\\.10\\.10\\.0 0\\.0\\.0\\.255"
+      "command": "show access-lists 10",
+      "shows": "10 deny\\s+10\\.10\\.10\\.0, wildcard bits 0\\.0\\.0\\.255"
     }
   ],
   "checks": [

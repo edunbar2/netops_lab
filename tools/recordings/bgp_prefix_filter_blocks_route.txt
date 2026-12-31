@@ -9,7 +9,8 @@ ISP1> configure terminal
 ISP1> router bgp 65000
 ISP1> no neighbor 198.51.100.10 route-map FILTER_BR2 out
 ISP1> exit
-ISP1> no route-map FILTER_BR2
+ISP1> no route-map FILTER_BR2 deny 10
+ISP1> no route-map FILTER_BR2 permit 20
 ISP1> no ip prefix-list DENY_BR2
 ISP1> end
 ISP1> clear ip bgp 198.51.100.10 out

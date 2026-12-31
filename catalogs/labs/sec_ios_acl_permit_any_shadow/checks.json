@@ -21,6 +21,12 @@
       "command": "show ip access-lists USER_EGRESS",
       "shows": "permit tcp 10\\.150\\.10\\.0",
       "lacks": "permit ip any any"
+    },
+    {
+      "title": "The user egress list still allows ping from the user LAN",
+      "device": "EDGE_R",
+      "command": "show ip access-lists USER_EGRESS",
+      "shows": "permit icmp 10\\.150\\.10\\.0"
     }
   ],
   "solution": [

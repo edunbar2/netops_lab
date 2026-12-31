@@ -69,3 +69,5 @@ DIST1> end
 == Prove that it's fixed
 DIST1> show policy-map interface Ethernet0/0
 DIST1> show policy-map interface Ethernet0/1.10
+DIST1> show policy-map interface Ethernet0/1.20
+DIST1> show policy-map interface Ethernet0/1.30

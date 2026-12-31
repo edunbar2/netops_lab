@@ -20,13 +20,19 @@
       "title": "The edge router has an established eBGP session with the ISP",
       "device": "R2_EDGE",
       "command": "show ip bgp summary",
-      "shows": "203\\.0\\.113\\.1\\s+4\\s+65000"
+      "shows": "^203\\.0\\.113\\.1\\s+4\\s+65000(\\s+\\S+){6}\\s+\\d+\\s*$"
     },
     {
       "title": "The edge router learns the ISP's network over BGP",
       "device": "R2_EDGE",
       "command": "show ip route bgp",
       "shows": "^B +198\\.51\\.100\\.0/24 "
+    },
+    {
+      "title": "The ISP learns an enterprise prefix over BGP",
+      "device": "ISP",
+      "command": "show ip route bgp",
+      "shows": "^B +10\\.140\\."
     }
   ],
   "solution": [

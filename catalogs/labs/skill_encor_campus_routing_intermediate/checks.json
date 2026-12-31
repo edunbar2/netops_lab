@@ -17,10 +17,10 @@
       "passes_at_start": true
     },
     {
-      "title": "The primary distribution router has an OSPF neighbor with WAN1",
+      "title": "The primary distribution router has a full OSPF neighbor on the WAN link",
       "device": "DIST1",
       "command": "show ip ospf neighbor",
-      "shows": "^3\\.3\\.3\\.3 .*FULL"
+      "shows": "FULL\\S*\\s.*10\\.100\\.12\\.2\\s+Ethernet0/0"
     },
     {
       "title": "The primary distribution router sends WAN traffic out its primary link",
@@ -33,6 +33,54 @@
       "device": "ACCESS1",
       "command": "show interfaces Gi0/2 switchport",
       "shows": "Operational Mode: trunk"
+    },
+    {
+      "title": "The access switch's uplink to the second distribution router is a trunk",
+      "device": "ACCESS1",
+      "command": "show interfaces Gi0/2 switchport",
+      "shows": "(?i)trunking vlans enabled: 10,20"
+    },
+    {
+      "title": "The access switch's IP phone port is a trunk with VLAN 10 native",
+      "device": "ACCESS1",
+      "command": "show interfaces Gi0/2 switchport",
+      "shows": "(?i)native vlan:\\s+10\\b"
+    },
+    {
+      "title": "The user PC port is in VLAN 10",
+      "device": "ACCESS1",
+      "command": "show vlan brief",
+      "shows": "^10\\s+\\S+\\s+active\\s+.*Gi1/0"
+    },
+    {
+      "title": "The video endpoint port is in VLAN 30",
+      "device": "ACCESS1",
+      "command": "show vlan brief",
+      "shows": "^30\\s+\\S+\\s+active\\s+.*Gi0/3"
+    },
+    {
+      "title": "The WAN link has an output QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "(?i)service-policy output:"
+    },
+    {
+      "title": "The user VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.10",
+      "shows": "(?i)service-policy input:"
+    },
+    {
+      "title": "The phone VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.20",
+      "shows": "(?i)service-policy input:"
+    },
+    {
+      "title": "The video VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.30",
+      "shows": "(?i)service-policy input:"
     }
   ],
   "solution": [

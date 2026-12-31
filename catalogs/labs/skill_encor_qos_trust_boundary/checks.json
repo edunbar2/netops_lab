@@ -27,6 +27,18 @@
       "device": "DIST1",
       "command": "show policy-map interface Ethernet0/0",
       "shows": "(?i)service-policy output: WAN-EDGE-OUT"
+    },
+    {
+      "title": "The phone VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.20",
+      "shows": "(?i)service-policy input:"
+    },
+    {
+      "title": "The video VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.30",
+      "shows": "(?i)service-policy input:"
     }
   ],
   "solution": [

@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show flow interface",
+      "lacks": "IPV4-MON"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the collector",
+      "device": "R1",
+      "command": "ping 10.70.100.50",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The flow monitor is applied to Ethernet0/2",
+      "device": "R1",
+      "command": "show flow interface",
+      "shows": "IPV4-MON"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/2",
+        "ip flow monitor IPV4-MON input",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

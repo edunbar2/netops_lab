@@ -1,0 +1,15 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+# No checks.json: the VOICE class's queue is shown only by policy output, and voice traffic would be needed to prove it works.
+== See the WAN policy on DIST1
+DIST1> show policy-map WAN-EDGE-OUT
+DIST1> show running-config | section class-map
+== Give the VOICE class priority queueing
+DIST1> configure terminal
+DIST1> policy-map WAN-EDGE-OUT
+DIST1> class VOICE
+DIST1> no bandwidth percent 20
+DIST1> priority percent 20
+DIST1> end
+wait 70
+== Prove that it's fixed
+DIST1> show policy-map WAN-EDGE-OUT

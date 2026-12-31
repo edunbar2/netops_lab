@@ -36,7 +36,7 @@
   ],
   "hints": [
     "Voice reaches the right class, so the sorting works. Look at what the policy on DIST1 then does with that class.",
-    "On DIST1, run “show policy-map WAN-EDGE-OUT” and compare the line under class VOICE with the lines under the other classes. Does voice get anything that they don’t?",
+    "On DIST1, run “show policy-map” on the WAN output policy and compare the VOICE line with the lines of the other classes. Does voice get anything that they don’t?",
     "A guaranteed share of bandwidth doesn’t mean that a packet is sent first. Voice needs a queue that is always emptied before the others, because a late voice packet is useless."
   ],
   "expected_results": [

@@ -1,0 +1,65 @@
+na_ipsla_track_wrong_object
+Recorded 2026-12-31 from commit 2590f12
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_na_ipsla_track_wrong_object_f7ba8d7e
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the static default route and its track
+======================================================================
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#show running-config | include track
+track 1 ip sla 1 reachability
+ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2
+COMPA_EDGE1#show ip route 0.0.0.0
+% Network not in table
+COMPA_EDGE1#show track 1
+Track 1
+  IP SLA 1 reachability
+  Reachability is Up
+    2 changes, last change 00:01:03
+  Latest operation return code: OK
+  Latest RTT (millisecs) 2
+COMPA_EDGE1#show track 2
+
+======================================================================
+Fix the tracked object on the default route
+======================================================================
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+COMPA_EDGE1(config)#no ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2
+COMPA_EDGE1(config)#ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 1
+COMPA_EDGE1(config)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- COMPA_EDGE1 console -----
+[appeared by itself]
+*Dec 31 15:05:31.298: %SYS-5-CONFIG_I: Configured from console by console
+COMPA_EDGE1#
+[end of what appeared by itself]
+COMPA_EDGE1#show running-config | include track
+track 1 ip sla 1 reachability
+ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 1
+COMPA_EDGE1#show track 1
+Track 1
+  IP SLA 1 reachability
+  Reachability is Up
+    2 changes, last change 00:02:20
+  Latest operation return code: OK
+  Latest RTT (millisecs) 2
+  Tracked by:
+    Static IP Routing 0
+COMPA_EDGE1#show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "static", distance 1, metric 0, candidate default path
+  Routing Descriptor Blocks:
+  * 198.51.100.5
+      Route metric is 0, traffic share count is 1

@@ -1,0 +1,40 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show policy-map WAN-EDGE-OUT",
+      "shows": "(?is)class VOICE.*?bandwidth(\\s+percent\\s+|\\s+)20(\\s*\\(%\\))?"
+    }
+  ],
+  "checks": [
+    {
+      "title": "VOICE class is in the WAN policy",
+      "device": "DIST1",
+      "command": "show policy-map WAN-EDGE-OUT",
+      "shows": "VOICE",
+      "passes_at_start": true
+    },
+    {
+      "title": "VOICE class has priority queueing",
+      "device": "DIST1",
+      "command": "show policy-map WAN-EDGE-OUT",
+      "shows": "(?is)class VOICE.*?priority:?\\s+(\\(%\\)\\s*)?(percent\\s+)?20"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "policy-map WAN-EDGE-OUT",
+        "class VOICE",
+        "no bandwidth percent 20",
+        "priority percent 20",
+        "exit",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

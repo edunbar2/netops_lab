@@ -9,10 +9,10 @@
   ],
   "checks": [
     {
-      "title": "USER_PC reaches its gateway",
-      "device": "USER_PC",
-      "command": "ping -c 4 10.80.10.1",
-      "shows": "[1-9]\\d* packets received",
+      "title": "CORE1 reaches SERVER1",
+      "device": "CORE1",
+      "command": "ping 10.80.20.100",
+      "shows": "Success rate is [1-9]",
       "passes_at_start": true
     },
     {

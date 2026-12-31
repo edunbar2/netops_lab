@@ -8,7 +8,6 @@ ISP1> configure terminal
 ISP1> control-plane
 ISP1> no service-policy input PM-COPP
 ISP1> exit
-ISP1> no control-plane
 ISP1> no policy-map PM-COPP
 ISP1> no class-map match-any CM-BGP
 ISP1> no ip access-list extended COPP-BLOCK-BGP

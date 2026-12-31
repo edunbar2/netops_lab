@@ -30,7 +30,6 @@
         "control-plane",
         "no service-policy input PM-COPP",
         "exit",
-        "no control-plane",
         "no policy-map PM-COPP",
         "no class-map match-any CM-BGP",
         "no ip access-list extended COPP-BLOCK-BGP",

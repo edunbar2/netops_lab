@@ -57,7 +57,6 @@
         "no access-class 10 in",
         "exit",
         "no access-list 10",
-        "no crypto key generate rsa",
         "end"
       ]
     }

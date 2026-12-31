@@ -16,4 +16,5 @@ VRF_RTR> end
 wait 60
 == Prove that it's fixed
 VRF_RTR> show ip vrf
+VRF_RTR> show running-config | section ip vrf
 SERVER_PC> ping -c 4 10.30.30.101

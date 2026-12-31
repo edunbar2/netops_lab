@@ -13,3 +13,4 @@ wait 40
 INSIDE_PC> ping -c 4 198.51.100.100
 INSIDE_PC2> ping -c 4 198.51.100.100
 EDGE> show ip nat translations
+EDGE> show running-config | include ip nat

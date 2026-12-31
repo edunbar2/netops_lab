@@ -4,7 +4,7 @@
     {
       "device": "DIST1",
       "command": "show policy-map WAN-EDGE-OUT",
-      "shows": "bandwidth percent 20"
+      "shows": "(?is)class VOICE.*?bandwidth percent 20"
     }
   ],
   "checks": [
@@ -19,7 +19,7 @@
       "title": "VOICE class has priority queueing",
       "device": "DIST1",
       "command": "show policy-map WAN-EDGE-OUT",
-      "shows": "Priority"
+      "shows": "(?is)class VOICE.*?priority:?\\s+(\\(%\\)\\s*)?(percent\\s+)?20"
     }
   ],
   "solution": [

@@ -4,7 +4,7 @@
     {
       "device": "SW1",
       "command": "show monitor session 1",
-      "shows": "Ethernet0/1"
+      "shows": "Both\\s*:\\s*(Et|Ethernet)0/1\\b"
     }
   ],
   "checks": [
@@ -19,7 +19,7 @@
       "title": "SW1 copies R1's port into the local monitor session",
       "device": "SW1",
       "command": "show monitor session 1",
-      "shows": "Ethernet0/0"
+      "shows": "Both\\s*:\\s*(Et|Ethernet)0/0\\b"
     }
   ],
   "solution": [

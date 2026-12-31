@@ -39,7 +39,7 @@
   ],
   "hints": [
     "Measure first: run “cat /sys/class/net/eth0/statistics/rx_bytes” on RSPAN_ANALYZER, then “ping 10.70.100.60 size 1000 repeat 100” on R1, then look again. The copies travel in VLAN 999.",
-    "Run “show vlan brief” on SW1 and on SW2. Then check with “show interfaces trunk” that VLAN 999 is allowed between them.",
+    "Run “show vlan id 999” on SW1 and on SW2. Then check with “show interfaces trunk” that VLAN 999 is allowed between them.",
     "A normal VLAN and a remote SPAN VLAN aren’t the same. The second kind carries copies only and has to be marked as such, on every switch that the copies pass through."
   ],
   "expected_results": [

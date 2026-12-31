@@ -4,7 +4,7 @@
     {
       "device": "R1",
       "command": "show flow exporter",
-      "shows": "Destination IP address: 10\\.70\\.100\\.250"
+      "shows": "Destination IP address:\\s+10\\.70\\.100\\.250"
     }
   ],
   "checks": [
@@ -19,7 +19,7 @@
       "title": "The exporter sends to the collector",
       "device": "R1",
       "command": "show flow exporter",
-      "shows": "Destination IP address: 10\\.70\\.100\\.50"
+      "shows": "Destination IP address:\\s+10\\.70\\.100\\.50"
     }
   ],
   "solution": [

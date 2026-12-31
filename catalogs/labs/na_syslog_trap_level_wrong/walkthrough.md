@@ -55,6 +55,7 @@ On R1:
 configure terminal
 logging trap informational
 end
+<!-- wait 10 -->
 ```
 
 ### What you should see

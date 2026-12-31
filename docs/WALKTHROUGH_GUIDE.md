@@ -168,6 +168,7 @@ row says what that lab is to explain.
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
+| `sec_asav_nat_missing` | reaching an ASAv command line over `telnet` from a neighboring router; `packet-tracer input inside icmp` (reading phases, `Subtype: per-session` with empty `Config:`/`Additional Information:`, and `Action: allow`); `show nat` (empty output when unconfigured); `show running-config object` (normal subnet mask); `object network` and `nat (inside,outside) dynamic interface` (Object NAT / Auto NAT); `show xlate` (`ICMP PAT`, flags `r` and `i`, 30-second ICMP timeout) |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

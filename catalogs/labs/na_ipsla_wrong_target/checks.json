@@ -1,0 +1,40 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show ip sla configuration 10",
+      "shows": "10\\.70\\.30\\.250"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the probe target",
+      "device": "R1",
+      "command": "ping 10.70.30.100 source Ethernet0/1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "Track 10 reports the IP SLA as reachable",
+      "device": "R1",
+      "command": "show track 10",
+      "shows": "Reachability is Up"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "no ip sla 10",
+        "ip sla 10",
+        "icmp-echo 10.70.30.100 source-interface Ethernet0/1",
+        "frequency 10",
+        "exit",
+        "ip sla schedule 10 life forever start-time now",
+        "end"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+na_span_wrong_source_interface
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_na_span_wrong_source_interface_44b879f1
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
+
+======================================================================
+See the SPAN session on SW1
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces description
+Interface                      Status         Protocol Description
+Et0/0                          up             up       to R1 collector VLAN
+Et0/1                          up             up       to COLLECTOR
+Et0/2                          up             up       RSPAN trunk to SW2
+Et0/3                          up             down     local monitor port
+Et1/0                          up             up       to NTP_SERVER
+Et1/1                          up             up       
+Et1/2                          up             up       
+Et1/3                          up             up       
+Et2/0                          up             up       
+Et2/1                          up             up       
+Et2/2                          up             up       
+Et2/3                          up             up       
+Et3/0                          up             up       
+Et3/1                          up             up       
+Et3/2                          up             up       
+Et3/3                          up             up       
+Et4/0                          up             up       
+Et4/1                          up             up       
+Et4/2                          up             up       
+Et4/3                          up             up       
+Et5/0                          up             up       
+Et5/1                          up             up       
+Et5/2                          up             up       
+Et5/3                          up             up       
+Et6/0                          up             up       
+Et6/1                          up             up       
+Et6/2                          up             up       
+Et6/3                          up             up       
+Et7/0                          up             up       
+Et7/1                          up             up       
+Et7/2                          up             up       
+Et7/3                          up             up       
+Vl1                            admin down     down     
+SW1#show monitor session all
+Session 1
+---------
+Type                     : Local Session
+Source Ports             : 
+    Both                 : Et0/1
+Destination Ports        : Et0/3
+    Encapsulation        : Native
+
+
+Session 2
+---------
+Type                     : Remote Source Session
+Source Ports             : 
+    Both                 : Et1/0
+Dest RSPAN VLAN          : 999
+
+
+----- LOCAL_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+6280
+
+----- R1 console -----
+R1#ping 10.70.100.60 size 1000 repeat 100
+Type escape sequence to abort.
+Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
+
+----- LOCAL_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+6606
+
+----- SW1 console -----
+SW1#show running-config | section monitor session
+monitor session 1 source interface Et0/1
+monitor session 1 destination interface Et0/3
+monitor session 2 source interface Et1/0
+monitor session 2 destination remote vlan 999 
+
+======================================================================
+Compare with the port that carries R1's traffic
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/2          on               802.1q         trunking      1
+
+Port           Vlans allowed on trunk
+Et0/2          100,200,999
+
+Port           Vlans allowed and active in management domain
+Et0/2          100,200,999
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/2          100,200,999
+
+======================================================================
+Point the source back at SW1 Ethernet0/0
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#no monitor session 1 source interface Ethernet0/1
+SW1(config)#monitor session 1 source interface Ethernet0/0
+SW1(config)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- SW1 console -----
+[appeared by itself]
+*Dec 31 14:58:24.997: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
+SW1#show monitor session all
+Session 1
+---------
+Type                     : Local Session
+Source Ports             : 
+    Both                 : Et0/0
+Destination Ports        : Et0/3
+    Encapsulation        : Native
+
+
+Session 2
+---------
+Type                     : Remote Source Session
+Source Ports             : 
+    Both                 : Et1/0
+Dest RSPAN VLAN          : 999
+
+
+----- LOCAL_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+9460
+
+----- R1 console -----
+R1#ping 10.70.100.60 size 1000 repeat 100
+Type escape sequence to abort.
+Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
+
+----- LOCAL_ANALYZER console -----
+/ # cat /sys/class/net/eth0/statistics/rx_bytes
+212260

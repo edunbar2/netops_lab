@@ -1,0 +1,67 @@
+qos_priority_queue_missing
+Recorded 2026-12-31 from commit 7f5b0ba
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_qos_priority_queue_missing_58276d14
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See the WAN policy on DIST1
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map WAN-EDGE-OUT
+  Policy Map WAN-EDGE-OUT
+    Class VOICE
+      bandwidth 20 (%)
+    Class VIDEO
+      bandwidth 25 (%)
+    Class CRITICAL-DATA
+      bandwidth 20 (%)
+    Class class-default
+      fair-queue
+DIST1#show running-config | section class-map
+class-map match-any CRITICAL-DATA
+ match dscp af31 
+class-map match-any VIDEO
+ match dscp af41 
+class-map match-any VOICE
+ match dscp ef 
+class-map match-any MARKED-VIDEO
+ match dscp af41 
+class-map match-any MARKED-VOICE
+ match dscp ef 
+
+======================================================================
+Give the VOICE class priority queueing
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#policy-map WAN-EDGE-OUT
+DIST1(config-pmap)#class VOICE
+DIST1(config-pmap-c)#no bandwidth percent 20
+DIST1(config-pmap-c)#priority percent 20
+DIST1(config-pmap-c)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 15:00:49.212: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show policy-map WAN-EDGE-OUT
+  Policy Map WAN-EDGE-OUT
+    Class VOICE
+      priority 20 (%)
+    Class VIDEO
+      bandwidth 25 (%)
+    Class CRITICAL-DATA
+      bandwidth 20 (%)
+    Class class-default
+      fair-queue

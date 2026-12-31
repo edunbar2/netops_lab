@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "SW2",
+      "command": "show vlan remote-span",
+      "lacks": "999"
+    }
+  ],
+  "checks": [
+    {
+      "title": "VLAN 999 exists on SW2",
+      "device": "SW2",
+      "command": "show vlan brief",
+      "shows": "999",
+      "passes_at_start": true
+    },
+    {
+      "title": "VLAN 999 is a remote-span VLAN on SW2",
+      "device": "SW2",
+      "command": "show vlan remote-span",
+      "shows": "999"
+    }
+  ],
+  "solution": [
+    {
+      "device": "SW2",
+      "commands": [
+        "configure terminal",
+        "vlan 999",
+        "remote-span",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

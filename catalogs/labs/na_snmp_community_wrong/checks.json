@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show snmp community",
+      "lacks": "LABRO"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the collector",
+      "device": "R1",
+      "command": "ping 10.70.100.50",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 has the expected read-only community",
+      "device": "R1",
+      "command": "show snmp community",
+      "shows": "LABRO"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "no snmp-server community WRONGRO RO 70",
+        "snmp-server community LABRO RO 70",
+        "end"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ from support.simulated_devices import CiscoDevice, SimulatedConsole, SimulatedLa
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.walkthrough_file import parse_walkthrough
 from netops_labs.consoles import commands as console_commands
+from netops_labs.consoles import session as console_session
 from netops_labs.consoles.asa import ASA_LOGIN_FIELDS, management_login, management_login_steps
 from netops_labs.consoles.commands import LabConsoles, NoAnswer
 from netops_labs.consoles.telnet import TelnetPushError
@@ -112,7 +113,7 @@ The clock is shown.
 
         with (
             patch.object(replay._Session, "enter", new=enter),
-            patch.object(replay.asyncio, "sleep", new=wait),
+            patch.object(console_session.asyncio, "sleep", new=wait),
             patch.object(replay, "run_on_console", wraps=replay.run_on_console) as run,
         ):
             self.assertEqual(list(replay.walkthrough_commands(marked)), typed)
@@ -272,10 +273,10 @@ The clock is shown.
         reader = MagicMock()
         reader.at_eof.return_value = False
         output = "show clock\r\n12:00:00\r\nR1#"
-        console = replay._Console(reader, MagicMock(), "ios")
+        console = console_session._Console(reader, MagicMock(), "ios")
         with (
-            patch.object(replay, "read_some", AsyncMock(side_effect=["\r\nR1#", "", output, ""])),
-            patch.object(replay, "write_line", AsyncMock()),
+            patch.object(console_session, "read_some", AsyncMock(side_effect=["\r\nR1#", "", output, ""])),
+            patch.object(console_session, "write_line", AsyncMock()),
         ):
             self.assertEqual(asyncio.run(console.enter("R1", "show clock")), "R1#show clock\n12:00:00")
 
@@ -288,30 +289,30 @@ The clock is shown.
         )
         reader = MagicMock()
         reader.at_eof.side_effect = [False, True]
-        console = replay._Console(reader, MagicMock(), "ios")
+        console = console_session._Console(reader, MagicMock(), "ios")
         partial = f"\r\n{prompt}\r\nn\r\n{logs}{command[1:]}\r\n"
         read = AsyncMock(side_effect=[partial, "", prompt, ""])
-        with patch.object(replay, "read_some", read), patch.object(replay, "write_line", AsyncMock()) as write:
+        with patch.object(console_session, "read_some", read), patch.object(console_session, "write_line", AsyncMock()) as write:
             self.assertEqual(asyncio.run(console.cisco(command, require_echo=True)), partial + prompt)
             write.assert_awaited_once_with(console.writer, command, 0.3)
 
     def test_ios_stale_prompt_after_syslog_without_echo_still_times_out(self):
         reader = MagicMock()
         reader.at_eof.return_value = True
-        console = replay._Console(reader, MagicMock(), "ios")
+        console = console_session._Console(reader, MagicMock(), "ios")
         output = "\r\n*Dec 30 14:26:55.118: %OSPF-5-ADJCHG: Vlan20 detachedo passive-interface Gi0/1\r\nDIST1#"
         with (
-            patch.object(replay, "read_some", AsyncMock(side_effect=[output, ""])),
-            patch.object(replay, "write_line", AsyncMock()),
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+            patch.object(console_session, "write_line", AsyncMock()),
         ):
             with self.assertRaisesRegex(TelnetPushError, "the console did not return a prompt"):
                 asyncio.run(console.cisco("no passive-interface Gi0/1", require_echo=True))
 
     def test_linux_keeps_a_kernel_message_following_the_prompt(self):
-        console = replay._Console(None, None, "linux")
+        console = console_session._Console(None, None, "linux")
         console.prompt = console.shell_prompt = "/ #"
         reply = "echo hello\r\nhello\r\n/ # [ 1.2] link up"
-        with patch.object(replay, "run_shell_line", AsyncMock(return_value=reply)):
+        with patch.object(console_session, "run_shell_line", AsyncMock(return_value=reply)):
             result = asyncio.run(console.enter("PC1", "echo hello"))
         self.assertIn("[ 1.2] link up", result)
         self.assertEqual(console.prompt, "/ #")
@@ -396,7 +397,7 @@ The clock is shown.
                 self.assertNotIsInstance(caught.exception, trial.LabNotTested)
                 self.assertIn("control characters", str(caught.exception))
                 self.assertFalse(self.recording.exists())
-        console = replay._Console(None, None, "ios")
+        console = console_session._Console(None, None, "ios")
         with self.assertRaises(replay.ReplayRejected):
             asyncio.run(console.enter("R1", "show clock\rreload"))
         with self.assertRaises(replay.ReplayRejected):
@@ -404,8 +405,8 @@ The clock is shown.
 
     def test_console_on_another_host_is_refused(self):
         session = replay_session(console_host="10.20.30.40")
-        with patch.object(replay.telnetlib3, "open_connection", AsyncMock()) as opened:
-            with self.assertRaises(replay._UnsupportedCommand) as caught:
+        with patch.object(console_session.telnetlib3, "open_connection", AsyncMock()) as opened:
+            with self.assertRaises(console_session._UnsupportedCommand) as caught:
                 asyncio.run(session._device("R1"))
         opened.assert_not_awaited()
         self.assertIn("10.20.30.40", str(caught.exception))
@@ -414,8 +415,8 @@ The clock is shown.
         for port in (0, 70000, None, "not-a-port"):
             with self.subTest(port=port):
                 session = replay_session(port=port)
-                with patch.object(replay.telnetlib3, "open_connection", AsyncMock()) as opened:
-                    with self.assertRaises(replay._UnsupportedCommand):
+                with patch.object(console_session.telnetlib3, "open_connection", AsyncMock()) as opened:
+                    with self.assertRaises(console_session._UnsupportedCommand):
                         asyncio.run(session._device("R1"))
                 opened.assert_not_awaited()
 
@@ -426,8 +427,8 @@ The clock is shown.
         ])
         session = replay_session()
         with (
-            patch.object(replay.telnetlib3, "open_connection", AsyncMock(return_value=(stream, stream))) as opened,
-            patch.object(replay, "prepare_console", AsyncMock(return_value="R1#")),
+            patch.object(console_session.telnetlib3, "open_connection", AsyncMock(return_value=(stream, stream))) as opened,
+            patch.object(console_session, "prepare_console", AsyncMock(return_value="R1#")),
         ):
             console = asyncio.run(session._device("R1"))
         self.assertEqual(opened.await_args.kwargs["host"], "127.0.0.1")
@@ -442,7 +443,7 @@ The clock is shown.
             "http://127.0.0.1",
             "alpine",
         )
-        with patch.object(replay.telnetlib3, "open_connection", AsyncMock()) as opened:
+        with patch.object(console_session.telnetlib3, "open_connection", AsyncMock()) as opened:
             with self.assertRaises(trial.TrialFailed) as caught:
                 trial.apply_walkthrough(consoles, LAB, [step("show ip interface brief")], self.folder)
         opened.assert_not_awaited()
@@ -515,8 +516,8 @@ class AsaReplayLoginTests(unittest.TestCase):
 
     def replay_asa(self, stream, *commands):
         with (
-            patch.object(replay.telnetlib3, "open_connection", AsyncMock(return_value=(stream, stream))),
-            patch.object(replay, "prepare_console", AsyncMock()),
+            patch.object(console_session.telnetlib3, "open_connection", AsyncMock(return_value=(stream, stream))),
+            patch.object(console_session, "prepare_console", AsyncMock()),
         ):
             return replay.replay_walkthrough(self.consoles, LAB, [step(*commands, device="ASAV1")], self.folder)
 
@@ -641,8 +642,8 @@ class AsaReplayLoginTests(unittest.TestCase):
         )
         session = replay._Session(consoles)
         with (
-            patch.object(replay.telnetlib3, "open_connection", AsyncMock(return_value=(stream, stream))) as opened,
-            patch.object(replay, "prepare_console", AsyncMock(return_value="R1#")),
+            patch.object(console_session.telnetlib3, "open_connection", AsyncMock(return_value=(stream, stream))) as opened,
+            patch.object(console_session, "prepare_console", AsyncMock(return_value="R1#")),
         ):
             console = asyncio.run(session._device("ASAV1"))
         self.assertEqual(opened.await_args.kwargs["port"], 5000)
@@ -656,7 +657,7 @@ class AsaReplayLoginTests(unittest.TestCase):
             ("enable", "ASAV1>enable\r\nPassword: "),
             ("admin", "\r\nASAV1# "),
         ])
-        console = replay._Console(stream, stream, "asa")
+        console = console_session._Console(stream, stream, "asa")
         console.prompt = "ASAV1>"
         self.assertEqual(asyncio.run(console.enter("ASAV1", "enable")), "ASAV1>enable")
         self.assertEqual(console.prompt, "Password:")
@@ -666,6 +667,6 @@ class AsaReplayLoginTests(unittest.TestCase):
 
     def test_other_consoles_still_wait_past_an_asa_password_prompt(self):
         stream = _ScriptedStream([("enable", "R1#enable\r\nPassword: ")])
-        console = replay._Console(stream, stream, "ios")
+        console = console_session._Console(stream, stream, "ios")
         with self.assertRaises(TelnetPushError):
             asyncio.run(console.cisco("enable", seconds=1))

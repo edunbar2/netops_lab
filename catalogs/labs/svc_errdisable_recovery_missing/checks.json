@@ -3,9 +3,9 @@
   "fault": [
     {
       "device": "ACCESS1",
-      "command": "show running-config | include errdisable",
-      "shows": "errdisable recovery interval 300",
-      "lacks": "errdisable recovery cause"
+      "command": "show errdisable recovery",
+      "shows": "(?i)^Timer interval:\\s*300 seconds",
+      "lacks": "(?i)^psecure-violation\\s+Enabled\\b"
     }
   ],
   "checks": [
@@ -27,7 +27,7 @@
       "title": "ACCESS1 waits 300 seconds before it turns a port back on",
       "device": "ACCESS1",
       "command": "show errdisable recovery",
-      "shows": "(?i)recovery interval\\s*:?\\s*300",
+      "shows": "(?i)^Timer interval:\\s*300 seconds",
       "passes_at_start": true
     },
     {

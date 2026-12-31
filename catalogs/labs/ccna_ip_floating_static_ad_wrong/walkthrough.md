@@ -89,6 +89,7 @@ configure terminal
 no ip route 192.168.20.0 255.255.255.0 10.12.13.2
 ip route 192.168.20.0 255.255.255.0 10.12.13.2 10
 end
+<!-- wait 10 -->
 ```
 
 ### How it works

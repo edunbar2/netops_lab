@@ -81,6 +81,7 @@ configure terminal
 ip domain name lab.local
 crypto key generate rsa modulus 2048
 end
+<!-- wait 20 -->
 ```
 
 ### How it works

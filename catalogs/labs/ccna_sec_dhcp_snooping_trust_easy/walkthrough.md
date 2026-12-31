@@ -93,6 +93,7 @@ configure terminal
 interface Gi0/0
 ip dhcp snooping trust
 end
+<!-- wait 10 -->
 ```
 
 ### How it works

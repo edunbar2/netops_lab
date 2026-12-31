@@ -7,6 +7,7 @@ Wait about 40 seconds after the lab starts so OSPF has time to settle. Then ask 
 On PC1:
 
 ```
+<!-- wait 40 -->
 ping -c 4 192.168.30.100
 ```
 
@@ -156,6 +157,7 @@ configure terminal
 router ospf 1
 network 10.0.12.0 0.0.0.3 area 0
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

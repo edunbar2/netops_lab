@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R3_SOURCE",
+      "command": "show running-config | include rp-address",
+      "shows": "ip pim rp-address 10\\.120\\.99\\.99"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R3_SOURCE has a PIM neighbor toward R1_RP",
+      "device": "R3_SOURCE",
+      "command": "show ip pim neighbor",
+      "shows": "10\\.120\\.13\\.1",
+      "passes_at_start": true
+    },
+    {
+      "title": "R3_SOURCE uses R1_RP as the RP for 239.1.1.1",
+      "device": "R3_SOURCE",
+      "command": "show ip pim rp mapping",
+      "shows": "RP:? 10\\.120\\.1\\.1 "
+    },
+    {
+      "title": "R2_RECEIVER uses R1_RP as the RP for 239.1.1.1",
+      "device": "R2_RECEIVER",
+      "command": "show ip pim rp mapping",
+      "shows": "RP:? 10\\.120\\.1\\.1 ",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "R3_SOURCE",
+      "commands": [
+        "configure terminal",
+        "no ip pim rp-address 10.120.99.99",
+        "ip pim rp-address 10.120.1.1",
+        "end"
+      ]
+    }
+  ]
+}

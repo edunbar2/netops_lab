@@ -7,6 +7,7 @@ Ping `COLLECTOR` (`10.70.100.50`) from `APP_HOST` (`10.70.20.100`). The request 
 On APP_HOST:
 
 ```
+<!-- wait 60 -->
 ping -c 4 10.70.100.50
 ```
 
@@ -167,6 +168,7 @@ On R1:
 
 ```
 show flow monitor IPV4-MON cache
+<!-- wait 15 -->
 ```
 
 ### How it works

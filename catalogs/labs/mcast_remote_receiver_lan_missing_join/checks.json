@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_REMOTE",
+      "command": "show running-config interface Ethernet0/3",
+      "lacks": "ip igmp join-group 239.1.1.1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2_RECEIVER reaches the RP loopback",
+      "device": "R2_RECEIVER",
+      "command": "ping 10.120.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R4_REMOTE has joined 239.1.1.1 on its remote receiver LAN",
+      "device": "R4_REMOTE",
+      "command": "show ip igmp groups",
+      "shows": "239\\.1\\.1\\.1\\s+Ethernet0/3"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_REMOTE",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/3",
+        "ip igmp join-group 239.1.1.1",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

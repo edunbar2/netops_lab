@@ -1,0 +1,133 @@
+l2_stp_root_wrong
+Recorded 2026-12-31 from commit 4cfb85e
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l2_stp_root_wrong_84ed87a0
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- ACC1 console -----
+ACC1#show spanning-tree vlan 10
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    10
+             Address     aabb.cc00.0900
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    10     (priority 0 sys-id-ext 10)
+             Address     aabb.cc00.0900
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Desg FWD 100       128.1    P2p 
+Et0/2               Desg FWD 100       128.3    P2p Edge 
+Po12                Desg FWD 100       128.65   P2p 
+
+
+======================================================================
+Find the setting on ACC1
+======================================================================
+
+----- ACC1 console -----
+ACC1#show running-config | include spanning-tree
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 10 priority 0
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+
+======================================================================
+Compare with the distribution switch
+======================================================================
+
+----- DIST1 console -----
+DIST1#show spanning-tree vlan 10
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    10
+             Address     aabb.cc00.0900
+             Cost        100
+             Port        4 (Ethernet0/3)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    4106   (priority 4096 sys-id-ext 10)
+             Address     aabb.cc00.0700
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/2               Desg FWD 100       128.3    P2p 
+Et0/3               Root FWD 100       128.4    P2p 
+
+
+======================================================================
+Remove the low priority
+======================================================================
+
+----- ACC1 console -----
+ACC1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACC1(config)#no spanning-tree vlan 10 priority 0
+ACC1(config)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACC1 console -----
+[appeared by itself]
+*Dec 31 06:40:25.953: %SYS-5-CONFIG_I: Configured from console by console
+ACC1#
+[end of what appeared by itself]
+ACC1#show spanning-tree vlan 10
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    4106
+             Address     aabb.cc00.0700
+             Cost        100
+             Port        1 (Ethernet0/0)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+             Address     aabb.cc00.0900
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Root FWD 100       128.1    P2p 
+Et0/2               Desg FWD 100       128.3    P2p Edge 
+Po12                Desg FWD 100       128.65   P2p 
+
+
+----- DIST1 console -----
+DIST1#show spanning-tree vlan 10
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    4106
+             Address     aabb.cc00.0700
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    4106   (priority 4096 sys-id-ext 10)
+             Address     aabb.cc00.0700
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/2               Desg FWD 100       128.3    P2p 
+Et0/3               Desg FWD 100       128.4    P2p 
+

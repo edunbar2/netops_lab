@@ -1,0 +1,20 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; the output is not recorded here.
+# The lab itself looks weak: removing cost 500 may leave two equal paths, so this recording may show no change. No checks.json: more than one OSPF cost or topology change fixes the RPF path, so a single check would reject valid fixes.
+== See the RPF path toward the source on R2
+R2_RECEIVER> show ip rpf 10.120.30.100
+R2_RECEIVER> show running-config interface Ethernet0/0
+R2_RECEIVER> show ip route 10.120.30.0
+== Look at the path on R4
+R4_REMOTE> show ip route 10.120.30.0
+R4_REMOTE> show running-config interface Ethernet0/1
+R2_RECEIVER> show ip rpf 10.120.1.1
+== Change the OSPF cost on one path (learners may choose another fix)
+R2_RECEIVER> configure terminal
+R2_RECEIVER> interface Ethernet0/0
+R2_RECEIVER> no ip ospf cost 500
+R2_RECEIVER> end
+wait 70
+== Prove that it's fixed
+R2_RECEIVER> show ip rpf 10.120.1.1
+R2_RECEIVER> show ip rpf 10.120.30.100
+R2_RECEIVER> show ip route 10.120.30.0

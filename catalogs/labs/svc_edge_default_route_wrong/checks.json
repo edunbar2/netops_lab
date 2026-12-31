@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE",
+      "command": "show running-config | include ^ip route",
+      "shows": "ip route 0.0.0.0 0.0.0.0 203.0.113.254"
+    }
+  ],
+  "checks": [
+    {
+      "title": "INSIDE_PC reaches its gateway",
+      "device": "INSIDE_PC",
+      "command": "ping -c 4 10.50.50.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE reaches the provider",
+      "device": "EDGE",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "INSIDE_PC reaches the internet server",
+      "device": "INSIDE_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE",
+      "commands": [
+        "configure terminal",
+        "no ip route 0.0.0.0 0.0.0.0 203.0.113.254",
+        "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+        "end"
+      ]
+    }
+  ]
+}

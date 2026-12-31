@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show standby Ethernet0/1.10",
+      "shows": "decrement 5"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.130.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 drops VLAN 10 priority by at least 11 when the link fails",
+      "device": "DIST1",
+      "command": "show standby Ethernet0/1.10",
+      "shows": "decrement (1[1-9]|[2-9]\\d)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1.10",
+        "no standby 10 track 10 decrement 5",
+        "standby 10 track 10 decrement 30",
+        "end"
+      ]
+    }
+  ]
+}

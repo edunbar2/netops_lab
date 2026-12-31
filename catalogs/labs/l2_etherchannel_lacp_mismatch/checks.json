@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACC2",
+      "command": "show running-config interface Ethernet0/1",
+      "shows": "channel-group 12 mode on"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "ACC1 bundles its link to ACC2",
+      "device": "ACC1",
+      "command": "show etherchannel summary",
+      "shows": "Po12\\(SU\\)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACC2",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "no channel-group 12",
+        "channel-group 12 mode active",
+        "end"
+      ]
+    }
+  ]
+}

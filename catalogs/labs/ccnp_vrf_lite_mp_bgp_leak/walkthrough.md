@@ -131,6 +131,7 @@ address-family ipv4 vrf BLUE
 redistribute connected
 exit-address-family
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -183,6 +184,7 @@ export map BLUE-EXPORT
 exit-address-family
 exit
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -217,6 +219,7 @@ address-family ipv4
 route-target import 65010:98
 exit-address-family
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

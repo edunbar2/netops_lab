@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show running-config | section router bgp",
+      "shows": "neighbor 198.51.100.5 remote-as 65001"
+    }
+  ],
+  "checks": [
+    {
+      "title": "COMPA_EDGE1 reaches ISP1 on the link",
+      "device": "COMPA_EDGE1",
+      "command": "ping 198.51.100.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "COMPA_EDGE1 has an established BGP session with ISP1",
+      "device": "COMPA_EDGE1",
+      "command": "show ip bgp summary",
+      "shows": "198\\.51\\.100\\.5\\s+4\\s+65000\\s+(\\d+\\s+){5}\\S+\\s+\\d+$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "no neighbor 198.51.100.5 remote-as 65001",
+        "neighbor 198.51.100.5 remote-as 65000",
+        "end"
+      ]
+    }
+  ]
+}

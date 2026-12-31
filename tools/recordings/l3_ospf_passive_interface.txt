@@ -1,0 +1,17 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+CORE2> show ip ospf neighbor
+== Check which uplinks DIST2 runs OSPF on
+DIST2> show ip ospf interface brief
+== Find the OSPF settings on DIST2
+DIST2> show running-config | section router ospf
+== Compare with DIST1, which works
+DIST1> show running-config | section router ospf
+== Stop the passive setting on the CORE2 uplink
+DIST2> configure terminal
+DIST2> router ospf 10
+DIST2> no passive-interface Ethernet0/1
+DIST2> end
+wait 60
+== Prove that it's fixed
+CORE2> show ip ospf neighbor

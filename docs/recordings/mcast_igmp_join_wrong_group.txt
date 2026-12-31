@@ -1,0 +1,96 @@
+mcast_igmp_join_wrong_group
+Recorded 2026-12-31 from commit 1fa7753
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_mcast_igmp_join_wrong_group_239f2fa2
+Devices: R1_RP is iol3, R2_RECEIVER is iol3, R3_SOURCE is iol3, R4_REMOTE is iol3, RECEIVER_A is alpine, SOURCE_A is alpine, RECEIVER_B is alpine
+
+======================================================================
+See the receiver's IGMP group
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+239.1.1.99       Ethernet0/1              00:01:15  00:02:54  10.120.20.1     
+224.0.1.40       Ethernet0/0              00:01:16  00:02:43  10.120.12.1     
+R2_RECEIVER#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 144 bytes
+!
+interface Ethernet0/1
+ description receiver LAN
+ ip address 10.120.20.1 255.255.255.0
+ ip pim sparse-mode
+ ip igmp join-group 239.1.1.99
+end
+
+======================================================================
+Check the multicast table for the group the source uses
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip mroute 239.1.1.1
+Group 239.1.1.1 not found
+
+----- R4_REMOTE console -----
+R4_REMOTE#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+239.1.1.1        Ethernet0/3              00:01:20  00:02:45  10.120.40.1     
+224.0.1.40       Ethernet0/0              00:01:21  00:02:44  10.120.14.2     
+
+======================================================================
+Fix the join group
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2_RECEIVER(config)#interface Ethernet0/1
+R2_RECEIVER(config-if)#no ip igmp join-group 239.1.1.99
+R2_RECEIVER(config-if)#ip igmp join-group 239.1.1.1
+R2_RECEIVER(config-if)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2_RECEIVER console -----
+[appeared by itself]
+*Dec 31 08:31:41.851: %SYS-5-CONFIG_I: Configured from console by console
+R2_RECEIVER#
+[end of what appeared by itself]
+R2_RECEIVER#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+239.1.1.1        Ethernet0/1              00:01:12  00:02:24  10.120.20.1     
+224.0.1.40       Ethernet0/0              00:02:38  00:02:28  10.120.12.2     
+R2_RECEIVER#show ip mroute 239.1.1.1
+IP Multicast Routing Table
+Flags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, C - Connected,
+       L - Local, P - Pruned, R - RP-bit set, F - Register flag,
+       T - SPT-bit set, J - Join SPT, M - MSDP created entry, E - Extranet,
+       X - Proxy Join Timer Running, A - Candidate for MSDP Advertisement,
+       U - URD, I - Received Source Specific Host Report, 
+       Z - Multicast Tunnel, z - MDT-data group sender, 
+       Y - Joined MDT-data group, y - Sending to MDT-data group, 
+       G - Received BGP C-Mroute, g - Sent BGP C-Mroute, 
+       N - Received BGP Shared-Tree Prune, n - BGP C-Mroute suppressed, 
+       Q - Received BGP S-A Route, q - Sent BGP S-A Route, 
+       V - RD & Vector, v - Vector, p - PIM Joins on route, 
+       x - VxLAN group, c - PFP-SA cache created entry, 
+       * - determined by Assert, # - iif-starg configured on rpf intf, 
+       e - encap-helper tunnel flag, l - LISP decap ref count contributor
+Outgoing interface flags: H - Hardware switched, A - Assert winner, p - PIM Join
+                          t - LISP transit group
+ Timers: Uptime/Expires
+ Interface state: Interface, Next-Hop or VCD, State/Mode
+
+(*, 239.1.1.1), 00:01:12/00:02:23, RP 10.120.1.1, flags: SJCL
+  Incoming interface: Ethernet0/0, RPF nbr 10.120.12.1
+  Outgoing interface list:
+    Ethernet0/1, Forward/Sparse, 00:01:12/00:02:23, flags: 

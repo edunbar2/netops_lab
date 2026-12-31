@@ -4,7 +4,7 @@
     {
       "device": "CORE1",
       "command": "show logging",
-      "shows": "(?s)Logging Source-Interface:.*?Ethernet0/1"
+      "shows": "Logging Source-Interface:\\s+VRF Name:\\s*\\n\\s*Ethernet0/1"
     }
   ],
   "checks": [
@@ -19,7 +19,7 @@
       "title": "CORE1 sends syslog from Loopback0",
       "device": "CORE1",
       "command": "show logging",
-      "shows": "(?s)Logging Source-Interface:.*?Loopback0"
+      "shows": "Logging Source-Interface:\\s+VRF Name:\\s*\\n\\s*Loopback0"
     }
   ],
   "solution": [

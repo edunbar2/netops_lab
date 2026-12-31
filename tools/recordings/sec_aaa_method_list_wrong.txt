@@ -1,0 +1,14 @@
+== See the problem for yourself
+EDGE1> ping 10.80.254.2
+== Find where the fault is
+EDGE1> show running-config | section aaa
+EDGE1> show running-config | section line vty
+== Make the fix
+EDGE1> configure terminal
+EDGE1> no aaa authentication login VTY_AUTH none
+EDGE1> aaa authentication login VTY_AUTH local
+EDGE1> end
+wait 60
+== Prove that it's fixed
+EDGE1> ping 10.80.254.2
+EDGE1> show running-config | section aaa

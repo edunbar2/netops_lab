@@ -10,7 +10,7 @@
   "difficulty": "easy",
   "lab_type": "interpretation",
   "estimated_minutes": 15,
-  "symptom": "The API client receives HTTP 404 because it is requesting the wrong RESTCONF resource path.",
+  "symptom": "The RESTCONF request from AUTOMATION_WS gets an HTTP 404 answer, because the path names a resource that does not exist.",
   "faults": [
     {
       "device": "AUTOMATION_WS",
@@ -19,8 +19,8 @@
     }
   ],
   "verification": [
-    "cat /root/lab/restconf_response.json",
-    "python3 -m json.tool /root/lab/restconf_response.json"
+    "python3 /root/lab/restconf_get.py",
+    "cat /root/lab/restconf.json"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 60,
@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "You have a saved answer from an API. The number in it tells you that the server was reached but didn’t find something.",
-    "On AUTOMATION_WS, run “python3 -m json.tool /root/lab/restconf_response.json” and read the requested path slowly, part by part, up to its last letter.",
-    "404 means that nothing exists at that path. In RESTCONF, the path is built from the names in the data model, and they have to be spelled exactly right."
+    "Send the request again from AUTOMATION_WS with “python3 /root/lab/restconf_get.py”. The first line is the HTTP status. Read it before you change anything.",
+    "A 404 means the router was reached, but nothing exists at the path. In RESTCONF, the path is built from the names in the data model, and they have to be spelled exactly right. Read the path in “/root/lab/restconf.json” slowly, part by part.",
+    "Fix the last part of the path so that it names the model’s container, then send the request again."
   ],
   "expected_results": [
     "Structured data validates successfully.",

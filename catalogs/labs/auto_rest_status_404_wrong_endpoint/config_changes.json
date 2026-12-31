@@ -3,8 +3,16 @@
     {
       "device": "AUTOMATION_WS",
       "action": "set",
-      "path": "vars.restconf_response_json",
-      "value": "{\n  \"status\": 404,\n  \"error\": \"not found\",\n  \"requested_path\": \"/restconf/data/Cisco-IOS-XE-native:native/interfacez\"\n}"
+      "path": "vars.restconf_request_json",
+      "value": "{\n  \"router\": \"10.90.100.1\",\n  \"path\": \"/restconf/data/Cisco-IOS-XE-native:native/interfacez\",\n  \"user\": \"admin\",\n  \"password\": \"admin\"\n}"
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "AUTOMATION_WS",
+      "action": "set",
+      "path": "vars.restconf_request_json",
+      "value": "{\n  \"router\": \"10.90.100.1\",\n  \"path\": \"/restconf/data/Cisco-IOS-XE-native:native/interface\",\n  \"user\": \"admin\",\n  \"password\": \"admin\"\n}"
     }
   ]
 }

@@ -101,7 +101,7 @@ show clock
 
 The clock is shown.
 """)
-        typed = [("R1", "show clock"), ("R2", "show clock"), ("R1", "configure terminal"), ("R1", "end")]
+        typed = [("R1", "configure terminal"), ("R1", "end"), ("R1", "show clock"), ("R2", "show clock")]
         events = []
 
         async def enter(session, device, command):
@@ -119,15 +119,15 @@ The clock is shown.
             self.assertEqual(list(replay.walkthrough_commands(marked)), typed)
             replay.replay_walkthrough(self.consoles, LAB, [marked, following], self.folder)
 
-        self.assertEqual(events, [90, *typed[:2], 3, typed[2], 90, typed[3], 4, ("R1", "show clock")])
+        self.assertEqual(events, [typed[0], 90, typed[1], 4, 90, *typed[2:], 3, ("R1", "show clock")])
         self.assertEqual(run.call_args.args[1], 2 * (replay.NXOS_LOGIN_SECONDS + 600) +
                          5 * replay.SECONDS_FOR_A_COMMAND + 187)
         lines = self.recording.read_text().splitlines()
         self.assertEqual([line for line in lines if line.startswith("[wait ")],
-                         ["[wait 90 seconds]", "[wait 3 seconds]", "[wait 90 seconds]", "[wait 4 seconds]"])
+                         ["[wait 90 seconds]", "[wait 4 seconds]", "[wait 90 seconds]", "[wait 3 seconds]"])
         self.assertEqual([line for line in lines if line.startswith(("[wait ", "R1: ", "R2: "))], [
-            "[wait 90 seconds]", "R1: show clock", "R2: show clock", "[wait 3 seconds]",
-            "R1: configure terminal", "[wait 90 seconds]", "R1: end", "[wait 4 seconds]", "R1: show clock",
+            "R1: configure terminal", "[wait 90 seconds]", "R1: end", "[wait 4 seconds]",
+            "[wait 90 seconds]", "R1: show clock", "R2: show clock", "[wait 3 seconds]", "R1: show clock",
         ])
         self.assertNotIn("[no answer]", self.recording.read_text())
 
@@ -138,19 +138,19 @@ The clock is shown.
             if item.kind == "command":
                 expected.append((item.device, item.text))
                 continue
-            if item.text == "Configure DIST2":
+            if item.text == "Configure DIST1":
                 expected.extend(("DIST1", command) for command in (
                     "configure terminal", "interface Vlan10", "standby 10 ip 10.10.10.1", "standby 10 priority 110",
                     "standby 10 preempt", "interface Vlan20", "standby 20 ip 10.10.20.1", "standby 20 priority 90",
                     "standby 20 preempt", "end",
                 ))
-            elif item.text == "Track the uplink":
+            elif item.text == "Configure DIST2":
                 expected.extend(("DIST2", command) for command in (
                     "configure terminal", "interface Vlan10", "standby 10 ip 10.10.10.1", "standby 10 priority 90",
                     "standby 10 preempt", "interface Vlan20", "standby 20 ip 10.10.20.1", "standby 20 priority 110",
                     "standby 20 preempt", "end",
                 ))
-            elif item.text == "Force a failover":
+            elif item.text == "Track the uplink":
                 for device in ("DIST1", "DIST2"):
                     expected.extend((device, command) for command in (
                         "configure terminal", "track 10 interface GigabitEthernet0/0 line-protocol",

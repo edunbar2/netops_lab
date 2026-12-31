@@ -90,7 +90,22 @@ class Computer(Device):
         ]
 
 
+# Lines that stay in an interface section even when typed without indentation, as a person does at
+# a console. Everything else unindented in configuration mode is a global command or a new section.
+INTERFACE_COMMANDS = (
+    "bandwidth ", "channel-group ", "delay ", "description ", "duplex ", "encapsulation ",
+    "ip access-group ", "ip address ", "ip flow ", "ip helper-address ", "ip mtu ", "ip nat ",
+    "ip ospf ", "ip policy ", "ip summary-address ", "ip verify ", "ip vrf forwarding ",
+    "ipv6 address ", "ipv6 ospf ", "ipv6 traffic-filter ", "mtu ", "negotiation ", "no shutdown",
+    "shutdown", "spanning-tree ", "speed ", "standby ", "switchport ", "no switchport",
+    "tunnel ", "vrf forwarding ",
+)
+
+
 class CiscoDevice(Device):
+    # A config pushed over a console keeps the indentation of its lines, like real IOS.
+    keep_command_indentation = True
+
     def __init__(self, name: str, lab: SimulatedLab):
         super().__init__(name, lab)
         self.mode = ""
@@ -104,6 +119,8 @@ class CiscoDevice(Device):
         return f"{self.name}{self.mode}{'#' if self.enabled else '>'}"
 
     def run(self, command: str) -> List[str]:
+        indented = bool(command[:1].isspace())
+        command = command.strip()
         words = command.lower().split()
         if not words or words[0].startswith("!"):
             return []
@@ -116,19 +133,20 @@ class CiscoDevice(Device):
             self.mode = "(config)"
             return ["Enter configuration commands, one per line.  End with CNTL/Z."]
         if words[0] == "end":
-            self.mode = ""
+            self.mode, self.interface = "", ""
             return ["%SYS-5-CONFIG_I: Configured from console by console"]
         if words[0] == "exit":
             self.mode = "(config)" if self.mode in ("(config-if)", "(config-vlan)") else ""
+            self.interface = ""
             return []
         if self.mode and words[0] != "do":
-            self._configure(words, command)
+            self._configure(words, command, indented)
             return []
         if self.mode:
             command = command.partition(" ")[2]
         return self._show(command.lower())
 
-    def _configure(self, words: List[str], command: str) -> None:
+    def _configure(self, words: List[str], command: str, indented: bool) -> None:
         if words[0].startswith("int") and len(words) > 1:
             port = re.sub(r"^e[a-z]*", "Ethernet", words[1])
             self.mode, self.interface = "(config-if)", port
@@ -138,8 +156,12 @@ class CiscoDevice(Device):
             self.mode = "(config-vlan)"
         if self.mode == "(config-vlan)":
             return  # The VLANs are the same for every lab here, and real switches don't show them in the config.
+        if self.mode == "(config-if)" and not (indented or command.lower().startswith(INTERFACE_COMMANDS)):
+            # An unindented global line closes the open interface, as a config paste relies on.
+            self.mode, self.interface = "(config)", ""
+        # A line of a pasted config keeps its section; so does a subcommand typed by a person.
         # Real IOS keeps the spelling of what was typed, including the case of names and descriptions.
-        self._remember(command.strip())
+        self._remember(command)
         if self.name == "SW1" and words[:3] == ["switchport", "access", "vlan"]:
             self.lab.vlans[self.interface] = int(words[3])
 

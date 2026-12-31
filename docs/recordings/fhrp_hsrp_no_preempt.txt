@@ -1,19 +1,56 @@
 fhrp_hsrp_no_preempt
-Recorded 2026-12-31 from commit b8f34f7
+Recorded 2026-12-31 from commit 75dfef8
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_fhrp_hsrp_no_preempt_e8626c14
+project NetOpsLabsTrial_haiku-pc_fhrp_hsrp_no_preempt_8bb779e8
 Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Make DIST1 fail and come back, so DIST2 takes over
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Vlan10
+DIST1(config-if)#shutdown
+DIST1(config-if)#end
+*Dec 31 07:07:27.614: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Active -> Init
+*Dec 31 07:07:28.548: %SYS-5-CONFIG_I: Configured from console by console
+
+[waited 15 seconds]
+[appeared by itself]
+*Dec 31 07:07:29.613: %LINK-5-CHANGED: Interface Vlan10, changed state to administratively down
+*Dec 31 07:07:30.613: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to down
+DIST1#
+[end of what appeared by itself]
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Vlan10
+DIST1(config-if)#no shutdown
+DIST1(config-if)#end
+
+[waited 30 seconds]
 
 ======================================================================
 Compare the two gateway switches
 ======================================================================
 
 ----- DIST1 console -----
+[appeared by itself]
+*Dec 31 07:07:47.439: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+*Dec 31 07:07:48.525: %LINK-3-UPDOWN: Interface Vlan10, changed state to up
+DIST1#
+*Dec 31 07:07:49.525: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to up
+DIST1#
+*Dec 31 07:08:09.450: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Speak -> Standby
+DIST1#
+[end of what appeared by itself]
 DIST1#show standby brief
                      P indicates configured to preempt.
                      |
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
-Vl10        10   110   Active  local           10.10.10.3      10.10.10.1
+Vl10        10   110   Standby 10.10.10.3      local           10.10.10.1
 Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
 
 ----- DIST2 console -----
@@ -21,7 +58,7 @@ DIST2#show standby brief
                      P indicates configured to preempt.
                      |
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
-Vl10        10   90  P Standby 10.10.10.2      local           10.10.10.1
+Vl10        10   90  P Active  local           10.10.10.2      10.10.10.1
 Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
 
 ======================================================================
@@ -74,7 +111,8 @@ Prove that it's fixed
 
 ----- DIST1 console -----
 [appeared by itself]
-*Dec 31 06:23:02.789: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 07:08:28.634: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 07:08:28.959: %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Standby -> Active
 DIST1#
 [end of what appeared by itself]
 DIST1#show standby brief

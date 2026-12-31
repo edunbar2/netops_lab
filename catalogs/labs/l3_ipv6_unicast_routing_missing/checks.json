@@ -4,7 +4,7 @@
     {
       "device": "R3",
       "command": "show running-config | include ipv6",
-      "shows": "ipv6 ospf 10 area 0",
+      "shows": "ipv6 address",
       "lacks": "ipv6 unicast-routing"
     }
   ],

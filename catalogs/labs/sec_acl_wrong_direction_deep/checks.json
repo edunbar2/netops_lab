@@ -20,6 +20,12 @@
       "device": "USER_PC",
       "command": "ping -c 4 10.80.20.100",
       "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "CORE1 applies the user ACL inbound on the user-facing port",
+      "device": "CORE1",
+      "command": "show ip interface Ethernet0/1",
+      "shows": "Inbound\\s+access list is USER_TO_SERVER"
     }
   ],
   "solution": [

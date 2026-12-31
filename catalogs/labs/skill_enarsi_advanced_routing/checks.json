@@ -1,0 +1,104 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_CORE",
+      "command": "show running-config | include hostname|router ospf",
+      "shows": "hostname R1_CORE",
+      "lacks": "router ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The core router reaches the distribution router across the link",
+      "device": "R1_CORE",
+      "command": "ping 10.140.13.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core router has an OSPF neighbor with the distribution router",
+      "device": "R1_CORE",
+      "command": "show ip ospf neighbor",
+      "shows": "^3\\.3\\.3\\.3 .*FULL"
+    },
+    {
+      "title": "The core router learns a default route from OSPF",
+      "device": "R1_CORE",
+      "command": "show ip route ospf",
+      "shows": "^O\\*E2 +0\\.0\\.0\\.0/0 "
+    },
+    {
+      "title": "The core router learns the branch LAN as an external route",
+      "device": "R1_CORE",
+      "command": "show ip route ospf",
+      "shows": "^O E2 +10\\.140\\.201\\.0/24 "
+    },
+    {
+      "title": "The branch router reaches the ISP side of the edge",
+      "device": "R4_BRANCH",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_CORE",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 1.1.1.1",
+        "network 10.140.0.0 0.0.255.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "R2_EDGE",
+      "commands": [
+        "configure terminal",
+        "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+        "router ospf 10",
+        "router-id 2.2.2.2",
+        "network 10.140.0.0 0.0.255.255 area 0",
+        "default-information originate",
+        "router bgp 65010",
+        "bgp log-neighbor-changes",
+        "neighbor 203.0.113.1 remote-as 65000",
+        "network 10.140.2.2 mask 255.255.255.255",
+        "redistribute ospf 10 match internal external 1 external 2",
+        "end"
+      ]
+    },
+    {
+      "device": "R3_DIST",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 3.3.3.3",
+        "network 10.140.13.0 0.0.0.3 area 0",
+        "network 10.140.34.0 0.0.0.3 area 0",
+        "network 10.140.3.3 0.0.0.0 area 0",
+        "network 10.140.100.0 0.0.3.255 area 10",
+        "area 10 range 10.140.100.0 255.255.252.0",
+        "end"
+      ]
+    },
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24",
+        "ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24",
+        "ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24",
+        "route-map CONNECTED-TO-OSPF permit 10",
+        "match ip address prefix-list BRANCH_CONNECTED",
+        "router ospf 10",
+        "router-id 4.4.4.4",
+        "network 10.140.34.0 0.0.0.3 area 0",
+        "network 10.140.4.4 0.0.0.0 area 0",
+        "redistribute connected subnets route-map CONNECTED-TO-OSPF",
+        "end"
+      ]
+    }
+  ]
+}

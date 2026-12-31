@@ -1,0 +1,19 @@
+== See the problem for yourself
+R1_CORE> show ip route ospf
+R1_CORE> ping 10.140.4.4
+== See what the branch router sends into OSPF
+R4_BRANCH> show route-map CONNECTED-TO-OSPF
+R4_BRANCH> show ip prefix-list BRANCH_CONNECTED
+== Compare with the branch LANs
+R4_BRANCH> show ip interface brief
+== Fix the first prefix-list line and restore the other two
+R4_BRANCH> configure terminal
+R4_BRANCH> no ip prefix-list BRANCH_CONNECTED seq 5
+R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24
+R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24
+R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24
+R4_BRANCH> end
+wait 60
+== Prove that it's fixed
+R4_BRANCH> show ip prefix-list BRANCH_CONNECTED
+R1_CORE> show ip route ospf

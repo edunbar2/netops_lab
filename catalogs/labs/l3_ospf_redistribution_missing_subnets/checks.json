@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_ASBR",
+      "command": "show running-config | include ip route",
+      "shows": "ip route 172\\.16\\.100\\.0 255\\.255\\.255\\.0 10\\.20\\.30\\.2"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The area 0 router reaches the ASBR loopback",
+      "device": "R1_ABR",
+      "command": "ping 10.255.4.4",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The backbone router learns the external network from the ASBR",
+      "device": "R2_AREA0",
+      "command": "show ip route ospf",
+      "shows": "172\\.16\\.100\\.0/24"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_ASBR",
+      "commands": [
+        "configure terminal",
+        "no ip route 172.16.100.0 255.255.255.0 10.20.30.2",
+        "ip route 172.16.100.0 255.255.255.0 Null0",
+        "end"
+      ]
+    }
+  ]
+}

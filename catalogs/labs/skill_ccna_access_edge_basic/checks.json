@@ -1,0 +1,126 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show running-config interface Gi0/2",
+      "lacks": "switchport port-security"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The DIST1 uplink still reaches DIST2",
+      "device": "DIST1",
+      "command": "ping 10.130.0.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "USER_PC reaches its VLAN 10 gateway on DIST2",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.130.10.12",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "PHONE reaches its voice gateway on DIST2",
+      "device": "PHONE",
+      "command": "ping 10.130.20.12",
+      "shows": "Success rate is [1-9]"
+    },
+    {
+      "title": "USER_PC port has port security with a maximum of 2 MACs",
+      "device": "ACCESS1",
+      "command": "show port-security interface Gi0/2",
+      "shows": "Port Security\\s*:\\s*Enabled"
+    },
+    {
+      "title": "PHONE port has port security with a maximum of 3 MACs",
+      "device": "ACCESS1",
+      "command": "show port-security interface Gi1/0",
+      "shows": "Port Security\\s*:\\s*Enabled"
+    },
+    {
+      "title": "USER_PC port has BPDU Guard enabled",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi0/2 detail",
+      "shows": "(?i)bpdu guard is enabled"
+    },
+    {
+      "title": "PHONE port has BPDU Guard enabled",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi1/0 detail",
+      "shows": "(?i)bpdu guard is enabled"
+    },
+    {
+      "title": "USER_PC port is an edge port (PortFast)",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi0/2 detail",
+      "shows": "(?i)port is in the portfast"
+    },
+    {
+      "title": "DHCP_SERVER segment reaches its VLAN 99 gateway on DIST2",
+      "device": "DHCP_SERVER",
+      "command": "ping 10.130.99.12",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "ip dhcp snooping",
+        "ip dhcp snooping vlan 10,20",
+        "arp access-list STATIC-HOSTS",
+        "permit ip host 10.130.10.100 mac any",
+        "permit ip host 10.130.10.101 mac any",
+        "permit ip host 10.130.20.100 mac any",
+        "exit",
+        "ip arp inspection filter STATIC-HOSTS vlan 10,20",
+        "ip arp inspection vlan 10,20",
+        "errdisable recovery cause psecure-violation",
+        "errdisable recovery cause bpduguard",
+        "errdisable recovery interval 300",
+        "ip device tracking",
+        "interface Gi0/0",
+        "description trusted uplink to DIST1",
+        "switchport trunk allowed vlan 10,20,99",
+        "ip dhcp snooping trust",
+        "ip arp inspection trust",
+        "exit",
+        "interface Gi0/1",
+        "description trusted uplink to DIST2",
+        "switchport trunk allowed vlan 10,20,99",
+        "ip dhcp snooping trust",
+        "ip arp inspection trust",
+        "exit",
+        "interface Gi0/2",
+        "description USER_PC",
+        "switchport access vlan 10",
+        "switchport port-security",
+        "switchport port-security maximum 2",
+        "switchport port-security violation restrict",
+        "spanning-tree portfast",
+        "spanning-tree bpduguard enable",
+        "exit",
+        "interface Gi0/3",
+        "description DHCP_SERVER",
+        "switchport access vlan 99",
+        "spanning-tree portfast",
+        "exit",
+        "interface Gi1/0",
+        "description PHONE",
+        "switchport trunk encapsulation dot1q",
+        "switchport trunk native vlan 10",
+        "switchport trunk allowed vlan 10,20",
+        "switchport mode trunk",
+        "switchport port-security",
+        "switchport port-security maximum 3",
+        "spanning-tree portfast trunk",
+        "spanning-tree bpduguard enable",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

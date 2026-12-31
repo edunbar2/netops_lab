@@ -139,6 +139,7 @@ router bgp 65100
 no neighbor 198.51.100.5 remote-as 65001
 neighbor 198.51.100.5 remote-as 65000
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

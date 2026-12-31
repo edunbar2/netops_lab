@@ -107,6 +107,7 @@ configure terminal
 interface Ethernet0/3
 switchport trunk allowed vlan 10,20,100
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

@@ -1,0 +1,63 @@
+auto_rest_status_401_auth_failure
+Recorded 2026-12-31 from commit 474a48c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_rest_status_401_auth_failure_484feeb9
+Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 /root/lab/restconf_get.py
+401
+{
+  "errors": {
+    "error": [
+      {
+        "error-tag": "access-denied",
+        "error-type": "protocol"
+      }
+    ]
+  }
+}
+
+======================================================================
+Compare the request with the router
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # cat /root/lab/restconf.json
+{
+  "router": "10.90.100.1",
+  "path": "/restconf/data/Cisco-IOS-XE-native:native/hostname",
+  "user": "admin",
+  "password": "wrong-password"
+}
+
+----- AUTO_R1 console -----
+AUTO_R1#show running-config | include username|ip http
+username admin privilege 15 secret 9 $9$o9rkTrvVLxtIHk$HzdENwkGiUTxs.BkaqTg3EGN8Dtq3PRNvLpgCDJ6z2M
+ip http server
+ip http authentication local
+ip http secure-server
+
+======================================================================
+Use the admin login that the router has
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # sed -i 's/wrong-password/admin/' /root/lab/restconf.json
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 /root/lab/restconf_get.py
+200
+{
+  "Cisco-IOS-XE-native:hostname": "AUTO_R1"
+}

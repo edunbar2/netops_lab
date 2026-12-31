@@ -1,0 +1,15 @@
+== See the problem for yourself
+EDGE_R> show ip access-lists MGMT_ONLY
+EDGE_R> show running-config | include access-class|transport
+== Find the rule that admits every source
+EDGE_R> show running-config | include permit any
+EDGE_R> show ip access-lists MGMT_ONLY
+== Limit the management list to the management subnet
+EDGE_R> configure terminal
+EDGE_R> ip access-list standard MGMT_ONLY
+EDGE_R> no permit any
+EDGE_R> permit 10.150.99.0 0.0.0.255
+EDGE_R> end
+== Prove that it's fixed
+EDGE_R> show ip access-lists MGMT_ONLY
+EDGE_R> show running-config | include permit

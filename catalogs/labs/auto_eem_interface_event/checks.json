@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show event manager policy registered",
+      "shows": "GigabitEthernet1/3"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 can reach CORE1",
+      "device": "DIST1",
+      "command": "ping 10.0.0.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The applet watches the uplink toward CORE1",
+      "device": "DIST1",
+      "command": "show event manager policy registered",
+      "shows": "GigabitEthernet0/0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "event manager applet WATCH_WRONG_LINK",
+        "no event syslog pattern",
+        "event syslog pattern \"Interface GigabitEthernet0/0, changed state to administratively down\"",
+        "end"
+      ]
+    }
+  ]
+}

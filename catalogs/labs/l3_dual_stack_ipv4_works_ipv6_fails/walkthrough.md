@@ -157,6 +157,7 @@ configure terminal
 interface Ethernet0/2
 ipv6 address 2001:db8:60:40::1/64
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

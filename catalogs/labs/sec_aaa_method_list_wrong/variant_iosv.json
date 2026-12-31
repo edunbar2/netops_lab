@@ -1,5 +1,5 @@
 {
-  "title": "AAA Method List Not Applied to VTY (IOSv Legacy)",
+  "title": "AAA VTY Login Method Set to None (IOSv Legacy)",
   "topology": "security_hardening_lab_iosv",
   "legacy_variant": true,
   "progression_rank": [
@@ -7,7 +7,7 @@
     3,
     2,
     "AAA",
-    "AAA Method List Not Applied to VTY (IOSv Legacy)",
+    "AAA VTY Login Method Set to None (IOSv Legacy)",
     "sec_aaa_method_list_wrong_iosv"
   ]
 }

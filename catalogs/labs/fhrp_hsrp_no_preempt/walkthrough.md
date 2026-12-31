@@ -116,6 +116,7 @@ configure terminal
 interface Vlan10
 standby 10 preempt
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

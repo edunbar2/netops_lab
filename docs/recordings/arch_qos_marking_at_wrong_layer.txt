@@ -1,0 +1,78 @@
+arch_qos_marking_at_wrong_layer
+Recorded 2026-12-31 from commit a4bd4d0
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_arch_qos_marking_at_wrong_layer_2294f4a8
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See the marking on the WAN link and the DIST1 policies
+======================================================================
+
+----- WAN1 console -----
+WAN1#show policy-map interface Ethernet0/0
+ Ethernet0/0 
+
+  Service-policy input: MARK-VOICE
+
+    Class-map: class-default (match-any)  
+      58 packets, 6536 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      QoS Set
+        dscp ef
+          Packets marked 58
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/1.10
+DIST1#show policy-map interface Ethernet0/1.20
+DIST1#show policy-map interface Ethernet0/1.30
+
+======================================================================
+Move the policies to DIST1 and remove the WAN marking
+======================================================================
+
+----- WAN1 console -----
+WAN1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+WAN1(config)#interface Ethernet0/0
+WAN1(config-if)#no service-policy input MARK-VOICE
+WAN1(config-if)#exit
+WAN1(config)#no policy-map MARK-VOICE
+WAN1(config)#end
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/1.10
+DIST1(config-subif)#service-policy input FROM-USERS
+DIST1(config-subif)#interface Ethernet0/1.20
+DIST1(config-subif)#service-policy input FROM-PHONE
+DIST1(config-subif)#interface Ethernet0/1.30
+DIST1(config-subif)#service-policy input FROM-VIDEO
+DIST1(config-subif)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/1.10
+ Ethernet0/1.10 
+
+  Service-policy input: FROM-USERS
+
+    Class-map: class-default (match-any)  
+      3 packets, 184 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      QoS Set
+        dscp default
+          Packets marked 3
+*Dec 31 17:07:55.137: %SYS-5-CONFIG_I: Configured from console by console
+
+----- WAN1 console -----
+[appeared by itself]
+*Dec 31 17:07:47.757: %SYS-5-CONFIG_I: Configured from console by console
+WAN1#
+[end of what appeared by itself]
+WAN1#show policy-map interface Ethernet0/0

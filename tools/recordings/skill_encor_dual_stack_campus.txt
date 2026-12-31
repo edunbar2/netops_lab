@@ -1,0 +1,36 @@
+== See the problem for yourself
+R2> show ip route ospf
+R2> show ipv6 route ospf
+R2> ping 10.60.40.1
+R2> ping 2001:db8:60:40::1
+== Find what the starter left out
+R2> show running-config | include router
+R2> show ip ospf neighbor
+== Build IPv4 OSPF from the inside out
+R1> configure terminal
+R1> router ospf 10
+R1> router-id 1.1.1.1
+R1> network 10.60.0.0 0.0.255.255 area 0
+R1> end
+R3> configure terminal
+R3> router ospf 10
+R3> router-id 3.3.3.3
+R3> network 10.60.0.0 0.0.255.255 area 0
+R3> end
+R4> configure terminal
+R4> router ospf 10
+R4> router-id 4.4.4.4
+R4> network 10.60.0.0 0.0.255.255 area 0
+R4> end
+R2> configure terminal
+R2> router ospf 10
+R2> router-id 2.2.2.2
+R2> network 10.60.0.0 0.0.255.255 area 0
+R2> end
+wait 60
+== Prove that both families work
+R2> show ip ospf neighbor
+R2> show ip route ospf
+R2> ping 10.60.40.1
+R2> show ipv6 ospf neighbor
+R2> ping 2001:db8:60:40::1

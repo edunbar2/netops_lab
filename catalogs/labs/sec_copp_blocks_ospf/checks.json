@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show access-lists CONTROL-PLANE-OSPF",
+      "shows": "permit ospf any any"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE1 has a full OSPF neighbor with CORE1",
+      "device": "EDGE1",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL\\S*\\s.*10\\.80\\.1\\.2"
+    },
+    {
+      "title": "EDGE1 reaches CORE1 on the link",
+      "device": "EDGE1",
+      "command": "ping 10.80.1.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "policy-map CONTROL-PLANE-POLICY",
+        "class CONTROL-PLANE-ROUTING",
+        "no police 64000 conform-action drop exceed-action drop",
+        "police 64000 conform-action transmit exceed-action drop",
+        "end"
+      ]
+    }
+  ]
+}

@@ -3,8 +3,8 @@
   "fault": [
     {
       "device": "ACCESS1",
-      "command": "show running-config interface Gi1/0",
-      "shows": "switchport port-security maximum 1$"
+      "command": "show port-security interface Gi1/0",
+      "shows": "^Maximum MAC Addresses\\s+:\\s+1\\b"
     }
   ],
   "checks": [

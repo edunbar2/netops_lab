@@ -1,0 +1,166 @@
+sec_acl_wrong_direction
+Recorded 2026-12-31 from commit 70f1c74
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab307_sec_acl_wrong_direction_a2908ada
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 10.10.10.1
+PING 10.10.10.1 (10.10.10.1): 56 data bytes
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.856 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.201 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.439 ms
+
+--- 10.10.10.1 ping statistics ---
+4 packets transmitted, 3 packets received, 25% packet loss
+round-trip min/avg/max = 2.201/2.498/2.856 ms
+/ # ping -c 4 10.10.20.102
+PING 10.10.20.102 (10.10.20.102): 56 data bytes
+
+--- 10.10.20.102 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- PC2 console -----
+/ # ping -c 4 10.10.10.101
+PING 10.10.10.101 (10.10.10.101): 56 data bytes
+
+--- 10.10.10.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Look for a filter on the VLAN 10 gateway
+======================================================================
+
+----- DIST1 console -----
+DIST1#show access-lists
+Extended IP access list USERS10_FILTER
+    10 deny ip 10.10.10.0 0.0.0.255 10.10.20.0 0.0.0.255 (7 matches)
+    20 permit ip any any (43 matches)
+Extended IP access list implicit_deny
+    10 deny ip any any
+Extended IP access list implicit_permit
+    10 permit ip any any
+Extended IP access list meraki-fqdn-dns
+IPv6 access list implicit_deny_v6
+    deny ipv6 any any sequence 10
+IPv6 access list implicit_permit_v6
+    permit ipv6 any any sequence 10
+DIST1#show ip interface Vlan10
+Vlan10 is up, line protocol is up
+  Internet address is 10.10.10.2/24
+  Broadcast address is 255.255.255.255
+  Address determined by setup command
+  MTU is 1500 bytes
+  Helper address is not set
+  Directed broadcast forwarding is disabled
+  Multicast reserved groups joined: 224.0.0.2 224.0.0.5 224.0.0.6
+  Outgoing Common access list is not set 
+  Outgoing access list is not set
+  Inbound Common access list is not set 
+  Inbound  access list is USERS10_FILTER
+  Proxy ARP is enabled
+  Local Proxy ARP is disabled
+  Security level is default
+  Split horizon is enabled
+  ICMP redirects are always sent
+  ICMP unreachables are always sent
+  ICMP mask replies are never sent
+  IP fast switching is disabled
+  IP Flow switching is disabled
+  IP CEF switching is disabled
+  IP Null turbo vector
+  IP Null turbo vector
+  Associated unicast routing topologies:
+        Topology "base", operation state is UP
+  IP multicast fast switching is enabled
+  IP multicast distributed fast switching is disabled
+  IP route-cache flags are Fast
+  Router Discovery is disabled
+  IP output packet accounting is disabled
+  IP access violation accounting is disabled
+  TCP/IP header compression is disabled
+  RTP/IP header compression is disabled
+  Probe proxy name replies are disabled
+  Policy routing is disabled
+  Network address translation is disabled
+  BGP Policy Mapping is disabled
+  Input features: Access List, MCI Check
+  IPv4 WCCP Redirect outbound is disabled
+  IPv4 WCCP Redirect inbound is disabled
+  IPv4 WCCP Redirect exclude is disabled
+  IP Clear Dont Fragment is disabled
+DIST1#show running-config interface Vlan10
+Building configuration...
+
+Current configuration : 186 bytes
+!
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+ ip access-group USERS10_FILTER in
+ standby 10 ip 10.10.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip ospf 10 area 0
+end
+
+======================================================================
+Remove the filter from Vlan10
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Vlan10
+DIST1(config-if)#no ip access-group USERS10_FILTER in
+DIST1(config-if)#exit
+DIST1(config)#no ip access-list extended USERS10_FILTER
+DIST1(config)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PC1 console -----
+/ # ping -c 4 10.10.20.102
+PING 10.10.20.102 (10.10.20.102): 56 data bytes
+64 bytes from 10.10.20.102: seq=1 ttl=63 time=5.748 ms
+64 bytes from 10.10.20.102: seq=2 ttl=63 time=5.783 ms
+64 bytes from 10.10.20.102: seq=3 ttl=63 time=6.127 ms
+
+--- 10.10.20.102 ping statistics ---
+4 packets transmitted, 3 packets received, 25% packet loss
+round-trip min/avg/max = 5.748/5.886/6.127 ms
+
+----- PC2 console -----
+/ # ping -c 4 10.10.10.101
+PING 10.10.10.101 (10.10.10.101): 56 data bytes
+64 bytes from 10.10.10.101: seq=0 ttl=63 time=6.417 ms
+64 bytes from 10.10.10.101: seq=1 ttl=63 time=5.991 ms
+64 bytes from 10.10.10.101: seq=2 ttl=63 time=5.515 ms
+64 bytes from 10.10.10.101: seq=3 ttl=63 time=6.782 ms
+
+--- 10.10.10.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 5.515/6.176/6.782 ms
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 07:54:29.603: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show access-lists
+Extended IP access list implicit_deny
+    10 deny ip any any
+Extended IP access list implicit_permit
+    10 permit ip any any
+Extended IP access list meraki-fqdn-dns
+IPv6 access list implicit_deny_v6
+    deny ipv6 any any sequence 10
+IPv6 access list implicit_permit_v6
+    permit ipv6 any any sequence 10

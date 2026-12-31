@@ -1,0 +1,178 @@
+na_ntp_wrong_server
+Recorded 2026-12-31 from commit da3e8fa
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab307_na_ntp_wrong_server_9e750602
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, SW1 is iol2_64, SW2 is iol2_64, COLLECTOR is alpine, NTP_SERVER is iol3, APP_HOST is alpine, PROBE_TARGET is alpine, LOCAL_ANALYZER is alpine, RSPAN_ANALYZER is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1 console -----
+R1#show ntp status
+Clock is unsynchronized, stratum 16, no reference clock
+nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
+ntp uptime is 9000 (1/100 of seconds), resolution is 4000
+reference time is 00000000.00000000 (00:00:00.000 UTC Mon Jan 1 1900)
+clock offset is 0.0000 msec, root delay is 0.00 msec
+root dispersion is 1.34 msec, peer dispersion is 0.00 msec
+loopfilter state is 'NSET' (Never set), drift is 0.000000000 s/s
+system poll interval is 8, never updated.
+R1#show ntp associations
+
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.70.100.250   .INIT.          16      -     64     0  0.000   0.000 15937.
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+======================================================================
+Look at the address R1 was told to ask
+======================================================================
+
+----- R1 console -----
+R1#show running-config | include ntp
+ntp server 10.70.100.250 source Ethernet0/2
+R1#ping 10.70.100.250 source Ethernet0/2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.70.100.250, timeout is 2 seconds:
+Packet sent with a source address of 10.70.100.1 
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Check the time server on the same subnet
+======================================================================
+
+----- R1 console -----
+R1#ping 10.70.100.60 source Ethernet0/2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
+Packet sent with a source address of 10.70.100.1 
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 3/3/3 ms
+
+----- NTP_SERVER console -----
+NTP_SERVER#show ntp status
+Clock is unsynchronized, stratum 3, reference is 127.127.1.1    
+nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
+ntp uptime is 10900 (1/100 of seconds), resolution is 4000
+reference time is EEE0BCA0.4CCCCDA0 (11:36:00.300 UTC Thu Dec 31 2026)
+clock offset is 0.0000 msec, root delay is 0.00 msec
+root dispersion is 64.85 msec, peer dispersion is 63.69 msec
+loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
+system poll interval is 16, last update was 12 sec ago.
+NTP_SERVER#show running-config | include ntp master
+ntp master 3
+
+======================================================================
+Point R1 at the real time server
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#no ntp server 10.70.100.250
+R1(config)#ntp server 10.70.100.60 source Ethernet0/2
+R1(config)#end
+R1#show running-config | include ntp
+ntp server 10.70.100.60 source Ethernet0/2
+*Dec 31 11:36:17.293: %SYS-5-CONFIG_I: Configured from console by console
+
+======================================================================
+Wait for the clock to be set
+======================================================================
+
+[waited 360 seconds]
+
+======================================================================
+Prove that R1 now takes its time from the time server
+======================================================================
+
+----- R1 console -----
+R1#show ntp associations
+
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.70.100.60    .INIT.          16      0     64     0  0.000   0.000 15937.
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+R1#show ntp status
+Clock is unsynchronized, stratum 16, no reference clock
+nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
+ntp uptime is 36400 (1/100 of seconds), resolution is 4000
+reference time is 00000000.00000000 (00:00:00.000 UTC Mon Jan 1 1900)
+clock offset is 0.0000 msec, root delay is 0.00 msec
+root dispersion is 5.47 msec, peer dispersion is 0.00 msec
+loopfilter state is 'NSET' (Never set), drift is 0.000000000 s/s
+system poll interval is 8, never updated.
+R1#show logging
+Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 157 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 160 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+    Trap logging: level informational, 163 message lines logged
+        Logging to 10.70.100.50  (udp port 514, audit disabled,
+              link up),
+              17 message lines logged, 
+              0 message lines rate-limited, 
+              0 message lines dropped-by-MD, 
+              xml disabled, sequence number disabled
+              filtering disabled
+        Logging Source-Interface:       VRF Name:
+        Ethernet0/2                     
+
+Log Buffer (4096 bytes):
+ely down
+*Dec 31 11:34:14.801: %LINK-5-CHANGED: Interface Ethernet5/3, changed state to administratively down
+*Dec 31 11:34:14.803: %LINK-5-CHANGED: Interface Ethernet6/0, changed state to administratively down
+*Dec 31 11:34:14.804: %LINK-5-CHANGED: Interface Ethernet6/1, changed state to administratively down
+*Dec 31 11:34:14.807: %LINK-5-CHANGED: Interface Ethernet6/2, changed state to administratively down
+*Dec 31 11:34:14.807: %LINK-5-CHANGED: Interface Ethernet6/3, changed state to administratively down
+*Dec 31 11:34:14.808: %LINK-5-CHANGED: Interface Ethernet7/0, changed state to administratively down
+*Dec 31 11:34:14.810: %LINK-5-CHANGED: Interface Ethernet7/1, changed state to administratively down
+*Dec 31 11:34:14.812: %LINK-5-CHANGED: Interface Ethernet7/2, changed state to administratively down
+*Dec 31 11:34:14.813: %LINK-5-CHANGED: Interface Ethernet7/3, changed state to administratively down
+*Dec 31 11:34:14.814: %LINK-5-CHANGED: Interface Serial8/0, changed state to administratively down
+*Dec 31 11:34:14.815: %LINK-5-CHANGED: Interface Serial8/1, changed state to administratively down
+*Dec 31 11:34:14.815: %LINK-5-CHANGED: Interface Serial8/2, changed state to administratively down
+*Dec 31 11:34:14.815: %LINK-5-CHANGED: Interface Serial8/3, changed state to administratively down
+*Dec 31 11:34:14.816: %LINK-5-CHANGED: Interface Serial9/0, changed state to administratively down
+*Dec 31 11:34:14.816: %LINK-5-CHANGED: Interface Serial9/1, changed state to administratively down
+*Dec 31 11:34:14.818: %LINK-5-CHANGED: Interface Serial9/2, changed state to administratively down
+*Dec 31 11:34:14.818: %LINK-5-CHANGED: Interface Serial9/3, changed state to administratively down
+*Dec 31 11:34:18.462: %PNP-6-PNP_GOOD_UDI_UPDATE: Good UDI [PID:Unix,VID:,SN:2048001] identified via (platform-registry)
+*Dec 31 11:34:18.462: %PNP-6-PNP_CDP_UPDATE: Device UDI [PID:Unix,VID:,SN:2048001] identified for CDP
+*Dec 31 11:34:18.462: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Startup Config Present)
+*Dec 31 11:34:20.307: %AAA-6-USERNAME_CONFIGURATION: user with username: admin configured
+*Dec 31 11:34:20.452: %AAA-6-USER_PRIVILEGE_UPDATE: username: admin privilege updated with priv-15
+*Dec 31 11:34:21.595: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Dec 31 11:34:21.748: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 11:34:21.779: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+*Dec 31 11:34:21.873: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.70.100.50 port 0 CLI Request Triggered
+*Dec 31 11:34:22.749: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.70.100.50 port 514 started - CLI initiated
+*Dec 31 11:34:23.022: %LINK-3-UPDOWN: Interface Ethernet0/0, changed state to up
+*Dec 31 11:34:23.176: %LINK-3-UPDOWN: Interface Ethernet0/1, changed state to up
+*Dec 31 11:34:23.531: %LINK-3-UPDOWN: Interface Ethernet0/2, changed state to up
+*Dec 31 11:34:23.792: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 11:34:24.022: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up
+*Dec 31 11:34:24.176: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to up
+*Dec 31 11:34:24.531: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to up
+*Dec 31 11:34:32.261: %PKI-6-SUDI_INFO: PKI: platform doesn't support sudi certificate
+*Dec 31 11:34:32.261: %PKI-6-SUDI_INFO: PKI: no sudi certificate is installed
+*Dec 31 11:34:32.262: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized until an authoritative time source, like NTP, can be obtained.
+*Dec 31 11:35:04.147: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Ethernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 11:35:04.489: %OSPF-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 11:35:18.325: %TRACK-6-STATE: 10 ip sla 10 reachability Down -> Up
+*Dec 31 11:36:17.293: %SYS-5-CONFIG_I: Configured from console by console

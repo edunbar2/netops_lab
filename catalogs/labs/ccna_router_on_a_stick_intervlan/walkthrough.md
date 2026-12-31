@@ -141,6 +141,7 @@ interface Ethernet0/2
 spanning-tree portfast
 switchport access vlan 99
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

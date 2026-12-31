@@ -1,0 +1,85 @@
+ccna_na_access_vlan_wrong
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+
+======================================================================
+Check the PC’s own settings
+======================================================================
+
+----- USER_PC console -----
+/ # ip addr show eth0
+2548: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:c3:6b:05:00 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.10.100/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:c3ff:fe6b:500/64 scope link 
+       valid_lft forever preferred_lft forever
+/ # ip route
+default via 192.168.10.1 dev eth0 
+192.168.10.0/24 dev eth0 scope link  src 192.168.10.100 
+
+======================================================================
+Find the PC’s port on the switch
+======================================================================
+
+----- SW1 console -----
+SW1#show interfaces status | include Port|Et0/
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/0        trunk to R1        connected    trunk        full   auto 10/100/1000BaseTX
+Et0/1        USER_PC            connected    99           full   auto 10/100/1000BaseTX
+Et0/2        MGMT_PC            connected    99           full   auto 10/100/1000BaseTX
+Et0/3        unused             disabled     1            full   auto 10/100/1000BaseTX
+
+======================================================================
+Check which VLAN the port is in
+======================================================================
+
+----- SW1 console -----
+SW1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Et0/3, Et1/0, Et1/1, Et1/2, Et1/3, Et2/0, Et2/1, Et2/2, Et2/3, Et3/0, Et3/1, Et3/2, Et3/3, Et4/0, Et4/1, Et4/2, Et4/3, Et5/0, Et5/1, Et5/2, Et5/3, Et6/0, Et6/1, Et6/2, Et6/3, Et7/0, Et7/1, Et7/2, Et7/3
+10   USERS                            active    
+20   VOICE                            active    
+99   MGMT                             active    Et0/1, Et0/2
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+
+======================================================================
+Move the port to the right VLAN
+======================================================================
+
+----- SW1 console -----
+SW1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+SW1(config)#interface Ethernet0/1
+SW1(config-if)#switchport access vlan 10
+SW1(config-if)#end
+
+======================================================================
+Prove that it’s fixed
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 192.168.10.1
+PING 192.168.10.1 (192.168.10.1): 56 data bytes
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=5.787 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=3.844 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=3.569 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=3.602 ms
+
+--- 192.168.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.569/4.200/5.787 ms

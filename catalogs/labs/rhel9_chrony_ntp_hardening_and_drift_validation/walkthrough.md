@@ -65,6 +65,7 @@ On RHEL9_SRV:
 sudo systemctl enable --now chronyd
 systemctl is-enabled chronyd
 systemctl is-active chronyd
+<!-- wait 60 -->
 ```
 
 ### What you should see
@@ -94,6 +95,7 @@ On RHEL9_SRV:
 
 ```
 sudo systemctl restart chronyd
+<!-- wait 60 -->
 ```
 
 On RHEL9_SRV:

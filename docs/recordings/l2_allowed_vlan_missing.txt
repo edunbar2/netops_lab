@@ -1,0 +1,122 @@
+l2_allowed_vlan_missing
+Recorded 2026-12-31 from commit 4ce707b
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l2_allowed_vlan_missing_ec806627
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Find the trunk to ACC2 on DIST2
+======================================================================
+
+----- DIST2 console -----
+DIST2#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/2          on               802.1q         trunking      100
+Et0/3          on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/2          10,20,100
+Et0/3          10,100
+
+Port           Vlans allowed and active in management domain
+Et0/2          10,20,100
+Et0/3          10,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/2          10,20,100
+Et0/3          10,100
+DIST2#show running-config interface Ethernet0/3
+Building configuration...
+
+Current configuration : 183 bytes
+!
+interface Ethernet0/3
+ description to ACC2
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport trunk allowed vlan 10,100
+ switchport mode trunk
+end
+
+======================================================================
+Check the same cable from the other end
+======================================================================
+
+----- ACC2 console -----
+ACC2#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      100
+Po12           on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          10,20,100
+Po12           20
+
+======================================================================
+Allow VLAN 20 on the trunk
+======================================================================
+
+----- DIST2 console -----
+DIST2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST2(config)#interface Ethernet0/3
+DIST2(config-if)#switchport trunk allowed vlan 10,20,100
+DIST2(config-if)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST2 console -----
+[appeared by itself]
+*Dec 31 06:07:23.510: %SYS-5-CONFIG_I: Configured from console by console
+DIST2#
+[end of what appeared by itself]
+DIST2#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/2          on               802.1q         trunking      100
+Et0/3          on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/2          10,20,100
+Et0/3          10,20,100
+
+Port           Vlans allowed and active in management domain
+Et0/2          10,20,100
+Et0/3          10,20,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/2          10,20,100
+Et0/3          10,20,100
+
+----- ACC2 console -----
+ACC2#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      100
+Po12           on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          10,20,100
+Po12           none

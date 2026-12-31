@@ -10,6 +10,7 @@ from support.scripted_lab import ANSWERS, ScriptedConsoles, scripted_devices
 from support.simulated_devices import CiscoDevice, SimulatedConsole, SimulatedLab
 
 from netops_labs.catalog.loader import load_catalog
+from netops_labs.catalog.walkthrough_file import parse_walkthrough
 from netops_labs.consoles import commands as console_commands
 from netops_labs.consoles.asa import ASA_LOGIN_FIELDS, management_login, management_login_steps
 from netops_labs.consoles.commands import LabConsoles, NoAnswer
@@ -59,6 +60,75 @@ class WalkthroughReplayTests(unittest.TestCase):
 
         with patch("netops_labs.labs.replay._Session.enter", new=enter):
             return trial.apply_walkthrough(consoles, lab_id, steps, self.folder)
+
+    def test_waits_run_once_in_order_and_count_toward_timeout(self):
+        marked, following = parse_walkthrough("""## Look at the router
+
+Look at both routers.
+
+On R1, R2:
+```
+<!-- wait 90 -->
+show clock
+<!-- wait 3 -->
+```
+
+### Commands to enter
+
+On R1:
+```
+configure terminal
+<!-- wait 90 -->
+end
+<!-- wait 4 -->
+```
+
+### What you should see
+
+The routers respond.
+
+## Check again
+
+Check the clock again.
+
+On R1:
+```
+show clock
+```
+
+### What you should see
+
+The clock is shown.
+""")
+        typed = [("R1", "show clock"), ("R2", "show clock"), ("R1", "configure terminal"), ("R1", "end")]
+        events = []
+
+        async def enter(session, device, command):
+            events.append((device, command))
+            return f"{device}: {command}"
+
+        async def wait(seconds):
+            events.append(seconds)
+
+        with (
+            patch.object(replay._Session, "enter", new=enter),
+            patch.object(replay.asyncio, "sleep", new=wait),
+            patch.object(replay, "run_on_console", wraps=replay.run_on_console) as run,
+        ):
+            self.assertEqual(list(replay.walkthrough_commands(marked)), typed)
+            replay.replay_walkthrough(self.consoles, LAB, [marked, following], self.folder)
+
+        self.assertEqual(events, [90, *typed[:2], 3, typed[2], 90, typed[3], 4, ("R1", "show clock")])
+        self.assertEqual(run.call_args.args[1], 2 * (replay.NXOS_LOGIN_SECONDS + 600) +
+                         5 * replay.SECONDS_FOR_A_COMMAND + 187)
+        lines = self.recording.read_text().splitlines()
+        self.assertEqual([line for line in lines if line.startswith("[wait ")],
+                         ["[wait 90 seconds]", "[wait 3 seconds]", "[wait 90 seconds]", "[wait 4 seconds]"])
+        self.assertEqual([line for line in lines if line.startswith(("[wait ", "R1: ", "R2: "))], [
+            "[wait 90 seconds]", "R1: show clock", "R2: show clock", "[wait 3 seconds]",
+            "R1: configure terminal", "[wait 90 seconds]", "R1: end", "[wait 4 seconds]", "R1: show clock",
+        ])
+        self.assertNotIn("[no answer]", self.recording.read_text())
 
     def test_replays_catalog_commands_to_enter_in_device_major_order(self):
         lab = self.catalog["scenarios"][HSRP]

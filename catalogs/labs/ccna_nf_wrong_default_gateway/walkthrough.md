@@ -56,27 +56,27 @@ ping -c 4 192.168.20.1
 From PC1:
 
 ```text
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.390 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.568 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.448 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.332 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.575 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.651 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.562 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.535 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.332/1.684/2.390 ms
+round-trip min/avg/max = 1.535/1.580/1.651 ms
 ```
 
 From PC2:
 
 ```text
-64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.330 ms
-64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.504 ms
-64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.438 ms
-64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.528 ms
+64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.533 ms
+64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.676 ms
+64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.865 ms
+64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.448 ms
 
 --- 192.168.20.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.330/1.450/1.528 ms
+round-trip min/avg/max = 1.448/1.630/1.865 ms
 ```
 
 - Each `64 bytes from ...` line is one reply.
@@ -112,16 +112,16 @@ ping -c 4 192.168.10.254
 
 ### What you should see
 
-From `ip addr show eth0` (the port number, hardware address, and timer numbers will differ on your lab):
+From `ip addr show eth0` (the interface index, hardware address, IPv6 addresses, and timers can differ in your lab):
 
 ```text
-924: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
-    link/ether 02:42:62:52:70:00 brd ff:ff:ff:ff:ff:ff
+2556: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:84:4e:89:00 brd ff:ff:ff:ff:ff:ff
     inet 192.168.10.100/24 scope global eth0
        valid_lft forever preferred_lft forever
-    inet6 2001:db8:10:0:42:62ff:fe52:7000/64 scope global dynamic flags 100
-       valid_lft 2591945sec preferred_lft 604745sec
-    inet6 fe80::42:62ff:fe52:7000/64 scope link
+    inet6 2001:db8:10:0:42:84ff:fe4e:8900/64 scope global dynamic flags 100
+       valid_lft 2591950sec preferred_lft 604750sec
+    inet6 fe80::42:84ff:fe4e:8900/64 scope link
        valid_lft forever preferred_lft forever
 ```
 
@@ -136,7 +136,7 @@ default via 192.168.10.254 dev eth0
 192.168.10.0/24 dev eth0 scope link  src 192.168.10.100
 ```
 
-- The `default` line is the default route: for any network not listed below, send traffic to `192.168.10.254` out of `eth0`.
+- The `default` line is the default route: if no more specific route matches, send traffic to `192.168.10.254` out of `eth0`.
 - The second line is for PC1’s own network (`192.168.10.0/24`): send traffic to neighbors straight out of `eth0`, from `192.168.10.100`.
 
 From `ping -c 4 192.168.10.254`:
@@ -177,11 +177,11 @@ On a Cisco router, the prompt tells you which mode you are in.
 Below are the key lines from the output, leaving out the many unused ports between `Ethernet0/2` and `Loopback0`:
 
 ```text
-Interface    IP-Address    Status                 Protocol
-Ethernet0/0  10.12.12.1    up                     up
-Ethernet0/1  192.168.10.1  up                     up
-Ethernet0/2  unassigned    administratively down  down
-Loopback0    1.1.1.1       up                     up
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            10.12.12.1      YES manual up                    up
+Ethernet0/1            192.168.10.1    YES manual up                    up
+Ethernet0/2            unassigned      YES NVRAM  administratively down down
+Loopback0              1.1.1.1         YES manual up                    up
 ```
 
 Focus on these four columns:
@@ -253,27 +253,27 @@ ping -c 4 192.168.10.100
 From PC1:
 
 ```text
-64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.611 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.661 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.706 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.629 ms
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.878 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.065 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=3.023 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=3.066 ms
 
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.611/2.651/2.706 ms
+round-trip min/avg/max = 2.878/3.008/3.066 ms
 ```
 
 From PC2:
 
 ```text
-64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.584 ms
-64 bytes from 192.168.10.100: seq=1 ttl=62 time=2.292 ms
-64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.401 ms
-64 bytes from 192.168.10.100: seq=3 ttl=62 time=2.604 ms
+64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.728 ms
+64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.041 ms
+64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.818 ms
+64 bytes from 192.168.10.100: seq=3 ttl=62 time=3.244 ms
 
 --- 192.168.10.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.292/2.470/2.604 ms
+round-trip min/avg/max = 2.728/2.957/3.244 ms
 ```
 
 Both pings show `4 packets transmitted, 4 packets received, 0% packet loss`.

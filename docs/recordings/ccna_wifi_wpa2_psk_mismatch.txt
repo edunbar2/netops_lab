@@ -1,8 +1,4 @@
 ccna_wifi_wpa2_psk_mismatch
-Recorded 2026-12-29 from commit 802deed
-Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_recording_ccna_wifi_wpa2_psk_mismatch_343eff27
-Devices: ANALYST_WS is alpine
 
 ======================================================================
 Read the WLAN notes

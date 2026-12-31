@@ -27,7 +27,7 @@
   "hints": [
     "Start with the link between the two routers. From R1, ping the IPv6 address that R2 should have there: “ping ipv6 2001:db8:12::2”.",
     "Run “show ipv6 interface brief” on R1 and on R2. Compare the addresses on the two ports that face each other.",
-    "Both ends of a link have to be in the same IPv6 network. With /64, that means that the first four groups are the same. The :: in the middle stands for groups of zeros."
+    "For these two global addresses to share a /64, the first four groups must match. Expand :: into groups of zeros before comparing them."
   ],
   "expected_results": [
     "The stated symptom is resolved.",
@@ -93,6 +93,7 @@
     "topic": "IPv6"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

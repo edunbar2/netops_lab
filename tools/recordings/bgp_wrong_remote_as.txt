@@ -1,0 +1,18 @@
+# Draft, not yet run on a server. BGP needs time to start; the wait is a guess until a server run measures it.
+== See the problem for yourself
+COMPA_EDGE1> ping 198.51.100.5
+COMPA_EDGE1> show ip bgp summary
+== Look at what the router was told about ISP1
+COMPA_EDGE1> show running-config | section router bgp
+== Check what ISP1 really is
+ISP1> show ip bgp summary
+== Correct the remote AS
+COMPA_EDGE1> configure terminal
+COMPA_EDGE1> router bgp 65100
+COMPA_EDGE1> no neighbor 198.51.100.5 remote-as 65001
+COMPA_EDGE1> neighbor 198.51.100.5 remote-as 65000
+COMPA_EDGE1> end
+wait 60
+== Prove that it's fixed
+COMPA_EDGE1> show ip bgp summary
+COMPA_EDGE1> show ip route bgp

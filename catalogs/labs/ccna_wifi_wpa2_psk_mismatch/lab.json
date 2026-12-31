@@ -11,7 +11,7 @@
   "difficulty": "intro",
   "lab_type": "interpretation",
   "estimated_minutes": 10,
-  "symptom": "A wireless client cannot join because the configured security mode or PSK does not match the WLAN requirement.",
+  "symptom": "In the scenario, a wireless client set up for CorpWiFi cannot join under the proposed settings.",
   "faults": [
     {
       "device": "ANALYST_WS",
@@ -30,9 +30,9 @@
     "A laptop can only join if it uses the same security type and the same key as the network. WEP and the first version of WPA are old and unsafe, so also ask which side should change."
   ],
   "expected_results": [
-    "The stated symptom is resolved.",
-    "Relevant show commands match the intended state.",
-    "Endpoint or workflow verification succeeds where applicable."
+    "Identify both mismatches between the proposed settings and the WLAN requirement: the security mode and the pre-shared key.",
+    "Recommend WPA2-PSK with AES and the correct pre-shared key without weakening the WLAN requirement.",
+    "No live access point, client connection, or configuration change is tested."
   ],
   "answer_key": {
     "root_cause": "The WLAN notes indicate a WPA2-PSK/AES requirement, but the proposed configuration does not match it.",
@@ -89,6 +89,7 @@
     "topic": "Wireless"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Hermione, https://github.com/edunbar2/netops_lab/pull/305"
   }
 }

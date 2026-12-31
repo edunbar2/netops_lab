@@ -1,18 +1,16 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the DMZ trusted like inside
-MGMT_PC> ping -c 4 10.80.30.100
+DMZ_WEB> ping -c 4 10.80.20.100
 == Check the interface levels
-ASAV1> show interface ip brief
+ASAV1> show nameif
 ASAV1> show access-list
 ASAV1> show nat
-ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
 == Restore the DMZ security level to 50
 ASAV1> configure terminal
-ASAV1> interface GigabitEthernet0/2
+ASAV1> interface GigabitEthernet0/3
 ASAV1> security-level 50
 ASAV1> end
 wait 30
 == Prove that it's fixed
-ASAV1> show interface ip brief
-ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
-MGMT_PC> ping -c 4 10.80.30.100
+ASAV1> show nameif
+DMZ_WEB> ping -c 4 10.80.20.100

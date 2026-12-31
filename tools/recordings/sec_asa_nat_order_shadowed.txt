@@ -1,6 +1,5 @@
 # Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
 == See the public address DMZ_WEB uses
-DMZ_WEB> ping -c 4 198.51.100.100
 == Check the NAT order on the firewall
 ASAV1> show nat detail
 ASAV1> show running-config object
@@ -13,4 +12,3 @@ wait 30
 == Prove that it's fixed
 ASAV1> show nat detail
 ASAV1> packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443
-DMZ_WEB> ping -c 4 198.51.100.100

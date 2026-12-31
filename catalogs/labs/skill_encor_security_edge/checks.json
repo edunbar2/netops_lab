@@ -1,0 +1,101 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show running-config | include hostname|nat",
+      "shows": "hostname ASAV1",
+      "lacks": "nat \\(dmz,outside\\) static 203\\.0\\.113\\.100"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches the outside client through the firewall",
+      "device": "USER_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "MGMT_PC reaches EDGE_R over SSH from the management subnet",
+      "device": "MGMT_PC",
+      "command": "nc -zvv -w 3 10.150.99.1 22; echo exit=$?",
+      "shows": "open"
+    },
+    {
+      "title": "OUTSIDE_CLIENT reaches the DMZ web server on TCP 443",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -zvv -w 3 203.0.113.100 443; echo exit=$?",
+      "shows": "open"
+    },
+    {
+      "title": "OUTSIDE_CLIENT cannot reach the DMZ web server on TCP 22",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -zvv -w 3 203.0.113.100 22; echo exit=$?",
+      "shows": "exit=1",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE_R",
+      "commands": [
+        "configure terminal",
+        "ip route 0.0.0.0 0.0.0.0 10.150.254.2",
+        "ip access-list extended USER_EGRESS",
+        "permit tcp 10.150.10.0 0.0.0.255 any eq 443",
+        "permit tcp 10.150.10.0 0.0.0.255 any eq 80",
+        "permit icmp 10.150.10.0 0.0.0.255 any",
+        "deny ip any any log",
+        "exit",
+        "interface Ethernet0/1",
+        "ip verify unicast source reachable-via rx allow-default",
+        "exit",
+        "ip access-list standard MGMT_ONLY",
+        "permit 10.150.99.0 0.0.0.255",
+        "exit",
+        "line vty 0 4",
+        "access-class MGMT_ONLY in",
+        "login local",
+        "transport input ssh",
+        "end"
+      ]
+    },
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "same-security-traffic permit inter-interface",
+        "policy-map global_policy",
+        "class inspection_default",
+        "inspect icmp",
+        "exit",
+        "exit",
+        "service-policy global_policy global",
+        "ssh 10.150.99.0 255.255.255.0 inside",
+        "object network INSIDE_NET",
+        "subnet 10.150.0.0 255.255.0.0",
+        "nat (inside,outside) dynamic interface",
+        "exit",
+        "object network DMZ_WEB",
+        "host 10.150.30.100",
+        "nat (dmz,outside) static 203.0.113.100",
+        "exit",
+        "object network PARTNER_APP",
+        "host 10.150.40.100",
+        "nat (partner,outside) static 203.0.113.110",
+        "exit",
+        "object network DMZ_TO_PARTNER_NO_NAT",
+        "subnet 10.150.30.0 255.255.255.0",
+        "exit",
+        "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup",
+        "access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443",
+        "access-list OUTSIDE_IN extended permit tcp any host 10.150.40.100 eq 8443",
+        "access-list DMZ_IN extended permit tcp host 10.150.30.100 host 10.150.40.100 eq 8443",
+        "access-list DMZ_IN extended deny ip any any log",
+        "access-group OUTSIDE_IN in interface outside",
+        "access-group DMZ_IN in interface dmz",
+        "end"
+      ]
+    }
+  ]
+}

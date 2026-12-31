@@ -42,7 +42,7 @@ PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 # Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
 PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
 # No command shows which method list a line uses, so only the configuration can answer that.
-ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| section (?:aaa|line vty)$")
+ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| (?:section (?:aaa|line vty)|include \^username admin)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.
@@ -70,6 +70,10 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
             elif not removed:
                 problems.append(f"`{line}` removes something that is not there")
         else:
+            if configuring and section == GLOBAL and line.startswith("username "):
+                # A new username line replaces the earlier one for the same name, as IOS does.
+                name = line.split()[1]
+                config[GLOBAL] = [other for other in config.get(GLOBAL, []) if other.split()[:2] != ["username", name]]
             section = enter_line(config, section, line)
     if configuring:
         problems.append("the last command has to be `end`")
@@ -107,8 +111,9 @@ def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
         defaults = [line for line in have if any(forbids(other, line) for other in start.get(section, []))]
         found += [f"`{line}` is left over{where}" for line in have
                   if _without_secret_value(line) not in want_free + [_without_secret_value(d) for d in defaults]]
-        if section and (section in actual) != (section in wanted):
-            found.append(f"the section `{section}` is {'left over' if section in actual else 'missing'}")
+        # IOS does not print a section with no lines in it, so an empty one counts as absent.
+        if section and bool(actual.get(section)) != bool(wanted.get(section)):
+            found.append(f"the section `{section}` is {'left over' if actual.get(section) else 'missing'}")
         # The order decides what an access list or a policy does.
         if sorted(have) == sorted(want) and have != want and re.match(r"(?:ip|ipv6|arp) access-list", section):
             found.append(f"the lines{where} are in another order")

@@ -1,0 +1,163 @@
+igp_ospf_to_edge_passive
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_igp_ospf_to_edge_passive_4a4c191c
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.10.10.1        1   FULL/BDR        00:00:31    10.100.0.5      Ethernet0/0
+COMPA_CORE#ping 10.100.0.9
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.100.0.9, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find the edge router that is missing from OSPF
+======================================================================
+
+----- COMPA_EDGE2 console -----
+COMPA_EDGE2#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          10    0               10.255.10.2/32     1     LOOP  0/0
+Et0/1        10    0               10.100.0.2/30      10    DR    1/1
+COMPA_EDGE2#show ip protocols
+*** IP Routing is NSF aware ***
+
+Routing Protocol is "application"
+  Sending updates every 0 seconds
+  Invalid after 0 seconds, hold down 0, flushed after 0
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Maximum path: 32
+  Routing for Networks:
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+  Distance: (default is 4)
+
+Routing Protocol is "ospf 10"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 10.10.10.2
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.100.0.0 0.0.0.3 area 0
+    10.255.10.2 0.0.0.0 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    10.10.10.10          110      00:00:28
+    10.10.10.1           110      00:00:44
+  Distance: (default is 110)
+
+Routing Protocol is "bgp 65100"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  IGP synchronization is disabled
+  Automatic route summarization is disabled
+  Redistributing: ospf 10 (internal)
+  Neighbor(s):
+    Address          FiltIn FiltOut DistIn DistOut Weight RouteMap
+    198.51.100.17                                        
+  Maximum path: 1
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    198.51.100.17         20      00:00:12
+  Distance: external 20 internal 200 local 200
+COMPA_EDGE2#show running-config | section router ospf
+router ospf 10
+ router-id 10.10.10.2
+ network 10.100.0.0 0.0.0.3 area 0
+ network 10.255.10.2 0.0.0.0 area 0
+
+======================================================================
+Compare with the core's interfaces
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          10    0               10.255.10.10/32    1     LOOP  0/0
+Et0/2        10    0               10.10.10.1/24      10    DR    0/0
+Et0/1        10    0               10.100.0.10/30     10    DR    0/0
+Et0/0        10    0               10.100.0.6/30      10    DR    1/1
+COMPA_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 3 masks
+O        10.100.0.0/30 [110/20] via 10.100.0.5, 00:00:47, Ethernet0/0
+O        10.255.10.1/32 [110/11] via 10.100.0.5, 00:00:55, Ethernet0/0
+O        10.255.10.2/32 [110/21] via 10.100.0.5, 00:00:42, Ethernet0/0
+
+======================================================================
+Put the second link back into OSPF
+======================================================================
+
+----- COMPA_EDGE2 console -----
+COMPA_EDGE2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+COMPA_EDGE2(config)#router ospf 10
+COMPA_EDGE2(config-router)#no network 10.100.0.0 0.0.0.3 area 0
+COMPA_EDGE2(config-router)#network 10.100.0.0 0.0.0.255 area 0
+COMPA_EDGE2(config-router)#end
+*Dec 31 16:53:19.958: %OSPF-5-ADJCHG: Process 10, Nbr 10.10.10.1 on Ethernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Dec 31 16:53:20.809: %OSPF-5-ADJCHG: Process 10, Nbr 10.10.10.1 on Ethernet0/1 from LOADING to FULL, Loading Done
+*Dec 31 16:53:20.809: %OSPF-5-ADJCHG: Process 10, Nbr 10.10.10.10 on Ethernet0/2 from LOADING to FULL, Loading Done
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- COMPA_CORE console -----
+[appeared by itself]
+*Dec 31 16:53:20.812: %OSPF-5-ADJCHG: Process 10, Nbr 10.10.10.2 on Ethernet0/1 from LOADING to FULL, Loading Done
+COMPA_CORE#
+[end of what appeared by itself]
+COMPA_CORE#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.10.10.2        1   FULL/BDR        00:00:36    10.100.0.9      Ethernet0/1
+10.10.10.1        1   FULL/BDR        00:00:39    10.100.0.5      Ethernet0/0
+COMPA_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 3 masks
+O        10.100.0.0/30 [110/20] via 10.100.0.9, 00:01:03, Ethernet0/1
+                       [110/20] via 10.100.0.5, 00:01:03, Ethernet0/0
+O        10.255.10.1/32 [110/11] via 10.100.0.5, 00:02:02, Ethernet0/0
+O        10.255.10.2/32 [110/11] via 10.100.0.9, 00:01:03, Ethernet0/1

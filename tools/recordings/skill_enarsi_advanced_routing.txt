@@ -1,0 +1,61 @@
+== See the problem for yourself
+R1_CORE> show ip route
+R4_BRANCH> ping 203.0.113.1
+== Find what the starter has left out
+R1_CORE> show running-config | include router
+R2_EDGE> show running-config | include router
+R2_EDGE> show ip route static
+== Build OSPF from the inside out
+R1_CORE> configure terminal
+R1_CORE> router ospf 10
+R1_CORE> router-id 1.1.1.1
+R1_CORE> network 10.140.0.0 0.0.255.255 area 0
+R1_CORE> end
+R3_DIST> configure terminal
+R3_DIST> router ospf 10
+R3_DIST> router-id 3.3.3.3
+R3_DIST> network 10.140.13.0 0.0.0.3 area 0
+R3_DIST> network 10.140.34.0 0.0.0.3 area 0
+R3_DIST> network 10.140.3.3 0.0.0.0 area 0
+R3_DIST> network 10.140.100.0 0.0.3.255 area 10
+R3_DIST> area 10 range 10.140.100.0 255.255.252.0
+R3_DIST> end
+R4_BRANCH> configure terminal
+R4_BRANCH> router ospf 10
+R4_BRANCH> router-id 4.4.4.4
+R4_BRANCH> network 10.140.34.0 0.0.0.3 area 0
+R4_BRANCH> network 10.140.4.4 0.0.0.0 area 0
+R4_BRANCH> end
+wait 60
+== Prove the OSPF neighbors and routes
+R1_CORE> show ip ospf neighbor
+R4_BRANCH> show ip route ospf
+== Add the default route and BGP on the edge
+R2_EDGE> configure terminal
+R2_EDGE> ip route 0.0.0.0 0.0.0.0 203.0.113.1
+R2_EDGE> router ospf 10
+R2_EDGE> router-id 2.2.2.2
+R2_EDGE> network 10.140.0.0 0.0.255.255 area 0
+R2_EDGE> default-information originate
+R2_EDGE> router bgp 65010
+R2_EDGE> bgp log-neighbor-changes
+R2_EDGE> neighbor 203.0.113.1 remote-as 65000
+R2_EDGE> network 10.140.2.2 mask 255.255.255.255
+R2_EDGE> redistribute ospf 10 match internal external 1 external 2
+R2_EDGE> end
+wait 60
+== Filter what the branch sends into OSPF
+R4_BRANCH> configure terminal
+R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24
+R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24
+R4_BRANCH> ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24
+R4_BRANCH> route-map CONNECTED-TO-OSPF permit 10
+R4_BRANCH> match ip address prefix-list BRANCH_CONNECTED
+R4_BRANCH> router ospf 10
+R4_BRANCH> redistribute connected subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH> end
+wait 60
+== Prove that it's fixed
+R1_CORE> show ip route ospf
+R4_BRANCH> ping 203.0.113.1
+R1_CORE> ping 10.140.201.1

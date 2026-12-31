@@ -1,0 +1,135 @@
+auto_rest_status_404_wrong_endpoint
+Recorded 2026-12-31 from commit 474a48c
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_rest_status_404_wrong_endpoint_136df5bf
+Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 /root/lab/restconf_get.py
+404
+{
+  "errors": {
+    "error": [
+      {
+        "error-message": "uri keypath not found",
+        "error-tag": "invalid-value",
+        "error-type": "application"
+      }
+    ]
+  }
+}
+
+======================================================================
+Read the requested path part by part
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # cat /root/lab/restconf.json
+{
+  "router": "10.90.100.1",
+  "path": "/restconf/data/Cisco-IOS-XE-native:native/interfacez",
+  "user": "admin",
+  "password": "admin"
+}
+
+======================================================================
+Fix the last part of the path
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # sed -i 's#native:native/interfacez#native:native/interface#' /root/lab/restc
+onf.json
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 /root/lab/restconf_get.py
+200
+{
+  "Cisco-IOS-XE-native:interface": {
+    "GigabitEthernet": [
+      {
+        "name": "1",
+        "description": "to R2",
+        "ip": {
+          "address": {
+            "primary": {
+              "address": "10.90.12.1",
+              "mask": "255.255.255.252"
+            }
+          }
+        },
+        "mop": {
+          "enabled": false,
+          "sysid": false
+        },
+        "Cisco-IOS-XE-ethernet:negotiation": {
+          "auto": true
+        }
+      },
+      {
+        "name": "2",
+        "description": "management/API LAN",
+        "ip": {
+          "address": {
+            "primary": {
+              "address": "10.90.100.1",
+              "mask": "255.255.255.0"
+            }
+          }
+        },
+        "mop": {
+          "enabled": false,
+          "sysid": false
+        },
+        "Cisco-IOS-XE-ethernet:negotiation": {
+          "auto": true
+        }
+      },
+      {
+        "name": "3",
+        "shutdown": [null],
+        "mop": {
+          "enabled": false,
+          "sysid": false
+        },
+        "Cisco-IOS-XE-ethernet:negotiation": {
+          "auto": true
+        }
+      },
+      {
+        "name": "4",
+        "shutdown": [null],
+        "mop": {
+          "enabled": false,
+          "sysid": false
+        },
+        "Cisco-IOS-XE-ethernet:negotiation": {
+          "auto": true
+        }
+      }
+    ],
+    "Loopback": [
+      {
+        "name": 0,
+        "description": "AUTO_R1 loopback",
+        "ip": {
+          "address": {
+            "primary": {
+              "address": "10.90.1.1",
+              "mask": "255.255.255.255"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

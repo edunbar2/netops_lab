@@ -1,0 +1,45 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2",
+      "command": "show running-config interface Ethernet0/2",
+      "shows": "ipv6 traffic-filter USERS_V6_IN in"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The user PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.60.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The user PC reaches the services server over IPv4",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.60.40.101",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The user PC reaches the services server over IPv6",
+      "device": "USER_PC",
+      "command": "ping -c 4 2001:db8:60:40::101",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/2",
+        "no ipv6 traffic-filter USERS_V6_IN in",
+        "exit",
+        "no ipv6 access-list USERS_V6_IN",
+        "end"
+      ]
+    }
+  ]
+}

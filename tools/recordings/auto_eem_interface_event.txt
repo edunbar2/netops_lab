@@ -1,0 +1,25 @@
+== See the problem for yourself
+DIST1> show event manager policy registered
+== Turn the uplink toward CORE1 off and on again
+DIST1> configure terminal
+DIST1> interface GigabitEthernet0/0
+DIST1> shutdown
+DIST1> no shutdown
+DIST1> end
+wait 20
+DIST1> show logging
+== Fix the applet so it watches the uplink toward CORE1
+DIST1> configure terminal
+DIST1> event manager applet WATCH_WRONG_LINK
+DIST1> no event syslog pattern
+DIST1> event syslog pattern "Interface GigabitEthernet0/0, changed state to administratively down"
+DIST1> end
+== Prove that it's fixed
+DIST1> show event manager policy registered
+DIST1> configure terminal
+DIST1> interface GigabitEthernet0/0
+DIST1> shutdown
+DIST1> no shutdown
+DIST1> end
+wait 20
+DIST1> show logging

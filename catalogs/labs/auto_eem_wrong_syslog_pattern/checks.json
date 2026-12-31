@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "AUTO_R1",
+      "command": "show event manager policy registered",
+      "shows": "WRONG-PATTERN"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The workstation reaches AUTO_R1 on the network",
+      "device": "AUTOMATION_WS",
+      "command": "ping -c 2 10.90.100.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The registered EEM applet watches the LINEPROTO message",
+      "device": "AUTO_R1",
+      "command": "show event manager policy registered",
+      "shows": "LINEPROTO-5-UPDOWN"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_R1",
+      "commands": [
+        "configure terminal",
+        "event manager applet IF_DOWN_DIAG",
+        "no event syslog pattern",
+        "event syslog pattern \"LINEPROTO-5-UPDOWN\"",
+        "end"
+      ]
+    }
+  ]
+}

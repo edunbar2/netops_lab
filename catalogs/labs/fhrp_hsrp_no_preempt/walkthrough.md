@@ -2,7 +2,7 @@
 
 ## Compare the two gateway switches
 
-Before this ticket arrived, `DIST1`'s `Vlan10` went down and came back up, letting `DIST2` take over as the Active gateway for VLAN `10`. (To recreate that situation, the recording shut and restored `Vlan10` on `DIST1` first; you do not need to do that to fix the fault, only if you want to reproduce the failure.) Check the current HSRP roles on both distribution switches.
+Before this ticket arrived, `DIST1`'s `Vlan10` went down and came back up, letting `DIST2` take over as the Active gateway for VLAN `10`. (You do not need to repeat that failure to fix the fault. If you want to see it happen, shut `Vlan10` on `DIST1` and bring it back first.) Check the current HSRP roles on both distribution switches.
 
 On DIST1:
 
@@ -116,6 +116,7 @@ configure terminal
 interface Vlan10
 standby 10 preempt
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

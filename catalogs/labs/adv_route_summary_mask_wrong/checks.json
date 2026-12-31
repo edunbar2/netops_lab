@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R3_DIST",
+      "command": "show running-config | include area 10 range",
+      "shows": "area 10 range 10\\.140\\.0\\.0 255\\.255\\.0\\.0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The core router reaches the area 10 loopback",
+      "device": "R1_CORE",
+      "command": "ping 10.140.100.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core router learns the area 10 networks as the right summary",
+      "device": "R1_CORE",
+      "command": "show ip route ospf",
+      "shows": "^O IA +10\\.140\\.100\\.0/",
+      "lacks": "^O IA +10\\.140\\.0\\.0/16 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "R3_DIST",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no area 10 range 10.140.0.0 255.255.0.0",
+        "area 10 range 10.140.100.0 255.255.252.0",
+        "end"
+      ]
+    }
+  ]
+}

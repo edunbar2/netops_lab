@@ -1,0 +1,267 @@
+l3_ospf_summary_too_broad
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospf_summary_too_broad_39b4e1f9
+Devices: R1_ABR is iol3, R2_AREA0 is iol3, R3_AREA10 is iol3, R4_ASBR is iol3, AREA10_PC is alpine, SERVER_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AREA10_PC console -----
+/ # ping -c 4 10.20.20.101
+PING 10.20.20.101 (10.20.20.101): 56 data bytes
+64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.498 ms
+64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.986 ms
+64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.494 ms
+64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.397 ms
+
+--- 10.20.20.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.397/3.593/3.986 ms
+
+----- R2_AREA0 console -----
+R2_AREA0#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 9 subnets, 4 masks
+O IA     10.0.0.0/8 [110/20] via 10.0.12.1, 00:00:37, Ethernet0/0
+O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:00:36, Ethernet0/1
+O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:00:37, Ethernet0/0
+O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:00:36, Ethernet0/1
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:00:36, Ethernet0/1
+
+======================================================================
+Find the summary on the area border router
+======================================================================
+
+----- R1_ABR console -----
+R1_ABR#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 12 subnets, 4 masks
+O        10.0.0.0/8 is a summary, 00:00:41, Null0
+O        10.0.24.0/30 [110/20] via 10.0.12.2, 00:00:41, Ethernet0/0
+O        10.10.3.3/32 [110/11] via 10.0.13.2, 00:00:41, Ethernet0/1
+O        10.10.10.0/24 [110/20] via 10.0.13.2, 00:00:41, Ethernet0/1
+O        10.20.20.0/24 [110/30] via 10.0.12.2, 00:00:40, Ethernet0/0
+O        10.255.2.2/32 [110/11] via 10.0.12.2, 00:00:42, Ethernet0/0
+O        10.255.4.4/32 [110/21] via 10.0.12.2, 00:00:40, Ethernet0/0
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.12.2, 00:00:40, Ethernet0/0
+R1_ABR#show running-config | include area 10 range
+ area 10 range 10.0.0.0 255.0.0.0
+
+======================================================================
+Compare with the networks in area 10
+======================================================================
+
+----- R3_AREA10 console -----
+R3_AREA10#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
+O IA     10.0.12.0/30 [110/20] via 10.0.13.1, 00:00:47, Ethernet0/0
+C        10.0.13.0/30 is directly connected, Ethernet0/0
+L        10.0.13.2/32 is directly connected, Ethernet0/0
+O IA     10.0.24.0/30 [110/30] via 10.0.13.1, 00:00:47, Ethernet0/0
+C        10.10.3.3/32 is directly connected, Loopback0
+C        10.10.10.0/24 is directly connected, Ethernet0/1
+L        10.10.10.1/32 is directly connected, Ethernet0/1
+O IA     10.20.20.0/24 [110/40] via 10.0.13.1, 00:00:46, Ethernet0/0
+O IA     10.255.1.1/32 [110/11] via 10.0.13.1, 00:00:47, Ethernet0/0
+O IA     10.255.2.2/32 [110/21] via 10.0.13.1, 00:00:47, Ethernet0/0
+O IA     10.255.4.4/32 [110/31] via 10.0.13.1, 00:00:46, Ethernet0/0
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.13.1, 00:00:46, Ethernet0/0
+
+----- R1_ABR console -----
+R1_ABR#show ip ospf database summary
+
+            OSPF Router with ID (1.1.1.1) (Process ID 10)
+
+		Summary Net Link States (Area 0)
+
+  LS age: 89
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.0.0.0 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0x4DD7
+  Length: 28
+  Network Mask: /8
+	MTID: 0 	Metric: 10 
+
+
+		Summary Net Link States (Area 10)
+
+  LS age: 89
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.0.12.0 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0xB665
+  Length: 28
+  Network Mask: /30
+	MTID: 0 	Metric: 10 
+
+  LS age: 48
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.0.24.0 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0x966F
+  Length: 28
+  Network Mask: /30
+	MTID: 0 	Metric: 20 
+
+  LS age: 47
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.20.20.0 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0x48A0
+  Length: 28
+  Network Mask: /24
+	MTID: 0 	Metric: 30 
+
+  LS age: 89
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.255.1.1 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0xDD4E
+  Length: 28
+  Network Mask: /32
+	MTID: 0 	Metric: 1 
+
+  LS age: 48
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.255.2.2 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0x2DF2
+  Length: 28
+  Network Mask: /32
+	MTID: 0 	Metric: 11 
+
+  LS age: 47
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.255.4.4 (summary Network Number)
+  Advertising Router: 1.1.1.1
+  LS Seq Number: 80000001
+  Checksum: 0x67AA
+  Length: 28
+  Network Mask: /32
+	MTID: 0 	Metric: 21 
+
+======================================================================
+Make the summary cover only area 10
+======================================================================
+
+----- R1_ABR console -----
+R1_ABR#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1_ABR(config)#router ospf 10
+R1_ABR(config-router)#no area 10 range 10.0.0.0 255.0.0.0
+R1_ABR(config-router)#area 10 range 10.10.0.0 255.255.0.0
+R1_ABR(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_ABR console -----
+[appeared by itself]
+*Dec 31 17:05:47.339: %SYS-5-CONFIG_I: Configured from console by console
+R1_ABR#
+[end of what appeared by itself]
+R1_ABR#show running-config | include area 10 range
+ area 10 range 10.10.0.0 255.255.0.0
+
+----- R2_AREA0 console -----
+R2_AREA0#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
+O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:01:04, Ethernet0/0
+O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:01:03, Ethernet0/0
+O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:01:54, Ethernet0/1
+O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:01:55, Ethernet0/0
+O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:01:54, Ethernet0/1
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:01:54, Ethernet0/1
+
+----- AREA10_PC console -----
+/ # ping -c 4 10.20.20.101
+PING 10.20.20.101 (10.20.20.101): 56 data bytes
+64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.420 ms
+64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.152 ms
+64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.763 ms
+64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.077 ms
+
+--- 10.20.20.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.077/3.353/3.763 ms

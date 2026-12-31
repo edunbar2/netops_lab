@@ -1,0 +1,18 @@
+== See the problem for yourself
+ISP1> show ip route bgp
+ISP1> ping 198.51.100.2
+== Find the route the second ISP has
+ISP2> show ip bgp
+ISP2> show ip route bgp
+== Find the next hop that ISP1 cannot reach
+ISP1> show ip bgp
+ISP1> show ip route 198.51.100.22
+== Make the second ISP advertise itself as the next hop
+ISP2> configure terminal
+ISP2> router bgp 65000
+ISP2> neighbor 198.51.100.1 next-hop-self
+ISP2> end
+wait 60
+== Prove that it's fixed
+ISP1> show ip route bgp
+ISP1> show ip bgp 10.31.31.0

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPA_CORE",
+      "command": "show access-lists 121",
+      "shows": "permit ip 10\\.99\\.99\\.0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "A_PC1 reaches the test address on the WAN side",
+      "device": "A_PC1",
+      "command": "ping -c 4 10.255.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The policy route catches traffic from the user LAN",
+      "device": "COMPA_CORE",
+      "command": "show route-map",
+      "shows": "Policy routing matches: [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_CORE",
+      "commands": [
+        "configure terminal",
+        "no access-list 121",
+        "access-list 121 permit ip 10.10.10.0 0.0.0.255 any",
+        "end"
+      ]
+    }
+  ]
+}

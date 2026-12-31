@@ -100,11 +100,56 @@ Ethernet0/1            10.50.50.1      YES manual up                    up
 Loopback0              10.255.50.1     YES manual up                    up
 ```
 
-The default route **is** configured, but it points to `203.0.113.254`. `EDGE`’s outside port `Ethernet0/0` is `203.0.113.2`; in the topology, the link to `ISP` (`203.0.113.1`) is `203.0.113.0/30`. A `/30` subnet only has two usable addresses (`.1` and `.2`), so `203.0.113.254` is not on that link.
+The default route **is** configured, and it points to `203.0.113.254`. `EDGE`’s outside port `Ethernet0/0` is `203.0.113.2`, so check its subnet mask and the address on `ISP` next.
 
 ### Why this matters
 
-Because `EDGE` cannot reach `203.0.113.254`, it leaves the default route out of the routing table, and traffic for the internet stops at `EDGE`.
+Because `EDGE` cannot reach `203.0.113.254`, it leaves the default route out of the routing table, and traffic for the internet stops at `EDGE`. `show ip interface brief` hides the subnet mask and does not show the other end of the cable, so check both before you replace the route.
+
+## Find the provider's address
+
+Check the subnet mask on `EDGE`’s outside port, then check `ISP`’s interface addresses to see the real address at the other end of the link.
+
+On EDGE:
+
+```
+show ip interface Ethernet0/0 | include Internet address
+```
+
+On ISP:
+
+```
+show ip interface brief
+```
+
+### How it works
+
+(`show ip interface` and subnet masks are explained in “My PC can’t open anything on the other PC”, `show ip interface brief` in “I can print, but no websites open”, and `| include` in “Which router is this switch connected to?”.)
+
+- `show ip interface Ethernet0/0 | include Internet address` keeps only the line showing the port’s address and prefix length (like `/30`), which `show ip interface brief` leaves out.
+- A `/30` network (`203.0.113.0/30`) has four addresses: `.0` (network), `.1` and `.2` (the two usable addresses for the two ends of the link), and `.3` (broadcast).
+
+### What you should see
+
+From `EDGE`:
+
+```text
+  Internet address is 203.0.113.2/30
+```
+
+From `ISP`, leaving out the unused `administratively down` ports (`Ethernet0/1` through `Serial9/3`):
+
+```text
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            203.0.113.1     YES manual up                    up
+Loopback0              198.51.100.100  YES manual up                    up
+```
+
+`EDGE`’s `Ethernet0/0` is `203.0.113.2/30`, so `203.0.113.254` is not on that link. `ISP`’s `Ethernet0/0` is `203.0.113.1`, the other usable address in the `/30`. (`Loopback0` is the `198.51.100.100` test address you are trying to reach.)
+
+### Why this matters
+
+You now have the provider’s real address straight from the devices, rather than guessing.
 
 ## Point the default route at the provider
 
@@ -166,14 +211,14 @@ From `INSIDE_PC`:
 
 ```text
 PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.659 ms
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.466 ms
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.472 ms
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.474 ms
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.303 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.404 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.317 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.291 ms
 
 --- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.466/2.517/2.659 ms
+round-trip min/avg/max = 2.291/2.328/2.404 ms
 ```
 
 All four replies come back with `0% packet loss`. `ttl=254` confirms the reply left the `ISP` loopback (TTL `255`) and crossed `EDGE` once on the way back.

@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_BRANCH",
+      "command": "show running-config | include metric-type",
+      "shows": "metric-type 1"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The core router reaches the branch LAN",
+      "device": "R1_CORE",
+      "command": "ping 10.140.201.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core router learns the branch LAN as an external route of type 2",
+      "device": "R1_CORE",
+      "command": "show ip route ospf",
+      "shows": "^O E2 +10\\.140\\.201\\.0(?:/24)? "
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no redistribute connected",
+        "redistribute connected subnets route-map CONNECTED-TO-OSPF",
+        "end"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+== See the problem for yourself
+R2_EDGE> show ip route bgp
+R2_EDGE> ping 203.0.113.1
+== Find the network the ISP advertises
+ISP> show ip route connected
+ISP> show ip bgp
+ISP> show running-config | include network
+== Check the mask against the route table
+ISP> show ip route 198.51.100.0
+== Set the network statement to the route the ISP really has
+ISP> configure terminal
+ISP> router bgp 65000
+ISP> no network 198.51.100.0 mask 255.255.255.128
+ISP> network 198.51.100.0 mask 255.255.255.0
+ISP> end
+wait 60
+== Prove that it's fixed
+ISP> show ip bgp
+R2_EDGE> show ip route bgp

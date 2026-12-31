@@ -1,0 +1,64 @@
+qos_phone_port_not_trusting_cos
+Recorded 2026-12-31 from commit 5d051b7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_qos_phone_port_not_trusting_cos_75479300
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See the policy on the phone VLAN
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/1.20
+ Ethernet0/1.20 
+
+  Service-policy input: FROM-USERS
+
+    Class-map: class-default (match-any)  
+      28 packets, 1730 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      QoS Set
+        dscp default
+          Packets marked 28
+
+======================================================================
+Put the phone policy back on the phone VLAN
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/1.20
+DIST1(config-subif)#no service-policy input FROM-USERS
+DIST1(config-subif)#service-policy input FROM-PHONE
+DIST1(config-subif)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+DIST1#show policy-map interface Ethernet0/1.20
+ Ethernet0/1.20 
+
+  Service-policy input: FROM-PHONE
+
+    Class-map: MARKED-VOICE (match-any)  
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp ef (46)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      QoS Set
+        dscp ef
+          Packets marked 0
+
+    Class-map: class-default (match-any)  
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any 
+      QoS Set
+        dscp default
+          Packets marked 0
+*Dec 31 17:09:59.228: %SYS-5-CONFIG_I: Configured from console by console

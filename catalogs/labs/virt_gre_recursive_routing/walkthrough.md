@@ -95,6 +95,7 @@ On HQ:
 configure terminal
 no ip route 100.64.0.6 255.255.255.255 Tunnel0
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

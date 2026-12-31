@@ -108,6 +108,7 @@ ipv6 ospf 10 area 0
 interface Loopback0
 ipv6 ospf 10 area 0
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

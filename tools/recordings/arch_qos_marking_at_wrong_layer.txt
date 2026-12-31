@@ -1,0 +1,24 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the marking on the WAN link and the DIST1 policies
+WAN1> show policy-map interface Ethernet0/0
+DIST1> show policy-map interface Ethernet0/1.10
+DIST1> show policy-map interface Ethernet0/1.20
+DIST1> show policy-map interface Ethernet0/1.30
+== Move the policies to DIST1 and remove the WAN marking
+WAN1> configure terminal
+WAN1> interface Ethernet0/0
+WAN1> no service-policy input MARK-VOICE
+WAN1> exit
+WAN1> no policy-map MARK-VOICE
+WAN1> end
+DIST1> configure terminal
+DIST1> interface Ethernet0/1.10
+DIST1> service-policy input FROM-USERS
+DIST1> interface Ethernet0/1.20
+DIST1> service-policy input FROM-PHONE
+DIST1> interface Ethernet0/1.30
+DIST1> service-policy input FROM-VIDEO
+DIST1> end
+== Prove that it's fixed
+DIST1> show policy-map interface Ethernet0/1.10
+WAN1> show policy-map interface Ethernet0/0

@@ -1,0 +1,12 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See what the VOICE class matches
+DIST1> show class-map VOICE
+== Match EF instead of AF41
+DIST1> configure terminal
+DIST1> class-map match-any VOICE
+DIST1> no match dscp af41
+DIST1> match dscp ef
+DIST1> end
+== Prove that it's fixed
+DIST1> show class-map VOICE
+DIST1> show policy-map WAN-EDGE-OUT

@@ -4,7 +4,7 @@
       "device": "EDGE1",
       "action": "set",
       "path": "vars.extra_config.5",
-      "value": "class-map match-any CONTROL-PLANE-ROUTING\n match access-group name CONTROL-PLANE-OSPF\n!\nip access-list extended CONTROL-PLANE-OSPF\n deny ospf any any\n permit ip any any\n!\npolicy-map CONTROL-PLANE-POLICY\n class CONTROL-PLANE-ROUTING\n  police 64000 conform-action transmit exceed-action drop\n!\ncontrol-plane\n service-policy input CONTROL-PLANE-POLICY"
+      "value": "class-map match-any CONTROL-PLANE-ROUTING\n match access-group name CONTROL-PLANE-OSPF\n!\nip access-list extended CONTROL-PLANE-OSPF\n permit ospf any any\n!\npolicy-map CONTROL-PLANE-POLICY\n class CONTROL-PLANE-ROUTING\n  police 64000 conform-action drop exceed-action drop\n!\ncontrol-plane\n service-policy input CONTROL-PLANE-POLICY"
     }
   ]
 }

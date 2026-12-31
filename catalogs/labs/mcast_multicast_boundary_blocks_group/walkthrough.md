@@ -109,6 +109,7 @@ no ip multicast boundary MCAST_BOUNDARY
 exit
 no ip access-list standard MCAST_BOUNDARY
 end
+<!-- wait 70 -->
 ```
 
 ### How it works

@@ -9,7 +9,7 @@ ASAV1> show running-config object
 ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
 == Permit the real address of DMZ_WEB
 ASAV1> configure terminal
-ASAV1> no access-list OUTSIDE_IN extended permit tcp any host 203.0.113.100 eq 443
+ASAV1> no access-list OUTSIDE_IN extended permit tcp any4 host 203.0.113.100 eq 443
 ASAV1> access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443
 ASAV1> end
 wait 30

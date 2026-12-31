@@ -27,7 +27,7 @@
       "device": "ASAV1",
       "commands": [
         "configure terminal",
-        "no access-list OUTSIDE_IN extended deny icmp any any",
+        "no access-list OUTSIDE_IN extended deny icmp any4 any4",
         "access-list OUTSIDE_IN extended permit icmp any any",
         "end"
       ]

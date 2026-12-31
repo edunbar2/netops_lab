@@ -7,7 +7,7 @@ ASAV1> show running-config access-group
 ASAV1> packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254
 == Permit the ICMP test traffic
 ASAV1> configure terminal
-ASAV1> no access-list OUTSIDE_IN extended deny icmp any any
+ASAV1> no access-list OUTSIDE_IN extended deny icmp any4 any4
 ASAV1> access-list OUTSIDE_IN extended permit icmp any any
 ASAV1> end
 wait 30

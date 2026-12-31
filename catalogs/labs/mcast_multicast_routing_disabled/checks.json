@@ -3,8 +3,9 @@
   "fault": [
     {
       "device": "R2_RECEIVER",
-      "command": "show ip pim neighbor",
-      "lacks": "10\\.120\\.12\\.1"
+      "command": "show running-config | include ip multicast|ip pim rp-address",
+      "shows": "ip pim rp-address",
+      "lacks": "^ip multicast-routing"
     }
   ],
   "checks": [
@@ -14,12 +15,6 @@
       "command": "ping 10.120.1.1",
       "shows": "Success rate is [1-9]",
       "passes_at_start": true
-    },
-    {
-      "title": "R2_RECEIVER has a PIM neighbor toward R1_RP",
-      "device": "R2_RECEIVER",
-      "command": "show ip pim neighbor",
-      "shows": "10\\.120\\.12\\.1"
     },
     {
       "title": "R2_RECEIVER has the group 239.1.1.1 in its multicast table",

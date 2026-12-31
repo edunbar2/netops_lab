@@ -6,6 +6,7 @@ R2_RECEIVER> show running-config | include ip multicast-routing
 == Compare with R4, which runs multicast
 R4_REMOTE> show running-config | include ip multicast-routing
 R4_REMOTE> show ip pim neighbor
+R4_REMOTE> show ip mroute 239.1.1.1
 == Enable multicast routing on R2
 R2_RECEIVER> configure terminal
 R2_RECEIVER> ip multicast-routing

@@ -16,7 +16,8 @@
     "Configure IPv6 addressing on routed links and loopbacks using the documented addressing plan.",
     "Configure a simple IPv6 routing solution between campus routers.",
     "Verify IPv6 neighbor discovery, IPv6 routing table entries, and end-to-end IPv6 reachability.",
-    "Do not remove working IPv4 reachability."
+    "Do not remove working IPv4 reachability.",
+    "Addressing plan (IPv6, from the topology): R1 Ethernet0/0 (to R2): 2001:db8:60:12::1/64; R1 Ethernet0/1 (to R3): 2001:db8:60:13::1/64; R1 Loopback0 (R1 loopback): 2001:db8:60:1::1/128; R2 Ethernet0/0 (to R1): 2001:db8:60:12::2/64; R2 Ethernet0/1 (to R4): 2001:db8:60:24::1/64; R2 Ethernet0/2 (Campus users LAN): 2001:db8:60:20::1/64; R2 Loopback0 (R2 loopback): 2001:db8:60:2::2/128; R3 Ethernet0/0 (to R1): 2001:db8:60:13::2/64; R3 Ethernet0/1 (to R4): 2001:db8:60:34::1/64; R3 Ethernet0/2 (Branch users LAN): 2001:db8:60:30::1/64; R3 Loopback0 (R3 loopback): 2001:db8:60:3::3/128; R4 Ethernet0/0 (to R2): 2001:db8:60:24::2/64; R4 Ethernet0/1 (to R3): 2001:db8:60:34::2/64; R4 Ethernet0/2 (Services LAN): 2001:db8:60:40::1/64; R4 Loopback0 (R4 loopback): 2001:db8:60:4::4/128"
   ],
   "faults": [
     {

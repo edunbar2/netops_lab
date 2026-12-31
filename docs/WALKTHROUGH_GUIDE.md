@@ -168,6 +168,9 @@ row says what that lab is to explain.
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
+| `arch_single_point_of_failure_access` | `show spanning-tree` without `vlan <vlan>`; `Trunking VLANs Enabled`, `Trunking Encapsulation` and `Negotiation of Trunking` in `show interfaces <port> switchport`; `no spanning-tree portfast` and `no switchport access vlan <vlan>` when turning an access port into a trunk; uplink redundancy against single-switch failure |
+| `sec_ios_vty_acl_too_broad` | `show ip access-lists <name>`; `access-class <name> in` on VTY lines (against `ip access-group`); `no permit any` inside named ACL mode |
+| `sec_ios_missing_explicit_deny_log` | `show running-config \| include ip access-list\|deny`; `ip access-list extended <name>`; `deny ip any any log` (sequence number, hit count, logging, and CPU note) |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

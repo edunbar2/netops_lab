@@ -26,6 +26,42 @@
       "device": "PHONE",
       "command": "ping 10.130.20.12",
       "shows": "Success rate is [1-9]"
+    },
+    {
+      "title": "USER_PC port has port security with a maximum of 2 MACs",
+      "device": "ACCESS1",
+      "command": "show port-security interface Gi0/2",
+      "shows": "Maximum MAC Addresses\\s*:\\s*2"
+    },
+    {
+      "title": "PHONE port has port security with a maximum of 3 MACs",
+      "device": "ACCESS1",
+      "command": "show port-security interface Gi1/0",
+      "shows": "Maximum MAC Addresses\\s*:\\s*3"
+    },
+    {
+      "title": "USER_PC port has BPDU Guard enabled",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi0/2 detail",
+      "shows": "(?i)bpdu guard is enabled"
+    },
+    {
+      "title": "PHONE port has BPDU Guard enabled",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi1/0 detail",
+      "shows": "(?i)bpdu guard is enabled"
+    },
+    {
+      "title": "USER_PC port is an edge port (PortFast)",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi0/2 detail",
+      "shows": "(?i)edge port.*\\b(y|yes|enabled)\\b|portfast.*enabled"
+    },
+    {
+      "title": "DHCP_SERVER segment reaches its VLAN 99 gateway on DIST2",
+      "device": "DHCP_SERVER",
+      "command": "ping 10.130.99.12",
+      "shows": "Success rate is [1-9]"
     }
   ],
   "solution": [

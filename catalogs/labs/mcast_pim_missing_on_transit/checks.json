@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_RP",
+      "command": "show running-config interface Ethernet0/0",
+      "lacks": "ip pim sparse-mode"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2_RECEIVER reaches the RP loopback",
+      "device": "R2_RECEIVER",
+      "command": "ping 10.120.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_RP has a PIM neighbor on its link to R2_RECEIVER",
+      "device": "R1_RP",
+      "command": "show ip pim neighbor",
+      "shows": "10\\.120\\.12\\.2"
+    },
+    {
+      "title": "R2_RECEIVER has a PIM neighbor on its link to R1_RP",
+      "device": "R2_RECEIVER",
+      "command": "show ip pim neighbor",
+      "shows": "10\\.120\\.12\\.1"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_RP",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "ip pim sparse-mode",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

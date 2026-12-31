@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Before you change anything, make the failure happen yourself. Ask PC1 to ping PC2 (`192.168.20.100`). A ping with no replies takes about 13 seconds, so wait until the prompt comes back.
+Before you change anything, make the failure happen yourself. Ask PC1 to ping PC2 (`192.168.20.100`). Allow about 13 seconds for a ping with no replies to finish, and wait until the prompt comes back.
 
 On PC1:
 
@@ -46,27 +46,27 @@ ping -c 4 192.168.20.1
 From PC1:
 
 ```text
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.392 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.543 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.409 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.519 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.607 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.789 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.676 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.621 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.392/1.465/1.543 ms
+round-trip min/avg/max = 1.607/1.673/1.789 ms
 ```
 
 From PC2:
 
 ```text
-64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.372 ms
-64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.161 ms
-64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.467 ms
-64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.376 ms
+64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.640 ms
+64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.682 ms
+64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.583 ms
+64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.804 ms
 
 --- 192.168.20.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.161/1.344/1.467 ms
+round-trip min/avg/max = 1.583/1.677/1.804 ms
 ```
 
 Both PCs get `4 packets transmitted, 4 packets received, 0% packet loss` with `ttl=255`.
@@ -105,7 +105,7 @@ show ip interface | include Internet address
 - A **subnet mask** splits an address into its network part and its host part, as explained in “What an IP address does”. A device talks directly to addresses inside its own network and sends everything else to its default gateway.
   - `/24` (`255.255.255.0`) locks the first **three** numbers. For `192.168.20.100/24`, the local network is `192.168.20.0` through `192.168.20.255`.
   - `/16` (`255.255.0.0`) locks only the first **two** numbers. For `192.168.20.100/16`, the local network looks like `192.168.0.0` through `192.168.255.255`, which swallows PC1’s `192.168.10.100`.
-- `show ip interface | include Internet address` lists the IPv4 address and slash mask on every interface of R2.
+- `show ip interface | include Internet address` lists the IPv4 addresses and slash masks printed for R2’s addressed interfaces; this filter does not print interface names.
   - `|` (the pipe) sends a command’s output into a filter.
   - `include Internet address` keeps only lines containing `Internet address`.
 
@@ -201,31 +201,31 @@ From PC1:
 
 ```text
 PING 192.168.20.100 (192.168.20.100): 56 data bytes
-64 bytes from 192.168.20.100: seq=0 ttl=62 time=3.678 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.718 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.540 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.388 ms
+64 bytes from 192.168.20.100: seq=0 ttl=62 time=3.892 ms
+64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.120 ms
+64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.920 ms
+64 bytes from 192.168.20.100: seq=3 ttl=62 time=3.047 ms
 
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.388/2.831/3.678 ms
+round-trip min/avg/max = 2.920/3.244/3.892 ms
 ```
 
 From PC2:
 
 ```text
 PING 192.168.10.100 (192.168.10.100): 56 data bytes
-64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.600 ms
-64 bytes from 192.168.10.100: seq=1 ttl=62 time=2.188 ms
-64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.794 ms
-64 bytes from 192.168.10.100: seq=3 ttl=62 time=2.135 ms
+64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.853 ms
+64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.048 ms
+64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.872 ms
+64 bytes from 192.168.10.100: seq=3 ttl=62 time=3.018 ms
 
 --- 192.168.10.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.135/2.429/2.794 ms
+round-trip min/avg/max = 2.853/2.947/3.048 ms
 ```
 
-Both pings show `4 packets transmitted, 4 packets received, 0% packet loss` and `ttl=62` (two routers crossed).
+Both pings show `4 packets transmitted, 4 packets received, 0% packet loss` and `ttl=62` (two routers crossed). Round-trip times can vary.
 
 ### Why this matters
 

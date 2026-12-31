@@ -85,7 +85,7 @@ show ipv6 neighbors
 
 (`show` commands and the `#` prompt are explained in “I can print, but no websites open”. Port states like `up/up` and `administratively down/down` are explained in “I can’t reach the shared folder on the other side”.)
 
-- `show ipv6 interface brief` lists each port on the router, its status in brackets (like `[up/up]`), and its IPv6 addresses underneath. Each active IPv6 port shows its link-local (`FE80::...`) address and its global address. (The lesson “What an IPv6 address does” explains those addresses and `/64` prefixes.)
+- `show ipv6 interface brief` lists each port on the router, its status in brackets (like `[up/up]`), and its IPv6 addresses underneath. In this lab, the active IPv6 interfaces show both a link-local (`FE80::...`) address and a global address. The brief output does not show the prefix length. (The lesson “What an IPv6 address does” explains those addresses and `/64` prefixes.)
 - `show ipv6 neighbors` lists the IPv6 neighbors on directly connected links that the router has learned about, along with each neighbor’s link-layer (MAC) address, state, and port.
 
 ### What you should see
@@ -94,13 +94,13 @@ From R1’s `show ipv6 interface brief`, showing only the ports that are up:
 
 ```text
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:A00
+    FE80::A8BB:CCFF:FE00:100
     2001:DB8:12::1
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:A10
+    FE80::A8BB:CCFF:FE00:110
     2001:DB8:10::1
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:A00
+    FE80::A8BB:CCFF:FE00:100
     2001:DB8:1::1
 ```
 
@@ -108,24 +108,19 @@ From R2’s `show ipv6 interface brief`, showing only the ports that are up:
 
 ```text
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:21::2
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:B10
+    FE80::A8BB:CCFF:FE00:210
     2001:DB8:20::1
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:2::2
 ```
 
 All the other ports are unused and show `[administratively down/down]` with `unassigned`. Look at `Ethernet0/0` on each router: R1 has `2001:DB8:12::1`, while R2 has `2001:DB8:21::2`. The two digits are swapped (`21` instead of `12`), so the two ends do not share the same `/64` prefix.
 
-From R1’s `show ipv6 neighbors` (leaving out the `Age` column so it fits neatly; PC1’s address will differ on your lab):
-
-```text
-IPv6 Address             Link-layer Addr State Interface
-FE80::42:49FF:FE7C:4200  0242.497c.4200  STALE Et0/1
-```
+In this run, R1’s `show ipv6 neighbors` printed no entries before the fix. If the table has entries, here is how to read the columns:
 
 - `IPv6 Address` is the neighbor’s address.
 - `Link-layer Addr` is its MAC address.
@@ -133,15 +128,15 @@ FE80::42:49FF:FE7C:4200  0242.497c.4200  STALE Et0/1
 - `Interface` is the port leading to that neighbor.
 - The full output also includes an `Age` column showing how long since the entry was last confirmed.
 
-There is only one entry, and it is on `Et0/1` (the port to PC1). R1 has no IPv6 neighbor entry for R2 on `Et0/0`.
+An entry on `Et0/1` (the port to PC1) is not evidence that R1 can reach R2. Look for R2’s intended global address on `Et0/0`; it is missing before the fix.
 
 ### Why this matters
 
-You have found the mismatch: R2’s `Ethernet0/0` is configured with `2001:db8:21::2/64` instead of `2001:db8:12::2/64`. Because the prefixes do not match, R1 never found R2 as a neighbor on `Et0/0`.
+You have found the mismatch: R2’s `Ethernet0/0` is configured with `2001:db8:21::2/64` instead of `2001:db8:12::2/64`. R2 does not have the global address R1 is trying to reach. The absence of that address from the neighbor table agrees with the failed ping; it does not rule out link-local communication.
 
 ## Give R2 the right address
 
-Remove the wrong IPv6 address from R2’s `Ethernet0/0`, add the right one, and check R2’s interfaces again.
+Remove the wrong IPv6 address from R2’s `Ethernet0/0` and add the right one. Wait about 20 seconds after `end` before checking R2’s interfaces again.
 
 On R2:
 
@@ -151,6 +146,11 @@ interface Ethernet0/0
 no ipv6 address 2001:db8:21::2/64
 ipv6 address 2001:db8:12::2/64
 end
+```
+
+On R2:
+
+```
 show ipv6 interface brief
 ```
 
@@ -171,13 +171,13 @@ From R2’s `show ipv6 interface brief`, showing only the ports that are up:
 
 ```text
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:12::2
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:B10
+    FE80::A8BB:CCFF:FE00:210
     2001:DB8:20::1
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:B00
+    FE80::A8BB:CCFF:FE00:200
     2001:DB8:2::2
 ```
 
@@ -185,7 +185,7 @@ Loopback0              [up/up]
 
 ### Why this matters
 
-Checking `show ipv6 interface brief` right after the change confirms that only the right address is on `Ethernet0/0` before you re-test.
+Checking `show ipv6 interface brief` after the wait confirms that only the right address is on `Ethernet0/0` before you re-test.
 
 ## Prove that it's fixed
 
@@ -215,13 +215,12 @@ From `show ipv6 neighbors` (leaving out the `Age` column so it fits neatly):
 
 ```text
 IPv6 Address             Link-layer Addr State Interface
-2001:DB8:12::2           aabb.cc00.0b00  REACH Et0/0
-FE80::A8BB:CCFF:FE00:B00 aabb.cc00.0b00  REACH Et0/0
-FE80::42:49FF:FE7C:4200  0242.497c.4200  STALE Et0/1
+2001:DB8:12::2           aabb.cc00.0200  REACH Et0/0
+FE80::A8BB:CCFF:FE00:200 aabb.cc00.0200  REACH Et0/0
 ```
 
-R1 now has two `Et0/0` entries pointing to R2’s link-layer address (`aabb.cc00.0b00`): `2001:DB8:12::2` and R2’s link-local address (`FE80::A8BB:CCFF:FE00:B00`). Both say `REACH`, meaning R1 just confirmed R2 is reachable.
+In this run, both `Et0/0` entries point to R2’s link-layer address (`aabb.cc00.0200`). Both the global address `2001:DB8:12::2` and the link-local address say `REACH`, meaning R1 recently confirmed their reachability. The generated link-local and MAC addresses, and the neighbor states, may differ on your run.
 
 ### Why this matters
 
-The passing IPv6 ping and the new `REACH` entries on `Et0/0` prove both ends of the link now share the right prefix and can talk over IPv6.
+The matching global prefixes in the interface output and the passing IPv6 ping show that the two ends now share the intended prefix and can talk over IPv6.

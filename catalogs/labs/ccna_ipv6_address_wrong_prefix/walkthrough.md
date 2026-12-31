@@ -44,17 +44,17 @@ ping -c 4 10.60.20.1
 ### What you should see
 
 ```text
-64 bytes from 10.60.20.1: seq=0 ttl=255 time=1.506 ms
-64 bytes from 10.60.20.1: seq=1 ttl=255 time=1.507 ms
-64 bytes from 10.60.20.1: seq=2 ttl=255 time=1.397 ms
-64 bytes from 10.60.20.1: seq=3 ttl=255 time=1.525 ms
+64 bytes from 10.60.20.1: seq=0 ttl=255 time=1.726 ms
+64 bytes from 10.60.20.1: seq=1 ttl=255 time=1.726 ms
+64 bytes from 10.60.20.1: seq=2 ttl=255 time=1.772 ms
+64 bytes from 10.60.20.1: seq=3 ttl=255 time=1.796 ms
 
 --- 10.60.20.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.397/1.483/1.525 ms
+round-trip min/avg/max = 1.726/1.755/1.796 ms
 ```
 
-All four replies came back with `0% packet loss` and `ttl=255`.
+All four replies came back with `0% packet loss` and `ttl=255`. Your reply times will differ here and in the later pings.
 
 ### Why this matters
 
@@ -88,12 +88,12 @@ show running-config interface Ethernet0/2
 
 ### What you should see
 
-From `ip -6 addr show eth0`, showing only the `inet6` lines (your `dynamic` address and timer values will differ):
+From `ip -6 addr show eth0`, showing only the `inet6` lines (the `dynamic` and link-local addresses can differ; the omitted lifetime values also vary):
 
 ```text
-    inet6 2001:db8:60:20::101/64 scope global 
-    inet6 2001:db8:60:200:42:5fff:feb7:eb00/64 scope global dynamic flags 100 
-    inet6 fe80::42:5fff:feb7:eb00/64 scope link 
+    inet6 2001:db8:60:20::101/64 scope global
+    inet6 2001:db8:60:200:42:bbff:fe1b:9900/64 scope global dynamic flags 100
+    inet6 fe80::42:bbff:fe1b:9900/64 scope link
 ```
 
 - `USER_PC` has `2001:db8:60:20::101/64` (`scope global`—works across networks).
@@ -102,29 +102,29 @@ From `ip -6 addr show eth0`, showing only the `inet6` lines (your `dynamic` addr
 From `ip -6 route`:
 
 ```text
-2001:db8:60:20::/64 dev eth0  metric 256 
+2001:db8:60:20::/64 dev eth0  metric 256
 2001:db8:60:200::/64 dev eth0  metric 256  expires 0sec
-fe80::/64 dev eth0  metric 256 
-default via 2001:db8:60:20::1 dev eth0  metric 1024 
-default via fe80::a8bb:ccff:fe00:220 dev eth0  metric 1024  expires 0sec
+fe80::/64 dev eth0  metric 256
+default via 2001:db8:60:20::1 dev eth0  metric 1024
+default via fe80::a8bb:ccff:fe00:420 dev eth0  metric 1024  expires 0sec
 ```
 
-`USER_PC` expects its default gateway at `2001:db8:60:20::1` on prefix `2001:db8:60:20::/64`. (Ignore the `metric` and `expires` numbers here.)
+`USER_PC` expects its default gateway at `2001:db8:60:20::1` on prefix `2001:db8:60:20::/64`. (Ignore the `metric` and `expires` numbers here. The route learned from the router and its `fe80::` next hop can vary.)
 
-From R2’s `show ipv6 interface brief`, showing only the ports that are up:
+From R2’s `show ipv6 interface brief`, showing only the ports that are up (the `FE80::` addresses can differ):
 
 ```text
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:200
+    FE80::A8BB:CCFF:FE00:400
     2001:DB8:60:12::2
 Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:210
+    FE80::A8BB:CCFF:FE00:410
     2001:DB8:60:24::1
 Ethernet0/2            [up/up]
-    FE80::A8BB:CCFF:FE00:220
+    FE80::A8BB:CCFF:FE00:420
     2001:DB8:60:200::1
 Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:200
+    FE80::A8BB:CCFF:FE00:400
     2001:DB8:60:2::2
 ```
 
@@ -186,7 +186,7 @@ R2(config-if)#ipv6 ospf 10 area 0
 R2(config-if)#end
 ```
 
-A `%SYS-5-CONFIG_I: Configured from console by console` message appears on its own right after. Wait about 45 seconds so the routing updates settle before testing.
+A `%SYS-5-CONFIG_I: Configured from console by console` message can appear after the `R2#` prompt, including when you next look at this console. It is a log message, not a prompt you need to answer. Wait about 45 seconds so the routing updates settle before testing.
 
 ### Why this matters
 
@@ -214,27 +214,27 @@ show running-config interface Ethernet0/2
 From `ping -c 4 2001:db8:60:20::1`:
 
 ```text
-64 bytes from 2001:db8:60:20::1: seq=0 ttl=64 time=4.301 ms
-64 bytes from 2001:db8:60:20::1: seq=1 ttl=64 time=1.517 ms
-64 bytes from 2001:db8:60:20::1: seq=2 ttl=64 time=1.440 ms
-64 bytes from 2001:db8:60:20::1: seq=3 ttl=64 time=1.537 ms
+64 bytes from 2001:db8:60:20::1: seq=0 ttl=64 time=3.966 ms
+64 bytes from 2001:db8:60:20::1: seq=1 ttl=64 time=4.503 ms
+64 bytes from 2001:db8:60:20::1: seq=2 ttl=64 time=1.505 ms
+64 bytes from 2001:db8:60:20::1: seq=3 ttl=64 time=1.552 ms
 
 --- 2001:db8:60:20::1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.440/2.198/4.301 ms
+round-trip min/avg/max = 1.505/2.881/4.503 ms
 ```
 
 From `ping -c 4 2001:db8:60:30::101`:
 
 ```text
-64 bytes from 2001:db8:60:30::101: seq=0 ttl=61 time=3.687 ms
-64 bytes from 2001:db8:60:30::101: seq=1 ttl=61 time=4.273 ms
-64 bytes from 2001:db8:60:30::101: seq=2 ttl=61 time=3.992 ms
-64 bytes from 2001:db8:60:30::101: seq=3 ttl=61 time=4.065 ms
+64 bytes from 2001:db8:60:30::101: seq=0 ttl=61 time=3.874 ms
+64 bytes from 2001:db8:60:30::101: seq=1 ttl=61 time=3.985 ms
+64 bytes from 2001:db8:60:30::101: seq=2 ttl=61 time=3.751 ms
+64 bytes from 2001:db8:60:30::101: seq=3 ttl=61 time=4.048 ms
 
 --- 2001:db8:60:30::101 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.687/4.004/4.273 ms
+round-trip min/avg/max = 3.751/3.914/4.048 ms
 ```
 
 Both pings show `4 packets transmitted, 4 packets received, 0% packet loss`. On the second ping, `ttl=61` is three lower than `64` because the reply crossed routers between the two networks.

@@ -19,7 +19,7 @@
       "title": "The backbone router learns the external network from the ASBR",
       "device": "R2_AREA0",
       "command": "show ip route ospf",
-      "shows": "172\\.16\\.100\\.0/24"
+      "shows": "O E2\\s+172\\.16\\.100\\.0(?:/24)?"
     }
   ],
   "solution": [

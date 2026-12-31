@@ -19,7 +19,7 @@
       "title": "The core router learns the branch LAN as an external route of type 2",
       "device": "R1_CORE",
       "command": "show ip route ospf",
-      "shows": "^O E2 +10\\.140\\.201\\.0/24 "
+      "shows": "^O E2 +10\\.140\\.201\\.0(?:/24)? "
     }
   ],
   "solution": [

@@ -19,7 +19,7 @@
       "title": "The core router learns the branch's 10.140.200.0/24 network",
       "device": "R1_CORE",
       "command": "show ip route ospf",
-      "shows": "^O E2 +10\\.140\\.200\\.0/24 "
+      "shows": "^O E2 +10\\.140\\.200\\.0(?:/24)? "
     }
   ],
   "solution": [

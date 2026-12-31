@@ -1,0 +1,57 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show running-config | include errdisable",
+      "shows": "errdisable recovery interval 300",
+      "lacks": "errdisable recovery cause"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.130.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PHONE reaches the voice network gateway",
+      "device": "PHONE",
+      "command": "ping 10.130.20.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "ACCESS1 waits 300 seconds before it turns a port back on",
+      "device": "ACCESS1",
+      "command": "show errdisable recovery",
+      "shows": "(?i)recovery interval\\s*:?\\s*300",
+      "passes_at_start": true
+    },
+    {
+      "title": "ACCESS1 turns a port back on after a port security error",
+      "device": "ACCESS1",
+      "command": "show errdisable recovery",
+      "shows": "(?i)(?:psecure-violation|security[- ]violation)\\s*:?\\s*(?:enabled|\\d+)"
+    },
+    {
+      "title": "ACCESS1 turns a port back on after a BPDU Guard error",
+      "device": "ACCESS1",
+      "command": "show errdisable recovery",
+      "shows": "(?i)bpdu[- ]?guard\\s*:?\\s*(?:enabled|\\d+)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "errdisable recovery cause psecure-violation",
+        "errdisable recovery cause bpduguard",
+        "end"
+      ]
+    }
+  ]
+}

@@ -410,14 +410,19 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
 
 def _open_transcript(file: Path) -> Any:
     """Open a recording private to its owner (0600), refusing a symbolic link at the target."""
+    # Windows has no O_NOFOLLOW, and no fchmod before Python 3.13. There a link is looked for first.
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if not nofollow and file.is_symlink():
+        raise ReplayRejected(f"{file} is a symbolic link, so the walkthrough will not be recorded there")
     try:
-        fd = os.open(file, os.O_CREAT | os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        fd = os.open(file, os.O_CREAT | os.O_WRONLY | os.O_TRUNC | nofollow, 0o600)
     except OSError as exc:
         if exc.errno == errno.ELOOP:
             raise ReplayRejected(f"{file} is a symbolic link, so the walkthrough will not be recorded there") from exc
         raise
     try:
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
     except OSError:
         os.close(fd)
         raise

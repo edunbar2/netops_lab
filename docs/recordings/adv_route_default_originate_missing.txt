@@ -1,0 +1,176 @@
+adv_route_default_originate_missing
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_adv_route_default_originate_missing_d8a7fef5
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route 0.0.0.0
+% Network not in table
+
+----- R4_BRANCH console -----
+R4_BRANCH#ping 203.0.113.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Find the edge router's default route
+======================================================================
+
+----- R2_EDGE console -----
+R2_EDGE#show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "static", distance 1, metric 0, candidate default path
+  Routing Descriptor Blocks:
+  * 203.0.113.1
+      Route metric is 0, traffic share count is 1
+R2_EDGE#show running-config | include default
+R2_EDGE#show ip protocols
+*** IP Routing is NSF aware ***
+
+Routing Protocol is "application"
+  Sending updates every 0 seconds
+  Invalid after 0 seconds, hold down 0, flushed after 0
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Maximum path: 32
+  Routing for Networks:
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+  Distance: (default is 4)
+
+Routing Protocol is "ospf 10"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 2.2.2.2
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.140.0.0 0.0.255.255 area 0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    4.4.4.4              110      00:00:53
+    1.1.1.1              110      00:01:02
+    3.3.3.3              110      00:01:02
+  Distance: (default is 110)
+
+Routing Protocol is "bgp 65010"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  IGP synchronization is disabled
+  Automatic route summarization is disabled
+  Redistributing: ospf 10 (internal, external 1 & 2, )
+  Neighbor(s):
+    Address          FiltIn FiltOut DistIn DistOut Weight RouteMap
+    203.0.113.1                                          
+  Maximum path: 1
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    203.0.113.1           20      00:00:39
+  Distance: external 20 internal 200 local 200
+
+======================================================================
+Look at what the core learns
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:03, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:03, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:54, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:55, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:03, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:00:54, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:00:54, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:00:54, Ethernet0/1
+R1_CORE#show ip ospf database summary
+
+            OSPF Router with ID (1.1.1.1) (Process ID 10)
+
+		Summary Net Link States (Area 0)
+
+  LS age: 106
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.140.100.0 (summary Network Number)
+  Advertising Router: 3.3.3.3
+  LS Seq Number: 80000001
+  Checksum: 0xC077
+  Length: 28
+  Network Mask: /22
+	MTID: 0 	Metric: 1 
+
+======================================================================
+Turn on default origination in OSPF
+======================================================================
+
+----- R2_EDGE console -----
+R2_EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2_EDGE(config)#router ospf 10
+R2_EDGE(config-router)#default-information originate
+R2_EDGE(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:02, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:02:09, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:02:09, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:02:00, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:02:01, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:02:09, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:02:00, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:02:00, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:02:00, Ethernet0/1
+
+----- R4_BRANCH console -----
+R4_BRANCH#ping 203.0.113.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 3/3/4 ms

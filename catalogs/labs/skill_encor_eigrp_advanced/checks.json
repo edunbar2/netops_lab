@@ -1,0 +1,85 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "HQ_R1",
+      "command": "show running-config | include hostname|router eigrp",
+      "lacks": "router eigrp"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The HQ user reaches its gateway",
+      "device": "HQ_USER",
+      "command": "ping -c 4 10.180.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The HQ router reaches the distribution router across the link",
+      "device": "HQ_R1",
+      "command": "ping 10.180.12.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The HQ router has an EIGRP neighbor with the distribution router",
+      "device": "HQ_R1",
+      "command": "show eigrp address-family ipv4 neighbors",
+      "shows": "10\\.180\\.12\\.2"
+    },
+    {
+      "title": "The HQ user reaches the branch user",
+      "device": "HQ_USER",
+      "command": "ping -c 4 10.180.30.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "HQ_R1",
+      "commands": [
+        "configure terminal",
+        "router eigrp ENCOR",
+        "address-family ipv4 unicast autonomous-system 100",
+        "network 10.180.0.0 0.0.255.255",
+        "af-interface Ethernet0/2",
+        "passive-interface",
+        "exit-af-interface",
+        "eigrp router-id 1.1.1.1",
+        "exit-address-family",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST_R2",
+      "commands": [
+        "configure terminal",
+        "router eigrp ENCOR",
+        "address-family ipv4 unicast autonomous-system 100",
+        "network 10.180.0.0 0.0.255.255",
+        "eigrp router-id 2.2.2.2",
+        "exit-address-family",
+        "end"
+      ]
+    },
+    {
+      "device": "BR_R3",
+      "commands": [
+        "configure terminal",
+        "router eigrp ENCOR",
+        "address-family ipv4 unicast autonomous-system 100",
+        "network 10.180.0.0 0.0.255.255",
+        "af-interface Ethernet0/2",
+        "passive-interface",
+        "exit-af-interface",
+        "topology base",
+        "variance 2",
+        "exit-af-topology",
+        "eigrp router-id 3.3.3.3",
+        "exit-address-family",
+        "end"
+      ]
+    }
+  ]
+}

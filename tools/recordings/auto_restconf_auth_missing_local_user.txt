@@ -9,4 +9,4 @@ AUTO_R1> end
 wait 60
 == Prove that it's fixed
 AUTOMATION_WS> ping -c 2 10.90.100.1
-AUTOMATION_WS> curl -sk -u admin:admin -o /dev/null -w "%{http_code}" https://10.90.100.1/restconf/data/Cisco-IOS-XE-native:native/hostname; echo
+AUTOMATION_WS> python3 /root/lab/restconf_get.py | head -1

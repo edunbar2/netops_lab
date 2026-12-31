@@ -19,8 +19,8 @@
     {
       "title": "The admin login gets a RESTCONF answer with 200",
       "device": "AUTOMATION_WS",
-      "command": "curl -sk -u admin:admin -o /dev/null -w \"%{http_code}\" https://10.90.100.1/restconf/data/Cisco-IOS-XE-native:native/hostname; echo",
-      "shows": "^200"
+      "command": "python3 /root/lab/restconf_get.py | head -1",
+      "shows": "^200$"
     }
   ],
   "solution": [

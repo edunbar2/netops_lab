@@ -99,6 +99,39 @@ PORT_TYPES = (
 PORT = re.compile(r"([a-z-]+)\s*(\d+(?:/\d+)*(?:\.\d+)?)$", re.IGNORECASE)
 ADDRESS = re.compile(r"ip address (?:\d{1,3}\.){3}\d{1,3} (?:\d{1,3}\.){3}\d{1,3}(?: secondary)?$")
 MODES = ("access", "trunk", "dynamic auto", "dynamic desirable", "dot1q-tunnel")
+IPV4 = r"(?:\d{1,3}\.){3}\d{1,3}"
+HOSTNAME = re.compile(r"hostname [A-Za-z0-9_.-]+")
+ROUTE = re.compile(rf"ip route {IPV4} {IPV4} {IPV4}(?: \d+)?$")
+ROUTER = re.compile(r"router (ospf|eigrp|bgp)(?: |$)")
+ROUTER_ID = re.compile(rf"router-id {IPV4}$")
+NETWORKS = {
+    "ospf": re.compile(rf"network {IPV4} {IPV4} area \d+$"),
+    "eigrp": re.compile("network " + IPV4 + r"(?: 0(?:\.\d{1,3}){3})?$"),
+    "bgp": re.compile(rf"network {IPV4}(?: mask {IPV4})?$"),
+}
+NAMED_ACL = re.compile(r"ip access-list (?:standard|extended) ([A-Za-z][A-Za-z0-9_.-]*)$")
+ACL_ENTRY = re.compile(r"(?:permit|deny) .+")
+TRUNK_ALLOWED = re.compile(r"switchport trunk allowed vlan ((?:\d+(?:-\d+)?)(?:,\d+(?:-\d+)?)*)$")
+TRUNK_NATIVE = re.compile(r"switchport trunk native vlan (\d+)$")
+CHANNEL_GROUP = re.compile(r"channel-group \d+ mode (?:active|passive|on|desirable|auto)$")
+HELPER = re.compile(rf"ip helper-address {IPV4}$")
+STANDBY = re.compile(rf"standby \d+ (?:ip {IPV4}|priority \d+|preempt)$")
+
+
+def _vlan_set(value: str) -> Optional[frozenset]:
+    """Read an IOS vlan list, so `10,20` and `20,10` count as the same list."""
+    vlans = set()
+    for item in value.split(","):
+        low, dash, high = item.partition("-")
+        if not low.isdigit():
+            return None
+        if dash:
+            if not high.isdigit() or int(low) > int(high):
+                return None
+            vlans.update(range(int(low), int(high) + 1))
+        else:
+            vlans.add(int(low))
+    return frozenset(vlans)
 
 
 def _abbreviates(word: str, full: str, minimum: int) -> bool:
@@ -146,8 +179,14 @@ def _normalize_setting(line: str) -> str:
 
 def _interface_subcommand(line: str) -> bool:
     command = line.lower().removeprefix("no ").removeprefix("default ")
-    return command.split(" ", 1)[0] in (
-        "description", "ip", "ipv6", "vrf", "switchport", "speed", "duplex", "mtu", "standby",
+    words = command.split()
+    if not words:
+        return False
+    if words[0] in ("ip", "ipv6"):
+        # A static route printed after an interface section belongs to the global config.
+        return words[1:2] != ["route"]
+    return words[0] in (
+        "description", "vrf", "switchport", "speed", "duplex", "mtu", "standby",
         "shutdown", "encapsulation", "bandwidth", "delay", "channel-group", "spanning-tree", "negotiation",
     )
 
@@ -166,7 +205,8 @@ def missing_settings(sent: str, running: str) -> List[str]:
     )
     missing: Dict[str, None] = {}
     for section, lines in expected.items():
-        shown = set(actual.get(section, []))
+        actual_lines = actual.get(section, [])
+        shown = set(actual_lines)
         port = PORT.fullmatch(section[len("interface "):]) if section.startswith("interface ") else None
         # An absent section could just be an alias or a platform-dependent rendering.
         compare_port = port and port[1] in PORT_TYPES and section in actual and not bulk_edit
@@ -176,19 +216,46 @@ def missing_settings(sent: str, running: str) -> List[str]:
             ) for candidate in (lines, shown) for line in candidate
         )
         shown_modes = {other.removeprefix("switchport mode ") for other in shown} & set(MODES)
+        router = ROUTER.match(section) if " / " not in section else None
+        # Only named ACLs are listed under `ip access-list`: IOS rewrites the numbered form
+        # as `access-list N ...`, and NAMED_ACL already requires a name that starts with a letter.
+        acl = NAMED_ACL.fullmatch(section) if section.startswith("ip access-list ") and " / " not in section else None
+        if acl and section not in actual:
+            missing[originals[section, section]] = None
+            continue
+        shown_vlans = {
+            vlans
+            for other in actual_lines
+            if (match := TRUNK_ALLOWED.fullmatch(other)) and (vlans := _vlan_set(match[1]))
+        }
         for line in lines:
             if line in shown:
                 continue
             if section == GLOBAL:
-                comparable = bool(re.fullmatch(r"hostname [A-Za-z0-9_.-]+", line))
+                comparable = bool(HOSTNAME.fullmatch(line)) or bool(ROUTE.fullmatch(line))
+            elif acl:
+                comparable = bool(ACL_ENTRY.fullmatch(line))
+            elif router and section in actual:
+                comparable = bool(ROUTER_ID.fullmatch(line)) or bool(NETWORKS[router[1]].fullmatch(line))
             elif compare_port:
-                comparable = (
-                    line.startswith("description ")
-                    or (not address_uncertain and bool(ADDRESS.fullmatch(line)))
-                    # IOS may omit the effective default mode; only flag an explicit conflict.
-                    or (bool(shown_modes) and line.startswith("switchport mode ")
-                        and line.removeprefix("switchport mode ") in MODES)
-                )
+                trunk = TRUNK_ALLOWED.fullmatch(line)
+                if trunk:
+                    vlans = _vlan_set(trunk[1])
+                    # VLAN 1 alone is the default list, which IOS leaves out of running-config.
+                    comparable = bool(vlans) and vlans != frozenset({1}) and vlans not in shown_vlans
+                else:
+                    native = TRUNK_NATIVE.fullmatch(line)
+                    comparable = (
+                        line.startswith("description ")
+                        or (not address_uncertain and bool(ADDRESS.fullmatch(line)))
+                        # IOS may omit the effective default mode; only flag an explicit conflict.
+                        or (bool(shown_modes) and line.startswith("switchport mode ")
+                            and line.removeprefix("switchport mode ") in MODES)
+                        or (bool(native) and native[1] != "1")
+                        or bool(CHANNEL_GROUP.fullmatch(line))
+                        or bool(HELPER.fullmatch(line))
+                        or bool(STANDBY.fullmatch(line))
+                    )
             else:
                 comparable = False
             if comparable:

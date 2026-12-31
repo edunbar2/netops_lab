@@ -728,6 +728,160 @@ class IOSReadbackTests(unittest.TestCase):
             self.assertEqual(self.push({"R1": sent}, {"R1": console}), [])
         self.assertIn("R1: its settings match what was sent", self.output.splitlines())
 
+    def test_routing_process_network_and_router_id_are_compared(self):
+        sent = (
+            "hostname R1\n!\nrouter ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n"
+            "!\nrouter eigrp 100\n network 10.180.0.0 0.0.255.255\n"
+            "!\nrouter bgp 65010\n network 10.140.2.0 mask 255.255.255.0\nend\n"
+        )
+        running = (
+            "hostname R1\n!\nrouter ospf 1\n router-id 1.1.1.1\n network 10.0.0.0 0.0.0.255 area 0\n"
+            "!\nrouter eigrp 100\n network 10.180.0.0 0.0.255.255\n"
+            "!\nrouter bgp 65010\n network 10.140.2.0 mask 255.255.255.0\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_network = running.replace(" network 10.0.0.0 0.0.0.255 area 0\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_network), [" network 10.0.0.0 0.0.0.255 area 0"]
+        )
+        without_router_id = running.replace(" router-id 1.1.1.1\n", "", 1)
+        self.assertEqual(cisco.missing_settings(sent, without_router_id), [" router-id 1.1.1.1"])
+        without_bgp_network = running.replace(" network 10.140.2.0 mask 255.255.255.0\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_bgp_network), [" network 10.140.2.0 mask 255.255.255.0"]
+        )
+        without_wildcard = running.replace(" network 10.180.0.0 0.0.255.255\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_wildcard), [" network 10.180.0.0 0.0.255.255"]
+        )
+
+    def test_static_route_is_compared(self):
+        sent = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n!\n"
+            "ip route 10.20.0.0 255.255.255.0 192.168.12.2\nend\n"
+        )
+        running = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n!\n"
+            "ip route 10.20.0.0 255.255.255.0 192.168.12.2\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_route = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description uplink\n"
+            " ip address 10.0.0.1 255.255.255.0\n!\nend\n"
+        )
+        self.assertEqual(
+            cisco.missing_settings(sent, without_route), ["ip route 10.20.0.0 255.255.255.0 192.168.12.2"]
+        )
+
+    def test_named_acl_header_and_entries_are_compared(self):
+        sent = (
+            "hostname R1\n!\nip access-list extended WEB_FILTER\n"
+            " permit tcp any host 198.51.100.10 eq 443\n deny ip any any\n"
+            "!\nip access-list standard MGMT\n permit 10.0.0.0 0.0.0.255\nend\n"
+        )
+        running = (
+            "hostname R1\n!\nip access-list extended WEB_FILTER\n"
+            " permit tcp any host 198.51.100.10 eq 443\n deny ip any any\n"
+            "!\nip access-list standard MGMT\n permit 10.0.0.0 0.0.0.255\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_permit = running.replace(" permit tcp any host 198.51.100.10 eq 443\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_permit), [" permit tcp any host 198.51.100.10 eq 443"]
+        )
+        without_acl = "hostname R1\n!\nend\n"
+        self.assertEqual(
+            cisco.missing_settings(sent, without_acl),
+            ["ip access-list extended WEB_FILTER", "ip access-list standard MGMT"],
+        )
+
+    def test_trunk_allowed_vlan_is_compared(self):
+        sent = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk allowed vlan 10,20,30\nend\n"
+        )
+        running = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk allowed vlan 10,20,30\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        reordered = running.replace(
+            "switchport trunk allowed vlan 10,20,30", "switchport trunk allowed vlan 30,20,10"
+        )
+        self.assertEqual(cisco.missing_settings(sent, reordered), [])
+        shortened = running.replace(
+            "switchport trunk allowed vlan 10,20,30", "switchport trunk allowed vlan 10,20"
+        )
+        self.assertEqual(
+            cisco.missing_settings(sent, shortened), [" switchport trunk allowed vlan 10,20,30"]
+        )
+
+    def test_trunk_native_vlan_is_compared(self):
+        sent = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk native vlan 99\nend\n"
+        )
+        running = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk native vlan 99\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        changed = running.replace("switchport trunk native vlan 99", "switchport trunk native vlan 10")
+        self.assertEqual(
+            cisco.missing_settings(sent, changed), [" switchport trunk native vlan 99"]
+        )
+        default_native = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\n"
+            " switchport trunk native vlan 1\nend\n"
+        )
+        running_default = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n switchport mode trunk\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(default_native, running_default), [])
+
+    def test_channel_group_is_compared(self):
+        sent = "hostname SW1\n!\ninterface GigabitEthernet0/1\n channel-group 1 mode active\nend\n"
+        running = (
+            "hostname SW1\n!\ninterface GigabitEthernet0/1\n channel-group 1 mode active\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        wrong_mode = running.replace("channel-group 1 mode active", "channel-group 1 mode on")
+        self.assertEqual(
+            cisco.missing_settings(sent, wrong_mode), [" channel-group 1 mode active"]
+        )
+
+    def test_ip_helper_address_is_compared(self):
+        sent = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description user lan\n"
+            " ip address 10.130.10.1 255.255.255.0\n ip helper-address 10.130.99.50\nend\n"
+        )
+        running = (
+            "hostname R1\n!\ninterface GigabitEthernet0/0\n description user lan\n"
+            " ip address 10.130.10.1 255.255.255.0\n ip helper-address 10.130.99.50\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_helper = running.replace(" ip helper-address 10.130.99.50\n", "", 1)
+        self.assertEqual(
+            cisco.missing_settings(sent, without_helper), [" ip helper-address 10.130.99.50"]
+        )
+
+    def test_standby_is_compared(self):
+        sent = (
+            "hostname DIST1\n!\ninterface Vlan10\n ip address 10.10.10.2 255.255.255.0\n"
+            " standby 10 ip 10.10.10.1\n standby 10 priority 110\n standby 10 preempt\nend\n"
+        )
+        running = (
+            "hostname DIST1\n!\ninterface Vlan10\n ip address 10.10.10.2 255.255.255.0\n"
+            " standby 10 ip 10.10.10.1\n standby 10 priority 110\n standby 10 preempt\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, running), [])
+        without_priority = running.replace(" standby 10 priority 110\n", "", 1)
+        self.assertEqual(cisco.missing_settings(sent, without_priority), [" standby 10 priority 110"])
+        without_preempt = running.replace(" standby 10 preempt\n", "", 1)
+        self.assertEqual(cisco.missing_settings(sent, without_preempt), [" standby 10 preempt"])
+
     def test_readbacks_overlap(self):
         both_reading = threading.Barrier(2)
 

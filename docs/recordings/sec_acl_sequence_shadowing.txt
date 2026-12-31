@@ -1,0 +1,52 @@
+sec_acl_sequence_shadowing
+Recorded 2026-12-31 from commit a4bd4d0
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_acl_sequence_shadowing_701dd692
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the order of the access list on CORE1
+======================================================================
+
+----- CORE1 console -----
+CORE1#show running-config | section ip access-list extended USER_TO_SERVER
+ip access-list extended USER_TO_SERVER
+ 10 deny ip 10.80.10.0 0.0.0.255 any log
+ 20 permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443
+ 30 permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255
+ 40 deny ip any any log
+
+----- USER_PC console -----
+/ # nc -vv -w 5 10.80.20.100 443
+nc: 10.80.20.100 (10.80.20.100:443): Host is unreachable
+sent 0, rcvd 0
+
+======================================================================
+Remove the deny that hides the permit
+======================================================================
+
+----- CORE1 console -----
+CORE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE1(config)#
+*Dec 31 17:11:36.487: %SEC-6-IPACCESSLOGP: list USER_TO_SERVER denied tcp 10.80.10.100(39283) -> 10.80.20.100(443), 1 packet 
+CORE1(config)#ip access-list extended USER_TO_SERVER
+CORE1(config-ext-nacl)#no deny ip 10.80.10.0 0.0.0.255 any log
+CORE1(config-ext-nacl)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- CORE1 console -----
+CORE1#show running-config | section ip access-list extended USER_TO_SERVER
+
+*Dec 31 17:11:39.548: %SYS-5-CONFIG_I: Configured from console by consoleip access-list extended USER_TO_SERVER
+ 20 permit tcp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255 eq 443
+ 30 permit icmp 10.80.10.0 0.0.0.255 10.80.20.0 0.0.0.255
+ 40 deny ip any any log
+
+----- USER_PC console -----
+/ # nc -vv -w 5 10.80.20.100 443
+nc: 10.80.20.100 (10.80.20.100:443): Connection refused
+sent 0, rcvd 0

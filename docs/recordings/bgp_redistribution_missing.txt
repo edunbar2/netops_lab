@@ -1,0 +1,197 @@
+bgp_redistribution_missing
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_bgp_redistribution_missing_1a82a9cc
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
+B        10.10.10.0/24 [200/20] via 198.51.100.2, 00:00:10
+B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:00:10
+B        10.31.31.0/24 [200/0] via 198.51.100.2, 00:00:10
+B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:00:10
+B        10.100.0.0/30 [200/0] via 198.51.100.2, 00:00:10
+B        10.100.0.4/30 [200/20] via 198.51.100.2, 00:00:10
+B        10.100.0.8/30 [200/0] via 198.51.100.2, 00:00:10
+B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:00:10
+B        10.255.10.2/32 [200/0] via 198.51.100.2, 00:00:10
+B        10.255.10.10/32 [200/11] via 198.51.100.2, 00:00:10
+B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:00:10
+B        10.255.31.1/32 [200/0] via 198.51.100.2, 00:00:10
+B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:00:10
+      203.0.113.0/32 is subnetted, 2 subnets
+B        203.0.113.2 [200/0] via 198.51.100.2, 00:00:10
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#ping 10.100.0.6
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.100.0.6, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+
+======================================================================
+Find which company routes the edge learns
+======================================================================
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 15 subnets, 3 masks
+O        10.10.10.0/24 [110/20] via 10.100.0.6, 00:00:50, Ethernet0/2
+O        10.100.0.8/30 [110/20] via 10.100.0.6, 00:00:50, Ethernet0/2
+                       [110/20] via 10.100.0.2, 00:00:40, Ethernet0/1
+O        10.255.10.2/32 [110/11] via 10.100.0.2, 00:00:41, Ethernet0/1
+O        10.255.10.10/32 [110/11] via 10.100.0.6, 00:00:50, Ethernet0/2
+COMPA_EDGE1#show ip bgp summary
+BGP router identifier 10.255.10.1, local AS number 65100
+BGP table version is 10, main routing table version 10
+9 network entries using 2232 bytes of memory
+9 path entries using 1224 bytes of memory
+6/6 BGP path/bestpath attribute entries using 1776 bytes of memory
+4 BGP AS-PATH entries using 144 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 5376 total bytes of memory
+BGP activity 9/0 prefixes, 9/0 paths, scan interval 60 secs
+9 networks peaked at 17:23:00 Dec 31 2026 UTC (00:00:16.484 ago)
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+198.51.100.5    4        65000      14       5        2    0    0 00:01:11        8
+COMPA_EDGE1#show running-config | section router bgp
+router bgp 65100
+ bgp log-neighbor-changes
+ network 10.255.10.1 mask 255.255.255.255
+ neighbor 198.51.100.5 remote-as 65000
+
+======================================================================
+Compare with what the ISP receives
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip bgp
+BGP table version is 16, local router ID is 203.0.113.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>i  10.10.10.0/24    198.51.100.2            20    100      0 65100 ?
+ *>   10.20.20.0/24    198.51.100.10            0             0 65200 i
+ *>i  10.31.31.0/24    198.51.100.2             0    100      0 65301 i
+ *>   10.32.32.0/24    198.51.100.14            0             0 65302 i
+ *>i  10.100.0.0/30    198.51.100.2             0    100      0 65100 ?
+ *>i  10.100.0.4/30    198.51.100.2            20    100      0 65100 ?
+ *>i  10.100.0.8/30    198.51.100.2             0    100      0 65100 ?
+ *>   10.255.10.1/32   198.51.100.6             0             0 65100 i
+ *>i  10.255.10.2/32   198.51.100.2             0    100      0 65100 i
+ *>i  10.255.10.10/32  198.51.100.2            11    100      0 65100 ?
+ *>   10.255.20.1/32   198.51.100.10            0             0 65200 i
+ *>i  10.255.31.1/32   198.51.100.2             0    100      0 65301 i
+ *>   10.255.32.1/32   198.51.100.14            0             0 65302 i
+ *>   203.0.113.1/32   0.0.0.0                  0         32768 i
+ *>i  203.0.113.2/32   198.51.100.2             0    100      0 i
+
+======================================================================
+Redistribute OSPF into BGP
+======================================================================
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+COMPA_EDGE1(config)#router bgp 65100
+COMPA_EDGE1(config-router)#redistribute ospf 10
+COMPA_EDGE1(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
+B        10.10.10.0/24 [20/20] via 198.51.100.6, 00:00:54
+B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:01:23
+B        10.31.31.0/24 [200/0] via 198.51.100.2, 00:01:23
+B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:01:23
+B        10.100.0.0/30 [20/0] via 198.51.100.6, 00:00:54
+B        10.100.0.4/30 [20/0] via 198.51.100.6, 00:00:54
+B        10.100.0.8/30 [200/0] via 198.51.100.2, 00:01:23
+B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:01:23
+B        10.255.10.2/32 [200/0] via 198.51.100.2, 00:01:23
+B        10.255.10.10/32 [20/11] via 198.51.100.6, 00:00:54
+B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:01:23
+B        10.255.31.1/32 [200/0] via 198.51.100.2, 00:01:23
+B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:01:23
+      203.0.113.0/32 is subnetted, 2 subnets
+B        203.0.113.2 [200/0] via 198.51.100.2, 00:01:23
+ISP1#show ip bgp 10.10.10.0
+BGP routing table entry for 10.10.10.0/24, version 17
+Paths: (2 available, best #1, table default)
+  Advertised to update-groups:
+     1          2         
+  Refresh Epoch 1
+  65100
+    198.51.100.6 from 198.51.100.6 (10.255.10.1)
+      Origin incomplete, metric 20, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+      Updated on Dec 31 2026 17:23:29 UTC
+  Refresh Epoch 1
+  65100
+    198.51.100.2 from 198.51.100.2 (203.0.113.2)
+      Origin incomplete, metric 20, localpref 100, valid, internal
+      rx pathid: 0, tx pathid: 0
+      Updated on Dec 31 2026 17:22:59 UTC

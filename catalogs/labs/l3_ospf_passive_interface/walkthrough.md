@@ -128,6 +128,7 @@ configure terminal
 router ospf 10
 no passive-interface Ethernet0/1
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

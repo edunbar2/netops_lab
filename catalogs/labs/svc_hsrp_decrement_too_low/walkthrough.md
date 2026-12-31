@@ -11,6 +11,7 @@ configure terminal
 interface Ethernet0/2
 shutdown
 end
+<!-- wait 15 -->
 ```
 
 After waiting about 15 seconds, check both switches.
@@ -79,6 +80,7 @@ configure terminal
 interface Ethernet0/2
 no shutdown
 end
+<!-- wait 15 -->
 ```
 
 ### What you should see
@@ -194,6 +196,7 @@ configure terminal
 interface Ethernet0/2
 shutdown
 end
+<!-- wait 15 -->
 ```
 
 After waiting about 15 seconds, check both switches.
@@ -219,6 +222,7 @@ configure terminal
 interface Ethernet0/2
 no shutdown
 end
+<!-- wait 15 -->
 ```
 
 ### What you should see

@@ -39,7 +39,7 @@
       "title": "The area 10 router learns the server network and not the filtered loopback",
       "device": "R3_AREA10",
       "command": "show ip route ospf",
-      "shows": "^O IA +10\\.20\\.20\\.0/24 ",
+      "shows": "^O IA +10\\.20\\.20\\.0(?:/24)? ",
       "lacks": "10\\.255\\.4\\.4"
     }
   ],

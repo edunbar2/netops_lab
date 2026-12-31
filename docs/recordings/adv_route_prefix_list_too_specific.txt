@@ -1,0 +1,163 @@
+adv_route_prefix_list_too_specific
+Recorded 2026-12-31 from commit 57316ab
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_adv_route_prefix_list_too_specific_b4611fdc
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:00:42, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 10 subnets, 3 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:00:42, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:29, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:33, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+R1_CORE#ping 10.140.4.4
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.140.4.4, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+See what the branch router sends into OSPF
+======================================================================
+
+----- R4_BRANCH console -----
+R4_BRANCH#show route-map CONNECTED-TO-OSPF
+route-map CONNECTED-TO-OSPF, permit, sequence 10
+  Match clauses:
+    ip address prefix-lists: BRANCH_CONNECTED 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+R4_BRANCH#show ip prefix-list BRANCH_CONNECTED
+ip prefix-list BRANCH_CONNECTED: 1 entries
+   seq 5 permit 10.140.200.1/32
+
+======================================================================
+Compare with the branch LANs
+======================================================================
+
+----- R4_BRANCH console -----
+R4_BRANCH#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            10.140.34.2     YES manual up                    up      
+Ethernet0/1            10.140.200.1    YES manual up                    up      
+Ethernet0/2            unassigned      YES NVRAM  administratively down down    
+Ethernet0/3            unassigned      YES NVRAM  administratively down down    
+Ethernet1/0            unassigned      YES NVRAM  administratively down down    
+Ethernet1/1            unassigned      YES NVRAM  administratively down down    
+Ethernet1/2            unassigned      YES NVRAM  administratively down down    
+Ethernet1/3            unassigned      YES NVRAM  administratively down down    
+Ethernet2/0            unassigned      YES unset  administratively down down    
+Ethernet2/1            unassigned      YES unset  administratively down down    
+Ethernet2/2            unassigned      YES unset  administratively down down    
+Ethernet2/3            unassigned      YES unset  administratively down down    
+Ethernet3/0            unassigned      YES unset  administratively down down    
+Ethernet3/1            unassigned      YES unset  administratively down down    
+Ethernet3/2            unassigned      YES unset  administratively down down    
+Ethernet3/3            unassigned      YES unset  administratively down down    
+Ethernet4/0            unassigned      YES unset  administratively down down    
+Ethernet4/1            unassigned      YES unset  administratively down down    
+Ethernet4/2            unassigned      YES unset  administratively down down    
+Ethernet4/3            unassigned      YES unset  administratively down down    
+Ethernet5/0            unassigned      YES unset  administratively down down    
+Ethernet5/1            unassigned      YES unset  administratively down down    
+Ethernet5/2            unassigned      YES unset  administratively down down    
+Ethernet5/3            unassigned      YES unset  administratively down down    
+Ethernet6/0            unassigned      YES unset  administratively down down    
+Ethernet6/1            unassigned      YES unset  administratively down down    
+Ethernet6/2            unassigned      YES unset  administratively down down    
+Ethernet6/3            unassigned      YES unset  administratively down down    
+Ethernet7/0            unassigned      YES unset  administratively down down    
+Ethernet7/1            unassigned      YES unset  administratively down down    
+Ethernet7/2            unassigned      YES unset  administratively down down    
+Ethernet7/3            unassigned      YES unset  administratively down down    
+Serial8/0              unassigned      YES unset  administratively down down    
+Serial8/1              unassigned      YES unset  administratively down down    
+Serial8/2              unassigned      YES unset  administratively down down    
+Serial8/3              unassigned      YES unset  administratively down down    
+Serial9/0              unassigned      YES unset  administratively down down    
+Serial9/1              unassigned      YES unset  administratively down down    
+Serial9/2              unassigned      YES unset  administratively down down    
+Serial9/3              unassigned      YES unset  administratively down down    
+Loopback0              10.140.4.4      YES manual up                    up      
+Loopback10             10.140.201.1    YES manual up                    up      
+Loopback11             10.140.202.1    YES manual up                    up      
+
+======================================================================
+Fix the first prefix-list line and restore the other two
+======================================================================
+
+----- R4_BRANCH console -----
+R4_BRANCH#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4_BRANCH(config)#no ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.1/32
+R4_BRANCH(config)#ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24
+R4_BRANCH(config)#ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24
+R4_BRANCH(config)#ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24
+R4_BRANCH(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R4_BRANCH console -----
+[appeared by itself]
+*Dec 31 17:31:15.918: %SYS-5-CONFIG_I: Configured from console by console
+R4_BRANCH#
+[end of what appeared by itself]
+R4_BRANCH#show ip prefix-list BRANCH_CONNECTED
+ip prefix-list BRANCH_CONNECTED: 3 entries
+   seq 5 permit 10.140.200.0/24
+   seq 10 permit 10.140.201.0/24
+   seq 15 permit 10.140.202.0/24
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:57, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:57, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:57, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:44, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:48, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:57, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:05, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:00:55, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:00:55, Ethernet0/1

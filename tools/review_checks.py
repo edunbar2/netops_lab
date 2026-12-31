@@ -107,8 +107,9 @@ def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
         defaults = [line for line in have if any(forbids(other, line) for other in start.get(section, []))]
         found += [f"`{line}` is left over{where}" for line in have
                   if _without_secret_value(line) not in want_free + [_without_secret_value(d) for d in defaults]]
-        if section and (section in actual) != (section in wanted):
-            found.append(f"the section `{section}` is {'left over' if section in actual else 'missing'}")
+        # IOS does not print a section with no lines in it, so an empty one counts as absent.
+        if section and bool(actual.get(section)) != bool(wanted.get(section)):
+            found.append(f"the section `{section}` is {'left over' if actual.get(section) else 'missing'}")
         # The order decides what an access list or a policy does.
         if sorted(have) == sorted(want) and have != want and re.match(r"(?:ip|ipv6|arp) access-list", section):
             found.append(f"the lines{where} are in another order")

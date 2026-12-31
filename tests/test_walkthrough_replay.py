@@ -282,6 +282,21 @@ class WalkthroughReplayTests(unittest.TestCase):
         self.assertEqual(target.read_text(encoding="utf-8"), "keep me\n")
         self.assertTrue(self.recording.is_symlink())
 
+    def test_recording_works_and_refuses_a_symlink_without_o_nofollow_or_fchmod(self):
+        # Windows has neither.
+        with patch.object(os, "O_NOFOLLOW", 0), patch.object(os, "fchmod"):
+            del os.fchmod  # patch puts it back afterwards
+            self.scripted_replay([step("show ip interface brief")])
+            self.assertIn("show ip interface brief", self.recording.read_text(encoding="utf-8"))
+            target = self.folder.parent / "target.txt"
+            target.write_text("keep me\n", encoding="utf-8")
+            self.recording.unlink()
+            os.symlink(target, self.recording)
+            with self.assertRaises(trial.TrialFailed) as caught:
+                self.scripted_replay([step("show ip interface brief")])
+            self.assertIn("symbolic link", str(caught.exception))
+            self.assertEqual(target.read_text(encoding="utf-8"), "keep me\n")
+
     def test_recording_drops_osc_escapes_and_control_characters(self):
         with patch.object(self.devices["R1"], "run", side_effect=lambda _command: ["\x1b]0;title\x07hello\x08\x1b\x0cworld"]):
             self.scripted_replay([step("show ip interface brief")])

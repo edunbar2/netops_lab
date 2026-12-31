@@ -8,6 +8,9 @@ EDGE> show running-config | include ip nat
 EDGE> show ip route 0.0.0.0
 EDGE> show running-config | include ^ip route
 EDGE> show ip interface brief
+== Find the provider's address
+EDGE> show ip interface Ethernet0/0 | include Internet address
+ISP> show ip interface brief
 == Point the default route at the provider
 EDGE> configure terminal
 EDGE> no ip route 0.0.0.0 0.0.0.0 203.0.113.254

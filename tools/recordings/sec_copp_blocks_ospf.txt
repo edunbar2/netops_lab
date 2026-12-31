@@ -1,15 +1,16 @@
 == See the problem for yourself
 EDGE1> show ip ospf neighbor
-== Find the control-plane list that drops OSPF
+== Check that the control-plane list still lets OSPF into the class
 EDGE1> show access-lists CONTROL-PLANE-OSPF
-== Let OSPF through the control plane
+== Find the action for the routing class
+EDGE1> show policy-map control-plane
+== Let the conforming OSPF traffic transmit
 EDGE1> configure terminal
-EDGE1> ip access-list extended CONTROL-PLANE-OSPF
-EDGE1> no deny ospf any any
-EDGE1> permit ospf any any
-EDGE1> no permit ip any any
+EDGE1> policy-map CONTROL-PLANE-POLICY
+EDGE1> class CONTROL-PLANE-ROUTING
+EDGE1> no police 64000 conform-action drop exceed-action drop
+EDGE1> police 64000 conform-action transmit exceed-action drop
 EDGE1> end
 wait 60
 == Prove that it's fixed
-EDGE1> show access-lists CONTROL-PLANE-OSPF
 EDGE1> show ip ospf neighbor

@@ -1,0 +1,217 @@
+adv_route_summary_mask_wrong
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_adv_route_summary_mask_wrong_a8470092
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:00:44, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O IA     10.140.0.0/16 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:00:44, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:30, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:34, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:00:30, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:00:30, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:00:30, Ethernet0/1
+R1_CORE#ping 10.140.100.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.140.100.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find the summary on the distribution router
+======================================================================
+
+----- R3_DIST console -----
+R3_DIST#show running-config | include area 10 range
+ area 10 range 10.140.0.0 255.255.0.0
+R3_DIST#show ip ospf
+ Routing Process "ospf 10" with ID 3.3.3.3
+ Start time: 00:00:12.589, Time elapsed: 00:01:31.083
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Supports NSSA (compatible with RFC 3101)
+ Supports Database Exchange Summary List Optimization (RFC 5243)
+ Maximum number of non self-generated LSA allowed 50000
+    Current number of non self-generated LSA 9
+    Threshold for warning message 75%
+    Ignore-time 5 minutes, reset-time 10 minutes
+    Ignore-count allowed 5, current ignore-count 0
+ Event-log enabled, Maximum number of events: 1000, Mode: cyclic
+ It is an area border router
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 50 msecs
+ Minimum hold time between two consecutive SPFs 200 msecs
+ Maximum wait time between two consecutive SPFs 5000 msecs
+ Incremental-SPF disabled
+ Per-prefix-distribution disabled
+ Initial LSA throttle delay 50 msecs
+ Minimum hold time for LSA throttle 200 msecs
+ Maximum wait time for LSA throttle 5000 msecs
+ Minimum LSA arrival 100 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ EXCHANGE/LOADING adjacency limit: initial 300, process maximum 300
+ Number of external LSA 4. Checksum Sum 0x02A18E
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 2. 2 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+ IETF NSF helper support enabled
+ Cisco NSF helper support enabled
+ Reference bandwidth unit is 100 mbps
+    Area BACKBONE(0)
+        Number of interfaces in this area is 3 (1 loopback)
+	Area has no authentication
+	SPF algorithm last executed 00:00:32.754 ago
+	SPF algorithm executed 10 times
+	Area ranges are
+	Number of LSA 8. Checksum Sum 0x033000
+	Number of opaque link LSA 0. Checksum Sum 0x000000
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 0
+    Area 10
+        Number of interfaces in this area is 1 (1 loopback)
+	Area has no authentication
+	SPF algorithm last executed 00:01:30.623 ago
+	SPF algorithm executed 2 times
+	Area ranges are
+	   10.140.0.0/16 Active(16777215) Advertise 
+	Number of LSA 10. Checksum Sum 0x05FDE2
+	Number of opaque link LSA 0. Checksum Sum 0x000000
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 0
+ Maintenance Mode ID:     140263836247296
+ Maintenance Mode:        disabled
+ Maintenance Mode Timer:  stopped (0)
+  Graceful Reload FSU Global status : None (global: None)
+R3_DIST#show ip route 10.140.100.0
+Routing entry for 10.140.100.0/24
+  Known via "connected", distance 0, metric 0 (connected, via interface)
+  Routing Descriptor Blocks:
+  * directly connected, via Loopback100
+      Route metric is 0, traffic share count is 1
+
+======================================================================
+Compare with the networks in area 10
+======================================================================
+
+----- R3_DIST console -----
+R3_DIST#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          10    0               10.140.3.3/32      1     LOOP  0/0
+Et0/1        10    0               10.140.34.1/30     10    BDR   1/1
+Et0/0        10    0               10.140.13.2/30     10    DR    1/1
+Lo100        10    10              10.140.100.1/24    1     LOOP  0/0
+R3_DIST#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.13.1 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.13.1, 00:00:52, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 15 subnets, 4 masks
+O        10.140.0.0/16 is a summary, 00:01:33, Null0
+O        10.140.1.1/32 [110/11] via 10.140.13.1, 00:00:52, Ethernet0/0
+O        10.140.2.2/32 [110/21] via 10.140.13.1, 00:00:52, Ethernet0/0
+O        10.140.4.4/32 [110/11] via 10.140.34.2, 00:00:44, Ethernet0/1
+O        10.140.12.0/30 [110/20] via 10.140.13.1, 00:00:52, Ethernet0/0
+O E2     10.140.200.0/24 [110/20] via 10.140.34.2, 00:00:44, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.34.2, 00:00:44, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.34.2, 00:00:44, Ethernet0/1
+
+======================================================================
+Set the summary to the area 10 networks
+======================================================================
+
+----- R3_DIST console -----
+R3_DIST#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3_DIST(config)#router ospf 10
+R3_DIST(config-router)#no area 10 range 10.140.0.0 255.255.0.0
+R3_DIST(config-router)#area 10 range 10.140.100.0 255.255.252.0
+R3_DIST(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R3_DIST console -----
+[appeared by itself]
+*Dec 31 17:16:42.291: %SYS-5-CONFIG_I: Configured from console by console
+R3_DIST#
+[end of what appeared by itself]
+R3_DIST#show running-config | include area 10 range
+ area 10 range 10.140.100.0 255.255.252.0
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:02:00, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:02:00, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:58, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:46, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:50, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:03, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1

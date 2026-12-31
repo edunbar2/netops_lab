@@ -107,6 +107,7 @@ interface Ethernet0/1
 no channel-group 12
 channel-group 12 mode active
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

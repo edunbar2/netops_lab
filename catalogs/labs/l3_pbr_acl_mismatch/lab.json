@@ -4,7 +4,7 @@
   "domain": "Infrastructure",
   "topic": "PBR",
   "difficulty": "medium",
-  "symptom": "PBR is configured but does not match the intended user subnet.",
+  "symptom": "Policy routing is set up for Company A's user LAN, 10.10.10.0/24 (A_PC1), but it never matches that traffic.",
   "faults": [
     {
       "device": "COMPA_CORE",

@@ -5,7 +5,7 @@
       "device": "R3",
       "command": "show running-config | include ipv6",
       "shows": "ipv6 address",
-      "lacks": "ipv6 unicast-routing"
+      "lacks": "^ipv6 unicast-routing"
     }
   ],
   "checks": [

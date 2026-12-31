@@ -3,7 +3,7 @@
 R1> ping 2001:db8:60:13::2
 R1> ping 2001:db8:60:30::101
 R1> show ipv6 ospf neighbor
-R3> show running-config | include ipv6 unicast
+R3> show running-config | include ipv6
 == Compare with R2, which routes IPv6
 R2> show running-config | include ipv6 unicast
 == Turn on IPv6 routing on R3

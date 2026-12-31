@@ -14,3 +14,4 @@ wait 70
 == Prove that it's fixed
 COMPA_EDGE1> show running-config | include track
 COMPA_EDGE1> show track 1
+COMPA_EDGE1> show ip route 0.0.0.0

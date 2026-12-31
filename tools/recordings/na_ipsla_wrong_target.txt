@@ -22,3 +22,4 @@ wait 70
 == Prove that it's fixed
 R1> show track 10
 R1> show ip sla configuration 10
+R1> show ip route 10.70.30.0

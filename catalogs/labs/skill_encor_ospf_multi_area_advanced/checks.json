@@ -3,9 +3,8 @@
   "fault": [
     {
       "device": "R1_ABR",
-      "command": "show running-config | include ospf",
-      "shows": "ip ospf 10 area 0",
-      "lacks": "router ospf 10"
+      "command": "show running-config | include ospf|range",
+      "lacks": "area 10 range 10\\.10\\.0\\.0 255\\.255\\.0\\.0"
     }
   ],
   "checks": [
@@ -13,7 +12,8 @@
       "title": "R1_ABR is FULL with its area 0 neighbor",
       "device": "R1_ABR",
       "command": "show ip ospf neighbor",
-      "shows": "FULL"
+      "shows": "FULL",
+      "passes_at_start": true
     },
     {
       "title": "The area 0 link between R1_ABR and R2_AREA0 still pings",
@@ -26,13 +26,15 @@
       "title": "AREA10_PC reaches SERVER_PC across the areas",
       "device": "AREA10_PC",
       "command": "ping -c 4 10.20.20.101",
-      "shows": "[1-9]\\d* packets received"
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
     },
     {
       "title": "SERVER_PC reaches AREA10_PC across the areas",
       "device": "SERVER_PC",
       "command": "ping -c 4 10.10.10.101",
-      "shows": "[1-9]\\d* packets received"
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
     },
     {
       "title": "R2_AREA0 installs the area 10 summary, not the detail",
@@ -44,19 +46,22 @@
       "title": "R2_AREA0 has FULL neighbors",
       "device": "R2_AREA0",
       "command": "show ip ospf neighbor",
-      "shows": "FULL"
+      "shows": "FULL",
+      "passes_at_start": true
     },
     {
       "title": "R3_AREA10 has a FULL neighbor on the area 0 side",
       "device": "R3_AREA10",
       "command": "show ip ospf neighbor",
-      "shows": "FULL"
+      "shows": "FULL",
+      "passes_at_start": true
     },
     {
       "title": "R4_ASBR has a FULL neighbor in area 0",
       "device": "R4_ASBR",
       "command": "show ip ospf neighbor",
-      "shows": "FULL"
+      "shows": "FULL",
+      "passes_at_start": true
     }
   ],
   "solution": [

@@ -53,15 +53,21 @@
       "shows": "[1-9]\\d* packets received"
     },
     {
-      "title": "HQ_USER reaches PARTNER_A_HOST",
+      "title": "HQ_USER reaches PARTNER_B_HOST",
       "device": "HQ_USER",
+      "command": "ping -c 4 10.220.10.100",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "FO1_USER reaches PARTNER_A_HOST",
+      "device": "FO1_USER",
       "command": "ping -c 4 10.210.10.100",
       "shows": "[1-9]\\d* packets received"
     },
     {
-      "title": "HQ_USER reaches PARTNER_B_HOST",
+      "title": "HQ_USER reaches PARTNER_A_HOST",
       "device": "HQ_USER",
-      "command": "ping -c 4 10.220.10.100",
+      "command": "ping -c 4 10.210.10.100",
       "shows": "[1-9]\\d* packets received"
     },
     {
@@ -160,27 +166,6 @@
         "ip route 10.201.0.0 255.255.0.0 100.64.13.1",
         "ip route 10.202.0.0 255.255.0.0 100.64.13.1",
         "ip route 10.220.0.0 255.255.0.0 100.64.13.1",
-        "end"
-      ]
-    },
-    {
-      "device": "PARTNER_A",
-      "commands": [
-        "configure terminal",
-        "ip route 10.200.0.0 255.255.0.0 100.64.21.1",
-        "ip route 10.201.0.0 255.255.0.0 100.64.21.1",
-        "ip route 10.202.0.0 255.255.0.0 100.64.21.1",
-        "ip route 10.203.0.0 255.255.0.0 100.64.21.1",
-        "end"
-      ]
-    },
-    {
-      "device": "PARTNER_B",
-      "commands": [
-        "configure terminal",
-        "ip route 10.200.0.0 255.255.0.0 100.64.22.1",
-        "ip route 10.201.0.0 255.255.0.0 100.64.22.1",
-        "ip route 10.203.0.0 255.255.0.0 100.64.22.1",
         "end"
       ]
     }

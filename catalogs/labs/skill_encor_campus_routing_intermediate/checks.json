@@ -44,7 +44,7 @@
       "title": "The access switch's IP phone port is a trunk with VLAN 10 native",
       "device": "ACCESS1",
       "command": "show interfaces Gi0/2 switchport",
-      "shows": "(?i)native vlan:\\s+10\\b"
+      "shows": "Trunking Native Mode VLAN: 10\\b"
     },
     {
       "title": "The user PC port is in VLAN 10",

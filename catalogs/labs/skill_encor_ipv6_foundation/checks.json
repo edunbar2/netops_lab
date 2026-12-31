@@ -20,13 +20,13 @@
       "title": "R2 has an IPv6 address on its campus LAN",
       "device": "R2",
       "command": "show ipv6 interface brief",
-      "shows": "2001:db8:60:20::1"
+      "shows": "(?i)2001:db8:60:20::1"
     },
     {
       "title": "R2 learns the services LAN over IPv6 OSPF",
       "device": "R2",
       "command": "show ipv6 route ospf",
-      "shows": "2001:db8:60:40::/64"
+      "shows": "(?i)2001:db8:60:40::/64"
     },
     {
       "title": "R2 has an IPv6 neighbor on the link to R4",

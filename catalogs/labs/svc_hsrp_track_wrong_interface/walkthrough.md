@@ -85,6 +85,7 @@ configure terminal
 interface Ethernet0/2
 shutdown
 end
+<!-- wait 15 -->
 ```
 
 After waiting about 15 seconds, check the HSRP state.
@@ -104,6 +105,7 @@ configure terminal
 interface Ethernet0/2
 no shutdown
 end
+<!-- wait 15 -->
 ```
 
 ### What you should see
@@ -172,6 +174,7 @@ configure terminal
 no track 10 interface Ethernet0/0 line-protocol
 track 10 interface Ethernet0/2 line-protocol
 end
+<!-- wait 15 -->
 ```
 
 ### How it works
@@ -198,6 +201,7 @@ configure terminal
 interface Ethernet0/2
 shutdown
 end
+<!-- wait 15 -->
 ```
 
 After waiting about 15 seconds, check both switches.
@@ -223,6 +227,7 @@ configure terminal
 interface Ethernet0/2
 no shutdown
 end
+<!-- wait 15 -->
 ```
 
 ### What you should see

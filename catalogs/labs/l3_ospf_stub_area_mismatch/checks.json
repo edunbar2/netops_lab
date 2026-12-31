@@ -1,0 +1,49 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R3_AREA10",
+      "command": "show running-config | include stub",
+      "shows": "area 10 stub"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The area 10 PC reaches its gateway",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The ABR reaches the area 10 router across the link",
+      "device": "R1_ABR",
+      "command": "ping 10.0.13.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The ABR has a full OSPF neighbor with the area 10 router",
+      "device": "R1_ABR",
+      "command": "show ip ospf neighbor",
+      "shows": "^3\\.3\\.3\\.3 .*FULL"
+    },
+    {
+      "title": "The area 10 PC reaches the server",
+      "device": "AREA10_PC",
+      "command": "ping -c 4 10.20.20.101",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R3_AREA10",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "no area 10 stub",
+        "end"
+      ]
+    }
+  ]
+}

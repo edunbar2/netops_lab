@@ -35,6 +35,9 @@ Keep to the lab's task. Don't add side trips or extra commands to explore.
 In a build lab, the configuration that a step asks for goes under `### Commands to enter`, so that the learner
 can try first. See the [authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkthrough).
 
+In such a step, the commands above `### Commands to enter` check the result. The walkthrough replay types the
+configuration first and those commands after it.
+
 ## Waiting for the network
 
 When a step asks the learner to wait before checking, put a wait mark in the step. The walkthrough replay
@@ -168,6 +171,7 @@ row says what that lab is to explain.
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
+| `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

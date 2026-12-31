@@ -1,0 +1,12 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the order of the access list on CORE1
+CORE1> show running-config | section ip access-list extended USER_TO_SERVER
+USER_PC> nc -vv -w 5 10.80.20.100 443
+== Remove the deny that hides the permit
+CORE1> configure terminal
+CORE1> ip access-list extended USER_TO_SERVER
+CORE1> no deny ip 10.80.10.0 0.0.0.255 any log
+CORE1> end
+== Prove that it's fixed
+CORE1> show running-config | section ip access-list extended USER_TO_SERVER
+USER_PC> nc -vv -w 5 10.80.20.100 443

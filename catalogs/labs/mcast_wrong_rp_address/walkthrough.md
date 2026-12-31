@@ -68,6 +68,7 @@ configure terminal
 no ip pim rp-address 10.120.99.99
 ip pim rp-address 10.120.1.1
 end
+<!-- wait 70 -->
 ```
 
 ### How it works

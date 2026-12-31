@@ -7,8 +7,9 @@ import re
 import time
 from functools import partial
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from netops_labs.consoles.ios_config import missing_settings
 from netops_labs.consoles.nxos import SECONDS_TO_LOG_IN as NXOS_SECONDS_TO_LOG_IN
 from netops_labs.consoles.nxos import prepare_nxos_console
 from netops_labs.consoles.parallel import run_at_once
@@ -32,6 +33,11 @@ DIALOG_RETRY_SECONDS = 30
 QUIET_SECONDS = 3  # Press Enter again after the console has said nothing for this long.
 NUDGE_SECONDS = 15  # ... or after this long, if log messages keep arriving.
 SECONDS_TO_FINISH = 180  # For the device to work through its config, after everything is typed.
+# An IOSvL2 switch answers `show running-config` in its own time: in the 2026-12-30 server trial
+# every IOSvL2 node (SW1, SW2, ACC1, ACC2, DIST1, DIST2, ACCESS1) was still sending its config
+# after 15 seconds, and the wait of 15 seconds called those healthy switches unreadable. Wait as
+# long for a read as a push waits for a device to work through its config.
+READBACK_SECONDS = SECONDS_TO_FINISH
 
 SETUP_DIALOGS = (
     ("would you like to enter the initial configuration dialog", "no"),
@@ -48,7 +54,43 @@ LAST_PROMPT = re.compile(r"[\r\n]([A-Za-z0-9_.-]+)(?:\([^)\r\n]*\))?[#>]\s*$")
 LOGIN_PROMPT = re.compile(r"(?:username|password|login):\s*$", re.IGNORECASE)
 
 
-async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: int = 240) -> str:
+async def _prepare_ios_readback(reader: Any, writer: Any, hostname: str, timeout: int) -> str:
+    """Wake a quiet console, but never submit an answer at a login or setup prompt."""
+    deadline = time.monotonic() + timeout
+    buffer = ""
+    woke = enabled = False
+    while time.monotonic() < deadline:
+        out = await read_some(reader, 0.5)
+        buffer += out
+        lowered = buffer.lower()
+        if any(question in lowered for question, _answer in SETUP_DIALOGS):
+            raise TelnetPushError("the console is asking for authentication or initial setup")
+        prompt = LAST_PROMPT.search(buffer)
+        if prompt and re.search(r"[\r\n][A-Za-z0-9_.-]+#\s*$", buffer):
+            # A healthy privileged prompt takes precedence over old banner/boot text.
+            return buffer
+        raise_if_restarted(buffer)
+        if re.search(r"(?:username|password|login):", lowered):
+            raise TelnetPushError("the console is asking for authentication or initial setup")
+        if reader.at_eof():
+            raise TelnetPushError("the console closed the connection")
+        if not woke and (not buffer.strip() or "press return to get started" in lowered):
+            await type_line(writer, "", 0)
+            woke = True
+        elif not enabled and prompt and buffer.rstrip().endswith(">"):
+            await type_line(writer, "enable", 0)
+            buffer = ""
+            enabled = True
+        if not out:
+            await asyncio.sleep(0.1)
+    raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt")
+
+
+async def prepare_ios_console(
+    reader: Any, writer: Any, hostname: str, timeout: int = 240, *, read_only: bool = False,
+) -> str:
+    if read_only:
+        return await _prepare_ios_readback(reader, writer, hostname, timeout)
     deadline = time.time() + timeout
     buffer = ""
     answered: Dict[str, float] = {}
@@ -100,24 +142,40 @@ async def prepare_ios_console(reader: Any, writer: Any, hostname: str, timeout: 
     raise TelnetPushError(f"{hostname}: console did not reach privileged exec prompt", buffer)
 
 
-async def prepare_console(reader: Any, writer: Any, hostname: str, device_os: str, timeout: int = 240) -> str:
+async def prepare_console(
+    reader: Any, writer: Any, hostname: str, device_os: str, timeout: int = 240, *, read_only: bool = False,
+) -> str:
     """Bring a console to its privileged prompt, whatever the switch or router runs."""
     if device_os == "nxos":
         return await prepare_nxos_console(reader, writer, hostname, timeout=max(timeout, NXOS_SECONDS_TO_LOG_IN))
-    return await prepare_ios_console(reader, writer, hostname, timeout=timeout)
+    return await prepare_ios_console(reader, writer, hostname, timeout=timeout, read_only=read_only)
 
 
-async def read_until_prompt(reader: Any, timeout: float = 30) -> str:
+async def read_until_prompt(
+    reader: Any, timeout: float = 30, *, prompt: Optional[re.Pattern[str]] = None,
+    visible: Callable[[str], str] = str,
+) -> str:
     """Read until the prompt is back, so that the next line is not typed too early."""
     deadline = time.time() + timeout
     buffer = ""
     while time.time() < deadline:
         out = await read_some(reader, 0.3)
         buffer += out
-        if re.search(r"#\s*$", buffer) and not out.endswith("\n"):
+        if prompt is not None:
+            text = visible(buffer)
+            for line in text.splitlines():
+                if re.match(r"\s*(?:CPU exception|Reload requested|Unexpected exception|Would you like|Abort Power On|\d\d:\d\d:\d\d .*UTC)", line, re.IGNORECASE):
+                    raise_if_restarted(line)
+            if prompt.search(text):
+                return text
+            if reader.at_eof():
+                raise TelnetPushError("the console closed the connection before its prompt returned")
+        elif re.search(r"#\s*$", buffer) and not out.endswith("\n"):
             break
         if not out:
             await asyncio.sleep(0.1)
+    if prompt is not None:
+        raise TelnetPushError("the console did not return to its privileged prompt")
     return buffer
 
 
@@ -261,6 +319,43 @@ async def run_ios_commands_on_console(
     return "".join(log)
 
 
+async def read_ios_running_config(
+    host: str, port: int, device: str, login_timeout: int = READBACK_SECONDS,
+) -> str:
+    """Read running settings without entering configuration mode or saving anything."""
+    # ios_checkpoint also uses should_push_node; avoid a module-level import cycle.
+    from netops_labs.consoles.ios_checkpoint import (
+        RUNNING_CONFIG,
+        is_complete,
+        without_banners,
+        without_log_messages,
+    )
+
+    require_telnetlib3()
+    reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
+    try:
+        # The same time the pusher gives a console to reach its prompt.
+        greeting = await prepare_console(reader, writer, device, "ios", timeout=login_timeout, read_only=True)
+        name = LAST_PROMPT.search(greeting)
+        if not name:
+            raise TelnetPushError("no privileged exec prompt was found")
+        prompt = re.compile(r"(?:[\r\n]" + re.escape(name[1]) + r"#[ \t]*)+[\r\n \t]*\Z")
+        await type_line(writer, "terminal length 0", 0)
+        await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt)
+        await type_line(writer, RUNNING_CONFIG, 0)
+        output = await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt, visible=without_banners)
+        # A log line can arrive between `end` and the prompt that follows it.
+        prompt_line = re.compile(
+            r"^[ \t]*" + re.escape(name[1]) + r"(?:\([^)]*\))?#[ \t]*$", re.MULTILINE
+        )
+        running = prompt.sub("", prompt_line.sub("", without_log_messages(output)))
+        if not is_complete(running):
+            raise TelnetPushError("show running-config returned an incomplete configuration")
+        return running
+    finally:
+        writer.close()
+
+
 def should_push_node(node: Dict[str, Any]) -> bool:
     return bool(node.get("push_config", node.get("device_os") == "ios"))
 
@@ -335,6 +430,35 @@ def push_cisco_configs(
         progress.device(device, "problem")
         return [f"{device}: {lost}"]
 
+    def compare_running(device: str, host: str, port: int, refused: List[str]) -> List[str]:
+        from netops_labs.consoles.ios_checkpoint import without_banners
+
+        try:
+            # The read may wait for the prompt (the pusher's console timeout), then for each of
+            # terminal length 0 and show running-config to be answered (READBACK_SECONDS).
+            running = run_on_console(
+                read_ios_running_config(host, port, device, timeout),
+                timeout + 2 * READBACK_SECONDS + 60,
+            )
+        except (TelnetPushError, OSError) as exc:
+            # Do not include raw running config or connection addresses in the problem report.
+            reason = (
+                str(exc) if isinstance(exc, TelnetPushError)
+                else f"Console connection failed ({type(exc).__name__})."
+            )
+            found = [f"{device}: its running configuration could not be read. {reason}"]
+        else:
+            missing = missing_settings(without_banners(configs[device]), running)
+            found = [
+                f"{device} is missing `{line}`: it is not in its running configuration"
+                for line in missing
+            ]
+            if not missing and not refused:
+                print(f"{device}: its settings match what was sent")
+        if found:
+            progress.device(device, "problem")
+        return found
+
     wanted = [
         device
         for device in sorted(node_map)
@@ -343,5 +467,11 @@ def push_cisco_configs(
     pushed = run_at_once([partial(push, device) for device in wanted])
     problems = [problem for found, _configured in pushed for problem in found]
     # A device can also crash while the others are configured.
-    looked = run_at_once([partial(look_again, *configured) for _found, configured in pushed if configured])
-    return problems + [problem for found in looked for problem in found]
+    configured = [(found, target) for found, target in pushed if target is not None]
+    looked = run_at_once([partial(look_again, *target) for _found, target in configured])
+    read_back = run_at_once([
+        partial(compare_running, *target, refused)
+        for (refused, target), lost in zip(configured, looked)
+        if not lost and topology["nodes"][target[0]].get("device_os") == "ios"
+    ])
+    return problems + [problem for found in looked + read_back for problem in found]

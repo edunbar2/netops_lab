@@ -1,0 +1,216 @@
+bgp_next_hop_unreachable
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_bgp_next_hop_unreachable_98396ed7
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
+B        10.10.10.0/24 [20/20] via 198.51.100.6, 00:00:04
+B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:00:04
+B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:00:04
+B        10.100.0.0/30 [20/0] via 198.51.100.6, 00:00:04
+B        10.100.0.4/30 [20/0] via 198.51.100.6, 00:00:04
+B        10.100.0.8/30 [20/20] via 198.51.100.6, 00:00:04
+B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:00:04
+B        10.255.10.2/32 [20/11] via 198.51.100.6, 00:00:04
+B        10.255.10.10/32 [20/11] via 198.51.100.6, 00:00:04
+B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:00:04
+B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:00:04
+      203.0.113.0/32 is subnetted, 2 subnets
+B        203.0.113.2 [200/0] via 198.51.100.2, 00:00:04
+ISP1#ping 198.51.100.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 198.51.100.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+
+======================================================================
+Find the route the second ISP has
+======================================================================
+
+----- ISP2 console -----
+ISP2#show ip bgp
+BGP table version is 18, local router ID is 203.0.113.2
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ * i  10.10.10.0/24    198.51.100.1            20    100      0 65100 ?
+ *>                    198.51.100.18           20             0 65100 ?
+ *>i  10.20.20.0/24    198.51.100.1             0    100      0 65200 i
+ *>   10.31.31.0/24    198.51.100.22            0             0 65301 i
+ *>i  10.32.32.0/24    198.51.100.1             0    100      0 65302 i
+ * i  10.100.0.0/30    198.51.100.1             0    100      0 65100 ?
+ *>                    198.51.100.18            0             0 65100 ?
+ *>i  10.100.0.4/30    198.51.100.1             0    100      0 65100 ?
+ *                     198.51.100.18           20             0 65100 ?
+ * i  10.100.0.8/30    198.51.100.1            20    100      0 65100 ?
+ *>                    198.51.100.18            0             0 65100 ?
+ *>i  10.255.10.1/32   198.51.100.1             0    100      0 65100 i
+ *                     198.51.100.18           11             0 65100 ?
+ * i  10.255.10.2/32   198.51.100.1            11    100      0 65100 ?
+ *>                    198.51.100.18            0             0 65100 i
+ * i  10.255.10.10/32  198.51.100.1            11    100      0 65100 ?
+ *>                    198.51.100.18           11             0 65100 ?
+ *>i  10.255.20.1/32   198.51.100.1             0    100      0 65200 i
+ *>   10.255.31.1/32   198.51.100.22            0             0 65301 i
+ *>i  10.255.32.1/32   198.51.100.1             0    100      0 65302 i
+ *>i  203.0.113.1/32   198.51.100.1             0    100      0 i
+ *>   203.0.113.2/32   0.0.0.0                  0         32768 i
+ISP2#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
+B        10.10.10.0/24 [20/20] via 198.51.100.18, 00:00:11
+B        10.20.20.0/24 [200/0] via 198.51.100.1, 00:00:11
+B        10.31.31.0/24 [20/0] via 198.51.100.22, 00:00:11
+B        10.32.32.0/24 [200/0] via 198.51.100.1, 00:00:11
+B        10.100.0.0/30 [20/0] via 198.51.100.18, 00:00:11
+B        10.100.0.4/30 [200/0] via 198.51.100.1, 00:00:11
+B        10.100.0.8/30 [20/0] via 198.51.100.18, 00:00:11
+B        10.255.10.1/32 [200/0] via 198.51.100.1, 00:00:11
+B        10.255.10.2/32 [20/0] via 198.51.100.18, 00:00:11
+B        10.255.10.10/32 [20/11] via 198.51.100.18, 00:00:11
+B        10.255.20.1/32 [200/0] via 198.51.100.1, 00:00:11
+B        10.255.31.1/32 [20/0] via 198.51.100.22, 00:00:11
+B        10.255.32.1/32 [200/0] via 198.51.100.1, 00:00:11
+      203.0.113.0/32 is subnetted, 2 subnets
+B        203.0.113.1 [200/0] via 198.51.100.1, 00:00:11
+
+======================================================================
+Find the next hop that ISP1 cannot reach
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip bgp
+BGP table version is 14, local router ID is 203.0.113.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ * i  10.10.10.0/24    198.51.100.18           20    100      0 65100 ?
+ *>                    198.51.100.6            20             0 65100 ?
+ *>   10.20.20.0/24    198.51.100.10            0             0 65200 i
+ * i  10.31.31.0/24    198.51.100.22            0    100      0 65301 i
+ *>   10.32.32.0/24    198.51.100.14            0             0 65302 i
+ * i  10.100.0.0/30    198.51.100.18            0    100      0 65100 ?
+ *>                    198.51.100.6             0             0 65100 ?
+ *>   10.100.0.4/30    198.51.100.6             0             0 65100 ?
+ * i  10.100.0.8/30    198.51.100.18            0    100      0 65100 ?
+ *>                    198.51.100.6            20             0 65100 ?
+ *>   10.255.10.1/32   198.51.100.6             0             0 65100 i
+ * i  10.255.10.2/32   198.51.100.18            0    100      0 65100 i
+ *>                    198.51.100.6            11             0 65100 ?
+ * i  10.255.10.10/32  198.51.100.18           11    100      0 65100 ?
+ *>                    198.51.100.6            11             0 65100 ?
+ *>   10.255.20.1/32   198.51.100.10            0             0 65200 i
+ * i  10.255.31.1/32   198.51.100.22            0    100      0 65301 i
+ *>   10.255.32.1/32   198.51.100.14            0             0 65302 i
+ *>   203.0.113.1/32   0.0.0.0                  0         32768 i
+ *>i  203.0.113.2/32   198.51.100.2             0    100      0 i
+ISP1#show ip route 198.51.100.22
+% Subnet not in table
+
+======================================================================
+Make the second ISP advertise itself as the next hop
+======================================================================
+
+----- ISP2 console -----
+ISP2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ISP2(config)#router bgp 65000
+ISP2(config-router)#neighbor 198.51.100.1 next-hop-self
+ISP2(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
+B        10.10.10.0/24 [20/20] via 198.51.100.6, 00:01:17
+B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:01:17
+B        10.31.31.0/24 [200/0] via 198.51.100.2, 00:00:32
+B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:01:17
+B        10.100.0.0/30 [20/0] via 198.51.100.6, 00:01:17
+B        10.100.0.4/30 [20/0] via 198.51.100.6, 00:01:17
+B        10.100.0.8/30 [200/0] via 198.51.100.2, 00:00:32
+B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:01:17
+B        10.255.10.2/32 [200/0] via 198.51.100.2, 00:00:32
+B        10.255.10.10/32 [20/11] via 198.51.100.6, 00:01:17
+B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:01:17
+B        10.255.31.1/32 [200/0] via 198.51.100.2, 00:00:32
+B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:01:17
+      203.0.113.0/32 is subnetted, 2 subnets
+B        203.0.113.2 [200/0] via 198.51.100.2, 00:01:17
+ISP1#show ip bgp 10.31.31.0
+BGP routing table entry for 10.31.31.0/24, version 15
+Paths: (1 available, best #1, table default)
+  Advertised to update-groups:
+     1         
+  Refresh Epoch 1
+  65301
+    198.51.100.2 from 198.51.100.2 (203.0.113.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+      Updated on Dec 31 2026 17:20:28 UTC

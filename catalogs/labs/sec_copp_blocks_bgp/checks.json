@@ -1,0 +1,40 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ISP1",
+      "command": "show running-config | include service-policy input PM-COPP",
+      "shows": "service-policy input PM-COPP"
+    }
+  ],
+  "checks": [
+    {
+      "title": "A_PC1 reaches its gateway",
+      "device": "A_PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "ISP1 has an established BGP session with COMPA_EDGE1",
+      "device": "ISP1",
+      "command": "show ip bgp summary",
+      "shows": "198\\.51\\.100\\.6\\s+4\\s+\\d+\\s+\\d+\\s+\\d+\\s+\\d+\\s+\\d+\\s+\\d+\\s+\\S+\\s+\\d+\\s*$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ISP1",
+      "commands": [
+        "configure terminal",
+        "control-plane",
+        "no service-policy input PM-COPP",
+        "exit",
+        "no policy-map PM-COPP",
+        "no class-map match-any CM-BGP",
+        "no ip access-list extended COPP-BLOCK-BGP",
+        "end"
+      ]
+    }
+  ]
+}

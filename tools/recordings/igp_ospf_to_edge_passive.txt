@@ -1,0 +1,20 @@
+== See the problem for yourself
+COMPA_CORE> show ip ospf neighbor
+COMPA_CORE> ping 10.100.0.9
+== Find the edge router that is missing from OSPF
+COMPA_EDGE2> show ip ospf interface brief
+COMPA_EDGE2> show ip protocols
+COMPA_EDGE2> show running-config | section router ospf
+== Compare with the core's interfaces
+COMPA_CORE> show ip ospf interface brief
+COMPA_CORE> show ip route ospf
+== Put the second link back into OSPF
+COMPA_EDGE2> configure terminal
+COMPA_EDGE2> router ospf 10
+COMPA_EDGE2> no network 10.100.0.0 0.0.0.3 area 0
+COMPA_EDGE2> network 10.100.0.0 0.0.0.255 area 0
+COMPA_EDGE2> end
+wait 60
+== Prove that it's fixed
+COMPA_CORE> show ip ospf neighbor
+COMPA_CORE> show ip route ospf

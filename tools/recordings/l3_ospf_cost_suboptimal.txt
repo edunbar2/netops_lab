@@ -1,0 +1,15 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+DIST1> show ip ospf interface Ethernet0/0
+PC1> ping -c 4 10.10.10.1
+== Compare with the other uplink, which has no extra cost
+DIST1> show running-config interface Ethernet0/0
+DIST1> show running-config interface Ethernet0/1
+== Remove the extra cost from the uplink to CORE1
+DIST1> configure terminal
+DIST1> interface Ethernet0/0
+DIST1> no ip ospf cost 500
+DIST1> end
+wait 60
+== Prove that it's fixed
+DIST1> show ip ospf interface Ethernet0/0

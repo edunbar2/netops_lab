@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4",
+      "command": "show running-config interface Ethernet0/2",
+      "shows": "ip address 10.60.40.1 255.255.255.0",
+      "lacks": "ipv6 address"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches R4 over IPv6",
+      "device": "R1",
+      "command": "ping 2001:db8:60:4::4",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 reaches the services LAN over IPv6",
+      "device": "R1",
+      "command": "ping 2001:db8:60:40::1",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/2",
+        "ipv6 address 2001:db8:60:40::1/64",
+        "end"
+      ]
+    }
+  ]
+}

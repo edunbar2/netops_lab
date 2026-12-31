@@ -1,0 +1,10 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the policy on the user VLAN
+DIST1> show policy-map interface Ethernet0/1.10
+== Apply the user policy to the user VLAN
+DIST1> configure terminal
+DIST1> interface Ethernet0/1.10
+DIST1> service-policy input FROM-USERS
+DIST1> end
+== Prove that it's fixed
+DIST1> show policy-map interface Ethernet0/1.10

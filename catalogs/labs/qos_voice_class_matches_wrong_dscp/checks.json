@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show class-map VOICE",
+      "shows": "[Mm]atch (ip )?dscp af41\\b"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The WAN policy has a VOICE class",
+      "device": "DIST1",
+      "command": "show policy-map WAN-EDGE-OUT",
+      "shows": "[Cc]lass VOICE",
+      "passes_at_start": true
+    },
+    {
+      "title": "The VOICE class matches expedited forwarding",
+      "device": "DIST1",
+      "command": "show class-map VOICE",
+      "shows": "[Mm]atch (ip )?dscp ef\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "class-map match-any VOICE",
+        "no match dscp af41",
+        "match dscp ef",
+        "end"
+      ]
+    }
+  ]
+}

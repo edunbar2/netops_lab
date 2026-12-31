@@ -4,7 +4,7 @@
     {
       "device": "ISP1",
       "command": "show ip prefix-list DENY_BR2",
-      "shows": "deny 10\\.32\\.32\\.0/24"
+      "shows": "permit 10\\.32\\.32\\.0/24"
     }
   ],
   "checks": [

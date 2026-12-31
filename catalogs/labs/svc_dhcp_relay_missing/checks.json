@@ -12,7 +12,7 @@
     {
       "title": "DIST1 reaches CORE1 over OSPF",
       "device": "DIST1",
-      "command": "ping 10.0.0.1",
+      "command": "ping 10.255.1.1",
       "shows": "Success rate is [1-9]",
       "passes_at_start": true
     },
@@ -29,7 +29,7 @@
       "commands": [
         "configure terminal",
         "interface Vlan10",
-        "ip helper-address 10.0.0.1",
+        "ip helper-address 10.255.1.1",
         "end"
       ]
     }

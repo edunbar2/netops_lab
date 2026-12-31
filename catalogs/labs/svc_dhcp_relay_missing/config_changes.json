@@ -24,7 +24,7 @@
       "device": "DIST1",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "ip routing\ninterface Vlan10\n ip address 10.10.10.2 255.255.255.0\n ip helper-address 10.0.0.1\n no shutdown"
+      "value": "ip routing\ninterface Vlan10\n ip address 10.10.10.2 255.255.255.0\n ip helper-address 10.255.1.1\n no shutdown"
     }
   ]
 }

@@ -1,12 +1,12 @@
 == See the problem for yourself
-DIST1> ping 10.0.0.1
+DIST1> ping 10.255.1.1
 PC1> udhcpc -i eth0 -n -q; ip -4 addr show eth0
 == Find where the helper address should be
 DIST1> show running-config interface Vlan10
 == Forward VLAN 10's DHCP requests to the server
 DIST1> configure terminal
 DIST1> interface Vlan10
-DIST1> ip helper-address 10.0.0.1
+DIST1> ip helper-address 10.255.1.1
 DIST1> end
 wait 60
 == Prove that it's fixed

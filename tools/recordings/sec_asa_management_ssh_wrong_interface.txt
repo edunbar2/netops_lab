@@ -1,0 +1,21 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the SSH rule on the firewall
+ASAV1> show running-config | include ssh
+== Check that the management PC reaches its gateway
+MGMT_PC> ping -c 4 10.150.99.1
+== Check that the router reaches the firewall
+EDGE_R> ping 10.150.254.2
+== Check that the management PC can open SSH to the firewall
+MGMT_PC> nc -vz -w 3 10.150.254.2 22 || echo closed
+== Check that the outside client cannot open SSH to the firewall
+OUTSIDE_CLIENT> nc -vz -w 3 203.0.113.2 22 || echo closed
+== Allow SSH from the management network on the inside interface
+ASAV1> configure terminal
+ASAV1> no ssh 0.0.0.0 0.0.0.0 outside
+ASAV1> ssh 10.150.99.0 255.255.255.0 inside
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show running-config | include ssh
+MGMT_PC> nc -vz -w 3 10.150.254.2 22 || echo closed
+OUTSIDE_CLIENT> nc -vz -w 3 203.0.113.2 22 || echo closed

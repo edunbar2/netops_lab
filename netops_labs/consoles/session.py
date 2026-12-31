@@ -49,6 +49,7 @@ ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re
 EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^\n)]*\))?#\s*")
 IOS_PROMPT_PREFIX = re.compile(r"^[A-Za-z0-9_.-]+(?:\([^)]*\))?[#>] ?")
 IOS_SYSLOG = re.compile(r"^\*?[A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}(?:\.\d+)?: %\w+-\d-\w+:")
+IOS_SYSLOG_ANYWHERE = re.compile(IOS_SYSLOG.pattern[1:])
 
 
 class ReplayRejected(CommandError):
@@ -104,14 +105,39 @@ def _ios_split_echo(lines: List[str], command: str) -> bool:
     return bool(in_syslog and suffix and lines[-1].rstrip().endswith(suffix))
 
 
-def _asa_scrolled_echo(lines: List[str], command: str) -> bool:
-    """Recognize the end of an echo an ASAv scrolled sideways, behind a "$", for a long line."""
-    for line in lines:
-        _, marker, tail = line.rstrip().rpartition("$")
-        tail = tail.strip()
-        if marker and len(tail) >= 20 and command.endswith(tail):
-            return True
-    return False
+def _asa_redrawn_echo(line: str, command: str) -> bool:
+    """Recognize the echo of a long line on an ASAv, which redraws it with backspaces.
+
+    Its last redraw is the start of the command, cut off with a "$" at the right-hand end.
+    """
+    line = line.rstrip()
+    if not line.endswith("$") or len(command) < 20:
+        return False
+    start = line.rfind(command[:20], 0, -1)
+    return start >= 0 and command.startswith(line[start:-1])
+
+
+def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> str:
+    """Return IOS output with its prompt moved below the log messages printed after it, or "".
+
+    Only a prompt after the command's echo counts, so one left from an earlier line does not.
+    """
+    lines = []
+    for line in plain.split("\n"):
+        message = IOS_SYSLOG_ANYWHERE.search(line)
+        if message and message.start():
+            lines += [line[:message.start()], line[message.start():]]
+        else:
+            lines.append(line)
+    index = len(lines) - 1
+    while index >= 0 and (not lines[index].strip() or IOS_SYSLOG.match(lines[index])):
+        index -= 1
+    if index < 1 or index == len(lines) - 1 or not ready.search(lines[index]):
+        return ""
+    before = lines[:index]
+    if not (any(line.rstrip().endswith(command) for line in before) or _ios_split_echo(before, command)):
+        return ""
+    return "\n".join(before + [line for line in lines[index + 1:] if line.strip()] + [lines[index]])
 
 
 def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) -> str:
@@ -125,7 +151,9 @@ def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) 
     if enter_at is None:
         shown.append("[diagnostics] the Enter for a hidden prompt was not sent")
     else:
-        shown.append(f"[diagnostics] Enter sent for a hidden prompt; received after it: {after[-2000:]!r}")
+        if len(after) > 6000:
+            after = f"{after[:2000]} [...] {after[-4000:]}"
+        shown.append(f"[diagnostics] Enter sent for a hidden prompt; received after it: {after!r}")
     return "\n".join(shown)
 
 
@@ -230,9 +258,14 @@ class _Console:
                     or answering_password
                     or any(line.rstrip().endswith(expected) for line in lines)
                     or (self.system == "ios" and _ios_split_echo(lines, expected))
-                    or (self.system == "asa" and _asa_scrolled_echo(lines, expected))
+                    or (self.system == "asa" and any(_asa_redrawn_echo(line, expected) for line in lines))
                 ):
                     return text
+            # Log messages can keep arriving after the prompt, so it is never the last line.
+            if self.system == "ios" and require_echo and not answering_password and command.strip():
+                moved = _prompt_above_log_messages(plain, ready, command.strip())
+                if moved:
+                    return moved
             if self.reader.at_eof():
                 break
             # A log message printed after the prompt hides it. One Enter brings a new prompt.
@@ -277,6 +310,12 @@ class _Console:
             )
         else:
             text = await self.cisco(command, ready, require_echo=True)
+        if self.system == "asa":
+            # Record a redrawn echo as the line that was typed.
+            text = "\n".join(
+                command.strip() if _asa_redrawn_echo(line, command.strip()) else line
+                for line in _plain(text).split("\n")
+            )
         return self.format_answer(text)
 
     def format_answer(self, text: str) -> str:

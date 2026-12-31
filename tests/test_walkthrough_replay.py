@@ -281,7 +281,7 @@ The clock is shown.
             self.assertEqual(asyncio.run(console.enter("R1", "show clock")), "R1#show clock\n12:00:00")
 
     def test_ios_asks_for_a_new_prompt_when_a_log_message_hides_it(self):
-        shown = "show clock\r\n12:00:00\r\nR1#\r\n*Dec 31 15:30:00.000: %PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        shown = "show clock\r\n12:00:00\r\n*Dec 31 15:30:00.000: %PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
         reader = MagicMock()
         reader.at_eof.return_value = False
         console = console_session._Console(reader, MagicMock(), "ios")
@@ -294,26 +294,43 @@ The clock is shown.
             self.assertEqual(asyncio.run(console.cisco("show clock", require_echo=True)), shown + "\r\nR1#")
         self.assertEqual([call.args[1] for call in write.await_args_list], ["show clock", ""])
 
-    def test_asa_accepts_the_end_of_an_echo_it_scrolled_for_a_long_line(self):
-        # The scrolled form is assumed, not captured from a device: "$" and then the end of the line.
+    def test_asa_accepts_the_echo_it_redraws_for_a_long_line(self):
+        # The shape an ASAv showed: backspace redraws, then the start of the line cut off with "$".
         command = "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443"
-        answer = f"$ extended permit tcp any host 10.80.30.100 eq 443\r\nDMZ-FW(config)# "
-        for output, accepted in ((answer, True), ("$ eq 443\r\nDMZ-FW(config)# ", False)):
-            with self.subTest(output=output):
+        back = "\x08" * 20
+        output = (
+            f"{command[:-8]}{back}nded permit tcp any host 10.80.30.100 eq 443{back}"
+            f"{command[:-9]}$\x08\x08\x08\x08\r\n\rDMZ-FW(config)# "
+        )
+        reader = MagicMock()
+        reader.at_eof.return_value = True
+        console = console_session._Console(reader, MagicMock(), "asa")
+        console.prompt = "DMZ-FW(config)#"
+        with (
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+            patch.object(console_session, "type_line", AsyncMock()),
+        ):
+            self.assertEqual(asyncio.run(console.enter("DMZ-FW", command)), f"DMZ-FW(config)#{command}")
+        self.assertFalse(console_session._asa_redrawn_echo("show run | include foo$", command))
+
+    def test_ios_accepts_a_prompt_that_log_messages_keep_following(self):
+        command = "show running-config | include username"
+        message = "*Dec 31 22:10:31.566: %LINK-3-UPDOWN: Interface GigabitEthernet3/1, changed state to down"
+        for gap in ("\r\n", ""):
+            with self.subTest(gap=gap):
+                output = f"{command}\r\nusername netops privilege 15\r\nACCESS1#{gap}{message}\r\n{message}\r\n"
                 reader = MagicMock()
                 reader.at_eof.return_value = True
-                console = console_session._Console(reader, MagicMock(), "asa")
-                console.prompt = "DMZ-FW(config)#"
+                console = console_session._Console(reader, MagicMock(), "ios")
+                console.prompt = "ACCESS1#"
                 with (
                     patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
-                    patch.object(console_session, "type_line", AsyncMock()),
+                    patch.object(console_session, "write_line", AsyncMock()),
                 ):
-                    if accepted:
-                        self.assertEqual(asyncio.run(console.cisco(command, require_echo=True)), output)
-                        continue
-                    with self.assertRaises(TelnetPushError) as caught:
-                        asyncio.run(console.cisco(command, require_echo=True))
-                    self.assertIn("a prompt was seen, but not the command's echo", caught.exception.diagnostics)
+                    shown = asyncio.run(console.enter("ACCESS1", command))
+                self.assertIn("username netops", shown)
+                self.assertEqual(shown.count("%LINK-3-UPDOWN"), 2)
+                self.assertEqual(console.prompt, "ACCESS1#")
 
     def test_a_timeout_records_the_escaped_bytes_and_what_the_extra_enter_brought(self):
         shown = "cl\x08ock\r\n%PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"

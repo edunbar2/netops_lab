@@ -1,0 +1,17 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See what the control-plane policy does to BGP
+ISP1> show policy-map control-plane
+ISP1> show access-lists COPP-BLOCK-BGP
+ISP1> show ip bgp summary
+== Stop the policy from dropping BGP
+ISP1> configure terminal
+ISP1> control-plane
+ISP1> no service-policy input PM-COPP
+ISP1> exit
+ISP1> no policy-map PM-COPP
+ISP1> no class-map match-any CM-BGP
+ISP1> no ip access-list extended COPP-BLOCK-BGP
+ISP1> end
+wait 60
+== Prove that it's fixed
+ISP1> show ip bgp summary

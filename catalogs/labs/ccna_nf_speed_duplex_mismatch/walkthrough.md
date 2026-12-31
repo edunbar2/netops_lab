@@ -137,7 +137,7 @@ SW1(config-if)#negotiation auto
 SW1(config-if)#end
 ```
 
-The reset, configuration, and link-up messages are asynchronous. They may appear while you wait or alongside the next `show` output, as they do in this recording (your timestamps will differ):
+The reset, configuration, and link-up messages appear on their own. In this recording, they’re shown just before the next `show` command, after the wait marker (your timestamps will differ):
 
 ```text
 *Dec 31 00:06:01.081: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to reset

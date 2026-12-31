@@ -136,7 +136,7 @@ You have found the mismatch: R2’s `Ethernet0/0` is configured with `2001:db8:2
 
 ## Give R2 the right address
 
-Remove the wrong IPv6 address from R2’s `Ethernet0/0`, add the right one, and check R2’s interfaces again.
+Remove the wrong IPv6 address from R2’s `Ethernet0/0` and add the right one. Wait about 20 seconds after `end` before checking R2’s interfaces again.
 
 On R2:
 
@@ -146,6 +146,11 @@ interface Ethernet0/0
 no ipv6 address 2001:db8:21::2/64
 ipv6 address 2001:db8:12::2/64
 end
+```
+
+On R2:
+
+```
 show ipv6 interface brief
 ```
 
@@ -180,7 +185,7 @@ Loopback0              [up/up]
 
 ### Why this matters
 
-Checking `show ipv6 interface brief` right after the change confirms that only the right address is on `Ethernet0/0` before you re-test.
+Checking `show ipv6 interface brief` after the wait confirms that only the right address is on `Ethernet0/0` before you re-test.
 
 ## Prove that it's fixed
 
@@ -211,10 +216,10 @@ From `show ipv6 neighbors` (leaving out the `Age` column so it fits neatly):
 ```text
 IPv6 Address             Link-layer Addr State Interface
 2001:DB8:12::2           aabb.cc00.0200  REACH Et0/0
-FE80::A8BB:CCFF:FE00:200 aabb.cc00.0200  DELAY Et0/0
+FE80::A8BB:CCFF:FE00:200 aabb.cc00.0200  REACH Et0/0
 ```
 
-In this run, both `Et0/0` entries point to R2’s link-layer address (`aabb.cc00.0200`). The global address `2001:DB8:12::2` says `REACH`, meaning R1 recently confirmed its reachability. The link-local entry says `DELAY`: the router is waiting briefly before probing that address. The generated link-local and MAC addresses, and the neighbor states, may differ on your run.
+In this run, both `Et0/0` entries point to R2’s link-layer address (`aabb.cc00.0200`). Both the global address `2001:DB8:12::2` and the link-local address say `REACH`, meaning R1 recently confirmed their reachability. The generated link-local and MAC addresses, and the neighbor states, may differ on your run.
 
 ### Why this matters
 

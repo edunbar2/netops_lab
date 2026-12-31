@@ -1,4 +1,8 @@
 ccna_ipv6_address_wrong_prefix
+Recorded 2026-12-31 from commit 2b76903
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab305_ccna_ipv6_address_wrong_prefix_a2606c9d
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
 
 ======================================================================
 See the problem for yourself
@@ -10,6 +14,7 @@ PING 2001:db8:60:20::1 (2001:db8:60:20::1): 56 data bytes
 
 --- 2001:db8:60:20::1 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
 
 ======================================================================
 Check the link without IPv6
@@ -18,14 +23,14 @@ Check the link without IPv6
 ----- USER_PC console -----
 / # ping -c 4 10.60.20.1
 PING 10.60.20.1 (10.60.20.1): 56 data bytes
-64 bytes from 10.60.20.1: seq=0 ttl=255 time=1.726 ms
-64 bytes from 10.60.20.1: seq=1 ttl=255 time=1.726 ms
-64 bytes from 10.60.20.1: seq=2 ttl=255 time=1.772 ms
-64 bytes from 10.60.20.1: seq=3 ttl=255 time=1.796 ms
+64 bytes from 10.60.20.1: seq=0 ttl=255 time=1.341 ms
+64 bytes from 10.60.20.1: seq=1 ttl=255 time=1.458 ms
+64 bytes from 10.60.20.1: seq=2 ttl=255 time=1.469 ms
+64 bytes from 10.60.20.1: seq=3 ttl=255 time=1.601 ms
 
 --- 10.60.20.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.726/1.755/1.796 ms
+round-trip min/avg/max = 1.341/1.467/1.601 ms
 
 ======================================================================
 Compare the two ends of the link
@@ -33,12 +38,12 @@ Compare the two ends of the link
 
 ----- USER_PC console -----
 / # ip -6 addr show eth0
-2539: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UNKNOWN qlen 1000
+2868: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UNKNOWN qlen 1000
     inet6 2001:db8:60:20::101/64 scope global 
        valid_lft forever preferred_lft forever
-    inet6 2001:db8:60:200:42:bbff:fe1b:9900/64 scope global dynamic flags 100 
-       valid_lft 2591934sec preferred_lft 604734sec
-    inet6 fe80::42:bbff:fe1b:9900/64 scope link 
+    inet6 2001:db8:60:200:42:86ff:fe93:a500/64 scope global dynamic flags 100 
+       valid_lft 2591950sec preferred_lft 604750sec
+    inet6 fe80::42:86ff:fe93:a500/64 scope link 
        valid_lft forever preferred_lft forever
 / # ip -6 route
 2001:db8:60:20::/64 dev eth0  metric 256 
@@ -160,6 +165,8 @@ R2(config-if)#ipv6 address 2001:db8:60:20::1/64
 R2(config-if)#ipv6 ospf 10 area 0
 R2(config-if)#end
 
+[waited 45 seconds]
+
 ======================================================================
 Prove that it's fixed
 ======================================================================
@@ -167,27 +174,30 @@ Prove that it's fixed
 ----- USER_PC console -----
 / # ping -c 4 2001:db8:60:20::1
 PING 2001:db8:60:20::1 (2001:db8:60:20::1): 56 data bytes
-64 bytes from 2001:db8:60:20::1: seq=0 ttl=64 time=3.966 ms
-64 bytes from 2001:db8:60:20::1: seq=1 ttl=64 time=4.503 ms
-64 bytes from 2001:db8:60:20::1: seq=2 ttl=64 time=1.505 ms
-64 bytes from 2001:db8:60:20::1: seq=3 ttl=64 time=1.552 ms
+64 bytes from 2001:db8:60:20::1: seq=0 ttl=64 time=4.252 ms
+64 bytes from 2001:db8:60:20::1: seq=1 ttl=64 time=1.388 ms
+64 bytes from 2001:db8:60:20::1: seq=2 ttl=64 time=1.444 ms
+64 bytes from 2001:db8:60:20::1: seq=3 ttl=64 time=1.341 ms
 
 --- 2001:db8:60:20::1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.505/2.881/4.503 ms
+round-trip min/avg/max = 1.341/2.106/4.252 ms
 / # ping -c 4 2001:db8:60:30::101
 PING 2001:db8:60:30::101 (2001:db8:60:30::101): 56 data bytes
-64 bytes from 2001:db8:60:30::101: seq=0 ttl=61 time=3.874 ms
-64 bytes from 2001:db8:60:30::101: seq=1 ttl=61 time=3.985 ms
-64 bytes from 2001:db8:60:30::101: seq=2 ttl=61 time=3.751 ms
-64 bytes from 2001:db8:60:30::101: seq=3 ttl=61 time=4.048 ms
+64 bytes from 2001:db8:60:30::101: seq=0 ttl=61 time=6.788 ms
+64 bytes from 2001:db8:60:30::101: seq=1 ttl=61 time=4.028 ms
+64 bytes from 2001:db8:60:30::101: seq=2 ttl=61 time=4.046 ms
+64 bytes from 2001:db8:60:30::101: seq=3 ttl=61 time=4.113 ms
 
 --- 2001:db8:60:30::101 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.751/3.914/4.048 ms
+round-trip min/avg/max = 4.028/4.743/6.788 ms
 
 ----- R2 console -----
-R2#*Dec 31 00:01:35.501: %SYS-5-CONFIG_I: Configured from console by console
+[appeared by itself]
+*Dec 31 06:41:13.880: %SYS-5-CONFIG_I: Configured from console by console
+R2#
+[end of what appeared by itself]
 R2#show running-config interface Ethernet0/2
 Building configuration...
 

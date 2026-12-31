@@ -1,4 +1,8 @@
 ccna_nf_speed_duplex_mismatch
+Recorded 2026-12-31 from commit 2b76903
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab305_ccna_nf_speed_duplex_mismatch_ba1f1e47
+Devices: R1 is iol3, SW1 is iosvl2, PC1 is alpine, PC2 is alpine
 
 ======================================================================
 See that the PC still gets through
@@ -7,14 +11,14 @@ See that the PC still gets through
 ----- PC1 console -----
 / # ping -c 4 192.168.10.1
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=9.393 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=15.746 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=12.893 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=27.107 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=43.585 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=14.042 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=14.560 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=19.959 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 9.393/16.284/27.107 ms
+round-trip min/avg/max = 14.042/23.036/43.585 ms
 
 ======================================================================
 Compare the two PC ports
@@ -80,11 +84,20 @@ SW1(config-if)#no duplex
 SW1(config-if)#negotiation auto
 SW1(config-if)#end
 
+[waited 45 seconds]
+
 ======================================================================
 Prove that it's fixed
 ======================================================================
 
 ----- SW1 console -----
+[appeared by itself]
+*Dec 31 06:51:26.449: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to reset
+*Dec 31 06:51:27.101: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+*Dec 31 06:51:28.966: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+SW1#
+[end of what appeared by itself]
 SW1#show interfaces status
 
 Port      Name               Status       Vlan       Duplex  Speed Type 
@@ -104,11 +117,9 @@ Gi3/0                        notconnect   1          a-full   auto RJ45
 Gi3/1                        notconnect   1          a-full   auto RJ45
 Gi3/2                        notconnect   1          a-full   auto RJ45
 Gi3/3                        notconnect   1          a-full   auto RJ45
-*Dec 31 00:06:01.081: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to reset
-*Dec 31 00:06:01.263: %SYS-5-CONFIG_I: Configured from console by console
 SW1#show interfaces Gi0/1
 GigabitEthernet0/1 is up, line protocol is up (connected) 
-  Hardware is iGbE, address is 0ce1.5c7e.0001 (bia 0ce1.5c7e.0001)
+  Hardware is iGbE, address is 0c73.403f.0001 (bia 0c73.403f.0001)
   Description: PC1
   MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
      reliability 255/255, txload 1/255, rxload 1/255
@@ -117,34 +128,33 @@ GigabitEthernet0/1 is up, line protocol is up (connected)
   Auto Duplex, Auto Speed, link type is auto, media type is RJ45
   output flow-control is unsupported, input flow-control is unsupported
   ARP type: ARPA, ARP Timeout 04:00:00
-  Last input 00:00:15, output 00:00:00, output hang never
+  Last input 00:00:00, output 00:00:01, output hang never
   Last clearing of "show interface" counters never
   Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
   Queueing strategy: fifo
   Output queue: 0/0 (size/max)
   5 minute input rate 0 bits/sec, 0 packets/sec
   5 minute output rate 0 bits/sec, 0 packets/sec
-     19 packets input, 1616 bytes, 0 no buffer
-     Received 6 broadcasts (2 multicasts)
+     11 packets input, 842 bytes, 0 no buffer
+     Received 7 broadcasts (3 multicasts)
      0 runts, 0 giants, 0 throttles 
      0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
-     0 watchdog, 2 multicast, 0 pause input
-     117 packets output, 12006 bytes, 0 underruns
+     0 watchdog, 3 multicast, 0 pause input
+     143 packets output, 16647 bytes, 0 underruns
      0 output errors, 0 collisions, 8 interface resets
      0 unknown protocol drops
      0 babbles, 0 late collision, 0 deferred
-     2 lost carrier, 0 no carrier, 0 pause output
+     3 lost carrier, 0 no carrier, 0 pause output
      0 output buffer failures, 0 output buffers swapped out
-*Dec 31 00:06:03.498: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
 
 ----- PC1 console -----
 / # ping -c 4 192.168.10.1
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=12.572 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=11.830 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=15.625 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=22.591 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=13.006 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=18.903 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=12.038 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=18.281 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 11.830/15.654/22.591 ms
+round-trip min/avg/max = 12.038/15.557/18.903 ms

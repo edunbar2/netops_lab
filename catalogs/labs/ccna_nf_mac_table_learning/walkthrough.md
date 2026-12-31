@@ -151,7 +151,7 @@ You have found the cause: `Ethernet0/2` is assigned to VLAN `20` instead of VLAN
 
 ## Move the port to the right VLAN
 
-Move `Ethernet0/2` into VLAN `10`. That is the only change you need.
+Move `Ethernet0/2` into VLAN `10`. That is the only change you need. After `end`, wait about 40 seconds before repeating PC2’s ping.
 
 On SW1:
 

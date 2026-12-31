@@ -1,4 +1,8 @@
 ccna_nf_mac_table_learning
+Recorded 2026-12-31 from commit 2b76903
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab305_ccna_nf_mac_table_learning_3727bd95
+Devices: R1 is iol3, SW1 is iol2_64, PC1 is alpine, PC2 is alpine
 
 ======================================================================
 See the problem for yourself
@@ -10,18 +14,19 @@ PING 192.168.10.1 (192.168.10.1): 56 data bytes
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
 
 ----- PC1 console -----
 / # ping -c 4 192.168.10.1
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.683 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.741 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.825 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.694 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=5.974 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=3.130 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.626 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.645 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.683/2.735/2.825 ms
+round-trip min/avg/max = 2.626/3.593/5.974 ms
 
 ======================================================================
 See what the switch has learned
@@ -34,9 +39,9 @@ SW1#show mac address-table dynamic
 
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
-  10    0242.5996.7700    DYNAMIC     Et0/1
-  10    aabb.cc00.0300    DYNAMIC     Et0/0
-  20    0242.30e8.1400    DYNAMIC     Et0/2
+  10    0242.e35b.0800    DYNAMIC     Et0/1
+  10    aabb.cc00.0100    DYNAMIC     Et0/0
+  20    0242.3062.2800    DYNAMIC     Et0/2
 Total Mac Addresses for this criterion: 3
 
 ======================================================================
@@ -79,6 +84,8 @@ SW1(config)#interface Ethernet0/2
 SW1(config-if)#switchport access vlan 10
 SW1(config-if)#end
 
+[waited 40 seconds]
+
 ======================================================================
 Prove that it's fixed
 ======================================================================
@@ -86,24 +93,27 @@ Prove that it's fixed
 ----- PC2 console -----
 / # ping -c 4 192.168.10.1
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.504 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.378 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.399 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.443 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.915 ms
+64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.470 ms
+64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.939 ms
+64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.821 ms
 
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.378/2.931/4.504 ms
+round-trip min/avg/max = 2.470/3.286/4.915 ms
 
 ----- SW1 console -----
-SW1#*Dec 31 00:11:40.959: %SYS-5-CONFIG_I: Configured from console by console
+[appeared by itself]
+*Dec 31 06:46:29.844: %SYS-5-CONFIG_I: Configured from console by console
+SW1#
+[end of what appeared by itself]
 SW1#show mac address-table dynamic
           Mac Address Table
 -------------------------------------------
 
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
-  10    0242.30e8.1400    DYNAMIC     Et0/2
-  10    0242.5996.7700    DYNAMIC     Et0/1
-  10    aabb.cc00.0300    DYNAMIC     Et0/0
+  10    0242.3062.2800    DYNAMIC     Et0/2
+  10    0242.e35b.0800    DYNAMIC     Et0/1
+  10    aabb.cc00.0100    DYNAMIC     Et0/0
 Total Mac Addresses for this criterion: 3

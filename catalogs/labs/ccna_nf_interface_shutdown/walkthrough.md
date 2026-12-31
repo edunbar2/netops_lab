@@ -134,7 +134,7 @@ From the top of `show interfaces Ethernet0/0`:
 
 ```text
 Ethernet0/0 is administratively down, line protocol is down
-  Hardware is AmdP2, address is aabb.cc00.0a00 (bia aabb.cc00.0a00)
+  Hardware is AmdP2, address is aabb.cc00.0300 (bia aabb.cc00.0300)
   Description: to R2
   Internet address is 10.12.12.1/30
 ```
@@ -142,7 +142,7 @@ Ethernet0/0 is administratively down, line protocol is down
 - The first line confirms `Ethernet0/0` is turned off in the configuration, so its line protocol is `down` too.
 - `Description: to R2` shows this is the link to R2.
 - `Internet address is 10.12.12.1/30` shows its IPv4 address.
-- You can ignore the `Hardware` line and all the counters below these lines here.
+- The MAC address on the `Hardware` line can differ in your lab. You can ignore that line and the counters below this excerpt.
 
 From `show ip route`, leaving out most of the code legend:
 
@@ -166,7 +166,7 @@ You have found the cause: `Ethernet0/0`, the link to R2, is turned off on R1. Th
 
 ## Turn the interface on
 
-Turn `Ethernet0/0` back on. That is the only change you need.
+Turn `Ethernet0/0` back on. That is the only change you need. After `end`, wait about 40 seconds before running the checks in the next step.
 
 On R1:
 

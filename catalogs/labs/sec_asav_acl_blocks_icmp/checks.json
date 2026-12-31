@@ -4,7 +4,7 @@
     {
       "device": "ASAV1",
       "command": "show access-list",
-      "shows": "permit icmp any any"
+      "shows": "deny icmp any any"
     }
   ],
   "checks": [

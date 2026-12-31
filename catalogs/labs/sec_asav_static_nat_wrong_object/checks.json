@@ -4,7 +4,7 @@
     {
       "device": "ASAV1",
       "command": "show running-config object",
-      "shows": "host 10\\.80\\.30\\.100"
+      "shows": "host 10\\.80\\.30\\.200"
     }
   ],
   "checks": [

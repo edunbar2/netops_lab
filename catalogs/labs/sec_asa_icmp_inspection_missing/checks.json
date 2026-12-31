@@ -3,8 +3,9 @@
   "fault": [
     {
       "device": "ASAV1",
-      "command": "show service-policy",
-      "shows": "global_policy"
+      "command": "show running-config policy-map",
+      "shows": "class inspection_default",
+      "lacks": "inspect icmp"
     }
   ],
   "checks": [

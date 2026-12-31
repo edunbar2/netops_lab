@@ -17,10 +17,10 @@
       "passes_at_start": true
     },
     {
-      "title": "The first ISP learns the company core LAN over BGP",
+      "title": "The first ISP has a BGP path to the company core LAN from the company edge router",
       "device": "ISP1",
-      "command": "show ip route bgp",
-      "shows": "^B +10\\.10\\.10\\.0/24 "
+      "command": "show ip bgp 10.10.10.0",
+      "shows": "198\\.51\\.100\\.6"
     },
     {
       "title": "The first ISP learns company B's network over BGP",

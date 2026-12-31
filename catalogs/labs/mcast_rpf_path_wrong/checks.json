@@ -4,7 +4,7 @@
     {
       "device": "R2_RECEIVER",
       "command": "show ip rpf 10.120.30.100",
-      "shows": "RPF interface: Ethernet0/2"
+      "shows": "failed, no route exists"
     }
   ],
   "checks": [

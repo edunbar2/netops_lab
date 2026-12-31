@@ -40,8 +40,8 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start with the receiver router. For multicast, R2_RECEIVER asks: which interface would I use to reach the source? Run “show ip rpf 10.120.30.100” on R2_RECEIVER and note that interface.",
-    "Now check that interface for PIM. Run “show ip pim neighbor” on R2_RECEIVER. Which neighbors does it have, and is the RPF interface one of them?",
+    "Start with the receiver router. For multicast, R2_RECEIVER asks: which interface would I use to reach the source? Run “show ip rpf 10.120.30.100” on R2_RECEIVER. A line that says “failed, no route exists” means its RPF check finds no usable path toward the source.",
+    "Now find the route that the unicast table uses to reach the source. Run “show ip route 10.120.30.100” on R2_RECEIVER, then run “show ip pim neighbor” there. Is the interface on that route one that has a PIM neighbor?",
     "Multicast follows the normal unicast route back to the source. If an OSPF cost moves that route onto a link without PIM, the join has nowhere to go. Fix the cost and the PIM setting on that link."
   ],
   "expected_results": [

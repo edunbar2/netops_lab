@@ -35,7 +35,7 @@
     "Infrastructure"
   ],
   "hints": [
-    "Start on COMPA_EDGE1. Which way does it send traffic to 10.32.32.0/24? Run “show ip route 10.32.32.0” there.",
+    "Start on COMPA_EDGE1. Which way does it send traffic to 10.32.32.0/24? Run “show ip route 10.32.32.0” there. BGP needs about three minutes to settle after the lab starts, so if no route to 10.32.32.0/24 shows at first, wait before you change anything.",
     "Run “show ip bgp 10.32.32.0” on COMPA_EDGE1 and compare the two paths, looking at the LocPrf of each. Then run “show route-map SET_LOW_LOCAL_PREF” to see what sets it.",
     "Local preference decides the exit inside the company, and the highest value wins. A route map on the route from ISP1 can set it lower than the default of 100, which makes the other exit win."
   ],

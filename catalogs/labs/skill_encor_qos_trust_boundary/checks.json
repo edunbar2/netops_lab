@@ -1,0 +1,104 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config | include hostname|policy-map",
+      "shows": "hostname DIST1",
+      "lacks": "policy-map WAN-EDGE-OUT"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The distribution router reaches WAN1 on the direct link",
+      "device": "DIST1",
+      "command": "ping 10.100.12.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "Traffic from the user VLAN is marked at the trust boundary",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.10",
+      "shows": "(?i)service-policy input: FROM-USERS"
+    },
+    {
+      "title": "WAN traffic leaves the primary link with the WAN queueing policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "(?i)service-policy output: WAN-EDGE-OUT"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "class-map match-any VOICE",
+        "match dscp ef",
+        "exit",
+        "class-map match-any VIDEO",
+        "match dscp af41",
+        "exit",
+        "class-map match-any CRITICAL-DATA",
+        "match dscp af31",
+        "exit",
+        "policy-map WAN-EDGE-OUT",
+        "class VOICE",
+        "priority percent 20",
+        "class VIDEO",
+        "bandwidth percent 25",
+        "class CRITICAL-DATA",
+        "bandwidth percent 20",
+        "class class-default",
+        "fair-queue",
+        "exit",
+        "exit",
+        "policy-map MARK-VOICE",
+        "class class-default",
+        "set dscp ef",
+        "exit",
+        "ip sla 100",
+        "udp-jitter 10.100.30.100 16384 source-ip 10.100.20.11",
+        "frequency 30",
+        "exit",
+        "ip sla schedule 100 life forever start-time now",
+        "class-map match-any MARKED-VOICE",
+        "match dscp ef",
+        "exit",
+        "class-map match-any MARKED-VIDEO",
+        "match dscp af41",
+        "exit",
+        "policy-map FROM-PHONE",
+        "class MARKED-VOICE",
+        "set dscp ef",
+        "class class-default",
+        "set dscp default",
+        "exit",
+        "policy-map FROM-VIDEO",
+        "class MARKED-VIDEO",
+        "set dscp af41",
+        "class class-default",
+        "set dscp default",
+        "exit",
+        "policy-map FROM-USERS",
+        "class class-default",
+        "set dscp default",
+        "exit",
+        "interface Ethernet0/0",
+        "service-policy output WAN-EDGE-OUT",
+        "exit",
+        "interface Ethernet0/1.10",
+        "service-policy input FROM-USERS",
+        "exit",
+        "interface Ethernet0/1.20",
+        "service-policy input FROM-PHONE",
+        "exit",
+        "interface Ethernet0/1.30",
+        "service-policy input FROM-VIDEO",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

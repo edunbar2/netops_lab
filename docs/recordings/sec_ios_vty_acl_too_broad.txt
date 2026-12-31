@@ -1,0 +1,58 @@
+sec_ios_vty_acl_too_broad
+Recorded 2026-12-31 from commit 47e6deb
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_ios_vty_acl_too_broad_bf5ade76
+Devices: EDGE_R is iol3, ASAV1 is asav, ISP_R is iol3, USER_PC is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, PARTNER_APP is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show ip access-lists MGMT_ONLY
+Standard IP access list MGMT_ONLY
+    10 permit any
+EDGE_R#show running-config | include access-class|transport
+ access-class MGMT_ONLY in
+ transport input ssh
+
+======================================================================
+Find the rule that admits every source
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show running-config | include permit any
+ 10 permit any
+EDGE_R#show ip access-lists MGMT_ONLY
+Standard IP access list MGMT_ONLY
+    10 permit any
+
+======================================================================
+Limit the management list to the management subnet
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE_R(config)#ip access-list standard MGMT_ONLY
+EDGE_R(config-std-nacl)#no permit any
+EDGE_R(config-std-nacl)#permit 10.150.99.0 0.0.0.255
+EDGE_R(config-std-nacl)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show ip access-lists MGMT_ONLY
+Standard IP access list MGMT_ONLY
+    10 permit 10.150.99.0, wildcard bits 0.0.0.255
+[appeared by itself]
+*Dec 31 17:32:16.875: %SYS-5-CONFIG_I: Configured from console by console
+EDGE_R#
+[end of what appeared by itself]
+EDGE_R#show running-config | include permit
+ 10 permit 10.150.99.0 0.0.0.255
+ 10 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+ 20 permit tcp 10.150.10.0 0.0.0.255 any eq www
+ 30 permit icmp 10.150.10.0 0.0.0.255 any

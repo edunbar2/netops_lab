@@ -1,0 +1,19 @@
+== See the problem for yourself
+R1_CORE> show ip route ospf
+R1_CORE> ping 10.140.201.1
+== Find how the branch LAN is learned
+R1_CORE> show ip route 10.140.201.0
+R1_CORE> show ip ospf database external
+== Look at the redistribution on the branch router
+R4_BRANCH> show running-config | include metric-type
+R4_BRANCH> show route-map CONNECTED-TO-OSPF
+== Remove the metric type setting
+R4_BRANCH> configure terminal
+R4_BRANCH> router ospf 10
+R4_BRANCH> no redistribute connected
+R4_BRANCH> redistribute connected subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH> end
+wait 60
+== Prove that it's fixed
+R1_CORE> show ip route ospf
+R4_BRANCH> show running-config | include redistribute

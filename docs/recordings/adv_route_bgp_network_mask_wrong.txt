@@ -1,0 +1,162 @@
+adv_route_bgp_network_mask_wrong
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_adv_route_bgp_network_mask_wrong_6a480646
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R2_EDGE console -----
+R2_EDGE#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+R2_EDGE#ping 203.0.113.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find the network the ISP advertises
+======================================================================
+
+----- ISP console -----
+ISP#show ip route connected
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      9.0.0.0/32 is subnetted, 1 subnets
+C        9.9.9.9 is directly connected, Loopback0
+      198.51.100.0/24 is variably subnetted, 2 subnets, 2 masks
+C        198.51.100.0/24 is directly connected, Ethernet0/1
+L        198.51.100.1/32 is directly connected, Ethernet0/1
+      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C        203.0.113.0/30 is directly connected, Ethernet0/0
+L        203.0.113.1/32 is directly connected, Ethernet0/0
+ISP#show ip bgp
+BGP table version is 12, local router ID is 9.9.9.9
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>   10.140.1.1/32    203.0.113.2             11             0 65010 ?
+ *>   10.140.2.2/32    203.0.113.2              0             0 65010 i
+ *>   10.140.3.3/32    203.0.113.2             21             0 65010 ?
+ *>   10.140.4.4/32    203.0.113.2             31             0 65010 ?
+ *>   10.140.12.0/30   203.0.113.2              0             0 65010 ?
+ *>   10.140.13.0/30   203.0.113.2             20             0 65010 ?
+ *>   10.140.34.0/30   203.0.113.2             30             0 65010 ?
+ *>   10.140.100.0/22  203.0.113.2             21             0 65010 ?
+ *>   10.140.200.0/24  203.0.113.2             20             0 65010 ?
+ *>   10.140.201.0/24  203.0.113.2             20             0 65010 ?
+ *>   10.140.202.0/24  203.0.113.2             20             0 65010 ?
+ISP#show running-config | include network
+ network 10.140.0.0 0.0.255.255 area 0
+ network 198.51.100.0 mask 255.255.255.128
+
+======================================================================
+Check the mask against the route table
+======================================================================
+
+----- ISP console -----
+ISP#show ip route 198.51.100.0
+Routing entry for 198.51.100.0/24, 2 known subnets
+  Attached (2 connections)
+  Variably subnetted with 2 masks
+C        198.51.100.0/24 is directly connected, Ethernet0/1
+L        198.51.100.1/32 is directly connected, Ethernet0/1
+
+======================================================================
+Set the network statement to the route the ISP really has
+======================================================================
+
+----- ISP console -----
+ISP#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ISP(config)#router bgp 65000
+ISP(config-router)#no network 198.51.100.0 mask 255.255.255.128
+ISP(config-router)#network 198.51.100.0 mask 255.255.255.0
+ISP(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ISP console -----
+[appeared by itself]
+*Dec 31 17:07:08.093: %SYS-5-CONFIG_I: Configured from console by console
+ISP#
+[end of what appeared by itself]
+ISP#show ip bgp
+BGP table version is 13, local router ID is 9.9.9.9
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>   10.140.1.1/32    203.0.113.2             11             0 65010 ?
+ *>   10.140.2.2/32    203.0.113.2              0             0 65010 i
+ *>   10.140.3.3/32    203.0.113.2             21             0 65010 ?
+ *>   10.140.4.4/32    203.0.113.2             31             0 65010 ?
+ *>   10.140.12.0/30   203.0.113.2              0             0 65010 ?
+ *>   10.140.13.0/30   203.0.113.2             20             0 65010 ?
+ *>   10.140.34.0/30   203.0.113.2             30             0 65010 ?
+ *>   10.140.100.0/22  203.0.113.2             21             0 65010 ?
+ *>   10.140.200.0/24  203.0.113.2             20             0 65010 ?
+ *>   10.140.201.0/24  203.0.113.2             20             0 65010 ?
+ *>   10.140.202.0/24  203.0.113.2             20             0 65010 ?
+ *>   198.51.100.0     0.0.0.0                  0         32768 i
+
+----- R2_EDGE console -----
+R2_EDGE#show ip route bgp
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+
+B     198.51.100.0/24 [20/0] via 203.0.113.1, 00:01:03

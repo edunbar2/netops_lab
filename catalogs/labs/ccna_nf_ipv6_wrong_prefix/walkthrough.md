@@ -146,6 +146,7 @@ interface Ethernet0/0
 no ipv6 address 2001:db8:21::2/64
 ipv6 address 2001:db8:12::2/64
 end
+<!-- wait 20 -->
 ```
 
 On R2:

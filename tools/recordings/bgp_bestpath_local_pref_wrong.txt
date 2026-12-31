@@ -1,5 +1,7 @@
 == See the problem for yourself
 ISP1> show ip bgp
+COMPA_EDGE1> show ip bgp
+A_PC1> traceroute -n 203.0.113.1
 == Find the policy that changes the preference
 COMPA_EDGE1> show route-map
 COMPA_EDGE1> show running-config | section router bgp
@@ -8,9 +10,11 @@ COMPA_EDGE1> configure terminal
 COMPA_EDGE1> router bgp 65100
 COMPA_EDGE1> no neighbor 198.51.100.5 route-map SET_LOW_LOCAL_PREF in
 COMPA_EDGE1> exit
-COMPA_EDGE1> no route-map SET_LOW_LOCAL_PREF
+COMPA_EDGE1> no route-map SET_LOW_LOCAL_PREF permit 10
 COMPA_EDGE1> end
 wait 60
 == Prove that it's fixed
 ISP1> show ip bgp
+COMPA_EDGE1> show ip bgp
 COMPA_EDGE1> show route-map
+A_PC1> traceroute -n 203.0.113.1

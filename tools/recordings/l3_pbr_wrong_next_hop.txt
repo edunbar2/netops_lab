@@ -1,0 +1,17 @@
+== See the problem for yourself
+COMPA_CORE> show route-map
+COMPA_CORE> show ip policy
+== Find the policy and its next hop
+COMPA_CORE> show running-config interface Ethernet0/2
+== Remove the policy that sends traffic to the bad next hop
+COMPA_CORE> configure terminal
+COMPA_CORE> interface Ethernet0/2
+COMPA_CORE> no ip policy route-map BAD_PBR
+COMPA_CORE> exit
+COMPA_CORE> no route-map BAD_PBR
+COMPA_CORE> no access-list 120
+COMPA_CORE> end
+wait 60
+== Prove that it's fixed
+COMPA_CORE> show ip policy
+COMPA_CORE> show route-map

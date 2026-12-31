@@ -1,0 +1,17 @@
+== See the problem for yourself
+R1_CORE> show ip route
+R1_CORE> show ip ospf database summary
+== Find where the filter is
+R1_CORE> show running-config | section router ospf
+R1_CORE> show ip prefix-list
+== Remove the filter
+R1_CORE> configure terminal
+R1_CORE> router ospf 10
+R1_CORE> no distribute-list prefix BLOCK_BRANCH in
+R1_CORE> exit
+R1_CORE> no ip prefix-list BLOCK_BRANCH
+R1_CORE> end
+wait 60
+== Prove that it's fixed
+R1_CORE> show ip route
+R1_CORE> show ip prefix-list

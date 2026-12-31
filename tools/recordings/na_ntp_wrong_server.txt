@@ -1,0 +1,26 @@
+== See the problem for yourself
+R1> show ntp status
+R1> show ntp associations
+# The clock is unsynchronized, and R1's only association never answers: its reach stays 0.
+== Look at the address R1 was told to ask
+R1> show running-config | include ntp
+R1> ping 10.70.100.250 source Ethernet0/2
+# R1 asks 10.70.100.250 for the time, and nothing in the lab has that address.
+== Check the time server on the same subnet
+R1> ping 10.70.100.60 source Ethernet0/2
+NTP_SERVER> show ntp status
+NTP_SERVER> show running-config | include ntp master
+# 10.70.100.60 is NTP_SERVER: a stratum-3 master that R1 reaches over Ethernet0/2.
+== Point R1 at the real time server
+R1> configure terminal
+R1> no ntp server 10.70.100.250
+R1> ntp server 10.70.100.60 source Ethernet0/2
+R1> end
+R1> show running-config | include ntp
+# Keep the source interface: it makes the time packets leave with the address of the collector VLAN.
+== Wait for the clock to be set
+wait 360
+== Prove that R1 now takes its time from the time server
+R1> show ntp associations
+R1> show ntp status
+R1> show logging

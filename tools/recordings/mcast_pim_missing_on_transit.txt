@@ -4,12 +4,13 @@ R1_RP> show ip pim neighbor
 R2_RECEIVER> show ip pim neighbor
 == Look at the RP-facing interface on R1
 R1_RP> show running-config interface Ethernet0/0
+R2_RECEIVER> show running-config interface Ethernet0/0
 == Add PIM to the interface
 R1_RP> configure terminal
 R1_RP> interface Ethernet0/0
 R1_RP> ip pim sparse-mode
 R1_RP> end
-wait 40
+wait 70
 == Prove that it's fixed
 R1_RP> show ip pim neighbor
 R2_RECEIVER> show ip pim neighbor

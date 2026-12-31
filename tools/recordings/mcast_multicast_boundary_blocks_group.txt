@@ -13,7 +13,7 @@ R1_RP> no ip multicast boundary MCAST_BOUNDARY
 R1_RP> exit
 R1_RP> no ip access-list standard MCAST_BOUNDARY
 R1_RP> end
-wait 40
+wait 70
 == Prove that it's fixed
 R1_RP> show ip mroute 239.1.1.1
 R2_RECEIVER> show ip mroute 239.1.1.1

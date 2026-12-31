@@ -8,6 +8,6 @@ R2_RECEIVER> configure terminal
 R2_RECEIVER> interface Ethernet0/1
 R2_RECEIVER> ip pim sparse-mode
 R2_RECEIVER> end
-wait 40
+wait 70
 == Prove that it's fixed
 R2_RECEIVER> show ip mroute 239.1.1.1

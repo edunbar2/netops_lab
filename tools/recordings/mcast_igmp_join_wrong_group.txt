@@ -4,13 +4,14 @@ R2_RECEIVER> show ip igmp groups
 R2_RECEIVER> show running-config interface Ethernet0/1
 == Check the multicast table for the group the source uses
 R2_RECEIVER> show ip mroute 239.1.1.1
+R4_REMOTE> show ip igmp groups
 == Fix the join group
 R2_RECEIVER> configure terminal
 R2_RECEIVER> interface Ethernet0/1
 R2_RECEIVER> no ip igmp join-group 239.1.1.99
 R2_RECEIVER> ip igmp join-group 239.1.1.1
 R2_RECEIVER> end
-wait 40
+wait 70
 == Prove that it's fixed
 R2_RECEIVER> show ip igmp groups
 R2_RECEIVER> show ip mroute 239.1.1.1

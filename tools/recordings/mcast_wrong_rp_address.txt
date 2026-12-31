@@ -9,6 +9,6 @@ R3_SOURCE> configure terminal
 R3_SOURCE> no ip pim rp-address 10.120.99.99
 R3_SOURCE> ip pim rp-address 10.120.1.1
 R3_SOURCE> end
-wait 40
+wait 70
 == Prove that it's fixed
 R3_SOURCE> show ip pim rp mapping

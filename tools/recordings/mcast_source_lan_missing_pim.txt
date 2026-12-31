@@ -3,11 +3,12 @@
 R3_SOURCE> show running-config interface Ethernet0/1
 R3_SOURCE> show ip pim interface
 R3_SOURCE> show ip pim neighbor
+R3_SOURCE> show running-config interface Ethernet0/0
 == Add PIM to the source LAN
 R3_SOURCE> configure terminal
 R3_SOURCE> interface Ethernet0/1
 R3_SOURCE> ip pim sparse-mode
 R3_SOURCE> end
-wait 40
+wait 70
 == Prove that it's fixed
 R3_SOURCE> show ip pim interface

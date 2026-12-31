@@ -11,7 +11,7 @@ R4_REMOTE> show ip pim neighbor
 R2_RECEIVER> configure terminal
 R2_RECEIVER> ip multicast-routing
 R2_RECEIVER> end
-wait 40
+wait 70
 == Prove that it's fixed
 R2_RECEIVER> show ip pim neighbor
 R2_RECEIVER> show ip mroute 239.1.1.1

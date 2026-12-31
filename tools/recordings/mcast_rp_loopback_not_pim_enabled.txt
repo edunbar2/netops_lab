@@ -8,6 +8,6 @@ R1_RP> configure terminal
 R1_RP> interface Loopback0
 R1_RP> ip pim sparse-mode
 R1_RP> end
-wait 40
+wait 70
 == Prove that it's fixed
 R1_RP> show running-config interface Loopback0

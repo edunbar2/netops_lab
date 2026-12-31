@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show ip dhcp snooping",
+      "shows": "(Gi|GigabitEthernet)0/0\\s+no"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 reaches DIST2 on the direct link",
+      "device": "DIST1",
+      "command": "ping 10.130.0.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The uplink to DIST1 is trusted for DHCP snooping",
+      "device": "ACCESS1",
+      "command": "show ip dhcp snooping",
+      "shows": "(Gi|GigabitEthernet)0/0\\s+yes"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/0",
+        "ip dhcp snooping trust",
+        "end"
+      ]
+    }
+  ]
+}

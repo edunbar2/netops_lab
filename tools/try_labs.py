@@ -20,6 +20,7 @@ could not be tried.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import re
@@ -89,9 +90,14 @@ def recordings_folder_problem(folder: Path) -> Optional[str]:
 
 def write_private_file(path: Path, text: str) -> None:
     """Write a file only its owner can read, refusing a symbolic link at the path."""
-    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    # Windows has no O_NOFOLLOW, and no fchmod before Python 3.13. There a link is looked for first.
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if not nofollow and path.is_symlink():
+        raise OSError(errno.ELOOP, "refusing to write through a symbolic link", str(path))
+    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC | nofollow, 0o600)
     try:
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
     except OSError:
         os.close(fd)
         raise

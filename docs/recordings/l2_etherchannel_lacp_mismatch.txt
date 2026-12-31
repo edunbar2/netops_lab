@@ -1,0 +1,150 @@
+l2_etherchannel_lacp_mismatch
+Recorded 2026-12-31 from commit b8f34f7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l2_etherchannel_lacp_mismatch_8f0d1f1a
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- ACC1 console -----
+ACC1#show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+12     Po12(SD)        LACP        Et0/1(s)        
+
+======================================================================
+Check the mode on the ACC2 port
+======================================================================
+
+----- ACC2 console -----
+ACC2#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 212 bytes
+!
+interface Ethernet0/1
+ description to ACC1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport trunk allowed vlan 10,20,100
+ switchport mode trunk
+ channel-group 12 mode on
+end
+
+======================================================================
+Check the mode on the other end
+======================================================================
+
+----- ACC1 console -----
+ACC1#show running-config interface Ethernet0/1
+Building configuration...
+
+Current configuration : 216 bytes
+!
+interface Ethernet0/1
+ description to ACC2
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport trunk allowed vlan 10,20,100
+ switchport mode trunk
+ channel-group 12 mode active
+end
+
+======================================================================
+Use LACP on the ACC2 port too
+======================================================================
+
+----- ACC2 console -----
+ACC2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACC2(config)#interface Ethernet0/1
+ACC2(config-if)#no channel-group 12
+ACC2(config-if)#channel-group 12 mode active
+ACC2(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACC1 console -----
+[appeared by itself]
+*Dec 31 06:25:38.228: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to up
+ACC1#
+*Dec 31 06:25:41.147: %LINK-3-UPDOWN: Interface Port-channel12, changed state to up
+ACC1#
+*Dec 31 06:25:42.147: %LINEPROTO-5-UPDOWN: Line protocol on Interface Port-channel12, changed state to up
+ACC1#
+[end of what appeared by itself]
+ACC1#show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+12     Po12(SU)        LACP        Et0/1(P)        
+
+----- ACC2 console -----
+[appeared by itself]
+*Dec 31 06:25:38.146: %SYS-5-CONFIG_I: Configured from console by console
+ACC2#
+*Dec 31 06:25:38.310: %LINK-3-UPDOWN: Interface Port-channel12, changed state to down
+ACC2#
+*Dec 31 06:25:41.145: %LINK-3-UPDOWN: Interface Port-channel12, changed state to up
+ACC2#
+[end of what appeared by itself]
+ACC2#show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+12     Po12(SU)        LACP        Et0/1(P)        

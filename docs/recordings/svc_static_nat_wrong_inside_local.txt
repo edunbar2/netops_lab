@@ -1,0 +1,75 @@
+svc_static_nat_wrong_inside_local
+Recorded 2026-12-31 from commit b8f34f7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_static_nat_wrong_inside_local_2065f177
+Devices: EDGE is iol3, ISP is iol3, INSIDE_PC is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- ISP console -----
+ISP#ping 203.0.113.50
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.50, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Find the mapping on EDGE
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | include ip nat inside source static
+ip nat inside source static 10.50.50.250 203.0.113.50
+EDGE#show ip nat translations
+Pro Inside global         Inside local          Outside local         Outside global
+icmp 203.0.113.50:0       10.50.50.250:0        203.0.113.1:0         203.0.113.1:0
+--- 203.0.113.50          10.50.50.250          ---                   ---
+
+======================================================================
+Find INSIDE_PC's own address
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ip addr show eth0
+2853: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    link/ether 02:42:d7:66:63:00 brd ff:ff:ff:ff:ff:ff
+    inet 10.50.50.101/24 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::42:d7ff:fe66:6300/64 scope link 
+       valid_lft forever preferred_lft forever
+
+======================================================================
+Point the public address at INSIDE_PC
+======================================================================
+
+----- EDGE console -----
+EDGE#clear ip nat translation *
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no ip nat inside source static 10.50.50.250 203.0.113.50
+EDGE(config)#ip nat inside source static 10.50.50.101 203.0.113.50
+EDGE(config)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ISP console -----
+ISP#ping 203.0.113.50
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 203.0.113.50, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/2 ms
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 31 06:31:54.543: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show running-config | include ip nat inside source static
+ip nat inside source static 10.50.50.101 203.0.113.50

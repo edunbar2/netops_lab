@@ -1,0 +1,16 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+R1> show ipv6 ospf neighbor
+R1> ping 2001:db8:60:12::2
+== Check the area on each end
+R2> show running-config interface Ethernet0/0
+R1> show running-config interface Ethernet0/0
+== Put R2's link back in area 0
+R2> configure terminal
+R2> interface Ethernet0/0
+R2> no ipv6 ospf 10 area 1
+R2> ipv6 ospf 10 area 0
+R2> end
+wait 60
+== Prove that it's fixed
+R1> show ipv6 ospf neighbor

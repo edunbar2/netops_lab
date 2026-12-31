@@ -130,6 +130,7 @@ no switchport port-security mac-address 0000.1111.2222
 shutdown
 no shutdown
 end
+<!-- wait 45 -->
 ```
 
 ### How it works

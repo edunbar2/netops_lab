@@ -1,0 +1,81 @@
+mcast_remote_receiver_lan_missing_join
+Recorded 2026-12-31 from commit 1fa7753
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_mcast_remote_receiver_lan_missing_join_2c296958
+Devices: R1_RP is iol3, R2_RECEIVER is iol3, R3_SOURCE is iol3, R4_REMOTE is iol3, RECEIVER_A is alpine, SOURCE_A is alpine, RECEIVER_B is alpine
+
+======================================================================
+See the remote receiver's joins
+======================================================================
+
+----- R4_REMOTE console -----
+R4_REMOTE#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+224.0.1.40       Ethernet0/0              00:01:15  00:02:49  10.120.14.2     
+R4_REMOTE#show running-config interface Ethernet0/3
+Building configuration...
+
+Current configuration : 120 bytes
+!
+interface Ethernet0/3
+ description remote receiver LAN
+ ip address 10.120.40.1 255.255.255.0
+ ip pim sparse-mode
+end
+
+======================================================================
+Look at the core RP mapping and PIM
+======================================================================
+
+----- R1_RP console -----
+R1_RP#show ip pim rp mapping
+PIM Group-to-RP Mappings
+
+Group(s): 224.0.0.0/4, Static
+    RP: 10.120.1.1 (?)
+R1_RP#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.12.2                             Ethernet0/0              00:01:22/00:01:21 v2    1 / DR S P G
+10.120.13.2                             Ethernet0/1              00:01:22/00:01:21 v2    1 / DR S P G
+10.120.14.2                             Ethernet0/2              00:01:21/00:01:21 v2    1 / DR S P G
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+239.1.1.1        Ethernet0/1              00:01:27  00:02:39  10.120.20.1     
+224.0.1.40       Ethernet0/0              00:01:27  00:02:33  10.120.12.1     
+
+======================================================================
+Restore the join on the remote receiver LAN
+======================================================================
+
+----- R4_REMOTE console -----
+R4_REMOTE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4_REMOTE(config)#interface Ethernet0/3
+R4_REMOTE(config-if)#ip igmp join-group 239.1.1.1
+R4_REMOTE(config-if)#end
+
+[waited 70 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R4_REMOTE console -----
+[appeared by itself]
+*Dec 31 08:37:54.685: %SYS-5-CONFIG_I: Configured from console by console
+R4_REMOTE#
+[end of what appeared by itself]
+R4_REMOTE#show ip igmp groups
+IGMP Connected Group Membership
+Group Address    Interface                Uptime    Expires   Last Reporter   Group Accounted
+239.1.1.1        Ethernet0/3              00:01:12  00:02:28  10.120.40.1     
+224.0.1.40       Ethernet0/0              00:02:41  00:02:26  10.120.14.2     

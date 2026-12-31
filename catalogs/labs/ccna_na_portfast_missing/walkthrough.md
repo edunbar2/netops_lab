@@ -68,12 +68,14 @@ shutdown
 no shutdown
 end
 show spanning-tree interface Ethernet0/1
+<!-- wait 15 -->
 ```
 
 On SW1:
 
 ```
 show spanning-tree interface Ethernet0/1
+<!-- wait 20 -->
 ```
 
 On SW1:

@@ -54,4 +54,4 @@ These are general security reminders for managing devices (SSH, unused ports, an
 
 ### Why this matters
 
-Reading all the notes in the folder rules out hidden exceptions before you decide on the fix.
+The two notes serve different purposes: the wireless note gives the settings to compare, and the security note gives separate advice for managing devices.

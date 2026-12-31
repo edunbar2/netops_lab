@@ -85,6 +85,7 @@ configure terminal
 no logging host 192.168.50.200
 logging host 192.168.51.200
 end
+<!-- wait 65 -->
 ```
 
 ### How it works

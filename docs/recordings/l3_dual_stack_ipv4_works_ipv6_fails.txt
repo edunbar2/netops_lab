@@ -1,0 +1,210 @@
+l3_dual_stack_ipv4_works_ipv6_fails
+Recorded 2026-12-31 from commit 3ea7301
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_dual_stack_ipv4_works_ipv6_fails_d0d0205d
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem
+======================================================================
+
+----- R1 console -----
+R1#show ipv6 route ospf
+IPv6 Routing Table - default - 13 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+O   2001:DB8:60:2::2/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
+O   2001:DB8:60:3::3/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
+O   2001:DB8:60:4::4/128 [110/20]
+     via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
+O   2001:DB8:60:20::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
+O   2001:DB8:60:24::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
+O   2001:DB8:60:30::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
+O   2001:DB8:60:34::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
+
+----- SVC_SRV console -----
+/ # ip -6 route
+2001:db8:60:40::/64 dev eth0  metric 256 
+fe80::/64 dev eth0  metric 256 
+default via 2001:db8:60:40::1 dev eth0  metric 1024 
+default via fe80::a8bb:ccff:fe00:420 dev eth0  metric 1024  expires 0sec
+
+----- R1 console -----
+R1#ping ipv6 2001:db8:60:40::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:40::1, timeout is 2 seconds:
+
+% No valid route for destination
+Success rate is 0 percent (0/1)
+R1#ping ipv6 2001:db8:60:4::4
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:4::4, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/7 ms
+
+======================================================================
+Check R4's services LAN settings
+======================================================================
+
+----- R4 console -----
+R4#show ipv6 interface brief
+Ethernet0/0            [up/up]
+    FE80::A8BB:CCFF:FE00:400
+    2001:DB8:60:24::2
+Ethernet0/1            [up/up]
+    FE80::A8BB:CCFF:FE00:410
+    2001:DB8:60:34::2
+Ethernet0/2            [up/up]
+    FE80::A8BB:CCFF:FE00:420
+Ethernet0/3            [administratively down/down]
+    unassigned
+Ethernet1/0            [administratively down/down]
+    unassigned
+Ethernet1/1            [administratively down/down]
+    unassigned
+Ethernet1/2            [administratively down/down]
+    unassigned
+Ethernet1/3            [administratively down/down]
+    unassigned
+Ethernet2/0            [administratively down/down]
+    unassigned
+Ethernet2/1            [administratively down/down]
+    unassigned
+Ethernet2/2            [administratively down/down]
+    unassigned
+Ethernet2/3            [administratively down/down]
+    unassigned
+Ethernet3/0            [administratively down/down]
+    unassigned
+Ethernet3/1            [administratively down/down]
+    unassigned
+Ethernet3/2            [administratively down/down]
+    unassigned
+Ethernet3/3            [administratively down/down]
+    unassigned
+Ethernet4/0            [administratively down/down]
+    unassigned
+Ethernet4/1            [administratively down/down]
+    unassigned
+Ethernet4/2            [administratively down/down]
+    unassigned
+Ethernet4/3            [administratively down/down]
+    unassigned
+Ethernet5/0            [administratively down/down]
+    unassigned
+Ethernet5/1            [administratively down/down]
+    unassigned
+Ethernet5/2            [administratively down/down]
+    unassigned
+Ethernet5/3            [administratively down/down]
+    unassigned
+Ethernet6/0            [administratively down/down]
+    unassigned
+Ethernet6/1            [administratively down/down]
+    unassigned
+Ethernet6/2            [administratively down/down]
+    unassigned
+Ethernet6/3            [administratively down/down]
+    unassigned
+Ethernet7/0            [administratively down/down]
+    unassigned
+Ethernet7/1            [administratively down/down]
+    unassigned
+Ethernet7/2            [administratively down/down]
+    unassigned
+Ethernet7/3            [administratively down/down]
+    unassigned
+Serial8/0              [administratively down/down]
+    unassigned
+Serial8/1              [administratively down/down]
+    unassigned
+Serial8/2              [administratively down/down]
+    unassigned
+Serial8/3              [administratively down/down]
+    unassigned
+Serial9/0              [administratively down/down]
+    unassigned
+Serial9/1              [administratively down/down]
+    unassigned
+Serial9/2              [administratively down/down]
+    unassigned
+Serial9/3              [administratively down/down]
+    unassigned
+Loopback0              [up/up]
+    FE80::A8BB:CCFF:FE00:400
+    2001:DB8:60:4::4
+R4#show running-config interface Ethernet0/2
+Building configuration...
+
+Current configuration : 126 bytes
+!
+interface Ethernet0/2
+ description Services LAN
+ ip address 10.60.40.1 255.255.255.0
+ ipv6 enable
+ ipv6 ospf 10 area 0
+end
+R4#show running-config interface Ethernet0/0
+Building configuration...
+
+Current configuration : 143 bytes
+!
+interface Ethernet0/0
+ description to R2
+ ip address 10.60.24.2 255.255.255.252
+ ipv6 address 2001:DB8:60:24::2/64
+ ipv6 ospf 10 area 0
+end
+
+======================================================================
+Restore the IPv6 address on the services LAN
+======================================================================
+
+----- R4 console -----
+R4#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4(config)#interface Ethernet0/2
+R4(config-if)#ipv6 address 2001:db8:60:40::1/64
+R4(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1 console -----
+R1#ping ipv6 2001:db8:60:40::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:40::1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/3 ms
+R1#show ipv6 route 2001:db8:60:40::/64
+Routing entry for 2001:DB8:60:40::/64
+  Known via "ospf 10", distance 110, metric 30, type intra area
+  Route count is 2/2, share count 0
+  Routing paths:
+    FE80::A8BB:CCFF:FE00:200, Ethernet0/0
+      Route metric is 30, traffic share count is 1
+      From FE80::A8BB:CCFF:FE00:200
+      Last updated 00:01:01 ago
+    FE80::A8BB:CCFF:FE00:300, Ethernet0/1
+      Route metric is 30, traffic share count is 1
+      From FE80::A8BB:CCFF:FE00:300
+      Last updated 00:01:01 ago

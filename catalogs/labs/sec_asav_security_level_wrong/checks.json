@@ -4,7 +4,7 @@
     {
       "device": "ASAV1",
       "command": "show nameif",
-      "shows": "(?s)GigabitEthernet0/3.*?security-level 100"
+      "shows": "GigabitEthernet0/3\\s+dmz\\s+100"
     }
   ],
   "checks": [
@@ -16,10 +16,10 @@
       "passes_at_start": true
     },
     {
-      "title": "USER_PC reaches the DMZ web server",
+      "title": "USER_PC reaches the DMZ web server on port 443",
       "device": "USER_PC",
-      "command": "ping -c 4 10.80.30.100",
-      "shows": "[1-9]\\d* packets received"
+      "command": "nc -vv -w 5 10.80.30.100 443",
+      "shows": "refused"
     }
   ],
   "solution": [

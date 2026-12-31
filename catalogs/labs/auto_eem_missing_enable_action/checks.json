@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "AUTO_R1",
+      "command": "show event manager policy registered",
+      "shows": "action 2\\.0",
+      "lacks": "action 1\\.0 cli command \"enable\""
+    }
+  ],
+  "checks": [
+    {
+      "title": "The workstation reaches AUTO_R1 on the network",
+      "device": "AUTOMATION_WS",
+      "command": "ping -c 2 10.90.100.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The registered EEM applet runs privileged EXEC before its show command",
+      "device": "AUTO_R1",
+      "command": "show event manager policy registered",
+      "shows": "action 1\\.0 cli command \"enable\""
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_R1",
+      "commands": [
+        "configure terminal",
+        "event manager applet IF_DOWN_DIAG",
+        "no action 2.0",
+        "action 1.0 cli command \"enable\"",
+        "action 2.0 cli command \"show ip interface brief\"",
+        "end"
+      ]
+    }
+  ]
+}

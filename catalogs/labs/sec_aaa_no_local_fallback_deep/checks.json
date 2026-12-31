@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "aaa authentication login VTY_AUTH group TACACS-SERVERS",
+      "lacks": "group TACACS-SERVERS local"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE1 reaches ASAV1 on the link",
+      "device": "EDGE1",
+      "command": "ping 10.80.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The login method list falls back to local users",
+      "device": "EDGE1",
+      "command": "show running-config | section aaa",
+      "shows": "aaa authentication login VTY_AUTH group TACACS-SERVERS local"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "no aaa authentication login VTY_AUTH",
+        "aaa authentication login VTY_AUTH group TACACS-SERVERS local",
+        "no aaa authorization exec VTY_AUTH",
+        "aaa authorization exec VTY_AUTH group TACACS-SERVERS local",
+        "end"
+      ]
+    }
+  ]
+}

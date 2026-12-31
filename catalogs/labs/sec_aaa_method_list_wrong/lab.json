@@ -1,6 +1,6 @@
 {
   "concept_id": "sec_aaa_method_list_wrong",
-  "title": "AAA Method List Not Applied to VTY",
+  "title": "AAA VTY Login Method Set to None",
   "topology": "security_hardening_lab",
   "exam_blueprints": [
     "ENCOR"
@@ -10,20 +10,17 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "AAA policy is configured, but VTY access does not use the intended method list.",
+  "symptom": "A known username gets in on EDGE1's VTY lines with any password, because the VTY_AUTH login list says none. Exec authorization is still local.",
   "faults": [
     {
       "device": "EDGE1",
-      "fault": "The VTY lines use the default login behavior instead of `login authentication VTY_AUTH`.",
-      "fix": "Apply the correct AAA method list under line vty 0 4."
+      "fault": "The VTY_AUTH login list says none, so VTY logins skip the password check.",
+      "fix": "Set the VTY_AUTH login list to local so it checks the router's usernames."
     }
   ],
   "verification": [
     "show running-config | section aaa",
-    "show running-config | section line vty",
-    "show access-lists",
-    "show policy-map control-plane",
-    "show ip ospf neighbor"
+    "show running-config | section line vty"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 50,
@@ -34,17 +31,17 @@
     "Security"
   ],
   "hints": [
-    "EDGE1 has a named list that says how logins are checked. Find out whether the remote login lines use it.",
-    "On EDGE1, run “show running-config | section aaa” to get the name of the list. Then run “show running-config | section line vty” and look for that name.",
-    "A named list does nothing until a line refers to it, and lines without a reference use the default. The name has to be written in exactly the same way, with capital letters."
+    "EDGE1 has a named list for remote logins. Find out what that list says to do with a login first.",
+    "Run “show running-config | section aaa” on EDGE1. The line vty section already refers to the list, so the problem is in the words of the list itself.",
+    "A method called none accepts any password, so these logins are not checked. For these logins, the method that checks the router's own usernames is local."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",
     "Unintended broad access or exposure is removed."
   ],
   "answer_key": {
-    "root_cause": "The VTY lines use the default login behavior instead of `login authentication VTY_AUTH`.",
-    "fix_summary": "Apply the correct AAA method list under line vty 0 4.",
+    "root_cause": "The VTY_AUTH login list says none, so VTY logins skip the password check.",
+    "fix_summary": "Set the VTY_AUTH login list to local.",
     "verification": [
       "show running-config | section aaa",
       "show running-config | section line vty",
@@ -76,7 +73,7 @@
     3,
     2,
     "AAA",
-    "AAA Method List Not Applied to VTY",
+    "AAA VTY Login Method Set to None",
     "sec_aaa_method_list_wrong"
   ],
   "study_paths": [
@@ -90,6 +87,6 @@
     "ENCOR"
   ],
   "learner": {
-    "title": "“The login policy we set up isn’t used for remote access”"
+    "title": "“Remote logins accept any password”"
   }
 }

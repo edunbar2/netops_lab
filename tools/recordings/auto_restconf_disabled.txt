@@ -1,0 +1,12 @@
+== See the problem for yourself
+AUTOMATION_WS> ping -c 2 10.90.100.1
+== Find where the fault is
+AUTO_R1> show running-config | include hostname|restconf
+== Make the fix
+AUTO_R1> configure terminal
+AUTO_R1> restconf
+AUTO_R1> end
+wait 60
+== Prove that it's fixed
+AUTOMATION_WS> ping -c 2 10.90.100.1
+AUTOMATION_WS> python3 /root/lab/restconf_get.py | head -1

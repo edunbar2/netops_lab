@@ -88,6 +88,14 @@ row says what that lab is to explain.
 | `ccna_auto_iac_config_drift` | desired and observed state; configuration drift |
 | `ccna_auto_ansible_inventory_basic` | Ansible inventories; `sh`; `sed -i` |
 | `ccna_auto_ai_ml_ops_interpretation` | anomaly detection against fixed rules |
+| `mcast_multicast_routing_disabled` | `show ip pim neighbor` (columns, `v2`, `DR`); `show ip mroute <group>` (`(*,G)`, `RP`, `S`/`J`/`C`/`L`, `Incoming interface`, `RPF nbr`, `Outgoing interface list`, `Forward/Sparse`); `ip multicast-routing` (and PIM neighbors still showing while it is off); waiting about 70 seconds for PIM’s periodic join |
+| `mcast_pim_missing_on_transit` | `ip pim sparse-mode` on a transit link; `%PIM-5-NBRCHG` and `%PIM-5-DRCHG` |
+| `mcast_receiver_lan_missing_pim` | `show ip igmp groups` (columns, `never` while PIM is off, `224.0.1.40`); `P` (Pruned) and `Outgoing interface list: Null` in `show ip mroute`; `ip pim sparse-mode` on a receiver LAN |
+| `mcast_igmp_join_wrong_group` | `ip igmp join-group <group>` and removing a wrong join with `no ip igmp join-group` |
+| `mcast_wrong_rp_address` | `show ip pim rp mapping` (`Static`, `(?)`); `ip pim rp-address <ip>` and replacing a wrong static RP; `Tunnel0` coming up for PIM registers |
+| `mcast_remote_receiver_lan_missing_join` | comparing a working receiver router against one missing `ip igmp join-group` (no new commands) |
+| `mcast_source_lan_missing_pim` | `show ip pim interface` (columns, `v2/S`, `Nbr Count` `0` on a host-facing LAN); `ip pim sparse-mode` on a source LAN |
+| `mcast_multicast_boundary_blocks_group` | `ip multicast boundary <acl>`; `Incoming interface: Null` on the RP itself; `no ip multicast boundary` and `no ip access-list standard` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

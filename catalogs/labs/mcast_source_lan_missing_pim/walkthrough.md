@@ -77,6 +77,7 @@ configure terminal
 interface Ethernet0/1
 ip pim sparse-mode
 end
+<!-- wait 70 -->
 ```
 
 ### What you should see

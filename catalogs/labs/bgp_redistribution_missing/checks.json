@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show running-config | include hostname|redistribute",
+      "shows": "hostname COMPA_EDGE1",
+      "lacks": "redistribute ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The company edge reaches the core on the direct link",
+      "device": "COMPA_EDGE1",
+      "command": "ping 10.100.0.6",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The first ISP has a BGP path to the company core LAN from the company edge router",
+      "device": "ISP1",
+      "command": "show ip bgp 10.10.10.0",
+      "shows": "198\\.51\\.100\\.6"
+    },
+    {
+      "title": "The first ISP learns company B's network over BGP",
+      "device": "ISP1",
+      "command": "show ip route bgp",
+      "shows": "^B +10\\.20\\.20\\.0/24 ",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "redistribute ospf 10",
+        "end"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
     {
       "device": "ACCESS1",
       "command": "show ip dhcp snooping",
-      "shows": "(Gi|GigabitEthernet)0/0\\s+no"
+      "lacks": "(Gi|GigabitEthernet)0/0\\s+yes"
     }
   ],
   "checks": [

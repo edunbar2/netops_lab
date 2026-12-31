@@ -1,6 +1,6 @@
 == See the problem for yourself
 DIST1> show ip route 10.100.30.1
-DIST1> traceroute -n 10.100.30.1
+DIST1> traceroute 10.100.30.1
 == Find the cost on the primary link
 DIST1> show running-config interface Ethernet0/0
 DIST1> show ip ospf interface brief
@@ -13,4 +13,4 @@ DIST1> end
 wait 60
 == Prove that it's fixed
 DIST1> show ip route 10.100.30.1
-DIST1> traceroute -n 10.100.30.1
+DIST1> traceroute 10.100.30.1

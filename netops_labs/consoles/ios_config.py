@@ -109,13 +109,16 @@ NETWORKS = {
     "eigrp": re.compile("network " + IPV4 + r"(?: 0(?:\.\d{1,3}){3})?$"),
     "bgp": re.compile(rf"network {IPV4}(?: mask {IPV4})?$"),
 }
+# Only the header of a named ACL is compared: IOS renders its entries with sequence numbers,
+# port names (`eq telnet`) and merged wildcard bits, so an entry line is not compared as text.
 NAMED_ACL = re.compile(r"ip access-list (?:standard|extended) ([A-Za-z][A-Za-z0-9_.-]*)$")
-ACL_ENTRY = re.compile(r"(?:permit|deny) .+")
 TRUNK_ALLOWED = re.compile(r"switchport trunk allowed vlan ((?:\d+(?:-\d+)?)(?:,\d+(?:-\d+)?)*)$")
 TRUNK_NATIVE = re.compile(r"switchport trunk native vlan (\d+)$")
 CHANNEL_GROUP = re.compile(r"channel-group \d+ mode (?:active|passive|on|desirable|auto)$")
 HELPER = re.compile(rf"ip helper-address {IPV4}$")
 STANDBY = re.compile(rf"standby \d+ (?:ip {IPV4}|priority \d+|preempt)$")
+# 100 is the HSRP default priority, which IOS leaves out of running-config.
+STANDBY_DEFAULT = re.compile(r"standby \d+ priority 100$")
 
 
 def _vlan_set(value: str) -> Optional[frozenset]:
@@ -234,7 +237,8 @@ def missing_settings(sent: str, running: str) -> List[str]:
             if section == GLOBAL:
                 comparable = bool(HOSTNAME.fullmatch(line)) or bool(ROUTE.fullmatch(line))
             elif acl:
-                comparable = bool(ACL_ENTRY.fullmatch(line))
+                # Only the header (checked above) is compared; entry rendering varies by image.
+                comparable = False
             elif router and section in actual:
                 comparable = bool(ROUTER_ID.fullmatch(line)) or bool(NETWORKS[router[1]].fullmatch(line))
             elif compare_port:
@@ -254,7 +258,7 @@ def missing_settings(sent: str, running: str) -> List[str]:
                         or (bool(native) and native[1] != "1")
                         or bool(CHANNEL_GROUP.fullmatch(line))
                         or bool(HELPER.fullmatch(line))
-                        or bool(STANDBY.fullmatch(line))
+                        or (bool(STANDBY.fullmatch(line)) and not STANDBY_DEFAULT.fullmatch(line))
                     )
             else:
                 comparable = False

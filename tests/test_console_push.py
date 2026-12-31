@@ -775,7 +775,7 @@ class IOSReadbackTests(unittest.TestCase):
             cisco.missing_settings(sent, without_route), ["ip route 10.20.0.0 255.255.255.0 192.168.12.2"]
         )
 
-    def test_named_acl_header_and_entries_are_compared(self):
+    def test_named_acl_header_is_compared(self):
         sent = (
             "hostname R1\n!\nip access-list extended WEB_FILTER\n"
             " permit tcp any host 198.51.100.10 eq 443\n deny ip any any\n"
@@ -787,15 +787,41 @@ class IOSReadbackTests(unittest.TestCase):
             "!\nip access-list standard MGMT\n permit 10.0.0.0 0.0.0.255\n!\nend\n"
         )
         self.assertEqual(cisco.missing_settings(sent, running), [])
-        without_permit = running.replace(" permit tcp any host 198.51.100.10 eq 443\n", "", 1)
-        self.assertEqual(
-            cisco.missing_settings(sent, without_permit), [" permit tcp any host 198.51.100.10 eq 443"]
-        )
         without_acl = "hostname R1\n!\nend\n"
         self.assertEqual(
             cisco.missing_settings(sent, without_acl),
             ["ip access-list extended WEB_FILTER", "ip access-list standard MGMT"],
         )
+
+    def test_named_acl_entries_are_not_compared(self):
+        # Trial 2 false alarm: IOS renders named-ACL entries with sequence numbers and port
+        # names (docs/recordings/ccna_sec_extended_acl_wrong_direction_easy.txt), so entry
+        # lines are not compared; a missed entry is preferred to a false alarm.
+        sent = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n"
+            " permit 192.168.50.0 0.0.0.255\n"
+            "!\nip access-list extended USER_FILTER\n"
+            " deny tcp any any eq 23\n permit ip any any\nend\n"
+        )
+        ios_rendered = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n"
+            " 10 permit 192.168.50.0 0.0.0.255\n"
+            "!\nip access-list extended USER_FILTER\n"
+            " 10 deny tcp any any eq telnet\n 20 permit ip any any\n!\nend\n"
+        )
+        agreeing = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n"
+            " permit 192.168.50.0 0.0.0.255\n"
+            "!\nip access-list extended USER_FILTER\n"
+            " deny tcp any any eq 23\n permit ip any any\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, agreeing), [])
+        self.assertEqual(cisco.missing_settings(sent, ios_rendered), [])
+        headers_kept = (
+            "hostname EDGE\n!\nip access-list standard NAT_INSIDE\n!\n"
+            "ip access-list extended USER_FILTER\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, headers_kept), [])
 
     def test_trunk_allowed_vlan_is_compared(self):
         sent = (
@@ -881,6 +907,24 @@ class IOSReadbackTests(unittest.TestCase):
         self.assertEqual(cisco.missing_settings(sent, without_priority), [" standby 10 priority 110"])
         without_preempt = running.replace(" standby 10 preempt\n", "", 1)
         self.assertEqual(cisco.missing_settings(sent, without_preempt), [" standby 10 preempt"])
+
+    def test_standby_default_priority_is_not_compared(self):
+        # Trial 2 false alarm: priority 100 is the HSRP default and IOS leaves it out of
+        # running-config, so a sent `standby <n> priority 100` must not be reported missing.
+        sent = (
+            "hostname DIST2\n!\ninterface Vlan10\n ip address 10.130.10.2 255.255.255.0\n"
+            " standby 10 ip 10.130.10.1\n standby 10 priority 100\n standby 10 preempt\nend\n"
+        )
+        agreeing = (
+            "hostname DIST2\n!\ninterface Vlan10\n ip address 10.130.10.2 255.255.255.0\n"
+            " standby 10 ip 10.130.10.1\n standby 10 priority 100\n standby 10 preempt\n!\nend\n"
+        )
+        ios_rendered = (
+            "hostname DIST2\n!\ninterface Vlan10\n ip address 10.130.10.2 255.255.255.0\n"
+            " standby 10 ip 10.130.10.1\n standby 10 preempt\n!\nend\n"
+        )
+        self.assertEqual(cisco.missing_settings(sent, agreeing), [])
+        self.assertEqual(cisco.missing_settings(sent, ios_rendered), [])
 
     def test_readbacks_overlap(self):
         both_reading = threading.Barrier(2)

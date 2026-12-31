@@ -10,4 +10,5 @@ ACC1> switchport trunk native vlan 100
 ACC1> end
 wait 30
 == Prove that it's fixed
+ACC1> show interfaces trunk
 ACC1> show interfaces Ethernet0/0 switchport

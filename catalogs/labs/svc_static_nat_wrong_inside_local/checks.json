@@ -33,6 +33,7 @@
     {
       "device": "EDGE",
       "commands": [
+        "clear ip nat translation *",
         "configure terminal",
         "no ip nat inside source static 10.50.50.250 203.0.113.50",
         "ip nat inside source static 10.50.50.101 203.0.113.50",

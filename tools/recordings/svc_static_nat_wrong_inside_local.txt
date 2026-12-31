@@ -1,5 +1,4 @@
 # Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
-# Open question: the trial and the walkthrough need to say how the router answers when it asks about child entries.
 == See the problem
 ISP> ping 203.0.113.50
 == Find the mapping on EDGE
@@ -8,6 +7,7 @@ EDGE> show ip nat translations
 == Find INSIDE_PC's own address
 INSIDE_PC> ip addr show eth0
 == Point the public address at INSIDE_PC
+EDGE> clear ip nat translation *
 EDGE> configure terminal
 EDGE> no ip nat inside source static 10.50.50.250 203.0.113.50
 EDGE> ip nat inside source static 10.50.50.101 203.0.113.50

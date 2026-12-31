@@ -3,9 +3,8 @@
   "fault": [
     {
       "device": "EDGE1",
-      "command": "show running-config | section line vty",
-      "shows": "login local",
-      "lacks": "login authentication VTY_AUTH"
+      "command": "show running-config | section aaa",
+      "shows": "aaa authentication login VTY_AUTH none"
     }
   ],
   "checks": [
@@ -17,10 +16,10 @@
       "passes_at_start": true
     },
     {
-      "title": "The VTY lines use the VTY_AUTH method list",
+      "title": "The VTY_AUTH list checks logins against the local users",
       "device": "EDGE1",
-      "command": "show running-config | section line vty",
-      "shows": "login authentication VTY_AUTH"
+      "command": "show running-config | section aaa",
+      "shows": "aaa authentication login VTY_AUTH local"
     }
   ],
   "solution": [
@@ -28,9 +27,8 @@
       "device": "EDGE1",
       "commands": [
         "configure terminal",
-        "line vty 0 4",
-        "login authentication VTY_AUTH",
-        "authorization exec VTY_AUTH",
+        "no aaa authentication login VTY_AUTH none",
+        "aaa authentication login VTY_AUTH local",
         "end"
       ]
     }

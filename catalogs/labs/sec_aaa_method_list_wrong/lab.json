@@ -10,20 +10,17 @@
   "difficulty": "medium",
   "lab_type": "troubleshooting",
   "estimated_minutes": 20,
-  "symptom": "AAA policy is configured, but VTY access does not use the intended method list.",
+  "symptom": "AAA is configured on EDGE1, but remote logins to its VTY lines are accepted without a password.",
   "faults": [
     {
       "device": "EDGE1",
-      "fault": "The VTY lines use the default login behavior instead of `login authentication VTY_AUTH`.",
-      "fix": "Apply the correct AAA method list under line vty 0 4."
+      "fault": "The VTY_AUTH login list says none, so VTY logins skip the password check.",
+      "fix": "Set the VTY_AUTH login list to local so it checks the router's usernames."
     }
   ],
   "verification": [
     "show running-config | section aaa",
-    "show running-config | section line vty",
-    "show access-lists",
-    "show policy-map control-plane",
-    "show ip ospf neighbor"
+    "show running-config | section line vty"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 50,
@@ -34,9 +31,9 @@
     "Security"
   ],
   "hints": [
-    "EDGE1 has a named list that says how logins are checked. Find out whether the remote login lines use it.",
-    "On EDGE1, run “show running-config | section aaa” to get the name of the list. Then run “show running-config | section line vty” and look for that name.",
-    "A named list does nothing until a line refers to it, and lines without a reference use the default. The name has to be written in exactly the same way, with capital letters."
+    "EDGE1 has a named list for remote logins. Find out what that list says to do with a login first.",
+    "Run “show running-config | section aaa” on EDGE1. The line vty section already refers to the list, so the problem is in the words of the list itself.",
+    "A method called none lets anyone in without a password. For these logins, the method that checks the router's own usernames is local."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

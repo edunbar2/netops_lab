@@ -1,0 +1,199 @@
+dc_nxos_peer_link_vlan_missing
+Recorded 2026-12-31 from commit 0cf6efd
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_dc_nxos_peer_link_vlan_missing_992ca743
+Devices: NX1 is nxosv9000, NX2 is nxosv9000, APP_SRV is alpine, DB_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- NX1 console -----
+NX1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Eth1/4, Eth1/5, Eth1/6, Eth1/7
+                                                Eth1/8, Eth1/9, Eth1/10, Eth1/11
+                                                Eth1/12, Eth1/13, Eth1/14
+                                                Eth1/15, Eth1/16, Eth1/17
+                                                Eth1/18, Eth1/19, Eth1/20
+                                                Eth1/21, Eth1/22, Eth1/23
+                                                Eth1/24, Eth1/25, Eth1/26
+                                                Eth1/27, Eth1/28, Eth1/29
+                                                Eth1/30, Eth1/31, Eth1/32
+                                                Eth1/33, Eth1/34, Eth1/35
+                                                Eth1/36, Eth1/37, Eth1/38
+                                                Eth1/39, Eth1/40, Eth1/41
+                                                Eth1/42, Eth1/43, Eth1/44
+                                                Eth1/45, Eth1/46, Eth1/47
+                                                Eth1/48, Eth1/49, Eth1/50
+                                                Eth1/51, Eth1/52, Eth1/53
+                                                Eth1/54, Eth1/55, Eth1/56
+                                                Eth1/57, Eth1/58, Eth1/59
+                                                Eth1/60, Eth1/61, Eth1/62
+                                                Eth1/63, Eth1/64
+10   APP                              active    Po10, Eth1/1, Eth1/3
+20   DB                               active    Po10, Eth1/1
+
+----- NX2 console -----
+NX2#show interface trunk
+
+--------------------------------------------------------------------------------
+Port          Native  Status        Port
+              Vlan                  Channel
+--------------------------------------------------------------------------------
+Eth1/1        1       trnk-bndl     Po10
+Po10          1       trunking      --
+
+--------------------------------------------------------------------------------
+Port          Vlans Allowed on Trunk
+--------------------------------------------------------------------------------
+Eth1/1        10
+Po10          10
+
+--------------------------------------------------------------------------------
+Port          Vlans Err-disabled on Trunk
+--------------------------------------------------------------------------------
+Eth1/1        none
+Po10          none
+
+--------------------------------------------------------------------------------
+Port          STP Forwarding
+--------------------------------------------------------------------------------
+Eth1/1        none
+Po10          10
+
+--------------------------------------------------------------------------------
+Port          Vlans in spanning tree forwarding state and not pruned
+--------------------------------------------------------------------------------
+Eth1/1        Feature VTP is not enabled
+none
+Po10          Feature VTP is not enabled
+10
+
+======================================================================
+Find the peer link
+======================================================================
+
+----- NX2 console -----
+NX2#show running-config interface port-channel10
+
+!Command: show running-config interface port-channel10
+!Running configuration last done at: Thu Dec 31 18:03:46 2026
+!Time: Thu Dec 31 18:05:21 2026
+
+version 10.1(1) Bios:version  
+
+interface port-channel10
+  switchport mode trunk
+  switchport trunk allowed vlan 10
+  spanning-tree port type network
+  vpc peer-link
+
+======================================================================
+Allow VLAN 20 over the peer link
+======================================================================
+
+----- NX2 console -----
+NX2#configure terminal
+Enter configuration commands, one per line. End with CNTL/Z.
+NX2(config)#interface port-channel10
+NX2(config-if)#switchport trunk allowed vlan 10,20
+NX2(config-if)#end
+
+[waited 40 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- NX1 console -----
+NX1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Eth1/4, Eth1/5, Eth1/6, Eth1/7
+                                                Eth1/8, Eth1/9, Eth1/10, Eth1/11
+                                                Eth1/12, Eth1/13, Eth1/14
+                                                Eth1/15, Eth1/16, Eth1/17
+                                                Eth1/18, Eth1/19, Eth1/20
+                                                Eth1/21, Eth1/22, Eth1/23
+                                                Eth1/24, Eth1/25, Eth1/26
+                                                Eth1/27, Eth1/28, Eth1/29
+                                                Eth1/30, Eth1/31, Eth1/32
+                                                Eth1/33, Eth1/34, Eth1/35
+                                                Eth1/36, Eth1/37, Eth1/38
+                                                Eth1/39, Eth1/40, Eth1/41
+                                                Eth1/42, Eth1/43, Eth1/44
+                                                Eth1/45, Eth1/46, Eth1/47
+                                                Eth1/48, Eth1/49, Eth1/50
+                                                Eth1/51, Eth1/52, Eth1/53
+                                                Eth1/54, Eth1/55, Eth1/56
+                                                Eth1/57, Eth1/58, Eth1/59
+                                                Eth1/60, Eth1/61, Eth1/62
+                                                Eth1/63, Eth1/64
+10   APP                              active    Po10, Eth1/1, Eth1/3
+20   DB                               active    Po10, Eth1/1
+
+----- NX2 console -----
+NX2#show interface trunk
+
+--------------------------------------------------------------------------------
+Port          Native  Status        Port
+              Vlan                  Channel
+--------------------------------------------------------------------------------
+Eth1/1        1       trnk-bndl     Po10
+Po10          1       trunking      --
+
+--------------------------------------------------------------------------------
+Port          Vlans Allowed on Trunk
+--------------------------------------------------------------------------------
+Eth1/1        10,20
+Po10          10,20
+
+--------------------------------------------------------------------------------
+Port          Vlans Err-disabled on Trunk
+--------------------------------------------------------------------------------
+Eth1/1        none
+Po10          none
+
+--------------------------------------------------------------------------------
+Port          STP Forwarding
+--------------------------------------------------------------------------------
+Eth1/1        none
+Po10          10,20
+
+--------------------------------------------------------------------------------
+Port          Vlans in spanning tree forwarding state and not pruned
+--------------------------------------------------------------------------------
+Eth1/1        Feature VTP is not enabled
+none
+Po10          Feature VTP is not enabled
+10,20
+NX2#show vpc brief
+Legend:
+                (*) - local vPC is down, forwarding via vPC peer-link
+
+vPC domain id                     : 10  
+Peer status                       : peer adjacency formed ok      
+vPC keep-alive status             : peer is alive                 
+Configuration consistency status  : success 
+Per-vlan consistency status       : success                       
+Type-2 consistency status         : success 
+vPC role                          : primary                       
+Number of vPCs configured         : 0   
+Peer Gateway                      : Disabled
+Dual-active excluded VLANs        : -
+Graceful Consistency Check        : Enabled
+Auto-recovery status              : Disabled
+Delay-restore status              : Timer is off.(timeout = 30s)
+Delay-restore SVI status          : Timer is off.(timeout = 10s)
+Operational Layer3 Peer-router    : Disabled
+Virtual-peerlink mode             : Disabled
+
+vPC Peer-link status
+---------------------------------------------------------------------
+id    Port   Status Active vlans    
+--    ----   ------ -------------------------------------------------
+1     Po10   up     10,20                                                                

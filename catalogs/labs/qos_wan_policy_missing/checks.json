@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "lacks": "Service-policy output:"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The phone port keeps its trust policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.20",
+      "shows": "Service-policy input:\\s+FROM-PHONE",
+      "passes_at_start": true
+    },
+    {
+      "title": "The WAN link has an outbound QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "Service-policy output:\\s+\\S+"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "service-policy output WAN-EDGE-OUT",
+        "end"
+      ]
+    }
+  ]
+}

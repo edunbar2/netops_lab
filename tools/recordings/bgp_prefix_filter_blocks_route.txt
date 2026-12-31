@@ -12,6 +12,7 @@ ISP1> exit
 ISP1> no route-map FILTER_BR2
 ISP1> no ip prefix-list DENY_BR2
 ISP1> end
+ISP1> clear ip bgp 198.51.100.10 out
 wait 60
 == Prove that it's fixed
 COMPB_EDGE1> show ip bgp

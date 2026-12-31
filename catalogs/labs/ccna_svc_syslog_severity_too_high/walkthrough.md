@@ -76,6 +76,7 @@ On EDGE:
 configure terminal
 logging trap informational
 end
+<!-- wait 65 -->
 ```
 
 ### How it works

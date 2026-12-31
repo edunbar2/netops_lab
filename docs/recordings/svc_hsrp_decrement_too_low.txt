@@ -1,0 +1,184 @@
+svc_hsrp_decrement_too_low
+Recorded 2026-12-31 from commit 62ba0e3
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_hsrp_decrement_too_low_dd290225
+Devices: DIST1 is iol3, DIST2 is iol3, ACCESS1 is iosvl2, USER_PC is alpine, DHCP_SERVER is iol3, PHONE is iol3
+
+======================================================================
+See the problem: the tracked link fails
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/2
+DIST1(config-if)#shutdown
+DIST1(config-if)#end
+*Dec 31 07:38:40.644: %TRACK-6-STATE: 10 interface Et0/2 line-protocol Up -> Down
+
+[waited 15 seconds]
+[appeared by itself]
+*Dec 31 07:38:41.362: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
+*Dec 31 07:38:41.418: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Active -> Speak
+*Dec 31 07:38:41.563: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+*Dec 31 07:38:42.643: %LINK-5-CHANGED: Interface Ethernet0/2, changed state to administratively down
+*Dec 31 07:38:43.643: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to down
+DIST1#
+*Dec 31 07:38:51.477: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
+DIST1#
+*Dec 31 07:38:53.096: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Speak -> Standby
+DIST1#
+[end of what appeared by itself]
+DIST1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/1.10    10   105 P Active  local           10.130.10.12    10.130.10.1
+Et0/1.20    20   80  P Standby 10.130.20.12    local           10.130.20.1
+Et0/1.99    99   80  P Standby 10.130.99.12    local           10.130.99.1
+
+----- DIST2 console -----
+DIST2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/1.10    10   100 P Standby 10.130.10.11    local           10.130.10.1
+Et0/1.20    20   100 P Active  local           10.130.20.11    10.130.20.1
+Et0/1.99    99   100 P Active  local           10.130.99.11    10.130.99.1
+
+======================================================================
+Bring the link back
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/2
+DIST1(config-if)#no shutdown
+*Dec 31 07:39:04.994: %TRACK-6-STATE: 10 interface Et0/2 line-protocol Down -> Up
+DIST1(config-if)#end
+*Dec 31 07:39:05.156: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Standby -> Active
+*Dec 31 07:39:05.204: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Standby -> Active
+
+[waited 15 seconds]
+
+======================================================================
+Look at the priority settings
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 07:39:06.290: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+*Dec 31 07:39:06.990: %LINK-3-UPDOWN: Interface Ethernet0/2, changed state to up
+DIST1#
+*Dec 31 07:39:07.991: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to up
+DIST1#
+[end of what appeared by itself]
+DIST1#show standby Ethernet0/1.10
+Ethernet0/1.10 - Group 10
+  State is Active
+    2 state changes, last state change 00:04:27
+  Virtual IP address is 10.130.10.1
+  Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
+    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.328 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 10.130.10.12, priority 100 (expires in 10.064 sec)
+  Priority 110 (configured 110)
+    Track object 10 state Up decrement 5
+  Group name is "hsrp-Et0/1.10-10" (default)
+  FLAGS: 1/1
+DIST1#show running-config | section Ethernet0/1.10
+interface Ethernet0/1.10
+ description VLAN 10 gateway
+ encapsulation dot1Q 10
+ ip address 10.130.10.11 255.255.255.0
+ ip helper-address 10.130.99.50
+ standby 10 ip 10.130.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ standby 10 track 10 decrement 5
+ passive-interface Ethernet0/1.10
+
+======================================================================
+Let the priority fall more when the link fails
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/1.10
+DIST1(config-subif)#no standby 10 track 10 decrement 5
+DIST1(config-subif)#standby 10 track 10 decrement 30
+DIST1(config-subif)#end
+
+======================================================================
+Prove that it's fixed: fail the link again
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+*Dec 31 07:39:28.254: %SYS-5-CONFIG_I: Configured from console by console
+DIST1(config)#interface Ethernet0/2
+DIST1(config-if)#shutdown
+DIST1(config-if)#end
+*Dec 31 07:39:31.207: %TRACK-6-STATE: 10 interface Et0/2 line-protocol Up -> Down
+
+[waited 15 seconds]
+[appeared by itself]
+*Dec 31 07:39:32.085: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Active -> Speak
+*Dec 31 07:39:32.127: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 07:39:32.404: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
+*Dec 31 07:39:32.494: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Active -> Speak
+DIST1#
+*Dec 31 07:39:33.207: %LINK-5-CHANGED: Interface Ethernet0/2, changed state to administratively down
+*Dec 31 07:39:34.207: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to down
+DIST1#
+*Dec 31 07:39:43.195: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
+*Dec 31 07:39:43.244: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Speak -> Standby
+*Dec 31 07:39:43.923: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Speak -> Standby
+DIST1#
+[end of what appeared by itself]
+DIST1#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/1.10    10   80  P Standby 10.130.10.12    local           10.130.10.1
+Et0/1.20    20   80  P Standby 10.130.20.12    local           10.130.20.1
+Et0/1.99    99   80  P Standby 10.130.99.12    local           10.130.99.1
+
+----- DIST2 console -----
+[appeared by itself]
+*Dec 31 07:39:05.166: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
+*Dec 31 07:39:05.213: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Active -> Speak
+DIST2#
+*Dec 31 07:39:15.337: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Speak -> Standby
+*Dec 31 07:39:16.147: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
+DIST2#
+*Dec 31 07:39:32.072: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Standby -> Active
+*Dec 31 07:39:32.392: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Standby -> Active
+*Dec 31 07:39:32.485: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Standby -> Active
+DIST2#
+[end of what appeared by itself]
+DIST2#show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Et0/1.10    10   100 P Active  local           10.130.10.11    10.130.10.1
+Et0/1.20    20   100 P Active  local           10.130.20.11    10.130.20.1
+Et0/1.99    99   100 P Active  local           10.130.99.11    10.130.99.1
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/2
+DIST1(config-if)#no shutdown
+DIST1(config-if)#end
+*Dec 31 07:39:52.413: %TRACK-6-STATE: 10 interface Et0/2 line-protocol Down -> Up
+
+[waited 15 seconds]

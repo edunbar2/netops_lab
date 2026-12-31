@@ -1,0 +1,22 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+INSIDE_PC> ping -c 4 198.51.100.100
+EDGE> show ip nat statistics
+== Find the NAT roles
+EDGE> show running-config interface Ethernet0/0
+EDGE> show running-config interface Ethernet0/1
+== See the NAT rule and the interface it uses
+EDGE> show running-config | include ip nat
+== Make Ethernet0/0 outside and Ethernet0/1 inside
+EDGE> configure terminal
+EDGE> interface Ethernet0/0
+EDGE> no ip nat inside
+EDGE> ip nat outside
+EDGE> interface Ethernet0/1
+EDGE> no ip nat outside
+EDGE> ip nat inside
+EDGE> end
+wait 30
+== Prove that it's fixed
+INSIDE_PC> ping -c 4 198.51.100.100
+EDGE> show ip nat statistics

@@ -1,0 +1,19 @@
+# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+== See the problem
+R1> show ipv6 route ospf
+SVC_SRV> ip -6 route
+R1> ping ipv6 2001:db8:60:40::1
+R1> ping ipv6 2001:db8:60:4::4
+== Check R4's services LAN settings
+R4> show ipv6 interface brief
+R4> show running-config interface Ethernet0/2
+R4> show running-config interface Ethernet0/0
+== Restore the IPv6 address on the services LAN
+R4> configure terminal
+R4> interface Ethernet0/2
+R4> ipv6 address 2001:db8:60:40::1/64
+R4> end
+wait 60
+== Prove that it's fixed
+R1> ping ipv6 2001:db8:60:40::1
+R1> show ipv6 route 2001:db8:60:40::/64

@@ -67,9 +67,11 @@ This switch has 32 ports, so the filter saves you a lot of reading.
 
 ### What you should see
 
+The output includes four port rows; here is the header and the row to look for:
+
 ```text
-Port   Name     Status     Vlan  Duplex  Speed
-Et0/1  USER_PC  connected  99    full    auto
+Port         Name               Status       Vlan       Duplex  Speed Type
+Et0/1        USER_PC            connected    99           full   auto 10/100/1000BaseTX
 ```
 
 - `Port` is the port’s name. `Et0/1` is short for Ethernet0/1.
@@ -79,7 +81,7 @@ Et0/1  USER_PC  connected  99    full    auto
 
 USER_PC is on `Et0/1`, and its VLAN is 99. In the next step, you’ll check whether that is right.
 
-This switch is virtual, so it says `connected` for every port that is turned on, even without a cable. On a real switch, `connected` also tells you that the cable and the device at the other end work.
+This switch is virtual, so it says `connected` for every port that is turned on, even without a cable. On a physical switch, `connected` means the link is up, not that the PC can reach the gateway.
 
 ### Why this matters
 
@@ -87,7 +89,7 @@ A switch knows its ports by name, not by who uses them. Once you have the port n
 
 ## Check which VLAN the port is in
 
-List the VLANs on the switch and find `Et0/1`.
+List the VLANs on the switch and find `Et0/1`. The excerpt below shows only the VLANs used in this lab.
 
 On SW1:
 
@@ -98,10 +100,10 @@ show vlan brief
 ### What you should see
 
 ```text
-VLAN Name        Status    Ports
-10   USERS       active
-20   VOICE       active
-99   MGMT        active    Et0/1, Et0/2
+VLAN Name                             Status    Ports
+10   USERS                            active
+20   VOICE                            active
+99   MGMT                             active    Et0/1, Et0/2
 ```
 
 (`show vlan brief` and its columns are explained in “Since I moved desks, nothing works”.)
@@ -152,11 +154,11 @@ ping -c 4 192.168.10.1
 ### What you should see
 
 ```text
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.829 ms
+64 bytes from 192.168.10.1: seq=0 ttl=255 time=5.787 ms
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 
-The gateway answers every message. The only thing you changed is the port’s VLAN, so that was the fault.
+The gateway answers every message. The reply time in milliseconds will vary; the important part is that all four replies came back. The only thing you changed is the port’s VLAN, so that was the fault.
 
 ### Why this matters
 

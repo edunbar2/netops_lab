@@ -185,6 +185,7 @@ configure terminal
 router ospf 10
 passive-interface Loopback0
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

@@ -188,7 +188,7 @@ line vty 0 4
  transport input telnet ssh
 ```
 
-`show access-lists` returns empty output because ACL `10` has been deleted.
+`show access-lists` no longer shows ACL `10`, because it has been deleted.
 
 ### Why this matters
 

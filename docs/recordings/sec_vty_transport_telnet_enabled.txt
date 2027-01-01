@@ -1,0 +1,96 @@
+sec_vty_transport_telnet_enabled
+Recorded 2026-12-31 from commit da3e8fa
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab307_sec_vty_transport_telnet_enabled_0bbf667b
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See which management protocols EDGE1 answers
+======================================================================
+
+----- MGMT_PC console -----
+/ # nc -vz -w 3 10.80.99.1 22
+10.80.99.1 (10.80.99.1:22) open
+/ # nc -vz -w 3 10.80.99.1 23
+10.80.99.1 (10.80.99.1:23) open
+
+======================================================================
+Look at what the VTY lines let in
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show running-config | section line vty
+line vty 0 4
+ access-class MGMT_ONLY in
+ authorization exec VTY_AUTH
+ login authentication VTY_AUTH
+ transport input telnet ssh
+EDGE1#show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519,x509v3-ecdsa-sha2-nistp256,x509v3-ecdsa-sha2-nistp384,x509v3-ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,x509v3-rsa2048-sha256
+Hostkey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256
+Encryption Algorithms:chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-gcm,aes256-gcm,aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+KEX Algorithms:curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): EDGE1.lab.local
+Modulus Size : 2048 bits
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDVWtaRKrpryi3Ch/+PSHF21kBz/s9hlUTNk7LbV9ZR
+LKYO2jafmO7g/YxvS84BUazLMBkXBAlL+ELLuffYw0J2Ihh8cXHlzomVVUfxCgnuActe+twAD30pp729
+XvW54q5+i8E6s2xEkxDCIrWO/cIbmtMD+geOJYinkeQKVSLca98lHZY//Eo2rUnD32czkI94GvMpZn/M
+wK6uawrjqRPC7E4c570ExYmJnySvgQrcPRbtG3pmQ6GGIyj1LkBPeuqOYO6nz5t/vn7LWxxIekmidyVA
+i4i+efBy800kZ6koH9hoYJ5DnQLXyCi6xDTcVnpg24H2Bs7LKkKxxpbDs4Zf                    
+IOS Keys in SECSH format(ssh-ec, base64 encoded): NONE
+
+======================================================================
+Take Telnet away from the VTY lines
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#line vty 0 4
+EDGE1(config-line)#transport input ssh
+EDGE1(config-line)#end
+
+======================================================================
+Prove that only SSH is left
+======================================================================
+
+----- MGMT_PC console -----
+/ # nc -vz -w 3 10.80.99.1 23
+/ # nc -vz -w 3 10.80.99.1 22
+10.80.99.1 (10.80.99.1:22) open
+
+----- EDGE1 console -----
+[appeared by itself]
+*Dec 31 11:31:45.178: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1#
+[end of what appeared by itself]
+EDGE1#show running-config | section line vty
+
+*Dec 31 11:31:46.542: %SSH-5-SSH_CLOSE: SSH Session from 10.80.99.100 (tty = 0) for user '' using crypto cipher '' closedline vty 0 4
+ access-class MGMT_ONLY in
+ authorization exec VTY_AUTH
+ login authentication VTY_AUTH
+ transport input ssh
+EDGE1#show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,ssh-ed25519,x509v3-ecdsa-sha2-nistp256,x509v3-ecdsa-sha2-nistp384,x509v3-ecdsa-sha2-nistp521,rsa-sha2-256,rsa-sha2-512,x509v3-rsa2048-sha256
+Hostkey Algorithms:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256
+Encryption Algorithms:chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-gcm,aes256-gcm,aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+KEX Algorithms:curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): EDGE1.lab.local
+Modulus Size : 2048 bits
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDVWtaRKrpryi3Ch/+PSHF21kBz/s9hlUTNk7LbV9ZR
+LKYO2jafmO7g/YxvS84BUazLMBkXBAlL+ELLuffYw0J2Ihh8cXHlzomVVUfxCgnuActe+twAD30pp729
+XvW54q5+i8E6s2xEkxDCIrWO/cIbmtMD+geOJYinkeQKVSLca98lHZY//Eo2rUnD32czkI94GvMpZn/M
+wK6uawrjqRPC7E4c570ExYmJnySvgQrcPRbtG3pmQ6GGIyj1LkBPeuqOYO6nz5t/vn7LWxxIekmidyVA
+i4i+efBy800kZ6koH9hoYJ5DnQLXyCi6xDTcVnpg24H2Bs7LKkKxxpbDs4Zf                    
+IOS Keys in SECSH format(ssh-ec, base64 encoded): NONE

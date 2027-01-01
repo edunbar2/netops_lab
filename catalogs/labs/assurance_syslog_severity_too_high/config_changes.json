@@ -6,5 +6,13 @@
       "path": "vars.extra_config.0",
       "value": "logging host 10.160.99.50\nlogging source-interface Ethernet0/0\nlogging trap critical"
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "BR1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "logging host 10.160.99.50\nlogging source-interface Ethernet0/0\nlogging trap notifications"
+    }
   ]
 }

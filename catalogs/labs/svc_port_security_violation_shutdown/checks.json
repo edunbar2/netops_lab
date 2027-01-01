@@ -1,0 +1,51 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show running-config interface Gi0/2",
+      "shows": "switchport port-security maximum 2",
+      "lacks": "switchport port-security violation restrict"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.130.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PHONE reaches the voice network gateway",
+      "device": "PHONE",
+      "command": "ping 10.130.20.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "Port security still protects the port to USER_PC",
+      "device": "ACCESS1",
+      "command": "show port-security interface Gi0/2",
+      "shows": "^Port Security\\s+: Enabled",
+      "passes_at_start": true
+    },
+    {
+      "title": "The port to USER_PC restricts a device that breaks the rule instead of shutting down",
+      "device": "ACCESS1",
+      "command": "show port-security interface Gi0/2",
+      "shows": "Violation Mode\\s+: Restrict"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/2",
+        "switchport port-security violation restrict",
+        "end"
+      ]
+    }
+  ]
+}

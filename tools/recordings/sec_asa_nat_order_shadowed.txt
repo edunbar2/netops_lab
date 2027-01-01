@@ -1,0 +1,15 @@
+# No checks.json: the source address seen outside is not visible from any router or host in this topology, so no outcome test is honest.
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the public address DMZ_WEB uses
+== Check the NAT order on the firewall
+ASAV1> show nat detail
+ASAV1> show running-config object
+ASAV1> packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443
+== Remove the manual dynamic NAT rule for the DMZ
+ASAV1> configure terminal
+ASAV1> no nat (dmz,outside) source dynamic INSIDE_NET interface
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show nat detail
+ASAV1> packet-tracer input dmz tcp 10.150.30.100 12345 198.51.100.100 443

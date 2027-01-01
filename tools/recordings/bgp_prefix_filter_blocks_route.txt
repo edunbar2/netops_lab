@@ -1,0 +1,20 @@
+== See the problem for yourself
+COMPB_EDGE1> show ip bgp
+== Find the prefix-list that denies the route
+ISP1> show ip prefix-list
+ISP1> show route-map
+ISP1> show running-config | section router bgp
+== Remove the filter from the outbound policy
+ISP1> configure terminal
+ISP1> router bgp 65000
+ISP1> no neighbor 198.51.100.10 route-map FILTER_BR2 out
+ISP1> exit
+ISP1> no route-map FILTER_BR2 deny 10
+ISP1> no route-map FILTER_BR2 permit 20
+ISP1> no ip prefix-list DENY_BR2
+ISP1> end
+ISP1> clear ip bgp 198.51.100.10 out
+wait 60
+== Prove that it's fixed
+COMPB_EDGE1> show ip bgp
+ISP1> show ip prefix-list

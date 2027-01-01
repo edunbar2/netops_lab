@@ -1,0 +1,58 @@
+auto_workflow_netconf_no_session
+Recorded 2026-12-31 from commit f707a5d
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_workflow_netconf_no_session_6a81cacc
+Devices: EDGE1 is cat8000v, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AUTO_WS console -----
+/ # nc -zvv -w 3 10.160.99.1 22; echo exit=$?
+10.160.99.1 (10.160.99.1:22) open
+sent 0, rcvd 0
+exit=0
+/ # nc -zvv -w 3 10.160.99.1 830; echo exit=$?
+nc: 10.160.99.1 (10.160.99.1:830): Host is unreachable
+sent 0, rcvd 0
+exit=1
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show ip access-lists MGMT-IN
+Extended IP access list MGMT-IN
+    10 deny tcp any any eq 830
+    20 permit ip any any (12 matches)
+
+======================================================================
+Make the fix
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#interface GigabitEthernet2
+EDGE1(config-if)#no ip access-group MGMT-IN in
+EDGE1(config-if)#exit
+EDGE1(config)#no ip access-list extended MGMT-IN
+EDGE1(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # nc -zvv -w 3 10.160.99.1 22; echo exit=$?
+10.160.99.1 (10.160.99.1:22) open
+sent 0, rcvd 0
+exit=0
+/ # nc -zvv -w 3 10.160.99.1 830; echo exit=$?
+10.160.99.1 (10.160.99.1:830) open
+sent 0, rcvd 0
+exit=0

@@ -1,14 +1,14 @@
 {
-  "title": "Duplicate VRF RD",
+  "title": "Missing VRF RD",
   "topology": "vrf_lite_enterprise",
   "domain": "Virtualization",
   "topic": "VRF",
   "difficulty": "easy",
-  "symptom": "SERVER_PC cannot reach the shared services. The plan gives SERVERS the same RD as USERS, and the router did not accept it.",
+  "symptom": "SERVER_PC cannot reach the shared services. VRF_RTR shows no route distinguisher for SERVERS, and BGP has no routes for it.",
   "faults": [
     {
       "device": "VRF_RTR",
-      "fault": "SERVERS was planned with the RD of USERS, 65000:10. IOS refuses an RD that another VRF has, so SERVERS has none, and BGP has no address family for it.",
+      "fault": "SERVERS has no route distinguisher, and BGP has no address family for SERVERS, so its routes are never sent to SHARED.",
       "fix": "Under `ip vrf SERVERS`, set `rd 65000:20`. Then, under `router bgp 65000`, enter `address-family ipv4 vrf SERVERS` with `redistribute connected`."
     }
   ],
@@ -33,9 +33,9 @@
     "Virtualization"
   ],
   "hints": [
-    "Each VRF has a number that keeps its routes apart from the others. Compare these numbers on VRF_RTR.",
-    "Run “show ip vrf” and look at the column “Default RD”. Every VRF needs a value there, and no two may be the same. Then compare what “show running-config | section router bgp” says about each VRF.",
-    "The route distinguisher is put in front of each network, so that the same addresses can be used in two VRFs. BGP carries routes between the VRFs here, and it can only work with a VRF that has one. So check both parts: the number, and the BGP section for that VRF."
+    "Each VRF needs its own route distinguisher. Run “show ip vrf” on VRF_RTR and look at the column “Default RD”. Every VRF should have a value there.",
+    "If a VRF shows “<not set>”, look for its “rd” line in “show running-config | section ip vrf”. Then check “show running-config | section router bgp” for an address family for that same VRF.",
+    "The route distinguisher is put in front of each network, so that the same addresses can be used in two VRFs. BGP carries those routes between the VRFs, so a VRF needs both its number and its own BGP address family."
   ],
   "expected_results": [
     "show ip vrf gives every VRF its own RD.",
@@ -43,7 +43,7 @@
     "SERVER_PC reaches 10.30.30.101."
   ],
   "answer_key": {
-    "root_cause": "SERVERS was planned with the RD of USERS, 65000:10. IOS refuses an RD that another VRF has, so SERVERS has none, and BGP has no address family for it.",
+    "root_cause": "SERVERS has no route distinguisher, and BGP has no address family for SERVERS, so its routes are never sent to SHARED.",
     "fix_summary": "Under `ip vrf SERVERS`, set `rd 65000:20`. Then, under `router bgp 65000`, enter `address-family ipv4 vrf SERVERS` with `redistribute connected`.",
     "verification": [
       "show ip vrf",
@@ -75,7 +75,7 @@
     2,
     2,
     "VRF",
-    "Duplicate VRF RD",
+    "Missing VRF RD",
     "virt_vrf_rd_duplicate"
   ],
   "study_paths": [

@@ -1,0 +1,100 @@
+bgp_bestpath_local_pref_wrong
+Recorded 2026-12-31 from commit de453bd
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_bgp_bestpath_local_pref_wrong_da278f0c
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+[waited 180 seconds]
+
+======================================================================
+At the start on COMPA_EDGE1 (after 180 seconds)
+======================================================================
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#show ip bgp 10.32.32.0
+BGP routing table entry for 10.32.32.0/24, version 21
+Paths: (2 available, best #1, table default)
+  Advertised to update-groups:
+     1         
+  Refresh Epoch 1
+  65000 65302
+    10.255.10.2 (metric 11) from 10.255.10.2 (10.255.10.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best
+      rx pathid: 0, tx pathid: 0x0
+      Updated on Dec 31 2026 19:52:51 UTC
+  Refresh Epoch 1
+  65000 65302
+    198.51.100.5 from 198.51.100.5 (203.0.113.1)
+      Origin IGP, localpref 50, valid, external
+      rx pathid: 0, tx pathid: 0
+      Updated on Dec 31 2026 19:52:22 UTC
+COMPA_EDGE1#show ip route 10.32.32.0
+Routing entry for 10.32.32.0/24
+  Known via "bgp 65100", distance 200, metric 0
+  Tag 65000, type internal
+  Last update from 10.255.10.2 00:02:40 ago
+  Routing Descriptor Blocks:
+  * 10.255.10.2, from 10.255.10.2, 00:02:40 ago
+      opaque_ptr 0x7F16B26E4D48 
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 65000
+      MPLS label: none
+COMPA_EDGE1#show running-config | section route-map
+ neighbor 198.51.100.5 route-map SET_LOW_LOCAL_PREF in
+route-map SET_LOW_LOCAL_PREF permit 10 
+ set local-preference 50
+
+======================================================================
+The fix on COMPA_EDGE1
+======================================================================
+
+----- COMPA_EDGE1 console -----
+COMPA_EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+COMPA_EDGE1(config)#router bgp 65100
+COMPA_EDGE1(config-router)#no neighbor 198.51.100.5 route-map SET_LOW_LOCAL_PREF in
+COMPA_EDGE1(config-router)#exit
+COMPA_EDGE1(config)#no route-map SET_LOW_LOCAL_PREF permit 10
+COMPA_EDGE1(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+After the fix on COMPA_EDGE1
+======================================================================
+
+----- COMPA_EDGE1 console -----
+[appeared by itself]
+*Dec 31 19:55:38.296: %SYS-5-CONFIG_I: Configured from console by console
+COMPA_EDGE1#
+[end of what appeared by itself]
+COMPA_EDGE1#show ip bgp 10.32.32.0
+BGP routing table entry for 10.32.32.0/24, version 27
+Paths: (2 available, best #2, table default)
+  Advertised to update-groups:
+     2         
+  Refresh Epoch 1
+  65000 65302
+    10.255.10.2 (metric 11) from 10.255.10.2 (10.255.10.2)
+      Origin IGP, metric 0, localpref 100, valid, internal
+      rx pathid: 0, tx pathid: 0
+      Updated on Dec 31 2026 19:52:51 UTC
+  Refresh Epoch 2
+  65000 65302
+    198.51.100.5 from 198.51.100.5 (203.0.113.1)
+      Origin IGP, localpref 100, valid, external, best
+      rx pathid: 0, tx pathid: 0x0
+      Updated on Dec 31 2026 19:56:05 UTC
+COMPA_EDGE1#show ip route 10.32.32.0
+Routing entry for 10.32.32.0/24
+  Known via "bgp 65100", distance 20, metric 0
+  Tag 65000, type external
+  Last update from 198.51.100.5 00:00:35 ago
+  Routing Descriptor Blocks:
+  * 198.51.100.5, from 198.51.100.5, 00:00:35 ago
+      opaque_ptr 0x7F16B26E5D88 
+      Route metric is 0, traffic share count is 1
+      AS Hops 2
+      Route tag 65000
+      MPLS label: none

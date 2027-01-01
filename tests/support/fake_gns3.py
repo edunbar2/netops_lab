@@ -192,7 +192,9 @@ class FakeGns3Server:
                 return node
             node.update(body, console=node["console"] + 900)
             if body.get("console_type") == "vnc" and self.with_consoles:
-                self.consoles[node["name"]] = FakeScreen(self._take_port())
+                # Port 0: the system picks a free port, so a fixed number
+                # cannot clash with a socket that is already open.
+                self.consoles[node["name"]] = FakeScreen(0)
                 node["console"] = self.consoles[node["name"]].port
             return node
         if method == "POST" and path == "/v2/projects":

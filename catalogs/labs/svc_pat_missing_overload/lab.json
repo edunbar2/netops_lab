@@ -32,7 +32,7 @@
     "Infrastructure"
   ],
   "hints": [
-    "Test it in both orders. Ping 198.51.100.100 from INSIDE_PC and then from INSIDE_PC2. Then clear the translations on EDGE with “clear ip nat translation *” and start with the other PC.",
+    "Test it in both orders. Ping 198.51.100.100 from INSIDE_PC and then from INSIDE_PC2. Then clear the translations on EDGE with “clear ip nat translation *” and start with the other PC. If IOS answers “%Dynamic mapping in use” when you change the rule, some translations still use the pool, so clear them first and make the change while no PC is sending traffic.",
     "On EDGE, run “show ip nat statistics” and look at the pool. How many addresses does it have, and how many are in use? Compare that with the number of PCs.",
     "Many PCs can share one public address if the router also tells them apart by port number. IOS adds the word for that by itself when a rule names an interface, but not when it names a pool."
   ],

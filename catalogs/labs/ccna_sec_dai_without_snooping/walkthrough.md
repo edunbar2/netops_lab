@@ -186,7 +186,7 @@ From SW1’s `show ip arp inspection`, keeping the key rows:
    10              4              9              9
 ```
 
-`Forwarded` rose from `0` to `4`. `Dropped` and `DHCP Drops` stay at `9` from before your fix, and DAI is still `Enabled` / `Active` on VLAN `10`.
+`Forwarded` rose from `0` to `4`. `Dropped` and `DHCP Drops` stay at the same number they had before your fix, and DAI is still `Enabled` / `Active` on VLAN `10`.
 
 ### Why this matters
 

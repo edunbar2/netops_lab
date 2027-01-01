@@ -5,6 +5,36 @@
       "action": "set",
       "path": "vars.interfaces.2.security_level",
       "value": 100
+    },
+    {
+      "device": "EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip route 10.80.30.0 255.255.255.0 10.80.254.2"
+    },
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines",
+      "value": [
+        "redistribute static subnets"
+      ]
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip route 10.80.30.0 255.255.255.0 10.80.254.2"
+    },
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.ospf_processes.0.lines",
+      "value": [
+        "redistribute static subnets"
+      ]
     }
   ]
 }

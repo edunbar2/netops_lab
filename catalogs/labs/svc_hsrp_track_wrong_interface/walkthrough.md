@@ -36,14 +36,14 @@ show track 10
 From USER_PC’s `ping`:
 
 ```text
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=32.043 ms
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=15.714 ms
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=392.036 ms
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=24.405 ms
+64 bytes from 10.130.10.1: seq=0 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=1 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=2 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=3 ttl=255 time=<ms>
 
 --- 10.130.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 15.714/116.049/392.036 ms
+round-trip min/avg/max = <ms>
 ```
 
 From DIST1:
@@ -59,7 +59,7 @@ Et0/1.99    99   110 P Active  local           10.130.99.12    10.130.99.1
 Track 10
   Interface Ethernet0/0 line-protocol
   Line protocol is Up
-    1 change, last change 00:04:19
+    1 change, last change 00:<mm:ss>
   Tracked by:
     HSRP Ethernet0/1.10 10
     HSRP Ethernet0/1.20 20
@@ -236,12 +236,12 @@ Right after `shutdown`, DIST1 logs that track `10` changed state and all three H
 
 ```text
 *Dec 31 07:37:25.915: %TRACK-6-STATE: 10 interface Et0/2 line-protocol Up -> Down
-*Dec 31 07:37:26.077: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
 *Dec 31 07:37:27.441: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Active -> Speak
 *Dec 31 07:37:27.867: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Active -> Speak
-*Dec 31 07:37:37.487: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
+*Dec 31 07:37:26.077: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
 *Dec 31 07:37:37.793: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Speak -> Standby
 *Dec 31 07:37:39.422: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Speak -> Standby
+*Dec 31 07:37:37.487: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
 ```
 
 (The unrelated `%SYS-5-CONFIG_I`, `%LINK-5-CHANGED`, and `%LINEPROTO-5-UPDOWN` lines between those events are left out.)

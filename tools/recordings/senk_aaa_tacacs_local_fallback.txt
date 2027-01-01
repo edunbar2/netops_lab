@@ -1,0 +1,54 @@
+# Command list for the TACACS+ local fallback lab. The recorder answers the ssh password
+# prompt with the lab's own local login (admin), so the password is not written here.
+# Lines after the ssh are typed into CORE1's console, because the session runs there.
+# The lab starts with local login only, so the list builds the walkthrough's AAA setup first.
+== Test the current login
+CORE1> ssh -l admin 10.80.255.1
+CORE1> show running-config | include username
+CORE1> exit
+== Enable AAA
+EDGE1> show running-config | section aaa
+EDGE1> configure terminal
+EDGE1> aaa new-model
+EDGE1> end
+== Define the TACACS+ server
+EDGE1> show tacacs
+EDGE1> ping 10.80.10.100 source Loopback0
+EDGE1> configure terminal
+EDGE1> tacacs server LAB-TAC
+EDGE1> address ipv4 10.80.10.100
+EDGE1> key LAB-ONLY-KEY
+EDGE1> timeout 3
+EDGE1> exit
+EDGE1> aaa group server tacacs+ LAB-TACACS
+EDGE1> server name LAB-TAC
+EDGE1> ip tacacs source-interface Loopback0
+EDGE1> end
+== Create the method lists
+EDGE1> configure terminal
+EDGE1> aaa authentication login VTY_AUTH group LAB-TACACS local
+EDGE1> aaa authorization exec VTY_AUTH group LAB-TACACS local
+EDGE1> end
+EDGE1> show running-config | section aaa
+== Apply the lists to the VTY lines
+EDGE1> configure terminal
+EDGE1> line vty 0 4
+EDGE1> login authentication VTY_AUTH
+EDGE1> authorization exec VTY_AUTH
+EDGE1> end
+EDGE1> show running-config | section line vty
+== Turn on the TACACS+ debugs on EDGE1, with the buffered log
+EDGE1> configure terminal
+EDGE1> logging buffered 64000 debugging
+EDGE1> end
+EDGE1> debug tacacs
+EDGE1> debug aaa authentication
+== Log in from CORE1 while TACACS+ is unreachable
+CORE1> ssh -l admin 10.80.255.1
+== While that session is open, check the session and the TACACS+ attempt on EDGE1
+CORE1> show users
+CORE1> show logging | include TPLUS|TACACS|AAA
+CORE1> show tacacs
+CORE1> exit
+== Turn the debugs off on EDGE1
+EDGE1> undebug all

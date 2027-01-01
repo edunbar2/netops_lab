@@ -97,5 +97,9 @@
   ],
   "learner": {
     "title": "“WAN traffic keeps going through the backup router”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

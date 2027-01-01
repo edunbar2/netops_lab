@@ -121,15 +121,15 @@ From `show standby Ethernet0/1.10`:
 ```text
 Ethernet0/1.10 - Group 10
   State is Active
-    2 state changes, last state change 00:04:27
+    2 state changes, last state change 00:<mm:ss>
   Virtual IP address is 10.130.10.1
   Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
     Local virtual MAC address is 0000.0c07.ac0a (v1 default)
   Hello time 3 sec, hold time 10 sec
-    Next hello sent in 1.328 secs
+    Next hello sent in <n> secs
   Preemption enabled
   Active router is local
-  Standby router is 10.130.10.12, priority 100 (expires in 10.064 sec)
+  Standby router is 10.130.10.12, priority 100 (expires in <n> sec)
   Priority 110 (configured 110)
     Track object 10 state Up decrement 5
   Group name is "hsrp-Et0/1.10-10" (default)
@@ -156,7 +156,7 @@ interface Ethernet0/1.10
 
 ### Why this matters
 
-To trigger failover, the decrement must be at least `11` (`110 - 11 = 99 < 100`). Groups `20` and `99` drop from `110` to `80`, so they use a decrement of `30`. You have found the cause.
+To trigger failover, the decrement must be at least `11` (`110 - 11 = 99 < 100`). Groups `20` and `99` end at `80` after the failure, so they use a decrement of `30`. You have found the cause.
 
 ## Let the priority fall more when the link fails
 

@@ -53,6 +53,7 @@ ip nat inside source static 10.50.50.250 203.0.113.50
 ```text
 Pro Inside global         Inside local          Outside local         Outside global
 icmp 203.0.113.50:0       10.50.50.250:0        203.0.113.1:0         203.0.113.1:0
+icmp 203.0.113.50:1       10.50.50.250:1        203.0.113.1:1         203.0.113.1:1
 --- 203.0.113.50          10.50.50.250          ---                   ---
 ```
 
@@ -105,7 +106,7 @@ end
 
 (`clear ip nat translation *` is explained in “Only one of us can get online at a time”.)
 
-- Clearing active translations first helps the old static rule come out cleanly. If an entry is still busy, the router may ask whether to delete child entries—answer yes.
+- Clearing active translations first helps the old static rule come out cleanly. If an entry is still busy, the router may ask whether to delete child entries.
 
 Wait about 30 seconds after returning to `EDGE#`.
 
@@ -140,7 +141,7 @@ show running-config | include ip nat inside source static
 ```text
 Sending 5, 100-byte ICMP Echos to 203.0.113.50, timeout is 2 seconds:
 !!!!!
-Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/2 ms
+Success rate is 100 percent (5/5), round-trip min/avg/max = <ms>
 ```
 
 This message appeared by itself on `EDGE`:

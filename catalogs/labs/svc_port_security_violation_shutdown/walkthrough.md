@@ -203,14 +203,14 @@ From `USER_PC`:
 
 ```text
 PING 10.130.10.1 (10.130.10.1): 56 data bytes
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=98.544 ms
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=15.245 ms
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=21.015 ms
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=19.233 ms
+64 bytes from 10.130.10.1: seq=0 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=1 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=2 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=3 ttl=255 time=<ms>
 
 --- 10.130.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 15.245/38.509/98.544 ms
+round-trip min/avg/max = <ms>
 ```
 
 All four replies return with `0% packet loss`.

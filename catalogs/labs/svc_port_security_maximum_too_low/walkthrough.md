@@ -92,7 +92,7 @@ Maximum MAC Addresses      : 1
 Total MAC Addresses        : 1
 Configured MAC Addresses   : 0
 Sticky MAC Addresses       : 0
-Last Source Address:Vlan   : aabb.cc00.0c00:10
+Last Source Address:Vlan   : <PHONE MAC>:10
 Security Violation Count   : 0
 ```
 
@@ -184,7 +184,7 @@ PHONE#ping 10.130.20.1
 Type escape sequence to abort.
 Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
 .!!!!
-Success rate is 80 percent (4/5), round-trip min/avg/max = 13/19/25 ms
+Success rate is 80 percent (4/5), round-trip min/avg/max = <ms>
 ```
 
 Four out of five replies return (`.!!!!`); the first packet is lost while the devices learn each other’s hardware addresses.
@@ -204,7 +204,7 @@ Maximum MAC Addresses      : 3
 Total MAC Addresses        : 1
 Configured MAC Addresses   : 0
 Sticky MAC Addresses       : 0
-Last Source Address:Vlan   : aabb.cc00.0c00:10
+Last Source Address:Vlan   : <PHONE MAC>:10
 Security Violation Count   : 0
 ```
 

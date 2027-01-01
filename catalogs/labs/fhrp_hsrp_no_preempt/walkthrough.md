@@ -1,8 +1,31 @@
 # “After the outage, the backup stays in charge”
 
+## Reproduce the outage
+
+Shut down `Vlan10` on `DIST1` so that `DIST2` takes over the Active role for VLAN `10`, then bring `Vlan10` back up.
+
+On DIST1:
+
+```
+configure terminal
+interface Vlan10
+shutdown
+end
+<!-- wait 15 -->
+configure terminal
+interface Vlan10
+no shutdown
+end
+<!-- wait 30 -->
+```
+
+### What you should see
+
+The prompt returns to `DIST1#` after each block. Once `Vlan10` is back up, `DIST1` stays in `Standby` for group `10`, which is the fault you are about to fix.
+
 ## Compare the two gateway switches
 
-Before this ticket arrived, `DIST1`'s `Vlan10` went down and came back up, letting `DIST2` take over as the Active gateway for VLAN `10`. (You do not need to repeat that failure to fix the fault. If you want to see it happen, shut `Vlan10` on `DIST1` and bring it back first.) Check the current HSRP roles on both distribution switches.
+Now check which switch is Active for each group.
 
 On DIST1:
 

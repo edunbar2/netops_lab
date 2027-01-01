@@ -38,7 +38,7 @@
   ],
   "hints": [
     "OSPF for IPv4 works between R1 and R2, but OSPF for IPv6 has its own settings. Compare those on both ends of the link.",
-    "Run “show ipv6 ospf interface brief” on R1 and on R2. Compare the Area column for the ports that face each other.",
+    "Compare the “ipv6 ospf 10 area” line on the two ends of the link between R1 and R2.",
     "Two routers become neighbors only if their shared link is in the same area on both sides. For OSPFv3, the area is set directly on the interface."
   ],
   "expected_results": [

@@ -176,7 +176,6 @@ row says what that lab is to explain.
 | `auto_workflow_restconf_http_disabled` | `no ip http secure-server` and enabling the HTTPS server for RESTCONF with `ip http secure-server` |
 | `auto_workflow_netconf_no_session` | `Host is unreachable` vs `Connection refused` from `nc`; `show ip access-lists <name>`; removing an access list with `no ip access-group` before `no ip access-list extended` |
 | `sec_acl_wrong_direction_deep` | reading `%SEC-6-IPACCESSLOGDP` ICMP `(0/0)` echo replies to spot a return-traffic ACL drop; moving an inbound ACL from a server-facing interface to a user-facing interface |
-| `sec_asav_outside_acl_missing_https` | `nc -vv -w 5` (`Operation timed out` vs `Connection refused`); `show access-list` (`elements`, `hitcnt`, `any4`); `show running-config access-group`; `translate_hits` and `untranslate_hits` in `show nat`; `packet-tracer` `UN-NAT`, `ACCESS-LIST` (`acl-drop`), and `FLOW-CREATION` phases; `eq 443` displayed as `eq https` |
 | `sec_asa_management_ssh_wrong_interface` | `show running-config \| include ssh` on ASA (`ssh <network> <mask> <interface>` and `0.0.0.0 0.0.0.0`); `nc -vz -w 3 ... \|\| echo closed`; `no ssh 0.0.0.0 0.0.0.0 outside` and `ssh <subnet> <mask> inside` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not

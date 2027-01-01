@@ -89,5 +89,8 @@
   ],
   "learner": {
     "title": "“The polling job gets silence from our edge router”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/395"
   }
 }

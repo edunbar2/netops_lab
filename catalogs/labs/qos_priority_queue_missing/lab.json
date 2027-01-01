@@ -90,5 +90,8 @@
   ],
   "learner": {
     "title": "“Voice enters its class, yet calls still suffer delay”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/330"
   }
 }

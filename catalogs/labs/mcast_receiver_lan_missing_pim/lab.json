@@ -97,5 +97,8 @@
   ],
   "learner": {
     "title": "“The picture never reaches the screens in reception”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/325"
   }
 }

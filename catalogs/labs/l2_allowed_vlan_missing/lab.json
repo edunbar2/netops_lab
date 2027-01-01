@@ -94,5 +94,8 @@
   ],
   "learner": {
     "title": "“PC2’s traffic can’t use one of the two paths”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/323"
   }
 }

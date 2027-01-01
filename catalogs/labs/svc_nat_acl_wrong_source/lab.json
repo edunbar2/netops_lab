@@ -90,5 +90,8 @@
   ],
   "learner": {
     "title": "“Our PCs never get an answer from the internet”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/399"
   }
 }

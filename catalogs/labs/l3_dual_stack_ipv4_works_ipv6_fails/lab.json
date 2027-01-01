@@ -98,5 +98,8 @@
   ],
   "learner": {
     "title": "“Nobody can reach our services server on the new address”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

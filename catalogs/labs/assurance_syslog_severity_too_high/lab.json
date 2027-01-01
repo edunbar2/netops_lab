@@ -91,5 +91,8 @@
   ],
   "learner": {
     "title": "“Routine link and routing logs never reach our collector”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/421"
   }
 }

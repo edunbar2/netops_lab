@@ -96,5 +96,8 @@
   ],
   "learner": {
     "title": "“The remote office screens never show the video”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/325"
   }
 }

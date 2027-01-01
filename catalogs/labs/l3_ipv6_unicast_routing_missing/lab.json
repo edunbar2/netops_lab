@@ -99,5 +99,8 @@
   ],
   "learner": {
     "title": "“Our branch can only reach other sites on the old address”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

@@ -93,5 +93,8 @@
   ],
   "learner": {
     "title": "“After the outage, the backup stays in charge”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

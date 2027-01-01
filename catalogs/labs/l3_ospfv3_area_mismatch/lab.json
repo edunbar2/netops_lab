@@ -98,5 +98,8 @@
   ],
   "learner": {
     "title": "“R1 and R2 are neighbors on the old addresses, not the new”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

@@ -1,7 +1,7 @@
 sec_asav_outside_acl_missing_https
-Recorded 2026-12-31 from commit f707a5d
+Recorded 2026-12-31 from commit c17604b
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_sec_asav_outside_acl_missing_https_e66303f3
+project NetOpsLabsTrial_haiku-pc_sec_asav_outside_acl_missing_https_bb628ca1
 Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
 
 ======================================================================
@@ -83,7 +83,7 @@ Add the HTTPS permit for the published server
 
 ----- ASAV1 console -----
 ASAV1#configure terminal
-ASAV1(config)#access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100$nded permit tcp any host 10.80.30.100                          eq 443access-list OUTSIDE_IN extended permit tcp any host 10.80.30.10$
+ASAV1(config)#access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443
 ASAV1(config)#end
 
 [waited 30 seconds]
@@ -178,7 +178,7 @@ Subtype:
 Result: ALLOW
 Config:
 Additional Information:
-New flow created with id 6, packet dispatched to next module
+New flow created with id 5, packet dispatched to next module
 
 Result:
 input-interface: outside

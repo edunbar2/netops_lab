@@ -1,7 +1,7 @@
 sec_asa_acl_real_vs_mapped_ip
-Recorded 2026-12-31 from commit f707a5d
+Recorded 2026-12-31 from commit c17604b
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_sec_asa_acl_real_vs_mapped_ip_9071e400
+project NetOpsLabsTrial_haiku-pc_sec_asa_acl_real_vs_mapped_ip_a8265472
 Devices: EDGE_R is iol3, ASAV1 is asav, ISP_R is iol3, USER_PC is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, PARTNER_APP is alpine, OUTSIDE_CLIENT is alpine
 
 ======================================================================
@@ -104,8 +104,8 @@ Permit the real address of DMZ_WEB
 
 ----- ASAV1 console -----
 ASAV1#configure terminal
-ASAV1(config)#no access-list OUTSIDE_IN extended permit tcp any4 host 203.0.11$xtended permit tcp any4 host 203.0.113                         .100 eq 443no access-list OUTSIDE_IN extended permit tcp any4 host 203.0.1$
-ASAV1(config)#access-list OUTSIDE_IN extended permit tcp any host 10.150.30.10$nded permit tcp any host 10.150.30.100                          eq 443access-list OUTSIDE_IN extended permit tcp any host 10.150.30.1$
+ASAV1(config)#no access-list OUTSIDE_IN extended permit tcp any4 host 203.0.113.100 eq 443
+ASAV1(config)#access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443
 ASAV1(config)#end
 
 [waited 30 seconds]
@@ -203,7 +203,7 @@ Subtype:
 Result: ALLOW
 Config:
 Additional Information:
-New flow created with id 7, packet dispatched to next module
+New flow created with id 6, packet dispatched to next module
 
 Result:
 input-interface: outside

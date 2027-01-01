@@ -88,5 +88,9 @@
   ],
   "learner": {
     "title": "What does the number in the saved answer tell you?"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

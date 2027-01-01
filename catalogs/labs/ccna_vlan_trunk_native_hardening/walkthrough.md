@@ -121,7 +121,7 @@ end
 
 ### What you should see
 
-Both ends of each trunk show native VLAN 999 and no new spanning tree messages about an inconsistent VLAN appear.
+Both ends of each trunk show native VLAN 999. Until both ends match, the port can block and print `%SPANTREE-2-BLOCK_PVID_PEER` and `%SPANTREE-2-BLOCK_PVID_LOCAL`. Once both ends match, it unblocks and prints `%SPANTREE-2-UNBLOCK_CONSIST_PORT` with `Port consistency restored.`
 
 ## Restrict the allowed VLANs
 
@@ -225,4 +225,4 @@ show interfaces trunk
 
 ### What you should see
 
-Both PCs reach their gateways and all trunks agree.
+Both PCs reach their gateways. On DIST1, DIST2 and ACC1, the trunks list VLANs 10, 20 and 999 in the forwarding state. On ACC2, Po12, the link to ACC1 that was already in the lab, lists none. Spanning tree blocks one end of that link to prevent a loop, so that empty list is expected there.

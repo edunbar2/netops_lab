@@ -63,7 +63,7 @@ interface Ethernet0/0
 end
 ```
 
-A warning message arrives on R1 right before you view the interface:
+No warning prints at this point. Changing R2's area makes R1 print an `AREA_MISMATCH` message.
 
 ```text
 *Dec 31 07:30:24.789: %OSPFv3-4-AREA_MISMATCH: OSPFv3-10-IPv6 Received packet with incorrect area from FE80::A8BB:CCFF:FE00:200, Ethernet0/0, area 0.0.0.0, packet area 0.0.0.1

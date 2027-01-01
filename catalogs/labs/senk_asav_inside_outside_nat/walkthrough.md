@@ -45,7 +45,7 @@ show xlate
 
 ### What you should see
 
-The ping fails (100% packet loss). `show run nat` may still list the existing `DMZ_WEB` rule, but no NAT rule covers the inside network, and `show xlate` (active address translations) is empty.
+The ping fails (100% packet loss). `show run nat` may still list the existing `DMZ_WEB` rule, but no NAT rule covers the inside network, and `show xlate` (active address translations) shows only the static DMZ_WEB entry, `NAT from dmz:10.80.30.100 to outside:203.0.113.100`, with nothing for the inside network.
 
 ## Create the object
 

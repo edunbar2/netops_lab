@@ -24,7 +24,7 @@ show ip ospf neighbor
 
 ### What you should see
 
-Before the command, this message appeared by itself on `DIST1`:
+No `%OSPF-4-ERRRCV` message prints at this point. It appears when you change the area in the next step, on `DIST1`:
 
 ```text
 *Dec 31 06:28:41.319: %OSPF-4-ERRRCV: Received invalid packet: mismatched area ID from backbone area from 10.0.0.5, Ethernet0/0

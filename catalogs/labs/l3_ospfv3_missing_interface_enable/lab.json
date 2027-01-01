@@ -37,8 +37,8 @@
     "Infrastructure"
   ],
   "hints": [
-    "R1 and R3 can ping each other with IPv6, but they aren’t OSPFv3 neighbors. Check on which ports each of them runs OSPFv3.",
-    "Run “show ipv6 ospf interface brief” on R3 and count the ports. Compare the list with “show ipv6 interface brief”. Which port has an address but isn’t in the first list?",
+    "R1 and R3 are not OSPFv3 neighbors. Check on which ports each of them runs OSPFv3.",
+    "Compare the interface configuration on R3 with R1’s, and look for an OSPFv3 line that R3 lacks.",
     "OSPFv3 has no “network” lines here. It runs only on ports where it’s turned on one by one, so a single forgotten port means one missing neighbor."
   ],
   "expected_results": [

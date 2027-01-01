@@ -75,7 +75,7 @@ round-trip min/avg/max = 2.464/2.671/2.810 ms
 
 - DIST1 reaches `10.255.1.1` through `Ethernet0/1` (`10.0.0.13`, toward CORE2) with a total metric of `21`, even though `Ethernet0/0` is up and `FULL` (`1/1`) with CORE1 (`1.1.1.1`).
 - In the `Cost` column, `Et0/1` costs `10`, while `Et0/0` costs `500`.
-- On PC1, the first packet timed out (common while the PC resolves its gateway’s MAC address), and the next three answered. Reachability is working; this is a path-choice problem, not an outage.
+- On PC1, the ping usually gets all or nearly all replies. Sometimes the first packet times out while PC1 resolves its gateway’s MAC address. Reachability is working; this is a path-choice problem, not an outage.
 
 ### Why this matters
 

@@ -218,7 +218,7 @@ PING 10.10.10.101 (10.10.10.101): 56 data bytes
 round-trip min/avg/max = 5.515/6.176/6.782 ms
 ```
 
-`PC1` receives `3` of `4` replies (the first packet is lost while the devices learn each other’s hardware addresses), and `PC2` receives all `4` replies (`0% packet loss`).
+`PC1` and `PC2` each receive three or four of the four replies. The first packet is sometimes lost while the devices learn each other’s hardware addresses.
 
 On `DIST1`, a `%SYS-5-CONFIG_I: Configured from console by console` line may appear by itself before the command.
 

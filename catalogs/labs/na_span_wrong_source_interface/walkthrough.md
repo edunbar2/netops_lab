@@ -227,7 +227,7 @@ Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 ```
 
-Check the count again after the ping. It should go up by a large amount, in the order of 200,000 bytes, because the copies of `R1`’s ping now arrive.
+Check the count again after the ping. It should go up by a large amount, because the copies of `R1`’s ping now arrive.
 
 Before the fix, the counter did not move. After the fix, it rises by a large amount, so the analyzer now receives the traffic from `R1`’s ping.
 

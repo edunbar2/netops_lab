@@ -38,7 +38,7 @@
   ],
   "hints": [
     "IPv4 works on R3, so its cables and ports are fine. Compare what R3 does with IPv6 with what the other routers do.",
-    "Run “show ipv6 ospf neighbor” on R1. R3 is missing there. Then run “show running-config | include ^ipv6” on R1 and on R3. It shows the IPv6 lines for the whole router. Which line does only R1 have?",
+    "Run “show running-config | include ^ipv6” on R3, then on R2. It shows the IPv6 lines for the whole router. Which IPv6 line does R2 have that R3 lacks?",
     "A Cisco router can have IPv6 addresses and still not forward IPv6 for others. That has to be turned on once for the whole router. While it is off, the router keeps no OSPFv3 settings, so set OSPFv3 up again after turning it on, then check that the neighbors come back."
   ],
   "expected_results": [

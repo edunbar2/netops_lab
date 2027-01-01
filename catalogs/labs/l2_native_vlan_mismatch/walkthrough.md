@@ -135,8 +135,10 @@ Po12           10,20,100
 
 Port           Vlans in spanning tree forwarding state and not pruned
 Et0/0          10,20,100
-Po12           10,20,100
+Po12           none
 ```
+
+Po12 is not in the forwarding list, so only Et0/0 is listed. Spanning tree blocks one end of that link. Run `show interfaces Ethernet0/3 switchport` on DIST1 and compare its native VLAN with ACC1's.
 
 And the key lines of `show interfaces Ethernet0/0 switchport` (other lines omitted) now show:
 

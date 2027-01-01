@@ -86,5 +86,8 @@
   ],
   "learner": {
     "title": "“Only the PC that connects first can get online”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

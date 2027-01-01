@@ -99,5 +99,8 @@
   ],
   "learner": {
     "title": "“Rogue DHCP checks aren’t catching traffic on VLAN 10”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat detail",
     "show route",
     "show service-policy",
@@ -47,7 +47,7 @@
     "fix_summary": "Remove the rule, then add: nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat detail",
       "show route",
       "show service-policy",

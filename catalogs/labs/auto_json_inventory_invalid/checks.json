@@ -1,0 +1,39 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTOMATION_WS",
+      "command": "python3 -m json.tool /root/lab/inventory.json",
+      "shows": "Expecting|Extra data|Illegal trailing"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The inventory file is present",
+      "device": "AUTOMATION_WS",
+      "command": "ls /root/lab/inventory.json",
+      "shows": "inventory\\.json",
+      "passes_at_start": true
+    },
+    {
+      "title": "The inventory file parses as JSON",
+      "device": "AUTOMATION_WS",
+      "command": "python3 -m json.tool /root/lab/inventory.json",
+      "shows": "\"hostname\": \"AUTO_R1\""
+    },
+    {
+      "title": "The parser reports no error",
+      "device": "AUTOMATION_WS",
+      "command": "python3 -m json.tool /root/lab/inventory.json",
+      "lacks": "Expecting|Extra data|Illegal trailing comma"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTOMATION_WS",
+      "commands": [
+        "sed -i 's/},$/}/' /root/lab/inventory.json"
+      ]
+    }
+  ]
+}

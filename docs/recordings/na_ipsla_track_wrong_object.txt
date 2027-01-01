@@ -1,30 +1,37 @@
 na_ipsla_track_wrong_object
-Recorded 2026-12-31 from commit 2590f12
+Recorded 2026-12-31 from commit 3b31ee0
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_na_ipsla_track_wrong_object_f7ba8d7e
+project NetOpsLabsTrial_haiku-pc_na_ipsla_track_wrong_object_3a43c9dc
 Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
 
 ======================================================================
-See the static default route and its track
+Before the fix: the route tracks object 2, which does not exist
 ======================================================================
 
 ----- COMPA_EDGE1 console -----
-COMPA_EDGE1#show running-config | include track
-track 1 ip sla 1 reachability
-ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2
-COMPA_EDGE1#show ip route 0.0.0.0
-% Network not in table
-COMPA_EDGE1#show track 1
+COMPA_EDGE1#show ip sla statistics
+IPSLAs Latest Operation Statistics
+
+IPSLA operation id: 1
+	Latest RTT: 1 milliseconds
+Latest operation start time: 18:43:57 UTC Thu Dec 31 2026
+Latest operation return code: OK
+Number of successes: 12
+Number of failures: 3
+Operation time to live: Forever
+
+COMPA_EDGE1#show track
 Track 1
   IP SLA 1 reachability
   Reachability is Up
-    2 changes, last change 00:01:03
+    2 changes, last change 00:00:53
   Latest operation return code: OK
-  Latest RTT (millisecs) 2
-COMPA_EDGE1#show track 2
+  Latest RTT (millisecs) 1
+COMPA_EDGE1#show running-config | include ip route
+ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2
 
 ======================================================================
-Fix the tracked object on the default route
+Fix: the route tracks object 1, the IP SLA reachability object
 ======================================================================
 
 ----- COMPA_EDGE1 console -----
@@ -33,30 +40,16 @@ Enter configuration commands, one per line.  End with CNTL/Z.
 COMPA_EDGE1(config)#no ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 2
 COMPA_EDGE1(config)#ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 1
 COMPA_EDGE1(config)#end
-
-[waited 70 seconds]
-
-======================================================================
-Prove that it's fixed
-======================================================================
-
------ COMPA_EDGE1 console -----
-[appeared by itself]
-*Dec 31 15:05:31.298: %SYS-5-CONFIG_I: Configured from console by console
-COMPA_EDGE1#
-[end of what appeared by itself]
-COMPA_EDGE1#show running-config | include track
-track 1 ip sla 1 reachability
-ip route 0.0.0.0 0.0.0.0 198.51.100.5 track 1
-COMPA_EDGE1#show track 1
+COMPA_EDGE1#show track
 Track 1
   IP SLA 1 reachability
   Reachability is Up
-    2 changes, last change 00:02:20
+    2 changes, last change 00:00:59
   Latest operation return code: OK
-  Latest RTT (millisecs) 2
+  Latest RTT (millisecs) 1
   Tracked by:
     Static IP Routing 0
+*Dec 31 18:44:06.367: %SYS-5-CONFIG_I: Configured from console by console
 COMPA_EDGE1#show ip route 0.0.0.0
 Routing entry for 0.0.0.0/0, supernet
   Known via "static", distance 1, metric 0, candidate default path

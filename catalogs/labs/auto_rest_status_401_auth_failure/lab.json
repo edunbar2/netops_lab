@@ -10,7 +10,7 @@
   "difficulty": "easy",
   "lab_type": "interpretation",
   "estimated_minutes": 15,
-  "symptom": "The RESTCONF API response indicates authentication failure rather than a transport or endpoint issue.",
+  "symptom": "The RESTCONF request from AUTOMATION_WS gets an HTTP 401 answer. The router has a user named admin, but the password in the request is wrong.",
   "faults": [
     {
       "device": "AUTOMATION_WS",
@@ -19,8 +19,8 @@
     }
   ],
   "verification": [
-    "cat /root/lab/restconf_response.json",
-    "python3 -m json.tool /root/lab/restconf_response.json"
+    "python3 /root/lab/restconf_get.py",
+    "cat /root/lab/restconf.json"
   ],
   "curriculum_track": "ENCOR",
   "domain_order": 60,
@@ -33,9 +33,9 @@
     "Automation"
   ],
   "hints": [
-    "You have a saved answer from an API. Its number tells you which kind of problem to look for, before you change anything.",
-    "On AUTOMATION_WS, run “python3 -m json.tool /root/lab/restconf_response.json” and read the status and the text. Then compare it with “show running-config | include username|ip http” on AUTO_R1.",
-    "Numbers that start with 4 mean that the request was wrong. With 401, the server was reached and understood you, but it doesn’t know who you are. So the address and the cable aren’t the problem."
+    "Send the request again from AUTOMATION_WS with “python3 /root/lab/restconf_get.py”. The first line is the HTTP status. Read it before you change anything.",
+    "Numbers that start with 4 mean that the request was wrong. A 401 means the router was reached and doesn’t know who you are, so the address and the cable aren’t the problem. The router’s lab login is user “admin” with password “admin”. Compare that with the values in “/root/lab/restconf.json”. The router only stores a hash of the password, so it can’t show you the password.",
+    "A 401 comes from the login, not from the path. Fix the password in the request file, then send the request again."
   ],
   "expected_results": [
     "Structured data validates successfully.",

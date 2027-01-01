@@ -1,0 +1,35 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "BR1",
+      "command": "show logging",
+      "shows": "Trap logging: level critical"
+    }
+  ],
+  "checks": [
+    {
+      "title": "BR1 still sends syslog to the workflow host",
+      "device": "BR1",
+      "command": "show logging",
+      "shows": "10\\.160\\.99\\.50",
+      "passes_at_start": true
+    },
+    {
+      "title": "BR1 logs warnings to the syslog host",
+      "device": "BR1",
+      "command": "show logging",
+      "shows": "Trap logging: level (warnings|informational|notifications|debugging)"
+    }
+  ],
+  "solution": [
+    {
+      "device": "BR1",
+      "commands": [
+        "configure terminal",
+        "logging trap warnings",
+        "end"
+      ]
+    }
+  ]
+}

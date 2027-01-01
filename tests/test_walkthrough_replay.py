@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 import stat
 import tempfile
 import unittest
@@ -25,6 +26,28 @@ from tools.record_labs import commands_of
 LAB = "ccna_nf_interface_shutdown"
 HSRP = "ccna_fhrp_hsrp_gateway_redundancy"
 INVALID = "% Invalid input detected at '^' marker."
+
+# The one refusal a saved recording may keep, and only before its feature is turned on: the lab shows
+# that a switch refuses commands for a feature that is off.
+REFUSALS_BEFORE_FEATURE = {"dc_nxos_vpc_feature_missing.txt": ("show vpc brief", "show running-config vpc")}
+FEATURE_ENABLED = re.compile(r"^\S+#\s*feature vpc\s*$")
+PROMPT_COMMAND = re.compile(r"^\S+#(.*)$")
+
+
+def unexpected_refusals(name, text, system):
+    """Refusals in a saved recording, except the allowed ones before the feature is on."""
+    allowed = REFUSALS_BEFORE_FEATURE.get(name, ())
+    refused = set(replay.find_refusals(text, system))
+    kept, last_command, feature_on = [], "", False
+    for line in (line.rstrip() for line in text.split("\n")):
+        if FEATURE_ENABLED.match(line):
+            feature_on = True
+        prompt = PROMPT_COMMAND.match(line)
+        if prompt:
+            last_command = prompt.group(1).strip()
+        if line in refused and not (not feature_on and last_command in allowed):
+            kept.append(line)
+    return kept
 
 
 def step(*commands, device="R1", title="Look at the router"):
@@ -220,6 +243,26 @@ The clock is shown.
             self.recording.read_text(),
         )
 
+    def test_the_vpc_refusal_is_allowed_only_before_the_feature_is_on(self):
+        name = "dc_nxos_vpc_feature_missing.txt"
+        before = "NX1#show vpc brief\n              ^\n% Invalid command at '^' marker.\nNX1#"
+        after = (
+            "NX1#feature vpc\nNX1#show vpc brief\n              ^\n"
+            "% Invalid command at '^' marker.\nNX1#"
+        )
+        self.assertEqual(unexpected_refusals(name, before, "nxos"), [])
+        self.assertEqual(
+            unexpected_refusals(name, before.replace("show vpc brief", "show ip route"), "nxos"),
+            ["% Invalid command at '^' marker."],
+        )
+        self.assertEqual(
+            unexpected_refusals(name, after, "nxos"), ["% Invalid command at '^' marker."]
+        )
+        self.assertEqual(
+            unexpected_refusals("ccna_other_lab.txt", before, "nxos"),
+            ["% Invalid command at '^' marker."],
+        )
+
     def test_expected_percent_messages_and_saved_recordings_are_not_refusals(self):
         harmless = (
             "% CDP is not enabled",
@@ -243,7 +286,7 @@ The clock is shown.
             text = path.read_text(encoding="utf-8")
             for system in ("ios", "nxos", "asa", "linux"):
                 with self.subTest(recording=path.name, system=system):
-                    self.assertEqual(replay.find_refusals(text, system), [])
+                    self.assertEqual(unexpected_refusals(path.name, text, system), [])
         # The replay accepts an expected % message and still stops on a refused command.
         with patch.object(self.consoles, "enter", return_value="R1#show cdp neighbors\r\n% CDP is not enabled\r\nR1#"):
             self.scripted_replay([step("show cdp neighbors")])
@@ -279,6 +322,104 @@ The clock is shown.
             patch.object(console_session, "write_line", AsyncMock()),
         ):
             self.assertEqual(asyncio.run(console.enter("R1", "show clock")), "R1#show clock\n12:00:00")
+
+    def test_ios_asks_for_a_new_prompt_when_a_log_message_hides_it(self):
+        shown = "show clock\r\n12:00:00\r\n*Dec 31 15:30:00.000: %PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        reader = MagicMock()
+        reader.at_eof.return_value = False
+        console = console_session._Console(reader, MagicMock(), "ios")
+        read = AsyncMock(side_effect=[shown, "", "\r\nR1#", ""])
+        with (
+            patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+            patch.object(console_session, "read_some", read),
+            patch.object(console_session, "write_line", AsyncMock()) as write,
+        ):
+            self.assertEqual(asyncio.run(console.cisco("show clock", require_echo=True)), shown + "\r\nR1#")
+        self.assertEqual([call.args[1] for call in write.await_args_list], ["show clock", ""])
+
+    def test_asa_accepts_the_echo_it_redraws_for_a_long_line(self):
+        # The shape an ASAv showed: backspace redraws, then the start of the line cut off with "$".
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443"
+        back = "\x08" * 20
+        output = (
+            f"{command[:-8]}{back}nded permit tcp any host 10.80.30.100 eq 443{back}"
+            f"{command[:-9]}$\x08\x08\x08\x08\r\n\rDMZ-FW(config)# "
+        )
+        reader = MagicMock()
+        reader.at_eof.return_value = True
+        console = console_session._Console(reader, MagicMock(), "asa")
+        console.prompt = "DMZ-FW(config)#"
+        with (
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+            patch.object(console_session, "type_line", AsyncMock()),
+        ):
+            self.assertEqual(asyncio.run(console.enter("DMZ-FW", command)), f"DMZ-FW(config)#{command}")
+        self.assertFalse(console_session._asa_redrawn_echo("show run | include foo$", command))
+
+    def test_the_recorder_also_gets_a_redrawn_echo_as_the_typed_line(self):
+        # As recorded on the server: backspaces and several redraws on one line.
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443"
+        back = "\x08" * 63
+        line = (
+            f"{command[:-7]}{back}$nded permit tcp any host 10.80.30.100{' ' * 26}{chr(8) * 25}eq 443"
+            f"{command[:-8]}$"
+        )
+        reader = MagicMock()
+        reader.at_eof.return_value = True
+        console = console_session._Console(reader, MagicMock(), "asa")
+        console.prompt = "DMZ-FW(config)#"
+        with (
+            patch.object(console_session, "read_some", AsyncMock(side_effect=["", f"{line}\r\nDMZ-FW(config)# ", ""])),
+            patch.object(console_session, "type_line", AsyncMock()),
+        ):
+            answer = asyncio.run(console.type(command))
+        self.assertEqual(answer.split("\n")[0], command)
+
+    def test_backspaces_left_at_the_end_of_an_echo_are_not_recorded(self):
+        command = "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+        text = f"{command}\x08\x08\r\nPhase: 1\r\nDMZ-FW# "
+        self.assertEqual(console_session._with_typed_echo(text, command), f"{command}\nPhase: 1\r\nDMZ-FW# ")
+
+    def test_asa_redraw_with_leftovers_after_the_dollar_is_the_same_echo(self):
+        # As recorded on the server: the end of a longer redraw stays after the "$".
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.150.30.10 eq 443"
+        line = f"ASAV1(config)#{command[:-7]}$nded permit tcp any host 10"
+        self.assertTrue(console_session._asa_redrawn_echo(line, command))
+        self.assertFalse(console_session._asa_redrawn_echo(f"{command[:-7]}$ and something else", command))
+
+    def test_ios_accepts_a_prompt_that_log_messages_keep_following(self):
+        command = "show running-config | include username"
+        message = "*Dec 31 22:10:31.566: %LINK-3-UPDOWN: Interface GigabitEthernet3/1, changed state to down"
+        for gap in ("\r\n", ""):
+            with self.subTest(gap=gap):
+                output = f"{command}\r\nusername netops privilege 15\r\nACCESS1#{gap}{message}\r\n{message}\r\n"
+                reader = MagicMock()
+                reader.at_eof.return_value = True
+                console = console_session._Console(reader, MagicMock(), "ios")
+                console.prompt = "ACCESS1#"
+                with (
+                    patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+                    patch.object(console_session, "write_line", AsyncMock()),
+                ):
+                    shown = asyncio.run(console.enter("ACCESS1", command))
+                self.assertIn("username netops", shown)
+                self.assertEqual(shown.count("%LINK-3-UPDOWN"), 2)
+                self.assertEqual(console.prompt, "ACCESS1#")
+
+    def test_a_timeout_records_the_escaped_bytes_and_what_the_extra_enter_brought(self):
+        shown = "cl\x08ock\r\n%PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        reader = MagicMock()
+        reader.at_eof.side_effect = [False, True]
+        console = console_session._Console(reader, MagicMock(), "ios")
+        with (
+            patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[shown, "", "R1>", ""])),
+            patch.object(console_session, "write_line", AsyncMock()),
+        ):
+            with self.assertRaises(TelnetPushError) as caught:
+                asyncio.run(console.cisco("show clock", require_echo=True))
+        self.assertIn(repr(shown), caught.exception.diagnostics)
+        self.assertIn("Enter sent for a hidden prompt; received after it: 'R1>'", caught.exception.diagnostics)
 
     def test_ios_waits_for_prompt_after_echo_split_by_syslog(self):
         command = "no passive-interface GigabitEthernet0/1"

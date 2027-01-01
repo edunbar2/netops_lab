@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "COMPA_CORE",
+      "command": "show route-map",
+      "shows": "ip next-hop 10\\.10\\.10\\.101"
+    }
+  ],
+  "checks": [
+    {
+      "title": "A_PC1 reaches the Company A edge loopback",
+      "device": "A_PC1",
+      "command": "ping -c 4 10.255.10.1",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "COMPA_CORE reaches its neighbor COMPA_EDGE1",
+      "device": "COMPA_CORE",
+      "command": "ping 10.100.0.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_CORE",
+      "commands": [
+        "configure terminal",
+        "route-map BAD_PBR permit 10",
+        "no set ip next-hop 10.10.10.101",
+        "set ip next-hop 10.100.0.5",
+        "end"
+      ]
+    }
+  ]
+}

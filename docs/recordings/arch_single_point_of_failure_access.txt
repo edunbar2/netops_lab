@@ -1,0 +1,263 @@
+arch_single_point_of_failure_access
+Recorded 2026-12-31 from commit 47e6deb
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_arch_single_point_of_failure_access_5b063fc8
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show interfaces Gi0/1 switchport
+Name: Gi0/1
+Switchport: Enabled
+Administrative Mode: static access
+Operational Mode: static access
+Administrative Trunking Encapsulation: negotiate
+Operational Trunking Encapsulation: native
+Negotiation of Trunking: Off
+Access Mode VLAN: 10 (DATA)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: enabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none
+[took 11 seconds]
+ACCESS1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi1/1, Gi1/2, Gi1/3, Gi2/0, Gi2/1, Gi2/2, Gi2/3, Gi3/0, Gi3/1, Gi3/2, Gi3/3
+10   DATA                             active    Gi0/1, Gi1/0
+20   VOICE                            active    
+30   VIDEO                            active    Gi0/3
+99   MGMT                             active    
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+[took 8 seconds]
+
+======================================================================
+Find the uplink that carries the VLANs
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show running-config interface Gi0/1
+Building configuration...
+
+Current configuration : 156 bytes
+!
+interface GigabitEthernet0/1
+ description to DIST2
+ switchport access vlan 10
+ switchport mode access
+ negotiation auto
+ spanning-tree portfast edge
+end
+ACCESS1#show spanning-tree
+
+VLAN0001
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32769
+             Address     0c79.a50f.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0c79.a50f.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi1/1               Desg FWD 4         128.6    P2p 
+Gi1/2               Desg FWD 4         128.7    P2p 
+Gi1/3               Desg FWD 4         128.8    P2p 
+Gi2/0               Desg FWD 4         128.9    P2p 
+Gi2/1               Desg FWD 4         128.10   P2p 
+Gi2/2               Desg FWD 4         128.11   P2p 
+Gi2/3               Desg FWD 4         128.12   P2p 
+Gi3/0               Desg FWD 4         128.13   P2p 
+Gi3/1               Desg FWD 4         128.14   P2p 
+Gi3/2               Desg FWD 4         128.15   P2p 
+Gi3/3               Desg FWD 4         128.16   P2p 
+
+
+
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32778
+             Address     0c79.a50f.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+             Address     0c79.a50f.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/0               Desg FWD 4         128.1    P2p 
+Gi0/1               Desg FWD 4         128.2    P2p Edge 
+Gi0/2               Desg FWD 4         128.3    P2p 
+Gi1/0               Desg FWD 4         128.5    P2p Edge 
+
+
+
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32788
+             Address     0c79.a50f.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0c79.a50f.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/0               Desg FWD 4         128.1    P2p 
+Gi0/2               Desg FWD 4         128.3    P2p 
+
+
+
+VLAN0030
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32798
+             Address     0c79.a50f.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0c79.a50f.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/0               Desg FWD 4         128.1    P2p 
+Gi0/3               Desg FWD 4         128.4    P2p Edge 
+
+
+
+VLAN0099
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32867
+             Address     0c79.a50f.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0c79.a50f.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/0               Desg FWD 4         128.1    P2p 
+
+[took 44 seconds]
+
+----- DIST2 console -----
+DIST2#ping 10.100.22.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.100.22.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Make the uplink a trunk for the endpoint VLANs
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACCESS1(config)#interface Gi0/1
+ACCESS1(config-if)#no spanning-tree portfast
+ACCESS1(config-if)#no switchport access vlan 10
+ACCESS1(config-if)#switchport trunk encapsulation dot1q
+ACCESS1(config-if)#switchport mode trunk
+ACCESS1(config-if)#switchport trunk allowed vlan 10,20,30,99
+ACCESS1(config-if)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACCESS1 console -----
+[appeared by itself]
+*Dec 31 17:17:16.536: %SYS-5-CONFIG_I: Configured from console by console
+ACCESS1#
+*Dec 31 17:17:20.098: %PLATFORM-5-SIGNATURE_VERIFIED: Image 'flash0:/vios_l2-adventerprisek9-m' passed code signing verification
+ACCESS1#
+[end of what appeared by itself]
+ACCESS1#show interfaces Gi0/1 switchport
+Name: Gi0/1
+Switchport: Enabled
+Administrative Mode: trunk
+Operational Mode: trunk
+Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: enabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: 10,20,30,99
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Appliance trust: none
+ACCESS1#show interfaces trunk
+
+Port        Mode             Encapsulation  Status        Native vlan
+Gi0/0       on               802.1q         trunking      1
+Gi0/1       on               802.1q         trunking      1
+Gi0/2       on               802.1q         trunking      10
+
+Port        Vlans allowed on trunk
+Gi0/0       10,20,30,99
+Gi0/1       10,20,30,99
+Gi0/2       10,20
+
+Port        Vlans allowed and active in management domain
+Gi0/0       10,20,30,99
+Gi0/1       10,20,30,99
+Gi0/2       10,20
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi0/0       10,20,30,99
+Gi0/1       10,20,30,99
+Gi0/2       10,20

@@ -1,0 +1,10 @@
+== See the problem for yourself
+AUTOMATION_WS> python3 /root/lab/restconf_get.py
+== Compare the request with the router
+AUTOMATION_WS> cat /root/lab/restconf.json
+AUTO_R1> show running-config | include username|ip http
+== Use the admin login that the router has
+AUTOMATION_WS> sed -i 's/wrong-password/admin/' /root/lab/restconf.json
+wait 30
+== Prove that it's fixed
+AUTOMATION_WS> python3 /root/lab/restconf_get.py

@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTOMATION_WS",
+      "command": "python3 /root/lab/parse_interfaces.py",
+      "shows": "GigabitEthernet1,10\\.90\\.12\\.1,manual,up"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The parser reads GigabitEthernet2",
+      "device": "AUTOMATION_WS",
+      "command": "python3 /root/lab/parse_interfaces.py",
+      "shows": "GigabitEthernet2,",
+      "passes_at_start": true
+    },
+    {
+      "title": "The parser reports GigabitEthernet1 with status up and protocol up",
+      "device": "AUTOMATION_WS",
+      "command": "python3 /root/lab/parse_interfaces.py",
+      "shows": "(?m)^GigabitEthernet1,10\\.90\\.12\\.1,up,up$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTOMATION_WS",
+      "commands": [
+        "sed -i 's/parts\\[3\\], parts\\[4\\]/parts[-2], parts[-1]/' /root/lab/parse_interfaces.py"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show ip dhcp snooping",
+      "shows": "configured on following VLANs:\\s+20\\b"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 reaches DIST2 on the direct link",
+      "device": "DIST1",
+      "command": "ping 10.130.0.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "DHCP snooping protects VLAN 10 as well as VLAN 20",
+      "device": "ACCESS1",
+      "command": "show ip dhcp snooping",
+      "shows": "configured on following VLANs:\\s+\\S*\\b10\\b"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "no ip dhcp snooping vlan 20",
+        "ip dhcp snooping vlan 10,20",
+        "end"
+      ]
+    }
+  ]
+}

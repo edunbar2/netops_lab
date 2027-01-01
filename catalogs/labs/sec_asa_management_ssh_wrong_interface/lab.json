@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat detail",
     "show route",
     "show service-policy",
@@ -48,7 +48,7 @@
     "fix_summary": "Restrict SSH management to the intended inside management subnet/interface.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat detail",
       "show route",
       "show service-policy",

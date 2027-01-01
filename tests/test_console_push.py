@@ -406,6 +406,22 @@ CRASH = (
 )
 
 
+class RemadeKeysTests(unittest.TestCase):
+    REMARKS = "% You already have RSA keys defined named EDGE_R.lab.local.\r\n% They will be replaced.\r\n"
+
+    def test_making_rsa_keys_again_is_not_a_refusal(self):
+        log = f"EDGE_R(config)#crypto key generate rsa modulus 2048\r\n{self.REMARKS}"
+        self.assertEqual(find_rejected_commands(log), [])
+
+    def test_the_same_words_after_another_command_still_count(self):
+        log = f"EDGE_R(config)#ip ssh version 2\r\n{self.REMARKS}"
+        self.assertEqual(len(find_rejected_commands(log)), 2)
+
+    def test_another_complaint_about_the_keys_still_counts(self):
+        log = "EDGE_R(config)#crypto key generate rsa modulus 2048\r\n% Please define a domain-name first.\r\n"
+        self.assertEqual(len(find_rejected_commands(log)), 1)
+
+
 class LostConfigTests(unittest.TestCase):
     """A device that crashes, restarts or loses its config is reported. The first crash was seen on an IOSvL2."""
 

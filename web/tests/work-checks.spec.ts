@@ -48,7 +48,7 @@ test('a learner checks, gets a hint, repairs the lab and checks again', async ({
 });
 
 test('Guided mode leads back to the step, and a lab without checks says so', async ({ page }) => {
-  await page.goto('/labs/arch_underlay_overlay_mapping_error');
+  await page.goto('/labs/sec_asa_twice_nat_destination_wrong');
   await expect(page.getByText('Can’t check your work yet')).toBeVisible();
   await page.goto('/labs/ccna_na_access_vlan_wrong');
   await page.getByRole('button', { name: 'Start lab' }).click();

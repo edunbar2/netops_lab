@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show snmp community",
+      "shows": "WRONGRO"
+    }
+  ],
+  "checks": [
+    {
+      "title": "EDGE1 is up and reachable from the management side",
+      "device": "EDGE1",
+      "command": "show ip interface brief",
+      "shows": "up\\s+up",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE1 has the expected SNMP community LABRO",
+      "device": "EDGE1",
+      "command": "show snmp community",
+      "shows": "LABRO"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "no snmp-server community WRONGRO RO",
+        "snmp-server community LABRO RO",
+        "end"
+      ]
+    }
+  ]
+}

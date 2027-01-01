@@ -1,0 +1,114 @@
+virt_vrf_rd_duplicate
+Recorded 2026-12-31 from commit f884ce0
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_virt_vrf_rd_duplicate_e7557942
+Devices: VRF_RTR is iol3, USER_PC is alpine, SERVER_PC is alpine, SHARED_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- SERVER_PC console -----
+/ # ping -c 4 10.30.30.101
+PING 10.30.30.101 (10.30.30.101): 56 data bytes
+
+--- 10.30.30.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- VRF_RTR console -----
+VRF_RTR#show ip vrf
+  Name                             Default RD            Interfaces
+  SERVERS                          <not set>             Et0/1
+  SHARED                           65000:30              Et0/2
+  USERS                            65000:10              Et0/0
+
+======================================================================
+Find the RD of SERVERS
+======================================================================
+
+----- VRF_RTR console -----
+VRF_RTR#show running-config | section ip vrf
+ip vrf SERVERS
+ route-target export 65000:20
+ route-target import 65000:20
+ route-target import 65000:30
+ip vrf SHARED
+ rd 65000:30
+ route-target export 65000:30
+ route-target import 65000:30
+ route-target import 65000:10
+ route-target import 65000:20
+ip vrf USERS
+ rd 65000:10
+ route-target export 65000:10
+ route-target import 65000:10
+ route-target import 65000:30
+ ip vrf forwarding USERS
+ ip vrf forwarding SERVERS
+ ip vrf forwarding SHARED
+
+======================================================================
+Give SERVERS its own RD and redistribute its routes in BGP
+======================================================================
+
+----- VRF_RTR console -----
+VRF_RTR#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+VRF_RTR(config)#ip vrf SERVERS
+VRF_RTR(config-vrf)#rd 65000:20
+VRF_RTR(config-vrf)#exit
+VRF_RTR(config)#router bgp 65000
+VRF_RTR(config-router)#address-family ipv4 vrf SERVERS
+VRF_RTR(config-router-af)#redistribute connected
+VRF_RTR(config-router-af)#exit-address-family
+VRF_RTR(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- VRF_RTR console -----
+[appeared by itself]
+*Dec 31 23:35:01.857: %SYS-5-CONFIG_I: Configured from console by console
+VRF_RTR#
+[end of what appeared by itself]
+VRF_RTR#show ip vrf
+  Name                             Default RD            Interfaces
+  SERVERS                          65000:20              Et0/1
+  SHARED                           65000:30              Et0/2
+  USERS                            65000:10              Et0/0
+VRF_RTR#show running-config | section ip vrf
+ip vrf SERVERS
+ rd 65000:20
+ route-target export 65000:20
+ route-target import 65000:20
+ route-target import 65000:30
+ip vrf SHARED
+ rd 65000:30
+ route-target export 65000:30
+ route-target import 65000:30
+ route-target import 65000:10
+ route-target import 65000:20
+ip vrf USERS
+ rd 65000:10
+ route-target export 65000:10
+ route-target import 65000:10
+ route-target import 65000:30
+ ip vrf forwarding USERS
+ ip vrf forwarding SERVERS
+ ip vrf forwarding SHARED
+
+----- SERVER_PC console -----
+/ # ping -c 4 10.30.30.101
+PING 10.30.30.101 (10.30.30.101): 56 data bytes
+64 bytes from 10.30.30.101: seq=0 ttl=63 time=1.761 ms
+64 bytes from 10.30.30.101: seq=1 ttl=63 time=1.784 ms
+64 bytes from 10.30.30.101: seq=2 ttl=63 time=1.484 ms
+64 bytes from 10.30.30.101: seq=3 ttl=63 time=1.750 ms
+
+--- 10.30.30.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.484/1.694/1.784 ms

@@ -1,0 +1,129 @@
+adv_route_ospf_distribute_list_blocks
+Recorded 2026-12-31 from commit 0cf6efd
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_adv_route_ospf_distribute_list_blocks_253ce37a
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:00:42, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 12 subnets, 4 masks
+C        10.140.1.1/32 is directly connected, Loopback0
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:00:42, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:00:41, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:28, Ethernet0/1
+C        10.140.12.0/30 is directly connected, Ethernet0/0
+L        10.140.12.1/32 is directly connected, Ethernet0/0
+C        10.140.13.0/30 is directly connected, Ethernet0/1
+L        10.140.13.1/32 is directly connected, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:33, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:00:41, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:00:28, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:00:28, Ethernet0/1
+R1_CORE#show ip ospf database summary
+
+            OSPF Router with ID (1.1.1.1) (Process ID 10)
+
+		Summary Net Link States (Area 0)
+
+  LS age: 84
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 10.140.100.0 (summary Network Number)
+  Advertising Router: 3.3.3.3
+  LS Seq Number: 80000001
+  Checksum: 0xC077
+  Length: 28
+  Network Mask: /22
+	MTID: 0 	Metric: 1 
+
+======================================================================
+Find where the filter is
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show running-config | section router ospf
+router ospf 10
+ router-id 1.1.1.1
+ network 10.140.0.0 0.0.255.255 area 0
+ distribute-list prefix BLOCK_BRANCH in
+R1_CORE#show ip prefix-list
+ip prefix-list BLOCK_BRANCH: 2 entries
+   seq 5 deny 10.140.200.0/24
+   seq 10 permit 0.0.0.0/0 le 32
+
+======================================================================
+Remove the filter
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1_CORE(config)#router ospf 10
+R1_CORE(config-router)#no distribute-list prefix BLOCK_BRANCH in
+R1_CORE(config-router)#exit
+R1_CORE(config)#no ip prefix-list BLOCK_BRANCH
+R1_CORE(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_CORE console -----
+[appeared by itself]
+*Dec 31 17:47:31.425: %SYS-5-CONFIG_I: Configured from console by console
+R1_CORE#
+[end of what appeared by itself]
+R1_CORE#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:04, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+C        10.140.1.1/32 is directly connected, Loopback0
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:04, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:04, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:04, Ethernet0/1
+C        10.140.12.0/30 is directly connected, Ethernet0/0
+L        10.140.12.1/32 is directly connected, Ethernet0/0
+C        10.140.13.0/30 is directly connected, Ethernet0/1
+L        10.140.13.1/32 is directly connected, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:04, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
+R1_CORE#show ip prefix-list

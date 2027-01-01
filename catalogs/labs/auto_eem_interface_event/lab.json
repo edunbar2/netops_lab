@@ -4,7 +4,7 @@
   "domain": "Automation",
   "topic": "EEM",
   "difficulty": "medium",
-  "symptom": "An interface-down event should generate a custom syslog message, but no message appears.",
+  "symptom": "An interface-down event on DIST1’s uplink to CORE1 (GigabitEthernet0/0) should generate a custom syslog message, but no message appears.",
   "faults": [
     {
       "device": "DIST1",

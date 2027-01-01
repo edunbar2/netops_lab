@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/correlate_events.py",
+      "shows": "^0 events matched$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The correlator script is present",
+      "device": "AUTO_WS",
+      "command": "ls /root/lab/scripts/correlate_events.py",
+      "shows": "correlate_events\\.py",
+      "passes_at_start": true
+    },
+    {
+      "title": "The correlator returns the BR1 warning event",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/correlate_events.py",
+      "shows": "BR1 warning LINEPROTO"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i \"s/('CRITICAL', 'WARNING')/('critical', 'warning')/\" /root/lab/scripts/correlate_events.py"
+      ]
+    }
+  ]
+}

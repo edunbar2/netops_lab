@@ -100,6 +100,8 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
                     message = f"{step['title']}: {device}> {label}: {exc}"
                     if isinstance(exc, _InterruptedCommand) and exc.console_log:
                         add(exc.console_log)
+                    if isinstance(exc, _InterruptedCommand) and exc.diagnostics:
+                        add(exc.diagnostics)
                     add(f"[no answer] {message}")
                     raise NoAnswer(message) from exc
                 except CommandError as exc:

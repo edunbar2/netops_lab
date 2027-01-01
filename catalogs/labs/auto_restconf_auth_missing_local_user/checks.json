@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "AUTO_R1",
+      "command": "show running-config | include hostname|username",
+      "shows": "hostname AUTO_R1",
+      "lacks": "^username admin"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The workstation reaches AUTO_R1 on the network",
+      "device": "AUTOMATION_WS",
+      "command": "ping -c 2 10.90.100.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The admin login gets a RESTCONF answer with 200",
+      "device": "AUTOMATION_WS",
+      "command": "python3 /root/lab/restconf_get.py | head -1",
+      "shows": "^200$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_R1",
+      "commands": [
+        "configure terminal",
+        "username admin privilege 15 secret admin",
+        "end"
+      ]
+    }
+  ]
+}

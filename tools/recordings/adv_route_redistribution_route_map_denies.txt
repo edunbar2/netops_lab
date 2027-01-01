@@ -1,0 +1,14 @@
+== See the problem for yourself
+R1_CORE> show ip route ospf
+R4_BRANCH> show route-map
+== Find the deny
+R4_BRANCH> show route-map CONNECTED-TO-OSPF
+== Allow the connected prefixes through the route map
+R4_BRANCH> configure terminal
+R4_BRANCH> no route-map CONNECTED-TO-OSPF deny 10
+R4_BRANCH> route-map CONNECTED-TO-OSPF permit 10
+R4_BRANCH> end
+wait 60
+== Prove that it's fixed
+R4_BRANCH> show route-map CONNECTED-TO-OSPF
+R1_CORE> show ip route ospf

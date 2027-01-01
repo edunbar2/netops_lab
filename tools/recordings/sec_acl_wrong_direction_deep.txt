@@ -1,5 +1,6 @@
 == See the problem for yourself
 CORE1> ping 10.80.1.1
+USER_PC> ping -c 4 10.80.20.100
 == Find where the fault is
 CORE1> show running-config interface Ethernet0/2
 == Make the fix

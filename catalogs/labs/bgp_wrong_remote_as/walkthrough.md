@@ -81,6 +81,8 @@ router bgp 65100
  neighbor 198.51.100.5 remote-as 65001
 ```
 
+A BGP log message, such as a `%BGP-4-MSGDUMP` hex dump, may print in the middle of this output. Ignore it.
+
 `router bgp 65100` matches `COMPA_EDGE1`’s own AS number. The line `neighbor 198.51.100.5 remote-as 65001` tells `COMPA_EDGE1` that `ISP1` should be in AS `65001`. (Ignore `network` and `redistribute ospf 10` for now — they share internal routes once the session comes up.)
 
 ### Why this matters

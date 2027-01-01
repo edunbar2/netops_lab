@@ -123,9 +123,13 @@ def _asa_redrawn_echo(line: str, command: str) -> bool:
 
 def _with_typed_echo(text: str, command: str) -> str:
     """Return an ASAv's answer with a redrawn echo written as the line that was typed."""
-    return "\n".join(
-        command if _asa_redrawn_echo(_plain(line), command) else line for line in text.split("\n")
-    )
+    lines = []
+    for line in text.split("\n"):
+        shown = _plain(line)
+        # A line that is the command apart from the redraw's backspaces is the typed line too.
+        typed = shown.rstrip() == command or _asa_redrawn_echo(shown, command)
+        lines.append(command if typed else line)
+    return "\n".join(lines)
 
 
 def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> str:

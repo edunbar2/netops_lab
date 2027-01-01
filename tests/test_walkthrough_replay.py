@@ -332,6 +332,11 @@ The clock is shown.
             answer = asyncio.run(console.type(command))
         self.assertEqual(answer.split("\n")[0], command)
 
+    def test_backspaces_left_at_the_end_of_an_echo_are_not_recorded(self):
+        command = "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443"
+        text = f"{command}\x08\x08\r\nPhase: 1\r\nDMZ-FW# "
+        self.assertEqual(console_session._with_typed_echo(text, command), f"{command}\nPhase: 1\r\nDMZ-FW# ")
+
     def test_asa_redraw_with_leftovers_after_the_dollar_is_the_same_echo(self):
         # As recorded on the server: the end of a longer redraw stays after the "$".
         command = "access-list OUTSIDE_IN extended permit tcp any host 10.150.30.10 eq 443"

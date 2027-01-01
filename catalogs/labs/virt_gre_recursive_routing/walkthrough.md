@@ -36,19 +36,10 @@ From HQ_PC’s `ping` (it took about 13 seconds to finish):
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
-Right away on HQ’s console, `Tunnel0` disables itself:
-
-```text
-*Dec 31 07:39:59.367: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
-*Dec 31 07:39:59.367: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to down
-```
-
 From `show logging | include TUN`:
 
 ```text
 *Dec 31 07:38:49.361: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
-*Dec 31 07:39:59.367: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
-*Dec 31 07:39:59.368: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Tunnel0 from EXSTART to DOWN, Neighbor Down: Interface down or detached
 ```
 
 From `show running-config | include ip route`:
@@ -61,25 +52,26 @@ ip route 100.64.0.6 255.255.255.255 Tunnel0
 From `show ip route 100.64.0.6`:
 
 ```text
-% Subnet not in table
+Routing entry for 100.64.0.6/32
+  Known via "static", distance 1, metric 0 (connected)
+  Routing Descriptor Blocks:
+  * directly connected, via Tunnel0
+      Route metric is 0, traffic share count is 1
 ```
 
-From `show interfaces Tunnel0` (keeping only the state, tunnel setup, and state-change lines; MTU/bandwidth/TTL details, subblocks, and packet counters are left out):
+From `show interfaces Tunnel0` (keeping only the state and tunnel setup lines; other lines are left out):
 
 ```text
-Tunnel0 is up, line protocol is down 
+Tunnel0 is up, line protocol is up
   Internet address is 172.16.0.1/30
-  Tunnel linestate evaluation down - no output interface
+  Tunnel linestate evaluation up
   Tunnel source 100.64.0.2 (Ethernet0/0), destination 100.64.0.6
-  Tunnel state info: 
-    State change to up   : Dec 31 2026 07:39:49
-    State change to down : Dec 31 2026 07:39:59
 ```
 
 - HQ_PC cannot reach BRANCH_PC (`100% packet loss`).
-- HQ logged `%TUN-5-RECURDOWN` twice (`07:38:49` and `07:39:59`), and `Tunnel0` went from `up` at `07:39:49` to `down` ten seconds later. The OSPF neighbor (`2.2.2.2`) drops with it.
-- `show ip route 100.64.0.6` prints `% Subnet not in table` here because `Tunnel0` is down at that moment, so IOS withdrew the static route pointing through it. (It will still print `% Subnet not in table` after the fix, because only the default route `0.0.0.0/0` covers `100.64.0.6`.)
+- HQ logs a `%TUN-5-RECURDOWN` message. It says `Tunnel0` was temporarily disabled due to recursive routing.
 - `show running-config | include ip route` shows the real fault: `ip route 100.64.0.6 255.255.255.255 Tunnel0` sends traffic for the tunnel’s own destination (`100.64.0.6`) back into `Tunnel0`.
+- `Tunnel0` may still read `up` here. The fault is the static route, not the interface state, so look for the RECURDOWN message and the route that points through `Tunnel0`.
 
 ### Why this matters
 
@@ -132,7 +124,7 @@ ping -c 4 10.2.2.101
 
 ### What you should see
 
-While waiting on HQ, `Tunnel0` and OSPF come back up by themselves:
+After you remove the route, `Tunnel0` and OSPF come back up by themselves:
 
 ```text
 *Dec 31 07:40:59.371: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to up
@@ -178,7 +170,9 @@ From HQ_PC’s `ping`:
 round-trip min/avg/max = 3.576/3.804/3.960 ms
 ```
 
-- No new `%TUN-5-RECURDOWN` message appeared after `07:39:59` (only the two earlier entries remain in the log).
+Round-trip times will differ from run to run.
+
+- Only two `%TUN-5-RECURDOWN` entries remain in the log: the original, and one logged when the static route was removed.
 - `show ip route 100.64.0.6` still prints `% Subnet not in table`, because only the default route `0.0.0.0/0` covers `100.64.0.6`—that is normal here, not a sign the fix failed.
 - `Tunnel0` is `up/up` with `Tunnel linestate evaluation up`, OSPF neighbor `2.2.2.2` reached `FULL`, and HQ_PC gets all four replies from BRANCH_PC.
 

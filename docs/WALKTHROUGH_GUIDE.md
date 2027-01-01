@@ -175,6 +175,7 @@ row says what that lab is to explain.
 | `sec_ios_acl_permit_any_shadow` | `show ip access-lists <name>`; `log` on a deny ACL entry; rebuilding a named extended ACL with `no ip access-list extended` and `ip access-list extended`; `eq 80` displaying as `eq www` |
 | `sec_aaa_no_local_fallback` | `aaa new-model`, `aaa authentication login default group tacacs+` (and adding `local`), and `aaa session-id common` in `show running-config \| section aaa`; replacing a default login method list |
 | `l3_pbr_acl_mismatch` | `show route-map` (`permit`, `sequence`, `Match clauses:`, `Set clauses:`, `Policy routing matches:`); replacing a numbered extended ACL with `no access-list <num>` and `access-list <num> permit ip` |
+| `sec_asa_acl_real_vs_mapped_ip` | `nc -vv -w 5` (and `Connection refused` vs `Operation timed out` when no service listens); ASA `show access-list` (`line`, `any4`, `eq https`, `hitcnt`), `show nat detail`, `show running-config object`, and `packet-tracer` (`UN-NAT`, `ACCESS-LIST`, `FLOW-CREATION`, `Action:`, `Drop-reason:`); replacing an ASA ACL line |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

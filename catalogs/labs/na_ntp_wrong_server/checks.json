@@ -1,5 +1,5 @@
 {
-  "settle_seconds": 200,
+  "settle_seconds": 360,
   "fault": [
     {
       "device": "R1",

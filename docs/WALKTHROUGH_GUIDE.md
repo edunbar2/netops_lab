@@ -255,6 +255,10 @@ row says what that lab is to explain.
 | `dc_nxos_vpc_feature_missing` | vPC, peer-link and peer-keepalive on NX-OS; `show feature \| include vpc` and disabled features refusing commands with `% Invalid command at '^' marker.`; `show vpc brief` (`vPC domain id`, `Peer status`, `vPC keep-alive status`, consistency checks, `vPC role`, `Active vlans`); `show running-config vpc`; `feature vpc`, `vpc domain`, `peer-keepalive ... vrf default`, and `vpc peer-link` |
 | `dc_nxos_peer_link_vlan_missing` | NX-OS `show vlan brief` listing `Po10`; NX-OS `show interface trunk` (singular `interface`, `trnk-bndl`, `Vlans Err-disabled on Trunk`, `STP Forwarding`, `Feature VTP is not enabled`); updating `switchport trunk allowed vlan` on a Nexus `port-channel` so its member port updates too |
 | `svc_nat_acl_wrong_source` | `[Id: 1] access-list 100 ... refcount` in `show ip nat statistics`; numbered extended ACL entry `permit ip <source> <wildcard> any` for NAT and replacing it with `no access-list 100 permit ...` and `access-list 100 permit ...` |
+| `assurance_netflow_json_wrong_field` | the `g` (global) flag in `sed -i 's/.../.../g'`; `octets` as another name for bytes and `dport` in a NetFlow JSON summary |
+| `assurance_snmp_community_mismatch_workflow` | no new commands or ideas; replaces `WRONGRO` with `LABRO` using `no snmp-server community WRONGRO RO` and `snmp-server community LABRO RO` without an ACL |
+| `assurance_syslog_correlation_wrong_device` | `python3 <script.py>`; ISO 8601 UTC timestamps (`T`, `Z`); correlating a link-down event with the routing neighbor loss right after it |
+| `auto_eem_interface_event` | `show event manager policy registered` and its columns (`No.`, `Class`, `Type`, `Event Type`, `Trap`, `Time Registered`, `Name`, `pattern`, `maxrun`, `action`); `event manager applet`, `no event syslog pattern`, and `event syslog pattern "..."` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

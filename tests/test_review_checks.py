@@ -96,6 +96,19 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(is_shown(proof, review_checks.show_running_config(read_config(start["NX1"]), command)))
         self.assertFalse(is_shown(proof, review_checks.show_running_config(read_config(finish["NX1"]), command)))
 
+    def test_gre_outcome_reads_the_finished_configuration(self):
+        lab = self.catalog["scenarios"]["virt_gre_recursive_routing"]
+        topology = self.catalog["topologies"][lab["topology"]]
+        start, finish = render_start_and_finish(self.environment, topology, lab, "alpine")
+        route = {"shows": r"ip route 100\.64\.0\.6 255\.255\.255\.255 Tunnel0"}
+        command = "show running-config | include ip route"
+        self.assertTrue(is_shown(route, review_checks.show_running_config(read_config(start["HQ"]), command)))
+        self.assertFalse(is_shown(route, review_checks.show_running_config(read_config(finish["HQ"]), command)))
+        tunnel = {"shows": r"tunnel destination 100\.64\.0\.6"}
+        command = "show running-config interface Tunnel0"
+        self.assertTrue(is_shown(tunnel, review_checks.show_running_config(read_config(start["HQ"]), command)))
+        self.assertTrue(is_shown(tunnel, review_checks.show_running_config(read_config(finish["HQ"]), command)))
+
     def test_unmodelled_nxos_fault_proofs_need_a_server(self):
         for command in ("show feature | include vpc", "show running-config vpc"):
             with self.subTest(command=command):

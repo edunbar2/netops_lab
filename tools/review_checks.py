@@ -43,6 +43,10 @@ PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
 # No command shows which method list a line uses, so only the configuration can answer that.
 ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| (?:section (?:aaa|line vty)|include \^username admin)$")
+# Narrow exception for virt_gre_recursive_routing: the tunnel flaps on the server, so its routing state
+# cannot be the outcome. The finished configuration is the outcome: no Tunnel0 route to 100.64.0.6, and
+# the tunnel keeps its destination.
+CONFIG_OUTCOME_FOR_GRE = re.compile(r"show running-config (?:\| include ip route|interface Tunnel0)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.
@@ -227,7 +231,8 @@ def _ipv6(text: str) -> str:
 def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str],
                  *, nxos: Set[str] | frozenset[str] = frozenset()) -> List[str]:
     problems = []
-    if "show run" in check["command"] and not ONLY_IN_THE_CONFIG.match(check["command"]):
+    if "show run" in check["command"] and not (ONLY_IN_THE_CONFIG.match(check["command"])
+                                                or CONFIG_OUTCOME_FOR_GRE.match(check["command"])):
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
     ping = PING.match(check["command"])
     if not ping:

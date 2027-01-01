@@ -1,0 +1,139 @@
+svc_errdisable_recovery_missing
+Recorded 2026-12-31 from commit 70f1c74
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab307_svc_errdisable_recovery_missing_70e0787e
+Devices: DIST1 is iol3, DIST2 is iol3, ACCESS1 is iosvl2, USER_PC is alpine, DHCP_SERVER is iol3, PHONE is iol3
+
+======================================================================
+See what ACCESS1 does about a port that breaks its rule
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show interfaces status err-disabled
+ACCESS1#show errdisable recovery
+ErrDisable Reason            Timer Status
+-----------------            --------------
+arp-inspection               Disabled
+bpduguard                    Disabled
+channel-misconfig (STP)      Disabled
+dhcp-rate-limit              Disabled
+dtp-flap                     Disabled
+gbic-invalid                 Disabled
+inline-power                 Disabled
+l2ptguard                    Disabled
+link-flap                    Disabled
+mac-limit                    Disabled
+link-monitor-failure         Disabled
+loopback                     Disabled
+oam-remote-failure           Disabled
+pagp-flap                    Disabled
+port-mode-failure            Disabled
+pppoe-ia-rate-limit          Disabled
+psecure-violation            Disabled
+security-violation           Disabled
+sfp-config-mismatch          Disabled
+storm-control                Disabled
+udld                         Disabled
+unicast-flood                Disabled
+vmps                         Disabled
+psp                          Disabled
+dual-active-recovery         Disabled
+evc-lite input mapping fa    Disabled
+Recovery command: "clear     Disabled
+
+Timer interval: 300 seconds
+
+Interfaces that will be enabled at the next timeout:
+
+======================================================================
+Look at the rules that turn a port off
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show running-config interface Gi0/2
+Building configuration...
+
+Current configuration : 294 bytes
+!
+interface GigabitEthernet0/2
+ description USER_PC
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+ switchport port-security
+ negotiation auto
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+end
+ACCESS1#show running-config | include errdisable
+[took 5 seconds]
+
+======================================================================
+Turn the timer on for both reasons
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACCESS1(config)#errdisable recovery cause psecure-violation
+ACCESS1(config)#errdisable recovery cause bpduguard
+ACCESS1(config)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show errdisable recovery
+ErrDisable Reason            Timer Status
+-----------------            --------------
+arp-inspection               Disabled
+bpduguard                    Enabled
+channel-misconfig (STP)      Disabled
+dhcp-rate-limit              Disabled
+dtp-flap                     Disabled
+gbic-invalid                 Disabled
+inline-power                 Disabled
+l2ptguard                    Disabled
+link-flap                    Disabled
+mac-limit                    Disabled
+link-monitor-failure         Disabled
+loopback                     Disabled
+oam-remote-failure           Disabled
+pagp-flap                    Disabled
+port-mode-failure            Disabled
+pppoe-ia-rate-limit          Disabled
+psecure-violation            Enabled
+security-violation           Disabled
+sfp-config-mismatch          Disabled
+storm-control                Disabled
+udld                         Disabled
+unicast-flood                Disabled
+vmps                         Disabled
+psp                          Disabled
+dual-active-recovery         Disabled
+evc-lite input mapping fa    Disabled
+Recovery command: "clear     Disabled
+
+Timer interval: 300 seconds
+
+Interfaces that will be enabled at the next timeout:
+
+*Dec 31 07:46:09.186: %SYS-5-CONFIG_I: Configured from console by console
+ACCESS1#show running-config | include errdisable
+errdisable recovery cause bpduguard
+errdisable recovery cause psecure-violation
+[took 5 seconds]
+
+----- USER_PC console -----
+/ # ping -c 4 10.130.10.1
+PING 10.130.10.1 (10.130.10.1): 56 data bytes
+64 bytes from 10.130.10.1: seq=0 ttl=255 time=20.595 ms
+64 bytes from 10.130.10.1: seq=1 ttl=255 time=23.690 ms
+64 bytes from 10.130.10.1: seq=2 ttl=255 time=13.343 ms
+64 bytes from 10.130.10.1: seq=3 ttl=255 time=28.945 ms
+
+--- 10.130.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 13.343/21.643/28.945 ms

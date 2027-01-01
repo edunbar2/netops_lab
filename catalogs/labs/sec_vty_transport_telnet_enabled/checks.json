@@ -1,0 +1,57 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "transport input telnet ssh"
+    }
+  ],
+  "checks": [
+    {
+      "title": "MGMT_PC reaches its gateway",
+      "device": "MGMT_PC",
+      "command": "ping -c 4 10.80.99.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "MGMT_PC can open an SSH session to EDGE1",
+      "device": "MGMT_PC",
+      "command": "nc -vz -w 3 10.80.99.1 22 || echo closed",
+      "shows": "\\bopen\\b",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE1 offers SSH version 2",
+      "device": "EDGE1",
+      "command": "show ip ssh",
+      "shows": "SSH Enabled - version 2\\.0",
+      "passes_at_start": true
+    },
+    {
+      "title": "MGMT_PC cannot open a Telnet session to EDGE1",
+      "device": "MGMT_PC",
+      "command": "nc -vz -w 3 10.80.99.1 23 || echo closed",
+      "shows": "^closed"
+    },
+    {
+      "title": "EDGE1 takes remote logins over SSH only",
+      "device": "EDGE1",
+      "command": "show running-config | section line vty",
+      "shows": "^ transport input ssh$",
+      "lacks": "telnet"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE1",
+      "commands": [
+        "configure terminal",
+        "line vty 0 4",
+        "transport input ssh",
+        "end"
+      ]
+    }
+  ]
+}

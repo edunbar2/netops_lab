@@ -146,7 +146,7 @@ end
 
 ### What you should see
 
-The prompt returns to `AUTO_R1#` with no errors. Wait about 60 seconds before running the next step.
+Wait about 60 seconds before running the next step.
 
 ### Why this matters
 

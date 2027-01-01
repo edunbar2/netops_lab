@@ -142,7 +142,7 @@ end
 
 ### What you should see
 
-The prompt returns to `CORE1#`. Wait about 30 seconds before testing.
+Wait about 30 seconds before testing.
 
 ### Why this matters
 

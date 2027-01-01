@@ -202,6 +202,10 @@ show logging
 
 ### What you should see
 
+**Needs recording:** the current recording ends at `Clock is unsynchronized, stratum 4, reference is 10.70.100.60`, so it does not yet prove the fix. This proof section is a placeholder until a new recording lands with the lengthened wait (`show ntp associations`, wait 1500 seconds, then `show ntp associations`, `show ntp status`, and `show logging`) showing the `*` beside `10.70.100.60` and the synchronized status.
+
+From the current recording (before synchronization completes):
+
 Before `show ntp associations`, `%SYS-5-CONFIG_I` may appear by itself (timestamp will differ):
 
 ```text
@@ -238,6 +242,7 @@ In `show logging` (leaving out the startup interface messages; counts and timest
 
 ```text
 Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+...
     Trap logging: level informational, 163 message lines logged
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link up),
@@ -248,6 +253,7 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
               filtering disabled
         Logging Source-Interface:       VRF Name:
         Ethernet0/2                     
+...
 *Jan  1 03:00:11.790: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
@@ -255,4 +261,4 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
 
 ### Why this matters
 
-This recording proves that `R1` moved from `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` to selecting `*~10.70.100.60` with `reach` `7`, `stratum 4, reference is 10.70.100.60`, and `'FREQ'`. It does not yet capture `Clock is synchronized`.
+**Needs recording:** once re-recorded with the lengthened wait, this step proves the fix by showing `*` beside `10.70.100.60` and `Clock is synchronized`. The current recording shows only that `R1` moved from `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` to selecting `*~10.70.100.60` with `reach` `7`, `stratum 4, reference is 10.70.100.60`, and `'FREQ'`.

@@ -118,6 +118,10 @@ show running-config | include aaa
 
 ### What you should see
 
+**Needs recording:** the current recording has no login test while TACACS+ is unreachable, so fallback is not yet proven. This proof section is a placeholder until a new recording lands with `ssh -l admin 10.80.255.1` on `CORE1` (password `admin`) and `show users` on `EDGE1`, showing that login succeeds with the local user while the TACACS+ server is unreachable.
+
+From the current recording (configuration check and link ping only):
+
 Before `ping`, `%SYS-5-CONFIG_I` may appear by itself (timestamp will differ):
 
 ```text
@@ -148,4 +152,4 @@ Both `VTY_AUTH` lines now end with `local`, while `aaa new-model`, `aaa group se
 
 ### Why this matters
 
-This confirms the `VTY_AUTH` configuration now lists `local` after `group TACACS-SERVERS` for both login authentication and EXEC authorization; live login fallback during a TACACS+ outage was not tested in this recording.
+**Needs recording:** once re-recorded with the SSH login test from `CORE1` and `show users` on `EDGE1`, this step will prove local login fallback succeeds while the TACACS+ server is unreachable. The current recording confirms only that both `VTY_AUTH` lines now list `local` after `group TACACS-SERVERS` for login authentication and EXEC authorization.

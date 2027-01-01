@@ -17,7 +17,7 @@ show interfaces Ethernet0/0 switchport
 (`show interfaces ... switchport` is explained in “Please get my desk ready for a phone”, and the native VLAN in “Our management PCs dropped off after last night’s change”.)
 
 - `show logging | include` keeps only the log lines that contain one of the words after it. `|` between the words means “or”.
-- CDP, the protocol that lets Cisco devices announce themselves to their neighbors, also sends the native VLAN. A switch that gets a different number from its own logs `%CDP-4-NATIVE_VLAN_MISMATCH`, about once a minute.
+- CDP, the protocol that lets Cisco devices announce themselves to their neighbors, also sends the native VLAN. A switch that gets a different number from its own logs `%CDP-4-NATIVE_VLAN_MISMATCH`, and keeps repeating it, about once a minute after the first few.
 - `Trunking Native Mode VLAN` tells you which VLAN crosses this trunk without a tag.
 - `(NATIVE)` means that VLAN exists on the switch and is active. `(Inactive)` means the VLAN number configured here does not exist on this switch.
 
@@ -49,7 +49,7 @@ Trunking VLANs Enabled: 10,20,100
 
 ### Why this matters
 
-Even though pings still work here, you now have the starting state on `ACC1`'s end of the trunk to compare against `DIST1`.
+You now have the starting state on `ACC1`'s end of the trunk to compare against `DIST1`.
 
 ## Find the native VLAN on the other end
 
@@ -114,7 +114,34 @@ You changed one line on the mismatched switch so both ends of the trunk agree on
 
 ## Prove that it’s fixed
 
-Check both the trunk summary and the detailed switchport state on `ACC1`.
+Clear the old warnings on both switches, wait to see whether new ones arrive, then check the trunk summary and the detailed switchport state on `ACC1`.
+
+On ACC1:
+
+```
+clear logging
+y
+```
+
+On DIST1:
+
+```
+clear logging
+y
+<!-- wait 70 -->
+```
+
+On ACC1:
+
+```
+show logging | include NATIVE|PVID|Inconsistent
+```
+
+On DIST1:
+
+```
+show logging | include NATIVE|PVID|Inconsistent
+```
 
 On ACC1:
 
@@ -123,12 +150,33 @@ show interfaces trunk
 show interfaces Ethernet0/0 switchport
 ```
 
+### How it works
+
+- `clear logging` empties the log, so that only new messages show up. It asks `[confirm]` first: type `y` or press Enter.
+
 ### What you should see
 
-After waiting, this message appeared by itself on `ACC1`:
+This message appeared by itself on `ACC1`:
 
 ```text
 *Jan  1 16:46:36.084: %SYS-5-CONFIG_I: Configured from console by console
+```
+
+`clear logging` asks for confirmation. On these switches it also prints an `Error` line first, and the log is cleared all the same:
+
+```text
+Error: Failed to set Clear Logging Chasfs Property
+Clear logging buffer [confirm]
+```
+
+After the wait, the log check prints nothing on either switch. No new mismatch warning has arrived:
+
+```text
+ACC1#show logging | include NATIVE|PVID|Inconsistent
+```
+
+```text
+DIST1#show logging | include NATIVE|PVID|Inconsistent
 ```
 
 Then `show interfaces trunk` shows:
@@ -168,8 +216,6 @@ Trunking VLANs Enabled: 10,20,100
 
 `Et0/0` now shows `Native vlan` `100` and `100 (NATIVE)`, matching `DIST1`, and VLANs `10,20,100` are forwarding.
 
-The warning stops too. In the recording, the log was cleared after the fix, and no new `NATIVE_VLAN_MISMATCH` line came in the next 70 seconds. To check this yourself, run `clear logging`, press Enter at `[confirm]`, wait about a minute, and run `show logging | include NATIVE|PVID|Inconsistent` again. It should print nothing.
-
 ### Why this matters
 
-Both commands confirm the native VLAN on `ACC1`'s uplink matches `DIST1` and is active.
+The warning has stopped, and the native VLAN on `ACC1`'s uplink matches `DIST1` and is active.

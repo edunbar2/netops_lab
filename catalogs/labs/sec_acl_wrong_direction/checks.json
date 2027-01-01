@@ -1,0 +1,63 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config | section ip access-list extended USERS10_FILTER",
+      "shows": "deny ip 10\\.10\\.10\\.0 0\\.0\\.0\\.255 10\\.10\\.20\\.0 0\\.0\\.0\\.255"
+    },
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Vlan10",
+      "shows": "ip access-group USERS10_FILTER in"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC1 reaches its gateway",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC2 reaches its gateway",
+      "device": "PC2",
+      "command": "ping -c 4 10.10.20.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches CORE1",
+      "device": "PC1",
+      "command": "ping -c 4 10.255.1.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 reaches PC2",
+      "device": "PC1",
+      "command": "ping -c 4 10.10.20.102",
+      "shows": "[1-9]\\d* packets received"
+    },
+    {
+      "title": "PC2 reaches PC1",
+      "device": "PC2",
+      "command": "ping -c 4 10.10.10.101",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "no ip access-group USERS10_FILTER in",
+        "exit",
+        "no ip access-list extended USERS10_FILTER",
+        "end"
+      ]
+    }
+  ]
+}

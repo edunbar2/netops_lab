@@ -16,7 +16,7 @@
     "Put it in the server group LAB-TACACS, sourced from Loopback0.",
     "Create the login method list VTY_AUTH, which tries LAB-TACACS first and local users second. Create an exec authorization list with the same name and order.",
     "Apply both lists to VTY lines 0-4. Leave the console unchanged, so that you cannot lock yourself out.",
-    "The lab has no TACACS+ service at 10.80.10.100, so every login shows the outage case. Prove that the local fallback works."
+    "The lab has no TACACS+ service at 10.80.10.100, so every login shows the outage case. Prove that the local fallback works. The lab’s local login is user “admin” with password “admin”."
   ],
   "faults": [
     {

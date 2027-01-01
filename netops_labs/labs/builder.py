@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from netops_labs.consoles.asa import attach_day0_disks, wait_for_asa_configs
+from netops_labs.consoles.ios_boot_disk import attach_boot_disks
 from netops_labs.consoles.cisco import push_cisco_configs
 from netops_labs.consoles.endpoints import push_endpoint_configs
 from netops_labs.consoles.verification import collect_verification
@@ -120,6 +121,8 @@ def build_project(
     )
 
     attach_day0_disks(args.server, project_id, faulty_topology, created_nodes, faulty_configs)
+    if args.push_config:
+        attach_boot_disks(args.server, project_id, faulty_topology, created_nodes, args.host_type)
 
     if args.start or args.push_config or args.push_endpoints or args.verify:
         progress.before_start()
@@ -240,6 +243,8 @@ def rebuild_device(
             create_catalog_link(args.server, project_id, catalog, topology, args.host_type, nodes, link)
     created = refresh_created_nodes(args.server, project_id, created, progress)
     attach_day0_disks(args.server, project_id, topology, created, configs)
+    if args.push_config:
+        attach_boot_disks(args.server, project_id, topology, created, args.host_type)
     start_nodes(args.server, project_id, created, progress)
     # An ASAv is checked from a router next to it, which may not be the device being redone.
     lab_nodes = {node["name"]: node for node in list_nodes(args.server, project_id)}

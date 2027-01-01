@@ -16,7 +16,6 @@ CORE1> no access-class 10 in
 CORE1> exit
 CORE1> no access-list 10
 CORE1> end
-wait 30
 == Prove that it is fixed
 PC1> nc -vz -w 3 10.255.1.1 23
 CORE1> show running-config | section line vty

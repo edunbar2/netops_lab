@@ -27,6 +27,12 @@
       "device": "R1",
       "command": "show ntp associations",
       "shows": "^\\s*\\*~?10\\.70\\.100\\.60\\s"
+    },
+    {
+      "title": "R1's clock is synchronised",
+      "device": "R1",
+      "command": "show ntp status",
+      "shows": "Clock is synchronized, stratum \\d+, reference is 10\\.70\\.100\\.60"
     }
   ],
   "solution": [

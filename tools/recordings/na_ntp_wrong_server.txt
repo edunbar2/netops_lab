@@ -19,8 +19,7 @@ R1> end
 R1> show running-config | include ntp
 # Keep the source interface: it makes the time packets leave with the address of the collector VLAN.
 == Wait for the clock to be set
-# The time server needs about 15 to 17 minutes before the * appears beside 10.70.100.60. The status line can take as long again.
-wait 1020
+wait 2400 for R1> show ntp status to show Clock is synchronized
 == Prove that R1 now takes its time from the time server
 R1> show ntp associations
 R1> show ntp status

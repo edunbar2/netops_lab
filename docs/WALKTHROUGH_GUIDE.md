@@ -172,6 +172,12 @@ row says what that lab is to explain.
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
 | `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
+| `auto_workflow_invalid_api_json` | `python3 -m json.tool <file>` (`-m` runs a module); reading a JSON trailing-comma line/column error; `$` end-of-line anchor in `sed -i 's/},$/}/'` |
+| `auto_workflow_inventory_wrong_key` | `python3 <script>`; reading a Python `Traceback` and `KeyError` |
+| `auto_workflow_filter_logic_wrong` | flipping `==` and `and` to `!=` and `or` to catch non-`up/up` interfaces; escaping `\[` and `\]` in a `sed` search pattern |
+| `mcast_rpf_path_wrong` | `show ip rpf <source-ip>` and `failed, no route exists` |
+| `sec_aaa_method_list_wrong` | `aaa new-model`, `aaa authentication login <list> none` vs `local`, `aaa authorization exec <list> local`, and `login authentication` / `authorization exec` under `line vty` |
+| `sec_ios_urpf_strict_breaks_asymmetry` | strict uRPF (`ip verify unicast source reachable-via rx`), `verification drops` in `show ip interface`, and `allow-default` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

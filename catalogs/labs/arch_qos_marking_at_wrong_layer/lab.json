@@ -89,5 +89,9 @@
   ],
   "learner": {
     "title": "“Calls get no better treatment than anything else”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/357"
   }
 }

@@ -72,7 +72,7 @@ No.  Class     Type    Event Type          Trap  Time Registered           Name
  action 2.0 cli command "show ip interface brief"
 ```
 
-(Your registration timestamp will differ.) Below `IF_DOWN_DIAG`, `Client Policies` lists built-in system policies, including entry 3 for `CiscoTAC-1` (a known false positive—do not mistake `pattern {Traceback}` for an error):
+(Your registration timestamp will differ.) Below `IF_DOWN_DIAG`, `Client Policies` lists built-in system policies, including entry 3 for `CiscoTAC-1` (`Class` `CH`), where `pattern {Traceback}` is just the syslog text that policy watches for—not an error message:
 
 ```text
 Client Policies
@@ -146,7 +146,7 @@ end
 
 ### What you should see
 
-Expect the prompt to return to `AUTO_R1#` with no errors (not captured after `end` in the recording). Wait about 60 seconds before running the next step.
+The prompt returns to `AUTO_R1#` with no errors. Wait about 60 seconds before running the next step.
 
 ### Why this matters
 
@@ -212,7 +212,7 @@ No.  Class     Type    Event Type          Trap  Time Registered           Name
  action 2.0 cli command "show ip interface brief"
 ```
 
-(Your timestamp will differ. The `Client Policies` below still list `CiscoTAC-1` with `pattern {Traceback}`, which is a built-in policy—a known false positive, not an error.)
+(Your timestamp will differ. The `Client Policies` below still list `CiscoTAC-1` with `pattern {Traceback}`; that is the pattern the built-in `CH` policy watches for, not an error message.)
 
 After `shutdown` (during the 5-second wait), the debug output that you turned on shows `IF_DOWN_DIAG` firing, running `enable`, and printing `show ip interface brief` with `Loopback0` down:
 

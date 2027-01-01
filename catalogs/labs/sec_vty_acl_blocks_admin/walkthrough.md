@@ -142,7 +142,7 @@ end
 
 ### What you should see
 
-Expect the prompt to return to `CORE1#` (not captured after `end` in the recording). Wait about 30 seconds before testing.
+The prompt returns to `CORE1#`. Wait about 30 seconds before testing.
 
 ### Why this matters
 

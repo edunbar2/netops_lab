@@ -2,7 +2,7 @@
 
 ## See the problem for yourself
 
-Check `R1`’s NTP status and associations to see why its clock is not synchronizing.
+Check `R1`’s NTP status and associations to see why it has no reachable time server and stays at stratum `16` with no reference clock.
 
 On R1:
 
@@ -232,7 +232,7 @@ loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
 system poll interval is 64, last update was 61 sec ago.
 ```
 
-`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. It still says `Clock is unsynchronized` and `loopfilter state is 'FREQ' (Drift being measured)`; as the lab hint notes, the synchronized status line can take about as long again.
+`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. However, this recording does **not** yet reach `Clock is synchronized`: `show ntp status` still reports `Clock is unsynchronized` and `loopfilter state is 'FREQ' (Drift being measured)`. As the lab hint notes, the synchronized status line can take about as long again, and this recording stops before it appears.
 
 In `show logging` (leaving out the startup interface messages; counts and timestamps will differ), syslog confirms `0 messages dropped` and logging to `10.70.100.50` is `link up` with `Logging Source-Interface: Ethernet0/2`, ending with `%SYS-5-CONFIG_I`:
 
@@ -255,4 +255,4 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
 
 ### Why this matters
 
-Seeing `*~10.70.100.60` with non-zero `reach` and `stratum 4, reference is 10.70.100.60` proves `R1` is receiving valid time from `NTP_SERVER` and has selected it as its peer.
+This recording proves that `R1` moved from `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` to selecting `*~10.70.100.60` with `reach` `7`, `stratum 4, reference is 10.70.100.60`, and `'FREQ'`. It does not yet capture `Clock is synchronized`.

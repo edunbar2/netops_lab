@@ -103,7 +103,7 @@ The unrelated `DOT1X` `%AAA-6-METHOD_LIST_STATE` messages may appear while editi
 
 ### Why this matters
 
-Adding `local` fallback to both login authentication and EXEC authorization keeps central TACACS+ as the first choice while preventing lockouts during a TACACS+ outage.
+Adding `local` after `group TACACS-SERVERS` on both login authentication and EXEC authorization configures a local fallback method alongside central TACACS+.
 
 ## Prove that it's fixed
 
@@ -144,8 +144,8 @@ aaa authorization exec VTY_AUTH group TACACS-SERVERS local
 aaa session-id common
 ```
 
-Both `VTY_AUTH` lines now end with `local`, while `aaa new-model`, `aaa group server tacacs+ TACACS-SERVERS`, and `aaa session-id common` remain intact. (This check inspects the running configuration and link ping only; it does not simulate taking the TACACS+ server offline or logging in over VTY.)
+Both `VTY_AUTH` lines now end with `local`, while `aaa new-model`, `aaa group server tacacs+ TACACS-SERVERS`, and `aaa session-id common` remain intact. This step inspects only the running configuration and link ping—it does not simulate a TACACS+ outage or test a VTY login.
 
 ### Why this matters
 
-`EDGE1` now tries `TACACS-SERVERS` first and falls back to its local user database if TACACS+ stops responding.
+This confirms the `VTY_AUTH` configuration now lists `local` after `group TACACS-SERVERS` for both login authentication and EXEC authorization; live login fallback during a TACACS+ outage was not tested in this recording.

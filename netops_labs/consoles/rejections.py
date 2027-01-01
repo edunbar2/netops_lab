@@ -26,7 +26,7 @@ REMARKS = re.compile(
 )
 # IOS says this when a lab that already has keys makes them again. Nothing else may say it.
 KEYS_AGAIN = re.compile(r"^crypto key generate rsa modulus \d+$")
-KEYS_AGAIN_REMARKS = re.compile(r"^% (?:You already have RSA keys defined named \S+\.|They will be replaced\.)$")
+KEYS_AGAIN_REMARKS = re.compile(r"^% (?:You already have RSA keys defined named \S+\.|They will be replaced\.(?: Do you really want to replace them\? \[yes/no\]: \w*)?)$")
 
 
 def find_rejected_commands(log: str, device_os: str = "ios") -> List[Tuple[str, str]]:

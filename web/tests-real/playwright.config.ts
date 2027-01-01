@@ -9,7 +9,9 @@ const results = join(import.meta.dirname, '..', 'browser-results');
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '**/*.spec.ts',
+  // The three items specs are this run's whole suite. The track runner's spec lives under
+  // track/ and is run by tests-real/track-config.ts, not by `npm run test:real`.
+  testMatch: 'items-*.spec.ts',
   // A lab on a real server can take minutes to build; a CCNP lab can take six.
   // A spec that waits for a lab to open passes the same 600_000 ms to the click.
   timeout: 600_000,

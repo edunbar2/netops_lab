@@ -1,0 +1,160 @@
+// The track runner's decisions (issue #438): which items a track holds, the way a lab is
+// played, and which items a run still has to do.
+//
+// Nothing here opens a browser, contacts a server or touches the file system. Every function
+// takes what it needs as an argument and returns a plain value, so the ordering, mode and
+// resume logic can be tested with `node --test` and no server (track-plan.test.mjs).
+
+/** A result a finished item can have. Any of these counts as done when a run resumes. */
+export const TERMINAL_RESULTS = ['passed', 'failed', 'needs a look'];
+
+/** The result of an item that has not been played yet, and so is played again on resume. */
+export const NOT_RUN = 'not run';
+
+/** The ways a lab can be played, in order of precedence (see labMode). */
+export const LAB_MODES = ['walkthrough', 'checks', 'questions', 'needs-a-look'];
+
+/**
+ * The items of a track, in the order a learner meets them.
+ *
+ * Reads `modules[].items` module by module and item by item; `extra_practice` and anything
+ * else outside `modules[].items` is left out. An item is either `{lesson: "<id>"}` or
+ * `{lab: "<id>"}`, and anything else throws.
+ *
+ * @param {object} track the parsed catalogs/tracks/<track>.json
+ * @returns {{number: number, kind: 'lesson' | 'lab', id: string}[]} number 1..N in reading order
+ */
+export function trackItems(track) {
+  if (!track || typeof track !== 'object' || Array.isArray(track)) {
+    throw new Error('A track is an object with a modules list.');
+  }
+  const modules = track.modules;
+  if (!Array.isArray(modules)) {
+    throw new Error(`The track ${track.name ? `"${track.name}"` : 'given'} has no modules list.`);
+  }
+  const items = [];
+  modules.forEach((module, moduleIndex) => {
+    const where = `module ${moduleIndex + 1}${module?.title ? ` ("${module.title}")` : ''}`;
+    const listed = module?.items;
+    if (listed === undefined) return; // a module that lists no items holds nothing to play
+    if (!Array.isArray(listed)) throw new Error(`${where}: its items are not a list.`);
+    listed.forEach((item, itemIndex) => {
+      const at = `Track ${where}, item ${itemIndex + 1}`;
+      const lesson = typeof item?.lesson === 'string' ? item.lesson.trim() : '';
+      const lab = typeof item?.lab === 'string' ? item.lab.trim() : '';
+      if (lesson && lab) {
+        throw new Error(`${at} is both a lesson (${lesson}) and a lab (${lab}): an item is one or the other.`);
+      }
+      if (!lesson && !lab) {
+        throw new Error(`${at} is neither a lesson nor a lab: ${JSON.stringify(item)}`);
+      }
+      items.push({ number: items.length + 1, kind: lesson ? 'lesson' : 'lab', id: lesson || lab });
+    });
+  });
+  return items;
+}
+
+/**
+ * The way a lab is played, from the files the lab has.
+ *
+ * A walkthrough beats a check, a check beats questions, and a lab with none of the three is
+ * one a person has to look at. A value other than a boolean is read as truthy or falsy.
+ *
+ * @param {{walkthrough?: boolean, checks?: boolean, questions?: boolean}} files
+ * @returns {'walkthrough' | 'checks' | 'questions' | 'needs-a-look'}
+ */
+export function labMode(files) {
+  const have = files ?? {};
+  if (have.walkthrough) return 'walkthrough';
+  if (have.checks) return 'checks';
+  if (have.questions) return 'questions';
+  return 'needs-a-look';
+}
+
+/**
+ * The `--only` value: `"4,5,6"` or `["4", "5"]` -> the sorted, unique item numbers it names.
+ *
+ * Throws on anything that is not an item number of a track with `total` items, naming the
+ * value that was wrong.
+ *
+ * @param {string | (string | number)[]} value
+ * @param {number} total how many items the track has (numbers 1..total)
+ * @returns {number[]} sorted ascending, no duplicates
+ */
+export function parseOnly(value, total) {
+  if (!Number.isInteger(total) || total < 1) {
+    throw new Error(`--only needs the number of items in the track (1 or more), not ${JSON.stringify(total)}.`);
+  }
+  const parts = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : null;
+  if (parts === null) {
+    throw new Error(`--only takes item numbers such as "4,5,6", not ${JSON.stringify(value)}.`);
+  }
+  const numbers = [];
+  for (const part of parts) {
+    const text = String(part ?? '').trim();
+    if (!/^[0-9]+$/.test(text)) {
+      throw new Error(`--only: "${text}" is not an item number. Give numbers such as "4,5,6".`);
+    }
+    const number = Number(text);
+    if (number < 1 || number > total) {
+      throw new Error(`--only: item ${number} is not in this track: it has items 1 to ${total}.`);
+    }
+    if (!numbers.includes(number)) numbers.push(number);
+  }
+  if (numbers.length === 0) throw new Error('--only needs at least one item number, such as "4,5,6".');
+  return numbers.sort((a, b) => a - b);
+}
+
+/**
+ * The items to play now, in track order.
+ *
+ * `only` given (not undefined and not null): exactly those items, whatever `records` say, so
+ * named items can be played again. Otherwise every item whose recorded result is missing or
+ * `'not run'`: a recorded `passed`, `failed` or `needs a look` counts as done, which is what
+ * makes a stopped run continue at the next item with the same data folder.
+ *
+ * `records` may be a list of `{item, result}` (what a results file holds), a list indexed by
+ * item number (entry 0 is item 1), a Map or a plain object keyed by item number; each entry
+ * is either a result string or an object with a `result`.
+ *
+ * @param {{number: number, kind: string, id: string}[]} items from trackItems
+ * @param {unknown} records the recorded results so far
+ * @param {string | (string | number)[] | null} [only] the item numbers to play again
+ * @returns {object[]} the items to play, in track order
+ */
+export function itemsToRun(items, records, only) {
+  if (!Array.isArray(items)) throw new Error("itemsToRun needs the track's items list.");
+  if (only !== undefined && only !== null) {
+    const wanted = parseOnly(only, items.length);
+    return items.filter((item) => wanted.includes(item.number));
+  }
+  const recorded = recordLookup(records);
+  return items.filter((item) => !TERMINAL_RESULTS.includes(resultOf(recorded(item.number))));
+}
+
+// ---------------------------------------------------------------------------------------
+// Reading the recorded results
+
+function recordLookup(records) {
+  if (records === null || records === undefined) return () => undefined;
+  if (Array.isArray(records)) {
+    const named = records.filter((record) => record && typeof record === 'object' && (record.item !== undefined || record.number !== undefined));
+    if (named.length > 0) {
+      const byItem = new Map();
+      for (const record of named) {
+        const key = Number(record.item ?? record.number);
+        if (Number.isInteger(key)) byItem.set(key, record);
+      }
+      return (number) => byItem.get(number);
+    }
+    return (number) => records[number - 1];
+  }
+  if (records instanceof Map) return (number) => records.get(number) ?? records.get(String(number));
+  if (typeof records === 'object') return (number) => records[number] ?? records[String(number)];
+  throw new Error('The recorded results are a list of {item, result}, a list by item number, or an object keyed by item number.');
+}
+
+function resultOf(record) {
+  const value = record && typeof record === 'object' ? record.result : record;
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}

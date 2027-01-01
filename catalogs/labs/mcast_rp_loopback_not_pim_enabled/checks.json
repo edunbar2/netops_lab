@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R1_RP",
+      "command": "show running-config interface Loopback0",
+      "shows": "ip address 10\\.120\\.1\\.1 255\\.255\\.255\\.255",
+      "lacks": "ip pim sparse-mode"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1_RP still names 10.120.1.1 as the RP",
+      "device": "R1_RP",
+      "command": "show ip pim rp mapping",
+      "shows": "RP: 10\\.120\\.1\\.1",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1_RP runs PIM on its RP loopback",
+      "device": "R1_RP",
+      "command": "show ip pim interface",
+      "shows": "Loopback0\\s+10\\.120\\.1\\.1"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1_RP",
+      "commands": [
+        "configure terminal",
+        "interface Loopback0",
+        "ip pim sparse-mode",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

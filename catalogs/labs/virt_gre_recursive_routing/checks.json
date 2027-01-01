@@ -1,0 +1,35 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "HQ",
+      "command": "show running-config | include ip route",
+      "shows": "ip route 100\\.64\\.0\\.6 255\\.255\\.255\\.255 Tunnel0"
+    }
+  ],
+  "checks": [
+    {
+      "title": "HQ still has its default route to the underlay",
+      "device": "HQ",
+      "command": "show ip route 0.0.0.0",
+      "shows": "100\\.64\\.0\\.1",
+      "passes_at_start": true
+    },
+    {
+      "title": "HQ reaches the tunnel destination through the underlay, not Tunnel0",
+      "device": "HQ",
+      "command": "show ip route 100.64.0.6",
+      "shows": "100\\.64\\.0\\.1"
+    }
+  ],
+  "solution": [
+    {
+      "device": "HQ",
+      "commands": [
+        "configure terminal",
+        "no ip route 100.64.0.6 255.255.255.255 Tunnel0",
+        "end"
+      ]
+    }
+  ]
+}

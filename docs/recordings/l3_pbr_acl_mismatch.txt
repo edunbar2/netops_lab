@@ -1,0 +1,85 @@
+l3_pbr_acl_mismatch
+Recorded 2026-12-31 from commit 3a1c3d9
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_pbr_acl_mismatch_8bb76287
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the policy route's access list
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#show access-lists 121
+Extended IP access list 121
+    10 permit ip 10.99.99.0 0.0.0.255 any
+
+======================================================================
+Ping the test address from the PC
+======================================================================
+
+----- A_PC1 console -----
+/ # ping -c 4 10.255.10.1
+PING 10.255.10.1 (10.255.10.1): 56 data bytes
+64 bytes from 10.255.10.1: seq=0 ttl=254 time=1.697 ms
+64 bytes from 10.255.10.1: seq=1 ttl=254 time=1.563 ms
+64 bytes from 10.255.10.1: seq=2 ttl=254 time=1.749 ms
+64 bytes from 10.255.10.1: seq=3 ttl=254 time=1.832 ms
+
+--- 10.255.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.563/1.710/1.832 ms
+
+======================================================================
+Check that the policy route catches the user LAN
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#show route-map
+route-map PBR_NO_MATCH, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): 121 
+  Set clauses:
+    ip next-hop 10.100.0.5
+  Policy routing matches: 0 packets, 0 bytes
+
+======================================================================
+Make access list 121 match the user LAN
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+COMPA_CORE(config)#no access-list 121
+COMPA_CORE(config)#access-list 121 permit ip 10.10.10.0 0.0.0.255 any
+COMPA_CORE(config)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- A_PC1 console -----
+/ # ping -c 4 10.255.10.1
+PING 10.255.10.1 (10.255.10.1): 56 data bytes
+64 bytes from 10.255.10.1: seq=0 ttl=254 time=2.110 ms
+64 bytes from 10.255.10.1: seq=1 ttl=254 time=1.586 ms
+64 bytes from 10.255.10.1: seq=2 ttl=254 time=1.868 ms
+64 bytes from 10.255.10.1: seq=3 ttl=254 time=1.796 ms
+
+--- 10.255.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.586/1.840/2.110 ms
+
+----- COMPA_CORE console -----
+[appeared by itself]
+*Dec 31 23:55:52.377: %SYS-5-CONFIG_I: Configured from console by console
+COMPA_CORE#
+[end of what appeared by itself]
+COMPA_CORE#show route-map
+route-map PBR_NO_MATCH, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): 121 
+  Set clauses:
+    ip next-hop 10.100.0.5
+  Policy routing matches: 4 packets, 392 bytes

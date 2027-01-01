@@ -1,0 +1,82 @@
+svc_nat_acl_wrong_source
+Recorded 2026-12-31 from commit f39398e
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_nat_acl_wrong_source_97ec134c
+Devices: EDGE is iol3, ISP is iol3, INSIDE_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- EDGE console -----
+EDGE#show ip nat statistics
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Outside interfaces:
+  Ethernet0/0
+Inside interfaces: 
+  Ethernet0/1
+Hits: 0  Misses: 0
+CEF Translated packets: 0, CEF Punted packets: 0
+ Reserved port setting disabled provisioned no
+ Dynamic overload mapping configured: 1
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list 100 interface Ethernet0/0 refcount 0
+nat-limit statistics:
+ max entry: max allowed 0, used 0, missed 0
+
+======================================================================
+Find the ACL that selects the inside users
+======================================================================
+
+----- EDGE console -----
+EDGE#show access-lists
+Extended IP access list 100
+    10 permit ip 10.60.60.0 0.0.0.255 any
+
+======================================================================
+Match the users' subnet
+======================================================================
+
+----- EDGE console -----
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no access-list 100 permit ip 10.60.60.0 0.0.0.255 any
+EDGE(config)#access-list 100 permit ip 10.50.50.0 0.0.0.255 any
+EDGE(config)#end
+
+[waited 40 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=1.382 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.551 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.470 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.250 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.250/1.413/1.551 ms
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 31 17:49:14.889: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show ip nat translations
+Pro Inside global         Inside local          Outside local         Outside global
+icmp 203.0.113.2:1024     10.50.50.101:311      198.51.100.100:311    198.51.100.100:1024

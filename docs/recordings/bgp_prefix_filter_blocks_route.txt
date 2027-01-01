@@ -1,0 +1,120 @@
+bgp_prefix_filter_blocks_route
+Recorded 2026-12-31 from commit 880c35a
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_bgp_prefix_filter_blocks_route_e64f6012
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- COMPB_EDGE1 console -----
+COMPB_EDGE1#show ip bgp
+BGP table version is 15, local router ID is 10.255.20.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>   10.10.10.0/24    198.51.100.9                           0 65000 65100 ?
+ *>   10.20.20.0/24    0.0.0.0                  0         32768 i
+ *>   10.31.31.0/24    198.51.100.9                           0 65000 65301 i
+ *>   10.100.0.0/30    198.51.100.9                           0 65000 65100 ?
+ *>   10.100.0.4/30    198.51.100.9                           0 65000 65100 ?
+ *>   10.100.0.8/30    198.51.100.9                           0 65000 65100 ?
+ *>   10.255.10.1/32   198.51.100.9                           0 65000 65100 i
+ *>   10.255.10.2/32   198.51.100.9                           0 65000 65100 i
+ *>   10.255.10.10/32  198.51.100.9                           0 65000 65100 ?
+ *>   10.255.20.1/32   0.0.0.0                  0         32768 i
+ *>   10.255.31.1/32   198.51.100.9                           0 65000 65301 i
+ *>   10.255.32.1/32   198.51.100.9                           0 65000 65302 i
+ *>   203.0.113.1/32   198.51.100.9             0             0 65000 i
+ *>   203.0.113.2/32   198.51.100.9                           0 65000 i
+
+======================================================================
+Find the prefix-list that denies the route
+======================================================================
+
+----- ISP1 console -----
+ISP1#show ip prefix-list
+ip prefix-list DENY_BR2: 1 entries
+   seq 5 permit 10.32.32.0/24
+ISP1#show route-map
+route-map FILTER_BR2, deny, sequence 10
+  Match clauses:
+    ip address prefix-lists: DENY_BR2 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map FILTER_BR2, permit, sequence 20
+  Match clauses:
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+ISP1#show running-config | section router bgp
+router bgp 65000
+ bgp log-neighbor-changes
+ network 203.0.113.1 mask 255.255.255.255
+ neighbor 198.51.100.2 remote-as 65000
+ neighbor 198.51.100.2 next-hop-self
+ neighbor 198.51.100.6 remote-as 65100
+ neighbor 198.51.100.10 remote-as 65200
+ neighbor 198.51.100.10 route-map FILTER_BR2 out
+ neighbor 198.51.100.14 remote-as 65302
+
+======================================================================
+Remove the filter from the outbound policy
+======================================================================
+
+----- ISP1 console -----
+ISP1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ISP1(config)#router bgp 65000
+ISP1(config-router)#no neighbor 198.51.100.10 route-map FILTER_BR2 out
+ISP1(config-router)#exit
+ISP1(config)#no route-map FILTER_BR2 deny 10
+ISP1(config)#no route-map FILTER_BR2 permit 20
+ISP1(config)#no ip prefix-list DENY_BR2
+ISP1(config)#end
+ISP1#clear ip bgp 198.51.100.10 out
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- COMPB_EDGE1 console -----
+COMPB_EDGE1#show ip bgp
+BGP table version is 16, local router ID is 10.255.20.1
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal, 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, 
+              x best-external, a additional-path, c RIB-compressed, 
+              t secondary path, L long-lived-stale,
+Origin codes: i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>   10.10.10.0/24    198.51.100.9                           0 65000 65100 ?
+ *>   10.20.20.0/24    0.0.0.0                  0         32768 i
+ *>   10.31.31.0/24    198.51.100.9                           0 65000 65301 i
+ *>   10.32.32.0/24    198.51.100.9                           0 65000 65302 i
+ *>   10.100.0.0/30    198.51.100.9                           0 65000 65100 ?
+ *>   10.100.0.4/30    198.51.100.9                           0 65000 65100 ?
+ *>   10.100.0.8/30    198.51.100.9                           0 65000 65100 ?
+ *>   10.255.10.1/32   198.51.100.9                           0 65000 65100 i
+ *>   10.255.10.2/32   198.51.100.9                           0 65000 65100 i
+ *>   10.255.10.10/32  198.51.100.9                           0 65000 65100 ?
+ *>   10.255.20.1/32   0.0.0.0                  0         32768 i
+ *>   10.255.31.1/32   198.51.100.9                           0 65000 65301 i
+ *>   10.255.32.1/32   198.51.100.9                           0 65000 65302 i
+ *>   203.0.113.1/32   198.51.100.9             0             0 65000 i
+ *>   203.0.113.2/32   198.51.100.9                           0 65000 i
+
+----- ISP1 console -----
+[appeared by itself]
+*Dec 31 19:58:47.374: %SYS-5-CONFIG_I: Configured from console by console
+ISP1#
+[end of what appeared by itself]
+ISP1#show ip prefix-list

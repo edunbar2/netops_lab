@@ -4,18 +4,18 @@
   "domain": "Infrastructure",
   "topic": "BGP",
   "difficulty": "hard",
-  "symptom": "Company A traffic exits through the wrong ISP edge because local preference is set incorrectly.",
+  "symptom": "Company A sends traffic for the branch network 10.32.32.0/24 out through the second provider, although COMPA_EDGE1 has a working path to the first provider.",
   "faults": [
     {
       "device": "COMPA_EDGE1",
-      "fault": "Local preference policy makes the wrong edge preferred.",
-      "fix": "Correct route-map local preference policy."
+      "fault": "A route map on COMPA_EDGE1 sets local preference 50 on routes from ISP1, so the route through COMPA_EDGE2 is preferred.",
+      "fix": "Remove the route map from the ISP1 neighbor and delete the route map."
     }
   ],
   "verification": [
-    "show ip bgp",
-    "show route-map",
-    "show running-config | section router bgp"
+    "show ip route 10.32.32.0",
+    "show ip bgp 10.32.32.0",
+    "show route-map SET_LOW_LOCAL_PREF"
   ],
   "exam_blueprints": [
     "ENARSI",
@@ -35,9 +35,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "Company A has two exits, COMPA_EDGE1 and COMPA_EDGE2. Compare how much each of them likes the routes that it gets from its provider.",
-    "Run “show ip bgp” on both and compare the LocPrf column. An empty field stands for 100. Then run “show route-map” on the router with the unusual number.",
-    "Local preference tells the routers of one company which exit to use, and the highest value wins. It is often set by a route map on routes that come in from the provider."
+    "Start on COMPA_EDGE1. Which way does it send traffic to 10.32.32.0/24? Run “show ip route 10.32.32.0” there. BGP needs about three minutes to settle after the lab starts, so if no route to 10.32.32.0/24 shows at first, wait before you change anything.",
+    "Run “show ip bgp 10.32.32.0” on COMPA_EDGE1 and compare the two paths, looking at the LocPrf of each. Then run “show route-map SET_LOW_LOCAL_PREF” to see what sets it.",
+    "Local preference decides the exit inside the company, and the highest value wins. A route map on the route from ISP1 can set it lower than the default of 100, which makes the other exit win."
   ],
   "expected_results": [
     "BGP neighbors reach Established state where applicable.",

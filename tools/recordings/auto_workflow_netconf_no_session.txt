@@ -1,5 +1,6 @@
 == See the problem for yourself
 AUTO_WS> nc -zvv -w 3 10.160.99.1 22; echo exit=$?
+AUTO_WS> nc -zvv -w 3 10.160.99.1 830; echo exit=$?
 == Find where the fault is
 EDGE1> show ip access-lists MGMT-IN
 == Make the fix

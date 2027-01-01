@@ -1,0 +1,16 @@
+== See the problem for yourself
+R1_CORE> show ip route ospf
+R1_CORE> show ip ospf database external
+== Find where the redistribution is
+R4_BRANCH> show running-config | section router ospf
+R4_BRANCH> show route-map
+== Redistribute connected networks, not static ones
+R4_BRANCH> configure terminal
+R4_BRANCH> router ospf 10
+R4_BRANCH> no redistribute static subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH> redistribute connected subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH> end
+wait 60
+== Prove that it's fixed
+R1_CORE> show ip route ospf
+R1_CORE> show ip ospf database external

@@ -1,0 +1,16 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the policy route's access list
+COMPA_CORE> show access-lists 121
+== Ping the test address from the PC
+A_PC1> ping -c 4 10.255.10.1
+== Check that the policy route catches the user LAN
+COMPA_CORE> show route-map
+== Make access list 121 match the user LAN
+COMPA_CORE> configure terminal
+COMPA_CORE> no access-list 121
+COMPA_CORE> access-list 121 permit ip 10.10.10.0 0.0.0.255 any
+COMPA_CORE> end
+wait 30
+== Prove that it's fixed
+A_PC1> ping -c 4 10.255.10.1
+COMPA_CORE> show route-map

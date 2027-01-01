@@ -1,4 +1,4 @@
-# “R1 never picks up a time source”
+# “R1’s clock never syncs up at all”
 
 ## See the problem for yourself
 
@@ -232,7 +232,7 @@ loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
 system poll interval is 64, last update was 61 sec ago.
 ```
 
-`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. `show ntp status` still reads `Clock is unsynchronized, stratum 4, reference is 10.70.100.60` and `loopfilter state is 'FREQ' (Drift being measured)`. The status line can stay unsynchronized for a long time after the `*` appears, so look for the `*` beside `10.70.100.60` in `show ntp associations` as the proof rather than waiting for `Clock is synchronized` within the lab’s time.
+`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. The first words of the status line depend on how long `R1` has had to settle. Yours may read `Clock is synchronized`, or it may still read `Clock is unsynchronized` with `loopfilter state is 'FREQ' (Drift being measured)`, as in the block above. Both are fine here. The status line can stay unsynchronized for a while after the `*` appears, so look for the `*` beside `10.70.100.60` in `show ntp associations` as the proof.
 
 In `show logging` (leaving out the startup interface messages; counts and timestamps will differ), syslog confirms `0 messages dropped` and logging to `10.70.100.50` is `link up` with `Logging Source-Interface: Ethernet0/2`, ending with `%SYS-5-CONFIG_I`:
 
@@ -257,4 +257,4 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
 
 ### Why this matters
 
-The `*` beside `10.70.100.60` in `show ntp associations` (`*~10.70.100.60`, `ref clock` `127.127.1.1`, `st` `3`, `reach` `7`) is the proof that `R1` moved off `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` and chose `10.70.100.60` as its time source (`sys.peer`). In `show ntp status`, the recorded line still reads `Clock is unsynchronized, stratum 4, reference is 10.70.100.60` with `'FREQ'`, because the status line can stay unsynchronized for a long time after the `*` appears.
+The `*` beside `10.70.100.60` in `show ntp associations` (`*~10.70.100.60`, `ref clock` `127.127.1.1`, `st` `3`, `reach` `7`) is the proof that `R1` moved off `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` and chose `10.70.100.60` as its time source (`sys.peer`). The clock then synchronizes to it, which can show in `show ntp status` straight away or a while later.

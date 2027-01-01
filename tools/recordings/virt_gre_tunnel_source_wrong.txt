@@ -1,0 +1,15 @@
+== See the problem for yourself
+HQ_PC> ping -c 4 10.2.2.101
+BRANCH> show ip ospf neighbor
+== Find the tunnel source
+BRANCH> show interface tunnel0
+== Use the WAN-facing port as the tunnel source
+BRANCH> configure terminal
+BRANCH> interface Tunnel0
+BRANCH> tunnel source Ethernet0/0
+BRANCH> end
+wait 60
+== Prove that it's fixed
+BRANCH> show interface tunnel0
+BRANCH> show ip ospf neighbor
+HQ_PC> ping -c 4 10.2.2.101

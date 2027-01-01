@@ -4,7 +4,7 @@
       "device": "ASAV1",
       "action": "set",
       "path": "vars.extra_config.1",
-      "value": "policy-map global_policy\n class inspection_default\nservice-policy global_policy global"
+      "value": "class-map inspection_default\n match default-inspection-traffic\npolicy-map global_policy\n class inspection_default\nservice-policy global_policy global"
     }
   ]
 }

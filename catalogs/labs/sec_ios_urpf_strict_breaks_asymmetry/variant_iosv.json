@@ -6,7 +6,7 @@
       "device": "EDGE_R",
       "action": "set",
       "path": "vars.extra_config.2",
-      "value": "interface Gi0/1\n ip verify unicast source reachable-via rx"
+      "value": "interface Gi0/1\n ip verify unicast source reachable-via rx allow-default\ninterface Gi0/0\n ip verify unicast source reachable-via rx"
     }
   ],
   "verification": [
@@ -35,5 +35,18 @@
     "uRPF",
     "IOS Strict uRPF Breaks Asymmetric Path (IOSv Legacy)",
     "sec_ios_urpf_strict_breaks_asymmetry_iosv"
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "set",
+      "path": "vars.extra_config.2",
+      "value": "interface Gi0/1\n ip verify unicast source reachable-via rx allow-default\ninterface Gi0/0\n ip verify unicast source reachable-via rx allow-default"
+    }
+  ],
+  "hints": [
+    "The outside client's replies come back into EDGE_R on the port to the firewall, not on the port to the users. Start with that port.",
+    "On EDGE_R, run “show running-config” and find the port to the firewall (Gi0/0). Look for the word “verify” under it. “show ip interface” for the same port shows how the check is set and how many packets it has dropped.",
+    "The check asks: would EDGE_R send an answer for this source back out the port it arrived on? Here the only route to 198.51.100.100 is the default route, so strict mode drops the reply unless the default route is allowed."
   ]
 }

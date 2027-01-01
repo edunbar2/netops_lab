@@ -4,7 +4,7 @@
       "device": "ISP1",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "ip prefix-list DENY_BR2 seq 5 deny 10.32.32.0/24\nip prefix-list DENY_BR2 seq 10 permit 0.0.0.0/0 le 32\nroute-map FILTER_BR2 deny 10\n match ip address prefix-list DENY_BR2\nroute-map FILTER_BR2 permit 20\nrouter bgp 65000\n neighbor 198.51.100.10 route-map FILTER_BR2 out"
+      "value": "ip prefix-list DENY_BR2 seq 5 permit 10.32.32.0/24\nroute-map FILTER_BR2 deny 10\n match ip address prefix-list DENY_BR2\nroute-map FILTER_BR2 permit 20\nrouter bgp 65000\n neighbor 198.51.100.10 route-map FILTER_BR2 out"
     }
   ]
 }

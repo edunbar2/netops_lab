@@ -1,0 +1,99 @@
+svc_pat_missing_overload
+Recorded 2026-12-31 from commit 87eceec
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_pat_missing_overload_8eff9dee
+Devices: EDGE is iol3, ISP is iol3, INSIDE_PC is alpine, INSIDE_PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=1.973 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.110 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.916 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.951 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.916/1.987/2.110 ms
+
+----- INSIDE_PC2 console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find the NAT rule
+======================================================================
+
+----- EDGE console -----
+EDGE#show running-config | include ip nat
+ ip nat outside
+ ip nat inside
+ ip nat inside
+ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252
+ip nat inside source list 100 pool OFFICE
+
+======================================================================
+Share one public address with overload
+======================================================================
+
+----- EDGE console -----
+EDGE#clear ip nat translation *
+EDGE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE(config)#no ip nat inside source list 100 pool OFFICE
+EDGE(config)#ip nat inside source list 100 pool OFFICE overload
+EDGE(config)#end
+
+[waited 40 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.137 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.652 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.959 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.952 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.652/1.925/2.137 ms
+
+----- INSIDE_PC2 console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.006 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.975 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.069 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.030 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.975/2.020/2.069 ms
+
+----- EDGE console -----
+[appeared by itself]
+*Dec 31 23:34:46.585: %SYS-5-CONFIG_I: Configured from console by console
+EDGE#
+[end of what appeared by itself]
+EDGE#show ip nat translations
+Pro Inside global         Inside local          Outside local         Outside global
+icmp 203.0.113.9:1024     10.50.50.101:311      198.51.100.100:311    198.51.100.100:1024
+icmp 203.0.113.9:1025     10.50.60.101:311      198.51.100.100:311    198.51.100.100:1025
+EDGE#show running-config | include ip nat
+ ip nat outside
+ ip nat inside
+ ip nat inside
+ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252
+ip nat inside source list 100 pool OFFICE overload

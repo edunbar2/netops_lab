@@ -1,5 +1,6 @@
 == See the problem for yourself
 AUTOMATION_WS> nc -zvv -w 3 10.90.100.1 22; echo exit=$?
+AUTOMATION_WS> nc -zvv -w 3 10.90.100.1 830; echo exit=$?
 == Find where the fault is
 AUTO_R1> show running-config | include hostname|netconf
 == Make the fix

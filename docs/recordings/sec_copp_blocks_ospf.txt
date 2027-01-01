@@ -1,0 +1,77 @@
+sec_copp_blocks_ospf
+Recorded 2026-12-31 from commit 3a1c3d9
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_copp_blocks_ospf_daf67532
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show ip ospf neighbor
+
+======================================================================
+Check that the control-plane list still lets OSPF into the class
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show access-lists CONTROL-PLANE-OSPF
+Extended IP access list CONTROL-PLANE-OSPF
+    10 permit ospf any any (21 matches)
+
+======================================================================
+Find the action for the routing class
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show policy-map control-plane
+ Control Plane 
+
+  Service-policy input: CONTROL-PLANE-POLICY
+
+    Class-map: CONTROL-PLANE-ROUTING (match-any)  
+      Match: access-group name CONTROL-PLANE-OSPF
+        21 packets, 2390 bytes
+        5 minute rate 0 bps
+      police:
+          cir 64000 bps, bc 2000 bytes
+        conformed 21 packets, 2390 bytes; actions:
+          drop 
+        exceeded 0 packets, 0 bytes; actions:
+          drop 
+        conformed 0000 bps, exceeded 0000 bps
+
+    Class-map: class-default (match-any)  
+      Match: any 
+
+======================================================================
+Let the conforming OSPF traffic transmit
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#policy-map CONTROL-PLANE-POLICY
+EDGE1(config-pmap)#class CONTROL-PLANE-ROUTING
+EDGE1(config-pmap-c)#no police 64000 conform-action drop exceed-action drop
+EDGE1(config-pmap-c)#police 64000 conform-action transmit exceed-action drop
+EDGE1(config-pmap-c-police)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE1 console -----
+[appeared by itself]
+*Dec 31 23:57:04.368: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1#
+*Dec 31 23:57:07.037: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Ethernet0/0 from LOADING to FULL, Loading Done
+EDGE1#
+[end of what appeared by itself]
+EDGE1#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:38    10.80.1.2       Ethernet0/0

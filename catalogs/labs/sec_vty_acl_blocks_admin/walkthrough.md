@@ -48,7 +48,7 @@ PING 10.255.1.1 (10.255.1.1): 56 data bytes
 round-trip min/avg/max = 4.896/5.052/5.209 ms
 ```
 
-From `PC2` `nc`:
+From PC2 nc:
 
 ```text
 10.255.1.1 (10.255.1.1:23) open

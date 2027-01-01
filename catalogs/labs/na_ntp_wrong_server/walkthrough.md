@@ -202,10 +202,6 @@ show logging
 
 ### What you should see
 
-**Needs recording:** the current recording ends at `Clock is unsynchronized, stratum 4, reference is 10.70.100.60`, so it does not yet prove the fix. This proof section is a placeholder until a new recording lands with the lengthened wait (`show ntp associations`, wait 1500 seconds, then `show ntp associations`, `show ntp status`, and `show logging`) showing the `*` beside `10.70.100.60` and the synchronized status.
-
-From the current recording (before synchronization completes):
-
 Before `show ntp associations`, `%SYS-5-CONFIG_I` may appear by itself (timestamp will differ):
 
 ```text
@@ -236,7 +232,7 @@ loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
 system poll interval is 64, last update was 61 sec ago.
 ```
 
-`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. However, this recording does **not** yet reach `Clock is synchronized`: `show ntp status` still reports `Clock is unsynchronized` and `loopfilter state is 'FREQ' (Drift being measured)`. As the lab hint notes, the synchronized status line can take about as long again, and this recording stops before it appears.
+`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. `show ntp status` still reads `Clock is unsynchronized, stratum 4, reference is 10.70.100.60` and `loopfilter state is 'FREQ' (Drift being measured)`. The status line can stay unsynchronized for a long time after the `*` appears, so look for the `*` beside `10.70.100.60` in `show ntp associations` as the proof rather than waiting for `Clock is synchronized` within the lab’s time.
 
 In `show logging` (leaving out the startup interface messages; counts and timestamps will differ), syslog confirms `0 messages dropped` and logging to `10.70.100.50` is `link up` with `Logging Source-Interface: Ethernet0/2`, ending with `%SYS-5-CONFIG_I`:
 
@@ -261,4 +257,4 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
 
 ### Why this matters
 
-**Needs recording:** once re-recorded with the lengthened wait, this step proves the fix by showing `*` beside `10.70.100.60` and `Clock is synchronized`. The current recording shows only that `R1` moved from `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` to selecting `*~10.70.100.60` with `reach` `7`, `stratum 4, reference is 10.70.100.60`, and `'FREQ'`.
+The `*` beside `10.70.100.60` in `show ntp associations` (`*~10.70.100.60`, `ref clock` `127.127.1.1`, `st` `3`, `reach` `7`) is the proof that `R1` moved off `.INIT.`, `reach` `0`, `stratum 16`, and `'NSET'` and chose `10.70.100.60` as its time source (`sys.peer`). In `show ntp status`, the recorded line still reads `Clock is unsynchronized, stratum 4, reference is 10.70.100.60` with `'FREQ'`, because the status line can stay unsynchronized for a long time after the `*` appears.

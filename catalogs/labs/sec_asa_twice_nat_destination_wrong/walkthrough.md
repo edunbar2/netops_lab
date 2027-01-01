@@ -175,7 +175,7 @@ The first command deletes the manual rule pointing at `DMZ_WEB`; the second inst
 
 ### What you should see
 
-The prompt returns to `ASAV1#`. Wait about 30 seconds before testing.
+Wait about 30 seconds before testing.
 
 ### Why this matters
 

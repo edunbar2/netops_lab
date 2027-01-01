@@ -81,7 +81,7 @@ end
 ### How it works
 
 - `no aaa authentication login VTY_AUTH` and `no aaa authorization exec VTY_AUTH` remove the old named method lists.
-- Re-entering each command with `group TACACS-SERVERS local` tells `EDGE1` to try `TACACS-SERVERS` first and fall back to local user accounts only if the TACACS+ server does not answer. (General IOS behaviour, not recorded here: a server that responds and rejects a bad password does not trigger fallback.)
+- Re-entering each command with `group TACACS-SERVERS local` configures `EDGE1` with `TACACS-SERVERS` followed by `local`. As general IOS behaviour (not recorded here), IOS tries `TACACS-SERVERS` first and falls back to local user accounts only if the TACACS+ server does not answer; a server that responds and rejects a bad password does not trigger fallback.
 
 ### What you should see
 
@@ -118,7 +118,7 @@ show running-config | include aaa
 
 ### What you should see
 
-**Needs recording:** the current recording has no login test while TACACS+ is unreachable, so fallback is not yet proven. This proof section is a placeholder until a new recording lands with `ssh -l admin 10.80.255.1` on `CORE1` (password `admin`) and `show users` on `EDGE1`, showing that login succeeds with the local user while the TACACS+ server is unreachable.
+**Needs recording:** the current recording has no login test while TACACS+ is unreachable, so fallback is not yet proven. This proof section is a placeholder until a new recording lands with `ssh -l admin 10.80.255.1` from `MGMT_PC`, then the password (`admin`) on its own line, then `show users` on `EDGE1`, showing that login succeeds with the local user while the TACACS+ server is unreachable.
 
 From the current recording (configuration check and link ping only):
 
@@ -152,4 +152,4 @@ Both `VTY_AUTH` lines now end with `local`, while `aaa new-model`, `aaa group se
 
 ### Why this matters
 
-**Needs recording:** once re-recorded with the SSH login test from `CORE1` and `show users` on `EDGE1`, this step will prove local login fallback succeeds while the TACACS+ server is unreachable. The current recording confirms only that both `VTY_AUTH` lines now list `local` after `group TACACS-SERVERS` for login authentication and EXEC authorization.
+**Needs recording:** once re-recorded with the SSH login from `MGMT_PC` and `show users` on `EDGE1`, this step will prove local login fallback succeeds while the TACACS+ server is unreachable. The current recording confirms only that both `VTY_AUTH` lines now list `local` after `group TACACS-SERVERS` for login authentication and EXEC authorization.

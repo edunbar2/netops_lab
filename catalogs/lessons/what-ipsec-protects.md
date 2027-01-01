@@ -8,14 +8,14 @@ IPsec delivers four security guarantees:
 
 - **Confidentiality:** encryption scrambles the payload so eavesdroppers see only unreadable bytes.
 - **Integrity:** cryptographic hashing lets the receiver prove nobody altered a single bit in transit.
-- **Authentication:** peers verify each other’s identity (using pre-shared keys or digital certificates) so an imposter cannot join the tunnel.
+- **Authentication:** peers verify each other’s identity (using pre-shared keys—a shared secret passphrase—or digital certificates) so an imposter cannot join the tunnel.
 - **Anti-replay:** sequence numbers let the receiver reject captured packets that an attacker tries to re-send later.
 
 To build and run that armored route, IPsec uses two distinct protocols in order. First, **IKEv2 (Internet Key Exchange version 2)** handles the setup over **UDP port 500** (switching to **UDP port 4500** if NAT sits between the peers). IKEv2 authenticates both routers, agrees on encryption and hashing algorithms, and generates shared keys, storing the agreed rules in **Security Associations (SAs)**. Once those SAs exist, **ESP (Encapsulating Security Payload, IP protocol 50)** takes over the data plane, encrypting and authenticating every packet (or wrapping ESP inside UDP 4500 when NAT traversal is active).
 
 ```networks
 title: Site-to-site IPsec VPN using IKEv2 and a VTI
-Site A LAN 10.10.0.0/24 | Router A VTI Tunnel0 | Underlay 198.51.100.1
+Site A LAN 10.10.0.0/24 | Router A VTI Tunnel0 | Underlay (outer IP) 198.51.100.1
 Public Internet | IKEv2 UDP 500 or 4500 builds SAs | ESP IP protocol 50 protects data
 Site B LAN 10.20.0.0/24 | Router B VTI Tunnel0 | Underlay 203.0.113.1
 caption: IKEv2 negotiates keys first, then ESP encrypts packets routed into the virtual tunnel interface.
@@ -23,7 +23,7 @@ caption: IKEv2 negotiates keys first, then ESP encrypts packets routed into the 
 
 ESP operates in two modes. **Tunnel mode** encrypts the entire original IP packet and adds a brand-new outer IP header, hiding internal addresses; it is the standard choice for site-to-site VPN gateways. **Transport mode** encrypts only the payload and leaves the original IP header untouched, which works for host-to-host protection or encrypting a GRE packet that already has an outer header.
 
-Finally, routers decide *which* traffic enters IPsec in two main ways. Older **crypto maps** are policy-based: you maintain matching access lists of “interesting traffic” on both routers, and they cannot natively carry multicast or dynamic routing protocols without adding GRE. A **Virtual Tunnel Interface (VTI)** is route-based: you attach an IPsec profile directly to a logical tunnel interface, and *any* packet the routing table sends out that interface gets encrypted automatically. Because a VTI acts like a regular routed link, OSPF, EIGRP, or BGP runs right across it cleanly without complex access lists.
+Finally, routers decide *which* traffic enters IPsec in two main ways. Older **crypto maps** are policy-based: you maintain matching access lists of “interesting traffic” (the specific flows selected for encryption) on both routers, and they cannot natively carry multicast or dynamic routing protocols without adding GRE. A **Virtual Tunnel Interface (VTI)** is route-based: you attach an IPsec profile directly to a logical tunnel interface, and *any* packet the routing table sends out that interface gets encrypted automatically. Because a VTI acts like a regular routed link, OSPF, EIGRP, or BGP runs right across it cleanly without complex access lists.
 
 ## Words to know
 

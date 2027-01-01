@@ -13,8 +13,8 @@ Think of `firewalld` like a building’s security desk using color-coded visitor
 
 When a packet arrives, the security desk decides which pass color applies by checking two bindings in a strict order:
 
-1. **Source match first:** if the packet’s source IP address or subnet (such as `198.51.100.0/24`) is bound to a zone, that zone handles the packet.
-2. **Interface match second:** if no source matches, `firewalld` uses the zone assigned to the incoming network interface (such as `ens3`). If neither matches, it falls back to the default zone, usually `public`.
+1. **Source match first:** if the packet’s source IP address or block of addresses (a subnet, such as `198.51.100.0/24`) is bound to a zone, that zone handles the packet.
+2. **Interface match second:** if no source matches, `firewalld` uses the zone assigned to the incoming network interface (such as `ens3`, the server’s first network card). If neither matches, it falls back to the default zone, usually `public`.
 
 ```networks
 title: How firewalld picks a zone for an incoming packet

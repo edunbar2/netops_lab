@@ -66,6 +66,24 @@ class ReplayPromptTests(unittest.TestCase):
         fed.assert_not_awaited()
         self.assertEqual(console.prompt, "R1#")
 
+    def test_nxos_asks_for_a_new_prompt_when_a_log_message_follows_it(self):
+        for message in ("%STP-2-VPC_PEERSWITCH_CONFIG_DISABLED: peer-switch is disabled.", "stp: Please note"):
+            with self.subTest(message=message):
+                shown = f"vpc domain 10\r\nNX1(config-vpc-domain)# 2027 Jan  1 11:17:39 NX1 %$ VDC-1 %$ {message}\r\n"
+                reader = MagicMock()
+                reader.at_eof.return_value = False
+                console = console_session._Console(reader, MagicMock(), "nxos")
+                read = AsyncMock(side_effect=[shown, "", "\r\nNX1(config-vpc-domain)# ", ""])
+                with (
+                    patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+                    patch.object(console_session, "read_some", read),
+                    patch.object(console_session, "type_line", AsyncMock()) as typed,
+                    patch.object(console_session, "write_line", AsyncMock()) as fed,
+                ):
+                    asyncio.run(console.cisco("vpc domain 10", require_echo=True))
+                self.assertEqual([call.args[1] for call in typed.await_args_list], ["vpc domain 10", ""])
+                fed.assert_not_awaited()
+
     def test_a_command_marked_refused_goes_on_when_the_device_refuses_it(self):
         typed, recording = self.replay("<!-- refused -->\nshow vpc brief\nshow clock", {"show vpc brief": REFUSAL})
         self.assertEqual([command for command, _ in typed], ["show vpc brief", "show clock"])

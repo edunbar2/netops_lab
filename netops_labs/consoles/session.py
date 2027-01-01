@@ -46,6 +46,8 @@ SECONDS_QUIET_BEFORE_ENTER = 5
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
 # A question a Cisco console waits on, such as "[confirm]" or "? [no]:".
 OPEN_QUESTION = re.compile(r"(?:\[confirm\]|\][?:]) ?$")
+# NX-OS marks its console messages this way, also those without a %FACILITY-N-NAME code.
+NXOS_SYSLOG_ANYWHERE = re.compile(r"%\$ VDC-\d+ %\$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re.IGNORECASE | re.MULTILINE)
 # A login from one device to another, or `enable`, asks for a password that the lab itself set.
@@ -159,6 +161,12 @@ def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> s
     if not (any(line.rstrip().endswith(command) for line in before) or _ios_split_echo(before, command)):
         return ""
     return "\n".join(before + [line for line in lines[index + 1:] if line.strip()] + [lines[index]])
+
+
+def _ends_in_log_message(plain: str, system: str) -> bool:
+    """Whether the last thing shown is a log message, which can hide the prompt."""
+    last = plain.rstrip().rsplit("\n", 1)[-1]
+    return bool(LOG_MESSAGE.search(last) or (system == "nxos" and NXOS_SYSLOG_ANYWHERE.search(last)))
 
 
 def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) -> str:
@@ -304,13 +312,14 @@ class _Console:
                 break
             # A log message printed after the prompt hides it. One Enter brings a new prompt.
             if (
-                self.system == "ios"
+                self.system in ("ios", "nxos")
                 and not answering_password
                 and time.monotonic() - heard >= SECONDS_QUIET_BEFORE_ENTER
-                and LOG_MESSAGE.search(plain.rstrip().rsplit("\n", 1)[-1])
+                and _ends_in_log_message(plain, self.system)
             ):
                 enter_at = len(text)
-                await write_line(self.writer, "", 0.0)
+                # NX-OS takes a line feed as a second Enter.
+                await (type_line if self.system == "nxos" else write_line)(self.writer, "", 0.0)
                 heard = time.monotonic()
             await asyncio.sleep(0.1)
         error = TelnetPushError("the console did not return a prompt", "" if answering_password else text)

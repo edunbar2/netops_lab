@@ -46,6 +46,7 @@ ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| (?:section (?:aaa|line 
 # Narrow exception for virt_gre_recursive_routing: the tunnel flaps on the server, so its routing state
 # cannot be the outcome. The finished configuration is the outcome: no Tunnel0 route to 100.64.0.6, and
 # the tunnel keeps its destination.
+GRE_LAB = "virt_gre_recursive_routing"
 CONFIG_OUTCOME_FOR_GRE = re.compile(r"show running-config (?:\| include ip route|interface Tunnel0)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
@@ -207,7 +208,7 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
 
     addresses = known_addresses([*start_texts.values(), *finished_texts.values()])
     for number, check in enumerate(checks["checks"], start=1):
-        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses, nxos=nxos)]
+        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses, nxos=nxos, lab_id=lab_id)]
     if not any(check["passes_at_start"] for check in checks["checks"]):
         mistakes.append("no check has passes_at_start, so a lab that is completely broken would look right")
     return mistakes, open_points
@@ -229,10 +230,10 @@ def _ipv6(text: str) -> str:
 
 
 def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str],
-                 *, nxos: Set[str] | frozenset[str] = frozenset()) -> List[str]:
+                 *, nxos: Set[str] | frozenset[str] = frozenset(), lab_id: str = "") -> List[str]:
     problems = []
-    if "show run" in check["command"] and not (ONLY_IN_THE_CONFIG.match(check["command"])
-                                                or CONFIG_OUTCOME_FOR_GRE.match(check["command"])):
+    gre_outcome = lab_id == GRE_LAB and bool(CONFIG_OUTCOME_FOR_GRE.match(check["command"]))
+    if "show run" in check["command"] and not (ONLY_IN_THE_CONFIG.match(check["command"]) or gre_outcome):
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
     ping = PING.match(check["command"])
     if not ping:

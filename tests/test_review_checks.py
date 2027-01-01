@@ -109,6 +109,13 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(is_shown(tunnel, review_checks.show_running_config(read_config(start["HQ"]), command)))
         self.assertTrue(is_shown(tunnel, review_checks.show_running_config(read_config(finish["HQ"]), command)))
 
+    def test_gre_configuration_outcome_is_allowed_only_in_its_lab(self):
+        check = {"title": "tunnel", "device": "HQ", "command": "show running-config interface Tunnel0",
+                 "shows": "tunnel destination 100\\.64\\.0\\.6"}
+        self.assertEqual(review_checks.review_check(check, {"HQ"}, set(), set(), lab_id="virt_gre_recursive_routing"), [])
+        self.assertTrue(review_checks.review_check(check, {"HQ"}, set(), set(), lab_id="virt_gre_tunnel_source_wrong"))
+        self.assertTrue(review_checks.review_check(check, {"HQ"}, set(), set()))
+
     def test_unmodelled_nxos_fault_proofs_need_a_server(self):
         for command in ("show feature | include vpc", "show running-config vpc"):
             with self.subTest(command=command):

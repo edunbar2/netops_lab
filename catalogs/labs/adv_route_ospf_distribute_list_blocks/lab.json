@@ -100,5 +100,8 @@
   ],
   "learner": {
     "title": "“Only the core site can’t reach the branch LAN”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/399"
   }
 }

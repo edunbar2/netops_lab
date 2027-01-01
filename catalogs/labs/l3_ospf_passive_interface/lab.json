@@ -96,5 +96,8 @@
   ],
   "learner": {
     "title": "“DIST2 and CORE2 aren’t neighbors even though the link is up”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

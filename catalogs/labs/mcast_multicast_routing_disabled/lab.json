@@ -97,5 +97,8 @@
   ],
   "learner": {
     "title": "“The training video never starts playing in the back office”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/325"
   }
 }

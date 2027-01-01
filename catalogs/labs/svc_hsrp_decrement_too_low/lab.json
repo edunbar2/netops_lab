@@ -89,5 +89,8 @@
   ],
   "learner": {
     "title": "“A tracked link fails, but the same router stays active”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

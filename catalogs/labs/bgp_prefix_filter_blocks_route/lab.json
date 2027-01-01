@@ -94,5 +94,8 @@
   ],
   "learner": {
     "title": "“Company B can’t reach the Branch 2 office”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/399"
   }
 }

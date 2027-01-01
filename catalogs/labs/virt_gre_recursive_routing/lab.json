@@ -90,5 +90,8 @@
   ],
   "learner": {
     "title": "“The link to the branch keeps dropping”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

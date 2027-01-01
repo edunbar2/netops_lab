@@ -92,5 +92,8 @@
   ],
   "learner": {
     "title": "“My PC can’t reach its gateway at all”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/312"
   }
 }

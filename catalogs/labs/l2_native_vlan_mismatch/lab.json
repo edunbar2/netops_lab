@@ -94,5 +94,8 @@
   ],
   "learner": {
     "title": "“Our console keeps warning about a link between two switches”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

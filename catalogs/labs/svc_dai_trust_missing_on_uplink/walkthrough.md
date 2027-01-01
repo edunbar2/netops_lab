@@ -42,11 +42,11 @@ show ip arp inspection interfaces
   - `Trust State`: `Trusted` ports pass ARP traffic without checking the DHCP snooping binding table; `Untrusted` ports check every incoming ARP packet.
   - `Rate (pps)`: the limit on ARP packets per second (`None` on a trusted port, `15` by default on an untrusted port).
   - `Burst Interval`: how many seconds the rate limit is measured over (`N/A` on a trusted port, `1` by default on an untrusted port).
-- `%SW_DAI-4-DHCP_SNOOPING_DENY` logs each ARP packet dropped on an untrusted port, showing the port, VLAN, sender MAC/IP, and target MAC/IP inside brackets.
+- When DAI drops an ARP packet on an untrusted port, IOS can log it as `%SW_DAI-4-DHCP_SNOOPING_DENY`. You may not see this log line in the steps here.
 
 ### What you should see
 
-The table has 16 ports; here are the header and first three rows (`Gi0/3` through `Gi3/3` are all `Untrusted`, `15`, `1`), along with the DAI log message:
+The table has 16 ports; here are the header and first three rows (`Gi0/3` through `Gi3/3` are all `Untrusted`, `15`, `1`):
 
 ```text
  Interface        Trust State     Rate (pps)    Burst Interval
@@ -56,13 +56,7 @@ The table has 16 ports; here are the header and first three rows (`Gi0/3` throug
  Gi0/2            Untrusted               15                 1
 ```
 
-```text
-*Dec 31 18:25:59.788: %SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Res) on Gi0/0, vlan 20.([0000.0c07.ac14/10.130.20.1/aabb.cc00.0e00/10.130.20.100/18:25:58 UTC Thu Dec 31 2026])
-```
-
-(The timestamp and target MAC address in your log line may differ.)
-
-`Gi0/1` (to `DIST2`) is `Trusted`, but `Gi0/0` (to `DIST1`) is `Untrusted`. In the log message, `ACCESS1` dropped an ARP response (`Res`) arriving on `Gi0/0` in VLAN `20` from `10.130.20.1` (`0000.0c07.ac14`, the HSRP virtual address on `DIST1`).
+`Gi0/1` (to `DIST2`) is `Trusted`, but `Gi0/0` (to `DIST1`) is `Untrusted`. That difference is the fault: `ACCESS1` checks ARP on the `DIST1` uplink but not on the `DIST2` uplink.
 
 ### Why this matters
 

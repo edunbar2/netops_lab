@@ -223,7 +223,7 @@ Trunking VLANs Enabled: 10,20,30,99
 
 `Gi0/1` is now `trunk` with `dot1q` encapsulation and `Trunking VLANs Enabled: 10,20,30,99`. Notice `Negotiation of Trunking` changed to `On` when trunk mode was enabled without turning negotiation off.
 
-From `show interfaces trunk`:
+From `show interfaces trunk`. Right after the change, the forwarding list can still read `none` for `Gi0/1` while spanning tree converges. If it does, wait another 30 to 60 seconds and run the command again:
 
 ```text
 Port        Mode             Encapsulation  Status        Native vlan

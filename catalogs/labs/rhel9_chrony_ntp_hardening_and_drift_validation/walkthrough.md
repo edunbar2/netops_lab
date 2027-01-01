@@ -89,7 +89,7 @@ GW1 (10.150.50.1) is marked ^* and the leap status is normal. The list can show 
 
 ## Test a restart
 
-Restart the service, and reboot if you have time. Wait up to a minute, then check the source and offset again. Right after the restart, the source still shows ^?.
+Restart the service, and reboot if you have time. Wait up to a minute, then check the source again (`chronyc sources`) and the clock status (`timedatectl status`).
 
 On RHEL9_SRV:
 

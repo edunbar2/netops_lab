@@ -11,12 +11,12 @@
   "difficulty": "hard",
   "lab_type": "troubleshooting",
   "estimated_minutes": 25,
-  "symptom": "Multicast traffic from the source fails RPF checks because the unicast route back to the source uses an unexpected interface.",
+  "symptom": "Group 239.1.1.1 from SOURCE_A never reaches the receiver router R2_RECEIVER, although the unicast path to the source looks normal.",
   "faults": [
     {
       "device": "R2_RECEIVER",
-      "fault": "OSPF cost manipulation causes the RPF interface toward the source to differ from where multicast traffic is arriving.",
-      "fix": "Correct unicast routing/RPF path by fixing OSPF costs or multicast topology design."
+      "fault": "An OSPF cost of 500 on Ethernet0/0 moves the unicast path back to the source onto Ethernet0/2, a link where PIM is not enabled.",
+      "fix": "Remove the cost and enable PIM on Ethernet0/2."
     }
   ],
   "verification": [
@@ -40,9 +40,9 @@
     "Infrastructure"
   ],
   "hints": [
-    "For multicast, a router asks: which port would I use to reach the source? Find out what R2_RECEIVER answers, and whether it’s the path that you expect.",
-    "On R2_RECEIVER, run “show ip rpf 10.120.30.100” and note the interface and the neighbor. Then count the paths in “show ip route 10.120.30.0”. With normal costs there are two equal ones. “show ip ospf interface brief” on R2_RECEIVER and R4_REMOTE shows which cost is unusual.",
-    "The multicast path follows the normal route back to the source. If somebody changes an OSPF cost, the multicast path moves with it, and packets that come in on any other port are dropped."
+    "Start with the receiver router. For multicast, R2_RECEIVER asks: which interface would I use to reach the source? Run “show ip rpf 10.120.30.100” on R2_RECEIVER. A line that says “failed, no route exists” means its RPF check finds no usable path toward the source.",
+    "Now find the route that the unicast table uses to reach the source. Run “show ip route 10.120.30.100” on R2_RECEIVER, then run “show ip pim neighbor” there. Is the interface on that route one that has a PIM neighbor?",
+    "Multicast follows the normal unicast route back to the source. If an OSPF cost moves that route onto a link without PIM, the join has nowhere to go. Fix the cost and the PIM setting on that link."
   ],
   "expected_results": [
     "PIM/IGMP state matches the intended multicast flow.",

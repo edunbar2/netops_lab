@@ -1,0 +1,7 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the wrong fields
+AUTOMATION_WS> python3 /root/lab/parse_interfaces.py
+== Take the last two columns
+AUTOMATION_WS> sed -i 's/parts\[3\], parts\[4\]/parts[-2], parts[-1]/' /root/lab/parse_interfaces.py
+== Prove that it's fixed
+AUTOMATION_WS> python3 /root/lab/parse_interfaces.py

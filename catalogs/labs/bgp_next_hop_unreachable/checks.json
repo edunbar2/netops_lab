@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ISP2",
+      "command": "show running-config | include hostname|next-hop-self",
+      "shows": "hostname ISP2",
+      "lacks": "next-hop-self"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The first ISP reaches the second ISP over the shared link",
+      "device": "ISP1",
+      "command": "ping 198.51.100.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The first ISP has a BGP route to the branch 1 network",
+      "device": "ISP1",
+      "command": "show ip route bgp",
+      "shows": "^B +10\\.31\\.31\\.0/24 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "ISP2",
+      "commands": [
+        "configure terminal",
+        "router bgp 65000",
+        "neighbor 198.51.100.1 next-hop-self",
+        "end"
+      ]
+    }
+  ]
+}

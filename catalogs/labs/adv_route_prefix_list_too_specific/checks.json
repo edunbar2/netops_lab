@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R4_BRANCH",
+      "command": "show running-config | include BRANCH_CONNECTED",
+      "shows": "BRANCH_CONNECTED seq 5 permit 10\\.140\\.200\\.1/32"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The core router reaches the branch router",
+      "device": "R1_CORE",
+      "command": "ping 10.140.4.4",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core router learns the branch's 10.140.200.0/24 network",
+      "device": "R1_CORE",
+      "command": "show ip route ospf",
+      "shows": "^O E2 +10\\.140\\.200\\.0(?:/24)? "
+    }
+  ],
+  "solution": [
+    {
+      "device": "R4_BRANCH",
+      "commands": [
+        "configure terminal",
+        "no ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.1/32",
+        "ip prefix-list BRANCH_CONNECTED seq 5 permit 10.140.200.0/24",
+        "ip prefix-list BRANCH_CONNECTED seq 10 permit 10.140.201.0/24",
+        "ip prefix-list BRANCH_CONNECTED seq 15 permit 10.140.202.0/24",
+        "end"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "CORE2",
+      "command": "show running-config | section aaa",
+      "shows": "login default group tacacs\\+(?!\\s+local)"
+    }
+  ],
+  "checks": [
+    {
+      "title": "CORE2 has AAA turned on",
+      "device": "CORE2",
+      "command": "show running-config | section aaa",
+      "shows": "aaa new-model",
+      "passes_at_start": true
+    },
+    {
+      "title": "CORE2 login method falls back to local accounts",
+      "device": "CORE2",
+      "command": "show running-config | section aaa",
+      "shows": "login default group tacacs\\+\\s+local"
+    }
+  ],
+  "solution": [
+    {
+      "device": "CORE2",
+      "commands": [
+        "configure terminal",
+        "no aaa authentication login default group tacacs+",
+        "aaa authentication login default group tacacs+ local",
+        "end"
+      ]
+    }
+  ]
+}

@@ -11,12 +11,12 @@
   "difficulty": "hard",
   "lab_type": "troubleshooting",
   "estimated_minutes": 25,
-  "symptom": "EDGE1 loses OSPF adjacency even though the interface and IP addressing are correct.",
+  "symptom": "EDGE1 loses its OSPF neighbor with CORE1, even though the interface, the addressing and the control-plane access list are correct.",
   "faults": [
     {
       "device": "EDGE1",
-      "fault": "The control-plane ACL denies OSPF before the CoPP class can permit it.",
-      "fix": "Permit OSPF in the control-plane ACL and verify the control-plane service policy."
+      "fault": "The CoPP policy for routing traffic drops everything in its class: the policer uses drop when a packet conforms and when it exceeds.",
+      "fix": "Set the conform action to transmit so OSPF passes the policer."
     }
   ],
   "verification": [
@@ -36,9 +36,9 @@
     "Security"
   ],
   "hints": [
-    "EDGE1 has a policy that protects its processor, and OSPF messages have to pass through it. Check what happens to them there.",
-    "On EDGE1, run “show policy-map control-plane” and look at the counters of each class. Then run “show access-lists CONTROL-PLANE-OSPF” to see which traffic belongs to the class for routing.",
-    "In a policy like this, an access list sorts traffic and doesn’t block it. “Permit” means that a packet belongs to the class, and “deny” means that it doesn’t and is handled by the next class."
+    "EDGE1 has a policy that protects its processor, and OSPF messages go through it. Check what happens to them there.",
+    "On EDGE1, run “show access-lists CONTROL-PLANE-OSPF” first: it shows that OSPF belongs to the class. Then run “show policy-map control-plane” and read the action for the routing class.",
+    "A policer has two actions: one for traffic within its rate (conform) and one for traffic above it (exceed). Drop in both means no OSPF packet is ever forwarded. Change the conform action so it transmits."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",

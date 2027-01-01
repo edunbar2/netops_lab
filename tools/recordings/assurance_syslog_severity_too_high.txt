@@ -1,0 +1,9 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the trap level
+BR1> show logging
+== Lower the trap level to warnings
+BR1> configure terminal
+BR1> logging trap warnings
+BR1> end
+== Prove that it's fixed
+BR1> show logging

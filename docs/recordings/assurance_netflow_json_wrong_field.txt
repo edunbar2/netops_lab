@@ -1,0 +1,38 @@
+assurance_netflow_json_wrong_field
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_assurance_netflow_json_wrong_field_fcc1a8c8
+Devices: EDGE1 is iol3, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See the NetFlow summary
+======================================================================
+
+----- AUTO_WS console -----
+/ # cat /root/lab/telemetry/netflow_summary.json
+{
+  "flows": [
+    {"src": "10.160.20.100", "dst": "198.51.100.100", "dport": 443, "octets": 504000},
+    {"src": "10.160.20.101", "dst": "198.51.100.100", "dport": 443, "octets": 487000}
+  ]
+}
+
+======================================================================
+Use the field name the workflow expects
+======================================================================
+
+----- AUTO_WS console -----
+/ # sed -i 's/"octets"/"bytes"/g' /root/lab/telemetry/netflow_summary.json
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # cat /root/lab/telemetry/netflow_summary.json
+{
+  "flows": [
+    {"src": "10.160.20.100", "dst": "198.51.100.100", "dport": 443, "bytes": 504000},
+    {"src": "10.160.20.101", "dst": "198.51.100.100", "dport": 443, "bytes": 487000}
+  ]
+}

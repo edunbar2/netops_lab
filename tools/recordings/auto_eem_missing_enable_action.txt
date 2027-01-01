@@ -2,6 +2,15 @@
 AUTOMATION_WS> ping -c 2 10.90.100.1
 == Find where the fault is
 AUTO_R1> show event manager policy registered
+AUTO_R1> debug event manager action cli
+AUTO_R1> configure terminal
+AUTO_R1> interface Loopback0
+AUTO_R1> shutdown
+wait 5
+AUTO_R1> no shutdown
+AUTO_R1> end
+wait 20
+AUTO_R1> show logging
 == Make the fix
 AUTO_R1> configure terminal
 AUTO_R1> event manager applet IF_DOWN_DIAG
@@ -13,3 +22,13 @@ wait 60
 == Prove that it's fixed
 AUTOMATION_WS> ping -c 2 10.90.100.1
 AUTO_R1> show event manager policy registered
+AUTO_R1> configure terminal
+AUTO_R1> interface Loopback0
+AUTO_R1> shutdown
+wait 5
+AUTO_R1> no shutdown
+AUTO_R1> end
+wait 20
+AUTO_R1> show logging
+AUTO_R1> show event manager history events
+AUTO_R1> undebug all

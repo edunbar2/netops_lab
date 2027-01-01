@@ -38,6 +38,9 @@ SECONDS_TO_FINISH = 180  # For the device to work through its config, after ever
 # after 15 seconds, and the wait of 15 seconds called those healthy switches unreadable. Wait as
 # long for a read as a push waits for a device to work through its config.
 READBACK_SECONDS = SECONDS_TO_FINISH
+# On a busy server a read can come back cut short while the device is fine, so ask again.
+READBACK_ATTEMPTS = 3
+READBACK_PAUSE_SECONDS = 5
 
 SETUP_DIALOGS = (
     ("would you like to enter the initial configuration dialog", "no"),
@@ -342,16 +345,21 @@ async def read_ios_running_config(
         prompt = re.compile(r"(?:[\r\n]" + re.escape(name[1]) + r"#[ \t]*)+[\r\n \t]*\Z")
         await type_line(writer, "terminal length 0", 0)
         await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt)
-        await type_line(writer, RUNNING_CONFIG, 0)
-        output = await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt, visible=without_banners)
         # A log line can arrive between `end` and the prompt that follows it.
         prompt_line = re.compile(
             r"^[ \t]*" + re.escape(name[1]) + r"(?:\([^)]*\))?#[ \t]*$", re.MULTILINE
         )
-        running = prompt.sub("", prompt_line.sub("", without_log_messages(output)))
-        if not is_complete(running):
-            raise TelnetPushError("show running-config returned an incomplete configuration")
-        return running
+        for attempt in range(READBACK_ATTEMPTS):
+            if attempt:
+                # Whatever is left of the last answer must not pass for the start of the next one.
+                await asyncio.sleep(READBACK_PAUSE_SECONDS)
+                await read_some(reader, 3.0)
+            await type_line(writer, RUNNING_CONFIG, 0)
+            output = await read_until_prompt(reader, READBACK_SECONDS, prompt=prompt, visible=without_banners)
+            running = prompt.sub("", prompt_line.sub("", without_log_messages(output)))
+            if is_complete(running):
+                return running
+        raise TelnetPushError("show running-config returned an incomplete configuration")
     finally:
         writer.close()
 
@@ -434,11 +442,11 @@ def push_cisco_configs(
         from netops_labs.consoles.ios_checkpoint import without_banners
 
         try:
-            # The read may wait for the prompt (the pusher's console timeout), then for each of
-            # terminal length 0 and show running-config to be answered (READBACK_SECONDS).
+            # The read may wait for the prompt (the pusher's console timeout), then for terminal
+            # length 0 and each try of show running-config to be answered (READBACK_SECONDS).
             running = run_on_console(
                 read_ios_running_config(host, port, device, timeout),
-                timeout + 2 * READBACK_SECONDS + 60,
+                timeout + (1 + READBACK_ATTEMPTS) * READBACK_SECONDS + 60,
             )
         except (TelnetPushError, OSError) as exc:
             # Do not include raw running config or connection addresses in the problem report.

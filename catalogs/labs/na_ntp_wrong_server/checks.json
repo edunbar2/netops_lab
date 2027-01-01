@@ -1,0 +1,49 @@
+{
+  "settle_seconds": 1020,
+  "fault": [
+    {
+      "device": "R1",
+      "command": "show running-config | include ntp server",
+      "shows": "ntp server 10\\.70\\.100\\.250"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R1 reaches the time server",
+      "device": "R1",
+      "command": "ping 10.70.100.60",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The time server offers its clock to the lab",
+      "device": "NTP_SERVER",
+      "command": "show ntp status",
+      "shows": "Clock is synchronized, stratum 3",
+      "passes_at_start": true
+    },
+    {
+      "title": "R1 gets its time from 10.70.100.60",
+      "device": "R1",
+      "command": "show ntp associations",
+      "shows": "^\\s*\\*~?10\\.70\\.100\\.60\\s"
+    },
+    {
+      "title": "R1's clock is synchronised",
+      "device": "R1",
+      "command": "show ntp status",
+      "shows": "Clock is synchronized, stratum \\d+, reference is 10\\.70\\.100\\.60"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "no ntp server 10.70.100.250",
+        "ntp server 10.70.100.60 source Ethernet0/2",
+        "end"
+      ]
+    }
+  ]
+}

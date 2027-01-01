@@ -1,0 +1,17 @@
+== See that the network works for now
+USER_PC> ping -c 4 10.130.10.1
+== Look at what the port to USER_PC does when a device breaks its rule
+ACCESS1> show interfaces status
+ACCESS1> show port-security
+ACCESS1> show port-security interface Gi0/2
+ACCESS1> show running-config interface Gi0/2
+# The rule is there, but nothing says what the port does when a device breaks it. Left like this, the port shuts down.
+== Drop the extra device instead of shutting the port down
+ACCESS1> configure terminal
+ACCESS1> interface Gi0/2
+ACCESS1> switchport port-security violation restrict
+ACCESS1> end
+== Prove that it's fixed
+ACCESS1> show port-security interface Gi0/2
+ACCESS1> show port-security
+USER_PC> ping -c 4 10.130.10.1

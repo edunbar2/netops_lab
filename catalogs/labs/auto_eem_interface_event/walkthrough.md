@@ -68,7 +68,7 @@ Right after `no shutdown`, the OSPF neighbor drops. Wait about 20 seconds after 
 *Dec 31 17:56:11.428: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
 ```
 
-At the end of `show logging` (leaving out earlier startup and spanning-tree messages), those same three lines appear—with no `ENCOR LAB: monitored uplink changed state` message. Because `shutdown` and `no shutdown` ran back-to-back, no `Interface GigabitEthernet0/0, changed state to administratively down` line was logged either.
+At the end of `show logging` (leaving out earlier startup and spanning-tree messages), those same three lines appear, with no `ENCOR LAB: monitored uplink changed state` message. The `Interface GigabitEthernet0/0, changed state to administratively down` line is logged, but the applet watches `GigabitEthernet1/3`, so it never fires.
 
 ### Why this matters
 
@@ -126,24 +126,22 @@ From `show event manager policy registered`:
 
 ```text
 No.  Class     Type    Event Type          Trap  Time Registered           Name
-1    applet    user    syslog              Off   Thu Dec 31 17:57:31 2026  WATCH_WRONG_LINK
+1    applet    user    syslog              Off   Fri Jan 1 02:01:17 2027   WATCH_WRONG_LINK
  pattern {Interface GigabitEthernet0/0, changed state to administratively down}
- maxrun 20.000
  action 1.0 syslog msg "ENCOR LAB: monitored uplink changed state"
 ```
 
-The applet is now registered with `Interface GigabitEthernet0/0, changed state to administratively down`, and `Time Registered` updated to `Thu Dec 31 17:57:31 2026`.
+The applet is now registered with `Interface GigabitEthernet0/0, changed state to administratively down`. `Time Registered` shows when the change was made.
 
-After bouncing `GigabitEthernet0/0` and waiting about 20 seconds, the end of `show logging` (leaving out earlier startup messages and unrelated Plug and Play notices) shows:
+After bouncing `GigabitEthernet0/0` and waiting about 20 seconds, the end of `show logging` (leaving out earlier startup messages) shows the applet's own message after the link goes down:
 
 ```text
-*Dec 31 17:57:31.394: %SYS-5-CONFIG_I: Configured from console by console
-*Dec 31 17:57:36.491: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
-*Dec 31 17:57:38.733: %SYS-5-CONFIG_I: Configured from console by console
-*Dec 31 17:57:43.600: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+*Jan  1 02:01:23.802: %LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to administratively down
+*Jan  1 02:01:23.936: %HA_EM-6-LOG: WATCH_WRONG_LINK: ENCOR LAB: monitored uplink changed state
+*Jan  1 02:01:24.802: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to down
 ```
 
-Because `shutdown` and `no shutdown` ran immediately back-to-back, `DIST1` did not log `Interface GigabitEthernet0/0, changed state to administratively down`, so `ENCOR LAB: monitored uplink changed state` did not appear in `show logging` either. The registered policy output above is what confirms the applet now monitors `GigabitEthernet0/0`.
+The 5-second wait between `shutdown` and `no shutdown` gives `DIST1` time to log `Interface GigabitEthernet0/0, changed state to administratively down`, and the applet then logs `ENCOR LAB: monitored uplink changed state`. With the two commands back to back, the change is not logged and the applet never fires. The registered policy output above confirms the applet now monitors `GigabitEthernet0/0`.
 
 ### Why this matters
 

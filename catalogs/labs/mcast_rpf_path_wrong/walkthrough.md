@@ -139,6 +139,18 @@ Address                                                            Prio/Mode
 10.120.24.2                             Ethernet0/2              00:01:02/00:01:41 v2    1 / DR S P G
 ```
 
+Then `show ip rpf 10.120.30.100` shows that traffic from the source now arrives on `Ethernet0/2`, from `R4_REMOTE` (`10.120.24.2`):
+
+```text
+RPF information for ? (10.120.30.100)
+  RPF interface: Ethernet0/2
+  RPF neighbor: ? (10.120.24.2)
+  RPF route/mask: 10.120.30.0/24
+  RPF type: unicast (ospf 10)
+  Doing distance-preferred lookups across tables
+  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
+```
+
 `R2_RECEIVER` now has PIM neighbors on both `Ethernet0/0` (`10.120.12.1`, `R1_RP`) and `Ethernet0/2` (`10.120.24.2`, `R4_REMOTE`). Your timers will differ.
 
 ### Why this matters

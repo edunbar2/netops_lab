@@ -140,6 +140,7 @@ Now check the cost of Gi0/1.
 On DIST1:
 
 ```
+<!-- shows ^Gi0/1 .* 1 +B?DR -->
 show ip ospf interface brief
 ```
 

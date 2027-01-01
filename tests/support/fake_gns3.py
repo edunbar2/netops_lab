@@ -84,8 +84,8 @@ class _ApiHandler(BaseHTTPRequestHandler):
     def _handle(self) -> None:
         length = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(length)
-        # An uploaded image is sent as it is.
-        body = raw if "/qemu/images/" in self.path else json.loads(raw or b"null")
+        # An uploaded image or node file is sent as it is.
+        body = raw if "/qemu/images/" in self.path or "/files/" in self.path else json.loads(raw or b"null")
         try:
             self._reply(self.server.gns3.respond(self.command, self.path, body))
         except NotFound:

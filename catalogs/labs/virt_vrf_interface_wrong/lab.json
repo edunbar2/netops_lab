@@ -88,5 +88,9 @@
   ],
   "learner": {
     "title": "“Users can get to the servers they shouldn’t”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

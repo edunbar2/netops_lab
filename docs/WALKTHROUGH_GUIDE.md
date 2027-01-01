@@ -172,6 +172,13 @@ row says what that lab is to explain.
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
 | `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
+| `arch_wan_path_selection_suboptimal` | comparing `show ip ospf interface brief` across primary and backup routers with `traceroute` (no new commands; `no ip ospf cost` without the number) |
+| `bgp_bestpath_local_pref_wrong` | `show ip bgp <prefix>` (path details, `localpref`, `internal` vs `external`, `best`); `distance 200` (iBGP) vs `20` (eBGP) in `show ip route <network>`; `show running-config \| section route-map`; `no neighbor ... route-map ... in` and `no route-map ... permit 10` |
+| `mcast_rp_loopback_not_pim_enabled` | enabling `ip pim sparse-mode` on a loopback RP interface (and seeing `%PIM-5-DRCHG` on `Loopback0`; no new commands) |
+| `adv_route_prefix_list_too_specific` | `show route-map <name>` (match/set clauses and `Policy routing matches` showing `0` during redistribution); `show ip prefix-list <name>` (entry count, `seq`, exact mask matching); `no ip prefix-list ... seq` and `ip prefix-list ... seq`; `O E2` in `show ip route ospf` |
+| `svc_dhcp_relay_missing` | `;` to chain shell commands in sequence; `ip -4 addr show`; `ip helper-address <server-ip>` for DHCP relay |
+| `sec_asav_security_level_wrong` | `nc -vv` (`Operation timed out` vs `Connection refused`); `packet-tracer` with `tcp` ports and `Implicit Rule` drops; `show nameif`; ASAv `show access-list` (singular, `any4`, `hitcnt`, name hash); `security-level <num>` |
+| `sec_asav_acl_blocks_icmp` | `show running-config access-group`; replacing an ASAv ACL rule with `access-list ... extended permit` and `no access-list ... extended deny` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

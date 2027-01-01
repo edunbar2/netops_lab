@@ -100,6 +100,7 @@
     "title": "“R2 and R4 have addresses, but never become neighbors”"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-31"
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/351"
   }
 }

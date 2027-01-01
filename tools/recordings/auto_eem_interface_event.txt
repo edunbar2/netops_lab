@@ -4,6 +4,7 @@ DIST1> show event manager policy registered
 DIST1> configure terminal
 DIST1> interface GigabitEthernet0/0
 DIST1> shutdown
+wait 5
 DIST1> no shutdown
 DIST1> end
 wait 20
@@ -19,6 +20,7 @@ DIST1> show event manager policy registered
 DIST1> configure terminal
 DIST1> interface GigabitEthernet0/0
 DIST1> shutdown
+wait 5
 DIST1> no shutdown
 DIST1> end
 wait 20

@@ -96,10 +96,10 @@ show running-config | include username
 ### What you should see
 
 ```text
-*Dec 29 01:28:04.626: %SYS-5-CONFIG_I: Configured from console by consoleusername admin privilege 15 secret 9 $9$98Ktys4/EeecRU$g/1FH0.w36x51h4zvOJ9BYh9wIKajivzWS8kXXKnDEI
+username admin privilege 15 secret 9 $9$98Ktys4/EeecRU$g/1FH0.w36x51h4zvOJ9BYh9wIKajivzWS8kXXKnDEI
 ```
 
-Here, the `%SYS-5-CONFIG_I` log message printed right in front of the `username` line. The setting itself is `username admin privilege 15 secret 9 ...`, showing the password stored as a hash (the hash differs each time).
+The setting is `username admin privilege 15 secret 9 ...`, showing the password stored as a hash (the hash differs each time).
 
 ### Why this matters
 

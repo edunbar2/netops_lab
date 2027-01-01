@@ -93,5 +93,8 @@
   ],
   "learner": {
     "title": "Will the access layer survive an uplink failure?"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31"
   }
 }

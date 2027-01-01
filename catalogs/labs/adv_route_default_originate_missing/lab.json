@@ -101,5 +101,9 @@
   ],
   "learner": {
     "title": "“We can’t reach anything outside our sites”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/351"
   }
 }

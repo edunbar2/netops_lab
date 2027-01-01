@@ -92,5 +92,9 @@
   ],
   "learner": {
     "title": "“Traffic rules exist, but the WAN path ignores them”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/369"
   }
 }

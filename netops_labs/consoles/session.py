@@ -108,13 +108,17 @@ def _ios_split_echo(lines: List[str], command: str) -> bool:
 def _asa_redrawn_echo(line: str, command: str) -> bool:
     """Recognize the echo of a long line on an ASAv, which redraws it with backspaces.
 
-    Its last redraw is the start of the command, cut off with a "$" at the right-hand end.
+    Its last redraw is the start of the command, cut off with a "$" at the right-hand end. What is
+    left of a longer, earlier redraw can still show after the "$".
     """
     line = line.rstrip()
-    if not line.endswith("$") or len(command) < 20:
+    if "$" not in line or len(command) < 20:
         return False
-    start = line.rfind(command[:20], 0, -1)
-    return start >= 0 and command.startswith(line[start:-1])
+    start = line.rfind(command[:20])
+    end = line.find("$", start)
+    if start < 0 or end < 0:
+        return False
+    return command.startswith(line[start:end]) and line[end + 1:] in command
 
 
 def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> str:

@@ -313,6 +313,13 @@ The clock is shown.
             self.assertEqual(asyncio.run(console.enter("DMZ-FW", command)), f"DMZ-FW(config)#{command}")
         self.assertFalse(console_session._asa_redrawn_echo("show run | include foo$", command))
 
+    def test_asa_redraw_with_leftovers_after_the_dollar_is_the_same_echo(self):
+        # As recorded on the server: the end of a longer redraw stays after the "$".
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.150.30.10 eq 443"
+        line = f"ASAV1(config)#{command[:-7]}$nded permit tcp any host 10"
+        self.assertTrue(console_session._asa_redrawn_echo(line, command))
+        self.assertFalse(console_session._asa_redrawn_echo(f"{command[:-7]}$ and something else", command))
+
     def test_ios_accepts_a_prompt_that_log_messages_keep_following(self):
         command = "show running-config | include username"
         message = "*Dec 31 22:10:31.566: %LINK-3-UPDOWN: Interface GigabitEthernet3/1, changed state to down"

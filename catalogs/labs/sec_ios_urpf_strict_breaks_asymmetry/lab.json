@@ -89,5 +89,9 @@
   ],
   "learner": {
     "title": "“Nothing I send from my PC gets a reply”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

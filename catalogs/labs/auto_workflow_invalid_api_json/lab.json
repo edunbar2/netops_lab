@@ -87,5 +87,9 @@
   ],
   "learner": {
     "title": "Why can’t our tools load the saved device list?"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

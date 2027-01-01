@@ -1,0 +1,138 @@
+svc_port_security_maximum_too_low
+Recorded 2026-12-31 from commit 70f1c74
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_lab307_svc_port_security_maximum_too_low_38310101
+Devices: DIST1 is iol3, DIST2 is iol3, ACCESS1 is iosvl2, USER_PC is alpine, DHCP_SERVER is iol3, PHONE is iol3
+
+======================================================================
+See what the phone can reach
+======================================================================
+
+----- PHONE console -----
+PHONE#ping 10.130.10.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.130.10.1, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 9/10/15 ms
+PHONE#ping 10.130.20.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 10 seconds]
+
+======================================================================
+Look at the port to PHONE
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show interfaces status
+
+Port      Name               Status       Vlan       Duplex  Speed Type 
+Gi0/0     trusted uplink to  connected    trunk      a-full   auto RJ45
+Gi0/1     trusted uplink to  connected    trunk      a-full   auto RJ45
+Gi0/2     USER_PC            connected    10         a-full   auto RJ45
+Gi0/3     DHCP_SERVER        connected    99         a-full   auto RJ45
+Gi1/0     PHONE              connected    trunk      a-full   auto RJ45
+Gi1/1                        notconnect   1          a-full   auto RJ45
+Gi1/2                        notconnect   1          a-full   auto RJ45
+Gi1/3                        notconnect   1          a-full   auto RJ45
+Gi2/0                        notconnect   1          a-full   auto RJ45
+Gi2/1                        notconnect   1          a-full   auto RJ45
+Gi2/2                        notconnect   1          a-full   auto RJ45
+Gi2/3                        notconnect   1          a-full   auto RJ45
+Gi3/0                        notconnect   1          a-full   auto RJ45
+Gi3/1                        notconnect   1          a-full   auto RJ45
+Gi3/2                        notconnect   1          a-full   auto RJ45
+Gi3/3                        notconnect   1          a-full   auto RJ45
+ACCESS1#show port-security
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+                (Count)       (Count)          (Count)
+---------------------------------------------------------------------------
+      Gi0/2              2            1                  0         Restrict
+      Gi1/0              1            1                  0         Shutdown
+---------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096
+ACCESS1#show port-security interface Gi1/0
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 0
+Last Source Address:Vlan   : aabb.cc00.0c00:10
+Security Violation Count   : 0
+ACCESS1#show running-config interface Gi1/0
+Building configuration...
+
+Current configuration : 297 bytes
+!
+interface GigabitEthernet1/0
+ description PHONE
+ switchport trunk allowed vlan 10,20
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 10
+ switchport mode trunk
+ switchport port-security
+ negotiation auto
+ spanning-tree portfast edge trunk
+ spanning-tree bpduguard enable
+end
+
+======================================================================
+Give the port room for both VLANs of the phone
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACCESS1(config)#interface Gi1/0
+ACCESS1(config-if)#no switchport port-security maximum
+ACCESS1(config-if)#switchport port-security maximum 3
+ACCESS1(config-if)#end
+
+[waited 10 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- PHONE console -----
+PHONE#ping 10.130.20.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 13/19/25 ms
+
+----- ACCESS1 console -----
+[appeared by itself]
+*Dec 31 07:40:57.582: %SYS-5-CONFIG_I: Configured from console by console
+ACCESS1#
+[end of what appeared by itself]
+ACCESS1#show port-security interface Gi1/0
+Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 3
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 0
+Last Source Address:Vlan   : aabb.cc00.0c00:10
+Security Violation Count   : 0
+ACCESS1#show port-security
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+                (Count)       (Count)          (Count)
+---------------------------------------------------------------------------
+      Gi0/2              2            1                  0         Restrict
+      Gi1/0              3            1                  0         Shutdown
+---------------------------------------------------------------------------
+Total Addresses in System (excluding one mac per port)     : 0
+Max Addresses limit in System (excluding one mac per port) : 4096

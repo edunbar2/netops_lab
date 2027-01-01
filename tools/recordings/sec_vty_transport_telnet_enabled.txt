@@ -1,0 +1,18 @@
+== See which management protocols EDGE1 answers
+MGMT_PC> nc -vz -w 3 10.80.99.1 22
+MGMT_PC> nc -vz -w 3 10.80.99.1 23
+# Port 22 answers, and so does port 23: the router offers both SSH and Telnet.
+== Look at what the VTY lines let in
+EDGE1> show running-config | section line vty
+EDGE1> show ip ssh
+# "transport input telnet ssh" lists every protocol allowed to log in. SSH version 2 is ready, so Telnet can go.
+== Take Telnet away from the VTY lines
+EDGE1> configure terminal
+EDGE1> line vty 0 4
+EDGE1> transport input ssh
+EDGE1> end
+== Prove that only SSH is left
+MGMT_PC> nc -vz -w 3 10.80.99.1 23
+MGMT_PC> nc -vz -w 3 10.80.99.1 22
+EDGE1> show running-config | section line vty
+EDGE1> show ip ssh

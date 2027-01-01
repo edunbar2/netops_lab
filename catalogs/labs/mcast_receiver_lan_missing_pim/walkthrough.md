@@ -16,7 +16,7 @@ show running-config interface Ethernet0/1
 
 - `show ip igmp groups` lists the multicast groups the router has joined or heard IGMP reports for. `Last Reporter` is the IP address that last reported the group, and `Expires` counts down until the entry times out (or says `never` here while PIM is off on `Ethernet0/1`).
 - `224.0.1.40` is Cisco’s Auto-RP discovery group, which IOS joins automatically on PIM interfaces. It is normal and unrelated to `239.1.1.1`.
-- In `show ip mroute 239.1.1.1` (explained in “The training video never starts playing in the back office”), the `P` flag stands for `Pruned`—meaning the router has no outgoing interface to forward that group out of.
+- `show ip mroute 239.1.1.1` (explained in “The training video never starts playing in the back office”) shows this router’s multicast route for the group. When there is no entry for the group, IOS prints `Group 239.1.1.1 not found`.
 
 ### What you should see
 
@@ -29,12 +29,10 @@ Group Address    Interface                Uptime    Expires   Last Reporter   Gr
 224.0.1.40       Ethernet0/0              00:01:15  00:02:51  10.120.12.2
 ```
 
-In `show ip mroute 239.1.1.1` (the flag legend is omitted):
+`show ip mroute 239.1.1.1` prints:
 
 ```text
-(*, 239.1.1.1), 00:00:32/00:02:57, RP 10.120.1.1, flags: SJPL
-  Incoming interface: Ethernet0/0, RPF nbr 10.120.12.1
-  Outgoing interface list: Null
+Group 239.1.1.1 not found
 ```
 
 In `show running-config interface Ethernet0/1` (the header lines are omitted):
@@ -47,7 +45,7 @@ interface Ethernet0/1
 end
 ```
 
-`Ethernet0/1` has the join for `239.1.1.1`, yet `show ip mroute 239.1.1.1` shows `flags: SJPL` (`P` for Pruned) and `Outgoing interface list: Null`. Looking at `Ethernet0/1`’s config shows why: `ip pim sparse-mode` is missing. Your timers will differ.
+`Ethernet0/1` has the join for `239.1.1.1`, yet `show ip mroute 239.1.1.1` has no entry for the group. Looking at `Ethernet0/1`’s config shows why: `ip pim sparse-mode` is missing.
 
 ### Why this matters
 
@@ -109,7 +107,7 @@ In `show ip mroute 239.1.1.1` (the flag legend is omitted):
     Ethernet0/1, Forward/Sparse, 00:01:10/00:02:51, flags:
 ```
 
-The flags changed from `SJPL` (Pruned) to `SJCL` (Connected), and `Ethernet0/1` now appears in the outgoing interface list as `Forward/Sparse`.
+The entry that was `not found` before is now built, with `SJCL` (Connected) flags, and `Ethernet0/1` appears in the outgoing interface list as `Forward/Sparse`.
 
 ### Why this matters
 

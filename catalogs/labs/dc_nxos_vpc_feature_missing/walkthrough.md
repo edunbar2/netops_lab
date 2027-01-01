@@ -8,6 +8,7 @@ On NX1:
 
 ```
 show feature | include vpc
+<!-- refused -->
 show vpc brief
 ```
 
@@ -44,6 +45,7 @@ Try viewing the vPC section of `NX1`’s running configuration.
 On NX1:
 
 ```
+<!-- refused -->
 show running-config vpc
 ```
 

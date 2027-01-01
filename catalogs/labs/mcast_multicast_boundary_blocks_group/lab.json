@@ -39,7 +39,7 @@
   ],
   "hints": [
     "Neighbors and rendezvous point look fine, so something stops this one group. Find out where the group is still known, and where it isn’t.",
-    "Run “show ip mroute 239.1.1.1” on R1_RP and look at the outgoing interfaces. Then run “show ip multicast interface” there, and look for a boundary on the port to R2_RECEIVER.",
+    "Run “show ip mroute 239.1.1.1” on R1_RP and look at the outgoing interfaces. Then check the configuration of the port to R2_RECEIVER on R1_RP, and look for a multicast boundary line.",
     "A multicast boundary is a fence on a port. An access list decides which groups may cross it, and the first line that fits the group counts."
   ],
   "expected_results": [

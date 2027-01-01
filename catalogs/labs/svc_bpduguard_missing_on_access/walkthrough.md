@@ -122,11 +122,11 @@ From `PHONE`:
 PHONE#ping 10.130.20.1
 Type escape sequence to abort.
 Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
-.!!!!
-Success rate is 80 percent (4/5), round-trip min/avg/max = 14/18/27 ms
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = <ms>
 ```
 
-Both devices reach their gateways (`0% packet loss` from `USER_PC`, and `.!!!!`, `4/5`, from `PHONE`, where the first packet is lost while the devices learn each other’s hardware addresses).
+Both devices reach their gateways (`0% packet loss` from `USER_PC`, and `100 percent (5/5)` from `PHONE`).
 
 ### Why this matters
 
@@ -184,7 +184,7 @@ ping -c 4 10.130.10.1
 
 ### What you should see
 
-A `%SYS-5-CONFIG_I: Configured from console by console` line may appear right after `Building configuration...`; ignore it when reading the interface settings.
+A `%SYS-5-CONFIG_I: Configured from console by console` line may appear after the output’s `end`; ignore it when reading the interface settings.
 
 From `show running-config interface Gi0/2`, leaving out the header lines and `!`:
 
@@ -209,7 +209,7 @@ From `show spanning-tree interface Gi0/2 detail`, keeping the key lines:
    The port is in the portfast edge mode
    Link type is point-to-point by default
    Bpdu guard is enabled
-   BPDU: sent 57, received 0
+   BPDU: sent <n>, received 0
 ```
 
 From `USER_PC`:
@@ -226,7 +226,7 @@ PING 10.130.10.1 (10.130.10.1): 56 data bytes
 round-trip min/avg/max = 11.217/13.574/16.899 ms
 ```
 
-- `Gi0/2` now shows `spanning-tree bpduguard enable` and `Bpdu guard is enabled`, with `BPDU: sent 57, received 0`.
+- `Gi0/2` now shows `spanning-tree bpduguard enable` and `Bpdu guard is enabled`, with `BPDU: sent <n>, received 0`.
 - `USER_PC` still reaches `10.130.10.1` with `0% packet loss`.
 
 ### Why this matters

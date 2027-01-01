@@ -35,7 +35,7 @@
   ],
   "hints": [
     "The link between DIST2 and CORE2 is up, and both ends have addresses. So ask whether DIST2 really sends OSPF messages on it.",
-    "On DIST2, run “show ip protocols” and find the list of passive interfaces. Which uplink to the core is on that list, and which isn’t?",
+    "On DIST2, run “show ip ospf interface brief” and compare the Nbrs column of the two core uplinks. Which uplink has no neighbor?",
     "A passive interface sends no OSPF hello messages, so no neighbor can form there. On DIST2, every interface is passive unless the configuration makes an exception for it."
   ],
   "expected_results": [

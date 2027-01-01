@@ -96,6 +96,8 @@ From `show running-config | include snmp-server community`:
 snmp-server community LABRO RO
 ```
 
+A log line may print on the same line as this output. Look for `snmp-server community LABRO RO` anywhere in it.
+
 From `show snmp community`:
 
 ```text

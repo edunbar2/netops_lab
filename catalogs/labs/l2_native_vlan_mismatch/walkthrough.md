@@ -135,8 +135,10 @@ Po12           10,20,100
 
 Port           Vlans in spanning tree forwarding state and not pruned
 Et0/0          10,20,100
-Po12           10,20,100
+Po12           none
 ```
+
+`Po12` shows `none` in that last list, so only `Et0/0` is forwarding.
 
 And the key lines of `show interfaces Ethernet0/0 switchport` (other lines omitted) now show:
 

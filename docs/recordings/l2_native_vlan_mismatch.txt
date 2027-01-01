@@ -1,11 +1,169 @@
 l2_native_vlan_mismatch
-Recorded 2026-12-31 from commit b8f34f7
+Recorded 2027-01-01 from commit 21d26ec
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_l2_native_vlan_mismatch_e43f311e
+project [trial project]
 Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
 
 ======================================================================
 See the problem
+======================================================================
+
+[waited 70 seconds]
+
+----- ACC1 console -----
+ACC1#show logging | include NATIVE|PVID|Inconsistent
+*Jan  1 16:43:43.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1 Ethernet0/3 (1).
+*Jan  1 16:43:44.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1 Ethernet0/3 (1).
+*Jan  1 16:43:45.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1 Ethernet0/3 (1).
+*Jan  1 16:43:46.698: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1 Ethernet0/3 (1).
+*Jan  1 16:43:47.698: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (1).
+*Jan  1 16:43:48.698: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (1).
+*Jan  1 16:43:49.750: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+*Jan  1 16:43:50.750: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+*Jan  1 16:43:51.751: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+*Jan  1 16:44:51.378: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+*Jan  1 16:45:45.890: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+
+----- DIST1 console -----
+DIST1#show logging | include NATIVE|PVID|Inconsistent
+*Jan  1 16:43:43.695: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (1), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:44.696: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (1), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:45.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (1), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:46.698: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (1), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:47.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (1), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:48.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (1), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:49.749: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (100), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:50.697: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (100), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:43:51.698: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (100), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:44:46.071: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (100), with ACC1.lab.local Ethernet0/0 (999).
+*Jan  1 16:45:39.269: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/3 (100), with ACC1.lab.local Ethernet0/0 (999).
+
+----- ACC1 console -----
+ACC1#show cdp neighbors Ethernet0/0 detail
+-------------------------
+Device ID: DIST1.lab.local
+Entry address(es): 
+  IP address: 10.10.10.2
+Platform: Linux Unix,  Capabilities: Router Switch IGMP 
+Interface: Ethernet0/0,  Port ID (outgoing port): Ethernet0/3
+Holdtime : 139 sec
+
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX_L2-ADVENTERPRISEK9-M), Version 17.16.1a, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2024 by Cisco Systems, Inc.
+Compiled Thu 19-Dec-24 17:53 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0b30
+VTP Management Domain: ''
+Native VLAN: 100 (Mismatch)
+Duplex: full
+Management address(es): 
+  IP address: 10.10.10.2
+
+-------------------------
+Device ID: DIST1
+Entry address(es): 
+Platform: Linux Unix,  Capabilities: Router Switch IGMP 
+Interface: Ethernet0/0,  Port ID (outgoing port): Ethernet0/3
+Holdtime : 20 sec
+
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX_L2-ADVENTERPRISEK9-M), Version 17.16.1a, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2024 by Cisco Systems, Inc.
+Compiled Thu 19-Dec-24 17:53 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0b30
+VTP Management Domain: ''
+Native VLAN: 1 (Mismatch)
+Duplex: full
+
+
+Total cdp entries displayed : 2
+
+----- DIST1 console -----
+DIST1#show cdp neighbors Ethernet0/3 detail
+-------------------------
+Device ID: ACC1.lab.local
+Entry address(es): 
+Platform: Linux Unix,  Capabilities: Router Switch IGMP 
+Interface: Ethernet0/3,  Port ID (outgoing port): Ethernet0/0
+Holdtime : 132 sec
+
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX_L2-ADVENTERPRISEK9-M), Version 17.16.1a, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2024 by Cisco Systems, Inc.
+Compiled Thu 19-Dec-24 17:53 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0d00
+VTP Management Domain: ''
+Native VLAN: 999 (Mismatch)
+Duplex: full
+
+
+Total cdp entries displayed : 1
+
+----- ACC1 console -----
+ACC1#show spanning-tree inconsistentports
+
+Name                 Interface                      Inconsistency
+-------------------- ------------------------------ ------------------
+
+Number of inconsistent ports (segments) in the system : 0
+
+----- DIST1 console -----
+DIST1#show spanning-tree inconsistentports
+
+Name                 Interface                      Inconsistency
+-------------------- ------------------------------ ------------------
+
+Number of inconsistent ports (segments) in the system : 0
+
+----- ACC1 console -----
+ACC1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/0          on               802.1q         trunking      999
+Po12           on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans allowed and active in management domain
+Et0/0          10,20,100
+Po12           10,20,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/0          10,20,100
+Po12           10,20,100
+
+----- DIST1 console -----
+DIST1#show interfaces trunk
+
+Port           Mode             Encapsulation  Status        Native vlan  
+Et0/2          on               802.1q         trunking      100
+Et0/3          on               802.1q         trunking      100
+
+Port           Vlans allowed on trunk
+Et0/2          10,20,100
+Et0/3          10,20,100
+
+Port           Vlans allowed and active in management domain
+Et0/2          10,20,100
+Et0/3          10,20,100
+
+Port           Vlans in spanning tree forwarding state and not pruned
+Et0/2          10,20,100
+Et0/3          10,20
+
+======================================================================
+Find the native VLAN on both ends
 ======================================================================
 
 ----- ACC1 console -----
@@ -37,10 +195,6 @@ Capture VLANs Allowed: ALL
 
 Protected: false
 Appliance trust: none
-
-======================================================================
-Find the native VLAN on the other end
-======================================================================
 
 ----- DIST1 console -----
 DIST1#show interfaces Ethernet0/3 switchport
@@ -82,18 +236,34 @@ Enter configuration commands, one per line.  End with CNTL/Z.
 ACC1(config)#interface Ethernet0/0
 ACC1(config-if)#switchport trunk native vlan 100
 ACC1(config-if)#end
+ACC1#clear logging
+Error: Failed to set Clear Logging Chasfs Property
+Clear logging buffer [confirm]
+[appeared by itself]
+*Jan  1 16:46:36.084: %SYS-5-CONFIG_I: Configured from console by console
+ACC1#
+[end of what appeared by itself]
+ACC1#
 
-[waited 30 seconds]
+----- DIST1 console -----
+DIST1#clear logging
+Error: Failed to set Clear Logging Chasfs Property
+Clear logging buffer [confirm]
+DIST1#
+
+[waited 70 seconds]
 
 ======================================================================
 Prove that it's fixed
 ======================================================================
 
 ----- ACC1 console -----
-[appeared by itself]
-*Dec 31 06:26:15.433: %SYS-5-CONFIG_I: Configured from console by console
-ACC1#
-[end of what appeared by itself]
+ACC1#show logging | include NATIVE|PVID|Inconsistent
+
+----- DIST1 console -----
+DIST1#show logging | include NATIVE|PVID|Inconsistent
+
+----- ACC1 console -----
 ACC1#show interfaces trunk
 
 Port           Mode             Encapsulation  Status        Native vlan  

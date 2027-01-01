@@ -14,6 +14,9 @@ A line that starts with `==` is a heading in the recording. `DEVICE>` without a 
 `wait 40` waits that many seconds, for the network to catch up with a change. Lines that start with `#`
 are notes. A lab without such a file gets the commands of its walkthrough, in their order.
 
+When `ssh -l <the lab's user> <address>` or `enable` asks for a password on a Cisco device, the lab's own is typed.
+After `reload`, the next lines answer its questions, such as `DEVICE> no` and then `DEVICE>`.
+
 Each recording is written to `recordings/<lab>.txt`, also while it is still going on. Three labs run side
 by side (`--at-once`), and each is removed, also when something goes wrong. Other commands, the learning
 site and runs on other computers can use the server at the same time.
@@ -43,7 +46,7 @@ sys.path.insert(0, str(ROOT))
 from netops_labs.catalog.loader import apply_template_overrides, load_catalog  # noqa: E402
 from netops_labs.cli import apply_settings, resolve_node_actions  # noqa: E402
 from netops_labs.cli import build_parser as build_generator_parser  # noqa: E402
-from netops_labs.consoles.asa import is_asa, management_path  # noqa: E402
+from netops_labs.consoles.asa import is_asa, management_login, management_path  # noqa: E402
 from netops_labs.consoles.cisco import prepare_console, should_push_node  # noqa: E402
 from netops_labs.consoles.commands import NOT_UNDERSTOOD, LabConsoles  # noqa: E402
 from netops_labs.consoles.endpoints import (  # noqa: E402
@@ -53,7 +56,13 @@ from netops_labs.consoles.endpoints import (  # noqa: E402
     log_in_to_linux_console,
     run_shell_line,
 )
-from netops_labs.consoles.session import ConsoleSession  # noqa: E402
+from netops_labs.consoles.session import (  # noqa: E402
+    ANSWERED,
+    ASA_PASSWORD_LINE,
+    IOS_SYSLOG_ANYWHERE,
+    ConsoleSession,
+    password_to_answer,
+)
 from netops_labs.consoles.telnet import (  # noqa: E402
     TelnetPushError,
     read_some,
@@ -61,6 +70,7 @@ from netops_labs.consoles.telnet import (  # noqa: E402
     resolve_console_host,
     run_on_console,
     telnetlib3,
+    type_line,
     write_line,
 )
 from netops_labs.gns3.client import delete_project, request_json  # noqa: E402
@@ -86,6 +96,10 @@ CISCO_READY = re.compile(r"(?:[\r\n][A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#|\[confirm
 # A line that is only a prompt. The console adds one when it takes the end of a line as a second Enter.
 EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^)\r\n]*\))?#\s*")
 COMMAND_LINE = re.compile(r"^(?P<device>[A-Za-z0-9_.-]+)>(?: (?P<command>.*))?$")
+# What a console asks before it goes on, such as "[confirm]" or "Save? [yes/no]:".
+QUESTION = re.compile(r"(?:\[confirm\]|\][?:]) ?$")
+# After `reload` a switch waits at its user prompt, until `enable`.
+USER_PROMPT = re.compile(r"[\r\n][A-Za-z0-9_.-]+> ?$")
 WAIT_LINE = re.compile(r"^wait (?P<seconds>\d+)$")
 
 
@@ -155,8 +169,23 @@ class Device:
         return text
 
 
+def _without_last_messages(shown: str) -> str:
+    """Return what is shown without the log messages at its end, which can hide a password prompt."""
+    lines = shown.split("\n")
+    while lines:
+        message = IOS_SYSLOG_ANYWHERE.search(lines[-1])
+        kept = lines[-1][: message.start()] if message else lines[-1]
+        if kept.strip():
+            return "\n".join(lines[:-1] + [kept])
+        lines.pop()
+    return ""
+
+
 class CiscoDevice(Device):
     system = "ios"
+    login: Dict[str, str] = {}
+    asking = False
+    reloaded = False
 
     async def open(self) -> None:
         await prepare_console(self.reader, self.writer, self.name, self.system)
@@ -168,7 +197,12 @@ class CiscoDevice(Device):
         self.prompt = shown.rstrip("\r\n ").splitlines()[-1].strip()
 
     async def type(self, command: str) -> str:
-        await write_line(self.writer, command, 0.3)
+        secret = password_to_answer(command, self.login) if self.system == "ios" else None
+        # No line feed where a question follows or is open, or the feed answers it before the next line does.
+        hold = secret is not None or command == "reload" or self.asking
+        await (type_line if hold else write_line)(self.writer, command, 0.3)
+        self.asking = False
+        self.reloaded = self.reloaded or command == "reload"
         text = ""
         heard = time.monotonic()
         deadline = heard + SECONDS_FOR_A_COMMAND
@@ -178,11 +212,23 @@ class CiscoDevice(Device):
                 text += chunk
                 heard = time.monotonic()
                 continue
-            if CISCO_READY.search(ANSI_ESCAPE.sub("", text)):
+            shown = ANSI_ESCAPE.sub("", text).replace("\r", "")
+            if secret is not None and ASA_PASSWORD_LINE.search(_without_last_messages(shown)):
+                await type_line(self.writer, secret, 0.3)
+                text += f"\n{ANSWERED}\n"
+                secret = None
+                heard = time.monotonic()
+                continue
+            privileged = CISCO_READY.search(ANSI_ESCAPE.sub("", text))
+            if privileged or (self.reloaded and USER_PROMPT.search(shown)):
+                if privileged and not QUESTION.search(shown):
+                    self.reloaded = command == "reload"
+                self.asking = bool(QUESTION.search(shown))
                 return text
             if self.reader.at_eof():
                 raise TelnetPushError(f"{self.name}: the console closed the connection", text)
-            if time.monotonic() - heard >= QUIET_BEFORE_ENTER:
+            # Enter at a login's password prompt would be a wrong password.
+            if (secret is None or command == "enable") and time.monotonic() - heard >= QUIET_BEFORE_ENTER:
                 await write_line(self.writer, "", 0.0)
                 heard = time.monotonic()
             await asyncio.sleep(0.2)
@@ -288,6 +334,7 @@ class LabSession:
         device = kind(name, reader, writer)
         if isinstance(device, CiscoDevice):
             device.system = node.get("device_os", "ios")
+            device.login = management_login(node)
         else:
             key = resolve_node_template_key(node, self.args.host_type)
             device.username, device.password = choose_linux_login(

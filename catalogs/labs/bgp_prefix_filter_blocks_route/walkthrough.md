@@ -155,7 +155,7 @@ BGP table version is 16, local router ID is 10.255.20.1
  *>   10.255.32.1/32   198.51.100.9                           0 65000 65302 i
 ```
 
-The `BGP table version` moved from `15` to `16`, and `*> 10.32.32.0/24` now appears via `198.51.100.9` with AS path `65000 65302 i`.
+`*> 10.32.32.0/24` now appears via `198.51.100.9` with AS path `65000 65302 i`.
 
 On `ISP1`, a `%SYS-5-CONFIG_I: Configured from console by console` message may appear first; it only notes that the configuration changed. `show ip prefix-list` prints nothing because `DENY_BR2` has been removed.
 

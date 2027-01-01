@@ -7,6 +7,12 @@
       "value": []
     },
     {
+      "device": "EDGE_R",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip ssh version 2\ncrypto key generate rsa modulus 2048"
+    },
+    {
       "device": "ASAV1",
       "action": "set",
       "path": "vars.network_objects",
@@ -29,6 +35,14 @@
       "action": "set",
       "path": "vars.extra_config",
       "value": []
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE_R",
+      "action": "append",
+      "path": "vars.extra_config",
+      "value": "ip ssh version 2\ncrypto key generate rsa modulus 2048"
     }
   ]
 }

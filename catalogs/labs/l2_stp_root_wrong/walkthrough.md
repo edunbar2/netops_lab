@@ -140,7 +140,7 @@ Et0/3               Root FWD 100       128.4    P2p
 
 ### Why this matters
 
-`DIST1` is already configured to be the root bridge, so removing the forced `priority 0` from `ACC1` is enough to let `DIST1` win again.
+`DIST1`’s base priority of `4096` is lower than the default `32768` that `DIST2` uses, so removing the forced `priority 0` from `ACC1` is enough to let `DIST1` win again.
 
 ## Remove the low priority
 

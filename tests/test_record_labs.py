@@ -161,6 +161,22 @@ class RecordLabsTests(unittest.TestCase):
                 self.assertIn(reason, text)
                 self.assertNotIn(SSH_CLOSE_LOG_LINE, text)
 
+    def test_polluted_answer_is_not_retried_when_a_question_opens_during_retry_sleep(self):
+        command = "show clock"
+        console = StandInConsole("R1", "R1#", [["12:00 UTC", SSH_CLOSE_LOG_LINE], ["12:01 UTC"]])
+
+        async def open_question(_):
+            console.asking = True
+
+        with patch.object(record_labs.asyncio, "sleep", AsyncMock(side_effect=open_question)) as sleep:
+            _, recording, text = self.record_one_command("R1", "R1#", command, [], console=console)
+        sleep.assert_awaited_once_with(record_labs.SECONDS_BETWEEN_ATTEMPTS)
+        self.assertEqual(console.typed, [command])
+        self.assertEqual(len(recording.problems), 1)
+        self.assertIn("not retried", recording.problems[0])
+        self.assertIn(f"R1#{command}\n12:00 UTC\n", text)
+        self.assertNotIn(SSH_CLOSE_LOG_LINE, text)
+
     def test_polluted_answer_is_not_retried_after_the_console_changes_mode(self):
         console = StandInConsole("R1", "R1(config-if)#", [])
         with patch.object(console, "type", AsyncMock(return_value=f"exit\r\n{SSH_CLOSE_LOG_LINE}\r\nR1(config)#")) as typed:
@@ -307,6 +323,20 @@ class RecordLabsTests(unittest.TestCase):
         self.assertTrue(console.asking)
         self.assertIn("open question", text)
         self.assertEqual(len(recording.problems), 1)
+
+    def test_wait_until_stops_when_pending_output_changes_the_prompt(self):
+        item = record_labs.Item("wait_until", "ready", "R1", 60, command="show clock")
+        console = record_labs.CiscoDevice("R1", Mock(), Mock())
+        console.prompt = "R1#"
+        console.waiting = AsyncMock(return_value="\r\nR1>\r\n")
+        console.type = AsyncMock(return_value=f"{item.command}\r\nready\r\nR1>")
+
+        _, recording, text, _ = self.wait_until("R1", "R1#", item, [], 0.01, console=console)
+        console.type.assert_not_awaited()
+        self.assertEqual(console.prompt, "R1>")
+        self.assertEqual(len(recording.problems), 1)
+        self.assertIn("console prompt changed", recording.problems[0])
+        self.assertNotIn("[waited", text)
 
     def test_records_a_command_again_when_a_console_log_line_is_glued_to_its_answer(self):
         command = "show running-config | section line vty"

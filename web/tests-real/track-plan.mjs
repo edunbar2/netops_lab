@@ -146,6 +146,27 @@ export function otherAsavProjects(names, ownPrefix, asavLabs) {
 }
 
 /**
+ * The projects on the GNS3 server that belong to one run: those whose name starts its prefix.
+ *
+ * `names` is the server's project list (GET /v2/projects); `prefix` is the start of every name
+ * the run makes, `NetOpsLabs_<instance>_` — with the trailing underscore, so `NetOpsLabs_track_`
+ * does not take `NetOpsLabs_track-rhel9_...`. Everything else is someone else's and is left out:
+ * another instance's labs, `NetOpsLabs_browser_*` (`npm run test:real`), `NetOpsLabsTrial_*` and
+ * any project a person made by hand. An empty prefix matches nothing, so a run that names no
+ * prefix never takes a project for its own.
+ *
+ * @param {string[]} names the server's project names
+ * @param {string} prefix the start of every name this run makes (NetOpsLabs_<instance>_)
+ * @returns {string[]} the names that start with the prefix, in the order given
+ */
+export function ownProjects(names, prefix) {
+  const start = typeof prefix === 'string' ? prefix : '';
+  if (!start) return [];
+  const list = Array.isArray(names) ? names : [];
+  return list.filter((name) => typeof name === 'string' && name.startsWith(start));
+}
+
+/**
  * The `--only` value: `"4,5,6"` or `["4", "5"]` -> the sorted, unique item numbers it names.
  *
  * Throws on anything that is not an item number of a track with `total` items, naming the

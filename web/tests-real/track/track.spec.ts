@@ -10,7 +10,7 @@ import {
   finishLab,
   labCatalogOf,
   linuxGuests,
-  names,
+  ownNames,
   paste,
   pingsLeftRunning,
   screenIdle,
@@ -152,6 +152,19 @@ async function waitForAsav(server: string, ownPrefix: string): Promise<string[]>
 }
 
 const ENV = (name: string) => (process.env[name] ?? '').trim();
+
+/**
+ * The start of every project name this run makes: `NetOpsLabs_<instance>_`, from the instance
+ * the runner gave this spec. Only names that start it count as this run's labs, so another run's
+ * or a person's project on the server meanwhile neither ends nor fails this item.
+ */
+function ownPrefix(): string {
+  const instance = ENV('NETOPS_TRACK_INSTANCE');
+  if (!instance) {
+    throw new Error('NETOPS_TRACK_INSTANCE is not set: the track runner names the instance this run owns.');
+  }
+  return `NetOpsLabs_${instance}_`;
+}
 
 /** The item number this run plays (NETOPS_TRACK_ITEM); 0 or NaN when no item is named. */
 const ITEM = Number(ENV('NETOPS_TRACK_ITEM'));
@@ -370,7 +383,7 @@ async function playWalkthroughLab(
     item.checks,
     `the walkthrough lab ${row.id} has checks to judge the work; a walkthrough lab without them is a later card’s job`
   ).toBe(true);
-  const before = await names(page);
+  const before = await ownNames(page, ownPrefix());
 
   await openItem(page, row);
   await expect(page.getByRole('heading', { name: shownTitle(row.id) })).toBeVisible();
@@ -394,7 +407,7 @@ async function playWalkthroughLab(
   await checkWork(page, 'It all works. You solved it!', 600_000);
 
   // Finish: the notes are saved and the lab comes off the server.
-  await finishLab(page, before);
+  await finishLab(page, before, { prefix: ownPrefix() });
   return started;
 }
 
@@ -470,7 +483,7 @@ async function playChecksLab(
   const checks = checksOf(row.id);
   const groups = checks.solution ?? [];
   expect(groups.length, `the checks.json of ${row.id} lists the commands that solve it`).toBeGreaterThan(0);
-  const before = await names(page);
+  const before = await ownNames(page, ownPrefix());
 
   const started = await startLab(page, row);
   keep(started);
@@ -484,7 +497,7 @@ async function playChecksLab(
 
   // The site's own checks judge the work, and it passes.
   await checkWork(page, 'It all works. You solved it!', 600_000);
-  await finishLab(page, before);
+  await finishLab(page, before, { prefix: ownPrefix() });
   return started;
 }
 
@@ -498,7 +511,7 @@ async function playQuestionsLab(
   row: Row,
   keep: (session: SessionView) => void
 ): Promise<SessionView> {
-  const before = await names(page);
+  const before = await ownNames(page, ownPrefix());
   const started = await startLab(page, row);
   keep(started);
 
@@ -539,7 +552,7 @@ async function playQuestionsLab(
   }
   expect(solved, `the site says every answer of ${row.id} is right`).toBe(true);
 
-  await finishLab(page, before, { where: 'header' });
+  await finishLab(page, before, { where: 'header', prefix: ownPrefix() });
   return started;
 }
 
@@ -554,7 +567,7 @@ async function playNeedsALookLab(
   keep: (session: SessionView) => void,
   record: ItemRecord
 ): Promise<SessionView> {
-  const before = await names(page);
+  const before = await ownNames(page, ownPrefix());
   const started = await startLab(page, row);
   keep(started);
 
@@ -566,7 +579,7 @@ async function playNeedsALookLab(
     `nothing in the catalog judges ${item.id}: a person has to look at the screenshot and say ` +
     `whether the lab worked. The lab was finished and removed from the server, and the site does ` +
     `not count it solved`;
-  await finishLab(page, before, { where: 'header', solved: false });
+  await finishLab(page, before, { where: 'header', solved: false, prefix: ownPrefix() });
   return started;
 }
 
@@ -654,7 +667,7 @@ for (const item of plan) {
       // open means waiting, 20 s at a time for 15 minutes at most; then this one is not started.
       if (item.kind === 'lab' && holdsAsav(item.id)) {
         test.setTimeout(90 * 60_000);
-        const busy = await waitForAsav(ENV('NETOPS_GNS3_SERVER'), `NetOpsLabs_${ENV('NETOPS_TRACK_INSTANCE')}_`);
+        const busy = await waitForAsav(ENV('NETOPS_GNS3_SERVER'), ownPrefix());
         if (busy.length > 0) {
           record.result = NOT_RUN;
           record.message = scrubbed(

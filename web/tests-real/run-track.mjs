@@ -36,7 +36,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { NOT_RUN, TERMINAL_RESULTS, itemsToRun, parseOnly, trackItems } from './track-plan.mjs';
+import { NOT_RUN, TERMINAL_RESULTS, itemsToRun, ownProjects, parseOnly, trackItems } from './track-plan.mjs';
 
 const HERE = import.meta.dirname; // web/tests-real
 const WEB = join(HERE, '..'); // web
@@ -660,7 +660,7 @@ function resultsMarkdown({ final, code, changed, leftovers, cleanupProblem, entr
     ''
   ];
   if (changed.added.length > 0 || changed.gone.length > 0) {
-    lines.push("## The server's project list changed", '');
+    lines.push("## This run's own labs on the server changed", '');
     for (const name of changed.added) lines.push(`- still on the server afterwards: ${name}`);
     for (const name of changed.gone) lines.push(`- gone afterwards: ${name}`);
     lines.push('');
@@ -943,19 +943,21 @@ async function main() {
 
     await stopSite();
 
-    // The final cleanup, and the project list compared with the one noted before the run.
+    // The final cleanup, and this run's own labs compared with the ones noted before the run.
+    // Only names that start this run's prefix are compared: another run's labs, a trial's or a
+    // project a person made meanwhile belong to somebody else and never turn this run into exit 2.
     cleanupProblem = '';
     try {
       leftovers = await removeOwnLabs(server, baseline);
       const after = await projectList(server);
-      const before = new Set(baseline.map((each) => each.name));
-      const now = new Set(after.map((each) => each.name));
+      const before = new Set(ownProjects(baseline.map((each) => each.name), OWN_LABS()));
+      const now = new Set(ownProjects(after.map((each) => each.name), OWN_LABS()));
       changed = {
         added: [...now].filter((name) => !before.has(name)).sort(),
         gone: [...before].filter((name) => !now.has(name)).sort()
       };
       if (changed.added.length > 0 || changed.gone.length > 0) {
-        trouble("The GNS3 server's project list is not what it was before the run:");
+        trouble("This run's own labs on the GNS3 server are not what they were before the run:");
         for (const name of changed.added) trouble(`  still on the server: ${name}`);
         for (const name of changed.gone) trouble(`  gone from the server: ${name}`);
       }

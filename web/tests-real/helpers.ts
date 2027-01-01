@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { ownProjects } from './track-plan.mjs';
 
 /**
  * The helpers the real-server specs share. Nothing here talks to the site on its own: the
@@ -45,6 +46,15 @@ export async function names(page: Page): Promise<string[]> {
 /** The projects on the GNS3 server that this browser run owns, sorted. */
 export async function madeLabs(page: Page): Promise<string[]> {
   return (await names(page)).filter((name) => name.startsWith(LAB_PREFIX));
+}
+
+/**
+ * The projects on the GNS3 server whose name starts `prefix`, sorted — the labs one run owns
+ * (`NetOpsLabs_<instance>_`). Nothing else on the server counts for that run: another run's
+ * labs, a person's project made meanwhile and a trial run's are all left out.
+ */
+export async function ownNames(page: Page, prefix: string): Promise<string[]> {
+  return ownProjects(await names(page), prefix);
 }
 
 /** One lab the site lists, as `GET /api/search` gives it. */
@@ -556,11 +566,18 @@ export type FinishOptions = {
    * ticked (the default). False requires it to be unticked and leaves it so.
    */
   solved?: boolean;
+  /**
+   * The start of every project name this run makes (`NetOpsLabs_<instance>_`). Given, only the
+   * names that start with it are compared with `before`, so another run's labs or a project a
+   * person made during the lab do not count. Not given, the whole project list is compared, as
+   * `npm run test:real` expects.
+   */
+  prefix?: string;
 };
 
 /** Finish the solved lab and confirm it is off the server again. */
 export async function finishLab(page: Page, before: string[], options: FinishOptions = {}) {
-  const { where = 'panel', solved = true } = options;
+  const { where = 'panel', solved = true, prefix } = options;
   const button = where === 'panel'
     ? page.getByRole('region', { name: 'Your work' }).getByRole('button', { name: 'Finish lab' })
     : page.getByRole('button', { name: 'Finish lab' }).first();
@@ -570,7 +587,9 @@ export async function finishLab(page: Page, before: string[], options: FinishOpt
   else expect(await ticked.isChecked(), 'nothing judged this lab, so "I solved it" stays unticked').toBe(false);
   await page.getByRole('button', { name: 'Save and remove lab' }).click();
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
-  expect(await names(page)).toEqual(before);
+  // A track run passes its own prefix, so both `before` and what is read here are only the names
+  // that start it. Without a prefix the whole list is compared: `npm run test:real`'s behaviour.
+  expect(prefix === undefined ? await names(page) : await ownNames(page, prefix)).toEqual(before);
 }
 
 /** A check the catalog says fails at the start of the lab, to read out of the before check. */

@@ -24,6 +24,12 @@ export const LAB_MODES: LabMode[];
 export function trackItems(track: unknown): TrackItem[];
 /** The way a lab is played, from the files the lab has. */
 export function labMode(files: LabFiles | null | undefined): LabMode;
+/**
+ * The server's project names that belong to one run: those that start with its prefix
+ * (`NetOpsLabs_<instance>_`, the trailing underscore included). An empty prefix matches nothing.
+ */
+export function ownProjects(names: string[], prefix: string): string[];
+
 /** The `--only` value: `"4,5,6"` or `["4", "5"]` -> the sorted, unique item numbers it names. */
 export function parseOnly(value: string | (string | number)[], total: number): number[];
 /** The items to play now, in track order. */

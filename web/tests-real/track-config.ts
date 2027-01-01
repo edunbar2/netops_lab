@@ -13,8 +13,11 @@ const data = join(import.meta.dirname, '..', 'track-data');
 export default defineConfig({
   testDir: '.',
   testMatch: 'track/*.spec.ts',
-  // A lab on a real server can take minutes to build, and a track plays them one at a time.
-  timeout: 600_000,
+  // A lab on a real server can take minutes to build and then be worked in, and a track plays
+  // them one at a time: a lab item gets 45 minutes in all — the wait for "Open the lab" alone can
+  // be 10 — and the ASAv labs raise that to 90 in track/track.spec.ts. A lesson item finishes in
+  // seconds; the same limit does it no harm.
+  timeout: 2_700_000,
   workers: 1,
   retries: 0,
   forbidOnly: true,

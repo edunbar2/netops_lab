@@ -16,6 +16,7 @@ import {
   asavDevices,
   isAsavLab,
   otherAsavProjects,
+  ownProjects,
   TERMINAL_RESULTS
 } from './track-plan.mjs';
 
@@ -217,3 +218,62 @@ test('otherAsavProjects: another run\'s ASAv lab is a wait; this run\'s own and 
   assert.equal(otherAsavProjects([`${own}senk_asav_inside_outside_nat_1a2b3c4d`], '', ASAV_LABS).length, 1);
   assert.deepEqual(otherAsavProjects([], own, ASAV_LABS), []);
 });
+
+// ---------------------------------------------------------------------------------------
+// Whose projects are whose: a track run compares only the names that start its own prefix
+
+test('ownProjects: only the names that start this run\'s prefix, from the whole server list', () => {
+  const own = 'NetOpsLabs_track-rhel9-oper_';
+  const names = [
+    `${own}rhel9_nmcli_static_ip_dns_1a2b3c4d`, // this run's own lab
+    `${own}senk_asav_inside_outside_nat_5e6f7a8b`, // this run's own ASAv lab
+    'NetOpsLabs_browser_rhel9_nmcli_static_ip_dns_00000000', // npm run test:real's
+    'NetOpsLabsTrial_x_rhel9_nmcli_static_ip_dns', // a trial run's
+    'NetOpsLabs_track-ccna_senk_asav_inside_outside_nat_1234abcd', // another track's
+    'NetOpsLabs_handmade_lab', // a person's, made by hand
+    'MyProject'
+  ].sort();
+  assert.deepEqual(ownProjects(names, own), [
+    `${own}rhel9_nmcli_static_ip_dns_1a2b3c4d`,
+    `${own}senk_asav_inside_outside_nat_5e6f7a8b`
+  ]);
+});
+
+test('ownProjects: a hyphenated instance, a prefix that is only a start of another, and no project at all', () => {
+  // The instance carries a hyphen: NetOpsLabs_track-rhel9_ takes that instance's labs and not
+  // NetOpsLabs_track-rhel93_'s or NetOpsLabs_track_rhel9_'s.
+  const hyphen = 'NetOpsLabs_track-rhel9_';
+  const names = [
+    'NetOpsLabs_track-rhel9_rhel9_chrony_ntp_hardening_and_drift_validation_aaaa0001',
+    'NetOpsLabs_track-rhel93_rhel9_chrony_ntp_hardening_and_drift_validation_aaaa0002',
+    'NetOpsLabs_track_rhel9_rhel9_chrony_ntp_hardening_and_drift_validation_aaaa0003'
+  ];
+  assert.deepEqual(ownProjects(names, hyphen), [names[0]]);
+
+  // The trailing underscore is part of the prefix: `NetOpsLabs_track_` must not take
+  // `NetOpsLabs_track-rhel9_*`, and `NetOpsLabs_rhel9` must not take `NetOpsLabs_rhel9_extra_*`.
+  assert.deepEqual(ownProjects(['NetOpsLabs_track-rhel9_x', 'NetOpsLabs_track_other_x'], 'NetOpsLabs_track_'), [
+    'NetOpsLabs_track_other_x'
+  ]);
+  assert.deepEqual(ownProjects(['NetOpsLabs_rhel9_extra_x'], 'NetOpsLabs_rhel9'), ['NetOpsLabs_rhel9_extra_x']);
+
+  // Nothing on the server, and nothing this run made.
+  assert.deepEqual(ownProjects([], hyphen), []);
+  assert.deepEqual(ownProjects(['NetOpsLabs_browser_x', 'NetOpsLabsTrial_y'], hyphen), []);
+});
+
+test('ownProjects: an empty or missing prefix owns nothing, and a name that is not text is skipped', () => {
+  const names = ['NetOpsLabs_browser_x', 'NetOpsLabs_track-rhel9_y'];
+  // A run that names no prefix never takes a project for its own: no comparison of the whole
+  // list by accident.
+  assert.deepEqual(ownProjects(names, ''), []);
+  assert.deepEqual(ownProjects(names, '   '), []);
+  assert.deepEqual(ownProjects(names, undefined), []);
+  assert.deepEqual(ownProjects(names, null), []);
+  // Rubbish in the list does not make the filter throw.
+  assert.deepEqual(ownProjects([null, 42, { name: 'NetOpsLabs_track-rhel9_z' }, 'NetOpsLabs_track-rhel9_y'], 'NetOpsLabs_track-rhel9_'), [
+    'NetOpsLabs_track-rhel9_y'
+  ]);
+  assert.deepEqual(ownProjects(null, 'NetOpsLabs_track-rhel9_'), []);
+});
+

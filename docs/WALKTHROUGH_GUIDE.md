@@ -258,6 +258,7 @@ row says what that lab is to explain.
 | `assurance_netflow_json_wrong_field` | the `g` (global) flag in `sed -i 's/.../.../g'`; `octets` as another name for bytes and `dport` in a NetFlow JSON summary |
 | `assurance_snmp_community_mismatch_workflow` | no new commands or ideas; replaces `WRONGRO` with `LABRO` using `no snmp-server community WRONGRO RO` and `snmp-server community LABRO RO` without an ACL |
 | `assurance_syslog_correlation_wrong_device` | `python3 <script.py>`; ISO 8601 UTC timestamps (`T`, `Z`); correlating a link-down event with the routing neighbor loss right after it |
+| `assurance_syslog_severity_too_high` | `logging trap notifications` (level `5`), which sends `%OSPF-5-ADJCHG`, `%LINEPROTO-5-UPDOWN` and `%SYS-5-CONFIG_I` as well as more serious messages |
 | `auto_eem_interface_event` | `show event manager policy registered` and its columns (`No.`, `Class`, `Type`, `Event Type`, `Trap`, `Time Registered`, `Name`, `pattern`, `maxrun`, `action`); `event manager applet`, `no event syslog pattern`, and `event syslog pattern "..."` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not

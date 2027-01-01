@@ -74,6 +74,7 @@ switchport trunk encapsulation dot1q
 switchport mode trunk
 switchport trunk allowed vlan 10,20,99
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

@@ -172,6 +172,12 @@ row says what that lab is to explain.
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
 | `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
+| `auto_netconf_yang_disabled` | `nc -zvv -w 3` (`sent 0, rcvd 0`) and `; echo exit=$?`; enabling NETCONF with `netconf-yang` and waiting about 60 seconds for TCP port `830` |
+| `auto_workflow_restconf_http_disabled` | `no ip http secure-server` and enabling the HTTPS server for RESTCONF with `ip http secure-server` |
+| `auto_workflow_netconf_no_session` | `Host is unreachable` vs `Connection refused` from `nc`; `show ip access-lists <name>`; removing an access list with `no ip access-group` before `no ip access-list extended` |
+| `sec_acl_wrong_direction_deep` | reading `%SEC-6-IPACCESSLOGDP` ICMP `(0/0)` echo replies to spot a return-traffic ACL drop; moving an inbound ACL from a server-facing interface to a user-facing interface |
+| `sec_asav_outside_acl_missing_https` | `nc -vv -w 5` (`Operation timed out` vs `Connection refused`); `show access-list` (`elements`, `hitcnt`, `any4`); `show running-config access-group`; `translate_hits` and `untranslate_hits` in `show nat`; `packet-tracer` `UN-NAT`, `ACCESS-LIST` (`acl-drop`), and `FLOW-CREATION` phases; `eq 443` displayed as `eq https` |
+| `sec_asa_management_ssh_wrong_interface` | `show running-config \| include ssh` on ASA (`ssh <network> <mask> <interface>` and `0.0.0.0 0.0.0.0`); `nc -vz -w 3 ... \|\| echo closed`; `no ssh 0.0.0.0 0.0.0.0 outside` and `ssh <subnet> <mask> inside` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

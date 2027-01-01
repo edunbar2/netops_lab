@@ -81,7 +81,7 @@ end
 ### How it works
 
 - `no aaa authentication login VTY_AUTH` and `no aaa authorization exec VTY_AUTH` remove the old named method lists.
-- Re-entering each command with `group TACACS-SERVERS local` tells `EDGE1` to try `TACACS-SERVERS` first and fall back to local user accounts only if the TACACS+ server does not answer (a server that responds and rejects a bad password does not trigger fallback).
+- Re-entering each command with `group TACACS-SERVERS local` tells `EDGE1` to try `TACACS-SERVERS` first and fall back to local user accounts only if the TACACS+ server does not answer. (General IOS behaviour, not recorded here: a server that responds and rejects a bad password does not trigger fallback.)
 
 ### What you should see
 

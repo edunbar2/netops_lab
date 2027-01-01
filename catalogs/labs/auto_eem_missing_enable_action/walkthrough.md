@@ -76,10 +76,12 @@ No.  Class     Type    Event Type          Trap  Time Registered           Name
 ```text
 Client Policies
 No.  Class     Type    Event Type          Trap  Time Registered           Name
+...
 3    CH        user    syslog              Off   Fri Jan 1 07:12:48 2027   CiscoTAC-1
 
  severity-debugging severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic pattern {Traceback}
  queue-priority normal maxrun 0.000
+...
 ```
 
 `IF_DOWN_DIAG` watches `LINEPROTO-5-UPDOWN`, but its only action is `action 2.0 cli command "show running-config"`—there is no `action 1.0 cli command "enable"` before it.
@@ -161,7 +163,7 @@ end
 
 ### What you should see
 
-The prompt returns to `AUTO_R1#` with no errors. Wait about 60 seconds before running the next step.
+Expect the prompt to return to `AUTO_R1#` with no errors (not captured after `end` in the recording). Wait about 60 seconds before running the next step.
 
 ### Why this matters
 

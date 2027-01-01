@@ -77,10 +77,12 @@ No.  Class     Type    Event Type          Trap  Time Registered           Name
 ```text
 Client Policies
 No.  Class     Type    Event Type          Trap  Time Registered           Name
+...
 3    CH        user    syslog              Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-debugging severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic pattern {Traceback}
  queue-priority normal maxrun 0.000
+...
 ```
 
 `IF_DOWN_DIAG` already includes `action 1.0 cli command "enable"` and `action 2.0 cli command "show ip interface brief"`, but its trigger is `pattern {WRONG-PATTERN}`.
@@ -144,7 +146,7 @@ end
 
 ### What you should see
 
-The prompt returns to `AUTO_R1#` with no errors. Wait about 60 seconds before running the next step.
+Expect the prompt to return to `AUTO_R1#` with no errors (not captured after `end` in the recording). Wait about 60 seconds before running the next step.
 
 ### Why this matters
 

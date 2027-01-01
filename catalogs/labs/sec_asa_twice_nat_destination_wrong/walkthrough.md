@@ -1,20 +1,8 @@
 # “Traffic gets through, but the check shows no rule applied”
 
-## See the traffic to PARTNER_APP
+## Check the no-translation rule
 
 Traffic from `DMZ_WEB` (`10.150.30.100`) to `PARTNER_APP` (`10.150.40.100`) on TCP port `8443` already gets through in this lab, so no failed ping or connection shows the fault. The problem appears only in `ASAV1`’s NAT table and `packet-tracer` output.
-
-`ASAV1`’s own console is a graphical screen, so reach its command line over telnet from `EDGE_R`. At `EDGE_R#`, type `telnet 10.150.254.2` and press Enter. Sign in with username `admin` and password `admin` (the defaults in this lab). If the prompt ends in `>`, type `enable` and enter `admin` again so the prompt ends in `#`.
-
-### What you should see
-
-You reach the `ASAV1#` prompt, ready to inspect the NAT policy and run `packet-tracer`.
-
-### Why this matters
-
-Because traffic passes either way, you have to inspect `ASAV1` directly to spot and verify the twice-NAT rule.
-
-## Check the no-translation rule
 
 Inspect `ASAV1`’s NAT rules in detail, list its network objects, and trace a TCP packet from `DMZ_WEB` (`10.150.30.100`) to `PARTNER_APP` (`10.150.40.100`) on port `8443`.
 
@@ -167,7 +155,7 @@ The no-translation rule never matches traffic headed to `PARTNER_APP` (`10.150.4
 
 ## Replace the rule so its destination is PARTNER_APP
 
-Remove the wrong manual NAT rule and add the corrected one naming `PARTNER_APP` as the destination. If `ASAV1` asks about anonymous error reporting the first time you run `configure terminal`, type `N` and press Enter. Wait about 30 seconds after `end` before checking.
+Remove the wrong manual NAT rule and add the corrected one naming `PARTNER_APP` as the destination. Wait about 30 seconds after `end` before checking.
 
 On ASAV1:
 

@@ -82,7 +82,7 @@ Packet sent with a source address of 10.70.100.1
 Success rate is 0 percent (0/5)
 ```
 
-All five pings fail. Nothing in the lab uses `10.70.100.250`.
+All five pings fail.
 
 ### Why this matters
 
@@ -178,7 +178,7 @@ ntp server 10.70.100.60 source Ethernet0/2
 
 ## Wait for the clock to be set
 
-Wait about 15 to 17 minutes (the recording waited 1020 seconds) before checking `show ntp associations`. NTP needs that time before the `*` appears beside `10.70.100.60`, and the `Clock is synchronized` status line can take about as long again.
+Wait about 17 minutes (the recording waited 1020 seconds) before checking `show ntp associations`. As the lab hint notes, the time service needs about 15 to 17 minutes after the lab starts before a `*` appears beside the new address, and the synchronized status line can take about as long again.
 
 ### What you should see
 
@@ -232,7 +232,7 @@ loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
 system poll interval is 64, last update was 61 sec ago.
 ```
 
-`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. It still says `Clock is unsynchronized` and `loopfilter state is 'FREQ' (Drift being measured)` because full synchronization can take another 15 to 17 minutes after `*` appears.
+`R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. It still says `Clock is unsynchronized` and `loopfilter state is 'FREQ' (Drift being measured)`; as the lab hint notes, the synchronized status line can take about as long again.
 
 In `show logging` (leaving out the startup interface messages; counts and timestamps will differ), syslog confirms `0 messages dropped` and logging to `10.70.100.50` is `link up` with `Logging Source-Interface: Ethernet0/2`, ending with `%SYS-5-CONFIG_I`:
 

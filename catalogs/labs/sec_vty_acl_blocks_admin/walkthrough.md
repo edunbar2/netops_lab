@@ -48,6 +48,8 @@ PING 10.255.1.1 (10.255.1.1): 56 data bytes
 round-trip min/avg/max = 4.896/5.052/5.209 ms
 ```
 
+From `PC2` `nc`:
+
 ```text
 10.255.1.1 (10.255.1.1:23) open
 ```
@@ -140,7 +142,7 @@ end
 
 ### What you should see
 
-The prompt returns to `CORE1#`. Wait about 30 seconds before testing.
+Expect the prompt to return to `CORE1#` (not captured after `end` in the recording). Wait about 30 seconds before testing.
 
 ### Why this matters
 

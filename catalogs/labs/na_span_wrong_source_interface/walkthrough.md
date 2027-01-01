@@ -79,7 +79,7 @@ Dest RSPAN VLAN          : 999
 `LOCAL_ANALYZER` before the ping:
 
 ```text
-6280
+8556
 ```
 
 `R1` shows:
@@ -95,7 +95,7 @@ Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 `LOCAL_ANALYZER` after the ping:
 
 ```text
-6606
+8556
 ```
 
 From `show running-config | section monitor session`:
@@ -107,11 +107,11 @@ monitor session 2 source interface Et1/0
 monitor session 2 destination remote vlan 999 
 ```
 
-`LOCAL_ANALYZER`’s byte count rises slightly—from `6280` to `6606`, only `326` bytes—even while broken, because session `1` copies `Et0/1` (`to COLLECTOR`), not `Et0/0` (`to R1 collector VLAN`).
+`LOCAL_ANALYZER`’s byte count does not move during the ping while the fault is there. It stays at `8556` before and after, because session `1` copies `Et0/1` (`to COLLECTOR`), not `Et0/0` (`to R1 collector VLAN`), so none of `R1`’s ping traffic reaches the analyzer.
 
 ### Why this matters
 
-Checking both the byte count and the port description shows right away that session `1` is mirroring the wrong port, even though it delivers a trickle of unrelated traffic.
+Checking both the byte count and the port description shows right away that session `1` is mirroring the wrong port: the counter does not move while `R1` pings.
 
 ## Check the trunk table on SW1
 
@@ -226,7 +226,7 @@ Dest RSPAN VLAN          : 999
 `LOCAL_ANALYZER` before the ping (your baseline will vary as background traffic arrives):
 
 ```text
-9460
+8896
 ```
 
 `R1` shows:
@@ -242,10 +242,10 @@ Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 `LOCAL_ANALYZER` after the ping:
 
 ```text
-212260
+211806
 ```
 
-Before the fix, the counter rose by only `326` bytes (`6280` to `6606`). After the fix, it jumps by `202,800` bytes (`9460` to `212260`)—more than 600 times as much.
+Before the fix, the counter did not move (`8556` to `8556`). After the fix, it rises by `202,910` bytes (`8896` to `211806`), so the analyzer now receives the traffic from `R1`’s ping.
 
 ### Why this matters
 

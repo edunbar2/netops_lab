@@ -61,3 +61,18 @@ export function isAsavLab(topology: unknown, templates: unknown): boolean;
  * and the name carries an id from `asavLabs`.
  */
 export function otherAsavProjects(names: string[], ownPrefix: string, asavLabs: string[]): string[];
+
+/** When a console has finished with the last command sent to it (see consoleDone). */
+export type ConsoleDone = 'done' | 'ping' | 'running' | 'no echo';
+
+/** A shell prompt as the whole of a line: `[cloud-user@localhost ~]$`, `/ #`, `R1#`, `VPCS>`. */
+export const terminalPrompt: RegExp;
+/** The output of a Linux ping still running: iputils' and BusyBox's forms. */
+export const linuxPing: RegExp;
+/**
+ * Whether a console has finished with the last command sent to it: `'done'` when the prompt came
+ * back after the command's echo (even with a background job's late output after it, `/ # punt!`),
+ * `'running'` when the echo is there and no prompt came after it, `'ping'` when `mayPing` and a
+ * Linux ping is still printing, `'no echo'` when the command has not been typed yet.
+ */
+export function consoleDone(text: string, echo: string, mayPing?: boolean): ConsoleDone;

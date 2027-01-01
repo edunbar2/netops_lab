@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
-import { ownProjects } from './track-plan.mjs';
+import { consoleDone, linuxPing, ownProjects, terminalPrompt } from './track-plan.mjs';
 
 /**
  * The helpers the real-server specs share. Nothing here talks to the site on its own: the
@@ -361,9 +361,10 @@ export async function terminalText(page: Page) {
   return (await screenOf(page).locator(':scope > div').allTextContents()).join('\n').trimEnd();
 }
 
-export const terminalPrompt = /^(?:[\w.-]+(?:\([^()]*\))?[>#]|(?:\[[^\]]+\]|[\w.@:~/+-]+ ?)[#$])$/;
-// iputils and BusyBox use these forms; a portable `host` can also resolve to VPCS.
-export const linuxPing = /(?:^PING .*\b(?:bytes of data|data bytes)\b|\bbytes from .*\bicmp_seq[= ])/m;
+// A shell prompt as the whole of a line, and the output of a Linux ping still running; both
+// are track-plan.mjs's, which decides when a console is done (`consoleDone`). Re-exported here
+// for the specs that already read them from this module.
+export { terminalPrompt, linuxPing };
 
 export async function terminalDone(
   page: Page,
@@ -377,30 +378,45 @@ export async function terminalDone(
   // Match its tail without spaces so a long echo that wraps still counts.
   const lastCommand = commands.at(-1)!;
   const echo = lastCommand.replace(/\s/g, '').slice(-28);
-  let pingRunning = false;
-  const waitFor = async (end: RegExp, allowPing = false) => {
-    await expect.poll(async () => {
-      const text = consoleText(page, device, since);
-      const last = text.trimEnd().split('\n').at(-1)?.trim() ?? '';
-      if (!text.replace(/\s/g, '').includes(echo)) {
-        return `no echo of "${lastCommand}" yet; last 400 chars received: ${text.slice(-400)}`;
-      }
-      pingRunning = allowPing && !end.test(last) && linuxPing.test(text);
-      return pingRunning ? 'Linux ping running' : last;
-    }, { timeout: 180_000, message: `Console after ${lastCommand}` })
-      .toMatch(allowPing ? new RegExp(`${end.source}|^Linux ping running$`) : end)
+  /** Say what the console did receive when a wait fails: the whole of it is gone from the page. */
+  const withReceived = (error: unknown) => {
+    const text = consoleText(page, device, since);
+    if (error instanceof Error) {
+      error.message += `\nLast 400 chars received on ${device} console:\n${text.slice(-400)}`;
+      return error;
+    }
+    return new Error(String(error));
+  };
+  const noEcho = (text: string) =>
+    `no echo of "${lastCommand}" yet; last 400 chars received: ${text.slice(-400)}`;
+  const wait = async (answer: () => string, matches: RegExp) => {
+    await expect.poll(async () => answer(), { timeout: 180_000, message: `Console after ${lastCommand}` })
+      .toMatch(matches)
       .catch((error) => {
-        const received = consoleText(page, device, since).slice(-400);
-        if (error instanceof Error) error.message += `\nLast 400 chars received on ${device} console:\n${received}`;
-        throw error;
+        throw withReceived(error);
       });
-    return pingRunning;
   };
   if (confirm) {
-    await waitFor(/\[confirm\]$/i);
+    // A step's command can stop at a question (`clear counters` -> [confirm]); answer it first.
+    await wait(() => {
+      const text = consoleText(page, device, since);
+      if (!text.replace(/\s/g, '').includes(echo)) return noEcho(text);
+      return text.trimEnd().split('\n').at(-1)?.trim() ?? '';
+    }, /\[confirm\]$/i);
     await page.locator('.xterm-helper-textarea:visible').press('Enter');
   }
-  return waitFor(terminalPrompt, mayPing);
+  let pingRunning = false;
+  await wait(() => {
+    const text = consoleText(page, device, since);
+    // Whether the console is finished with the command (track-plan.mjs consoleDone): a prompt
+    // that came after the echo — followed by a background job's late output like `/ # punt!` or
+    // by nothing — is done; a command still running has no prompt after its echo.
+    const state = consoleDone(text, echo, mayPing);
+    pingRunning = state === 'ping';
+    if (state === 'no echo') return noEcho(text);
+    return state === 'ping' ? 'Linux ping running' : state;
+  }, mayPing ? /^(?:done|Linux ping running)$/ : /^done$/);
+  return pingRunning;
 }
 
 export const consoleTab = (page: Page, device: string) =>

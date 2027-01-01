@@ -19,6 +19,9 @@ import {
   isAsavLab,
   otherAsavProjects,
   ownProjects,
+  consoleDone,
+  terminalPrompt,
+  linuxPing,
   TERMINAL_RESULTS
 } from './track-plan.mjs';
 
@@ -313,5 +316,99 @@ test('ownProjects: an empty or missing prefix owns nothing, and a name that is n
     'NetOpsLabs_track-rhel9_y'
   ]);
   assert.deepEqual(ownProjects(null, 'NetOpsLabs_track-rhel9_'), []);
+});
+
+// ---------------------------------------------------------------------------------------
+// When a console has finished with a command: the decide-if-done decision (issue #438)
+
+// The console text of item 11 of the rhel9-operations track, from the run that failed:
+// `/home/edunbar/netops-lab-track-438-tools/data/transcripts/` COLLECTOR, the last two lines.
+// BusyBox's shell wrote the job's `punt!` AFTER the prompt that `kill %1` brought back.
+const COLLECTOR_AFTER_KILL = 'kill %1\n/ # punt!';
+
+test('terminalPrompt / linuxPing: the prompts and the ping output the runner has always known', () => {
+  for (const prompt of ['/ #', '[cloud-user@localhost ~]$', 'R1#', 'VPCS>', '[root@host ~]#']) {
+    assert.equal(terminalPrompt.test(prompt), true, `${prompt} is a prompt`);
+  }
+  // Not a prompt as a whole line: the late job line is the prompt plus output.
+  for (const not of ['/ # punt!', 'R1# more', '', '[cloud-user@localhost ~]$ [  OK  ] Finished']) {
+    assert.equal(terminalPrompt.test(not), false, `${JSON.stringify(not)} is not a whole-line prompt`);
+  }
+  // iputils and BusyBox ping lines; a command that merely says "ping" is not one.
+  assert.equal(linuxPing.test('PING 10.150.50.1 (10.150.50.1) 56(84) bytes of data.\n'), true);
+  assert.equal(linuxPing.test('64 bytes from 10.150.50.1: icmp_seq=1 ttl=64 time=0.5 ms'), true);
+  assert.equal(linuxPing.test('[cloud-user@localhost ~]$ ping 10.150.50.1\n'), false);
+});
+
+test('consoleDone: a console that ends at a plain prompt is done', () => {
+  assert.equal(consoleDone('kill %1\n/ #', 'kill%1'), 'done');
+  assert.equal(consoleDone('[cloud-user@localhost ~]$ ip route\ndefault via 10.150.50.1\n[cloud-user@localhost ~]$ ', 'iproute'), 'done');
+  // The prompt's own trailing space and the console's trailing blank lines are ignored.
+  assert.equal(consoleDone('R1# show ip int brief\nGi0/0 up up\nR1#\n\n\n', 'showipintbrief'), 'done');
+});
+
+test('consoleDone: a prompt followed by a background job\'s late output is done (#438 item 11)', () => {
+  // The exact console tail the run failed on: the prompt came back, the dying job printed after it.
+  assert.equal(consoleDone(COLLECTOR_AFTER_KILL, 'kill%1'), 'done');
+  // The same tail with the prompt that arrived before the command, as the transcript shows it.
+  const transcript = [
+    '/ # tail -n 5 /tmp/lab-syslog.log',
+    '<133>Jan  1 21:28:36 localhost cloud-user[1979]: forwarding-works',
+    '/ # kill %1',
+    '/ # punt!'
+  ].join('\n');
+  assert.equal(consoleDone(transcript, 'kill%1'), 'done');
+  // The job printed after the prompt and then went on, or printed on lines of its own: the shell
+  // is at its prompt, so the learner's command is finished either way.
+  assert.equal(consoleDone('kill %1\n/ # punt!\n/ # ', 'kill%1'), 'done');
+  assert.equal(consoleDone('kill %1\n/ #\npunt!', 'kill%1'), 'done');
+});
+
+test('consoleDone: a command still running has its echo and no prompt after it', () => {
+  assert.equal(consoleDone('sleep 30\n', 'sleep30'), 'running');
+  assert.equal(consoleDone('sudo tail -f /var/log/messages\nJan 1 21:28:36 localhost systemd[1]: Started\n', 'sudotail-f/var/log/messages'), 'running');
+  // Output that merely looks like a prompt does not end the wait: the prompt has to come after
+  // the echo, and this line is the echo's own line.
+  assert.equal(consoleDone('/ # kill %1\nstill going\nmore output\n', 'kill%1'), 'running');
+});
+
+test('consoleDone: a prompt that came before the echo does not end the wait', () => {
+  // A prompt from before the click, or between two commands, is not this command's.
+  assert.equal(consoleDone('/ #\nkill %1\n', 'kill%1'), 'running');
+  assert.equal(consoleDone('/ #\n/ # kill %1\n/ # punt!', 'kill%1'), 'done');
+  assert.equal(consoleDone('/ # kill %1', 'kill%1'), 'running');
+  // The echo is not on the console at all yet.
+  assert.equal(consoleDone('/ #\n', 'kill%1'), 'no echo');
+  assert.equal(consoleDone('', 'kill%1'), 'no echo');
+});
+
+test('consoleDone: a Linux ping still printing is ping, and a prompt back after it is done', () => {
+  const ping = [
+    '[cloud-user@localhost ~]$ ping 10.150.50.1',
+    'PING 10.150.50.1 (10.150.50.1) 56(84) bytes of data.',
+    '64 bytes from 10.150.50.1: icmp_seq=1 ttl=64 time=0.512 ms',
+    ''
+  ].join('\n');
+  assert.equal(consoleDone(ping, 'ping10.150.50.1', true), 'ping');
+  // The same console for a command that may not leave a ping running: it is still running.
+  assert.equal(consoleDone(ping, 'ping10.150.50.1'), 'running');
+  assert.equal(consoleDone(ping, 'ping10.150.50.1', false), 'running');
+  // Ping output, but the prompt came back (a counted ping that has finished): done, not ping.
+  const finished = `${ping}[cloud-user@localhost ~]$ `;
+  assert.equal(consoleDone(finished, 'ping10.150.50.1', true), 'done');
+});
+
+test('consoleDone: an echo that wraps across lines still counts, and nothing to look for means no echo wait', () => {
+  // A long command wraps on the console: its echo is matched with the whitespace taken out.
+  const wrapped = [
+    'sudo tail -n 5 /var/log/mess',
+    'ages',
+    'Jan  1 21:27:50 localhost systemd[1]: systemd-hostnamed.service: Deactivated successfully.',
+    '[cloud-user@localhost ~]$ '
+  ].join('\n');
+  assert.equal(consoleDone(wrapped, 'sudotail-n5/var/log/messages'), 'done');
+  // No echo given (an empty command): the wait is only for the prompt.
+  assert.equal(consoleDone('/ #', ''), 'done');
+  assert.equal(consoleDone('/ # kill %1', ''), 'running');
 });
 

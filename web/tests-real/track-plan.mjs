@@ -288,3 +288,78 @@ function resultOf(record) {
   const value = record && typeof record === 'object' ? record.result : record;
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
+
+// ---------------------------------------------------------------------------------------
+// When a console has finished with a command: the decide-if-done decision (issue #438)
+
+// A shell prompt as the whole of a line: `[cloud-user@localhost ~]$`, `/ #`, `R1#`, `VPCS>`.
+const PROMPT = String.raw`(?:[\w.-]+(?:\([^()]*\))?[>#]|(?:\[[^\]]+\]|[\w.@:~/+-]+ ?)[#$])`;
+
+/** A prompt as the whole of a line. */
+export const terminalPrompt = new RegExp(`^${PROMPT}$`);
+
+/** The same prompt at the start of a line, with whatever a background job printed after it. */
+const promptLine = new RegExp(`^${PROMPT}`);
+
+// iputils and BusyBox use these forms; a portable `host` can also resolve to VPCS.
+export const linuxPing = /(?:^PING .*\b(?:bytes of data|data bytes)\b|\bbytes from .*\bicmp_seq[= ])/m;
+
+/**
+ * Whether a console has finished with the last command sent to it.
+ *
+ * `text` is what the console printed from the mark taken before the command was sent; `echo` is
+ * the last command's echo tail with its spaces removed (`kill %1` -> `kill%1`), which must be on
+ * the console before the wait can end. The prompt that came before the click, or between two
+ * commands, is not this command's, so the echo is looked for first and the prompt only counts
+ * when it comes after it.
+ *
+ * The answer is one of:
+ *
+ * - `'no echo'`  the command's echo is not in the text at all: it has not been typed yet;
+ * - `'running'`  the echo is there but no prompt came after it: the command is still going;
+ * - `'ping'`     (`mayPing` only) the command left a Linux ping printing: the wait ends here;
+ * - `'done'`     the shell's prompt came back after the echo.
+ *
+ * A prompt counts when it starts a line at or after the end of the echo, and it counts even when
+ * something was printed on the same line after it. BusyBox's shell writes a background job's
+ * last words after the prompt: `kill %1` ends the `nc ... &` job of the rsyslog lab and the
+ * console's last line reads `/ # punt!`. The shell only writes its prompt when it is ready for
+ * the next command, so anything after that prompt is a job's output, never the command's own —
+ * a command that is still running has not returned the prompt, and is `'running'`. Output the
+ * command itself printed *before* the prompt (a line that merely starts like a prompt, say a
+ * `R1# ...` line in a captured config) is not enough on its own: the prompt has to come after
+ * the echo.
+ *
+ * @param {string} text the console's text since the mark
+ * @param {string} echo the last command's echo tail, spaces removed (helpers.ts terminalDone)
+ * @param {boolean} [mayPing] whether this command may leave a Linux ping running
+ * @returns {'done' | 'ping' | 'running' | 'no echo'}
+ */
+export function consoleDone(text, echo, mayPing = false) {
+  const shown = typeof text === 'string' ? text : '';
+  const tail = String(echo ?? '').replace(/\s/g, '');
+  const flat = shown.replace(/\s/g, '');
+  const lines = shown.trimEnd().split('\n');
+
+  // An empty echo (`echo` is the last command's tail; a command of only spaces has none) is
+  // nothing to look for, so the only prompt that can be trusted is the whole of the last line.
+  if (!tail) {
+    if (terminalPrompt.test(lines.at(-1)?.trim() ?? '')) return 'done';
+    return mayPing && linuxPing.test(shown) ? 'ping' : 'running';
+  }
+  if (!flat.includes(tail)) return 'no echo';
+
+  // Where the echo ended, in text with all its whitespace removed, so a long echo that wraps
+  // across lines still counts.
+  const echoEnd = flat.lastIndexOf(tail) + tail.length;
+
+  let offset = 0;
+  for (const line of lines) {
+    const start = offset;
+    offset += line.replace(/\s/g, '').length;
+    if (start < echoEnd) continue; // the prompt of the line the command was typed on
+    if (promptLine.test(line.trimStart())) return 'done';
+  }
+  if (mayPing && linuxPing.test(shown)) return 'ping';
+  return 'running';
+}

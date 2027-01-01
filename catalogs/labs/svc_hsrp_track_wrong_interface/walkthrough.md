@@ -36,14 +36,14 @@ show track 10
 From USER_PC’s `ping`:
 
 ```text
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=<ms>
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=<ms>
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=<ms>
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=<ms>
+64 bytes from 10.130.10.1: seq=0 ttl=255 time=32.043 ms
+64 bytes from 10.130.10.1: seq=1 ttl=255 time=15.714 ms
+64 bytes from 10.130.10.1: seq=2 ttl=255 time=392.036 ms
+64 bytes from 10.130.10.1: seq=3 ttl=255 time=24.405 ms
 
 --- 10.130.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = <ms>
+round-trip min/avg/max = 15.714/116.049/392.036 ms
 ```
 
 From DIST1:
@@ -59,7 +59,7 @@ Et0/1.99    99   110 P Active  local           10.130.99.12    10.130.99.1
 Track 10
   Interface Ethernet0/0 line-protocol
   Line protocol is Up
-    1 change, last change 00:<mm:ss>
+    1 change, last change 00:04:19
   Tracked by:
     HSRP Ethernet0/1.10 10
     HSRP Ethernet0/1.20 20

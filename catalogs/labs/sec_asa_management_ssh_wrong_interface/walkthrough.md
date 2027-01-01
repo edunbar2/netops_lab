@@ -1,4 +1,4 @@
-# Allow admin logins only from the management network
+# Block admin logins from outside
 
 ## Check that the management PC reaches its gateway
 

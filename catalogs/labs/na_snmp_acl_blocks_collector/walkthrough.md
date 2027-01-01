@@ -143,4 +143,4 @@ ACL `70` now permits only `10.70.100.0/24`, which covers `COLLECTOR` (`10.70.100
 
 ### Why this matters
 
-`COLLECTOR` now matches both the `LABRO` community string and ACL `70`, so `R1` will answer its SNMP polls.
+`COLLECTOR` now matches both the `LABRO` community string and ACL `70`, so `R1` should now accept SNMP polls from it.

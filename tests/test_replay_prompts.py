@@ -99,6 +99,22 @@ class ReplayPromptTests(unittest.TestCase):
             self.replay("<!-- refused -->\nshow vpc brief\nshow clock", {"show vpc brief": REFUSAL,
                                                                         "show clock": REFUSAL})
 
+    def test_a_shows_mark_stops_the_replay_when_the_output_does_not_match(self):
+        commands = "<!-- shows ^Gi0/1 .* 1 +B?DR -->\nshow ip ospf interface brief\nshow clock"
+        good = "Gi0/1        10    0    10.0.0.14/30       1     BDR   1/1"
+        typed, _ = self.replay(commands, {"show ip ospf interface brief": good})
+        self.assertEqual(len(typed), 2)
+        with self.assertRaisesRegex(replay.ReplayRejected, "did not show"):
+            self.replay(commands, {"show ip ospf interface brief": good.replace(" 1     BDR", " 100   BDR")})
+
+    def test_a_shows_mark_is_hidden_and_survives_rewriting(self):
+        steps = parse_walkthrough(walkthrough("show a\n<!-- shows up$ -->\nshow b"))
+        self.assertEqual(steps[0]["commands"], ["show a", "show b"])
+        self.assertEqual(parse_walkthrough(write_walkthrough("Lab", steps)), steps)
+        for bad in ("show a\n<!-- shows x -->", "<!-- shows ( -->\nshow a", "<!--shows x-->\nshow a"):
+            with self.subTest(text=bad), self.assertRaises(WalkthroughError):
+                parse_walkthrough(walkthrough(bad))
+
     def test_the_mark_is_hidden_and_survives_rewriting(self):
         steps = parse_walkthrough(walkthrough("show a\n<!-- wait 5 -->\n<!-- refused -->\nshow b"))
         self.assertEqual(steps[0]["commands"], ["show a", "show b"])

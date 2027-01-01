@@ -121,6 +121,7 @@ configure replace flash0:<checkpoint-file> list
 On DIST1:
 
 ```
+<!-- shows ^Gi0/1 .* 1 +B?DR -->
 show ip ospf interface brief
 ```
 

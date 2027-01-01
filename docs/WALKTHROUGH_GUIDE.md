@@ -89,6 +89,20 @@ goes on when the device refuses the command and stops when the device accepts it
 the mark, so the prose still has to say that the command is refused. Mark only the command, each time it
 is meant to fail.
 
+## Checking what a command printed
+
+The replay only stops for a refused command or a console that does not answer. When a step proves
+something that a later step changes again, such as a rollback, nothing else checks it. Put
+`<!-- shows PATTERN -->` on its own line right above the command that proves it:
+
+```
+<!-- shows ^Gi0/1 .* 1 +B?DR -->
+show ip ospf interface brief
+```
+
+PATTERN is a regular expression, as `shows` is in `checks.json`. The replay stops when no line of the
+output matches it. The site does not show the mark.
+
 ## What has been explained, in path order
 
 The order of labs is in `catalogs/tracks/ccna-foundations.json`. Where a walkthrough isn't written yet, the

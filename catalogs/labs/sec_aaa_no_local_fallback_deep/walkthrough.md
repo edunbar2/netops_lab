@@ -2,17 +2,20 @@
 
 ## See the problem for yourself
 
-Ping `10.80.254.2` (`ASAV1`) from `EDGE1` to confirm `EDGE1`’s outside link is working. Keep your console session open while you work so you cannot lock yourself out.
+Ping `10.80.254.2` (`ASAV1`) from `EDGE1` to confirm `EDGE1`’s outside link is working. Keep your console session open while you work so you cannot lock yourself out. Then try an SSH login from `EDGE1` to `10.80.99.1` as `admin` while TACACS+ is unreachable. Type the lab’s password when the `Password:` prompt asks, on its own line.
 
 On EDGE1:
 
 ```
 ping 10.80.254.2
+ssh -l admin 10.80.99.1
 ```
 
 ### What you should see
 
 (`ping` from a router is explained in “I can’t reach the shared folder on the other side”.)
+
+From `ping 10.80.254.2`:
 
 ```text
 Type escape sequence to abort.
@@ -25,9 +28,20 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/5 ms
 
 All five replies arrive, so `EDGE1` has basic link reachability to `ASAV1`.
 
+From `ssh -l admin 10.80.99.1` (timestamps will differ):
+
+```text
+EDGE1#ssh -l admin 10.80.99.1
+*Jan  1 17:03:49.293: %SSH-5-SSH2_SESSION: SSH2 Session request from 10.80.99.1 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
+Password:
+[Connection to 10.80.99.1 closed by foreign host]
+```
+
+The login is closed after the password. No prompt appears. In the recording, this took about 29 seconds.
+
 ### Why this matters
 
-Ruling out a link problem lets you focus directly on how `EDGE1` checks logins.
+Ruling out a link problem and confirming the SSH login closes with no prompt shows the issue is how `EDGE1` checks logins when TACACS+ is unreachable.
 
 ## Find where the fault is
 
@@ -107,20 +121,19 @@ Adding `local` after `group TACACS-SERVERS` on both login authentication and EXE
 
 ## Prove that it's fixed
 
-Confirm `EDGE1` still reaches `10.80.254.2` and verify both `VTY_AUTH` lines now include `local`.
+Confirm `EDGE1` still reaches `10.80.254.2`, verify both `VTY_AUTH` lines now include `local`, and test the same SSH login from `EDGE1` to `10.80.99.1` as `admin` while TACACS+ is still unreachable. Type the lab’s password when the `Password:` prompt asks, on its own line. Inside the SSH session, run `show users` and then `exit` to close it.
 
 On EDGE1:
 
 ```
 ping 10.80.254.2
 show running-config | include aaa
+ssh -l admin 10.80.99.1
+show users
+exit
 ```
 
 ### What you should see
-
-**Needs recording:** the current recording has no login test while TACACS+ is unreachable, so fallback is not yet proven. This proof section is a placeholder until a new recording lands with `ssh -l admin 10.80.255.1` from `MGMT_PC`, then the password (`admin`) on its own line, then `show users` on `EDGE1`, showing that login succeeds with the local user while the TACACS+ server is unreachable.
-
-From the current recording (configuration check and link ping only):
 
 Before `ping`, `%SYS-5-CONFIG_I` may appear by itself (timestamp will differ):
 
@@ -148,8 +161,24 @@ aaa authorization exec VTY_AUTH group TACACS-SERVERS local
 aaa session-id common
 ```
 
-Both `VTY_AUTH` lines now end with `local`, while `aaa new-model`, `aaa group server tacacs+ TACACS-SERVERS`, and `aaa session-id common` remain intact. This step inspects only the running configuration and link ping—it does not simulate a TACACS+ outage or test a VTY login.
+From `ssh -l admin 10.80.99.1`, `show users`, and `exit` (local user, TACACS+ still unreachable; timestamps will differ):
+
+```text
+EDGE1>ssh -l admin 10.80.99.1
+*Jan  1 17:05:33.560: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.80.99.1] [localport: 22] at 17:05:33 UTC Fri Jan 1 2027
+*Jan  1 17:05:33.560: %SSH-5-SSH2_USERAUTH: User 'admin' authentication for SSH2 Session from 10.80.99.1 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
+EDGE1>show users
+    Line       User       Host(s)              Idle       Location
+   0 con 0                10.80.99.1           00:00:00
+*  2 vty 0     admin      idle                 00:00:00 10.80.99.1
+
+  Interface    User               Mode         Idle     Peer Address
+EDGE1>exit
+[Connection to 10.80.99.1 closed by foreign host]
+```
+
+Both `VTY_AUTH` lines now end with `local`, while `aaa new-model`, `aaa group server tacacs+ TACACS-SERVERS`, and `aaa session-id common` remain intact. After you enter the lab’s password, the SSH login succeeds and lands at `EDGE1>` (user EXEC mode), not `EDGE1#`. The `%SEC_LOGIN-5-LOGIN_SUCCESS` log line is the proof of the local fallback login while TACACS+ is still unreachable. The `show users` output shows the session as `admin` on `vty 0`, and `exit` closes the session.
 
 ### Why this matters
 
-**Needs recording:** once re-recorded with the SSH login from `MGMT_PC` and `show users` on `EDGE1`, this step will prove local login fallback succeeds while the TACACS+ server is unreachable. The current recording confirms only that both `VTY_AUTH` lines now list `local` after `group TACACS-SERVERS` for login authentication and EXEC authorization.
+Adding `local` after `group TACACS-SERVERS` lets `admin` log in over SSH to `EDGE1>` even when TACACS+ is unreachable, as shown by `%SEC_LOGIN-5-LOGIN_SUCCESS` and the `admin` session on `vty 0` in `show users`, while keeping `TACACS-SERVERS` first in both `VTY_AUTH` method lists.

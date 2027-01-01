@@ -103,6 +103,8 @@ show ip ospf interface brief
 PATTERN is a regular expression, as `shows` is in `checks.json`. The replay stops when no line of the
 output matches it. The site does not show the mark.
 
+Inside a step, any other line that starts with `<!` is an error, so that a misspelled mark is not missed.
+
 ## What has been explained, in path order
 
 The order of labs is in `catalogs/tracks/ccna-foundations.json`. Where a walkthrough isn't written yet, the

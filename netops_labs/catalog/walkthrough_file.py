@@ -178,6 +178,9 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
             except re.error as exc:
                 raise WalkthroughError(f"step '{title}' has a shows mark with a bad pattern: {exc}") from None
             block_shows.append((len(commands), mark[1]))
+        elif not in_example and line.lstrip().startswith("<!"):
+            # A misspelled mark would be typed, or shown to learners, and what it asks for never checked.
+            raise WalkthroughError(f"step '{title}' has a line that is not a known mark: '{line.strip()}'")
         elif in_example or (commands is None and line.startswith(FENCE) and line.rstrip() != FENCE):
             text[section].append(line.rstrip())
             in_example = not (in_example and line.startswith(FENCE))

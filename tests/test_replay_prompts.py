@@ -101,7 +101,7 @@ class ReplayPromptTests(unittest.TestCase):
 
     def test_a_shows_mark_stops_the_replay_when_the_output_does_not_match(self):
         commands = "<!-- shows ^Gi0/1 .* 1 +B?DR -->\nshow ip ospf interface brief\nshow clock"
-        good = "Gi0/1        10    0    10.0.0.14/30       1     BDR   1/1"
+        good = "NX1#show ip ospf interface brief\nGi0/1        10    0    10.0.0.14/30       1     BDR   1/1"
         typed, _ = self.replay(commands, {"show ip ospf interface brief": good})
         self.assertEqual(len(typed), 2)
         with self.assertRaisesRegex(replay.ReplayRejected, "did not show"):
@@ -114,6 +114,20 @@ class ReplayPromptTests(unittest.TestCase):
         for bad in ("show a\n<!-- shows x -->", "<!-- shows ( -->\nshow a", "<!--shows x-->\nshow a"):
             with self.subTest(text=bad), self.assertRaises(WalkthroughError):
                 parse_walkthrough(walkthrough(bad))
+
+    def test_a_shows_mark_does_not_pass_on_the_typed_command(self):
+        commands = "<!-- shows 10\\.1\\.1\\.1 -->\nshow ip route 10.1.1.1"
+        echo = "NX1#show ip route 10.1.1.1\n"
+        with self.assertRaisesRegex(replay.ReplayRejected, "did not show"):
+            self.replay(commands, {"show ip route 10.1.1.1": echo + "% Subnet not in table"})
+        self.replay(commands, {"show ip route 10.1.1.1": echo + "Routing entry for 10.1.1.1/32"})
+
+    def test_a_misspelled_mark_is_an_error(self):
+        for line in ("<!-- refuse -->", "<!-- show x -->", "<!- shows x -->", "<!-- note -->"):
+            for text in (walkthrough(f"{line}\nshow a"), walkthrough("show a").replace("Look at the switch.", line)):
+                with self.subTest(text=text), self.assertRaisesRegex(WalkthroughError, "not a known mark"):
+                    parse_walkthrough(text)
+        parse_walkthrough(walkthrough("show a").replace("Look at the switch.", "Look.\n\n```text\n<!-- xml -->\n```"))
 
     def test_the_mark_is_hidden_and_survives_rewriting(self):
         steps = parse_walkthrough(walkthrough("show a\n<!-- wait 5 -->\n<!-- refused -->\nshow b"))

@@ -38,6 +38,13 @@ class ExpectShows:
     pattern: str
 
 
+def _output_of(shown: str, command: str) -> str:
+    """Return what the command printed, without the line that echoes it, which a pattern could match."""
+    lines = _plain(shown).split("\n")
+    echo = next((number for number, line in enumerate(lines) if line.rstrip().endswith(command.strip())), 0)
+    return "\n".join(lines[echo + 1:])
+
+
 def find_refusals(shown: str, system: str = "ios") -> List[str]:
     """Return the console lines where the device refused to parse the walkthrough command.
 
@@ -164,7 +171,7 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
                     add(f"[problem] {message}")
                     raise ReplayRejected(message, rejected={"device": device, "command": command, "message": detail})
                 if expected is not None:
-                    if not re.search(expected, _plain(shown), re.MULTILINE):
+                    if not re.search(expected, _output_of(shown, command), re.MULTILINE):
                         message = f"{step['title']}: {device} `{command}` did not show `{expected}`"
                         add(f"[problem] {message}")
                         raise ReplayRejected(

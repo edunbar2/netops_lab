@@ -98,5 +98,9 @@
   ],
   "learner": {
     "title": "“Something is wrong between R3 and R4 on the new addresses”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/408"
   }
 }

@@ -99,5 +99,9 @@
   ],
   "learner": {
     "title": "“Something is off in the routes to our LANs”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/370"
   }
 }

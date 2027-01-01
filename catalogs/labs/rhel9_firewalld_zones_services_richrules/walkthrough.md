@@ -45,7 +45,7 @@ sudo firewall-cmd --reload
 
 ### What you should see
 
-`labservers` appears in `--get-zones` (all defined zones). It does not appear in `--get-active-zones` yet because no interface or source address is assigned to it.
+`labservers` appears in `--get-zones` (all defined zones).
 
 ## Allow HTTP
 

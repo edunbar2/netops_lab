@@ -548,11 +548,26 @@ export async function checkWork(page: Page, wanted: string | RegExp, timeout: nu
   return panel;
 }
 
+export type FinishOptions = {
+  /** Where the Finish lab button is: in the Check my work panel (default), or the page header. */
+  where?: 'panel' | 'header';
+  /**
+   * Whether the site already counts the work solved, so the dialog opens with "I solved it"
+   * ticked (the default). False requires it to be unticked and leaves it so.
+   */
+  solved?: boolean;
+};
+
 /** Finish the solved lab and confirm it is off the server again. */
-export async function finishLab(page: Page, before: string[]) {
-  const panel = page.getByRole('region', { name: 'Your work' });
-  await panel.getByRole('button', { name: 'Finish lab' }).click();
-  await expect(page.getByRole('checkbox', { name: /I solved it/ })).toBeChecked();
+export async function finishLab(page: Page, before: string[], options: FinishOptions = {}) {
+  const { where = 'panel', solved = true } = options;
+  const button = where === 'panel'
+    ? page.getByRole('region', { name: 'Your work' }).getByRole('button', { name: 'Finish lab' })
+    : page.getByRole('button', { name: 'Finish lab' }).first();
+  await button.click();
+  const ticked = page.getByRole('checkbox', { name: /I solved it/ });
+  if (solved) await expect(ticked).toBeChecked();
+  else expect(await ticked.isChecked(), 'nothing judged this lab, so "I solved it" stays unticked').toBe(false);
   await page.getByRole('button', { name: 'Save and remove lab' }).click();
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
   expect(await names(page)).toEqual(before);

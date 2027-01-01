@@ -71,6 +71,80 @@ export function labMode(files) {
   return 'needs-a-look';
 }
 
+// ---------------------------------------------------------------------------------------
+// The ASAv rule: never two ASAv labs at once (the lab's GNS3 server runs one at a time)
+
+/**
+ * The nodes of a topology that are an ASAv firewall.
+ *
+ * A topology (`catalogs/topologies/<name>.json`) lists its nodes by name under `nodes`, each
+ * with the `template` it is built from; `catalogs/device_templates.json` names the templates.
+ * A node is an ASAv when its template's key is `asav` or its template's name says ASAv.
+ *
+ * @param {unknown} topology the parsed topology
+ * @param {unknown} templates the parsed catalogs/device_templates.json
+ * @returns {string[]} the ASAv nodes' names, in the order the topology lists them
+ */
+export function asavDevices(topology, templates) {
+  const nodes = topology && typeof topology === 'object' ? topology.nodes : null;
+  if (!nodes || typeof nodes !== 'object') return [];
+  const listed = Array.isArray(nodes)
+    ? nodes.map((node, index) => [String(node?.name ?? index), node])
+    : Object.entries(nodes);
+  const names = [];
+  for (const [name, node] of listed) {
+    const key = String(node?.template ?? '').trim();
+    if (!key) continue;
+    const named = templates && typeof templates === 'object' ? templates[key]?.name : '';
+    if (key.toLowerCase() === 'asav' || (typeof named === 'string' && /asav/i.test(named))) {
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+/**
+ * Whether a lab's topology holds an ASAv — the firewall only one lab at a time may use.
+ *
+ * @param {unknown} topology the parsed topology
+ * @param {unknown} templates the parsed catalogs/device_templates.json
+ */
+export function isAsavLab(topology, templates) {
+  return asavDevices(topology, templates).length > 0;
+}
+
+/** Does this project name carry the lab id, as a whole run of underscore-separated words? */
+function carriesLab(name, labId) {
+  return name === labId || name.endsWith(`_${labId}`) || name.includes(`_${labId}_`);
+}
+
+/**
+ * The projects on the GNS3 server that are an ASAv lab someone else has open.
+ *
+ * `names` is the server's project list (GET /v2/projects). This run's own prefix is left out —
+ * this runner plays one item at a time, so its own processes are not a wait. What is left is
+ * every name that carries a lab id from `asavLabs` (the ids of the catalog's ASAv labs), so a
+ * project named `NetOpsLabs_browser_senk_asav_inside_outside_nat_1234abcd`,
+ * `NetOpsLabsTrack_...` or `NetOpsLabsTrial_x_senk_asav_inside_outside_nat` all count.
+ *
+ * @param {string[]} names the server's project names
+ * @param {string} ownPrefix the start of every name this run makes (NetOpsLabs_<instance>_)
+ * @param {string[]} asavLabs the ids of the catalog's ASAv labs
+ * @returns {string[]} the names that are an ASAv lab this run did not make
+ */
+export function otherAsavProjects(names, ownPrefix, asavLabs) {
+  const own = typeof ownPrefix === 'string' ? ownPrefix : '';
+  const labs = (asavLabs ?? []).filter((each) => typeof each === 'string' && each.trim()).map((each) => each.trim());
+  const list = Array.isArray(names) ? names : [];
+  return list.filter((name) => {
+    if (typeof name !== 'string' || !name) return false;
+    // An empty prefix matches nothing, so every ASAv project counts as someone else's: waiting
+    // is the safe side of this rule.
+    if (own && name.startsWith(own)) return false;
+    return labs.some((lab) => carriesLab(name, lab));
+  });
+}
+
 /**
  * The `--only` value: `"4,5,6"` or `["4", "5"]` -> the sorted, unique item numbers it names.
  *

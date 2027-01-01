@@ -8,7 +8,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { trackItems, labMode, parseOnly, itemsToRun, TERMINAL_RESULTS } from './track-plan.mjs';
+import {
+  trackItems,
+  labMode,
+  parseOnly,
+  itemsToRun,
+  asavDevices,
+  isAsavLab,
+  otherAsavProjects,
+  TERMINAL_RESULTS
+} from './track-plan.mjs';
 
 const REPO = join(import.meta.dirname, '..', '..');
 
@@ -133,4 +142,78 @@ test('parseOnly: numbers, sorting, dedupe, and the numbers that are not item num
   assert.throws(() => parseOnly('4,x', 13), /"x" is not an item number/);
   assert.throws(() => parseOnly('', 13), /is not an item number/);
   assert.throws(() => parseOnly('4.5', 13), /"4.5" is not an item number/);
+});
+
+// ---------------------------------------------------------------------------------------
+// The ASAv rule: which labs hold the firewall, and which open projects are one
+
+const ASAV_LABS = ['senk_asav_inside_outside_nat'];
+
+test('asavDevices / isAsavLab: a topology with an ASAv template is an ASAv lab; a router lab is not', () => {
+  const templates = {
+    asav: { name: 'Cisco ASAv' },
+    iol3: { name: 'Cisco IOSvL3' },
+    host: { name: 'Linux host' }
+  };
+  const withAsav = { nodes: { EDGE1: { template: 'iol3' }, ASAV1: { template: 'asav' }, PC: { template: 'host' } } };
+  assert.deepEqual(asavDevices(withAsav, templates), ['ASAV1']);
+  assert.equal(isAsavLab(withAsav, templates), true);
+
+  const plain = { nodes: { EDGE: { template: 'iol3' }, USER: { template: 'host' } } };
+  assert.deepEqual(asavDevices(plain, templates), []);
+  assert.equal(isAsavLab(plain, templates), false);
+
+  // A template whose name says ASAv counts even under another key.
+  assert.equal(isAsavLab({ nodes: { FW: { template: 'fw9' } } }, { fw9: { name: 'Cisco ASAv 9.18' } }), true);
+  // Nothing to go on: no nodes, no topology, no templates.
+  assert.equal(isAsavLab({}, templates), false);
+  assert.equal(isAsavLab(null, templates), false);
+  assert.equal(isAsavLab(withAsav, undefined), true);
+});
+
+test('the real catalog: senk_asav_inside_outside_nat holds an ASAv, a plain router lab does not', () => {
+  const templates = JSON.parse(readFileSync(join(REPO, 'catalogs', 'device_templates.json'), 'utf8'));
+  const topologyOf = (id) =>
+    JSON.parse(
+      readFileSync(
+        join(REPO, 'catalogs', 'topologies', `${JSON.parse(readFileSync(join(REPO, 'catalogs', 'labs', id, 'lab.json'), 'utf8')).topology}.json`),
+        'utf8'
+      )
+    );
+  for (const id of ASAV_LABS) {
+    assert.equal(isAsavLab(topologyOf(id), templates), true, `${id} holds an ASAv`);
+  }
+  assert.equal(isAsavLab(topologyOf('rhel9_nmcli_static_ip_dns'), templates), false);
+  assert.equal(isAsavLab(topologyOf('ccna_svc_ntp_wrong_server'), templates), false);
+});
+
+test('otherAsavProjects: another run\'s ASAv lab is a wait; this run\'s own and other labs are not', () => {
+  const own = 'NetOpsLabs_track-rhel9-oper_';
+  const names = [
+    `${own}senk_asav_inside_outside_nat_1a2b3c4d`, // this run's own ASAv lab
+    `${own}rhel9_nmcli_static_ip_dns_9f8e7d6c`, // this run's own other lab
+    'NetOpsLabs_browser_senk_asav_inside_outside_nat_1234abcd', // npm run test:real's
+    'NetOpsLabs_other_run_ccna_security_asav_nat_aabbccdd_senk_asav_inside_outside_nat', // another track's
+    'NetOpsLabsTrial_x_senk_asav_inside_outside_nat', // a trial run's
+    'NetOpsLabs_browser_rhel9_nmcli_static_ip_dns_00000000', // an ASAv-free lab
+    'MyProject_senk_asav_inside_outside_nat' // no NetOpsLabs prefix at all, but the lab is there
+  ];
+  assert.deepEqual(otherAsavProjects(names, own, ASAV_LABS), [
+    'NetOpsLabs_browser_senk_asav_inside_outside_nat_1234abcd',
+    'NetOpsLabs_other_run_ccna_security_asav_nat_aabbccdd_senk_asav_inside_outside_nat',
+    'NetOpsLabsTrial_x_senk_asav_inside_outside_nat',
+    'MyProject_senk_asav_inside_outside_nat'
+  ]);
+  // A name that only carries the id as part of a longer word is not this lab: a project for
+  // some other lab whose name happens to start with it.
+  assert.deepEqual(otherAsavProjects(['NetOpsLabs_browser_xsenk_asav_inside_outside_nat_1234abcd'], own, ASAV_LABS), []);
+  // But an id that is a whole run of words inside a longer name does count: waiting is the safe
+  // side of the rule, and the wait ends after 15 minutes.
+  assert.equal(
+    otherAsavProjects(['NetOpsLabs_browser_senk_asav_inside_outside_nat_extra_1234abcd'], own, ASAV_LABS).length,
+    1
+  );
+  // No own prefix: nothing is this run's, so waiting is the safe answer.
+  assert.equal(otherAsavProjects([`${own}senk_asav_inside_outside_nat_1a2b3c4d`], '', ASAV_LABS).length, 1);
+  assert.deepEqual(otherAsavProjects([], own, ASAV_LABS), []);
 });

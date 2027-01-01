@@ -1,19 +1,42 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
   checkWork,
+  checksOf,
+  consoleMark,
+  consoleTab,
   consoleText,
   finishLab,
+  labCatalogOf,
+  linuxGuests,
   names,
+  paste,
+  pingsLeftRunning,
+  screenIdle,
+  selectConsole,
+  sessionOf,
   shownTitle,
   startGuided,
+  terminalDone,
+  terminalPrompt,
+  terminalText,
   walkSteps,
   watchConsoles,
+  type SessionDevice,
   type SessionView,
   type StepSaw
 } from '../helpers';
-import { labMode, trackItems, type LabFiles, type LabMode, type TrackItem } from '../track-plan.mjs';
+import {
+  isAsavLab,
+  labMode,
+  NOT_RUN,
+  otherAsavProjects,
+  trackItems,
+  type LabFiles,
+  type LabMode,
+  type TrackItem
+} from '../track-plan.mjs';
 
 /**
  * Issue #438, card 3: the track runner's browser spec.
@@ -69,6 +92,65 @@ const plan: Planned[] = trackItems(track).map((item) => ({
   checks: item.kind === 'lab' && labFiles(item.id).checks === true
 }));
 
+// ---------------------------------------------------------------------------------------
+// The ASAv rule: one ASAv lab at a time on the lab's GNS3 server
+
+/** The catalog's device templates, which name what an ASAv template is called. */
+const TEMPLATES = JSON.parse(readFileSync(join(CATALOG, 'device_templates.json'), 'utf8')) as Record<
+  string,
+  { name?: string }
+>;
+
+/** The topology a lab is built from, from the catalog. */
+function topologyOf(id: string): unknown {
+  const topology = labCatalogOf(id).topology;
+  return JSON.parse(readFileSync(join(CATALOG, 'topologies', `${topology}.json`), 'utf8')) as unknown;
+}
+
+/** Whether a lab's devices include the ASAv firewall. */
+function holdsAsav(id: string): boolean {
+  return isAsavLab(topologyOf(id), TEMPLATES);
+}
+
+/** Every lab in the catalog whose topology holds an ASAv: those are the projects that hold it. */
+const ASAV_LABS = readdirSync(join(CATALOG, 'labs')).filter((id) => {
+  try {
+    return holdsAsav(id);
+  } catch {
+    // A folder that is not a lab (or a lab the catalog cannot read) is not one of them.
+    return false;
+  }
+});
+
+const ASAV_POLL_MS = 20_000;
+const ASAV_WAIT_MS = 15 * 60_000;
+
+/** The ASAv lab projects open on the GNS3 server that are not this run's own. */
+async function asavLabsOpen(server: string, ownPrefix: string): Promise<string[]> {
+  const answer = await fetch(`${server}/v2/projects`, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!answer.ok) throw new Error(`the GNS3 server answered HTTP ${answer.status} for its project list`);
+  const list = (await answer.json()) as { name?: string }[];
+  const projects = (Array.isArray(list) ? list : []).map((each) => String(each?.name ?? ''));
+  return otherAsavProjects(projects, ownPrefix, ASAV_LABS);
+}
+
+/**
+ * Wait for the ASAv to be free: ask every 20 s, for 15 minutes at most. Returns the projects
+ * still holding it, or [] when it is free.
+ */
+async function waitForAsav(server: string, ownPrefix: string): Promise<string[]> {
+  const until = Date.now() + ASAV_WAIT_MS;
+  for (;;) {
+    const busy = await asavLabsOpen(server, ownPrefix);
+    if (busy.length === 0) return [];
+    if (Date.now() + ASAV_POLL_MS > until) return busy;
+    await new Promise((done) => setTimeout(done, ASAV_POLL_MS));
+  }
+}
+
 const ENV = (name: string) => (process.env[name] ?? '').trim();
 
 /** The item number this run plays (NETOPS_TRACK_ITEM); 0 or NaN when no item is named. */
@@ -117,7 +199,7 @@ type ItemRecord = {
   number: number;
   kind: string;
   id: string;
-  result: 'passed' | 'failed';
+  result: 'passed' | 'failed' | 'needs a look' | 'not run';
   seconds: number;
   warnings: string[];
   message: string;
@@ -322,6 +404,173 @@ function missedSight(saw: StepSaw): string {
 }
 
 // ---------------------------------------------------------------------------------------
+// The other three lab modes: checks, questions and needs-a-look
+// ---------------------------------------------------------------------------------------
+
+type LabQuestions = {
+  title: string;
+  introduction?: string;
+  questions: { question: string; answers: string[] }[];
+};
+
+/** Start the item's lab through the site, in the mode the site offers: Guided when it has steps. */
+async function startLab(page: Page, row: Row): Promise<SessionView> {
+  await openItem(page, row);
+  await expect(page.getByRole('heading', { name: shownTitle(row.id) })).toBeVisible();
+  const guided = page.getByRole('radio', { name: 'Guided' });
+  if (await guided.isEnabled()) return startGuided(page);
+  // With no walkthrough to guide it, the site starts the lab as a Challenge: the ticket and hints.
+  await page.getByRole('button', { name: 'Start lab' }).click();
+  await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 600_000 });
+  await expect(page).toHaveURL(/\/sessions\//);
+  const started = await sessionOf(page);
+  expect(started.mode, `the lab ${row.id} has no walkthrough, so the site starts it as a Challenge`).toBe('challenge');
+  return started;
+}
+
+/**
+ * Type commands into a device's console the way a learner does: into its text console, or by one
+ * paste into the firewall's picture screen, which the site types key by key.
+ */
+async function typeCommands(page: Page, device: SessionDevice, commands: string[], guests: Set<string>) {
+  await selectConsole(consoleTab(page, device.name));
+  if (device.console === 'vnc') {
+    await screenIdle(page);
+    await paste(page, `${commands.join('\n')}\n`);
+    // `configure terminal` asks whether to turn on anonymous error reporting; N answers it.
+    if (commands.includes('configure terminal')) {
+      await paste(page, 'N\n');
+      await screenIdle(page);
+    }
+    await screenIdle(page);
+    return;
+  }
+  const mark = consoleMark(page);
+  await page.locator('.xterm-helper-textarea:visible').focus();
+  for (const command of commands) await page.keyboard.type(`${command}\r`, { delay: 20 });
+  const last = commands.at(-1)!;
+  const running = await terminalDone(page, device.name, mark, commands, false, pingsLeftRunning(last, device, guests));
+  if (running) {
+    // A Linux ping with no count runs on: stop it so the device's prompt comes back.
+    await page.locator('.xterm-helper-textarea:visible').press('Control+c');
+    await expect.poll(async () => (await terminalText(page)).split('\n').at(-1) ?? '', { timeout: 120_000 })
+      .toMatch(terminalPrompt);
+  }
+}
+
+/**
+ * A lab judged by its checks.json: start it, type the catalog's solution commands into each
+ * device's console, Check my work until the site says it all works, then Finish.
+ */
+async function playChecksLab(
+  page: Page,
+  row: Row,
+  keep: (session: SessionView) => void
+): Promise<SessionView> {
+  const checks = checksOf(row.id);
+  const groups = checks.solution ?? [];
+  expect(groups.length, `the checks.json of ${row.id} lists the commands that solve it`).toBeGreaterThan(0);
+  const before = await names(page);
+
+  const started = await startLab(page, row);
+  keep(started);
+
+  const guests = linuxGuests(row.id);
+  for (const group of groups) {
+    const device = started.lab.diagram.devices.find((each) => each.name === group.device);
+    expect(device, `${row.id} has the device ${group.device} that its solution is for`).toBeTruthy();
+    await typeCommands(page, device!, group.commands, guests);
+  }
+
+  // The site's own checks judge the work, and it passes.
+  await checkWork(page, 'It all works. You solved it!', 600_000);
+  await finishLab(page, before);
+  return started;
+}
+
+/**
+ * A lab judged by its questions: start it, answer every question in the site's own QuestionsPanel
+ * until every answer is right, then Finish. A wrong answer is told so and not told the right one,
+ * so the next option is tried, and no question is offered the same option twice.
+ */
+async function playQuestionsLab(
+  page: Page,
+  row: Row,
+  keep: (session: SessionView) => void
+): Promise<SessionView> {
+  const before = await names(page);
+  const started = await startLab(page, row);
+  keep(started);
+
+  const answer = await page.request.get(`/api/sessions/${started.id}/questions`);
+  expect(answer.ok(), `the site has the questions of ${row.id}`).toBe(true);
+  const questions = (await answer.json()) as LabQuestions;
+
+  const panel = page.getByRole('region', { name: questions.title });
+  await page.getByRole('button', { name: 'Check my work' }).click();
+  await expect(panel).toBeVisible({ timeout: 120_000 });
+
+  const options = questions.questions.map((each) => each.answers.length);
+  const chosen = questions.questions.map(() => 0);
+  const fieldsets = panel.locator('fieldset');
+  const status = panel.getByRole('status');
+  let solved = false;
+  for (let round = 1; round <= 1 + Math.max(...options) && !solved; round += 1) {
+    for (let index = 0; index < questions.questions.length; index += 1) {
+      await fieldsets.nth(index).locator(`input[name="answer-${index}"][value="${chosen[index]}"]`).check();
+    }
+    await panel.getByRole('button', { name: 'Submit answers' }).click();
+    await expect(status).toContainText(/Every answer is right|Change your answers and submit again/, {
+      timeout: 120_000
+    });
+    if ((await status.innerText()).includes('Every answer is right')) {
+      solved = true;
+      break;
+    }
+    for (let index = 0; index < questions.questions.length; index += 1) {
+      if ((await fieldsets.nth(index).locator('p.right').count()) > 0) continue;
+      if (chosen[index] + 1 >= options[index]) {
+        throw new Error(
+          `the site says question ${index + 1} of ${row.id} is not right with any of its ${options[index]} answers`
+        );
+      }
+      chosen[index] += 1;
+    }
+  }
+  expect(solved, `the site says every answer of ${row.id} is right`).toBe(true);
+
+  await finishLab(page, before, { where: 'header' });
+  return started;
+}
+
+/**
+ * A lab nothing judges: start it, follow its steps if it has any, take a picture of the screen for
+ * a person to look at, and leave the lab finished and removed but not marked solved.
+ */
+async function playNeedsALookLab(
+  page: Page,
+  row: Row,
+  item: Planned,
+  keep: (session: SessionView) => void,
+  record: ItemRecord
+): Promise<SessionView> {
+  const before = await names(page);
+  const started = await startLab(page, row);
+  keep(started);
+
+  if (started.steps.length > 0) {
+    await walkSteps(page, started, row.id, { see: 'record', seeTimeout: 15_000 });
+  }
+  record.screenshot = await screenshot(page, item);
+  record.message =
+    `nothing in the catalog judges ${item.id}: a person has to look at the screenshot and say ` +
+    `whether the lab worked. The lab was finished and removed from the server, and the site does ` +
+    `not count it solved`;
+  await finishLab(page, before, { where: 'header', solved: false });
+  return started;
+}
+
+// ---------------------------------------------------------------------------------------
 // After the item: the track shows it done and suggests the right item next
 // ---------------------------------------------------------------------------------------
 
@@ -397,20 +646,56 @@ for (const item of plan) {
       watchConsoles(page);
       await closeOpenLabs(page, baseURL, warnings);
       const row = await itemRow(page, item);
+      const keep = (opened: SessionView) => {
+        session = opened;
+      };
 
-      // Which ways to play an item exist so far. A lesson has its own way; a lab is played from
-      // its walkthrough. The other lab modes are a later card, and say so.
+      // The ASAv rule: one ASAv lab at a time on the lab's GNS3 server. Another run's ASAv lab
+      // open means waiting, 20 s at a time for 15 minutes at most; then this one is not started.
+      if (item.kind === 'lab' && holdsAsav(item.id)) {
+        test.setTimeout(90 * 60_000);
+        const busy = await waitForAsav(ENV('NETOPS_GNS3_SERVER'), `NetOpsLabs_${ENV('NETOPS_TRACK_INSTANCE')}_`);
+        if (busy.length > 0) {
+          record.result = NOT_RUN;
+          record.message = scrubbed(
+            `an ASAv lab was already running on the server (${busy.join(', ')}), and still was after ` +
+              `15 minutes, so ${item.id} was not started`
+          );
+          record.seconds = elapsed(started);
+          writeRecord(item, record);
+          return;
+        }
+      }
+
+      // The way the lab is played comes from the files it has (track-plan.labMode): a lesson is
+      // read; a lab by its walkthrough, its checks, its questions, or by a person looking at it.
       switch (item.mode) {
         case 'lesson':
           await playLesson(page, row, warnings);
           break;
         case 'walkthrough':
-          session = await playWalkthroughLab(page, row, item, warnings, (opened) => {
-            session = opened;
-          });
+          session = await playWalkthroughLab(page, row, item, warnings, keep);
+          break;
+        case 'checks':
+          session = await playChecksLab(page, row, keep);
+          break;
+        case 'questions':
+          session = await playQuestionsLab(page, row, keep);
+          break;
+        case 'needs-a-look':
+          session = await playNeedsALookLab(page, row, item, keep, record);
           break;
         default:
-          throw new Error(`${item.mode} mode is not built yet`);
+          throw new Error(`${String(item.mode)} mode is not built yet`);
+      }
+
+      // A lab nothing judged is not passed: a person reads the record and looks at the screenshot.
+      if (item.mode === 'needs-a-look') {
+        record.result = 'needs a look';
+        record.seconds = elapsed(started);
+        record.transcript = writeTranscript(page, item, session);
+        writeRecord(item, record);
+        return;
       }
 
       await checkDone(page, row, warnings);

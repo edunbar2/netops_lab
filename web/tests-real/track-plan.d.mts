@@ -16,7 +16,7 @@ export type LabMode = 'walkthrough' | 'checks' | 'questions' | 'needs-a-look';
 /** A result a finished item can have. Any of these counts as done when a run resumes. */
 export const TERMINAL_RESULTS: string[];
 /** The result of an item that has not been played yet, and so is played again on resume. */
-export const NOT_RUN: string;
+export const NOT_RUN: 'not run';
 /** The ways a lab can be played, in order of precedence (see labMode). */
 export const LAB_MODES: LabMode[];
 
@@ -32,3 +32,13 @@ export function itemsToRun(
   records: unknown,
   only?: string | (string | number)[] | null
 ): TrackItem[];
+
+/** The nodes of a topology that are an ASAv firewall, by name. */
+export function asavDevices(topology: unknown, templates: unknown): string[];
+/** Whether a lab's topology holds an ASAv. */
+export function isAsavLab(topology: unknown, templates: unknown): boolean;
+/**
+ * The server's open projects that are an ASAv lab someone else has: not this run's own prefix,
+ * and the name carries an id from `asavLabs`.
+ */
+export function otherAsavProjects(names: string[], ownPrefix: string, asavLabs: string[]): string[];

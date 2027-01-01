@@ -158,8 +158,6 @@ ISP1#
 
 From `show ip bgp summary`:
 
-Memory, version and activity counters vary by run; check the neighbor rows.
-
 ```text
 BGP router identifier 203.0.113.1, local AS number 65000
 BGP table version is 21, main routing table version 21
@@ -179,6 +177,8 @@ Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State
 198.51.100.10   4        65200       5      11       12    0    0 00:01:05        <n>
 198.51.100.14   4        65302       5      11       12    0    0 00:01:05        <n>
 ```
+
+Memory, version and activity counters vary by run; check the neighbor rows.
 
 Instead of `Active` or `Idle`, every neighbor now shows an `Up/Down` time of about a minute or less and a number in `State/PfxRcd`. Prefix counts vary, and one can be `0`: `8` from `198.51.100.2`, `7` from `198.51.100.6`, `2` from `198.51.100.10`, and `2` from `198.51.100.14`. (Your timers and message counts will vary.)
 

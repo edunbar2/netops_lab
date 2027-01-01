@@ -75,7 +75,7 @@ Tunnel0 is up, line protocol is up
 
 ### Why this matters
 
-Every time `Tunnel0` comes up, the `/32` static route takes over and loops the outer GRE packets back into `Tunnel0`. IOS catches the loop, shuts the tunnel down, waits, and tries again—so the link flaps continuously. You have found the cause.
+Every time `Tunnel0` comes up, the `/32` static route takes over and loops the outer GRE packets back into `Tunnel0`. IOS catches the loop, shuts the tunnel down, waits, and tries again—so the link can flap. You have found the cause.
 
 ## Route the tunnel’s destination through the underlay
 
@@ -124,7 +124,15 @@ ping -c 4 10.2.2.101
 
 ### What you should see
 
-After you remove the route, `Tunnel0` and OSPF come back up by themselves:
+When you remove the route, HQ prints these lines from the same run:
+
+```text
+*Jan  1 10:06:33.938: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Jan  1 10:06:33.938: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to down
+*Jan  1 10:06:33.939: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Tunnel0 from EXSTART to DOWN, Neighbor Down: Interface down or detached
+```
+
+After that, `Tunnel0` and OSPF come back up by themselves:
 
 ```text
 *Dec 31 07:40:59.371: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to up

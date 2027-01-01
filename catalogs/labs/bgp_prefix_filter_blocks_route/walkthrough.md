@@ -29,7 +29,7 @@ BGP table version is 15, local router ID is 10.255.20.1
 
 ### Why this matters
 
-If the table is short (version 1, only the local routes), BGP toward `ISP1` has not converged yet. Wait a minute and run `show ip bgp` again. Once it has converged, the peering works, and something is filtering out `10.32.32.0/24` specifically.
+Because Branch 2’s loopback (`10.255.32.1/32`) arrives from AS `65302` via `ISP1`, the peering works—something is filtering out `10.32.32.0/24` specifically.
 
 ## Find the prefix-list that denies the route
 

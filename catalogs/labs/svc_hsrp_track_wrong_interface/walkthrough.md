@@ -236,12 +236,12 @@ Right after `shutdown`, DIST1 logs that track `10` changed state and all three H
 
 ```text
 *Dec 31 07:37:25.915: %TRACK-6-STATE: 10 interface Et0/2 line-protocol Up -> Down
-*Dec 31 07:37:27.441: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Active -> Speak
-*Dec 31 07:37:27.867: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Active -> Speak
-*Dec 31 07:37:26.077: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
-*Dec 31 07:37:37.793: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Speak -> Standby
-*Dec 31 07:37:39.422: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Speak -> Standby
-*Dec 31 07:37:37.487: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
+*Dec 31 07:37:26.077: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Active -> Speak
+*Dec 31 07:37:27.441: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Active -> Speak
+*Dec 31 07:37:27.867: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Active -> Speak
+*Dec 31 07:37:37.487: %HSRP-5-STATECHANGE: Ethernet0/1.99 Grp 99 state Speak -> Standby
+*Dec 31 07:37:37.793: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Speak -> Standby
+*Dec 31 07:37:39.422: %HSRP-5-STATECHANGE: Ethernet0/1.20 Grp 20 state Speak -> Standby
 ```
 
 (The unrelated `%SYS-5-CONFIG_I`, `%LINK-5-CHANGED`, and `%LINEPROTO-5-UPDOWN` lines between those events are left out.)

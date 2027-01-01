@@ -44,7 +44,7 @@ Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State
 198.51.100.21   4        65000       9       5       10    0    0 00:01:13        8
 ```
 
-`BRANCH1`'s session to AS `65000` is established (`8` prefixes received).
+`BRANCH1`'s session to AS `65000` is established. The number after `State/PfxRcd` is how many prefixes the ISP sent, and it can differ from the `8` in the example above (a run on the lab server showed `13`), so your count may be different. What matters is that it is a number, not `Idle` or `Active`.
 
 ### Why this matters
 

@@ -4,6 +4,8 @@
 
 Check whether `COMPB_EDGE1` receives Branch 2’s LAN (`10.32.32.0/24`) in its BGP table.
 
+First, wait until the BGP session to `ISP1` has been up for a few minutes. On `COMPB_EDGE1`, `show ip bgp summary` shows the session's `Up/Down` time in its last column, and a table that has only just formed can be incomplete.
+
 On COMPB_EDGE1:
 
 ```
@@ -17,7 +19,7 @@ show ip bgp
 The output below omits the status, origin, and RPKI legends and unrelated routes:
 
 ```text
-BGP table version is 15, local router ID is 10.255.20.1
+BGP table version is 16, local router ID is 10.255.20.1
 
      Network          Next Hop            Metric LocPrf Weight Path
  *>   10.31.31.0/24    198.51.100.9                           0 65000 65301 i

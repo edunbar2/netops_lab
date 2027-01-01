@@ -26,13 +26,14 @@ From `PC1`:
 ```text
 / # ping -c 4 10.10.10.1
 PING 10.10.10.1 (10.10.10.1): 56 data bytes
-64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.856 ms
-64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.201 ms
-64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.439 ms
+64 bytes from 10.10.10.1: seq=0 ttl=255 time=3.033 ms
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.767 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.695 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=3.111 ms
 
 --- 10.10.10.1 ping statistics ---
-4 packets transmitted, 3 packets received, 25% packet loss
-round-trip min/avg/max = 2.201/2.498/2.856 ms
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.695/2.901/3.111 ms
 / # ping -c 4 10.10.20.102
 PING 10.10.20.102 (10.10.20.102): 56 data bytes
 
@@ -50,7 +51,7 @@ PING 10.10.10.101 (10.10.10.101): 56 data bytes
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
-- `PC1` reaches its gateway (`3` of `4` replies; the first packet is lost while the devices learn each other’s hardware addresses).
+- `PC1` reaches its gateway. Expect usually all four replies; a first packet can be lost.
 - Both pings between `PC1` and `PC2` lose `100%` of their packets.
 
 ### Why this matters
@@ -217,7 +218,7 @@ PING 10.10.10.101 (10.10.10.101): 56 data bytes
 round-trip min/avg/max = 5.515/6.176/6.782 ms
 ```
 
-`PC1` receives `3` of `4` replies (the first packet is lost while the devices learn each other’s hardware addresses), and `PC2` receives all `4` replies (`0% packet loss`).
+`PC1` and `PC2` each receive three or four of the four replies. The first packet is sometimes lost while the devices learn each other’s hardware addresses.
 
 On `DIST1`, a `%SYS-5-CONFIG_I: Configured from console by console` line may appear by itself before the command.
 

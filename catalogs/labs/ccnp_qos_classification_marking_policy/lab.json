@@ -106,6 +106,7 @@
     "title": "Classify, mark, and queue WAN traffic with QoS"
   },
   "reviews": {
-    "writing": "Gemini, https://github.com/edunbar2/netops_lab/pull/300"
+    "writing": "Gemini, https://github.com/edunbar2/netops_lab/pull/300",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/21"
   }
 }

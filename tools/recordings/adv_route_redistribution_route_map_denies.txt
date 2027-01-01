@@ -7,6 +7,7 @@ R4_BRANCH> show route-map CONNECTED-TO-OSPF
 R4_BRANCH> configure terminal
 R4_BRANCH> no route-map CONNECTED-TO-OSPF deny 10
 R4_BRANCH> route-map CONNECTED-TO-OSPF permit 10
+R4_BRANCH> match ip address prefix-list BRANCH_CONNECTED
 R4_BRANCH> end
 wait 60
 == Prove that it's fixed

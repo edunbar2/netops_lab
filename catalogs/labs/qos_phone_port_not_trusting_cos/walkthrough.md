@@ -64,7 +64,7 @@ end
 
 ### What you should see
 
-The prompt moves into subinterface configuration mode (`DIST1(config-subif)#`) and returns to `DIST1#` after `end`.
+The prompt moves into subinterface configuration mode (`DIST1(config-subif)#`).
 
 ### Why this matters
 
@@ -104,10 +104,9 @@ show policy-map interface Ethernet0/1.20
       QoS Set
         dscp default
           Packets marked 0
-*Dec 31 17:09:59.228: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
-(Your timestamp will differ, and the counters start at `0` right after the policy is attached.)
+(Your timestamp will differ, and the counters are run-specific and start low right after the policy is attached.)
 
 `Ethernet0/1.20` now shows `Service-policy input: FROM-PHONE`. Class `MARKED-VOICE` matches `dscp ef (46)` and keeps `dscp ef`, while `class-default` resets any other traffic to `dscp default`.
 

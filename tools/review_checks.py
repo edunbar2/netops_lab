@@ -54,6 +54,8 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
     section = GLOBAL
     for raw in commands:
         line = " ".join(raw.split())
+        # The ASA stores 'any' as 'any4', and a command typed with either word means the same.
+        line = re.sub(r"\bany4\b", "any", line)
         if line == "configure terminal":
             configuring, section = True, GLOBAL
         elif line == "end":
@@ -74,6 +76,11 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
                 # A new username line replaces the earlier one for the same name, as IOS does.
                 name = line.split()[1]
                 config[GLOBAL] = [other for other in config.get(GLOBAL, []) if other.split()[:2] != ["username", name]]
+            if section.startswith("object network ") and line.split(" ")[0] in ("host", "subnet", "range"):
+                # An ASA object holds one address: a new host, subnet or range line replaces the old one.
+                lines = config.get(section, [])
+                for other in [o for o in lines if o.split(" ")[0] in ("host", "subnet", "range")]:
+                    lines.remove(other)
             section = enter_line(config, section, line)
     if configuring:
         problems.append("the last command has to be `end`")

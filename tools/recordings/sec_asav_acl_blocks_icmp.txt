@@ -1,0 +1,18 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the probe fail from outside
+OUTSIDE_R> ping 10.10.20.254
+== Check the outside ACL
+ASAV1> show access-list
+ASAV1> show running-config access-group
+ASAV1> packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254
+== Permit the ICMP test traffic
+ASAV1> configure terminal
+ASAV1> access-list OUTSIDE_IN extended permit icmp any any
+ASAV1> no access-list OUTSIDE_IN extended deny icmp any4 any4
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show access-list
+ASAV1> packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254
+== Prove that it's fixed from outside
+OUTSIDE_R> ping 10.10.20.254

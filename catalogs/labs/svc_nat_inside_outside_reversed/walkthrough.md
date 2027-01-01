@@ -33,13 +33,13 @@ show ip nat statistics
 And on `EDGE`:
 
 ```text
-Total active translations: <n> (0 static, <n> dynamic; <n> extended)
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
 Outside interfaces:
   Ethernet0/1
 Inside interfaces: 
   Ethernet0/0
-Hits: <n>  Misses: 0
-CEF Translated packets: 0, CEF Punted packets: <n>
+Hits: 1  Misses: 0
+CEF Translated packets: 0, CEF Punted packets: 0
  Reserved port setting disabled provisioned no
  Dynamic overload mapping configured: 1
 Expired translations: 1
@@ -162,10 +162,10 @@ show ip nat statistics
 `INSIDE_PC` shows:
 
 ```text
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=<ms>
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=<ms>
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=<ms>
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=<ms>
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.827 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.590 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.681 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.591 ms
 
 --- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
@@ -185,11 +185,11 @@ Outside interfaces:
   Ethernet0/0
 Inside interfaces: 
   Ethernet0/1
-Hits: <n>  Misses: 0
-CEF Translated packets: 8, CEF Punted packets: <n> (cumulative; it does not rise with this fix)
+Hits: 9  Misses: 0
+CEF Translated packets: 8, CEF Punted packets: 0 (cumulative; it does not rise with this fix)
  Reserved port setting disabled provisioned no
  Dynamic overload mapping configured: 1
-Expired translations: <n>
+Expired translations: 1
 Dynamic mappings:
 -- Inside Source
 [Id: 1] access-list 100 interface Ethernet0/0 refcount 1

@@ -1,14 +1,29 @@
-# Draft, not yet run on a server. Written from the lab files only. Open questions are in the PR.
+# New recording: look for the console warning, and for other signs, before and after the fix.
 == See the problem
+wait 70
+ACC1> show logging | include NATIVE|PVID|Inconsistent
+DIST1> show logging | include NATIVE|PVID|Inconsistent
+ACC1> show cdp neighbors Ethernet0/0 detail
+DIST1> show cdp neighbors Ethernet0/3 detail
+ACC1> show spanning-tree inconsistentports
+DIST1> show spanning-tree inconsistentports
+ACC1> show interfaces trunk
+DIST1> show interfaces trunk
+== Find the native VLAN on both ends
 ACC1> show interfaces Ethernet0/0 switchport
-== Find the native VLAN on the other end
 DIST1> show interfaces Ethernet0/3 switchport
 == Set the native VLAN back to 100
 ACC1> configure terminal
 ACC1> interface Ethernet0/0
 ACC1> switchport trunk native vlan 100
 ACC1> end
-wait 30
+ACC1> clear logging
+ACC1> 
+DIST1> clear logging
+DIST1> 
+wait 70
 == Prove that it's fixed
+ACC1> show logging | include NATIVE|PVID|Inconsistent
+DIST1> show logging | include NATIVE|PVID|Inconsistent
 ACC1> show interfaces trunk
 ACC1> show interfaces Ethernet0/0 switchport

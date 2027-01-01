@@ -1,0 +1,53 @@
+auto_netconf_yang_disabled
+Recorded 2026-12-31 from commit f707a5d
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_netconf_yang_disabled_95cd9785
+Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # nc -zvv -w 3 10.90.100.1 22; echo exit=$?
+10.90.100.1 (10.90.100.1:22) open
+sent 0, rcvd 0
+exit=0
+/ # nc -zvv -w 3 10.90.100.1 830; echo exit=$?
+nc: 10.90.100.1 (10.90.100.1:830): Connection refused
+sent 0, rcvd 0
+exit=1
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- AUTO_R1 console -----
+AUTO_R1#show running-config | include hostname|netconf
+hostname AUTO_R1
+
+======================================================================
+Make the fix
+======================================================================
+
+----- AUTO_R1 console -----
+AUTO_R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+AUTO_R1(config)#netconf-yang
+AUTO_R1(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # nc -zvv -w 3 10.90.100.1 22; echo exit=$?
+10.90.100.1 (10.90.100.1:22) open
+sent 0, rcvd 0
+exit=0
+/ # nc -zvv -w 3 10.90.100.1 830; echo exit=$?
+10.90.100.1 (10.90.100.1:830) open
+sent 0, rcvd 0
+exit=0

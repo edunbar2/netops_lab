@@ -22,6 +22,8 @@ class TelnetPushError(RuntimeError):
     def __init__(self, message: str, console_log: str = ""):
         super().__init__(message)
         self.console_log = console_log
+        # Escaped console bytes and what was tried, for a failure that needs explaining.
+        self.diagnostics = ""
 
 
 def require_telnetlib3() -> None:

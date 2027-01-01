@@ -1,0 +1,17 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the firewall fail to forward
+INSIDE_PC> ping -c 4 198.51.100.101
+== Check the routes on the firewall
+ASAV1> show route
+ASAV1> show interface ip brief
+ASAV1> packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101
+== Set the next hop to the outside router
+ASAV1> configure terminal
+ASAV1> no route outside 0.0.0.0 0.0.0.0 203.0.113.254
+ASAV1> route outside 0.0.0.0 0.0.0.0 203.0.113.1
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show route
+ASAV1> packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101
+INSIDE_PC> ping -c 4 198.51.100.101

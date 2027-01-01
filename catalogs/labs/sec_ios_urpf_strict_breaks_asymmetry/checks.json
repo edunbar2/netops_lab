@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE_R",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip verify unicast source reachable-via rx",
+      "lacks": "allow-default"
+    }
+  ],
+  "checks": [
+    {
+      "title": "PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.150.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC reaches the outside client",
+      "device": "USER_PC",
+      "command": "ping -c 4 198.51.100.100",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE_R",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip verify unicast source reachable-via rx",
+        "ip verify unicast source reachable-via rx allow-default",
+        "end"
+      ]
+    }
+  ]
+}

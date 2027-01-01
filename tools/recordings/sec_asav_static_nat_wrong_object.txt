@@ -1,0 +1,18 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the published server miss traffic
+OUTSIDE_CLIENT> ping -c 4 203.0.113.100
+== Check the static NAT object
+ASAV1> show nat
+ASAV1> show running-config object
+ASAV1> show access-list
+ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
+== Point DMZ_WEB back at the server
+ASAV1> configure terminal
+ASAV1> object network DMZ_WEB
+ASAV1> host 10.80.30.100
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show running-config object
+ASAV1> packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
+OUTSIDE_CLIENT> ping -c 4 203.0.113.100

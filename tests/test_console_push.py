@@ -406,6 +406,22 @@ CRASH = (
 )
 
 
+class RemadeKeysTests(unittest.TestCase):
+    REMARKS = "% You already have RSA keys defined named EDGE_R.lab.local.\r\n% They will be replaced.\r\n"
+
+    def test_making_rsa_keys_again_is_not_a_refusal(self):
+        log = f"EDGE_R(config)#crypto key generate rsa modulus 2048\r\n{self.REMARKS}"
+        self.assertEqual(find_rejected_commands(log), [])
+
+    def test_the_same_words_after_another_command_still_count(self):
+        log = f"EDGE_R(config)#ip ssh version 2\r\n{self.REMARKS}"
+        self.assertEqual(len(find_rejected_commands(log)), 2)
+
+    def test_another_complaint_about_the_keys_still_counts(self):
+        log = "EDGE_R(config)#crypto key generate rsa modulus 2048\r\n% Please define a domain-name first.\r\n"
+        self.assertEqual(len(find_rejected_commands(log)), 1)
+
+
 class LostConfigTests(unittest.TestCase):
     """A device that crashes, restarts or loses its config is reported. The first crash was seen on an IOSvL2."""
 
@@ -560,6 +576,15 @@ class RejectedCommandTests(unittest.TestCase):
             log = (Path(folder) / "LAB" / "push_logs" / "R1_push.log").read_text(encoding="utf-8")
         self.assertIn("Serial2/0", log)
         self.assertEqual(problems, ["R1 rejected `bad command`: % Invalid input detected at '^' marker."])
+
+    def test_a_new_key_that_replaces_old_keys_is_not_a_rejection(self):
+        log = (
+            "EDGE_R(config)#crypto key generate rsa modulus 2048\r\n"
+            "% You already have RSA keys defined named EDGE_R.lab.local.\r\n"
+            "% They will be replaced. Do you really want to replace them? [yes/no]: yes\r\n"
+            "% Generating 2048 bit RSA keys ...\r\n[OK]\r\n"
+        )
+        self.assertEqual(find_rejected_commands(log), [])
 
     def test_log_messages_and_remarks_are_not_rejections(self):
         log = (

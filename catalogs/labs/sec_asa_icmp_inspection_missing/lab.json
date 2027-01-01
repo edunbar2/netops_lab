@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat detail",
     "show route",
     "show service-policy",
@@ -48,7 +48,7 @@
     "fix_summary": "Restore `inspect icmp` under the inspection policy if ICMP stateful return behavior is required.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat detail",
       "show route",
       "show service-policy",

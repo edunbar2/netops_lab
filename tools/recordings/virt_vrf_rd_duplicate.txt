@@ -1,0 +1,20 @@
+== See the problem for yourself
+SERVER_PC> ping -c 4 10.30.30.101
+VRF_RTR> show ip vrf
+== Find the RD of SERVERS
+VRF_RTR> show running-config | section ip vrf
+== Give SERVERS its own RD and redistribute its routes in BGP
+VRF_RTR> configure terminal
+VRF_RTR> ip vrf SERVERS
+VRF_RTR> rd 65000:20
+VRF_RTR> exit
+VRF_RTR> router bgp 65000
+VRF_RTR> address-family ipv4 vrf SERVERS
+VRF_RTR> redistribute connected
+VRF_RTR> exit-address-family
+VRF_RTR> end
+wait 60
+== Prove that it's fixed
+VRF_RTR> show ip vrf
+VRF_RTR> show running-config | section ip vrf
+SERVER_PC> ping -c 4 10.30.30.101

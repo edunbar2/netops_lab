@@ -1,0 +1,17 @@
+== See the problem for yourself
+A_PC1> ping -c 4 10.255.10.1
+== Check where the policy sends A_PC1's traffic
+COMPA_CORE> show ip policy
+COMPA_CORE> show route-map
+== Find the address of the router on the link to COMPA_CORE
+COMPA_CORE> show ip interface brief
+== Point the policy at COMPA_EDGE1's address on that link
+COMPA_CORE> configure terminal
+COMPA_CORE> route-map BAD_PBR permit 10
+COMPA_CORE> no set ip next-hop 10.10.10.101
+COMPA_CORE> set ip next-hop 10.100.0.5
+COMPA_CORE> end
+wait 30
+== Prove that it's fixed
+A_PC1> ping -c 4 10.255.10.1
+COMPA_CORE> show route-map

@@ -1,5 +1,6 @@
 == See the problem for yourself
 AUTO_WS> ping -c 2 10.160.99.1
+AUTO_WS> nc -zvv -w 3 10.160.99.1 443; echo exit=$?
 == Find where the fault is
 EDGE1> show running-config | include hostname|secure-server
 == Make the fix

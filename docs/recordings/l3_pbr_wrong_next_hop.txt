@@ -1,0 +1,125 @@
+l3_pbr_wrong_next_hop
+Recorded 2026-12-31 from commit 41b8b3b
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_pbr_wrong_next_hop_fc8bd896
+Devices: ISP1 is iol3, ISP2 is iol3, COMPA_EDGE1 is iol3, COMPA_EDGE2 is iol3, COMPA_CORE is iol3, COMPB_EDGE1 is iol3, BRANCH1 is iol3, BRANCH2 is iol3, A_PC1 is alpine, B_PC1 is alpine, BR1_PC is alpine, BR2_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- A_PC1 console -----
+/ # ping -c 4 10.255.10.1
+PING 10.255.10.1 (10.255.10.1): 56 data bytes
+
+--- 10.255.10.1 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Check where the policy sends A_PC1's traffic
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#show ip policy
+Interface      Route map
+Ethernet0/2    BAD_PBR
+COMPA_CORE#show route-map
+route-map BAD_PBR, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): 120 
+  Set clauses:
+    ip next-hop 10.10.10.101
+  Policy routing matches: 4 packets, 392 bytes
+
+======================================================================
+Find the address of the router on the link to COMPA_CORE
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            10.100.0.6      YES manual up                    up      
+Ethernet0/1            10.100.0.10     YES manual up                    up      
+Ethernet0/2            10.10.10.1      YES manual up                    up      
+Ethernet0/3            unassigned      YES NVRAM  administratively down down    
+Ethernet1/0            unassigned      YES NVRAM  administratively down down    
+Ethernet1/1            unassigned      YES NVRAM  administratively down down    
+Ethernet1/2            unassigned      YES NVRAM  administratively down down    
+Ethernet1/3            unassigned      YES NVRAM  administratively down down    
+Ethernet2/0            unassigned      YES unset  administratively down down    
+Ethernet2/1            unassigned      YES unset  administratively down down    
+Ethernet2/2            unassigned      YES unset  administratively down down    
+Ethernet2/3            unassigned      YES unset  administratively down down    
+Ethernet3/0            unassigned      YES unset  administratively down down    
+Ethernet3/1            unassigned      YES unset  administratively down down    
+Ethernet3/2            unassigned      YES unset  administratively down down    
+Ethernet3/3            unassigned      YES unset  administratively down down    
+Ethernet4/0            unassigned      YES unset  administratively down down    
+Ethernet4/1            unassigned      YES unset  administratively down down    
+Ethernet4/2            unassigned      YES unset  administratively down down    
+Ethernet4/3            unassigned      YES unset  administratively down down    
+Ethernet5/0            unassigned      YES unset  administratively down down    
+Ethernet5/1            unassigned      YES unset  administratively down down    
+Ethernet5/2            unassigned      YES unset  administratively down down    
+Ethernet5/3            unassigned      YES unset  administratively down down    
+Ethernet6/0            unassigned      YES unset  administratively down down    
+Ethernet6/1            unassigned      YES unset  administratively down down    
+Ethernet6/2            unassigned      YES unset  administratively down down    
+Ethernet6/3            unassigned      YES unset  administratively down down    
+Ethernet7/0            unassigned      YES unset  administratively down down    
+Ethernet7/1            unassigned      YES unset  administratively down down    
+Ethernet7/2            unassigned      YES unset  administratively down down    
+Ethernet7/3            unassigned      YES unset  administratively down down    
+Serial8/0              unassigned      YES unset  administratively down down    
+Serial8/1              unassigned      YES unset  administratively down down    
+Serial8/2              unassigned      YES unset  administratively down down    
+Serial8/3              unassigned      YES unset  administratively down down    
+Serial9/0              unassigned      YES unset  administratively down down    
+Serial9/1              unassigned      YES unset  administratively down down    
+Serial9/2              unassigned      YES unset  administratively down down    
+Serial9/3              unassigned      YES unset  administratively down down    
+Loopback0              10.255.10.10    YES manual up                    up      
+
+======================================================================
+Point the policy at COMPA_EDGE1's address on that link
+======================================================================
+
+----- COMPA_CORE console -----
+COMPA_CORE#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+COMPA_CORE(config)#route-map BAD_PBR permit 10
+COMPA_CORE(config-route-map)#no set ip next-hop 10.10.10.101
+COMPA_CORE(config-route-map)#set ip next-hop 10.100.0.5
+COMPA_CORE(config-route-map)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- A_PC1 console -----
+/ # ping -c 4 10.255.10.1
+PING 10.255.10.1 (10.255.10.1): 56 data bytes
+64 bytes from 10.255.10.1: seq=0 ttl=254 time=1.930 ms
+64 bytes from 10.255.10.1: seq=1 ttl=254 time=1.848 ms
+64 bytes from 10.255.10.1: seq=2 ttl=254 time=1.888 ms
+64 bytes from 10.255.10.1: seq=3 ttl=254 time=2.072 ms
+
+--- 10.255.10.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.848/1.934/2.072 ms
+
+----- COMPA_CORE console -----
+[appeared by itself]
+*Dec 31 18:03:48.299: %SYS-5-CONFIG_I: Configured from console by console
+COMPA_CORE#
+[end of what appeared by itself]
+COMPA_CORE#show route-map
+route-map BAD_PBR, permit, sequence 10
+  Match clauses:
+    ip address (access-lists): 120 
+  Set clauses:
+    ip next-hop 10.100.0.5
+  Policy routing matches: 8 packets, 784 bytes

@@ -173,7 +173,7 @@
         ],
         "extra_config": [
           "same-security-traffic permit inter-interface",
-          "policy-map global_policy\n class inspection_default\n  inspect icmp\nservice-policy global_policy global",
+          "class-map inspection_default\n match default-inspection-traffic\npolicy-map global_policy\n class inspection_default\n  inspect icmp\nservice-policy global_policy global",
           "ssh 10.150.99.0 255.255.255.0 inside",
           "nat (dmz,partner) source static DMZ_TO_PARTNER_NO_NAT DMZ_TO_PARTNER_NO_NAT destination static PARTNER_APP PARTNER_APP no-proxy-arp route-lookup"
         ],

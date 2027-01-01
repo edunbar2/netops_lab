@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import errno
 import os
+import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Tuple, Union
 
@@ -22,6 +24,25 @@ from netops_labs.consoles.session import (
 from netops_labs.consoles.telnet import TelnetPushError, run_on_console
 
 WAIT_TRANSCRIPT_LINE = "[wait {seconds} seconds]"
+REFUSED_TRANSCRIPT_LINE = "[refused, as the walkthrough expects]"
+# Stands before a command that the device should refuse.
+EXPECT_REFUSED = "expect refused"
+# Lines that answer a question a console asks before it goes on, such as "[no]:".
+ANSWER_LINES = frozenset({"y", "yes", "n", "no"})
+
+
+@dataclass(frozen=True)
+class ExpectShows:
+    """Stands before a command whose output should match the pattern."""
+
+    pattern: str
+
+
+def _output_of(shown: str, command: str) -> str:
+    """Return what the command printed, without the line that echoes it, which a pattern could match."""
+    lines = _plain(shown).split("\n")
+    echo = next((number for number, line in enumerate(lines) if line.rstrip().endswith(command.strip())), 0)
+    return "\n".join(lines[echo + 1:])
 
 
 def find_refusals(shown: str, system: str = "ios") -> List[str]:
@@ -44,17 +65,19 @@ def walkthrough_commands(step: Dict[str, Any]) -> Iterator[Tuple[str, str]]:
     the configuration first, so those commands come first here.
     """
     for action in _walkthrough_actions(step):
-        if not isinstance(action, int):
+        if isinstance(action, tuple):
             yield action
 
 
-def _walkthrough_actions(step: Dict[str, Any]) -> Iterator[Union[int, Tuple[str, str]]]:
-    """Yield commands and replay-only pauses; a multi-device block shares its boundary waits."""
+def _walkthrough_actions(step: Dict[str, Any]) -> Iterator[Union[int, str, ExpectShows, Tuple[str, str]]]:
+    """Yield commands, expected-refusal and expected-output marks and replay-only pauses; a multi-device block shares its boundary waits."""
     waits = step.get("replay_waits", {})
     for key, groups in (("solution", step.get("solution", {}).get("command_groups", [])),
                         ("main", step["command_groups"])):
         for index, group in enumerate(groups):
             commands = group["commands"]
+            refused = step.get("replay_refused", {}).get(key, {}).get(index, [])
+            shows = dict(step.get("replay_shows", {}).get(key, {}).get(index, []))
             before: Dict[int, List[int]] = {}
             for offset, seconds in waits.get(key, {}).get(index, []):
                 before.setdefault(offset, []).append(seconds)
@@ -63,6 +86,10 @@ def _walkthrough_actions(step: Dict[str, Any]) -> Iterator[Union[int, Tuple[str,
                 for offset, command in enumerate(commands):
                     if offset:
                         yield from before.get(offset, ())
+                    if offset in refused:
+                        yield EXPECT_REFUSED
+                    if offset in shows:
+                        yield ExpectShows(shows[offset])
                     yield device, validate_command(device, command)
             if commands:
                 yield from before.get(len(commands), ())
@@ -75,23 +102,37 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
         output.flush()
 
     rule = "=" * 70
+    # A command whose next line answers its question is typed without a line feed, which would answer it first.
+    typed = [action for step in steps for action in walkthrough_commands(step)]
+    position = 0
     try:
         for step in steps:
             add(f"\n{rule}\n{step['title']}\n{rule}")
             last_device = None
+            expect_refused = False
+            expected = None
             for action in _walkthrough_actions(step):
                 if isinstance(action, int):
                     add(WAIT_TRANSCRIPT_LINE.format(seconds=action))
                     await session.wait(action)
                     continue
+                if action == EXPECT_REFUSED:
+                    expect_refused = True
+                    continue
+                if isinstance(action, ExpectShows):
+                    expected = action.pattern
+                    continue
                 device, command = action
+                position += 1
+                following = typed[position] if position < len(typed) else None
+                hold = bool(following) and following[0] == device and following[1].strip().lower() in ANSWER_LINES
                 if device != last_device:
                     add(f"\n----- {device} console -----")
                     last_device = device
                 console = session.opened.get(device)
                 label = "<ASAv enable secret>" if console and console.awaiting_asa_password else command
                 try:
-                    shown = await session.enter(device, command)
+                    shown = await session.enter(device, command, **({"hold": True} if hold else {}))
                 except NoAnswer as exc:
                     message = f"{step['title']}: {device}> {label}: {exc}"
                     add(f"[no answer] {message}")
@@ -115,11 +156,28 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
                 add(shown)
                 console = session.opened.get(device)
                 refusals = find_refusals(shown, console.system if console else "ios")
-                if refusals:
+                if expect_refused:
+                    expect_refused = False
+                    if not refusals:
+                        message = f"{step['title']}: {device} accepted `{command}`, which it should refuse"
+                        add(f"[problem] {message}")
+                        raise ReplayRejected(
+                            message, rejected={"device": device, "command": command, "message": "accepted"}
+                        )
+                    add(REFUSED_TRANSCRIPT_LINE)
+                elif refusals:
                     detail = "; ".join(refusals)
                     message = f"{step['title']}: {device} did not understand `{command}`: {detail}"
                     add(f"[problem] {message}")
                     raise ReplayRejected(message, rejected={"device": device, "command": command, "message": detail})
+                if expected is not None:
+                    if not re.search(expected, _output_of(shown, command), re.MULTILINE):
+                        message = f"{step['title']}: {device} `{command}` did not show `{expected}`"
+                        add(f"[problem] {message}")
+                        raise ReplayRejected(
+                            message, rejected={"device": device, "command": command, "message": message}
+                        )
+                    expected = None
     finally:
         await session.close()
     return ""
@@ -154,7 +212,7 @@ def replay_walkthrough(consoles: LabConsoles, lab_id: str, steps: List[Dict[str,
         for action in _walkthrough_actions(step):
             if isinstance(action, int):
                 wait_seconds += action
-            else:
+            elif isinstance(action, tuple):
                 commands.append(action[0])
     if not commands:
         raise ReplayRejected(f"{lab_id} has no walkthrough commands")

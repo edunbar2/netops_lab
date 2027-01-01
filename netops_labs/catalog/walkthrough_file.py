@@ -51,6 +51,14 @@ with no indentation or trailing spaces. N is an ASCII decimal integer from 1 thr
 (no leading zeroes). In a single-device block it can go before, between, or after commands.
 In a multi-device block it can go before the first or after the last command only: replay waits
 once, before or after the entire group. The mark is not sent to consoles or shown to learners.
+
+Some commands are meant to be refused, such as a command for a feature that is still off. Put
+`<!-- refused -->` on its own line right above such a command. The replay then goes on when the
+device refuses it, and stops when the device accepts it.
+
+To have the replay look at what a command printed, put `<!-- shows PATTERN -->` on its own line right
+above it. PATTERN is a regular expression, as "shows" is in checks.json. The replay stops when no line
+of the output matches.
 """
 
 from __future__ import annotations
@@ -71,6 +79,14 @@ FENCE = "```"
 WAIT_PREFIX = re.compile(r"<!--\s*wait(?:\b|[0-9_])", re.IGNORECASE)
 WAIT_MARK = re.compile(r"<!-- wait ([1-9][0-9]{0,2}) -->")
 MAX_WAIT_SECONDS = 120
+REFUSED_PREFIX = re.compile(r"<!--\s*refused", re.IGNORECASE)
+REFUSED_MARK = "<!-- refused -->"
+# Block index -> positions, among its command lines, of the commands a device should refuse.
+BlockRefused = Dict[int, List[int]]
+SHOWS_PREFIX = re.compile(r"<!--\s*shows\b", re.IGNORECASE)
+SHOWS_MARK = re.compile(r"<!-- shows (\S(?:.*\S)?) -->")
+# Block index -> (position of the command among its lines, pattern its output should match).
+BlockShows = Dict[int, List[Tuple[int, str]]]
 # Block index -> (number of preceding command lines, seconds), in source order.
 BlockWaits = Dict[int, List[Tuple[int, int]]]
 
@@ -97,6 +113,10 @@ def parse_walkthrough(text: str) -> List[Dict[str, Any]]:
                 steps.append(_parse_step(title, current))
             elif WAIT_PREFIX.search("\n".join(current)):
                 raise WalkthroughError("a replay wait mark is outside a step")
+            elif REFUSED_PREFIX.search("\n".join(current)):
+                raise WalkthroughError("a refused mark is outside a step")
+            elif SHOWS_PREFIX.search("\n".join(current)):
+                raise WalkthroughError("a shows mark is outside a step")
             title, current = line[len(STEP_HEADING) :].strip(), []
         else:
             current.append(line)
@@ -112,6 +132,10 @@ def parse_walkthrough(text: str) -> List[Dict[str, Any]]:
 def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
     if WAIT_PREFIX.search(title):
         raise WalkthroughError(f"step '{title}' has a wait mark in its heading")
+    if REFUSED_PREFIX.search(title):
+        raise WalkthroughError(f"step '{title}' has a refused mark in its heading")
+    if SHOWS_PREFIX.search(title):
+        raise WalkthroughError(f"step '{title}' has a shows mark in its heading")
     if any("\n" in mark[0] for mark in WAIT_PREFIX.finditer("\n".join(lines))):
         raise WalkthroughError(f"step '{title}' has a wait mark split across lines")
     text: Dict[str, List[str]] = {"": []}
@@ -123,6 +147,10 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
     in_example = False
     waits: Dict[str, BlockWaits] = {}
     block_waits: List[Tuple[int, int]] = []
+    refused: Dict[str, BlockRefused] = {}
+    block_refused: List[int] = []
+    shows: Dict[str, BlockShows] = {}
+    block_shows: List[Tuple[int, str]] = []
     for line in lines:
         if WAIT_PREFIX.search(line):
             if commands is None or line.startswith(FENCE):
@@ -133,6 +161,26 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
                     f"step '{title}' needs a wait mark of the form '<!-- wait N -->' (1–{MAX_WAIT_SECONDS} seconds)"
                 )
             block_waits.append((len(commands), int(mark[1])))
+        elif REFUSED_PREFIX.search(line):
+            if commands is None or line.startswith(FENCE):
+                raise WalkthroughError(f"step '{title}' has a refused mark outside a command block")
+            if line != REFUSED_MARK or len(commands) in block_refused:
+                raise WalkthroughError(f"step '{title}' needs one refused mark of the form '{REFUSED_MARK}'")
+            block_refused.append(len(commands))
+        elif SHOWS_PREFIX.search(line):
+            if commands is None or line.startswith(FENCE):
+                raise WalkthroughError(f"step '{title}' has a shows mark outside a command block")
+            mark = SHOWS_MARK.fullmatch(line)
+            if not mark or any(offset == len(commands) for offset, _ in block_shows):
+                raise WalkthroughError(f"step '{title}' needs one shows mark of the form '<!-- shows PATTERN -->'")
+            try:
+                re.compile(mark[1])
+            except re.error as exc:
+                raise WalkthroughError(f"step '{title}' has a shows mark with a bad pattern: {exc}") from None
+            block_shows.append((len(commands), mark[1]))
+        elif not in_example and line.lstrip().startswith("<!"):
+            # A misspelled mark would be typed, or shown to learners, and what it asks for never checked.
+            raise WalkthroughError(f"step '{title}' has a line that is not a known mark: '{line.strip()}'")
         elif in_example or (commands is None and line.startswith(FENCE) and line.rstrip() != FENCE):
             text[section].append(line.rstrip())
             in_example = not (in_example and line.startswith(FENCE))
@@ -149,6 +197,18 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
                     key = "solution" if section == SOLUTION_SECTION else "main"
                     waits.setdefault(key, {})[len(target)] = block_waits
                     block_waits = []
+                if block_refused:
+                    if block_refused[-1] >= len(commands):
+                        raise WalkthroughError(f"step '{title}' has a refused mark without a command below it")
+                    key = "solution" if section == SOLUTION_SECTION else "main"
+                    refused.setdefault(key, {})[len(target)] = block_refused
+                    block_refused = []
+                if block_shows:
+                    if block_shows[-1][0] >= len(commands):
+                        raise WalkthroughError(f"step '{title}' has a shows mark without a command below it")
+                    key = "solution" if section == SOLUTION_SECTION else "main"
+                    shows.setdefault(key, {})[len(target)] = block_shows
+                    block_shows = []
                 target.append({"devices": devices or [], "commands": commands})
                 devices = commands = None
             elif line.strip():
@@ -182,6 +242,10 @@ def _parse_step(title: str, lines: List[str]) -> Dict[str, Any]:
     }
     if waits:
         step["replay_waits"] = waits
+    if refused:
+        step["replay_refused"] = refused
+    if shows:
+        step["replay_shows"] = shows
     for name, field in OPTIONAL_SECTIONS.items():
         if name in text:
             step[field] = _as_text(text[name])
@@ -232,12 +296,15 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
         if groups is None:
             groups = [{"devices": step["devices"], "commands": step["commands"]}]
         waits = step.get("replay_waits", {})
-        parts += _write_groups(groups, waits.get("main", {}))
+        refused = step.get("replay_refused", {})
+        shows = step.get("replay_shows", {})
+        parts += _write_groups(groups, waits.get("main", {}), refused.get("main", {}), shows.get("main", {}))
         if step.get("solution"):
             parts.append(f"{SECTION_HEADING}{SOLUTION_SECTION}")
             if step["solution"]["why"]:
                 parts.append(step["solution"]["why"])
-            parts += _write_groups(step["solution"]["command_groups"], waits.get("solution", {}))
+            parts += _write_groups(step["solution"]["command_groups"], waits.get("solution", {}), refused.get("solution", {}),
+                                   shows.get("solution", {}))
         if step.get("how"):
             parts += [f"{SECTION_HEADING}{HOW_SECTION}", step["how"]]
         parts += [f"{SECTION_HEADING}{SEE_SECTION}", step["done_when"]]
@@ -246,11 +313,17 @@ def write_walkthrough(heading: str, steps: List[Dict[str, Any]]) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-def _write_groups(groups: List[Dict[str, List[str]]], waits: BlockWaits) -> List[str]:
+def _write_groups(
+    groups: List[Dict[str, List[str]]], waits: BlockWaits, refused: BlockRefused, shows: BlockShows
+) -> List[str]:
     parts: List[str] = []
     for index, group in enumerate(groups):
         lines = list(group["commands"])
-        for offset, seconds in reversed(waits.get(index, [])):
-            lines.insert(offset, f"<!-- wait {seconds} -->")
+        # From the end, so the positions stay right; at one position the wait comes before the refused mark.
+        marks = [(offset, 1, REFUSED_MARK) for offset in refused.get(index, [])]
+        marks += [(offset, 0, f"<!-- wait {seconds} -->") for offset, seconds in waits.get(index, [])]
+        marks += [(offset, 2, f"<!-- shows {pattern} -->") for offset, pattern in shows.get(index, [])]
+        for offset, _, mark in reversed(sorted(marks, key=lambda each: each[:2])):
+            lines.insert(offset, mark)
         parts += [f"On {', '.join(group['devices'])}:", "\n".join([FENCE, *lines, FENCE])]
     return parts

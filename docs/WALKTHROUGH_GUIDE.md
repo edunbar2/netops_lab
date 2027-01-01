@@ -191,6 +191,12 @@ row says what that lab is to explain.
 | `arch_single_point_of_failure_access` | `show spanning-tree` without `vlan <vlan>`; `Trunking VLANs Enabled`, `Trunking Encapsulation` and `Negotiation of Trunking` in `show interfaces <port> switchport`; `no spanning-tree portfast` and `no switchport access vlan <vlan>` when turning an access port into a trunk; uplink redundancy against single-switch failure |
 | `sec_ios_vty_acl_too_broad` | `show ip access-lists <name>`; `access-class <name> in` on VTY lines (against `ip access-group`); `no permit any` inside named ACL mode |
 | `sec_ios_missing_explicit_deny_log` | `show running-config \| include ip access-list\|deny`; `ip access-list extended <name>`; `deny ip any any log` (sequence number, hit count, logging, and CPU note) |
+| `qos_phone_port_not_trusting_cos` | `show policy-map interface <interface>` (`Service-policy input`, `match-any`, `QoS Set`, `Packets marked`, `5 minute offered rate`); replacing an input policy with `no service-policy input` and `service-policy input` |
+| `qos_access_port_trust_boundary_wrong` | empty output from `show policy-map interface <interface>` when no policy is attached |
+| `qos_wan_policy_missing` | `service-policy output`; outbound queueing lines in `show policy-map interface` (`queue stats for all priority classes`, `queue limit`, `Priority`, `bandwidth`, `Fair-queue`, `flowdrops`, `af41 (34)`, `af31 (26)`) |
+| `qos_voice_class_matches_wrong_dscp` | `show class-map <name>` (`match-any`, `id`, `Match dscp`); changing a class map with `class-map match-any`, `no match dscp`, and `match dscp` |
+| `arch_wrong_default_gateway_placement` | `(default 100)` vs `(configured ...)` and `(MAC In Use)` vs `(MAC Not In Use)` in `show standby <interface>`; changing HSRP priority with `standby <group> priority <value>` |
+| `sec_local_user_privilege_low` | Cisco IOS omitting `privilege 1` from a `username` line in `show running-config` because level `1` is the default |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

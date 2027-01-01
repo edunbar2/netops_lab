@@ -82,7 +82,7 @@ Keeping only the key lines:
 
 ```text
 Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
-    Trap logging: level warnings, 146 message lines logged
+    Trap logging: level notifications, 146 message lines logged
         Logging to 10.160.99.50  (udp port 514, audit disabled,
               link up),
               0 message lines logged, 
@@ -90,14 +90,8 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
         Ethernet0/0                     
 ```
 
-At the end of the `Log Buffer`, the configuration-change line appears:
-
-```text
-*Dec 31 17:27:21.164: %SYS-5-CONFIG_I: Configured from console by console
-```
-
-- `Trap logging` now says `level warnings`, while `Logging to 10.160.99.50` and `Ethernet0/0` remain intact.
-- Notice that `0 message lines logged` did **not** increase after `%SYS-5-CONFIG_I`: that message is severity `5` (`notifications`), and `warnings` only sends `0`–`4`. To forward `%OSPF-5-ADJCHG`, `%LINEPROTO-5-UPDOWN`, and `%SYS-5-CONFIG_I` (all level `5`) in a real network, you need `logging trap notifications` or `logging trap informational`.
+- `Trap logging` now says `level notifications`, while `Logging to 10.160.99.50` and `Ethernet0/0` remain intact.
+- `notifications` is level `5`, so the level `5` messages from this lab (`%OSPF-5-ADJCHG`, `%LINEPROTO-5-UPDOWN`, and `%SYS-5-CONFIG_I`) are now eligible to go to the collector. The `0 message lines logged` counter under `Logging to` is a running total and can stay at `0` right after the change. The trap level is what decides what is forwarded.
 
 ### Why this matters
 

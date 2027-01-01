@@ -91,6 +91,7 @@
     "title": "“The test probes from outside never get a reply”"
   },
   "reviews": {
+    "writing": "Claude, 2027-01-01",
     "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

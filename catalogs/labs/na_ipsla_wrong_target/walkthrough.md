@@ -149,7 +149,7 @@ ping 10.70.30.100 source Ethernet0/1
 
 ### How it works
 
-- Adding `source Ethernet0/1` sends the ping using `Ethernet0/1`’s IP address (`10.70.13.1`) as the source, matching what IP SLA `10` does. (Using `ping` with `size` and `repeat` is explained in “My monitoring PC sees almost nothing”.)
+- Adding `source Ethernet0/1` sends the ping using `Ethernet0/1`’s IP address (`10.70.13.1`) as the source, matching what IP SLA `10` does.
 
 ### What you should see
 

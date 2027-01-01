@@ -49,7 +49,7 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 
 ### Why this matters
 
-Both the neighbor tables and the error log point straight to an area mismatch on `DIST1`'s `Ethernet0/0` link to `CORE1`.
+The neighbor tables show that `DIST1`'s `Ethernet0/0` link to `CORE1` has no neighbor on either end, so look at that link's OSPF settings next.
 
 ## Find the area on the link to CORE1
 
@@ -80,7 +80,7 @@ end
 
 ### Why this matters
 
-You found the exact mismatch mentioned by the `%OSPF-4-ERRRCV` log message.
+You found the mismatch: this link is in area `1`.
 
 ## Compare with the link to CORE2, which is in area 0
 

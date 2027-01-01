@@ -98,6 +98,7 @@
     "title": "“Traffic from DIST1 takes the long way to CORE1”"
   },
   "reviews": {
+    "writing": "Claude, 2027-01-01",
     "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

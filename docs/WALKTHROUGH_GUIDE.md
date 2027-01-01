@@ -172,6 +172,10 @@ row says what that lab is to explain.
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
 | `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
+| `svc_pat_missing_overload` | using `overload` with a single-address pool for two LANs (no new commands; reuses NAT pools, `overload`, and `clear ip nat translation *` from `ccna_svc_pat_overload_missing`) |
+| `virt_gre_tunnel_source_wrong` | `show interface tunnel0` (`Tunnel source`, `src-track`, `Tunnel transport MTU 1476 bytes`, and input/output packet counters); changing `tunnel source <interface>` |
+| `virt_vrf_interface_wrong` | `show ip vrf interfaces` and its columns; `show ip route vrf <name>` (including `B ... is directly connected` for a locally leaked route); `ip vrf forwarding <name>` and its address-removal notice |
+| `virt_vrf_route_leak_missing` | `show running-config \| section ip vrf` (including matching `ip vrf forwarding` lines); reading `rd`, `route-target export`, and `route-target import`; `ip vrf <name>` (`(config-vrf)#`) and `route-target import <rt>` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

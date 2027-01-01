@@ -1,0 +1,101 @@
+svc_dhcp_relay_missing
+Recorded 2026-12-31 from commit af57936
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_dhcp_relay_missing_7cd9f7c8
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- DIST1 console -----
+DIST1#ping 10.255.1.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.255.1.1, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms
+
+----- PC1 console -----
+/ # udhcpc -i eth0 -n -q; ip -4 addr show eth0
+udhcpc: started, v1.38.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc failed to get a DHCP lease
+udhcpc: no lease, failing
+[took 16 seconds]
+
+======================================================================
+Find where the helper address should be
+======================================================================
+
+----- DIST1 console -----
+DIST1#show running-config interface Vlan10
+Building configuration...
+
+Current configuration : 151 bytes
+!
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+ standby 10 ip 10.10.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip ospf 10 area 0
+end
+
+======================================================================
+Forward VLAN 10's DHCP requests to the server
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Vlan10
+DIST1(config-if)#ip helper-address 10.255.1.1
+DIST1(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 20:36:18.959: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show running-config interface Vlan10
+Building configuration...
+
+Current configuration : 181 bytes
+!
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+ ip helper-address 10.255.1.1
+ standby 10 ip 10.10.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip ospf 10 area 0
+end
+
+----- PC1 console -----
+/ # udhcpc -i eth0 -n -q; ip -4 addr show eth0
+udhcpc: started, v1.38.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.10.21, server 10.0.0.5
+udhcpc: lease of 10.10.10.21 obtained from 10.0.0.5, lease time 86400
+5088: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+    inet 10.10.10.21/24 scope global eth0
+       valid_lft forever preferred_lft forever
+
+----- CORE1 console -----
+CORE1#show ip dhcp binding
+Bindings from all pools not associated with VRF:
+IP address      Client-ID/ 		Lease expiration 	Type       State      Interface
+		Hardware address/
+		User name
+10.10.10.21     0102.421d.7c73.00       Jan 01 2027 08:37 PM    Automatic  Active     Ethernet0/1

@@ -76,11 +76,7 @@ Source Ports             :
 Dest RSPAN VLAN          : 999
 ```
 
-`LOCAL_ANALYZER` before the ping:
-
-```text
-8556
-```
+Note the `LOCAL_ANALYZER` byte count before the ping. Your number will differ.
 
 `R1` shows:
 
@@ -92,11 +88,7 @@ Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 ```
 
-`LOCAL_ANALYZER` after the ping:
-
-```text
-8556
-```
+Check the count again after the ping. It should be the same as before, because no copies of `R1`’s traffic arrive.
 
 From `show running-config | section monitor session`:
 
@@ -107,7 +99,7 @@ monitor session 2 source interface Et1/0
 monitor session 2 destination remote vlan 999 
 ```
 
-`LOCAL_ANALYZER`’s byte count does not move during the ping while the fault is there. It stays at `8556` before and after, because session `1` copies `Et0/1` (`to COLLECTOR`), not `Et0/0` (`to R1 collector VLAN`), so none of `R1`’s ping traffic reaches the analyzer.
+`LOCAL_ANALYZER`’s byte count does not move during the ping while the fault is there. It stays the same before and after, because session `1` copies `Et0/1` (`to COLLECTOR`), not `Et0/0` (`to R1 collector VLAN`), so none of `R1`’s ping traffic reaches the analyzer.
 
 ### Why this matters
 
@@ -223,11 +215,7 @@ Source Ports             :
 Dest RSPAN VLAN          : 999
 ```
 
-`LOCAL_ANALYZER` before the ping (your baseline will vary as background traffic arrives):
-
-```text
-8896
-```
+Note the `LOCAL_ANALYZER` byte count before the ping. Background traffic moves it a little, so your number will differ.
 
 `R1` shows:
 
@@ -239,13 +227,9 @@ Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 ```
 
-`LOCAL_ANALYZER` after the ping:
+Check the count again after the ping. It should go up by a large amount, in the order of 200,000 bytes, because the copies of `R1`’s ping now arrive.
 
-```text
-211806
-```
-
-Before the fix, the counter did not move (`8556` to `8556`). After the fix, it rises by `202,910` bytes (`8896` to `211806`), so the analyzer now receives the traffic from `R1`’s ping.
+Before the fix, the counter did not move. After the fix, it rises by a large amount, so the analyzer now receives the traffic from `R1`’s ping.
 
 ### Why this matters
 

@@ -51,7 +51,7 @@ PING 10.10.10.101 (10.10.10.101): 56 data bytes
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
-- `PC1` reaches its gateway (`4` of `4` replies).
+- `PC1` reaches its gateway. Expect all four replies, with no loss.
 - Both pings between `PC1` and `PC2` lose `100%` of their packets.
 
 ### Why this matters

@@ -24,7 +24,7 @@ Outside | Security level 0 | 203.0.113.0/30 | Inbound denied without ACL; defaul
 caption: Higher-to-lower traffic flows out by default, and the state table permits matching replies.
 ```
 
-Finally, protect the gatehouse’s own doors as carefully as the traffic passing through it. Administrative protocols like **SSH** should be permitted only from approved management subnets on trusted internal or management interfaces, never opened to any host on the untrusted `outside` interface.
+Finally, protect the gatehouse’s own doors as carefully as the traffic passing through it. Administrative protocols like **SSH** (Secure Shell) should be permitted only from approved management subnets on trusted internal or management interfaces, never opened to any host on the untrusted `outside` interface.
 
 ## Words to know
 
@@ -67,4 +67,4 @@ A firewall must both route the packet toward its destination and decide whether 
 - [x] Only from authorized management subnets on trusted internal or management interfaces
 - [ ] From every DMZ web server by default
 
-Restricting SSH to known management subnets on trusted interfaces protects the firewall’s control plane from external scanning and login attacks.
+Restricting SSH to known management subnets on trusted interfaces protects the firewall’s own management traffic from external scanning and login attacks.

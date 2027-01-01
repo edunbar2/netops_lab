@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Walking into a secure office building takes three steps at the front desk: showing your badge to prove who you are, having the turnstile check which floors your badge opens, and leaving a timestamped entry in the visitor log. Network devices protect remote logins the exact same way using **AAA** (Authentication, Authorization, and Accounting).
+Walking into a secure office building takes three steps at the front desk: showing your badge to prove who you are, having the turnstile check which floors your badge opens, and leaving a timestamped entry in the visitor log. Network devices protect remote logins in much the same way using **AAA** (Authentication, Authorization, and Accounting).
 
 - **Authentication** verifies identity, usually with a username and password.
 - **Authorization** decides what that person is allowed to do, such as which commands they may run.
@@ -10,7 +10,7 @@ Walking into a secure office building takes three steps at the front desk: showi
 
 Instead of keeping separate passwords on every router, most teams point devices at a central AAA server using one of two protocols:
 
-- **TACACS+** uses **TCP port 49**, encrypts the entire payload, and keeps authentication, authorization, and accounting separate. That lets an admin allow show commands while blocking config changes, making TACACS+ ideal for managing routers and switches.
+- **TACACS+** uses **TCP port 49**, encrypts the whole message (payload), and keeps authentication, authorization, and accounting separate. That lets an admin allow show commands while blocking config changes, making TACACS+ ideal for managing routers and switches.
 - **RADIUS** uses **UDP** (port **1812** for authentication and authorization, port **1813** for accounting). It encrypts only the password and combines authentication with authorization, making it popular for Wi-Fi and VPN access.
 
 To define how a router checks logins, you configure an ordered **method list** tried from left to right. A `default` list applies automatically unless overridden, whereas a **named method list** does nothing until you attach its exact name to the **VTY lines** (remote login lines).
@@ -68,4 +68,4 @@ A router automatically applies the default method list to logins that do not spe
 - [x] The session opens in basic user mode without full administrative privileges
 - [ ] The router automatically upgrades the session to level 15 over SSH
 
-Privilege level 1 grants basic user EXEC access. Full administrative control requires privilege level 15 or entering privileged mode separately.
+Privilege level 1 grants basic user EXEC access. Full administrative control needs privilege level 15, for example by entering enable mode.

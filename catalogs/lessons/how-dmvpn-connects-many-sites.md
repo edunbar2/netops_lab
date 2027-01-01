@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Connecting multiple branch offices across the internet can quickly become complicated. If an organization connects every site using traditional point-to-point tunnels, each router needs a dedicated tunnel to every other location. Connecting ten sites requires 45 tunnels, and one hundred sites requires nearly 5,000 tunnels. Every time a new branch opens, engineers must configure new tunnels on every existing router. A full mesh of fixed tunnels quickly becomes impossible to maintain.
+Connecting multiple branch offices across the internet can quickly become complicated. If an organization connects every site using traditional point-to-point tunnels (one fixed virtual link per pair of sites), each router needs a dedicated tunnel to every other location. Connecting ten sites requires 45 tunnels, and one hundred sites requires nearly 5,000 tunnels. Every time a new branch opens, engineers must configure new tunnels on every existing router. A full mesh (every site linked directly to every other site) of fixed tunnels quickly becomes impossible to maintain.
 
 Think of connecting offices like giving employees telephone access. If every desk required a dedicated wire running directly to every other colleague’s desk, an office building would quickly choke on cables. Instead, everyone plugs into a shared phone system and uses a central company directory to find each other.
 
@@ -10,7 +10,7 @@ Dynamic Multipoint VPN (DMVPN) brings that same shared system to enterprise rout
 
 ```networks
 title: A central hub router connecting branch office spokes
-Hub Site | 10.0.0.0/24 | Hub Router .1 | Corporate Server .10
+Hub LAN | 10.0.0.0/24 | Hub Router .1 | Corporate Server .10
 Branch A LAN | 192.168.10.0/24 | Spoke Router A .1 | PC1 .10
 Branch B LAN | 192.168.20.0/24 | Spoke Router B .1 | PC2 .10
 caption: Spokes register with the hub and can form direct tunnels across the public network.
@@ -22,7 +22,7 @@ How traffic travels between branches differs across DMVPN phases. In Phase 1, sp
 
 In Phase 2 and Phase 3, the first packets between Branch A and Branch B can still travel through the hub while Branch A looks up Branch B’s address. Once Branch A knows that address, it builds a temporary spoke-to-spoke tunnel directly across the internet. Traffic then flows straight to Branch B without wasting bandwidth at headquarters, and the dynamic tunnel tears down automatically when traffic stops.
 
-Finally, an ordinary phone call across public wires can be overheard. Multipoint GRE sends data across the internet in plain text. To protect company data from eavesdroppers, network engineers add IPsec. IPsec wraps the tunnels in strong encryption, ensuring that private business traffic stays confidential as it travels across the public internet.
+Finally, an ordinary phone call across public wires can be overheard. Multipoint GRE sends data across the internet in plain text. To protect company data from eavesdroppers, network engineers add IPsec (Internet Protocol Security). IPsec wraps the tunnels in strong encryption, ensuring that private business traffic stays confidential as it travels across the public internet.
 
 ## Words to know
 

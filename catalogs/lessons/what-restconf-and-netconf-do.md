@@ -2,11 +2,11 @@
 
 Reading time: 3 minutes
 
-Picture a parts warehouse that serves customers from two order windows using the same catalog. One window is an express web counter where each quick order stands alone. The other is a private phone line with a staging clipboard where you can draft a big order, double-check every line, and commit it all at once. On modern routers and switches, **RESTCONF** and **NETCONF** are those two windows, and **YANG** is the shared catalog.
+Picture a parts warehouse that serves customers from two order windows using the same catalog. One window is an express web counter where each quick order stands alone. The other is a private phone line with a staging clipboard where you can draft a big order, double-check every line, and commit it all at once. On modern routers and switches, **RESTCONF** and **NETCONF** are those two windows, and **YANG** (the modeling language describing a device’s data) is the shared catalog.
 
 Older automation scripts logged in over SSH and tried to read human-oriented CLI text, a fragile habit called **screen-scraping**. A single software upgrade that shifts a column or rewords a line can break those scripts overnight. RESTCONF and NETCONF solve that problem by trading structured, YANG-modeled data directly with the device, so reading an interface’s description or IP address from a payload is predictable every time.
 
-- **RESTCONF** works like a web API over **HTTPS** on **TCP port 443**. Each request is stateless and uses familiar HTTP methods (`GET` to read, `POST` to create, `PUT` to replace, `PATCH` to update part of a resource, and `DELETE` to remove) against a `/restconf` path. Payloads can be **JSON** or **XML**. Standard HTTP status codes tell you immediately what happened: `200 OK` and `201 Created` confirm success, `401 Unauthorized` points to bad or missing credentials, and `404 Not Found` means the server answered but the requested resource path does not exist.
+- **RESTCONF** works like a web API over **HTTPS** on **TCP port 443**. Each request is stateless (stands alone, with no session kept) and uses familiar HTTP methods (`GET` to read, `POST` to create, `PUT` to replace, `PATCH` to update part of a resource, and `DELETE` to remove) against a `/restconf` path. Payloads can be **JSON** or **XML**. Standard HTTP status codes tell you immediately what happened: `200 OK` and `201 Created` confirm success, `401 Unauthorized` points to bad or missing credentials, and `404 Not Found` means the server answered but the requested resource path does not exist.
 - **NETCONF** runs inside a persistent **SSH** session on **TCP port 830** and exchanges **XML** messages called **Remote Procedure Calls (RPCs)**. Unlike RESTCONF, NETCONF natively exposes separate **datastores**, including the active `running` configuration, the saved `startup` configuration, and on supporting platforms a `candidate` datastore where you can stage changes, validate them, and commit them cleanly.
 
 ```networks
@@ -22,6 +22,7 @@ Having normal SSH CLI access working does not mean either protocol is ready. On 
 
 ## Words to know
 
+- **YANG:** the modeling language that defines the structure and types of device configuration and state data.
 - **Screen-scraping:** parsing human-readable CLI text with scripts, which breaks easily when output formatting changes.
 - **RESTCONF:** a stateless, HTTP-based protocol over HTTPS (TCP 443) that accesses YANG data using JSON or XML.
 - **NETCONF:** a session-oriented protocol over SSH (TCP 830) that manages YANG data using XML RPCs and datastores.

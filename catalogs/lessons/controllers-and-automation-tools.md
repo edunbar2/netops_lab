@@ -2,16 +2,16 @@
 
 Reading time: 3 minutes
 
-Running a modern airline would be impossible if dispatchers had to climb into every cockpit one by one to hand over flight plans. Instead, a central flight-operations center takes high-level schedule goals from the business, turns them into coordinated instructions for every aircraft, and checks that every plane stays on course. Modern networks move beyond box-by-box CLI management in the exact same way using **network controllers** and **configuration management tools**.
+Running a modern airline would be impossible if dispatchers had to climb into every cockpit one by one to hand over flight plans. Instead, a central flight-operations center takes high-level schedule goals from the business, turns them into coordinated instructions for every aircraft, and checks that every plane stays on course. Modern networks move beyond box-by-box command-line (CLI) management in much the same way using **network controllers** and **configuration management tools**.
 
 Logging into hundreds of switches individually invites typos and **configuration drift**, where devices slowly fall out of sync. A **central network controller** gives engineers one place to define policy across the whole fabric while switches and routers keep forwarding packets underneath.
 
 Controllers sit between higher-level applications and physical network gear using two sets of interfaces:
 
-- **Northbound APIs** face upward toward administrators, dashboards, ticketing systems, and custom scripts, typically using REST over HTTPS.
+- **Northbound APIs** face upward toward administrators, dashboards, ticketing systems, and custom scripts, typically using REST (a web style of API that uses HTTP requests) over HTTPS.
 - **Southbound APIs** face downward from the controller to the network devices, using protocols such as NETCONF, RESTCONF, OpenFlow, or vendor-specific control channels to push configurations and collect state.
 
-**Intent-Based Networking (IBN)** builds on this controller model. Rather than writing step-by-step commands for every switch, an engineer declares the desired outcome (the **intent**), such as keeping guest traffic isolated from finance servers. The controller translates that intent into device configurations automatically and uses continuous assurance telemetry to verify the live network still matches the intent.
+**Intent-Based Networking (IBN)** builds on this controller model. Rather than writing step-by-step commands for every switch, an engineer declares the desired outcome (the **intent**), such as keeping guest traffic isolated from finance servers. The controller translates that intent into device configurations automatically and uses continuous assurance telemetry (live status data the devices send back) to verify the live network still matches the intent.
 
 ```networks
 title: How a network controller bridges intent and hardware
@@ -24,9 +24,9 @@ caption: Northbound APIs face people and software; southbound APIs program the n
 Alongside controllers, teams use configuration management tools to keep devices and servers consistent. They generally follow one of two architectures:
 
 - **Agentless push (Ansible):** a control node reads human-readable **YAML** files called **playbooks** and pushes changes directly to managed devices over standard **SSH** (or device APIs). Because routers and switches rarely run third-party background software, Ansible’s agentless design fits network gear especially well.
-- **Agent-based pull (Puppet and Chef):** a lightweight software **agent** installed on each managed host periodically checks in with a central server over HTTPS to pull desired configurations (written in Puppet’s DSL manifests or Chef’s Ruby recipes).
+- **Agent-based pull (Puppet and Chef):** a lightweight software **agent** installed on each managed host periodically checks in with a central server over HTTPS to pull desired configurations (written in Puppet’s own configuration language, or DSL, or Chef’s Ruby scripts).
 
-Good automation tools share one essential safety trait: **idempotency**. An idempotent playbook or manifest produces the exact same end state whether you run it once or ten times. If an NTP server or VLAN is already configured properly, the tool leaves it alone instead of adding duplicates or causing disruption.
+Good automation tools share one essential safety trait: **idempotency**. An idempotent playbook or manifest ends in the same state whether you run it once or ten times. If an NTP server or VLAN is already configured properly, the tool leaves it alone instead of adding duplicates or causing disruption.
 
 ## Words to know
 

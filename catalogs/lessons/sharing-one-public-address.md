@@ -6,7 +6,7 @@ Inside an office, devices normally use **private addresses** from three reserved
 
 Think of an office building’s mailroom. Every desk has an indoor room number, like Room 10, that makes sense inside the building. You cannot put “Room 10” on an envelope for the postal service, so the mailroom rewrites the return address to the building’s public street address when mail leaves, and changes it back when replies come home. **NAT** (Network Address Translation) does that job on the edge router.
 
-To know which way to translate, an engineer marks each router interface as **inside** (facing the private network) or **outside** (facing the public internet). The router does not guess those roles; it watches traffic cross between inside and outside.
+To know which way to translate, an engineer marks each router interface as **inside** (facing the private network) or **outside** (facing the public internet). You set those roles; the router uses them to pick which way to translate.
 
 ```networks
 title: Two private devices sharing one public address
@@ -19,11 +19,11 @@ Three common forms of NAT cover different needs:
 
 - **Static NAT:** One private address is permanently paired with one public address, like a director’s own direct mailbox. Offices use it when an internal server must always be reachable from outside.
 - **Dynamic NAT:** A small **pool** of public addresses is lent out temporarily, one per active internal device. If the pool runs dry, the next device cannot get out until an address frees up.
-- **PAT** (Port Address Translation, also called **NAT overload**): Many internal devices share a single public address, like `203.0.113.10`. The mailroom stamps each outgoing letter with a unique **port number** (a label identifying one conversation, such as TCP port `50124`). If two PCs pick the same source port, the router swaps one to an unused port and saves the match in its translation table so each reply reaches the right desk.
+- **PAT** (Port Address Translation, also called **NAT overload**): Many internal devices share a single public address, like `203.0.113.10`. The mailroom stamps each outgoing letter with a unique **port number** (a label identifying one conversation, such as TCP port `50124`). If two PCs pick the same source port, the router swaps one to an unused port and saves the match in its translation table (NAT’s memory of each address mapping) so each reply reaches the right desk.
 
 With dynamic NAT and PAT, an **access list** (a list of matching rules) often picks *which* internal addresses get translated. It acts like the mailroom’s list of eligible rooms, not a security guard dropping unwanted packets on its own.
 
-Finally, **NAT is not a firewall**. Unsolicited packets from outside usually have no matching entry in the translation table, so the mailroom has nowhere to deliver them and drops them. That side effect can look like protection, but NAT does not inspect packet contents, stop risky outbound traffic, or restrict local devices from talking to each other. Static NAT also exposes its mapped server directly. You still need a real firewall to enforce security rules.
+Finally, **NAT is not a firewall**. Packets nobody asked for from outside usually have no matching entry in the translation table, so the mailroom has nowhere to deliver them and drops them. That side effect can look like protection, but NAT does not judge whether traffic is safe or enforce security policy, stop risky outbound traffic, or restrict local devices from talking to each other. Static NAT also exposes its mapped server directly. You still need a real firewall to enforce security rules.
 
 ## Words to know
 
@@ -63,7 +63,7 @@ Static NAT creates a permanent one-to-one pairing between the server’s private
 ### Why is NAT not a substitute for a firewall?
 
 - [ ] NAT blocks all outbound web requests unless a static entry exists
-- [x] NAT only translates addresses and ports; it does not inspect packet contents or enforce security policy
+- [x] NAT only translates addresses and ports; it does not judge whether traffic is safe or enforce security policy
 - [ ] NAT encrypts packets so routers cannot read their destinations
 
-Dropping unsolicited outside packets without a table entry is only a side effect. NAT does not examine what is inside traffic or control all allowed connections.
+Dropping unsolicited outside packets without a table entry is only a side effect. NAT does not judge whether traffic is safe or control which connections are allowed.

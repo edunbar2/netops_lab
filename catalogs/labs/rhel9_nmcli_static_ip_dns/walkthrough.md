@@ -13,7 +13,7 @@ nmcli connection show
 
 ### What you should see
 
-You can see the interface name, and that LAB-RHEL9_SRV belongs to it.
+You can see the interface `eth0`, which is running the profile `System eth0`. `LAB-RHEL9_SRV` is a saved profile that is not active on any device yet (its `DEVICE` is `--`). The steps below make it the profile for `eth0`.
 
 ## Look at the current settings
 

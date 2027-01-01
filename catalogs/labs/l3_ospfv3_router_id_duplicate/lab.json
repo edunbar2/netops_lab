@@ -39,7 +39,7 @@
   "hints": [
     "Addresses and areas look fine. So check how the routers around R3 and R4 name themselves in OSPFv3.",
     "Run “show ipv6 ospf” on each router and compare the ID in the first line. The console may also show a message with the words “duplicate router-id”.",
-    "The router ID is a name and not an address, although it looks like an IPv4 address. Every router needs its own. After a change, restart the process with “clear ipv6 ospf process”."
+    "The router ID is a name and not an address, although it looks like an IPv4 address. Every router needs its own. If the router says the new ID will take effect only after a restart, run “clear ipv6 ospf process”."
   ],
   "expected_results": [
     "Relevant OSPF neighbors reach FULL state.",

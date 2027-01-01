@@ -34,7 +34,7 @@
   ],
   "hints": [
     "COMPA_EDGE1 learns the internal networks with OSPF and talks to the provider with BGP. Find out whether anything connects the two.",
-    "On COMPA_EDGE1, run “show ip route ospf” and “show ip bgp summary”. Is 10.10.10.0/24 in the OSPF routes but missing from BGP?",
+    "On COMPA_EDGE1, run “show ip route ospf” and “show ip bgp”. Is 10.10.10.0/24 in the OSPF routes but missing from BGP?",
     "OSPF and BGP keep separate lists of routes. A route moves from one to the other only if the receiving protocol is told to take it over."
   ],
   "expected_results": [

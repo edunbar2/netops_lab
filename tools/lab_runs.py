@@ -37,6 +37,9 @@ SECONDS_BETWEEN_LOOKS = 5
 SECONDS_TO_CLEAN_UP = 120
 # For devices whose template doesn't say it, such as Alpine containers.
 MEGABYTES_OF_A_SMALL_DEVICE = 128
+# A lab that is still starting is already part of what the server uses, and its devices rarely fill their
+# memory. Counting all of it on top kept places empty on a server that had used less than half.
+SHARE_OF_A_STARTING_LAB = 0.25
 
 
 class CannotTry(Exception):
@@ -281,8 +284,8 @@ class LabRuns:
             check_server(self.options.server, self.options.memory_limit)
             if self.running:
                 # Labs that are still starting have not taken all of their memory yet.
-                labs = [lab_id, *(run.lab_id for run in self.running if run.is_starting)]
-                needed = sum(memory_for(self.catalog, lab) for lab in labs)
+                starting = sum(memory_for(self.catalog, run.lab_id) for run in self.running if run.is_starting)
+                needed = memory_for(self.catalog, lab_id) + int(starting * SHARE_OF_A_STARTING_LAB)
                 if not has_memory_for(self.options.server, needed, self.options.memory_limit):
                     return False
             return True

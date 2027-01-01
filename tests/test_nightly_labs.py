@@ -296,10 +296,14 @@ class NightTests(unittest.TestCase):
         self.assertEqual(self.most_at_once, 1)
 
     def test_starts_no_lab_that_the_server_has_no_memory_for(self):
-        # 80 of 100 GB may be used, and others use 35. So four labs of 10 GB fit.
+        # 80 of 100 GB may be used, and others use 35. A lab takes 10 GB once it has started. If the starting
+        # ones counted in full, four labs would fit. They count a quarter, so all five start.
         self.free_gigabytes = 65
         exit_code, tried, _summary = self.run_night(at_once=5)
-        self.assertEqual((exit_code, tried, self.most_at_once), (try_labs.PASSED, LABS, 4))
+        self.assertEqual((exit_code, tried, self.most_at_once), (try_labs.PASSED, LABS, 5))
+        with patch.object(lab_runs, "SHARE_OF_A_STARTING_LAB", 1):
+            self.run_night(at_once=5)
+        self.assertEqual(self.most_at_once, 4)
         self.free_gigabytes = 25
         exit_code, tried, _summary = self.run_night(at_once=5)
         self.assertEqual((exit_code, len(tried), self.most_at_once), (try_labs.PASSED, 5, 1))

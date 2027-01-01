@@ -1,7 +1,7 @@
 auto_eem_wrong_syslog_pattern
-Recorded 2026-12-31 from commit 0b8c107
+Recorded 2027-01-01 from commit 1897f74
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_[owner]_auto_eem_wrong_syslog_pattern_a40897d9
+project NetOpsLabsTrial_[owner]_auto_eem_wrong_syslog_pattern_85a9605e
 Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
 
 ======================================================================
@@ -11,12 +11,12 @@ See the problem for yourself
 ----- AUTOMATION_WS console -----
 / # ping -c 2 10.90.100.1
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.503 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.335 ms
+64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.324 ms
+64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.372 ms
 
 --- 10.90.100.1 ping statistics ---
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.335/1.419/1.503 ms
+round-trip min/avg/max = 1.324/1.348/1.372 ms
 
 ======================================================================
 Find where the fault is
@@ -25,7 +25,7 @@ Find where the fault is
 ----- AUTO_R1 console -----
 AUTO_R1#show event manager policy registered
 No.  Class     Type    Event Type          Trap  Time Registered           Name
-1    applet    user    syslog              Off   Fri Jan 1 04:18:41 2027   IF_DOWN_DIAG
+1    applet    user    syslog              Off   Fri Jan 1 07:12:10 2027   IF_DOWN_DIAG
  pattern {WRONG-PATTERN}
  maxrun 20.000
  action 1.0 cli command "enable"
@@ -33,95 +33,254 @@ No.  Class     Type    Event Type          Trap  Time Registered           Name
 
 Client Policies
 No.  Class     Type    Event Type          Trap  Time Registered           Name
-1    CH        user    timer cron          Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+1    CH        user    timer cron          Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic name {ConfigureCiscoTAC-1} cron entry {Configure}
  queue-priority normal maxrun 0.000
 
-2    CH        user    crash               Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+2    CH        user    crash               Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  crash
  queue-priority normal maxrun 0.000
 
-3    CH        user    syslog              Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+3    CH        user    syslog              Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-debugging severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic pattern {Traceback}
  queue-priority normal maxrun 0.000
 
-4    CH        user    oir                 Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+4    CH        user    oir                 Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic event all
  queue-priority normal maxrun 0.000
 
-5    CH        user    timer countdown     Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+5    CH        user    timer countdown     Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic name {Inventory Boot-upCiscoTAC-1}
  queue-priority normal maxrun 0.000
 
-6    CH        user    timer cron          Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+6    CH        user    timer cron          Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic name {InventoryCiscoTAC-1}
  queue-priority normal maxrun 0.000
 
-7    CH        user    syslog              Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+7    CH        user    syslog              Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-major severity-critical severity-fatal severity-disaster severity-catastrophic pattern {.*}
  queue-priority normal maxrun 0.000
 
-8    CH        user    test                Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+8    CH        user    test                Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  test
  queue-priority normal maxrun 0.000
 
-9    system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+9    system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%SYS-5-CONFIG_[IRC]}
  queue-priority last maxrun 20.000
 
-10   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+10   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%PARSER-6-CSLOCKTIMEOUT}
  queue-priority last maxrun 20.000
 
-11   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+11   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%STACKMGR-[56]-SWITCH_ADDED}
  queue-priority last maxrun 20.000
 
-12   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+12   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%STACKMGR-6-SWITCH_REMOVED}
  queue-priority last maxrun 20.000
 
-13   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+13   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%HA_CONFIG_SYNC-6-BULK_CFGSYNC_SUCCEED}
  queue-priority last maxrun 20.000
 
-14   system    user    oir                 Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+14   system    user    oir                 Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  event all
  queue-priority last maxrun 20.000
 
-15   system    user    cli                 Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+15   system    user    cli                 Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  pattern {clear netconf-yang session} sync no skip no occurs 1
  queue-priority last maxrun 20.000
 
-16   system    user    cli                 Off   Fri Jan 1 04:19:19 2027   iosp eem event subscr
+16   system    user    cli                 Off   Fri Jan 1 07:12:49 2027   iosp eem event subscr
 
  pattern {.*} verifyprc yes occurs 1
  queue-priority last maxrun 20.000
 
-17   system    user    cli                 Off   Fri Jan 1 04:19:19 2027   iosp eem event subscr
+17   system    user    cli                 Off   Fri Jan 1 07:12:49 2027   iosp eem event subscr
 
  pattern {configure terminal} sync no skip no occurs 1
  queue-priority last maxrun 20.000
 
-18   system    user    cli                 Off   Fri Jan 1 04:19:19 2027   iosp eem event subscr
+18   system    user    cli                 Off   Fri Jan 1 07:12:49 2027   iosp eem event subscr
 
  pattern {copy .* running-config} sync yes occurs 1
  queue-priority last maxrun 20.000
+AUTO_R1#debug event manager action cli
+Debug EEM action cli debugging is on
+AUTO_R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+AUTO_R1(config)#interface Loopback0
+AUTO_R1(config-if)#shutdown
+
+[waited 5 seconds]
+[appeared by itself]
+*Jan  1 07:14:01.095: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
+*Jan  1 07:14:01.096: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+AUTO_R1(config-if)#
+[end of what appeared by itself]
+AUTO_R1(config-if)#no shutdown
+AUTO_R1(config-if)#end
+
+[waited 20 seconds]
+[appeared by itself]
+*Jan  1 07:14:06.152: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:14:07.241: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+AUTO_R1#
+*Jan  1 07:14:07.241: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
+AUTO_R1#
+[end of what appeared by itself]
+AUTO_R1#show logging
+Syslog logging: enabled (0 messages dropped, 3 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 103 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 103 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+
+No active filter modules.
+
+    Trap logging: level informational, 102 message lines logged
+        Logging Source-Interface:       VRF Name:
+
+Log Buffer (131072 bytes):
+
+*Jan  1 07:11:24.770: %VUDI-6-EVENT: [serial number: 9HZ9R74O870], [vUDI: CSR1000V:9HZ9R74O870], A new vUDI has been generated
+*Jan  1 07:11:24.770: %VUDI-6-EVENT: [serial number: 9HZ9R74O870], [vUDI: CSR1000V:9HZ9R74O870], A new vUDI is generated for this new VM instance
+*Jan  1 07:11:24.893: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:24.894: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:24.894: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:24.894: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:24.894: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:25.804: %IOSXE_RP_NV-3-NV_ACCESS_FAIL: Initial read of NVRAM contents failed
+*Jan  1 07:11:26.217: VXE-CSL-DBG:Unable to open the postFR backup file/file not present 
+
+*Jan  1 07:11:26.538: %VXE_THROUGHPUT-3-INVALID_CONFIG: Throughput level was not set or an invalid throughput level was selected.
+*Jan  1 07:11:26.538: %VXE_THROUGHPUT-2-LOW_THROUGHPUT: System throughput set to low default level 1000 kbps, system performance can be severely impacted. Please install a valid license, configure the boot level and reload, to switch to a higher throughput
+*Jan  1 07:11:26.876: %SMART_LIC-6-AGENT_READY: Smart Agent for Licensing is initialized
+*Jan  1 07:11:26.877: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:26.881: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:29.851: %SMART_LIC-6-HA_ROLE_CHANGED: Smart Agent HA role changed to Active.
+*Jan  1 07:11:30.479: %VUDI-6-EVENT: [serial number: 9HZ9R74O870], [vUDI: ], vUDI initialization is now complete
+*Jan  1 07:11:30.676: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to down
+*Jan  1 07:11:30.742: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to down
+*Jan  1 07:11:30.815: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3, changed state to down
+*Jan  1 07:11:30.889: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet4, changed state to down
+*Jan  1 07:11:33.699: %SPANTREE-5-EXTENDED_SYSID: Extended SysId enabled for type vlan
+*Jan  1 07:11:33.772: %SMART_LIC-6-AGENT_READY: Smart Agent for Licensing is initialized
+*Jan  1 07:11:33.772: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:33.772: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:33.906: %VOICE_HA-7-STATUS: CUBE HA-supported platform detected.
+*Jan  1 07:11:34.269: %LINK-3-UPDOWN: Interface Lsmpi0, changed state to up
+*Jan  1 07:11:34.305: %LINK-3-UPDOWN: Interface EOBC0, changed state to up
+*Jan  1 07:11:34.305: %LINEPROTO-5-UPDOWN: Line protocol on Interface VoIP-Null0, changed state to up
+*Jan  1 07:11:34.306: %LINEPROTO-5-UPDOWN: Line protocol on Interface LI-Null0, changed state to up
+*Jan  1 07:11:34.306: %LINK-3-UPDOWN: Interface LIIN0, changed state to up
+*Jan  1 07:11:34.306: %LINK-3-UPDOWN: Interface GigabitEthernet1, changed state to down
+*Jan  1 07:11:34.313: %LINK-3-UPDOWN: Interface GigabitEthernet2, changed state to down
+*Jan  1 07:11:34.314: %LINK-3-UPDOWN: Interface GigabitEthernet3, changed state to down
+*Jan  1 07:11:34.314: %LINK-3-UPDOWN: Interface GigabitEthernet4, changed state to down
+*Jan  1 07:09:47.189: %IOSXE-3-PLATFORM: R0/0: kernel: Warning: unable to open an initial console.
+*Jan  1 07:10:04.294: %IOSXE-3-PLATFORM: R0/0: kernel: netmap: unloaded module.
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Population Count HW-Assist (POPCNT)).  Performance may be sub-optimal.
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (AES HW-Assist (AES-NI)).  Performance may be sub-optimal.
+*Jan  1 07:10:59.793: %CPPDRV-3-GUEST_CPU_FEATURE: R0/0: cpp_driver: CPP0: Guest CPU lacks feature (Supplemental Streaming SIMD Extensions 3 (SSSE3)).
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Streaming SIMD Extensions 4.1 (SSE4.1)).  Performance may be sub-optimal.
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Streaming SIMD Extensions 4.2 (SSE4.2)).  Performance may be sub-optimal.
+*Jan  1 07:11:35.290: %LINEPROTO-5-UPDOWN: Line protocol on Interface Lsmpi0, changed state to up
+*Jan  1 07:11:35.553: %LINEPROTO-5-UPDOWN: Line protocol on Interface EOBC0, changed state to up
+*Jan  1 07:11:35.558: %LINEPROTO-5-UPDOWN: Line protocol on Interface LIIN0, changed state to up
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to down
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to down
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3, changed state to down
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet4, changed state to down
+*Jan  1 07:11:36.001: %ONEP_BASE-6-SS_ENABLED: ONEP: Service set Base was enabled by Default
+*Jan  1 07:11:36.473: %SYS-7-NVRAM_INIT_WAIT_TIME: Waited 0 seconds for NVRAM to be available
+*Jan  1 07:11:55.059: %LINK-5-CHANGED: Interface GigabitEthernet1, changed state to administratively down
+*Jan  1 07:11:55.120: %SYS-5-CONFIG_P: Configured programmatically by process Setup from console as vty0
+*Jan  1 07:11:55.250: %LINK-5-CHANGED: Interface GigabitEthernet2, changed state to administratively down
+*Jan  1 07:11:55.559: %SYS-5-RESTART: System restarted --
+Cisco IOS Software [Gibraltar], Virtual XE Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.12.5, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2021 by Cisco Systems, Inc.
+Compiled Fri 29-Jan-21 12:24 by mcpre
+*Jan  1 07:11:55.567: %IOSXE_OIR-6-INSCARD: Card (rp) inserted in slot R1
+*Jan  1 07:11:55.567: %IOSXE_OIR-6-INSCARD: Card (fp) inserted in slot F0
+*Jan  1 07:11:55.567: %IOSXE_OIR-6-ONLINECARD: Card (fp) online in slot F0
+*Jan  1 07:11:55.618: %AN-6-AN_ABORTED_BY_CONSOLE_INPUT: Autonomic disabled due to User intervention on console. configure 'autonomic' to enable it.
+*Jan  1 07:11:56.363: %CRYPTO-6-ISAKMP_ON_OFF: ISAKMP is OFF
+*Jan  1 07:11:56.364: %CRYPTO-6-GDOI_ON_OFF: GDOI is OFF
+*Jan  1 07:11:57.027: %LINK-5-CHANGED: Interface GigabitEthernet3, changed state to administratively down
+*Jan  1 07:11:57.030: %LINK-5-CHANGED: Interface GigabitEthernet4, changed state to administratively down
+*Jan  1 07:12:06.491: %PNP-6-PNP_SAVING_TECH_SUMMARY: Saving PnP tech summary (pnp-tech-discovery-summary)... Please wait. Do not interrupt.
+*Jan  1 07:12:07.808: %SYS-5-CONFIG_P: Configured programmatically by process PnP Agent Discovery from console as vty0
+*Jan  1 07:12:09.788: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Jan  1 07:12:10.175: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Jan  1 07:12:10.565: %PSD_MOD-5-DMI_NOTIFY_RESTCONF_START: R0/0: psd: PSD/DMI: restconf server has been notified to start
+*Jan  1 07:12:10.890: %PSD_MOD-5-DMI_NOTIFY_NETCONF_START: R0/0: psd: PSD/DMI: netconf-yang server has been notified to start
+*Jan  1 07:12:11.725: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:12:13.298: %LINK-3-UPDOWN: Interface GigabitEthernet2, changed state to up
+*Jan  1 07:12:14.302: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to up
+*Jan  1 07:12:15.746: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized until an authoritative time source, like NTP, can be obtained.
+*Jan  1 07:12:15.746: %PKI-6-TRUSTPOINT_CREATE: Trustpoint: TP-self-signed-3568418167 created succesfully
+*Jan  1 07:12:15.747: yang-infra: Unusable trustpoint deleted: TP-self-signed-3568418167
+*Jan  1 07:12:15.747: yang-infra: ERROR: Failed to create a new self-signed trustpoint
+*Jan  1 07:12:15.804: %SYS-5-CONFIG_P: Configured programmatically by process PnP Agent Discovery from console as vty0
+*Jan  1 07:12:16.819: %PNP-6-PNP_TECH_SUMMARY_SAVED_OK: PnP tech summary (pnp-tech-discovery-summary) saved successfully.
+*Jan  1 07:12:16.819: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Config Wizard)
+*Jan  1 07:12:17.202: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named TP-self-signed-3568418167 has been generated or imported by crypto-engine
+*Jan  1 07:12:17.203: %SSH-5-ENABLED: SSH 2.0 has been enabled
+*Jan  1 07:12:17.253: %PKI-4-NOCONFIGAUTOSAVE: Configuration was modified.  Issue "write memory" to save new IOS PKI configuration
+*Jan  1 07:12:17.315: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named TP-self-signed-3568418167.server has been generated or imported by crypto-engine
+*Jan  1 07:12:22.776: %LINK-3-UPDOWN: Interface GigabitEthernet1, changed state to up
+*Jan  1 07:12:23.776: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to up
+*Jan  1 07:12:26.566: %PKI-6-TRUSTPOINT_CREATE: Trustpoint: SLA-TrustPoint created succesfully
+*Jan  1 07:12:26.568: %PKI-6-CONFIGAUTOSAVE: Running configuration saved to NVRAM
+*Jan  1 07:12:26.774: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet1 from LOADING to FULL, Loading Done
+*Jan  1 07:12:26.838: %SYS-3-HARIKARI: Process VXE LICENSE TIMER process top-level routine exited
+*Jan  1 07:12:27.804: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:12:27.812: %CALL_HOME-6-CALL_HOME_ENABLED: Call-home is enabled by Smart Agent for Licensing.
+*Jan  1 07:12:42.538: %NDBMAN-5-ACTIVE: R0/0: ndbmand: All data providers active.
+*Jan  1 07:12:49.319: %CONFIG_CSRLXC-2-INIT_FAILED: CSRLXC configuration cannot occur: Entry: csrlxc_wait_on_cvac_config
+*Jan  1 07:12:49.329: %DMI-5-NACM_INIT: R0/0: dmiauthd: NACM configuration has been set to its initial configuration.
+*Jan  1 07:12:49.333: %DMI-5-SYNC_START: R0/0: syncfd: External change to running configuration detected. The running configuration will be synchronized to the NETCONF running data store.
+*Jan  1 07:12:50.982: %CONFIG_CSRLXC-2-INIT_FAILED: CSRLXC configuration cannot occur: Entry: csrlxc_wait_on_cvac_config
+*Jan  1 07:12:50.990: %DMI-5-ACTIVE: R0/0: nesd: process is in steady state.
+*Jan  1 07:12:52.269: %DMI-5-SYNC_COMPLETE: R0/0: syncfd: The running configuration has been synchronized to the NETCONF running data store.
+*Jan  1 07:12:52.274: %DMI-5-ACTIVE: R0/0: syncfd: process is in steady state.
+*Jan  1 07:14:01.095: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
+*Jan  1 07:14:01.096: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+*Jan  1 07:14:06.152: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:14:07.241: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Jan  1 07:14:07.241: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
 
 ======================================================================
 Make the fix
@@ -144,21 +303,21 @@ Prove that it's fixed
 ----- AUTOMATION_WS console -----
 / # ping -c 2 10.90.100.1
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.204 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.372 ms
+64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.296 ms
+64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.593 ms
 
 --- 10.90.100.1 ping statistics ---
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.204/1.288/1.372 ms
+round-trip min/avg/max = 1.296/1.444/1.593 ms
 
 ----- AUTO_R1 console -----
 [appeared by itself]
-*Jan  1 04:20:24.753: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:14:33.059: %SYS-5-CONFIG_I: Configured from console by console
 AUTO_R1#
 [end of what appeared by itself]
 AUTO_R1#show event manager policy registered
 No.  Class     Type    Event Type          Trap  Time Registered           Name
-1    applet    user    syslog              Off   Fri Jan 1 04:20:24 2027   IF_DOWN_DIAG
+1    applet    user    syslog              Off   Fri Jan 1 07:14:33 2027   IF_DOWN_DIAG
  pattern {LINEPROTO-5-UPDOWN}
  maxrun 20.000
  action 1.0 cli command "enable"
@@ -166,92 +325,92 @@ No.  Class     Type    Event Type          Trap  Time Registered           Name
 
 Client Policies
 No.  Class     Type    Event Type          Trap  Time Registered           Name
-1    CH        user    timer cron          Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+1    CH        user    timer cron          Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic name {ConfigureCiscoTAC-1} cron entry {Configure}
  queue-priority normal maxrun 0.000
 
-2    CH        user    crash               Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+2    CH        user    crash               Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  crash
  queue-priority normal maxrun 0.000
 
-3    CH        user    syslog              Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+3    CH        user    syslog              Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-debugging severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic pattern {Traceback}
  queue-priority normal maxrun 0.000
 
-4    CH        user    oir                 Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+4    CH        user    oir                 Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic event all
  queue-priority normal maxrun 0.000
 
-5    CH        user    timer countdown     Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+5    CH        user    timer countdown     Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic name {Inventory Boot-upCiscoTAC-1}
  queue-priority normal maxrun 0.000
 
-6    CH        user    timer cron          Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+6    CH        user    timer cron          Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-normal severity-notification severity-warning severity-minor severity-major severity-critical severity-fatal severity-disaster severity-catastrophic name {InventoryCiscoTAC-1}
  queue-priority normal maxrun 0.000
 
-7    CH        user    syslog              Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+7    CH        user    syslog              Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  severity-major severity-critical severity-fatal severity-disaster severity-catastrophic pattern {.*}
  queue-priority normal maxrun 0.000
 
-8    CH        user    test                Off   Fri Jan 1 04:19:02 2027   CiscoTAC-1
+8    CH        user    test                Off   Fri Jan 1 07:12:27 2027   CiscoTAC-1
 
  test
  queue-priority normal maxrun 0.000
 
-9    system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+9    system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%SYS-5-CONFIG_[IRC]}
  queue-priority last maxrun 20.000
 
-10   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+10   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%PARSER-6-CSLOCKTIMEOUT}
  queue-priority last maxrun 20.000
 
-11   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+11   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%STACKMGR-[56]-SWITCH_ADDED}
  queue-priority last maxrun 20.000
 
-12   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+12   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%STACKMGR-6-SWITCH_REMOVED}
  queue-priority last maxrun 20.000
 
-13   system    user    syslog              Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+13   system    user    syslog              Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  occurs 1 priority all pattern {%HA_CONFIG_SYNC-6-BULK_CFGSYNC_SUCCEED}
  queue-priority last maxrun 20.000
 
-14   system    user    oir                 Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+14   system    user    oir                 Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  event all
  queue-priority last maxrun 20.000
 
-15   system    user    cli                 Off   Fri Jan 1 04:19:15 2027   iosp eem event subscr
+15   system    user    cli                 Off   Fri Jan 1 07:12:46 2027   iosp eem event subscr
 
  pattern {clear netconf-yang session} sync no skip no occurs 1
  queue-priority last maxrun 20.000
 
-16   system    user    cli                 Off   Fri Jan 1 04:19:19 2027   iosp eem event subscr
+16   system    user    cli                 Off   Fri Jan 1 07:12:49 2027   iosp eem event subscr
 
  pattern {.*} verifyprc yes occurs 1
  queue-priority last maxrun 20.000
 
-17   system    user    cli                 Off   Fri Jan 1 04:19:19 2027   iosp eem event subscr
+17   system    user    cli                 Off   Fri Jan 1 07:12:49 2027   iosp eem event subscr
 
  pattern {configure terminal} sync no skip no occurs 1
  queue-priority last maxrun 20.000
 
-18   system    user    cli                 Off   Fri Jan 1 04:19:19 2027   iosp eem event subscr
+18   system    user    cli                 Off   Fri Jan 1 07:12:49 2027   iosp eem event subscr
 
  pattern {copy .* running-config} sync yes occurs 1
  queue-priority last maxrun 20.000
@@ -262,8 +421,24 @@ AUTO_R1(config-if)#shutdown
 
 [waited 5 seconds]
 [appeared by itself]
-*Jan  1 04:21:32.250: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
-*Jan  1 04:21:32.251: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+*Jan  1 07:15:40.683: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
+*Jan  1 07:15:40.683: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+*Jan  1 07:15:40.696: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
+*Jan  1 07:15:40.797: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
+*Jan  1 07:15:40.798: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>enable
+*Jan  1 07:15:40.910: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:40.910: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1#show ip interface brief
+*Jan  1 07:15:41.023: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Interface              IP-Address      OK? Method Status                Protocol
+*Jan  1 07:15:41.024: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet1       10.90.12.1      YES manual up                    up      
+*Jan  1 07:15:41.024: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet2       10.90.100.1     YES manual up                    up      
+*Jan  1 07:15:41.024: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet3       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:41.025: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet4       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:41.025: 
+AUTO_R1(config-if)#%HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Loopback0              10.90.1.1       YES manual administratively down down    
+*Jan  1 07:15:41.026: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:41.026: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
+*Jan  1 07:15:41.027: 
+*Jan  1 07:15:41.028: tty is now going through its death sequence
 AUTO_R1(config-if)#
 [end of what appeared by itself]
 AUTO_R1(config-if)#no shutdown
@@ -271,10 +446,25 @@ AUTO_R1(config-if)#end
 
 [waited 20 seconds]
 [appeared by itself]
-*Jan  1 04:21:37.297: %SYS-5-CONFIG_I: Configured from console by console
-*Jan  1 04:21:38.392: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
-AUTO_R1#
-*Jan  1 04:21:38.393: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
+*Jan  1 07:15:45.722: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:15:46.810: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Jan  1 07:15:46.811: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
+*Jan  1 07:15:46.825: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
+*Jan  1 07:15:46.928: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
+*Jan  1 07:15:46.928: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>enable
+*Jan  1 07:15:46.939: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:46.940: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1#show ip interface brief
+*Jan  1 07:15:47.052: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Interface              IP-Address      OK? Method Status                Protocol
+*Jan  1 07:15:47.052: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet1       10.90.12.1      YES manual up                    up      
+*Jan  1 07:15:47.052: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet2       10.90.100.1     YES manual up                    up      
+*Jan  1 07:15:47.053: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet3       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:47.053: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet4       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:47.053: 
+AUTO_R1#%HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Loopback0              10.90.1.1       YES manual up                    up      
+*Jan  1 07:15:47.054: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:47.054: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
+*Jan  1 07:15:47.055: 
+*Jan  1 07:15:47.055: tty is now going through its death sequence
 AUTO_R1#
 [end of what appeared by itself]
 AUTO_R1#show logging
@@ -287,11 +477,11 @@ No Active Message Discriminator.
 No Inactive Message Discriminator.
 
 
-    Console logging: level debugging, 104 messages logged, xml disabled,
+    Console logging: level debugging, 165 messages logged, xml disabled,
                      filtering disabled
     Monitor logging: level debugging, 0 messages logged, xml disabled,
                      filtering disabled
-    Buffer logging:  level debugging, 104 messages logged, xml disabled,
+    Buffer logging:  level debugging, 165 messages logged, xml disabled,
                     filtering disabled
     Exception Logging: size (4096 bytes)
     Count and timestamp logging messages: disabled
@@ -299,129 +489,166 @@ No Inactive Message Discriminator.
 
 No active filter modules.
 
-    Trap logging: level informational, 103 message lines logged
+    Trap logging: level informational, 108 message lines logged
         Logging Source-Interface:       VRF Name:
 
 Log Buffer (131072 bytes):
 
-*Jan  1 04:17:49.285: %VUDI-6-EVENT: [serial number: 9OBXCOWAMRZ], [vUDI: CSR1000V:9OBXCOWAMRZ], A new vUDI has been generated
-*Jan  1 04:17:49.285: %VUDI-6-EVENT: [serial number: 9OBXCOWAMRZ], [vUDI: CSR1000V:9OBXCOWAMRZ], A new vUDI is generated for this new VM instance
-*Jan  1 04:17:49.403: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
-*Jan  1 04:17:49.403: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
-*Jan  1 04:17:49.403: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
-*Jan  1 04:17:49.403: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
-*Jan  1 04:17:49.403: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
-*Jan  1 04:17:50.081: %IOSXE_RP_NV-3-NV_ACCESS_FAIL: Initial read of NVRAM contents failed
-*Jan  1 04:17:50.746: VXE-CSL-DBG:Unable to open the postFR backup file/file not present 
+*Jan  1 07:11:24.770: %VUDI-6-EVENT: [serial number: 9HZ9R74O870], [vUDI: CSR1000V:9HZ9R74O870], A new vUDI has been generated
+*Jan  1 07:11:24.770: %VUDI-6-EVENT: [serial number: 9HZ9R74O870], [vUDI: CSR1000V:9HZ9R74O870], A new vUDI is generated for this new VM instance
+*Jan  1 07:11:24.893: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:24.894: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:24.894: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:24.894: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:24.894: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:25.804: %IOSXE_RP_NV-3-NV_ACCESS_FAIL: Initial read of NVRAM contents failed
+*Jan  1 07:11:26.217: VXE-CSL-DBG:Unable to open the postFR backup file/file not present 
 
-*Jan  1 04:17:51.295: %VXE_THROUGHPUT-3-INVALID_CONFIG: Throughput level was not set or an invalid throughput level was selected.
-*Jan  1 04:17:51.295: %VXE_THROUGHPUT-2-LOW_THROUGHPUT: System throughput set to low default level 1000 kbps, system performance can be severely impacted. Please install a valid license, configure the boot level and reload, to switch to a higher throughput
-*Jan  1 04:17:51.729: %SMART_LIC-6-AGENT_READY: Smart Agent for Licensing is initialized
-*Jan  1 04:17:51.729: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
-*Jan  1 04:17:51.732: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
-*Jan  1 04:17:55.261: %VUDI-6-EVENT: [serial number: 9OBXCOWAMRZ], [vUDI: ], vUDI initialization is now complete
-*Jan  1 04:17:55.401: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to down
-*Jan  1 04:17:55.423: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to down
-*Jan  1 04:17:55.462: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3, changed state to down
-*Jan  1 04:17:55.502: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet4, changed state to down
-*Jan  1 04:17:58.016: %SPANTREE-5-EXTENDED_SYSID: Extended SysId enabled for type vlan
-*Jan  1 04:17:58.092: %SMART_LIC-6-AGENT_READY: Smart Agent for Licensing is initialized
-*Jan  1 04:17:58.092: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
-*Jan  1 04:17:58.093: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
-*Jan  1 04:17:58.227: %VOICE_HA-7-STATUS: CUBE HA-supported platform detected.
-*Jan  1 04:17:58.599: %LINK-3-UPDOWN: Interface Lsmpi0, changed state to up
-*Jan  1 04:17:58.651: %LINK-3-UPDOWN: Interface EOBC0, changed state to up
-*Jan  1 04:17:58.652: %LINEPROTO-5-UPDOWN: Line protocol on Interface VoIP-Null0, changed state to up
-*Jan  1 04:17:58.652: %LINEPROTO-5-UPDOWN: Line protocol on Interface LI-Null0, changed state to up
-*Jan  1 04:17:58.652: %LINK-3-UPDOWN: Interface LIIN0, changed state to up
-*Jan  1 04:17:58.653: %LINK-3-UPDOWN: Interface GigabitEthernet1, changed state to down
-*Jan  1 04:17:58.661: %LINK-3-UPDOWN: Interface GigabitEthernet2, changed state to down
-*Jan  1 04:17:58.664: %LINK-3-UPDOWN: Interface GigabitEthernet3, changed state to down
-*Jan  1 04:17:58.665: %LINK-3-UPDOWN: Interface GigabitEthernet4, changed state to down
-*Jan  1 04:16:10.161: %IOSXE-3-PLATFORM: R0/0: kernel: Warning: unable to open an initial console.
-*Jan  1 04:16:27.622: %IOSXE-3-PLATFORM: R0/0: kernel: netmap: unloaded module.
-*Jan  1 04:17:22.765: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Population Count HW-Assist (POPCNT)).  Performance may be sub-optimal.
-*Jan  1 04:17:22.766: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (AES HW-Assist (AES-NI)).  Performance may be sub-optimal.
-*Jan  1 04:17:22.766: %CPPDRV-3-GUEST_CPU_FEATURE: R0/0: cpp_driver: CPP0: Guest CPU lacks feature (Supplemental Streaming SIMD Extensions 3 (SSSE3)).
-*Jan  1 04:17:22.766: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Streaming SIMD Extensions 4.1 (SSE4.1)).  Performance may be sub-optimal.
-*Jan  1 04:17:22.766: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Streaming SIMD Extensions 4.2 (SSE4.2)).  Performance may be sub-optimal.
-*Jan  1 04:17:58.949: %SMART_LIC-6-HA_ROLE_CHANGED: Smart Agent HA role changed to Active.
-*Jan  1 04:17:59.664: %LINEPROTO-5-UPDOWN: Line protocol on Interface Lsmpi0, changed state to up
-*Jan  1 04:17:59.671: %LINEPROTO-5-UPDOWN: Line protocol on Interface EOBC0, changed state to up
-*Jan  1 04:17:59.679: %LINEPROTO-5-UPDOWN: Line protocol on Interface LIIN0, changed state to up
-*Jan  1 04:17:59.684: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to down
-*Jan  1 04:17:59.684: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to down
-*Jan  1 04:17:59.684: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3, changed state to down
-*Jan  1 04:17:59.686: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet4, changed state to down
-*Jan  1 04:18:01.176: %SYS-7-NVRAM_INIT_WAIT_TIME: Waited 0 seconds for NVRAM to be available
-*Jan  1 04:18:01.273: %ONEP_BASE-6-SS_ENABLED: ONEP: Service set Base was enabled by Default
-*Jan  1 04:18:20.485: %LINK-5-CHANGED: Interface GigabitEthernet2, changed state to administratively down
-*Jan  1 04:18:20.540: %SYS-5-CONFIG_P: Configured programmatically by process Setup from console as vty0
-*Jan  1 04:18:20.876: %LINK-5-CHANGED: Interface GigabitEthernet1, changed state to administratively down
-*Jan  1 04:18:22.452: %LINK-5-CHANGED: Interface GigabitEthernet3, changed state to administratively down
-*Jan  1 04:18:22.457: %LINK-5-CHANGED: Interface GigabitEthernet4, changed state to administratively down
-*Jan  1 04:18:30.330: %IOSXE_OIR-6-INSCARD: Card (rp) inserted in slot R1
-*Jan  1 04:18:30.330: %IOSXE_OIR-6-INSCARD: Card (fp) inserted in slot F0
-*Jan  1 04:18:30.331: %IOSXE_OIR-6-ONLINECARD: Card (fp) online in slot F0
-*Jan  1 04:18:30.453: %AN-6-AN_ABORTED_BY_CONSOLE_INPUT: Autonomic disabled due to User intervention on console. configure 'autonomic' to enable it.
-*Jan  1 04:18:30.912: %SYS-5-RESTART: System restarted --
+*Jan  1 07:11:26.538: %VXE_THROUGHPUT-3-INVALID_CONFIG: Throughput level was not set or an invalid throughput level was selected.
+*Jan  1 07:11:26.538: %VXE_THROUGHPUT-2-LOW_THROUGHPUT: System throughput set to low default level 1000 kbps, system performance can be severely impacted. Please install a valid license, configure the boot level and reload, to switch to a higher throughput
+*Jan  1 07:11:26.876: %SMART_LIC-6-AGENT_READY: Smart Agent for Licensing is initialized
+*Jan  1 07:11:26.877: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:26.881: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:29.851: %SMART_LIC-6-HA_ROLE_CHANGED: Smart Agent HA role changed to Active.
+*Jan  1 07:11:30.479: %VUDI-6-EVENT: [serial number: 9HZ9R74O870], [vUDI: ], vUDI initialization is now complete
+*Jan  1 07:11:30.676: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to down
+*Jan  1 07:11:30.742: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to down
+*Jan  1 07:11:30.815: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3, changed state to down
+*Jan  1 07:11:30.889: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet4, changed state to down
+*Jan  1 07:11:33.699: %SPANTREE-5-EXTENDED_SYSID: Extended SysId enabled for type vlan
+*Jan  1 07:11:33.772: %SMART_LIC-6-AGENT_READY: Smart Agent for Licensing is initialized
+*Jan  1 07:11:33.772: %SMART_LIC-6-AGENT_ENABLED: Smart Agent for Licensing is enabled 
+*Jan  1 07:11:33.772: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:11:33.906: %VOICE_HA-7-STATUS: CUBE HA-supported platform detected.
+*Jan  1 07:11:34.269: %LINK-3-UPDOWN: Interface Lsmpi0, changed state to up
+*Jan  1 07:11:34.305: %LINK-3-UPDOWN: Interface EOBC0, changed state to up
+*Jan  1 07:11:34.305: %LINEPROTO-5-UPDOWN: Line protocol on Interface VoIP-Null0, changed state to up
+*Jan  1 07:11:34.306: %LINEPROTO-5-UPDOWN: Line protocol on Interface LI-Null0, changed state to up
+*Jan  1 07:11:34.306: %LINK-3-UPDOWN: Interface LIIN0, changed state to up
+*Jan  1 07:11:34.306: %LINK-3-UPDOWN: Interface GigabitEthernet1, changed state to down
+*Jan  1 07:11:34.313: %LINK-3-UPDOWN: Interface GigabitEthernet2, changed state to down
+*Jan  1 07:11:34.314: %LINK-3-UPDOWN: Interface GigabitEthernet3, changed state to down
+*Jan  1 07:11:34.314: %LINK-3-UPDOWN: Interface GigabitEthernet4, changed state to down
+*Jan  1 07:09:47.189: %IOSXE-3-PLATFORM: R0/0: kernel: Warning: unable to open an initial console.
+*Jan  1 07:10:04.294: %IOSXE-3-PLATFORM: R0/0: kernel: netmap: unloaded module.
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Population Count HW-Assist (POPCNT)).  Performance may be sub-optimal.
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (AES HW-Assist (AES-NI)).  Performance may be sub-optimal.
+*Jan  1 07:10:59.793: %CPPDRV-3-GUEST_CPU_FEATURE: R0/0: cpp_driver: CPP0: Guest CPU lacks feature (Supplemental Streaming SIMD Extensions 3 (SSSE3)).
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Streaming SIMD Extensions 4.1 (SSE4.1)).  Performance may be sub-optimal.
+*Jan  1 07:10:59.793: %CPPDRV-4-CPU_FEATURE: R0/0: cpp_driver: CPP0: CPU lacks feature (Streaming SIMD Extensions 4.2 (SSE4.2)).  Performance may be sub-optimal.
+*Jan  1 07:11:35.290: %LINEPROTO-5-UPDOWN: Line protocol on Interface Lsmpi0, changed state to up
+*Jan  1 07:11:35.553: %LINEPROTO-5-UPDOWN: Line protocol on Interface EOBC0, changed state to up
+*Jan  1 07:11:35.558: %LINEPROTO-5-UPDOWN: Line protocol on Interface LIIN0, changed state to up
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to down
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to down
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet3, changed state to down
+*Jan  1 07:11:35.559: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet4, changed state to down
+*Jan  1 07:11:36.001: %ONEP_BASE-6-SS_ENABLED: ONEP: Service set Base was enabled by Default
+*Jan  1 07:11:36.473: %SYS-7-NVRAM_INIT_WAIT_TIME: Waited 0 seconds for NVRAM to be available
+*Jan  1 07:11:55.059: %LINK-5-CHANGED: Interface GigabitEthernet1, changed state to administratively down
+*Jan  1 07:11:55.120: %SYS-5-CONFIG_P: Configured programmatically by process Setup from console as vty0
+*Jan  1 07:11:55.250: %LINK-5-CHANGED: Interface GigabitEthernet2, changed state to administratively down
+*Jan  1 07:11:55.559: %SYS-5-RESTART: System restarted --
 Cisco IOS Software [Gibraltar], Virtual XE Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.12.5, RELEASE SOFTWARE (fc3)
 Technical Support: http://www.cisco.com/techsupport
 Copyright (c) 1986-2021 by Cisco Systems, Inc.
 Compiled Fri 29-Jan-21 12:24 by mcpre
-*Jan  1 04:18:31.226: %PNP-6-PNP_SAVING_TECH_SUMMARY: Saving PnP tech summary (pnp-tech-discovery-summary)... Please wait. Do not interrupt.
-*Jan  1 04:18:31.428: %CRYPTO-6-ISAKMP_ON_OFF: ISAKMP is OFF
-*Jan  1 04:18:31.428: %CRYPTO-6-GDOI_ON_OFF: GDOI is OFF
-*Jan  1 04:18:38.419: %SYS-5-CONFIG_P: Configured programmatically by process PnP Agent Discovery from console as vty0
-*Jan  1 04:18:40.335: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
-*Jan  1 04:18:40.714: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
-*Jan  1 04:18:41.182: %PSD_MOD-5-DMI_NOTIFY_RESTCONF_START: R0/0: psd: PSD/DMI: restconf server has been notified to start
-*Jan  1 04:18:41.421: %PSD_MOD-5-DMI_NOTIFY_NETCONF_START: R0/0: psd: PSD/DMI: netconf-yang server has been notified to start
-*Jan  1 04:18:42.300: %SYS-5-CONFIG_I: Configured from console by console
-*Jan  1 04:18:47.381: %LINK-3-UPDOWN: Interface GigabitEthernet1, changed state to up
-*Jan  1 04:18:47.422: %LINK-3-UPDOWN: Interface GigabitEthernet2, changed state to up
-*Jan  1 04:18:48.525: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to up
-*Jan  1 04:18:48.525: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to up
-*Jan  1 04:18:50.914: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized until an authoritative time source, like NTP, can be obtained.
-*Jan  1 04:18:50.915: %PKI-6-TRUSTPOINT_CREATE: Trustpoint: TP-self-signed-71981897 created succesfully
-*Jan  1 04:18:50.915: yang-infra: Unusable trustpoint deleted: TP-self-signed-71981897
-*Jan  1 04:18:50.915: yang-infra: ERROR: Failed to create a new self-signed trustpoint
-*Jan  1 04:18:51.048: %SYS-5-CONFIG_P: Configured programmatically by process PnP Agent Discovery from console as vty0
-*Jan  1 04:18:51.678: %SYS-3-HARIKARI: Process VXE LICENSE TIMER process top-level routine exited
-*Jan  1 04:18:52.090: %PNP-6-PNP_TECH_SUMMARY_SAVED_OK: PnP tech summary (pnp-tech-discovery-summary) saved successfully.
-*Jan  1 04:18:52.091: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Config Wizard)
-*Jan  1 04:18:53.287: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named TP-self-signed-71981897 has been generated or imported by crypto-engine
-*Jan  1 04:18:53.288: %SSH-5-ENABLED: SSH 2.0 has been enabled
-*Jan  1 04:18:53.335: %PKI-4-NOCONFIGAUTOSAVE: Configuration was modified.  Issue "write memory" to save new IOS PKI configuration
-*Jan  1 04:18:53.394: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named TP-self-signed-71981897.server has been generated or imported by crypto-engine
-*Jan  1 04:18:54.337: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet1 from LOADING to FULL, Loading Done
-*Jan  1 04:19:01.913: %PKI-6-TRUSTPOINT_CREATE: Trustpoint: SLA-TrustPoint created succesfully
-*Jan  1 04:19:01.915: %PKI-6-CONFIGAUTOSAVE: Running configuration saved to NVRAM
-*Jan  1 04:19:02.968: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
-*Jan  1 04:19:02.977: %CALL_HOME-6-CALL_HOME_ENABLED: Call-home is enabled by Smart Agent for Licensing.
-*Jan  1 04:19:12.684: %NDBMAN-5-ACTIVE: R0/0: ndbmand: All data providers active.
-*Jan  1 04:19:16.753: %DMI-5-NACM_INIT: R0/0: dmiauthd: NACM configuration has been set to its initial configuration.
-*Jan  1 04:19:19.165: %CONFIG_CSRLXC-2-INIT_FAILED: CSRLXC configuration cannot occur: Entry: csrlxc_wait_on_cvac_config
-*Jan  1 04:19:19.171: %DMI-5-SYNC_START: R0/0: syncfd: External change to running configuration detected. The running configuration will be synchronized to the NETCONF running data store.
-*Jan  1 04:19:20.402: %CONFIG_CSRLXC-2-INIT_FAILED: CSRLXC configuration cannot occur: Entry: csrlxc_wait_on_cvac_config
-*Jan  1 04:19:20.412: %DMI-5-ACTIVE: R0/0: nesd: process is in steady state.
-*Jan  1 04:19:21.646: %DMI-5-SYNC_COMPLETE: R0/0: syncfd: The running configuration has been synchronized to the NETCONF running data store.
-*Jan  1 04:19:21.652: %DMI-5-ACTIVE: R0/0: syncfd: process is in steady state.
-*Jan  1 04:20:24.753: %SYS-5-CONFIG_I: Configured from console by console
-*Jan  1 04:21:32.250: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
-*Jan  1 04:21:32.251: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
-*Jan  1 04:21:37.297: %SYS-5-CONFIG_I: Configured from console by console
-*Jan  1 04:21:38.392: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
-*Jan  1 04:21:38.393: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
+*Jan  1 07:11:55.567: %IOSXE_OIR-6-INSCARD: Card (rp) inserted in slot R1
+*Jan  1 07:11:55.567: %IOSXE_OIR-6-INSCARD: Card (fp) inserted in slot F0
+*Jan  1 07:11:55.567: %IOSXE_OIR-6-ONLINECARD: Card (fp) online in slot F0
+*Jan  1 07:11:55.618: %AN-6-AN_ABORTED_BY_CONSOLE_INPUT: Autonomic disabled due to User intervention on console. configure 'autonomic' to enable it.
+*Jan  1 07:11:56.363: %CRYPTO-6-ISAKMP_ON_OFF: ISAKMP is OFF
+*Jan  1 07:11:56.364: %CRYPTO-6-GDOI_ON_OFF: GDOI is OFF
+*Jan  1 07:11:57.027: %LINK-5-CHANGED: Interface GigabitEthernet3, changed state to administratively down
+*Jan  1 07:11:57.030: %LINK-5-CHANGED: Interface GigabitEthernet4, changed state to administratively down
+*Jan  1 07:12:06.491: %PNP-6-PNP_SAVING_TECH_SUMMARY: Saving PnP tech summary (pnp-tech-discovery-summary)... Please wait. Do not interrupt.
+*Jan  1 07:12:07.808: %SYS-5-CONFIG_P: Configured programmatically by process PnP Agent Discovery from console as vty0
+*Jan  1 07:12:09.788: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Jan  1 07:12:10.175: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Jan  1 07:12:10.565: %PSD_MOD-5-DMI_NOTIFY_RESTCONF_START: R0/0: psd: PSD/DMI: restconf server has been notified to start
+*Jan  1 07:12:10.890: %PSD_MOD-5-DMI_NOTIFY_NETCONF_START: R0/0: psd: PSD/DMI: netconf-yang server has been notified to start
+*Jan  1 07:12:11.725: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:12:13.298: %LINK-3-UPDOWN: Interface GigabitEthernet2, changed state to up
+*Jan  1 07:12:14.302: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet2, changed state to up
+*Jan  1 07:12:15.746: %PKI-2-NON_AUTHORITATIVE_CLOCK: PKI functions can not be initialized until an authoritative time source, like NTP, can be obtained.
+*Jan  1 07:12:15.746: %PKI-6-TRUSTPOINT_CREATE: Trustpoint: TP-self-signed-3568418167 created succesfully
+*Jan  1 07:12:15.747: yang-infra: Unusable trustpoint deleted: TP-self-signed-3568418167
+*Jan  1 07:12:15.747: yang-infra: ERROR: Failed to create a new self-signed trustpoint
+*Jan  1 07:12:15.804: %SYS-5-CONFIG_P: Configured programmatically by process PnP Agent Discovery from console as vty0
+*Jan  1 07:12:16.819: %PNP-6-PNP_TECH_SUMMARY_SAVED_OK: PnP tech summary (pnp-tech-discovery-summary) saved successfully.
+*Jan  1 07:12:16.819: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Config Wizard)
+*Jan  1 07:12:17.202: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named TP-self-signed-3568418167 has been generated or imported by crypto-engine
+*Jan  1 07:12:17.203: %SSH-5-ENABLED: SSH 2.0 has been enabled
+*Jan  1 07:12:17.253: %PKI-4-NOCONFIGAUTOSAVE: Configuration was modified.  Issue "write memory" to save new IOS PKI configuration
+*Jan  1 07:12:17.315: %CRYPTO_ENGINE-5-KEY_ADDITION: A key named TP-self-signed-3568418167.server has been generated or imported by crypto-engine
+*Jan  1 07:12:22.776: %LINK-3-UPDOWN: Interface GigabitEthernet1, changed state to up
+*Jan  1 07:12:23.776: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1, changed state to up
+*Jan  1 07:12:26.566: %PKI-6-TRUSTPOINT_CREATE: Trustpoint: SLA-TrustPoint created succesfully
+*Jan  1 07:12:26.568: %PKI-6-CONFIGAUTOSAVE: Running configuration saved to NVRAM
+*Jan  1 07:12:26.774: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on GigabitEthernet1 from LOADING to FULL, Loading Done
+*Jan  1 07:12:26.838: %SYS-3-HARIKARI: Process VXE LICENSE TIMER process top-level routine exited
+*Jan  1 07:12:27.804: %SMART_LIC-6-EXPORT_CONTROLLED: Usage of export controlled features is not allowed
+*Jan  1 07:12:27.812: %CALL_HOME-6-CALL_HOME_ENABLED: Call-home is enabled by Smart Agent for Licensing.
+*Jan  1 07:12:42.538: %NDBMAN-5-ACTIVE: R0/0: ndbmand: All data providers active.
+*Jan  1 07:12:49.319: %CONFIG_CSRLXC-2-INIT_FAILED: CSRLXC configuration cannot occur: Entry: csrlxc_wait_on_cvac_config
+*Jan  1 07:12:49.329: %DMI-5-NACM_INIT: R0/0: dmiauthd: NACM configuration has been set to its initial configuration.
+*Jan  1 07:12:49.333: %DMI-5-SYNC_START: R0/0: syncfd: External change to running configuration detected. The running configuration will be synchronized to the NETCONF running data store.
+*Jan  1 07:12:50.982: %CONFIG_CSRLXC-2-INIT_FAILED: CSRLXC configuration cannot occur: Entry: csrlxc_wait_on_cvac_config
+*Jan  1 07:12:50.990: %DMI-5-ACTIVE: R0/0: nesd: process is in steady state.
+*Jan  1 07:12:52.269: %DMI-5-SYNC_COMPLETE: R0/0: syncfd: The running configuration has been synchronized to the NETCONF running data store.
+*Jan  1 07:12:52.274: %DMI-5-ACTIVE: R0/0: syncfd: process is in steady state.
+*Jan  1 07:14:01.095: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
+*Jan  1 07:14:01.096: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+*Jan  1 07:14:06.152: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:14:07.241: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Jan  1 07:14:07.241: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
+*Jan  1 07:14:33.059: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:15:40.683: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
+*Jan  1 07:15:40.683: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
+*Jan  1 07:15:40.696: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
+*Jan  1 07:15:40.797: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
+*Jan  1 07:15:40.798: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>enable
+*Jan  1 07:15:40.910: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:40.910: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1#show ip interface brief
+*Jan  1 07:15:41.023: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Interface              IP-Address      OK? Method Status                Protocol
+*Jan  1 07:15:41.024: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet1       10.90.12.1      YES manual up                    up      
+*Jan  1 07:15:41.024: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet2       10.90.100.1     YES manual up                    up      
+*Jan  1 07:15:41.024: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet3       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:41.025: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet4       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:41.025: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Loopback0              10.90.1.1       YES manual administratively down down    
+*Jan  1 07:15:41.026: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:41.026: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
+*Jan  1 07:15:41.027: 
+*Jan  1 07:15:41.028: tty is now going through its death sequence
+*Jan  1 07:15:45.722: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 07:15:46.810: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+*Jan  1 07:15:46.811: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
+*Jan  1 07:15:46.825: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
+*Jan  1 07:15:46.928: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
+*Jan  1 07:15:46.928: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>enable
+*Jan  1 07:15:46.939: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:46.940: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1#show ip interface brief
+*Jan  1 07:15:47.052: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Interface              IP-Address      OK? Method Status                Protocol
+*Jan  1 07:15:47.052: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet1       10.90.12.1      YES manual up                    up      
+*Jan  1 07:15:47.052: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet2       10.90.100.1     YES manual up                    up      
+*Jan  1 07:15:47.053: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet3       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:47.053: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet4       unassigned      YES unset  administratively down down    
+*Jan  1 07:15:47.053: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Loopback0              10.90.1.1       YES manual up                    up      
+*Jan  1 07:15:47.054: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
+*Jan  1 07:15:47.054: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
+*Jan  1 07:15:47.055: 
+*Jan  1 07:15:47.055: tty is now going through its death sequence
 AUTO_R1#show event manager history events
 No.  Job Id Proc Status   Time of Event            Event Type        Name
-1    5      Actv success  Fri Jan 1 04:20:22 2027  cli               callback: iosp_global_eem_proc 
-2    6      Actv success  Fri Jan 1 04:20:23 2027  cli               callback: iosp_global_eem_proc 
-3    7      Actv success  Fri Jan 1 04:20:24 2027  syslog            callback: iosp_global_eem_proc 
-4    8      Actv success  Fri Jan 1 04:21:28 2027  cli               callback: iosp_global_eem_proc 
-5    9      Actv success  Fri Jan 1 04:21:29 2027  cli               callback: iosp_global_eem_proc 
-6    10     Actv success  Fri Jan 1 04:21:30 2027  cli               callback: iosp_global_eem_proc 
-7    11     Actv success  Fri Jan 1 04:21:32 2027  syslog            applet: IF_DOWN_DIAG 
-8    12     Actv success  Fri Jan 1 04:21:36 2027  cli               callback: iosp_global_eem_proc 
-9    13     Actv success  Fri Jan 1 04:21:37 2027  syslog            callback: iosp_global_eem_proc 
-10   14     Actv success  Fri Jan 1 04:21:38 2027  syslog            applet: IF_DOWN_DIAG 
+1    10     Actv success  Fri Jan 1 07:14:31 2027  cli               callback: iosp_global_eem_proc 
+2    11     Actv success  Fri Jan 1 07:14:32 2027  cli               callback: iosp_global_eem_proc 
+3    12     Actv success  Fri Jan 1 07:14:33 2027  syslog            callback: iosp_global_eem_proc 
+4    13     Actv success  Fri Jan 1 07:15:36 2027  cli               callback: iosp_global_eem_proc 
+5    14     Actv success  Fri Jan 1 07:15:37 2027  cli               callback: iosp_global_eem_proc 
+6    15     Actv success  Fri Jan 1 07:15:38 2027  cli               callback: iosp_global_eem_proc 
+7    16     Actv success  Fri Jan 1 07:15:40 2027  syslog            applet: IF_DOWN_DIAG 
+8    17     Actv success  Fri Jan 1 07:15:44 2027  cli               callback: iosp_global_eem_proc 
+9    18     Actv success  Fri Jan 1 07:15:45 2027  syslog            callback: iosp_global_eem_proc 
+10   19     Actv success  Fri Jan 1 07:15:46 2027  syslog            applet: IF_DOWN_DIAG 
+AUTO_R1#undebug all
+All possible debugging has been turned off

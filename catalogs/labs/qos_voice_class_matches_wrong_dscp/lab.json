@@ -90,5 +90,9 @@
   ],
   "learner": {
     "title": "“Calls carry the right mark, yet miss their class”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/369"
   }
 }

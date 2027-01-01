@@ -37,7 +37,7 @@
   "hints": [
     "R1 asks another machine for the time. Check which one it asks, and whether that machine is there.",
     "On R1, run “show ntp associations” and look at the address and at the “reach” column. A reach of 0 means that no answer ever came. Compare the address with the one that NTP_SERVER has.",
-    "R1 keeps asking the address that it was given, and doesn’t look for another server. After a correction, check with “show ntp associations” that the new address is there, and ping it. The clock is only set if a time service really runs on that machine, and even then it takes a few minutes."
+    "R1 keeps asking the address that it was given, and doesn’t look for another server. After a correction, check with “show ntp associations” that the new address is there, and ping it. The clock is only set if a time service really runs on that machine. The status line can take 20 minutes or more to say “synchronized”; a “*” beside the new address in “show ntp associations” shows that R1 has picked its time source."
   ],
   "expected_results": [
     "Monitoring/telemetry data reaches the intended collector or parses correctly.",

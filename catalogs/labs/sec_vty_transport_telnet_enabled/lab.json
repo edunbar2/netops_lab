@@ -93,5 +93,9 @@
   ],
   "learner": {
     "title": "Require an encrypted session for every admin login"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/346"
   }
 }

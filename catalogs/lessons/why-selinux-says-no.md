@@ -12,7 +12,7 @@ SELinux runs in one of three **modes**:
 - **Permissive:** allows actions to proceed but logs what *would* have been blocked, making it useful for troubleshooting.
 - **Disabled:** turns SELinux off completely, with no enforcement and no logging, which is discouraged on production servers.
 
-To decide what is allowed, SELinux attaches a four-part **security context** (label) to every running process, file, and port in the form `user:role:type:level`, such as `system_u:object_r:httpd_sys_content_t:s0`. On RHEL 9, the third part, **type**, drives **type enforcement**. Each confined service runs in a specific process type (domain) and may touch only approved file types. For example, a web server running as `httpd_t` may read files labeled `httpd_sys_content_t`, but SELinux blocks it from reading files labeled `user_home_t`.
+To decide what is allowed, SELinux attaches a four-part **security context** (label) to every running process, file, and port in the form `user:role:type:level`, such as `system_u:object_r:httpd_sys_content_t:s0`. On RHEL 9, the third part, **type**, drives **type enforcement**. Each confined service (one limited by SELinux policy) runs in a specific process type (domain) and may touch only approved file types. For example, a web server running as `httpd_t` may read files labeled `httpd_sys_content_t`, but SELinux blocks it from reading files labeled `user_home_t`.
 
 ```networks
 title: Two checks before Linux allows a service to read a file
@@ -26,7 +26,7 @@ How do files end up with the wrong sticker? A classic trap is **`mv` versus `cp`
 - **Copying (`cp`)** creates a new file that inherits the default SELinux label of the destination directory.
 - **Moving (`mv`)** keeps the file’s original label. Moving a web page from a home directory into `/var/www/html/` brings its `user_home_t` label along, so the web server cannot read it.
 
-SELinux stores expected path labels in its **file context policy**. Running **`restorecon`** resets a file’s label to match that policy (and for custom directories outside standard paths, administrators save a file context rule first so relabels apply the right type). Finally, **SELinux booleans** act as policy switches that toggle optional behaviors, such as letting a web server make outbound network connections, without writing custom policy code.
+SELinux stores expected path labels in its **file context policy**. Running **`restorecon`** resets a file’s label to match that policy (and for custom directories outside standard paths, administrators save a file context rule first (with `semanage fcontext -a -t httpd_sys_content_t '/srv/web(/.*)?'`) so relabels apply the right type). Finally, **SELinux booleans** act as policy switches that toggle optional behaviors, such as letting a web server make outbound network connections, without writing custom policy code.
 
 ## Words to know
 

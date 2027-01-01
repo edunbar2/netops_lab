@@ -67,9 +67,9 @@ Tunnel0 is up, line protocol is up
           Set of tunnels with source Ethernet0/1, 1 member (includes iterators), on interface <OK>
   Tunnel protocol/transport GRE/IP
   Tunnel transport MTU 1476 bytes
-  Last input never, output <timer>, output hang never
+  Last input never, output 00:00:03, output hang never
      0 packets input, 0 bytes, 0 no buffer
-     <N> packets output, <N> bytes, 0 underruns
+     9 packets output, 1080 bytes, 0 underruns
 ```
 
 - `Tunnel source 10.2.2.1 (Ethernet0/1)` uses `Ethernet0/1`, which is `BRANCH`’s LAN port (in the same `10.2.2.0/24` subnet as `BRANCH_PC` at `10.2.2.101`)—not the WAN-facing port toward `100.64.0.2`.
@@ -143,7 +143,7 @@ Tunnel0 is up, line protocol is up
           Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
   Tunnel protocol/transport GRE/IP
   Tunnel transport MTU 1476 bytes
-  Last input 00:00:03, output <timer>, output hang never
+  Last input 00:00:03, output 00:00:00, output hang never
      15 packets input, 1712 bytes, 0 no buffer
      23 packets output, 2708 bytes, 0 underruns
 ```

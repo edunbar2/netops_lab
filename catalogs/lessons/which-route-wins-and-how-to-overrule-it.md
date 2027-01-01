@@ -13,7 +13,7 @@ That creates the three-step **routing decision hierarchy**:
 3. **Lowest metric:** within the **same** protocol for the same prefix, the lowest metric (such as OSPF cost) wins.
 
 ```networks
-title: Policy-Based Routing override versus normal RIB selection
+title: Policy-Based Routing override versus normal routing table (RIB) selection
 Inbound Packet | Arrives on LAN interface | PBR checks ACL and route map first
 PBR Match | Source 10.10.20.0/24 | Sent to alternate next hop
 Normal RIB | Longest prefix, then lowest AD, then metric | Used if PBR does not match
@@ -21,9 +21,9 @@ Failover | Primary OSPF (AD 110) or tracked static | Floating static (AD 130) wa
 caption: PBR intercepts matching traffic on ingress before the normal routing table lookup runs.
 ```
 
-Because static routes default to AD `1`, they outrank dynamic protocols like OSPF (`110`). To build a **floating static route** that activates only on failure, raise its AD above the primary protocol (such as `130` behind OSPF). Leaving AD at `1` lets the backup take over immediately.
+Because static routes default to AD `1`, they outrank dynamic protocols like OSPF (`110`). To build a **floating static route** that activates only on failure, raise its AD above the primary protocol (such as `130` behind OSPF). Leaving AD at `1` makes the static route win even while OSPF is healthy, so it is not a backup at all.
 
-To override destination-based routing entirely, like giving one department a VIP express lane, use **Policy-Based Routing (PBR)**. Applied **inbound** on the receiving interface, PBR runs before normal RIB lookup, using a route map and ACL (often matching **source subnet** or protocol) to steer packets to a chosen next hop. If the ACL matches the wrong source, packets fall back to normal routing.
+To override destination-based routing entirely, like giving one department a VIP express lane, use **Policy-Based Routing (PBR)**. Applied **inbound** on the receiving interface, PBR runs before normal RIB lookup, using a route map (a rulebook of match and set clauses) and ACL (often matching **source subnet** or protocol) to steer packets to a chosen next hop (the neighbor router to forward to). If the ACL matches the wrong source, packets fall back to normal routing.
 
 Finally, static routes stay installed while the local exit port is up, even if an upstream link fails. **IP SLA** sends periodic health probes to a remote target and updates a **track object**. When a static route references that track object, a failed probe withdraws the route for automatic failover, provided the probe checks the right target and the route tracks the matching object number.
 

@@ -11,13 +11,18 @@ from lab.json, and count only when both names are there:
     "reviews": {"writing": "<who or pull request>", "hands_on": "<who or pull request>"}
 
 Lessons still to be written come from the tables in docs/LESSON_PLAN.md. A written lesson needs quick
-questions. Its writing review and the run through each whole track are not recorded anywhere, so they
-are not counted here.
+questions and a writing review. The review is read from catalogs/lessons/reviews.json, one entry per
+lesson, by someone who did not write it:
+
+    "how-a-firewall-decides": "<who or pull request>"
+
+The run through each whole track is not recorded anywhere, so it is not counted here.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections import Counter
@@ -72,6 +77,13 @@ def missing(folder: Path, lab: Dict[str, Any]) -> List[str]:
     return lacks
 
 
+def unreviewed_lessons(folder: Path, lessons: List[str]) -> List[str]:
+    """Return the lessons with no writing review recorded in the lessons folder's reviews.json."""
+    record = folder / "reviews.json"
+    reviews = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
+    return sorted(name for name in lessons if not reviews.get(name))
+
+
 def planned_lessons(text: str) -> List[Tuple[str, str]]:
     """Return (track heading, lesson title) for each row of the tables in the lesson plan."""
     rows, heading = [], ""
@@ -112,7 +124,11 @@ def main() -> int:
 
     planned = planned_lessons((APP_DIR / "docs" / "LESSON_PLAN.md").read_text(encoding="utf-8"))
     without_questions = sorted(name for name, page in catalog["lessons"].items() if not page.get("questions"))
-    print(f"\nLessons written: {len(catalog['lessons'])}. Without quick questions: {len(without_questions)}.")
+    unreviewed = unreviewed_lessons(args.catalog / "lessons", list(catalog["lessons"]))
+    print(
+        f"\nLessons written: {len(catalog['lessons'])}. Without quick questions: {len(without_questions)}. "
+        f"Without a writing review: {len(unreviewed)}."
+    )
     print(f"Lessons still to write: {len(planned)}.")
     for heading, count in Counter(heading for heading, _ in planned).items():
         print(f"- {heading}: {count}")
@@ -127,6 +143,8 @@ def main() -> int:
             print(f"- {heading}: {title}")
         for name in without_questions:
             print(f"- {name}: no quick questions")
+        for name in unreviewed:
+            print(f"- {name}: no writing review")
 
     return 0
 

@@ -7,10 +7,10 @@ Before two OSPF routers share routes, they have to trust each other as neighbors
 Two routers only become neighbors if their Hello checks match on the ground rules:
 
 - **Area ID:** both interfaces sit in the same area.
-- **Subnet mask:** required to match on shared links like Ethernet (RFC 2328 ignores this check on point-to-point links).
+- **Subnet mask:** required to match on shared links like Ethernet (RFC 2328, the OSPF standard, ignores this check on point-to-point links).
 - **Hello and dead timers:** how often they call out and how long they wait before marking a peer gone.
 - **Authentication:** matching type and key, if turned on.
-- **Stub area flag:** both sides agree on whether the area is stubby.
+- **Stub area flag:** both sides agree on whether the area is a stub (blocks external routes).
 - **Unique Router ID:** each router needs its own call sign; duplicates fail.
 
 To finish syncing full checklists later, their **MTU** (maximum packet size) must also match so updates fit without dropping.
@@ -21,7 +21,7 @@ From **Down** to **Full**, a neighbor walks through eight states. Seeing where i
 - **Attempt:** on some non-broadcast links, Hellos are sent to a silent peer.
 - **Init:** you heard their Hello, without seeing your Router ID inside it (one-way traffic or a filter).
 - **2-Way:** both routers see their own Router ID in the other’s Hello.
-- **Exstart** and **Exchange:** peers pick who leads and trade checklist summaries (DBD packets). Stuck here strongly suggests an MTU mismatch or duplicate Router ID.
+- **Exstart** and **Exchange:** peers pick who leads and trade checklist summaries (database description, or DBD, packets). Stuck here strongly suggests an MTU mismatch or duplicate Router ID.
 - **Loading:** routers request missing updates. Stuck here suggests lost or corrupt packets.
 - **Full:** checklists match completely.
 
@@ -36,7 +36,7 @@ R4 (DROther) | 192.0.2.4 | Full with R1 and R2 | 2-Way with R3 (normal)
 caption: On a shared link, DROthers stay at 2-Way with each other instead of forming a full mesh.
 ```
 
-A **passive interface** unplugs the radio mic on one port. The router stops sending Hellos (and, on Cisco routers, ignores incoming ones), so no neighbor forms there. It still advertises that port’s subnet to active neighbors. That keeps user LANs quiet, though setting it on a router-to-router link breaks the adjacency.
+A **passive interface** unplugs the radio mic on one port. The router stops sending Hellos (and, on Cisco routers, ignores incoming ones), so no neighbor forms there. It still advertises that port’s subnet to active neighbors. That keeps user LANs quiet, though setting it on a router-to-router link breaks the adjacency (full neighbor relationship).
 
 ## Words to know
 

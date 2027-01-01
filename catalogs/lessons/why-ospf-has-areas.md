@@ -4,9 +4,9 @@ Reading time: 3 minutes
 
 In single-area OSPF, every router shares the same map of every link. That works in a small office. In a large network, it is like stuffing every street of a whole country into one giant road atlas. It grows slow to carry, and when one side street closes, every driver re-checks the whole book. On OSPF routers, that map is a large **link-state database (LSDB)**, and re-checking triggers frequent **SPF** (Shortest Path First) runs that burn memory and CPU.
 
-Multi-area OSPF splits the atlas into district booklets called **areas**. Each router keeps the full map only for its own area, built from **LSAs** (Link-State Advertisements), the updates routers flood to describe links and routes.
+Multi-area OSPF splits the atlas into district booklets called **areas**. Each router keeps the full map only for its own area, built from **LSAs** (Link-State Advertisements), the updates routers flood (send to every neighbor) to describe links and routes.
 
-All districts connect to one highway ring: **Area 0**, the **backbone**. Sitting on the border is an **area border router (ABR)**, an interchange office touching Area 0 and at least one other area. It keeps a separate LSDB per area and passes routes between them using **summary LSAs** (Type 3).
+All districts connect to one highway backbone: **Area 0**, the **backbone**. Sitting on the border is an **area border router (ABR)**, an interchange office touching Area 0 and at least one other area. It keeps a separate LSDB per area and passes routes between them using **summary LSAs** (Type 3).
 
 ```networks
 title: Multi-area OSPF connecting districts through Area 0
@@ -16,11 +16,11 @@ Area 2 (Stub) | A branch with one way out | ABR R2 blocks external routes, sends
 caption: ABRs keep raw link details inside each area and share condensed updates across Area 0.
 ```
 
-At an area border, an ABR can also **summarize** contiguous networks into one entry, just as an atlas lists “Downtown, Exit 4” instead of every alley. Turning `10.10.0.0/24` through `10.10.3.0/24` into `10.10.0.0/22` shrinks routing tables and hides single-link flaps inside Area 1 so distant routers avoid unnecessary work.
+At an area border, an ABR can also **summarize** neighboring networks into one entry, just as an atlas lists “Downtown, Exit 4” instead of every alley. Turning `10.10.0.0/24` through `10.10.3.0/24` into `10.10.0.0/22` shrinks routing tables and hides single-link flaps (brief up-and-down link changes) inside Area 1 so distant routers avoid unnecessary work.
 
 Some branch areas only have one way out anyway, so they do not need the full atlas. A **stub area** blocks **external LSAs** (Type 5), which carry routes brought into OSPF from outside routing protocols. Instead, the ABR advertises a single **default route** (`0.0.0.0/0`) for outside destinations, while still passing summary LSAs for other OSPF areas. A **totally stubby area** (a Cisco extension supported by other vendors too) goes further: the ABR also blocks other areas’ summary LSAs, leaving internal routers with only the routes from their own area plus that one default route.
 
-One rule matters for every stub design: all routers inside a stub area must agree that it is a stub area. OSPF marks that setting as a flag inside **Hello** packets. If one neighbor is set as a stub area and the other is still a normal area, they reject each other’s Hellos and never form an adjacency.
+One rule matters for every stub design: all routers inside a stub area must agree that it is a stub area. OSPF marks that setting as a flag inside **Hello** packets (periodic neighbor check-ins). If one neighbor is set as a stub area and the other is still a normal area, they reject each other’s Hellos and never form an adjacency (a full OSPF neighbor relationship).
 
 ## Words to know
 

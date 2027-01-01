@@ -2,11 +2,11 @@
 
 Reading time: 3 minutes
 
-When a new Red Hat Enterprise Linux (RHEL) 9 server boots, it needs the same core facts as any other computer on the network: an IP address with its prefix length, a default gateway, and a DNS server for turning names into addresses.
+When a new Red Hat Enterprise Linux (RHEL) 9 server boots, it needs the same core facts as any other computer on the network: an IP address with its prefix length (the number after the slash, such as `/24`), a default gateway, and a DNS server for turning names into addresses.
 
 Think of each network card on the server like an office phone jack built into the wall, paired with a stack of preset cards that hold its settings.
 
-First, Linux gives each network **interface** a **predictable name** based on where the hardware sits, instead of older names like `eth0` that could shift after hardware changes. You might see names such as `eno1` (built onto the motherboard), `ens3` (a slot), or `enp1s0` (a PCI path). In RHEL 9, the background service **NetworkManager** looks after those jacks and their settings, and engineers commonly work with it through a tool called `nmcli`.
+First, Linux gives each network **interface** a **predictable name** based on where the hardware sits, instead of older names like `eth0` that could shift after hardware changes. You might see names such as `eno1` (built onto the motherboard), `ens3` (a slot), or `enp1s0` (a PCI path, or slot address on the hardware bus). In RHEL 9, the background service **NetworkManager** looks after those jacks and their settings, and engineers commonly work with it through a tool called `nmcli`.
 
 NetworkManager splits the world into two parts:
 

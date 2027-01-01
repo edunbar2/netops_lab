@@ -25,7 +25,7 @@ JSON parsers are unforgiving about punctuation. Three small mistakes break autom
 - **Double quotes only:** every key name and string value must use straight double quotes, never single quotes, and standard JSON allows no comments.
 - **Exact key names and case sensitivity:** even when a JSON file is completely valid, a script fails if it asks for `"management_ip"` when the file uses `"mgmt_ip"`, or asks for `"bytes"` when the payload uses `"octets"`. Value checks are case-sensitive too: comparing `"CRITICAL"` against `"critical"` returns no match.
 
-JSON tells a program how to read brackets and quotes, yet it does not explain what a router interface is supposed to look like. That is the job of **YANG** (Yet Another Next Generation), a data-modeling language that defines the official blueprint for network device configuration and operational state exposed through APIs.
+JSON tells a program how to read brackets and quotes, yet it does not explain what a router interface is supposed to look like. That is the job of **YANG** (Yet Another Next Generation), a data-modeling language that defines the official blueprint for network device configuration and operational state exposed through APIs (application programming interfaces, which let programs request data).
 
 A YANG **module** arranges device data like a tree made of three main parts: **containers** (folders that group related items, like `interfaces`), **lists** (repeating entries identified by a unique **key**, such as each interface named by `name`), and **leafs** (single typed values, such as an IP address, description, or boolean enabled flag).
 

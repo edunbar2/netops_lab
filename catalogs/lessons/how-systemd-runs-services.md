@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-When a Red Hat Enterprise Linux (RHEL) 9 server boots, the Linux kernel starts one master program first: **`systemd`**, running as **PID 1** (process ID 1). From that moment until shutdown, `systemd` manages every background **service** on the server, such as web servers, databases, and SSH, along with other **units** like scheduled timers, mounted filesystems, and boot milestones called targets.
+When a Red Hat Enterprise Linux (RHEL) 9 server boots, the Linux kernel starts one master program first: **`systemd`**, running as **PID 1** (process ID 1). From that moment until shutdown, `systemd` manages every background **service** on the server, such as web servers, databases, and SSH, along with other **units** (managed resources) like scheduled timers, mounted filesystems, and boot milestones called targets.
 
 Think of `systemd` like a theater’s stage manager. The stage manager keeps every backstage crew member working on cue, tracks who is on stage right now versus who is on tomorrow’s call sheet, reads sticky-note script edits without marking up the printed script, and keeps a single show logbook.
 
@@ -13,7 +13,7 @@ That distinction between “right now” and “at boot” catches almost everyo
 
 To know how to start and stop each program, `systemd` reads **unit files**. RHEL 9 separates those files by who owns them:
 
-- **`/usr/lib/systemd/system/`** holds vendor unit files installed by RPM packages (the printed master script). Never edit files here directly, because a future package update can overwrite your edits.
+- **`/usr/lib/systemd/system/`** holds vendor unit files installed by RPM software packages (the printed master script). Never edit files here directly, because a future package update can overwrite your edits.
 - **`/etc/systemd/system/`** holds administrator files and **drop-in files** (the stage manager’s sticky notes). Placing a small `.conf` override inside `/etc/systemd/system/<unit>.d/` lets you adjust settings like restart policies, runtime directories, or startup order while leaving the vendor file untouched across updates.
 
 ```networks

@@ -97,5 +97,9 @@
   ],
   "learner": {
     "title": "“Our screen stays blank when the live video is on”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/325"
   }
 }

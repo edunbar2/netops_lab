@@ -4,7 +4,7 @@ Reading time: 3 minutes
 
 A modern office building does not wait for a technician to drive across town when a smoke detector trips. An on-site alarm panel senses the trigger immediately and runs a numbered checklist on its own: sound the horn, close fire doors, and call the lobby desk. **Cisco Embedded Event Manager (EEM)** puts that same self-reliant automation panel right inside a router or switch.
 
-Because EEM runs locally on the device itself, it reacts in seconds and keeps working even if the WAN link to your central monitoring server just failed. Most engineers build EEM policies as an **EEM applet**, a short configuration block made of two parts: an **event** to watch for and a numbered list of **actions** to execute when that event happens.
+Because EEM runs locally on the device itself, it reacts in seconds and keeps working even if the wide-area network (WAN) link to your central monitoring server just failed. Most engineers build EEM policies as an **EEM applet**, a short configuration block made of two parts: an **event** to watch for and a numbered list of **actions** to execute when that event happens.
 
 Built-in **event detectors** continuously monitor the device for triggers, including:
 
@@ -13,7 +13,7 @@ Built-in **event detectors** continuously monitor the device for triggers, inclu
 - **Timers and schedules:** running checks every few minutes or at set times of day.
 - **CLI events:** catching or blocking specific commands typed by an administrator.
 
-When the detector matches, the applet executes its actions in the order of their labels, such as `1.0`, `2.0`, and `3.0`. The labels are sorted as text, not as numbers, so `10.0` runs before `2.0`. Actions can run CLI commands, write custom syslog alerts, send SNMP traps, or save diagnostic output before a transient problem disappears.
+When the detector matches, the applet executes its actions in the order of their labels, such as `1.0`, `2.0`, and `3.0`. The labels are sorted as text, not as numbers, so `10.0` runs before `2.0`. Actions can run CLI commands, write custom syslog alerts (device log messages), send SNMP traps (alerts to a monitoring server), or save diagnostic output before a transient problem disappears.
 
 ```networks
 title: Inside an EEM applet on a router

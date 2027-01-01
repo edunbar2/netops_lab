@@ -74,7 +74,9 @@ Group Address    Interface                Uptime    Expires   Last Reporter   Gr
 224.0.1.40       Ethernet0/0              00:01:21  00:02:44  10.120.14.2
 ```
 
-`R4_REMOTE` has joined `239.1.1.1` on `Ethernet0/3`, while `R2_RECEIVER` has no mroute entry for `239.1.1.1` at all because its join points to `239.1.1.99`.
+`R4_REMOTE` has joined `239.1.1.1` on `Ethernet0/3`, while `R2_RECEIVER` has not, because its join points to `239.1.1.99`.
+
+Sometimes `R2_RECEIVER` shows a `(*, 239.1.1.1)` entry for a few minutes instead of `not found`. Its `Outgoing interface list` says `Null`, so nothing is sent to the receiver LAN.
 
 ### Why this matters
 

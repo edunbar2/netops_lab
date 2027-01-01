@@ -2,13 +2,13 @@
 
 Reading time: 3 minutes
 
-Every device on a network needs an address of its own. In IPv4 (the most common kind of IP address), that address is four numbers separated by dots, like `192.168.50.10`. If two devices share the same address, both run into trouble.
+Every device on a network needs an address of its own. In IPv4 (the most common kind of IP address), that address is four numbers separated by dots, like `192.168.50.10`. If two devices share the same address, both may be unreachable or disrupt each other.
 
-Think of an IP address like a street address. To find a home, you need both the street name and the house number. An IP address works the same way: it combines a network part (like the street or neighborhood) and a host part (like the house number).
+Think of an IP address like a street address. To find a home, you need both the street name and the house number. An IP address works the same way: it combines a network part (like the neighborhood) and a host part (like the house number).
 
-The subnet mask decides where that split is. You often see it written as `255.255.255.0` or as `/24` (spoken as “slash twenty-four”). Both mean the same thing: the first three numbers name the network, and the last number names the host. In `192.168.50.10/24`, the network is `192.168.50.0`, and `.10` identifies that one device.
+The subnet mask (the rule setting where the network part ends) decides where that split is. You often see it written as `255.255.255.0` or as `/24` (spoken as “slash twenty-four”). Both mean the same thing: the first three numbers name the network, and the last number names the host. In `192.168.50.10/24`, the network is `192.168.50.0`, and `.10` identifies that one device.
 
-The split does not always fall neatly between the third and fourth numbers, though. That is why the mask matters. A bigger number after the slash means a smaller network. For example, in `192.168.50.0`, a `/24` covers last numbers 0 to 255. Changing the mask to `/25` divides that single block into two smaller, separate networks: 0 to 127 and 128 to 255. Even though the first three numbers look the same, they are now two distinct streets. Devices on the same network need the same mask so they agree on where their neighborhood ends.
+The split does not always fall neatly between the third and fourth numbers, though. That is why the mask matters. A bigger number after the slash means a smaller network. For example, in `192.168.50.0`, a `/24` covers last numbers 0 to 255. Changing the mask to `/25` divides that single block into two smaller, separate networks: 0 to 127 and 128 to 255. Even though the first three numbers look the same, they are now two distinct neighborhoods. Devices on the same network need the same mask so they agree on where their neighborhood ends.
 
 ```networks
 title: Two local networks connected by a router
@@ -17,7 +17,7 @@ Warehouse LAN | 192.168.60.0/24 | Gateway .1 | PC2 .10 | SCANNER .20
 caption: Devices reach each other directly only inside the same network.
 ```
 
-To send data, a device compares the destination address with its own:
+To send data, a device applies its mask to both addresses and compares the network parts (with `/24`, `192.168.50.10` and `192.168.50.20` match on `192.168.50`, while `192.168.60.10` does not):
 
 - Inside the same network (like `PC1` printing to `PRINTER`), it sends the traffic straight across the local switch, like walking to a neighbor on the same street.
 - Outside its network (like `PC1` reaching `PC2` or a website), it sends the traffic to its default gateway.

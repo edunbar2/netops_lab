@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-When a computer sends traffic outside its neighborhood, it hands the packet to its default gateway. But once that packet arrives at the router, how does the router pick which way it goes?
+When a computer on a local network (LAN) sends traffic outside its neighborhood, it hands the packet to its default gateway. But once that packet arrives at the router, how does the router pick which way it goes?
 
 Think of a router like a driver at a busy junction. To pick the right turn, the driver looks up at the road signs posted at the intersection. A router does the same thing with its routing table: a list of destination networks and where to send traffic for each one.
 
@@ -20,7 +20,7 @@ A road sign at an intersection doesn’t guide a car to a distant driveway in on
 
 When more than one sign matches a destination, you follow the more specific one—turning toward a specific street rather than just following a sign for the whole county. A router does the same. The number after the slash is called the prefix length, so “longest prefix” means the biggest slash number. When several routes match an address, that most specific route wins.
 
-If no sign names the destination network, the router turns to its default route, written as `0.0.0.0/0`. It acts like a catch-all sign pointing toward “all other directions.” The router uses the default route only when no route in the table matches, exactly or not.
+If no sign names the destination network, the router turns to its default route, written as `0.0.0.0/0`. It acts like a catch-all sign pointing toward “all other directions.” The router uses the default route only when no other route in the table matches the destination.
 
 When two routes are learned for the exact same network, the router prefers the one with the lower administrative distance. That number measures how much the router trusts where the route came from. A route typed by hand is normally trusted more than one learned with OSPF. To make a typed route a backup, an engineer gives it a higher distance than the main route, so it is used only when the main route disappears.
 

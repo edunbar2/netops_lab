@@ -6,14 +6,14 @@ Suppose two switches are busy and you add a second cable between them for extra 
 
 An **EtherChannel** (also called a **port-channel** or **link aggregation**) bundles several physical cables into one logical link. Spanning tree sees one path, so it leaves every member lane open.
 
-There’s a catch in the bridge picture: one car can’t drive across two lanes at once. Switches assign each conversation (called a **flow**) using a **hash**, a quick math check on packet fields such as MAC addresses, IP addresses, or port numbers. Keeping one flow on one link keeps its frames in order. So two 1 Gbps links carry up to 2 Gbps across many flows, yet one single file transfer still tops out at 1 Gbps.
+There’s a catch in the bridge picture: one car can’t drive across two lanes at once. Switches assign each conversation (called a **flow**) using a **hash**, a quick math check on packet fields such as MAC addresses, IP addresses, or port numbers. Keeping one flow on one link keeps its frames (Ethernet packets) in order. So two 1 Gbps links carry up to 2 Gbps across many flows, yet one single file transfer still tops out at 1 Gbps.
 
 To agree on which cables belong together, switches commonly run **LACP** (**Link Aggregation Control Protocol**, IEEE 802.1AX, formerly 802.3ad). Each port picks a negotiating mode:
 
 - **active:** speaks first and sends LACP messages to form the bundle.
 - **passive:** listens quietly and replies only when the other side speaks first.
 
-**Active with active** forms a bundle, and **active with passive** forms one too. **Passive with passive** doesn’t form, because neither side starts talking. Static **on** mode doesn’t run LACP or negotiate at all. It pairs only with **on**; mixing **on** with **active** or **passive** won’t form, and skipping negotiation removes checks that catch miswired links. In that mix, the **on** side still treats its cables as one link while the other side doesn’t, which can cause trouble.
+**Active with active** forms a bundle, and **active with passive** forms one too. **Passive with passive** doesn’t form, because neither side starts talking. Static **on** mode doesn’t run LACP or negotiate at all. It pairs only with **on**; mixing **on** with **active** or **passive** won’t form, and skipping negotiation removes checks that catch miswired links. In that mix, the **on** side still treats its cables as one link while the other side doesn’t, which can drop traffic or cause a loop.
 
 ```networks
 title: Two switches with two 1 Gbps links between them
@@ -22,7 +22,7 @@ No bundle | Two 1 Gbps links | SW1 to SW2 | Link 1: forwarding | Link 2: blocked
 caption: An EtherChannel keeps both lanes open, while each flow still rides on one link.
 ```
 
-Just as bridge lanes need the same speed limit and rules, every member port must **match**: **speed**, **duplex** (full duplex), **access or trunk mode**, **VLAN settings** (the access VLAN, or **native VLAN** and **allowed VLAN list** on trunks), and trunk tagging if configurable. LACP leaves mismatched ports out of the bundle rather than passing broken traffic.
+Just as bridge lanes need the same speed limit and rules, every member port must **match**: **speed**, **duplex** (half or full; both ends must match), and **VLAN settings** (access or trunk mode, plus matching VLAN lists on trunks). The switch leaves mismatched ports out of the bundle rather than passing broken traffic.
 
 If one member link fails, its traffic shifts onto the remaining active links. By default, as long as one link stays up, the EtherChannel stays up too. Spanning tree still sees one bridge, so no blocked link has to take over. Total capacity simply drops by one lane.
 

@@ -89,5 +89,9 @@
   ],
   "learner": {
     "title": "“HQ PCs can’t reach the branch PCs”"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

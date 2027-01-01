@@ -95,5 +95,9 @@
   ],
   "learner": {
     "title": "“A port on ACCESS1 never comes back on its own”"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/346"
   }
 }

@@ -99,5 +99,9 @@
   ],
   "learner": {
     "title": "“My desk phone can’t make calls”"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/346"
   }
 }

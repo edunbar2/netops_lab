@@ -85,5 +85,9 @@
   ],
   "learner": {
     "title": "Which router actually had the outage in these logs?"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/395"
   }
 }

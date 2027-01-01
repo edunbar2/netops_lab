@@ -95,5 +95,9 @@
   ],
   "learner": {
     "title": "“Nobody can watch the live video”"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/325"
   }
 }

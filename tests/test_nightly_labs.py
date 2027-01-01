@@ -96,6 +96,7 @@ class NightTests(unittest.TestCase):
         self.assertFalse([run.lab_id for run in self.running if run.is_creating and not run.ending], "created together")
         run = PretendRun(self, lab_id, name, log)
         self.running = [*(run for run in self.running if not run.ending), run]
+        self.most_starting = max(self.most_starting, sum(run.is_starting for run in self.running))
         self.most_at_once = max(self.most_at_once, len(self.running))
         self.tried.append(lab_id)
         return run
@@ -109,7 +110,7 @@ class NightTests(unittest.TestCase):
 
     def run_night(self, minutes=600, owner="night", at_once=1):
         """Return the exit code, the labs that were tried, and the summary."""
-        self.tried, self.running, self.most_at_once = [], [], 0
+        self.tried, self.running, self.most_at_once, self.most_starting = [], [], 0, 0
         labs = {
             lab_id: {"topology": "small", "automatic_checks": {"settle_seconds": self.settle_seconds.get(lab_id, 30)}}
             for lab_id in LABS
@@ -307,6 +308,13 @@ class NightTests(unittest.TestCase):
         self.free_gigabytes = 25
         exit_code, tried, _summary = self.run_night(at_once=5)
         self.assertEqual((exit_code, len(tried), self.most_at_once), (try_labs.PASSED, 5, 1))
+
+    def test_starts_no_lab_while_too_many_are_starting(self):
+        with patch.object(lab_runs, "MOST_LABS_STARTING", 2):
+            exit_code, tried, _summary = self.run_night(at_once=5)
+        self.assertEqual((exit_code, tried, self.most_starting), (try_labs.PASSED, LABS, 2))
+        self.run_night(at_once=5)
+        self.assertGreater(self.most_starting, 2)
 
     def test_needs_an_owner_of_its_own(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

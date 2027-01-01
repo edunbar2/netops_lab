@@ -40,6 +40,8 @@ MEGABYTES_OF_A_SMALL_DEVICE = 128
 # A lab that is still starting is already part of what the server uses, and its devices rarely fill their
 # memory. Counting all of it on top kept places empty on a server that had used less than half.
 SHARE_OF_A_STARTING_LAB = 0.25
+# Booting devices keep the processor far busier than running ones, and memory doesn't show that.
+MOST_LABS_STARTING = 8
 
 
 class CannotTry(Exception):
@@ -279,6 +281,8 @@ class LabRuns:
     def has_room_for(self, lab_id: str) -> bool:
         """Return whether this lab can start now. Raise CannotTry if the server is the problem, not the other labs."""
         if len(self.running) >= self.options.at_once or any(run.is_creating for run in self.running):
+            return False
+        if sum(run.is_starting for run in self.running) >= MOST_LABS_STARTING:
             return False
         try:
             check_server(self.options.server, self.options.memory_limit)

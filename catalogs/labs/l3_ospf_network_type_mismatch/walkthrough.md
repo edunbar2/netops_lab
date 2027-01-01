@@ -77,7 +77,7 @@ show running-config interface Ethernet0/0
   - On Ethernet, the default is `BROADCAST`, with `Hello 10, Dead 40, Wait 40`. It sends multicast Hellos to discover neighbors automatically.
   - `NON_BROADCAST` uses `Hello 30, Dead 120, Wait 120` and expects neighbors to be configured manually rather than discovering them by multicast.
 - Because the Hello and Dead timers do not match (`30`/`120` against `10`/`40`), the two ends cannot form a neighbor relationship. (The lesson *How routers become OSPF neighbors* explains why Hello checks must match.)
-- On a broadcast link, a new port can show `State WAITING` for about 40 seconds while OSPF listens for Hellos before it picks a DR. That is normal, so if you see it, give the port a moment before you judge it. The settled state on `R3_AREA10` below is `DR`.
+- A port with a long Wait timer, such as the non-broadcast port on `R3_AREA10`, can show `State WAITING` for up to 2 minutes while OSPF listens for Hellos before it picks a DR. That is normal, so if you see it, give the port a moment before you judge it. The settled state on `R3_AREA10` below is `DR`.
 
 ### What you should see
 

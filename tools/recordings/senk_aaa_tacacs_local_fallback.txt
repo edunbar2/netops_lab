@@ -1,0 +1,22 @@
+# Command list for the TACACS+ local fallback lab. The recorder answers the ssh password
+# prompt with the lab's own local login (admin), so the password is not written here.
+# Lines after the ssh are typed into CORE1's console, because the session runs there.
+== Log in from CORE1 with the local admin user
+CORE1> ssh -l admin 10.80.255.1
+CORE1> show running-config | include username
+CORE1> exit
+== Turn on the TACACS+ debugs on EDGE1, with the buffered log
+EDGE1> logging buffered debugging
+EDGE1> debug tacacs
+EDGE1> debug aaa authentication
+== Log in from CORE1 while TACACS+ is unreachable
+CORE1> ssh -l admin 10.80.255.1
+== While that session is open, check the session and the TACACS+ attempt on EDGE1
+CORE1> show users
+CORE1> show logging | include TPLUS|TACACS|AAA
+CORE1> exit
+== Turn the debugs off on EDGE1
+EDGE1> undebug all
+EDGE1> configure terminal
+EDGE1> no logging buffered debugging
+EDGE1> end

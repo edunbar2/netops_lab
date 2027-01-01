@@ -77,7 +77,7 @@ show running-config interface Ethernet0/0
   - On Ethernet, the default is `BROADCAST`, with `Hello 10, Dead 40, Wait 40`. It sends multicast Hellos to discover neighbors automatically.
   - `NON_BROADCAST` uses `Hello 30, Dead 120, Wait 120` and expects neighbors to be configured manually rather than discovering them by multicast.
 - Because the Hello and Dead timers do not match (`30`/`120` against `10`/`40`), the two ends cannot form a neighbor relationship. (The lesson *How routers become OSPF neighbors* explains why Hello checks must match.)
-- `State WAITING` means the router is waiting out the `Wait` timer before picking a DR/BDR because it has heard no valid Hellos.
+- A port with a long Wait timer, such as the non-broadcast port on `R3_AREA10`, can show `State WAITING` for up to 2 minutes while OSPF listens for Hellos before it picks a DR. That is normal, so if you see it, give the port a moment before you judge it. The settled state on `R3_AREA10` below is `DR`.
 
 ### What you should see
 
@@ -87,8 +87,8 @@ From `R3_AREA10`’s `show ip ospf interface Ethernet0/0`, keeping the key lines
 Ethernet0/0 is up, line protocol is up
   Internet Address 10.0.13.2/30, Interface ID 2, Area 10
   Process ID 10, Router ID 3.3.3.3, Network Type NON_BROADCAST, Cost: 10
-  Transmit Delay is 1 sec, State WAITING, Priority 1
-  No designated router on this network
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 3.3.3.3, Interface address 10.0.13.2
   No backup designated router on this network
   Timer intervals configured, Hello 30, Dead 120, Wait 120, Retransmit 5
   Neighbor Count is 0, Adjacent neighbor count is 0
@@ -122,7 +122,7 @@ end
 
 ### Why this matters
 
-This single line explains both the mismatched timers and why `R3_AREA10` stays stuck in `WAITING` with `0` neighbors.
+This single line explains both the mismatched timers and why `R3_AREA10` has `0` neighbors, even though it has elected itself DR on a link with no other router it can hear.
 
 ## Compare the network type
 
@@ -150,7 +150,7 @@ From `R3_AREA10`:
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
 Lo0          10    10              10.10.3.3/32       1     LOOP  0/0
 Et0/1        10    10              10.10.10.1/24      10    DR    0/0
-Et0/0        10    10              10.0.13.2/30       10    WAIT  0/0
+Et0/0        10    10              10.0.13.2/30       10    DR    0/0
 ```
 
 From `R1_ABR`:
@@ -162,7 +162,7 @@ Et0/0        10    0               10.0.12.1/30       10    BDR   1/1
 Et0/1        10    10              10.0.13.1/30       10    DR    0/0
 ```
 
-`Et0/0` on `R3_AREA10` shows `WAIT` and `0/0` neighbors, and `Et0/1` on `R1_ABR` shows `DR` and `0/0` neighbors—both ends are in area `10`, yet neither forms an adjacency.
+`Et0/0` on `R3_AREA10` shows `DR` and `0/0` neighbors, and `Et0/1` on `R1_ABR` shows `DR` and `0/0` neighbors. Both ends are in area `10`, yet neither forms an adjacency, because they describe the link differently.
 
 ### Why this matters
 

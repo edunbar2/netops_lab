@@ -1,0 +1,150 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2",
+      "command": "show running-config | include hostname|ipv6",
+      "shows": "hostname R2",
+      "lacks": "ipv6 unicast-routing"
+    }
+  ],
+  "checks": [
+    {
+      "title": "R2 reaches R4 on the IPv4 link",
+      "device": "R2",
+      "command": "ping 10.60.24.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "R2 has an IPv6 address on its campus LAN",
+      "device": "R2",
+      "command": "show ipv6 interface brief",
+      "shows": "(?i)2001:db8:60:20::1"
+    },
+    {
+      "title": "R2 learns the services LAN over IPv6 OSPF",
+      "device": "R2",
+      "command": "show ipv6 route ospf",
+      "shows": "(?i)2001:db8:60:40::/64"
+    },
+    {
+      "title": "R2 has an IPv6 neighbor on the link to R4",
+      "device": "R2",
+      "command": "show ipv6 neighbors",
+      "shows": "FE80::"
+    },
+    {
+      "title": "USER_PC pings the services server over IPv6",
+      "device": "USER_PC",
+      "command": "ping -c 4 2001:db8:60:40::101",
+      "shows": "[1-9]\\d* packets received"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R1",
+      "commands": [
+        "configure terminal",
+        "ipv6 unicast-routing",
+        "ipv6 router ospf 10",
+        "router-id 1.1.1.1",
+        "exit",
+        "interface Ethernet0/0",
+        "ipv6 address 2001:db8:60:12::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/1",
+        "ipv6 address 2001:db8:60:13::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Loopback0",
+        "ipv6 address 2001:db8:60:1::1/128",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "end"
+      ]
+    },
+    {
+      "device": "R2",
+      "commands": [
+        "configure terminal",
+        "ipv6 unicast-routing",
+        "ipv6 router ospf 10",
+        "router-id 2.2.2.2",
+        "exit",
+        "interface Ethernet0/0",
+        "ipv6 address 2001:db8:60:12::2/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/1",
+        "ipv6 address 2001:db8:60:24::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/2",
+        "ipv6 address 2001:db8:60:20::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Loopback0",
+        "ipv6 address 2001:db8:60:2::2/128",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "end"
+      ]
+    },
+    {
+      "device": "R3",
+      "commands": [
+        "configure terminal",
+        "ipv6 unicast-routing",
+        "ipv6 router ospf 10",
+        "router-id 3.3.3.3",
+        "exit",
+        "interface Ethernet0/0",
+        "ipv6 address 2001:db8:60:13::2/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/1",
+        "ipv6 address 2001:db8:60:34::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/2",
+        "ipv6 address 2001:db8:60:30::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Loopback0",
+        "ipv6 address 2001:db8:60:3::3/128",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "end"
+      ]
+    },
+    {
+      "device": "R4",
+      "commands": [
+        "configure terminal",
+        "ipv6 unicast-routing",
+        "ipv6 router ospf 10",
+        "router-id 4.4.4.4",
+        "exit",
+        "interface Ethernet0/0",
+        "ipv6 address 2001:db8:60:24::2/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/1",
+        "ipv6 address 2001:db8:60:34::2/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Ethernet0/2",
+        "ipv6 address 2001:db8:60:40::1/64",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "interface Loopback0",
+        "ipv6 address 2001:db8:60:4::4/128",
+        "ipv6 ospf 10 area 0",
+        "exit",
+        "end"
+      ]
+    }
+  ]
+}

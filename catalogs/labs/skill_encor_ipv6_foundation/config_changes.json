@@ -23,6 +23,548 @@
       "action": "set",
       "path": "vars.extra_config",
       "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": false
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": []
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": false
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.3.ipv6",
+      "value": []
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": false
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.3.ipv6",
+      "value": []
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": false
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.3.ipv6",
+      "value": []
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": []
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": true
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": [
+        {
+          "process_id": 10,
+          "router_id": "1.1.1.1",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": [
+        "2001:db8:60:12::1/64"
+      ]
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": [
+        "2001:db8:60:13::1/64"
+      ]
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": [
+        "2001:db8:60:1::1/128"
+      ]
+    },
+    {
+      "device": "R1",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": true
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": [
+        {
+          "process_id": 10,
+          "router_id": "2.2.2.2",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": [
+        "2001:db8:60:12::2/64"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": [
+        "2001:db8:60:24::1/64"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": [
+        "2001:db8:60:20::1/64"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.3.ipv6",
+      "value": [
+        "2001:db8:60:2::2/128"
+      ]
+    },
+    {
+      "device": "R2",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": true
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": [
+        {
+          "process_id": 10,
+          "router_id": "3.3.3.3",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": [
+        "2001:db8:60:13::2/64"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": [
+        "2001:db8:60:34::1/64"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": [
+        "2001:db8:60:30::1/64"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.3.ipv6",
+      "value": [
+        "2001:db8:60:3::3/128"
+      ]
+    },
+    {
+      "device": "R3",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.ipv6_unicast_routing",
+      "value": true
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.ospfv3_processes",
+      "value": [
+        {
+          "process_id": 10,
+          "router_id": "4.4.4.4",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.0.ipv6",
+      "value": [
+        "2001:db8:60:24::2/64"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.1.ipv6",
+      "value": [
+        "2001:db8:60:34::2/64"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.1.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.2.ipv6",
+      "value": [
+        "2001:db8:60:40::1/64"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.3.ipv6",
+      "value": [
+        "2001:db8:60:4::4/128"
+      ]
+    },
+    {
+      "device": "R4",
+      "action": "set",
+      "path": "vars.interfaces.3.lines",
+      "value": [
+        "ipv6 ospf 10 area 0"
+      ]
     }
   ]
 }

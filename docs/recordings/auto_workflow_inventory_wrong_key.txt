@@ -1,0 +1,34 @@
+auto_workflow_inventory_wrong_key
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_workflow_inventory_wrong_key_0c19c2ea
+Devices: EDGE1 is iol3, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See the crash
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/lab/scripts/build_inventory.py
+Traceback (most recent call last):
+  File "/root/lab/scripts/build_inventory.py", line 6, in <module>
+    print(f"{dev['hostname']} ansible_host={dev['management_ip']} platform={dev['platform']}")
+                                            ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'management_ip'
+
+======================================================================
+Use the right key
+======================================================================
+
+----- AUTO_WS console -----
+/ # sed -i 's/management_ip/mgmt_ip/' /root/lab/scripts/build_inventory.py
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/lab/scripts/build_inventory.py
+EDGE1 ansible_host=10.160.99.1 platform=iosxe
+DIST1 ansible_host=10.160.99.2 platform=ios
+BR1 ansible_host=10.160.99.3 platform=ios

@@ -1,0 +1,87 @@
+sec_acl_wrong_direction_deep
+Recorded 2026-12-31 from commit f707a5d
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_acl_wrong_direction_deep_d4f10fe2
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- CORE1 console -----
+CORE1#ping 10.80.1.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.80.1.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+----- USER_PC console -----
+/ # ping -c 4 10.80.20.100
+PING 10.80.20.100 (10.80.20.100): 56 data bytes
+
+--- 10.80.20.100 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- CORE1 console -----
+[appeared by itself]
+*Jan  1 00:36:30.301: %SEC-6-IPACCESSLOGDP: list USER_TO_SERVER denied icmp 10.80.20.100 -> 10.80.10.100 (0/0), 1 packet 
+CORE1#
+[end of what appeared by itself]
+CORE1#show running-config interface Ethernet0/2
+Building configuration...
+
+Current configuration : 134 bytes
+!
+interface Ethernet0/2
+ description server VLAN gateway
+ ip address 10.80.20.1 255.255.255.0
+ ip access-group USER_TO_SERVER in
+end
+
+======================================================================
+Make the fix
+======================================================================
+
+----- CORE1 console -----
+CORE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE1(config)#interface Ethernet0/2
+CORE1(config-if)#no ip access-group USER_TO_SERVER in
+CORE1(config-if)#exit
+CORE1(config)#interface Ethernet0/1
+CORE1(config-if)#ip access-group USER_TO_SERVER in
+CORE1(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- CORE1 console -----
+[appeared by itself]
+*Jan  1 00:36:50.377: %SYS-5-CONFIG_I: Configured from console by console
+CORE1#
+[end of what appeared by itself]
+CORE1#ping 10.80.1.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.80.1.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+----- USER_PC console -----
+/ # ping -c 4 10.80.20.100
+PING 10.80.20.100 (10.80.20.100): 56 data bytes
+64 bytes from 10.80.20.100: seq=0 ttl=63 time=2.998 ms
+64 bytes from 10.80.20.100: seq=1 ttl=63 time=2.463 ms
+64 bytes from 10.80.20.100: seq=2 ttl=63 time=2.614 ms
+64 bytes from 10.80.20.100: seq=3 ttl=63 time=2.765 ms
+
+--- 10.80.20.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 2.463/2.710/2.998 ms

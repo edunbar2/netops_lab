@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 import stat
 import tempfile
 import unittest
@@ -25,6 +26,28 @@ from tools.record_labs import commands_of
 LAB = "ccna_nf_interface_shutdown"
 HSRP = "ccna_fhrp_hsrp_gateway_redundancy"
 INVALID = "% Invalid input detected at '^' marker."
+
+# The one refusal a saved recording may keep, and only before its feature is turned on: the lab shows
+# that a switch refuses commands for a feature that is off.
+REFUSALS_BEFORE_FEATURE = {"dc_nxos_vpc_feature_missing.txt": ("show vpc brief", "show running-config vpc")}
+FEATURE_ENABLED = re.compile(r"^\S+#\s*feature vpc\s*$")
+PROMPT_COMMAND = re.compile(r"^\S+#(.*)$")
+
+
+def unexpected_refusals(name, text, system):
+    """Refusals in a saved recording, except the allowed ones before the feature is on."""
+    allowed = REFUSALS_BEFORE_FEATURE.get(name, ())
+    refused = set(replay.find_refusals(text, system))
+    kept, last_command, feature_on = [], "", False
+    for line in (line.rstrip() for line in text.split("\n")):
+        if FEATURE_ENABLED.match(line):
+            feature_on = True
+        prompt = PROMPT_COMMAND.match(line)
+        if prompt:
+            last_command = prompt.group(1).strip()
+        if line in refused and not (not feature_on and last_command in allowed):
+            kept.append(line)
+    return kept
 
 
 def step(*commands, device="R1", title="Look at the router"):
@@ -220,6 +243,26 @@ The clock is shown.
             self.recording.read_text(),
         )
 
+    def test_the_vpc_refusal_is_allowed_only_before_the_feature_is_on(self):
+        name = "dc_nxos_vpc_feature_missing.txt"
+        before = "NX1#show vpc brief\n              ^\n% Invalid command at '^' marker.\nNX1#"
+        after = (
+            "NX1#feature vpc\nNX1#show vpc brief\n              ^\n"
+            "% Invalid command at '^' marker.\nNX1#"
+        )
+        self.assertEqual(unexpected_refusals(name, before, "nxos"), [])
+        self.assertEqual(
+            unexpected_refusals(name, before.replace("show vpc brief", "show ip route"), "nxos"),
+            ["% Invalid command at '^' marker."],
+        )
+        self.assertEqual(
+            unexpected_refusals(name, after, "nxos"), ["% Invalid command at '^' marker."]
+        )
+        self.assertEqual(
+            unexpected_refusals("ccna_other_lab.txt", before, "nxos"),
+            ["% Invalid command at '^' marker."],
+        )
+
     def test_expected_percent_messages_and_saved_recordings_are_not_refusals(self):
         harmless = (
             "% CDP is not enabled",
@@ -243,7 +286,7 @@ The clock is shown.
             text = path.read_text(encoding="utf-8")
             for system in ("ios", "nxos", "asa", "linux"):
                 with self.subTest(recording=path.name, system=system):
-                    self.assertEqual(replay.find_refusals(text, system), [])
+                    self.assertEqual(unexpected_refusals(path.name, text, system), [])
         # The replay accepts an expected % message and still stops on a refused command.
         with patch.object(self.consoles, "enter", return_value="R1#show cdp neighbors\r\n% CDP is not enabled\r\nR1#"):
             self.scripted_replay([step("show cdp neighbors")])

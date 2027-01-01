@@ -1,0 +1,15 @@
+== See the problem for yourself
+NX1> show vlan brief
+NX2> show interface trunk
+== Find the peer link
+NX2> show running-config interface port-channel10
+== Allow VLAN 20 over the peer link
+NX2> configure terminal
+NX2> interface port-channel10
+NX2> switchport trunk allowed vlan 10,20
+NX2> end
+wait 40
+== Prove that it's fixed
+NX1> show vlan brief
+NX2> show interface trunk
+NX2> show vpc brief

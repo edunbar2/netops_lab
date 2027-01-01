@@ -291,7 +291,7 @@ class RenderedConfigTests(unittest.TestCase):
                 self.assertNotRegex(config, r"\nip route vrf ", scenario_id)
 
     def test_no_vrf_gets_a_route_distinguisher_twice(self):
-        """IOS refuses the second one, and then also refuses the address family of that VRF."""
+        """Each VRF gets one route distinguisher, and the solution gives SERVERS its own with its address family."""
         for scenario_id, lab in self.labs.items():
             for configs in lab:
                 for device, config in configs.items():

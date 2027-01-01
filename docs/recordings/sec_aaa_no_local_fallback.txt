@@ -1,0 +1,32 @@
+sec_aaa_no_local_fallback
+Recorded 2026-12-31 from commit 3a1c3d9
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_aaa_no_local_fallback_7c8bbe3a
+Devices: CORE1 is iol3, CORE2 is iol3, DIST1 is iol2_64, DIST2 is iol2_64, ACC1 is iol2_64, ACC2 is iol2_64, PC1 is alpine, PC2 is alpine
+
+======================================================================
+Before the fix: login depends on TACACS+ alone
+======================================================================
+
+----- CORE2 console -----
+CORE2#show running-config | section aaa
+aaa new-model
+aaa authentication login default group tacacs+
+aaa session-id common
+
+======================================================================
+Fix: keep local as the second method
+======================================================================
+
+----- CORE2 console -----
+CORE2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE2(config)#no aaa authentication login default group tacacs+
+CORE2(config)#aaa authentication login default group tacacs+ local
+CORE2(config)#end
+*Dec 31 23:55:32.431: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+*Dec 31 23:55:33.351: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+CORE2#show running-config | section aaa
+aaa new-model
+aaa authentication login default group tacacs+ local
+aaa session-id common

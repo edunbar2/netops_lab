@@ -167,7 +167,7 @@ end
 
 ### What you should see
 
-The prompt returns to `ISP2#`. Wait about 60 seconds for `ISP2` to send the updated next hops and for `ISP1` to install the routes.
+Wait about 60 seconds for `ISP2` to send the updated next hops and for `ISP1` to install the routes.
 
 ### Why this matters
 

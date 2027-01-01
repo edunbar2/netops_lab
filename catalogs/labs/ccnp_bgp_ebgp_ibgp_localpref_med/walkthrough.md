@@ -228,7 +228,7 @@ Both ISP routers choose the path with metric 50.
 
 ## Test failover and recovery
 
-Trace from A_PC1 to 10.20.20.101. Shut down Ethernet0/0 on COMPA_EDGE1, wait about 40 seconds and trace again. ISP1 can’t see that the port is down, so it keeps sending the replies to COMPA_EDGE1 until the hold time of 30 seconds ends. Then turn the interface on again, wait a minute and trace once more.
+Trace from A_PC1 to 10.20.20.101. Shut down Ethernet0/0 on COMPA_EDGE1, wait about 40 seconds and trace again. Shutting down Ethernet0/0 drops the COMPA_EDGE1 eBGP session at once (`Interface flap`), and about 40 seconds later the trace from A_PC1 goes through COMPA_EDGE2. Then turn the interface on again, wait a minute and trace once more.
 
 On A_PC1:
 

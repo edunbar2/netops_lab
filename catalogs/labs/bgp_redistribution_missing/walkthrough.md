@@ -173,7 +173,7 @@ end
 
 ### What you should see
 
-The prompt returns to `COMPA_EDGE1#`. Wait about 60 seconds for BGP to advertise the redistributed prefixes to `ISP1`.
+Wait about 60 seconds for BGP to advertise the redistributed prefixes to `ISP1`.
 
 ### Why this matters
 

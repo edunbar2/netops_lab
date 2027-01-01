@@ -18,7 +18,7 @@ show running-config | include username
 
 ### What you should see
 
-The login works, and you can see which local user is the fallback.
+CORE1 asks for a password. The lab’s local login is user `admin` with password `admin`. Type the password `admin` when asked. Then `show running-config | include username` lists the fallback user (`username admin privilege 15`).
 
 ## Enable AAA
 
@@ -161,7 +161,7 @@ undebug all
 
 ### What you should see
 
-The debug shows the try against TACACS+ fail, at once here because nothing listens on the TACACS+ port. Then the login works with the local user. In show tacacs, the server can still say Alive with no failed connection attempts, so trust the debug.
+The debug shows the try against TACACS+ fail, at once here because nothing listens on the TACACS+ port. Type the password `admin` when asked, and the password prompt accepts it and the login succeeds with the local user. In show tacacs, the server can still say Alive with no failed connection attempts, so trust the debug.
 
 ## Think through the reject case
 

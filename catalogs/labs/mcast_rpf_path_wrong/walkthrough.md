@@ -118,6 +118,7 @@ On R2_RECEIVER:
 
 ```
 show ip pim neighbor
+show ip rpf 10.120.30.100
 ```
 
 ### What you should see

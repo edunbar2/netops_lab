@@ -59,7 +59,7 @@ Extended IP access list MGMT-IN
     20 permit ip any any (12 matches)
 ```
 
-Line `10` (`deny tcp any any eq 830`) blocks all TCP traffic to port `830` (NETCONF). Line `20` permits all other IP traffic and shows `(12 matches)`. Note that line `10` shows no match count here even after the test from `AUTO_WS`, so check the rule itself rather than relying only on the counter.
+Line `10` (`deny tcp any any eq 830`) blocks all TCP traffic to port `830` (NETCONF). Line `20` permits all other IP traffic and shows `(12 matches)`.
 
 ### Why this matters
 

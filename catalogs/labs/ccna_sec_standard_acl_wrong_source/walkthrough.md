@@ -51,7 +51,7 @@ ip addr show eth0
 
 ### What you should see
 
-`show ip nat translations` prints nothing at all.
+`show ip nat translations` prints only its column header, with no translation rows.
 
 From `show access-lists`:
 

@@ -1,0 +1,20 @@
+== See what the phone can reach
+PHONE> ping 10.130.10.1
+PHONE> ping 10.130.20.1
+== Look at the port to PHONE
+ACCESS1> show interfaces status
+ACCESS1> show port-security
+ACCESS1> show port-security interface Gi1/0
+ACCESS1> show running-config interface Gi1/0
+# The port allows one secure address, but the phone is one device in two VLANs: the data VLAN and the voice VLAN each use an address here.
+== Give the port room for both VLANs of the phone
+ACCESS1> configure terminal
+ACCESS1> interface Gi1/0
+ACCESS1> no switchport port-security maximum
+ACCESS1> switchport port-security maximum 3
+ACCESS1> end
+wait 10
+== Prove that it's fixed
+PHONE> ping 10.130.20.1
+ACCESS1> show port-security interface Gi1/0
+ACCESS1> show port-security

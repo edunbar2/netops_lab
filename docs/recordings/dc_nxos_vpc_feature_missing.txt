@@ -1,0 +1,108 @@
+dc_nxos_vpc_feature_missing
+Recorded 2026-12-31 from commit 0cf6efd
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_dc_nxos_vpc_feature_missing_05841284
+Devices: NX1 is nxosv9000, NX2 is nxosv9000, APP_SRV is alpine, DB_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- NX1 console -----
+NX1#show feature | include vpc
+vpc                    1          disabled
+NX1#show vpc brief
+              ^
+% Invalid command at '^' marker.
+
+======================================================================
+Find what NX1 is missing
+======================================================================
+
+----- NX1 console -----
+NX1#show running-config vpc
+                          ^
+% Invalid command at '^' marker.
+
+======================================================================
+Enable vPC on NX1
+======================================================================
+
+----- NX1 console -----
+NX1#configure terminal
+Enter configuration commands, one per line. End with CNTL/Z.
+NX1(config)#feature vpc
+NX1(config)#vpc domain 10
+NX1(config-vpc-domain)# 2026 Dec 31 18:08:08 NX1 %$ VDC-1 %$ %STP-2-VPC_PEERSWITCH_CONFIG_DISABLED: vPC peer-switch configuration is disabled. Please make sure to change spanning tree "bridge" priority as per the recommended guidelines.
+[took 9 seconds]
+NX1(config-vpc-domain)#peer-keepalive destination 10.200.0.2 source 10.200.0.1 vrf default
+NX1(config-vpc-domain)#exit
+NX1(config)#interface port-channel10
+NX1(config-if)#vpc peer-link
+2026 Dec 31 18:08:20 NX1 %$ VDC-1 %$ %STP-2-BRIDGE_ASSURANCE_WARNING: Bridge Assurance MUST be enabled at the remotely connected interface
+2026 Dec 31 18:08:20 NX1 %$ VDC-1 %$ stp: Please note that spanning tree port type is changed to "network" port type on vPC peer-link. This will enable spanning tree Bridge Assurance on vPC peer-link provided the STP Bridge Assurance (which is enabled by default) is not disabled. 
+NX1(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- NX1 console -----
+NX1#show feature | include vpc
+vpc                    1          enabled 
+NX1#show vpc brief
+Legend:
+                (*) - local vPC is down, forwarding via vPC peer-link
+
+vPC domain id                     : 10  
+Peer status                       : peer adjacency formed ok      
+vPC keep-alive status             : peer is alive                 
+Configuration consistency status  : success 
+Per-vlan consistency status       : success                       
+Type-2 consistency status         : success 
+vPC role                          : secondary                     
+Number of vPCs configured         : 0   
+Peer Gateway                      : Disabled
+Dual-active excluded VLANs        : -
+Graceful Consistency Check        : Enabled
+Auto-recovery status              : Disabled
+Delay-restore status              : Timer is off.(timeout = 30s)
+Delay-restore SVI status          : Timer is off.(timeout = 10s)
+Operational Layer3 Peer-router    : Disabled
+Virtual-peerlink mode             : Disabled
+
+vPC Peer-link status
+---------------------------------------------------------------------
+id    Port   Status Active vlans    
+--    ----   ------ -------------------------------------------------
+1     Po10   up     10,20                                                                
+
+----- NX2 console -----
+NX2#show vpc brief
+Legend:
+                (*) - local vPC is down, forwarding via vPC peer-link
+
+vPC domain id                     : 10  
+Peer status                       : peer adjacency formed ok      
+vPC keep-alive status             : peer is alive                 
+Configuration consistency status  : success 
+Per-vlan consistency status       : success                       
+Type-2 consistency status         : success 
+vPC role                          : primary                       
+Number of vPCs configured         : 0   
+Peer Gateway                      : Disabled
+Dual-active excluded VLANs        : -
+Graceful Consistency Check        : Enabled
+Auto-recovery status              : Disabled
+Delay-restore status              : Timer is off.(timeout = 30s)
+Delay-restore SVI status          : Timer is off.(timeout = 10s)
+Operational Layer3 Peer-router    : Disabled
+Virtual-peerlink mode             : Disabled
+
+vPC Peer-link status
+---------------------------------------------------------------------
+id    Port   Status Active vlans    
+--    ----   ------ -------------------------------------------------
+1     Po10   up     10,20                                                                

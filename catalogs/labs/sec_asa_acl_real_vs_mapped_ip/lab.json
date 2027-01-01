@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat detail",
     "show route",
     "show service-policy",
@@ -47,7 +47,7 @@
     "fix_summary": "Permit the real address, because the ASA checks access lists against it: access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat detail",
       "show route",
       "show service-policy",

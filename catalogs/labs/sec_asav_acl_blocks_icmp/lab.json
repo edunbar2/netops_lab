@@ -14,7 +14,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254"
   ],
   "exam_blueprints": [
@@ -47,7 +47,7 @@
     "fix_summary": "Change OUTSIDE_IN to permit the intended ICMP test traffic.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "packet-tracer input outside icmp 198.51.100.101 8 0 10.10.20.254"
     ]
   },

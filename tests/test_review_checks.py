@@ -96,6 +96,26 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(is_shown(proof, review_checks.show_running_config(read_config(start["NX1"]), command)))
         self.assertFalse(is_shown(proof, review_checks.show_running_config(read_config(finish["NX1"]), command)))
 
+    def test_gre_outcome_reads_the_finished_configuration(self):
+        lab = self.catalog["scenarios"]["virt_gre_recursive_routing"]
+        topology = self.catalog["topologies"][lab["topology"]]
+        start, finish = render_start_and_finish(self.environment, topology, lab, "alpine")
+        route = {"shows": r"ip route 100\.64\.0\.6 255\.255\.255\.255 Tunnel0"}
+        command = "show running-config | include ip route"
+        self.assertTrue(is_shown(route, review_checks.show_running_config(read_config(start["HQ"]), command)))
+        self.assertFalse(is_shown(route, review_checks.show_running_config(read_config(finish["HQ"]), command)))
+        tunnel = {"shows": r"tunnel destination 100\.64\.0\.6"}
+        command = "show running-config interface Tunnel0"
+        self.assertTrue(is_shown(tunnel, review_checks.show_running_config(read_config(start["HQ"]), command)))
+        self.assertTrue(is_shown(tunnel, review_checks.show_running_config(read_config(finish["HQ"]), command)))
+
+    def test_gre_configuration_outcome_is_allowed_only_in_its_lab(self):
+        check = {"title": "tunnel", "device": "HQ", "command": "show running-config interface Tunnel0",
+                 "shows": "tunnel destination 100\\.64\\.0\\.6"}
+        self.assertEqual(review_checks.review_check(check, {"HQ"}, set(), set(), lab_id="virt_gre_recursive_routing"), [])
+        self.assertTrue(review_checks.review_check(check, {"HQ"}, set(), set(), lab_id="virt_gre_tunnel_source_wrong"))
+        self.assertTrue(review_checks.review_check(check, {"HQ"}, set(), set()))
+
     def test_unmodelled_nxos_fault_proofs_need_a_server(self):
         for command in ("show feature | include vpc", "show running-config vpc"):
             with self.subTest(command=command):
@@ -114,6 +134,18 @@ class ReviewTests(unittest.TestCase):
                 for line, following in zip(lines, lines[1:]):
                     if following.startswith(" ") and not line.startswith(" "):
                         self.assertRegex(line, SECTION, lab_id)
+
+    def test_a_new_username_line_replaces_the_old_one(self):
+        config = {"": ["username admin privilege 1 secret 9 abc"]}
+        wanted = {"": ["username admin privilege 15 secret admin"]}
+        problems = review_checks.apply_commands(
+            config, ["configure terminal", "username admin privilege 15 secret admin", "end"], wanted)
+        self.assertEqual(problems, [])
+        self.assertEqual(config[""], ["username admin privilege 15 secret admin"])
+
+    def test_a_check_may_read_the_admin_login_line(self):
+        self.assertTrue(review_checks.ONLY_IN_THE_CONFIG.match("show running-config | include ^username admin"))
+        self.assertFalse(review_checks.ONLY_IN_THE_CONFIG.match("show running-config | include ntp"))
 
     def test_an_exit_only_leaves_the_section(self):
         config = review_checks.read_config("interface Ethernet0/0\n shutdown\nexit\nip dhcp snooping")

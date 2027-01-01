@@ -33,7 +33,7 @@
   ],
   "hints": [
     "The password is accepted, so the account exists. Look at what the account is allowed to do.",
-    "On EDGE1, type “enable” first, because a login with few rights can’t read the configuration. Then find the line for admin with “show running-config | include username”, and read the number after “privilege”. “show privilege” shows the level that you have right now.",
+    "On EDGE1, type “enable” first, because a login with few rights can’t read the configuration. Then find the line for admin with “show running-config | include username”, and read the level. A line with the word “privilege” shows its number. A line with no “privilege” word is at level 1, the default. “show privilege” shows the level that you have right now.",
     "Cisco has levels from 0 to 15. Level 1 can only look at a few things, and level 15 can do everything. The level of a user is part of the user’s own line."
   ],
   "expected_results": [
@@ -86,5 +86,9 @@
   ],
   "learner": {
     "title": "“I log in as admin but can’t change anything”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/369"
   }
 }

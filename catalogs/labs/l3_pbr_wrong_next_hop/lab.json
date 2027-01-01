@@ -4,12 +4,12 @@
   "domain": "Infrastructure",
   "topic": "PBR",
   "difficulty": "medium",
-  "symptom": "Traffic matching a policy route is sent to an invalid next-hop and fails.",
+  "symptom": "Company A’s traffic from A_PC1 to the Company A edge loopback fails, although routing to that loopback works.",
   "faults": [
     {
       "device": "COMPA_CORE",
-      "fault": "PBR route-map points to an unreachable next-hop.",
-      "fix": "Correct set ip next-hop or remove the policy."
+      "fault": "The policy route sends packets to A_PC1’s own address. That address is on the LAN, so the next hop is reachable, but a PC does not forward packets.",
+      "fix": "Set the next hop to COMPA_EDGE1’s address on the link to COMPA_CORE, or remove the policy."
     }
   ],
   "verification": [
@@ -34,8 +34,8 @@
   ],
   "hints": [
     "On COMPA_CORE, a policy can overrule the routing table for traffic that comes from A_PC1. Check where that policy sends the packets.",
-    "On COMPA_CORE, run “show ip policy” to see on which port the policy works, and “show route-map” to see its next hop. Then compare that address with “show ip route connected” and ping it.",
-    "A next hop has to be a neighbor on a directly connected network, and somebody has to have that address. Which addresses do the two edge routers use on their links to COMPA_CORE?"
+    "On COMPA_CORE, run “show ip policy” to see the policy on the LAN port, and “show route-map” to see its next hop. Then ask who owns that address on the LAN.",
+    "A next hop has to be a router that can forward the packets. A PC on the same LAN can receive them but cannot pass them on. Which router is on the link to COMPA_CORE, and what address does it use?"
   ],
   "expected_results": [
     "The symptom is resolved.",

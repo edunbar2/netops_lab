@@ -1,0 +1,125 @@
+l3_ipv6_acl_blocks_traffic
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ipv6_acl_blocks_traffic_2bb32a27
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 10.60.40.101
+PING 10.60.40.101 (10.60.40.101): 56 data bytes
+64 bytes from 10.60.40.101: seq=0 ttl=62 time=1.181 ms
+64 bytes from 10.60.40.101: seq=1 ttl=62 time=1.138 ms
+64 bytes from 10.60.40.101: seq=2 ttl=62 time=1.440 ms
+64 bytes from 10.60.40.101: seq=3 ttl=62 time=1.457 ms
+
+--- 10.60.40.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.138/1.304/1.457 ms
+/ # ping -c 4 2001:db8:60:40::101
+PING 2001:db8:60:40::101 (2001:db8:60:40::101): 56 data bytes
+
+--- 2001:db8:60:40::101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Find the path the user PC takes
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 10.60.20.1
+PING 10.60.20.1 (10.60.20.1): 56 data bytes
+64 bytes from 10.60.20.1: seq=0 ttl=255 time=0.643 ms
+64 bytes from 10.60.20.1: seq=1 ttl=255 time=0.795 ms
+64 bytes from 10.60.20.1: seq=2 ttl=255 time=0.792 ms
+64 bytes from 10.60.20.1: seq=3 ttl=255 time=0.890 ms
+
+--- 10.60.20.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 0.643/0.780/0.890 ms
+
+----- R2 console -----
+R2#show ipv6 route 2001:db8:60:40::/64
+Routing entry for 2001:DB8:60:40::/64
+  Known via "ospf 10", distance 110, metric 20, type intra area
+  Route count is 1/1, share count 0
+  Routing paths:
+    FE80::A8BB:CCFF:FE00:1400, Ethernet0/1
+      Route metric is 20, traffic share count is 1
+      From FE80::A8BB:CCFF:FE00:1400
+      Last updated 00:00:53 ago
+R2#show ipv6 access-list
+IPv6 access list USERS_V6_IN
+    deny ipv6 2001:DB8:60:20::/64 2001:DB8:60:40::/64 (4 matches) sequence 10
+    permit ipv6 any any (14 matches) sequence 20
+
+======================================================================
+Look at the filter on the user interface
+======================================================================
+
+----- R2 console -----
+R2#show running-config interface Ethernet0/2
+Building configuration...
+
+Current configuration : 188 bytes
+!
+interface Ethernet0/2
+ description Campus users LAN
+ ip address 10.60.20.1 255.255.255.0
+ ipv6 address 2001:DB8:60:20::1/64
+ ipv6 traffic-filter USERS_V6_IN in
+ ipv6 ospf 10 area 0
+end
+
+======================================================================
+Remove the filter and the access list
+======================================================================
+
+----- R2 console -----
+R2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)#interface Ethernet0/2
+R2(config-if)#no ipv6 traffic-filter USERS_V6_IN in
+R2(config-if)#exit
+R2(config)#no ipv6 access-list USERS_V6_IN
+R2(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R2 console -----
+[appeared by itself]
+*Dec 31 17:26:46.502: %SYS-5-CONFIG_I: Configured from console by console
+R2#
+[end of what appeared by itself]
+R2#show running-config | include ipv6
+ipv6 unicast-routing
+ipv6 cef
+ ipv6 address 2001:DB8:60:2::2/128
+ ipv6 ospf 10 area 0
+ ipv6 address 2001:DB8:60:12::2/64
+ ipv6 ospf 10 area 0
+ ipv6 address 2001:DB8:60:24::1/64
+ ipv6 ospf 10 area 0
+ ipv6 address 2001:DB8:60:20::1/64
+ ipv6 ospf 10 area 0
+ipv6 router ospf 10
+
+----- USER_PC console -----
+/ # ping -c 4 2001:db8:60:40::101
+PING 2001:db8:60:40::101 (2001:db8:60:40::101): 56 data bytes
+64 bytes from 2001:db8:60:40::101: seq=0 ttl=62 time=5.531 ms
+64 bytes from 2001:db8:60:40::101: seq=1 ttl=62 time=1.567 ms
+64 bytes from 2001:db8:60:40::101: seq=2 ttl=62 time=1.446 ms
+64 bytes from 2001:db8:60:40::101: seq=3 ttl=62 time=1.640 ms
+
+--- 2001:db8:60:40::101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.446/2.546/5.531 ms

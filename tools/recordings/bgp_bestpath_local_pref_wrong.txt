@@ -1,0 +1,16 @@
+== See the problem for yourself
+COMPA_EDGE1> show ip route 10.32.32.0
+COMPA_EDGE1> show ip bgp 10.32.32.0
+COMPA_EDGE1> show route-map SET_LOW_LOCAL_PREF
+== Remove the route map from the ISP1 neighbor
+COMPA_EDGE1> configure terminal
+COMPA_EDGE1> router bgp 65100
+COMPA_EDGE1> no neighbor 198.51.100.5 route-map SET_LOW_LOCAL_PREF in
+COMPA_EDGE1> exit
+COMPA_EDGE1> no route-map SET_LOW_LOCAL_PREF permit 10
+COMPA_EDGE1> end
+COMPA_EDGE1> clear ip bgp 198.51.100.5 soft in
+wait 180
+== Prove that it's fixed
+COMPA_EDGE1> show ip route 10.32.32.0
+COMPA_EDGE1> show ip bgp 10.32.32.0

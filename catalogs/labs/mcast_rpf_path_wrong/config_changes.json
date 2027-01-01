@@ -7,10 +7,28 @@
       "value": "ip ospf cost 500"
     },
     {
-      "device": "R4_REMOTE",
-      "action": "append",
-      "path": "vars.interfaces.1.lines",
-      "value": "ip ospf cost 1"
+      "device": "R2_RECEIVER",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": []
+    }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "R2_RECEIVER",
+      "action": "set",
+      "path": "vars.interfaces.0.lines",
+      "value": [
+        "ip pim sparse-mode"
+      ]
+    },
+    {
+      "device": "R2_RECEIVER",
+      "action": "set",
+      "path": "vars.interfaces.2.lines",
+      "value": [
+        "ip pim sparse-mode"
+      ]
     }
   ]
 }

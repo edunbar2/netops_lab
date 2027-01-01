@@ -1,0 +1,21 @@
+== See the problem for yourself
+PC1> ping -c 4 10.10.10.1
+PC1> ping -c 4 10.10.20.102
+PC2> ping -c 4 10.10.10.101
+# PC1 reaches its gateway, but the two PCs cannot reach each other, in either direction.
+== Look for a filter on the VLAN 10 gateway
+DIST1> show access-lists
+DIST1> show ip interface Vlan10
+DIST1> show running-config interface Vlan10
+# DIST1 filters what enters Vlan10 with USERS10_FILTER, whose first line denies 10.10.10.0 to 10.10.20.0.
+== Remove the filter from Vlan10
+DIST1> configure terminal
+DIST1> interface Vlan10
+DIST1> no ip access-group USERS10_FILTER in
+DIST1> exit
+DIST1> no ip access-list extended USERS10_FILTER
+DIST1> end
+== Prove that it's fixed
+PC1> ping -c 4 10.10.20.102
+PC2> ping -c 4 10.10.10.101
+DIST1> show access-lists

@@ -19,7 +19,7 @@ from netops_labs.consoles.asa import (
     management_path,
 )
 from netops_labs.consoles.cisco import prepare_console, should_push_node
-from netops_labs.consoles.commands import CommandError, LabConsoles
+from netops_labs.consoles.commands import LOG_MESSAGE, CommandError, LabConsoles
 from netops_labs.consoles.endpoints import (
     ANSI_ESCAPE,
     choose_linux_login,
@@ -41,12 +41,15 @@ from netops_labs.gns3.interfaces import resolve_node_template_key
 
 
 SECONDS_FOR_A_COMMAND = 180
+# How long a console says nothing behind a log message before it is asked for its prompt again.
+SECONDS_QUIET_BEFORE_ENTER = 5
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re.IGNORECASE | re.MULTILINE)
 EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^\n)]*\))?#\s*")
 IOS_PROMPT_PREFIX = re.compile(r"^[A-Za-z0-9_.-]+(?:\([^)]*\))?[#>] ?")
 IOS_SYSLOG = re.compile(r"^\*?[A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}(?:\.\d+)?: %\w+-\d-\w+:")
+IOS_SYSLOG_ANYWHERE = re.compile(IOS_SYSLOG.pattern[1:])
 
 
 class ReplayRejected(CommandError):
@@ -102,6 +105,73 @@ def _ios_split_echo(lines: List[str], command: str) -> bool:
     return bool(in_syslog and suffix and lines[-1].rstrip().endswith(suffix))
 
 
+def _asa_redrawn_echo(line: str, command: str) -> bool:
+    """Recognize the echo of a long line on an ASAv, which redraws it with backspaces.
+
+    Its last redraw is the start of the command, cut off with a "$" at the right-hand end. What is
+    left of a longer, earlier redraw can still show after the "$".
+    """
+    line = line.rstrip()
+    if "$" not in line or len(command) < 20:
+        return False
+    start = line.rfind(command[:20])
+    end = line.find("$", start)
+    if start < 0 or end < 0:
+        return False
+    return command.startswith(line[start:end]) and line[end + 1:] in command
+
+
+def _with_typed_echo(text: str, command: str) -> str:
+    """Return an ASAv's answer with a redrawn echo written as the line that was typed."""
+    lines = []
+    for line in text.split("\n"):
+        shown = _plain(line)
+        # A line that is the command apart from the redraw's backspaces is the typed line too.
+        typed = shown.rstrip() == command or _asa_redrawn_echo(shown, command)
+        lines.append(command if typed else line)
+    return "\n".join(lines)
+
+
+def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> str:
+    """Return IOS output with its prompt moved below the log messages printed after it, or "".
+
+    Only a prompt after the command's echo counts, so one left from an earlier line does not.
+    """
+    lines = []
+    for line in plain.split("\n"):
+        message = IOS_SYSLOG_ANYWHERE.search(line)
+        if message and message.start():
+            lines += [line[:message.start()], line[message.start():]]
+        else:
+            lines.append(line)
+    index = len(lines) - 1
+    while index >= 0 and (not lines[index].strip() or IOS_SYSLOG.match(lines[index])):
+        index -= 1
+    if index < 1 or index == len(lines) - 1 or not ready.search(lines[index]):
+        return ""
+    before = lines[:index]
+    if not (any(line.rstrip().endswith(command) for line in before) or _ios_split_echo(before, command)):
+        return ""
+    return "\n".join(before + [line for line in lines[index + 1:] if line.strip()] + [lines[index]])
+
+
+def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) -> str:
+    """Describe a command that never finished, with the console's bytes escaped so nothing is hidden."""
+    before, after = (text, "") if enter_at is None else (text[:enter_at], text[enter_at:])
+    shown = [
+        "[diagnostics] a prompt was seen, but not the command's echo" if prompt_seen
+        else "[diagnostics] no prompt was accepted",
+        f"[diagnostics] received since the command was typed: {before[-4000:]!r}",
+    ]
+    if enter_at is None:
+        shown.append("[diagnostics] the Enter for a hidden prompt was not sent")
+    else:
+        if len(after) > 6000:
+            after = f"{after[:2000]} [...] {after[-4000:]}"
+        shown.append(f"[diagnostics] Enter sent for a hidden prompt; received after it: {after!r}")
+    return "\n".join(shown)
+
+
 class _AsaAuthenticationError(CommandError):
     """An ASAv returned a login prompt instead of accepting a credential."""
 
@@ -147,7 +217,8 @@ class _Console:
             pending = await read_some(self.reader, 0.1)
             if ASA_LOGIN_LINE.search(_plain(pending)):
                 raise _AsaAuthenticationError("ASAv authentication required; login is not recorded")
-            return await self.cisco(command, require_echo=True, refuse_login=True, initial=pending)
+            text = await self.cisco(command, require_echo=True, refuse_login=True, initial=pending)
+            return _with_typed_echo(text, command.strip())
         except (_AsaAuthenticationError, TelnetPushError) as exc:
             # Neither a login reply nor a partial reply is safe to record.
             self._recording_needs_login = True
@@ -171,10 +242,14 @@ class _Console:
         deadline = time.monotonic() + (SECONDS_FOR_A_COMMAND if seconds is None else seconds)
         text = initial
         asked = False
+        heard = time.monotonic()
+        enter_at = None
+        prompt_seen = False
         while time.monotonic() < deadline:
             chunk = await read_some(self.reader)
             if chunk:
                 text += chunk
+                heard = time.monotonic()
                 if self.system == "asa" and ready is CISCO_READY and not asked and ASA_QUESTION.search(_plain(text)):
                     # It asks once, when the first line enters a configuration mode.
                     asked = True
@@ -189,6 +264,7 @@ class _Console:
                 if ready is ASA_PROMPT and ASA_USER_PROMPT.search(plain):
                     raise _AsaAuthenticationError("ASAv authentication failed: privileged prompt not reached")
             if ready.search(plain):
+                prompt_seen = True
                 lines = plain.split("\n")[:-1]
                 expected = command.strip()
                 if (
@@ -198,12 +274,32 @@ class _Console:
                     or answering_password
                     or any(line.rstrip().endswith(expected) for line in lines)
                     or (self.system == "ios" and _ios_split_echo(lines, expected))
+                    or (self.system == "asa" and any(_asa_redrawn_echo(line, expected) for line in lines))
                 ):
                     return text
+            # Log messages can keep arriving after the prompt, so it is never the last line.
+            if self.system == "ios" and require_echo and not answering_password and command.strip():
+                moved = _prompt_above_log_messages(plain, ready, command.strip())
+                if moved:
+                    return moved
             if self.reader.at_eof():
                 break
+            # A log message printed after the prompt hides it. One Enter brings a new prompt.
+            if (
+                self.system == "ios"
+                and not answering_password
+                and time.monotonic() - heard >= SECONDS_QUIET_BEFORE_ENTER
+                and LOG_MESSAGE.search(plain.rstrip().rsplit("\n", 1)[-1])
+            ):
+                enter_at = len(text)
+                await write_line(self.writer, "", 0.0)
+                heard = time.monotonic()
             await asyncio.sleep(0.1)
-        raise TelnetPushError("the console did not return a prompt", "" if answering_password else text)
+        error = TelnetPushError("the console did not return a prompt", "" if answering_password else text)
+        # Only for typed walkthrough lines: console setup types logins, which are never recorded.
+        if require_echo and not answering_password:
+            error.diagnostics = _console_diagnostics(text, enter_at, prompt_seen)
+        raise error
 
     async def enter(self, device: str, command: str) -> str:
         command = validate_command(device, command)
@@ -230,6 +326,8 @@ class _Console:
             )
         else:
             text = await self.cisco(command, ready, require_echo=True)
+        if self.system == "asa":
+            text = _with_typed_echo(text, command.strip())
         return self.format_answer(text)
 
     def format_answer(self, text: str) -> str:
@@ -294,7 +392,9 @@ class ConsoleSession:
             return await console.enter(device, command)
         except TelnetPushError as exc:
             # Never record the login exchange, even if console setup fails.
-            raise _InterruptedCommand(str(exc), exc.console_log) from exc
+            error = _InterruptedCommand(str(exc), exc.console_log)
+            error.diagnostics = exc.diagnostics
+            raise error from exc
 
     async def device(self, device: str) -> _Console:
         """Open a console for raw recording, without exposing any ASAv setup output."""

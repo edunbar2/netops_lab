@@ -4,7 +4,7 @@
       "device": "ISP1",
       "action": "append",
       "path": "vars.extra_config",
-      "value": "ip access-list extended COPP-BLOCK-BGP\n permit tcp any any eq bgp\n permit tcp any eq bgp any\nclass-map match-any CM-BGP\n match access-group name COPP-BLOCK-BGP\npolicy-map PM-COPP\n class CM-BGP\n  drop\ncontrol-plane\n service-policy input PM-COPP"
+      "value": "ip access-list extended COPP-BLOCK-BGP\n permit tcp any any eq bgp\n permit tcp any eq bgp any\nclass-map match-any CM-BGP\n match access-group name COPP-BLOCK-BGP\npolicy-map PM-COPP\n class CM-BGP\n  police 8000 conform-action drop exceed-action drop\ncontrol-plane\n service-policy input PM-COPP"
     }
   ]
 }

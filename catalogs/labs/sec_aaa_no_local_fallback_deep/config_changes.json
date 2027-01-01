@@ -6,5 +6,13 @@
       "path": "vars.extra_config.0",
       "value": "aaa new-model\naaa group server tacacs+ TACACS-SERVERS\n server-private 10.80.99.200 key cisco\naaa authentication login VTY_AUTH group TACACS-SERVERS\naaa authorization exec VTY_AUTH group TACACS-SERVERS"
     }
+  ],
+  "solution_data_patches": [
+    {
+      "device": "EDGE1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "aaa new-model\naaa group server tacacs+ TACACS-SERVERS\n server-private 10.80.99.200 key cisco\naaa authentication login VTY_AUTH group TACACS-SERVERS local\naaa authorization exec VTY_AUTH group TACACS-SERVERS local"
+    }
   ]
 }

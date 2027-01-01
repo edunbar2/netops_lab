@@ -1,0 +1,33 @@
+auto_workflow_filter_logic_wrong
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_workflow_filter_logic_wrong_0b60f3d7
+Devices: EDGE1 is iol3, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See which interfaces the script reports
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/lab/scripts/find_down_interfaces.py
+EDGE1 Ethernet0/0 up/up to DIST1
+EDGE1 Ethernet0/1 up/up to INTERNET
+DIST1 Ethernet0/0 up/up to EDGE1
+
+======================================================================
+Report interfaces that are not up/up
+======================================================================
+
+----- AUTO_WS console -----
+/ # sed -i "s/intf\['status'\] == 'up' and intf\['protocol'\] == 'up'/intf['stat
+us'] != 'up' or intf['protocol'] != 'up'/" /root/lab/scripts/find_down_interface
+s.py
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/lab/scripts/find_down_interfaces.py
+DIST1 Ethernet0/1 administratively down/down unused
+BR1 Ethernet0/0 up/down WAN circuit

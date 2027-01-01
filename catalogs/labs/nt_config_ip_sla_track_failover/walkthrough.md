@@ -47,7 +47,7 @@ end
 
 ### What you should see
 
-The success count increases.
+The success count is at least 1 and rises with each 10-second run.
 
 ## Create the track object
 

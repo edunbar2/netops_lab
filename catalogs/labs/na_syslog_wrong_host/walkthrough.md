@@ -107,6 +107,7 @@ configure terminal
 no logging host 10.70.100.250
 logging host 10.70.100.50
 end
+<!-- wait 30 -->
 ```
 
 ### What you should see

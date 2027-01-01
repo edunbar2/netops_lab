@@ -1,0 +1,13 @@
+== See the problem for yourself
+ISP> show ip bgp
+== Find where the fault is
+R2_EDGE> show running-config | section router bgp
+== Redistribute OSPF into BGP
+R2_EDGE> configure terminal
+R2_EDGE> router bgp 65010
+R2_EDGE> redistribute ospf 10 match internal external 1 external 2
+R2_EDGE> end
+wait 60
+== Prove that it's fixed
+ISP> show ip bgp
+R2_EDGE> show ip bgp summary

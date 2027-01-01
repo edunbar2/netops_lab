@@ -1,0 +1,20 @@
+== See the problem for yourself
+R1_CORE> show ip route ospf
+R1_CORE> ping 10.140.100.1
+== Find the summary on the distribution router
+R3_DIST> show running-config | include area 10 range
+R3_DIST> show ip ospf
+R3_DIST> show ip route 10.140.100.0
+== Compare with the networks in area 10
+R3_DIST> show ip ospf interface brief
+R3_DIST> show ip route ospf
+== Set the summary to the area 10 networks
+R3_DIST> configure terminal
+R3_DIST> router ospf 10
+R3_DIST> no area 10 range 10.140.0.0 255.255.0.0
+R3_DIST> area 10 range 10.140.100.0 255.255.252.0
+R3_DIST> end
+wait 60
+== Prove that it's fixed
+R3_DIST> show running-config | include area 10 range
+R1_CORE> show ip route ospf

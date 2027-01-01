@@ -42,7 +42,12 @@ PATTERNS_ON_COMPUTERS = {r"[1-9]\d* packets received", "100% packet loss"}
 # Rocky Linux leaves out a word: "4 packets transmitted, 4 received".
 PATTERNS_ON_ROCKY = {r"[1-9]\d* received", "100% packet loss"}
 # No command shows which method list a line uses, so only the configuration can answer that.
-ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| section (?:aaa|line vty)$")
+ONLY_IN_THE_CONFIG = re.compile(r"show running-config \| (?:section (?:aaa|line vty)|include \^username admin)$")
+# Narrow exception for virt_gre_recursive_routing: the tunnel flaps on the server, so its routing state
+# cannot be the outcome. The finished configuration is the outcome: no Tunnel0 route to 100.64.0.6, and
+# the tunnel keeps its destination.
+GRE_LAB = "virt_gre_recursive_routing"
+CONFIG_OUTCOME_FOR_GRE = re.compile(r"show running-config (?:\| include ip route|interface Tunnel0)$")
 
 def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[str]:
     """Change the configuration as the commands would. Return what looks wrong with them.
@@ -54,6 +59,8 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
     section = GLOBAL
     for raw in commands:
         line = " ".join(raw.split())
+        # The ASA stores 'any' as 'any4', and a command typed with either word means the same.
+        line = re.sub(r"\bany4\b", "any", line)
         if line == "configure terminal":
             configuring, section = True, GLOBAL
         elif line == "end":
@@ -70,6 +77,15 @@ def apply_commands(config: Config, commands: List[str], wanted: Config) -> List[
             elif not removed:
                 problems.append(f"`{line}` removes something that is not there")
         else:
+            if configuring and section == GLOBAL and line.startswith("username "):
+                # A new username line replaces the earlier one for the same name, as IOS does.
+                name = line.split()[1]
+                config[GLOBAL] = [other for other in config.get(GLOBAL, []) if other.split()[:2] != ["username", name]]
+            if section.startswith("object network ") and line.split(" ")[0] in ("host", "subnet", "range"):
+                # An ASA object holds one address: a new host, subnet or range line replaces the old one.
+                lines = config.get(section, [])
+                for other in [o for o in lines if o.split(" ")[0] in ("host", "subnet", "range")]:
+                    lines.remove(other)
             section = enter_line(config, section, line)
     if configuring:
         problems.append("the last command has to be `end`")
@@ -107,8 +123,9 @@ def differences(actual: Config, wanted: Config, start: Config) -> List[str]:
         defaults = [line for line in have if any(forbids(other, line) for other in start.get(section, []))]
         found += [f"`{line}` is left over{where}" for line in have
                   if _without_secret_value(line) not in want_free + [_without_secret_value(d) for d in defaults]]
-        if section and (section in actual) != (section in wanted):
-            found.append(f"the section `{section}` is {'left over' if section in actual else 'missing'}")
+        # IOS does not print a section with no lines in it, so an empty one counts as absent.
+        if section and bool(actual.get(section)) != bool(wanted.get(section)):
+            found.append(f"the section `{section}` is {'left over' if actual.get(section) else 'missing'}")
         # The order decides what an access list or a policy does.
         if sorted(have) == sorted(want) and have != want and re.match(r"(?:ip|ipv6|arp) access-list", section):
             found.append(f"the lines{where} are in another order")
@@ -191,7 +208,7 @@ def review_lab(catalog: Dict[str, Any], environment: Any, lab_id: str) -> Tuple[
 
     addresses = known_addresses([*start_texts.values(), *finished_texts.values()])
     for number, check in enumerate(checks["checks"], start=1):
-        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses, nxos=nxos)]
+        mistakes += [f"check {number}: {problem}" for problem in review_check(check, routers, rocky, addresses, nxos=nxos, lab_id=lab_id)]
     if not any(check["passes_at_start"] for check in checks["checks"]):
         mistakes.append("no check has passes_at_start, so a lab that is completely broken would look right")
     return mistakes, open_points
@@ -213,9 +230,10 @@ def _ipv6(text: str) -> str:
 
 
 def review_check(check: Dict[str, Any], routers: Set[str], rocky: Set[str], addresses: Set[str],
-                 *, nxos: Set[str] | frozenset[str] = frozenset()) -> List[str]:
+                 *, nxos: Set[str] | frozenset[str] = frozenset(), lab_id: str = "") -> List[str]:
     problems = []
-    if "show run" in check["command"] and not ONLY_IN_THE_CONFIG.match(check["command"]):
+    gre_outcome = lab_id == GRE_LAB and bool(CONFIG_OUTCOME_FOR_GRE.match(check["command"]))
+    if "show run" in check["command"] and not (ONLY_IN_THE_CONFIG.match(check["command"]) or gre_outcome):
         problems.append("it reads the configuration. Ask for the outcome, such as a ping or a route")
     ping = PING.match(check["command"])
     if not ping:

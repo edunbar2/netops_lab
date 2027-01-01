@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat detail",
     "show route",
     "show service-policy",
@@ -47,7 +47,7 @@
     "fix_summary": "Remove the manual rule with: no nat (dmz,outside) source dynamic INSIDE_NET interface.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat detail",
       "show route",
       "show service-policy",
@@ -93,5 +93,8 @@
   ],
   "learner": {
     "title": "“When our server connects out, it shows a different address”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31"
   }
 }

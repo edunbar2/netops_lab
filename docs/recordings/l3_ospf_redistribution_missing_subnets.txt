@@ -1,0 +1,193 @@
+l3_ospf_redistribution_missing_subnets
+Recorded 2026-12-31 from commit a2aa951
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospf_redistribution_missing_subnets_6bd0792b
+Devices: R1_ABR is iol3, R2_AREA0 is iol3, R3_AREA10 is iol3, R4_ASBR is iol3, AREA10_PC is alpine, SERVER_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R2_AREA0 console -----
+R2_AREA0#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
+O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:00:34, Ethernet0/0
+O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:00:32, Ethernet0/0
+O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:00:32, Ethernet0/1
+O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:00:34, Ethernet0/0
+O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:00:32, Ethernet0/1
+
+----- R1_ABR console -----
+R1_ABR#ping 10.255.4.4
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.255.4.4, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find the static route on the ASBR
+======================================================================
+
+----- R4_ASBR console -----
+R4_ASBR#show ip route static
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+R4_ASBR#show running-config | include ip route
+ip route 172.16.100.0 255.255.255.0 10.20.30.2
+R4_ASBR#show ip route 10.20.30.2
+% Subnet not in table
+
+======================================================================
+See what the routing table holds for the next hop
+======================================================================
+
+----- R4_ASBR console -----
+R4_ASBR#show ip route connected
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
+C        10.0.24.0/30 is directly connected, Ethernet0/0
+L        10.0.24.2/32 is directly connected, Ethernet0/0
+C        10.20.20.0/24 is directly connected, Ethernet0/1
+L        10.20.20.1/32 is directly connected, Ethernet0/1
+C        10.255.4.4/32 is directly connected, Loopback0
+R4_ASBR#show ip protocols
+*** IP Routing is NSF aware ***
+
+Routing Protocol is "application"
+  Sending updates every 0 seconds
+  Invalid after 0 seconds, hold down 0, flushed after 0
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Maximum path: 32
+  Routing for Networks:
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+  Distance: (default is 4)
+
+Routing Protocol is "ospf 10"
+  Outgoing update filter list for all interfaces is not set
+  Incoming update filter list for all interfaces is not set
+  Router ID 4.4.4.4
+  It is an autonomous system boundary router
+ Redistributing External Routes from,
+    static, includes subnets in redistribution
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+  Routing on Interfaces Configured Explicitly (Area 0):
+    Loopback0
+    Ethernet0/1
+    Ethernet0/0
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    1.1.1.1              110      00:00:44
+    2.2.2.2              110      00:00:44
+  Distance: (default is 110)
+
+======================================================================
+Point the static route at Null0
+======================================================================
+
+----- R4_ASBR console -----
+R4_ASBR#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4_ASBR(config)#no ip route 172.16.100.0 255.255.255.0 10.20.30.2
+R4_ASBR(config)#ip route 172.16.100.0 255.255.255.0 Null0
+R4_ASBR(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R4_ASBR console -----
+[appeared by itself]
+*Dec 31 17:29:55.844: %SYS-5-CONFIG_I: Configured from console by console
+R4_ASBR#
+[end of what appeared by itself]
+R4_ASBR#show ip route static
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      172.16.0.0/24 is subnetted, 1 subnets
+S        172.16.100.0 is directly connected, Null0
+
+----- R2_AREA0 console -----
+R2_AREA0#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
+O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:01:52, Ethernet0/0
+O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:01:50, Ethernet0/0
+O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:01:50, Ethernet0/1
+O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:01:52, Ethernet0/0
+O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:01:50, Ethernet0/1
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:01:03, Ethernet0/1

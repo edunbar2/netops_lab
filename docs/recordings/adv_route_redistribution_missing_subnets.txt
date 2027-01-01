@@ -1,0 +1,183 @@
+adv_route_redistribution_missing_subnets
+Recorded 2026-12-31 from commit 0cf6efd
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_adv_route_redistribution_missing_subnets_d6f91d1f
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:00:43, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 10 subnets, 3 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:00:43, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:29, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:34, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+R1_CORE#show ip ospf database external
+
+            OSPF Router with ID (1.1.1.1) (Process ID 10)
+
+		Type-5 AS External Link States
+
+  LS age: 83
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 0.0.0.0 (External Network Number )
+  Advertising Router: 2.2.2.2
+  LS Seq Number: 80000001
+  Checksum: 0xA1FF
+  Length: 36
+  Network Mask: /0
+	Metric Type: 2 (Larger than any link state path)
+	MTID: 0 
+	Metric: 1 
+	Forward Address: 0.0.0.0
+	External Route Tag: 10
+
+======================================================================
+Find where the redistribution is
+======================================================================
+
+----- R4_BRANCH console -----
+R4_BRANCH#show running-config | section router ospf
+router ospf 10
+ router-id 4.4.4.4
+ redistribute static route-map CONNECTED-TO-OSPF
+ network 10.140.4.4 0.0.0.0 area 0
+ network 10.140.34.0 0.0.0.3 area 0
+R4_BRANCH#show route-map
+route-map CONNECTED-TO-OSPF, permit, sequence 10
+  Match clauses:
+    ip address prefix-lists: BRANCH_CONNECTED 
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+
+======================================================================
+Redistribute connected networks, not static ones
+======================================================================
+
+----- R4_BRANCH console -----
+R4_BRANCH#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4_BRANCH(config)#router ospf 10
+R4_BRANCH(config-router)#no redistribute static subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH(config-router)#redistribute connected subnets route-map CONNECTED-TO-OSPF
+R4_BRANCH(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_CORE console -----
+R1_CORE#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is 10.140.12.2 to network 0.0.0.0
+
+O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:55, Ethernet0/0
+      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:55, Ethernet0/0
+O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:54, Ethernet0/1
+O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:41, Ethernet0/1
+O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
+O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:54, Ethernet0/1
+O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
+O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
+O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
+R1_CORE#show ip ospf database external
+
+            OSPF Router with ID (1.1.1.1) (Process ID 10)
+
+		Type-5 AS External Link States
+
+  LS age: 156
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 0.0.0.0 (External Network Number )
+  Advertising Router: 2.2.2.2
+  LS Seq Number: 80000001
+  Checksum: 0xA1FF
+  Length: 36
+  Network Mask: /0
+	Metric Type: 2 (Larger than any link state path)
+	MTID: 0 
+	Metric: 1 
+	Forward Address: 0.0.0.0
+	External Route Tag: 10
+
+  LS age: 64
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.140.200.0 (External Network Number )
+  Advertising Router: 4.4.4.4
+  LS Seq Number: 80000001
+  Checksum: 0xB57B
+  Length: 36
+  Network Mask: /24
+	Metric Type: 2 (Larger than any link state path)
+	MTID: 0 
+	Metric: 20 
+	Forward Address: 0.0.0.0
+	External Route Tag: 0
+
+  LS age: 64
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.140.201.0 (External Network Number )
+  Advertising Router: 4.4.4.4
+  LS Seq Number: 80000001
+  Checksum: 0xAA85
+  Length: 36
+  Network Mask: /24
+	Metric Type: 2 (Larger than any link state path)
+	MTID: 0 
+	Metric: 20 
+	Forward Address: 0.0.0.0
+	External Route Tag: 0
+
+  LS age: 64
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.140.202.0 (External Network Number )
+  Advertising Router: 4.4.4.4
+  LS Seq Number: 80000001
+  Checksum: 0x9F8F
+  Length: 36
+  Network Mask: /24
+	Metric Type: 2 (Larger than any link state path)
+	MTID: 0 
+	Metric: 20 
+	Forward Address: 0.0.0.0
+	External Route Tag: 0

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.10",
+      "lacks": "Service-policy input:"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The WAN link keeps its outbound policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "Service-policy output:\\s+WAN-EDGE-OUT",
+      "passes_at_start": true
+    },
+    {
+      "title": "The user VLAN has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.10",
+      "shows": "Service-policy input:\\s+\\S+"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1.10",
+        "service-policy input FROM-USERS",
+        "end"
+      ]
+    }
+  ]
+}

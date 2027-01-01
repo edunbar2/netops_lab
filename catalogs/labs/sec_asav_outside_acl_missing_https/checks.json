@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show access-list",
+      "shows": "permit icmp any4? any4?",
+      "lacks": "host 10\\.80\\.30\\.100 eq (443|https)"
+    }
+  ],
+  "checks": [
+    {
+      "title": "OUTSIDE_CLIENT reaches the public address with ICMP",
+      "device": "OUTSIDE_CLIENT",
+      "command": "ping -c 4 203.0.113.100",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "OUTSIDE_CLIENT reaches the published HTTPS server through the firewall",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -vv -w 5 203.0.113.100 443",
+      "shows": "refused"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443",
+        "end"
+      ]
+    }
+  ]
+}

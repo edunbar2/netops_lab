@@ -20,7 +20,7 @@
   ],
   "verification": [
     "show access-list",
-    "show access-group",
+    "show running-config access-group",
     "show nat",
     "show route",
     "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",
@@ -50,7 +50,7 @@
     "fix_summary": "Restore the DMZ security level to 50 or implement explicit policy as intended.",
     "verification": [
       "show access-list",
-      "show access-group",
+      "show running-config access-group",
       "show nat",
       "show route",
       "packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443",

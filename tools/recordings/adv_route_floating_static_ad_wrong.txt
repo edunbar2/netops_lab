@@ -1,0 +1,13 @@
+== See the problem for yourself
+R1_CORE> show ip route 10.140.200.0
+== Find where the fault is
+R1_CORE> show running-config | include ip route
+== Make the backup route float behind the dynamic path
+R1_CORE> configure terminal
+R1_CORE> no ip route 10.140.200.0 255.255.255.0 10.140.12.2
+R1_CORE> ip route 10.140.200.0 255.255.255.0 10.140.12.2 250
+R1_CORE> end
+wait 60
+== Prove that it's fixed
+R1_CORE> show ip route 10.140.200.0
+R1_CORE> show ip route

@@ -1,0 +1,15 @@
+== See where CORE1 sends its log messages from
+CORE1> show logging
+CORE1> show running-config | include logging
+# "logging host 10.10.10.101" names the collector, and "logging source-interface Ethernet0/1" gives every message the address of the link to DIST1.
+== Compare that interface with the loopback
+CORE1> show ip interface brief
+# Ethernet0/1 is a link to a neighbour, and its address changes with the link. Loopback0 stays up with one fixed address, so the collector always recognizes CORE1 as the sender.
+== Send the messages from the loopback
+CORE1> configure terminal
+CORE1> no logging source-interface Ethernet0/1
+CORE1> logging source-interface Loopback0
+CORE1> end
+== Prove that the loopback is now the sender
+CORE1> show running-config | include logging
+CORE1> show logging

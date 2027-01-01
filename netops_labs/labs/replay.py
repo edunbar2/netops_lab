@@ -38,7 +38,11 @@ def find_refusals(shown: str, system: str = "ios") -> List[str]:
 
 
 def walkthrough_commands(step: Dict[str, Any]) -> Iterator[Tuple[str, str]]:
-    """Yield device and command in the learner's order, including Commands to enter."""
+    """Yield device and command in the learner's order.
+
+    A step shows the commands that check its result above "Commands to enter", but the learner enters
+    the configuration first, so those commands come first here.
+    """
     for action in _walkthrough_actions(step):
         if not isinstance(action, int):
             yield action
@@ -47,8 +51,8 @@ def walkthrough_commands(step: Dict[str, Any]) -> Iterator[Tuple[str, str]]:
 def _walkthrough_actions(step: Dict[str, Any]) -> Iterator[Union[int, Tuple[str, str]]]:
     """Yield commands and replay-only pauses; a multi-device block shares its boundary waits."""
     waits = step.get("replay_waits", {})
-    for key, groups in (("main", step["command_groups"]),
-                        ("solution", step.get("solution", {}).get("command_groups", []))):
+    for key, groups in (("solution", step.get("solution", {}).get("command_groups", [])),
+                        ("main", step["command_groups"])):
         for index, group in enumerate(groups):
             commands = group["commands"]
             before: Dict[int, List[int]] = {}
@@ -96,6 +100,8 @@ async def _record(session: _Session, steps: List[Dict[str, Any]], output: Any) -
                     message = f"{step['title']}: {device}> {label}: {exc}"
                     if isinstance(exc, _InterruptedCommand) and exc.console_log:
                         add(exc.console_log)
+                    if isinstance(exc, _InterruptedCommand) and exc.diagnostics:
+                        add(exc.diagnostics)
                     add(f"[no answer] {message}")
                     raise NoAnswer(message) from exc
                 except CommandError as exc:

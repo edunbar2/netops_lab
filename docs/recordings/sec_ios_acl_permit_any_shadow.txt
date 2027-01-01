@@ -1,0 +1,64 @@
+sec_ios_acl_permit_any_shadow
+Recorded 2026-12-31 from commit 3a1c3d9
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_ios_acl_permit_any_shadow_296df397
+Devices: EDGE_R is iol3, ASAV1 is asav, ISP_R is iol3, USER_PC is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, PARTNER_APP is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show ip access-lists USER_EGRESS
+Extended IP access list USER_EGRESS
+    10 permit ip any any
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    30 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    40 deny ip any any log
+EDGE_R#ping 10.150.254.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.150.254.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/5 ms
+
+======================================================================
+Find the entry that matches everything
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show running-config | include permit ip any any
+ 10 permit ip any any
+EDGE_R#show ip access-lists USER_EGRESS
+Extended IP access list USER_EGRESS
+    10 permit ip any any
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    30 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    40 deny ip any any log
+
+======================================================================
+Rebuild the list with the broad permit removed
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE_R(config)#no ip access-list extended USER_EGRESS
+EDGE_R(config)#ip access-list extended USER_EGRESS
+EDGE_R(config-ext-nacl)#permit tcp 10.150.10.0 0.0.0.255 any eq 443
+EDGE_R(config-ext-nacl)#permit tcp 10.150.10.0 0.0.0.255 any eq 80
+EDGE_R(config-ext-nacl)#permit icmp 10.150.10.0 0.0.0.255 any
+EDGE_R(config-ext-nacl)#deny ip any any log
+EDGE_R(config-ext-nacl)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show ip access-lists USER_EGRESS
+Extended IP access list USER_EGRESS
+    10 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    30 permit icmp 10.150.10.0 0.0.0.255 any
+    40 deny ip any any log
+*Dec 31 23:56:50.524: %SYS-5-CONFIG_I: Configured from console by console

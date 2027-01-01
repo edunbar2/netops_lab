@@ -1,0 +1,17 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See the return behaviour from inside
+USER_PC> ping -c 4 198.51.100.100
+== Look at the global policy
+ASAV1> show service-policy
+ASAV1> show running-config policy-map
+ASAV1> show access-list
+== Restore ICMP inspection in the global policy
+ASAV1> configure terminal
+ASAV1> policy-map global_policy
+ASAV1> class inspection_default
+ASAV1> inspect icmp
+ASAV1> end
+wait 30
+== Prove that it's fixed
+ASAV1> show service-policy
+USER_PC> ping -c 4 198.51.100.100

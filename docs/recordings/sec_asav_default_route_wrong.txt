@@ -1,0 +1,240 @@
+sec_asav_default_route_wrong
+Recorded 2026-12-31 from commit ff4e0a2
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_asav_default_route_wrong_0f455497
+Devices: OUTSIDE_R is iol3, ASAV1 is asav, INSIDE_R is iol3, DMZ_R is iol3, INSIDE_PC is alpine, DMZ_SRV is alpine, INET_SRV is alpine
+
+======================================================================
+See the firewall fail to forward
+======================================================================
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.101
+PING 198.51.100.101 (198.51.100.101): 56 data bytes
+
+--- 198.51.100.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+======================================================================
+Check the routes on the firewall
+======================================================================
+
+----- ASAV1 console -----
+ASAV1#show route
+
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, + - replicated route
+Gateway of last resort is 203.0.113.254 to network 0.0.0.0
+
+S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.254, outside
+C        10.10.10.0 255.255.255.0 is directly connected, inside
+L        10.10.10.1 255.255.255.255 is directly connected, inside
+S        10.10.11.0 255.255.255.0 [1/0] via 10.10.10.254, inside
+C        10.10.20.0 255.255.255.0 is directly connected, dmz
+L        10.10.20.1 255.255.255.255 is directly connected, dmz
+S        10.10.21.0 255.255.255.0 [1/0] via 10.10.20.254, dmz
+C        203.0.113.0 255.255.255.252 is directly connected, outside
+L        203.0.113.2 255.255.255.255 is directly connected, outside
+ASAV1#show interface ip brief
+Interface                  IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0         unassigned      YES unset  administratively down down
+GigabitEthernet0/1         203.0.113.2     YES CONFIG up                    up  
+GigabitEthernet0/2         10.10.10.1      YES CONFIG up                    up  
+GigabitEthernet0/3         10.10.20.1      YES CONFIG up                    up  
+GigabitEthernet0/4         unassigned      YES unset  administratively down down
+GigabitEthernet0/5         unassigned      YES unset  administratively down down
+GigabitEthernet0/6         unassigned      YES unset  administratively down down
+Management0/0              unassigned      YES unset  administratively down down
+ASAV1#packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101
+
+Phase: 1
+Type: ACCESS-LIST
+Subtype: 
+Result: ALLOW
+Config:
+Implicit Rule
+Additional Information:
+MAC Access list
+
+Phase: 2
+Type: ROUTE-LOOKUP
+Subtype: Resolve Egress Interface
+Result: ALLOW
+Config:
+Additional Information:
+found next-hop 203.0.113.254 using egress ifc  outside
+
+Phase: 3
+Type: NAT
+Subtype: 
+Result: ALLOW
+Config:
+object network INSIDE_NET
+ nat (inside,outside) dynamic interface
+Additional Information:
+Dynamic translate 10.10.10.10/0 to 203.0.113.2/24067
+
+Phase: 4
+Type: NAT
+Subtype: per-session
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 5
+Type: IP-OPTIONS
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 6
+Type: QOS
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 7
+Type: INSPECT
+Subtype: np-inspect
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 8
+Type: FLOW-CREATION
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+New flow created with id 5, packet dispatched to next module
+
+Result:
+input-interface: inside
+input-status: up
+input-line-status: up
+output-interface: outside
+output-status: up
+output-line-status: up
+Action: allow
+
+======================================================================
+Set the next hop to the outside router
+======================================================================
+
+----- ASAV1 console -----
+ASAV1#configure terminal
+ASAV1(config)#no route outside 0.0.0.0 0.0.0.0 203.0.113.254
+ASAV1(config)#route outside 0.0.0.0 0.0.0.0 203.0.113.1
+ASAV1(config)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ASAV1 console -----
+ASAV1#show route
+
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, + - replicated route
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+
+S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.1, outside
+C        10.10.10.0 255.255.255.0 is directly connected, inside
+L        10.10.10.1 255.255.255.255 is directly connected, inside
+S        10.10.11.0 255.255.255.0 [1/0] via 10.10.10.254, inside
+C        10.10.20.0 255.255.255.0 is directly connected, dmz
+L        10.10.20.1 255.255.255.255 is directly connected, dmz
+S        10.10.21.0 255.255.255.0 [1/0] via 10.10.20.254, dmz
+C        203.0.113.0 255.255.255.252 is directly connected, outside
+L        203.0.113.2 255.255.255.255 is directly connected, outside
+ASAV1#packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101
+
+Phase: 1
+Type: ROUTE-LOOKUP
+Subtype: Resolve Egress Interface
+Result: ALLOW
+Config:
+Additional Information:
+found next-hop 203.0.113.1 using egress ifc  outside
+
+Phase: 2
+Type: NAT
+Subtype: 
+Result: ALLOW
+Config:
+object network INSIDE_NET
+ nat (inside,outside) dynamic interface
+Additional Information:
+Dynamic translate 10.10.10.10/0 to 203.0.113.2/54036
+
+Phase: 3
+Type: NAT
+Subtype: per-session
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 4
+Type: IP-OPTIONS
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 5
+Type: QOS
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 6
+Type: INSPECT
+Subtype: np-inspect
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 7
+Type: FLOW-CREATION
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+New flow created with id 6, packet dispatched to next module
+
+Result:
+input-interface: inside
+input-status: up
+input-line-status: up
+output-interface: outside
+output-status: up
+output-line-status: up
+Action: allow
+
+----- INSIDE_PC console -----
+/ # ping -c 4 198.51.100.101
+PING 198.51.100.101 (198.51.100.101): 56 data bytes
+64 bytes from 198.51.100.101: seq=0 ttl=62 time=12.774 ms
+64 bytes from 198.51.100.101: seq=1 ttl=62 time=12.181 ms
+64 bytes from 198.51.100.101: seq=2 ttl=62 time=10.354 ms
+64 bytes from 198.51.100.101: seq=3 ttl=62 time=12.146 ms
+
+--- 198.51.100.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 10.354/11.863/12.774 ms

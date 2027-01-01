@@ -34,7 +34,7 @@
   ],
   "hints": [
     "The message names a link between two switches. Look at both ends of that trunk, not only the switch that shows the message.",
-    "Run “show interfaces trunk” on DIST1 and ACC1, and compare the “Native vlan” column for the link between them. Compare it with the “Native vlan” line that the walkthrough shows for DIST1.",
+    "Run “show interfaces trunk” on DIST1 and ACC1, and compare the “Native vlan” column for the link between them.",
     "Frames of the native VLAN cross a trunk without a VLAN number. The receiving switch puts them into its own native VLAN, so both ends have to use the same one."
   ],
   "expected_results": [
@@ -96,6 +96,7 @@
     "title": "“Our console keeps warning about a link between two switches”"
   },
   "reviews": {
+    "writing": "Claude, 2027-01-01",
     "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

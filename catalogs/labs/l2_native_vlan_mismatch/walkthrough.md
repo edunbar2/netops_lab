@@ -2,11 +2,13 @@
 
 ## See the problem
 
-A native VLAN mismatch breaks no ping in this lab, so there is no failing ping test to start with. Look straight at the trunk settings on `ACC1`'s port toward `DIST1`.
+A native VLAN mismatch breaks no ping in this lab, so there is no failing ping test to start with. Look for the warning in `ACC1`'s log, then at the trunk settings on its port toward `DIST1`.
 
 On ACC1:
 
 ```
+<!-- wait 70 -->
+show logging | include NATIVE|PVID|Inconsistent
 show interfaces Ethernet0/0 switchport
 ```
 
@@ -14,12 +16,23 @@ show interfaces Ethernet0/0 switchport
 
 (`show interfaces ... switchport` is explained in “Please get my desk ready for a phone”, and the native VLAN in “Our management PCs dropped off after last night’s change”.)
 
+- `show logging | include` keeps only the log lines that contain one of the words after it. `|` between the words means “or”.
+- CDP, the protocol that lets Cisco devices announce themselves to their neighbors, also sends the native VLAN. A switch that gets a different number from its own logs `%CDP-4-NATIVE_VLAN_MISMATCH`, about once a minute.
 - `Trunking Native Mode VLAN` tells you which VLAN crosses this trunk without a tag.
 - `(NATIVE)` means that VLAN exists on the switch and is active. `(Inactive)` means the VLAN number configured here does not exist on this switch.
 
 ### What you should see
 
-We kept the lines that matter and omitted the rest of the switchport output.
+The log repeats the warning. Your times will differ, and the oldest lines can show `(1)` for `DIST1`. The last two lines:
+
+```text
+*Jan  1 16:44:51.378: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+*Jan  1 16:45:45.890: %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Ethernet0/0 (999), with DIST1.lab.local Ethernet0/3 (100).
+```
+
+Each line names both ends of the link and their native VLANs: `999` on `ACC1`'s `Ethernet0/0` and `100` on `DIST1`'s `Ethernet0/3`.
+
+For the switchport output, we kept the lines that matter and omitted the rest.
 
 ```text
 Name: Et0/0
@@ -115,7 +128,7 @@ show interfaces Ethernet0/0 switchport
 After waiting, this message appeared by itself on `ACC1`:
 
 ```text
-*Dec 31 06:26:15.433: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 16:46:36.084: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
 Then `show interfaces trunk` shows:
@@ -135,10 +148,10 @@ Po12           10,20,100
 
 Port           Vlans in spanning tree forwarding state and not pruned
 Et0/0          10,20,100
-Po12           none
+Po12           10,20,100
 ```
 
-`Po12` shows `none` in that last list, so only `Et0/0` is forwarding.
+Both trunks forward VLANs `10,20,100`.
 
 And the key lines of `show interfaces Ethernet0/0 switchport` (other lines omitted) now show:
 
@@ -154,6 +167,8 @@ Trunking VLANs Enabled: 10,20,100
 ```
 
 `Et0/0` now shows `Native vlan` `100` and `100 (NATIVE)`, matching `DIST1`, and VLANs `10,20,100` are forwarding.
+
+The warning stops too. In the recording, the log was cleared after the fix, and no new `NATIVE_VLAN_MISMATCH` line came in the next 70 seconds. To check this yourself, run `clear logging`, press Enter at `[confirm]`, wait about a minute, and run `show logging | include NATIVE|PVID|Inconsistent` again. It should print nothing.
 
 ### Why this matters
 

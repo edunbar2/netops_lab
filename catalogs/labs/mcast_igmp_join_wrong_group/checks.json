@@ -22,10 +22,10 @@
       "shows": "239\\.1\\.1\\.1\\s+Ethernet0/1"
     },
     {
-      "title": "R2_RECEIVER has the group 239.1.1.1 in its multicast table",
+      "title": "R2_RECEIVER sends 239.1.1.1 out to its receiver LAN",
       "device": "R2_RECEIVER",
       "command": "show ip mroute 239.1.1.1",
-      "shows": "\\(\\*, 239\\.1\\.1\\.1\\)"
+      "shows": "Ethernet0/1, Forward/Sparse"
     }
   ],
   "solution": [

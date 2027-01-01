@@ -132,4 +132,4 @@ The generated unit defaults to `Restart=on-failure`. Because `sudo podman kill L
 
 ### What you should see
 
-`sudo podman ps` shows a fresh `LABAPP` container after both the kill and the restart — without any manual `podman run` command — and `systemctl is-enabled` reports `enabled`.
+`sudo podman ps` shows a fresh `LABAPP` container after the kill, without any manual `podman run` command. The restart finishes without an error, and `systemctl is-enabled` reports `enabled`.

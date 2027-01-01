@@ -102,6 +102,7 @@
     "title": "“Our traffic to the branch loops back on itself”"
   },
   "reviews": {
+    "writing": "Claude, 2027-01-01",
     "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

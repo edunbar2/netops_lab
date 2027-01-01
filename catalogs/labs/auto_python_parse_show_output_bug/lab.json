@@ -88,6 +88,7 @@
     "title": "“The script runs, but the fields it prints don’t look right”"
   },
   "reviews": {
+    "writing": "Claude, 2027-01-01",
     "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

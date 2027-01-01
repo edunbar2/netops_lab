@@ -63,7 +63,7 @@ route-map BAD_PBR, permit, sequence 10
   Policy routing matches: 4 packets, 392 bytes
 ```
 
-`BAD_PBR` is applied on `Ethernet0/2` (the LAN facing `A_PC1`), and its match counter already shows `4 packets`—matching the four pings you just sent. It sets `ip next-hop 10.10.10.101`.
+`BAD_PBR` is applied on `Ethernet0/2` (the LAN facing `A_PC1`), and its match counter already shows packets from the pings you just sent. It sets `ip next-hop 10.10.10.101`.
 
 ### Why this matters
 

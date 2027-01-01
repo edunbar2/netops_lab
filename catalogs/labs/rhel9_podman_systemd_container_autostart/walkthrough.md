@@ -97,11 +97,12 @@ The service starts and stays active, and `sudo podman ps` shows a newly created 
 
 ## Check the application
 
-Load the page and read the logs from both sides: `podman logs` shows output from the web server inside the container, while `journalctl` shows systemd starting and managing the service (`-u` picks one unit, `-n 20` shows the last 20 lines).
+A new container needs a few seconds before the web server answers, so wait about 15 seconds after it starts before you load the page. Then load the page and read the logs from both sides: `podman logs` shows output from the web server inside the container, while `journalctl` shows systemd starting and managing the service (`-u` picks one unit, `-n 20` shows the last 20 lines).
 
 On RHEL9_SRV:
 
 ```
+<!-- wait 15 -->
 curl -s http://localhost:8080/
 sudo podman logs LABAPP
 journalctl -u container-LABAPP.service -n 20 --no-pager
@@ -131,4 +132,4 @@ The generated unit defaults to `Restart=on-failure`. Because `sudo podman kill L
 
 ### What you should see
 
-`sudo podman ps` shows a fresh `LABAPP` container after both the kill and the restart — without any manual `podman run` command — and `systemctl is-enabled` reports `enabled`.
+`sudo podman ps` shows a fresh `LABAPP` container after the kill, without any manual `podman run` command. The restart finishes without an error, and `systemctl is-enabled` reports `enabled`.

@@ -1,0 +1,17 @@
+== See the problem for yourself
+INSIDE_PC> ping -c 4 198.51.100.100
+INSIDE_PC2> ping -c 4 198.51.100.100
+== Find the NAT rule
+EDGE> show running-config | include ip nat
+== Share one public address with overload
+EDGE> clear ip nat translation *
+EDGE> configure terminal
+EDGE> no ip nat inside source list 100 pool OFFICE
+EDGE> ip nat inside source list 100 pool OFFICE overload
+EDGE> end
+wait 40
+== Prove that it's fixed
+INSIDE_PC> ping -c 4 198.51.100.100
+INSIDE_PC2> ping -c 4 198.51.100.100
+EDGE> show ip nat translations
+EDGE> show running-config | include ip nat

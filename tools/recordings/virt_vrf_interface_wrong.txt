@@ -1,0 +1,15 @@
+== See the problem for yourself
+USER_PC> ping -c 4 10.20.20.101
+== Find the VRF of each port
+VRF_RTR> show ip vrf interfaces
+VRF_RTR> show ip route vrf SERVERS
+== Move the server port into the SERVERS VRF and set its address again
+VRF_RTR> configure terminal
+VRF_RTR> interface Ethernet0/1
+VRF_RTR> ip vrf forwarding SERVERS
+VRF_RTR> ip address 10.20.20.1 255.255.255.0
+VRF_RTR> end
+wait 40
+== Prove that it's fixed
+VRF_RTR> show ip vrf interfaces
+USER_PC> ping -c 4 10.20.20.101

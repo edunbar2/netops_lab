@@ -205,6 +205,10 @@ row says what that lab is to explain.
 | `bgp_next_hop_unreachable` | `* i` without `>` in `show ip bgp` (valid iBGP route not chosen as best); `show ip bgp <prefix>`; administrative distance `200` (iBGP) vs `20` (eBGP) in `show ip route bgp`; `neighbor <ip> next-hop-self` |
 | `bgp_redistribution_missing` | `redistribute ospf <process>` under `router bgp`; `Origin incomplete` matching `?` in `show ip bgp <prefix>`; `Paths: (2 available, best #1, table default)` when an eBGP path (`external, best`) joins an existing iBGP path |
 | `l3_ipv6_acl_blocks_traffic` | `show ipv6 access-list` (named IPv6 ACL, prefix lengths, trailing `sequence`, `(N matches)`); `ipv6 traffic-filter <name> in` and `no ipv6 traffic-filter`; `no ipv6 access-list <name>` |
+| `svc_pat_missing_overload` | using `overload` with a single-address pool for two LANs (no new commands; reuses NAT pools, `overload`, and `clear ip nat translation *` from `ccna_svc_pat_overload_missing`) |
+| `virt_gre_tunnel_source_wrong` | `show interface tunnel0` (`Tunnel source`, `src-track`, `Tunnel transport MTU 1476 bytes`, and input/output packet counters); changing `tunnel source <interface>` |
+| `virt_vrf_interface_wrong` | `show ip vrf interfaces` and its columns; `show ip route vrf <name>` (including `B ... is directly connected` for a locally leaked route); `ip vrf forwarding <name>` and its address-removal notice |
+| `virt_vrf_route_leak_missing` | `show running-config \| section ip vrf` (including matching `ip vrf forwarding` lines); reading `rd`, `route-target export`, and `route-target import`; `ip vrf <name>` (`(config-vrf)#`) and `route-target import <rt>` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

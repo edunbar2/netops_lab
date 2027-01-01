@@ -148,7 +148,7 @@ end
 
 ### What you should see
 
-`show running-config | section interface` confirms both settings on all three ports (`spanning-tree portfast` on `Gi0/2` and `Gi0/3`, `spanning-tree portfast trunk` on `Gi1/0`, and `spanning-tree bpduguard enable` on all three). In `show spanning-tree summary`, the PortFast Default and BPDU Guard lines still read as disabled — that is expected, because that command shows switch-wide defaults, not per-port settings.
+`show running-config | section interface` confirms both settings on all three ports (`spanning-tree portfast edge` on `Gi0/2` and `Gi0/3`, `spanning-tree portfast edge trunk` on `Gi1/0`, and `spanning-tree bpduguard enable` on all three). In `show spanning-tree summary`, the PortFast Default and BPDU Guard lines still read as disabled — that is expected, because that command shows switch-wide defaults, not per-port settings.
 
 ## Configure logging and NTP
 

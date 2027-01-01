@@ -225,4 +225,4 @@ show interfaces trunk
 
 ### What you should see
 
-Both PCs reach their gateways and all trunks agree.
+Both PCs reach their gateways. On DIST1, DIST2 and ACC1, the trunks list VLANs 10, 20 and 999 in the forwarding state. On ACC2, Po12, the link to ACC1 that was already in the lab, lists none. Spanning tree blocks one end of that link to prevent a loop, so that empty list is expected there.

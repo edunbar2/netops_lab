@@ -131,11 +131,12 @@ On `R4_BRANCH`, a `%SYS-5-CONFIG_I: Configured from console by console` message 
 ```text
 route-map CONNECTED-TO-OSPF, permit, sequence 10
   Match clauses:
+    ip address prefix-lists: BRANCH_CONNECTED 
   Set clauses:
   Policy routing matches: 0 packets, 0 bytes
 ```
 
-`Match clauses:` is now empty because removing `deny 10` removed the old `match` line, so `permit 10` allows all connected routes through.
+`permit 10` now matches only the prefixes in `BRANCH_CONNECTED`, so only the branch networks are redistributed. The `deny 10` clause is gone.
 
 From `R1_CORE` (code legend omitted):
 

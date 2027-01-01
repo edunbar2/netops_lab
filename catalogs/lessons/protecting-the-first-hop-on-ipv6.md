@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-On an IPv6 local area network, hosts rely heavily on unauthenticated local-link messages. Instead of IPv4’s ARP, IPv6 uses **Neighbor Discovery Protocol (NDP)** over **ICMPv6** to learn default gateways, discover prefixes, and map IPv6 addresses to MAC addresses, often alongside **DHCPv6** for addresses and DNS. Because any host on an access port can forge those messages, the **first hop** (the Layer 2 switch closest to users) is a prime target for spoofing and man-in-the-middle attacks.
+On an IPv6 local area network, hosts rely heavily on unauthenticated local-link messages. Instead of IPv4’s ARP, IPv6 uses **Neighbor Discovery Protocol (NDP)** over **ICMPv6** (control messages for IPv6) to learn default gateways, discover prefixes, and map IPv6 addresses to MAC addresses, often alongside **DHCPv6** for addresses and DNS. Because any host on an access port can forge those messages, the **first hop** (the Layer 2 switch closest to users) is a prime target for spoofing and man-in-the-middle attacks.
 
 Picture the access switch as the reception desk on the ground floor of an office tower. Without a guard checking credentials, any visitor could shout fake directions pretending to be the building manager, hand out bogus badges, or claim another employee’s desk. **IPv6 First Hop Security (FHS)** puts layered controls at that reception desk so only legitimate infrastructure and verified hosts can speak on the LAN.
 
@@ -14,7 +14,7 @@ Two control-plane guards block rogue infrastructure on untrusted host ports:
 ```networks
 title: IPv6 First Hop Security layers on an access switch
 Trusted Uplink (Router / DHCPv6) | Legitimate RAs and DHCPv6 replies | Allowed by RA Guard & DHCPv6 Guard
-Switch Control Plane | IPv6 Snooping builds Binding Table | ND Inspection validates NS and NA
+Switch Control Plane | IPv6 Snooping builds binding table (address-to-port log) | ND Inspection validates NS and NA
 Switch Data Plane | IPv6 Source Guard checks packets | Drops spoofed source IPv6 addresses
 caption: Control-plane guards block rogue servers, Snooping tracks bindings, and Source Guard filters data packets.
 ```

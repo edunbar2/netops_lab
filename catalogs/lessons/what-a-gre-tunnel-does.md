@@ -14,16 +14,16 @@ Every GRE tunnel needs two underlay settings on each router: a **tunnel source**
 ```networks
 title: GRE overlay riding across an IP underlay
 Branch A LAN 10.1.0.0/24 | Router A Tunnel0 10.255.1.1/30 | Underlay IP 198.51.100.1
-Transit WAN | Routes only outer IP protocol 47 packets | Does not see inner 10.x routes
+Transit WAN | Forwards on the outer IP header only | Does not see inner 10.x routes
 Branch B LAN 10.2.0.0/24 | Router B Tunnel0 10.255.1.2/30 | Underlay IP 203.0.113.1
 caption: The underlay delivers outer GRE packets while the overlay carries private routes and multicast.
 ```
 
-Why bother wrapping packets instead of routing them normally? Public and provider networks will not carry private RFC 1918 subnets, non-IP protocols, or multicast routing updates like OSPF and EIGRP hellos. Because GRE wraps the entire original packet inside an outer IP header (marked as **IP protocol 47**), the transit routers only inspect the outer envelope and never care what sits inside.
+Why bother wrapping packets instead of routing them normally? Public and provider networks will not carry private subnets (RFC 1918, such as `10.x.x.x`), non-IP protocols, or multicast routing updates like OSPF and EIGRP hellos. Because GRE wraps the entire original packet inside an outer IP header (marked as **IP protocol 47**), the transit routers only inspect the outer envelope and never care what sits inside.
 
 Two practical catches come with GRE:
 
-- **Overhead and security:** standard GRE adds **24 bytes** to every packet (a 20-byte outer IPv4 header plus a 4-byte GRE header), leaving **1476 bytes** of usable IP MTU on a normal 1500-byte Ethernet link. Packets that exceed that smaller limit must fragment or shrink. Also, GRE provides **no encryption**, so teams often pair it with IPsec across public links.
+- **Overhead and security:** standard GRE adds **24 bytes** to every packet (a 20-byte outer IPv4 header plus a 4-byte GRE header), leaving **1476 bytes** of usable maximum packet size (MTU) on a normal 1500-byte Ethernet link. Larger packets must either fragment or drop if they forbid fragmentation (Don’t Fragment set). Also, GRE provides **no encryption**, so teams often pair it with IPsec across public links.
 - **Recursive routing:** imagine running OSPF inside the tunnel and accidentally advertising the remote router’s underlay address (`203.0.113.1`) across the tunnel itself. The local router now sees a “better” route to the courier destination *through* the tunnel. Trying to mail an envelope by stuffing it back inside itself breaks forwarding, so the tunnel collapses. Once it drops, the bad route vanishes, the tunnel recovers, OSPF re-advertises the underlay IP, and the tunnel flaps endlessly. Keeping underlay addresses out of the overlay routing protocol stops that loop.
 
 ## Words to know

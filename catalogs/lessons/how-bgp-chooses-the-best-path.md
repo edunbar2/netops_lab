@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Inside a local network, OSPF compares link speed to choose the fastest path. BGP works differently. Because BGP links independent organizations with business policies, BGP **ignores raw link speed**. Once a candidate route has a reachable **NEXT_HOP**, BGP walks a strict ordered checklist of **path attributes** until one winner remains.
+Inside a local network, OSPF (Open Shortest Path First) compares link speed to choose the fastest path. BGP works differently. Because BGP links independent organizations with business policies, BGP **ignores raw link speed**. Once a candidate route has a reachable **NEXT_HOP** (the next router on the path), BGP walks a strict ordered checklist of **path attributes** until one winner remains.
 
 Think of BGP as a corporate travel coordinator comparing flights to the same city. First, the coordinator checks one basic rule: can you actually reach the departure gate (is the `NEXT_HOP` reachable)? Unreachable options are dropped immediately. Next, the coordinator walks the company’s ranked policy checklist from top to bottom, stopping at the first tie-breaker that decides a winner.
 
@@ -14,17 +14,17 @@ On Cisco routers, BGP evaluates candidate paths in this order:
 4. **Shortest `AS_PATH`:** prefers the fewest AS hops. Engineers sometimes prepend their own AS number to make a backup path look longer.
 5. **Lowest Origin type:** prefers `IGP` (`i`, from `network`) over `EGP` (`e`, historic) over `Incomplete` (`?`, from redistribution).
 6. **Lowest MED (Multi-Exit Discriminator):** a non-transitive hint (default `0`) sent to an **adjacent AS** to influence **inbound** entry selection. By default, MED is compared only among routes from the **same neighbor AS**.
-7. **eBGP over iBGP:** prefers a directly learned external path over an internal iBGP path.
+7. **eBGP over iBGP:** prefers a route learned from another company (eBGP) over one learned inside the same company (iBGP).
 
 ```networks
 title: Steering outbound and inbound traffic between AS 64496 and AS 64497
-Edge-1 (Preferred) | Sets LOCAL_PREF 200 inbound | Sends MED 50 outbound
+Edge-1 (Preferred) | Sets LOCAL_PREF 200 on received routes | Sends MED 50 outbound
 Edge-2 (Backup) | Keeps default LOCAL_PREF 100 | Sends MED 200 outbound
 Result | Outbound leaves via Edge-1 (higher LOCAL_PREF) | Inbound enters via Edge-1 (lower MED)
 caption: Higher Local Preference steers outbound exits; lower MED hints where a neighbor AS should enter.
 ```
 
-If paths still tie after step 7, BGP compares the lowest IGP cost to `NEXT_HOP`, then oldest eBGP path and lowest Router ID. Notice the pairing: **Local Preference** (higher wins) steers **outbound** traffic inside your AS, while **MED** (lower wins) hints to a neighbor AS on **inbound** traffic.
+If paths still tie after step 7, BGP compares the lowest IGP cost to `NEXT_HOP`, then oldest eBGP path and lowest Router ID (each router’s unique identifier). Notice the pairing: **Local Preference** (higher wins) steers **outbound** traffic inside your AS, while **MED** (lower wins) hints to a neighbor AS on **inbound** traffic.
 
 ## Words to know
 

@@ -4,7 +4,7 @@ Reading time: 3 minutes
 
 IPv6 uses much longer addresses, so OSPF for IPv4 (OSPFv2) needed a new version: **OSPFv3**. Picture a warehouse dispatch team switching to a brand-new aisle-numbering format. The core job stays the same; only how workers plug in, call each other, and label parcels shifts.
 
-First, notice what **does not** change. OSPFv3 keeps the same dispatch handbook you already saw for IPv4: areas and Area 0, Hello checks, neighbor states, DR and BDR elections, link costs, the LSDB, SPF calculations, and IP protocol number `89` (now riding inside IPv6).
+First, notice what **does not** change. OSPFv3 keeps the same core design as OSPF for IPv4: areas and Area 0, Hello checks, neighbor states, DR and BDR elections, link costs (speed-based route scores), the LSDB (the shared network map), SPF calculations (finding shortest paths), and IP protocol number `89` (now riding inside IPv6).
 
 Three practical differences matter right away:
 

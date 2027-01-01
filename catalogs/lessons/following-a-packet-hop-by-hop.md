@@ -8,7 +8,7 @@ Inside the envelope sit the **Layer 3 IP addresses**: sender and destination. Th
 
 Suppose `PC1` (`10.20.30.10/24`) connects to a web server at `198.51.100.10`. Because that destination is outside `10.20.30.0/24`, `PC1` addresses the frame to its **default gateway**, the local router at `10.20.30.1`.
 
-At the edge, the router looks up `198.51.100.10`. Rather than storing every network on earth, it relies on a **default route** (`0.0.0.0/0`) pointing to the ISP’s next-hop IP, such as `203.0.113.1`. Larger sites may also peer with their provider using BGP to exchange external routes dynamically. If that default route is missing, points to a nonexistent next hop, or peering fails, traffic stops right at the edge.
+At the edge, the router looks up `198.51.100.10`. Rather than storing every network on earth, it relies on a **default route** (`0.0.0.0/0`) pointing to the internet service provider’s (ISP’s) next-hop IP, such as `203.0.113.1`. Larger sites may also peer with their provider using BGP (Border Gateway Protocol, used to trade routes between providers and large networks) to exchange external routes dynamically. If that default route is missing, points to a nonexistent next hop, or peering fails, traffic stops right at the edge.
 
 Next comes addressing. `10.20.30.10` is a **private address (RFC 1918)** that public internet routers will not route back to. Just as an office mailroom swaps your cubicle number for the building’s street address, **NAT** (Network Address Translation) rewrites `10.20.30.10` to a public IP like `203.0.113.2`.
 

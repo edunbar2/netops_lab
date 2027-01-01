@@ -4,12 +4,12 @@ Reading time: 3 minutes
 
 Suppose five hundred employees watch the same live town hall video. With **unicast**, the server sends five hundred separate copies, flooding links with identical data. With **broadcast**, the server blasts every device on the subnet, disturbing non-viewers, and routers stop broadcasts at subnet borders. **Multicast** works like a live cable TV channel: the source sends one stream, and routers copy it only down branches where viewers have tuned in.
 
-IPv4 reserves `224.0.0.0/4` (`224.0.0.0` to `239.255.255.255`) for multicast groups. Each address names a channel rather than a single host. The `239.0.0.0/8` block works like private IP space for internal company streams, such as `239.10.10.10`.
+IPv4 reserves `224.0.0.0/4` (`224.0.0.0` to `239.255.255.255`) for multicast groups. The slash number fixes that many leading bits, so `/4` is a huge block and `/8` is a smaller one. Each address names a channel rather than a single host. The `239.0.0.0/8` block works like private IP space for internal company streams, such as `239.10.10.10`.
 
 Multicast needs three pieces working together:
 
 - **Viewer sign-up (IGMP):** hosts use the **Internet Group Management Protocol (IGMP)** to tell their local router which group they want. If a host joins the wrong group, the router never forwards the channel.
-- **Router signaling (PIM):** routers do not forward multicast by default. Multicast routing must be enabled globally, and **Protocol Independent Multicast (PIM)** must run on every router interface along the path. If one transit link lacks PIM, the stream stops.
+- **Router signaling (PIM):** routers do not forward multicast by default. Multicast routing must be enabled globally, and **Protocol Independent Multicast (PIM)** must run on every router interface along the path. If one transit link (a link the stream passes through) lacks PIM, the stream stops.
 - **PIM Sparse Mode and the Rendezvous Point (RP):** in **PIM Sparse Mode**, routers forward a stream only when downstream neighbors explicitly request it. The **Rendezvous Point (RP)** acts like a central broadcast desk where sources register and receiver routers send joins. Every router must agree on the same RP address, or joins miss the source.
 
 ```networks

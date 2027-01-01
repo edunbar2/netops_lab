@@ -4,14 +4,14 @@ Reading time: 3 minutes
 
 Most networks run one routing protocol inside a building, such as OSPF. When companies merge, or when an OSPF core connects to static branch routes or BGP at the edge, routers must share paths across protocol boundaries. That handoff is **route redistribution**, performed on a boundary router speaking both protocols (an **ASBR** in OSPF).
 
-Think of a boundary router as a transfer desk between two courier companies. Company A prices routes by link cost, while Company B prices them by hop count. Two rules apply before a clerk copies a route across. First, redistribution copies only active routes from the router’s own **routing table (RIB)**, never inactive static lines whose next hop is unreachable. Second, because protocol metrics are incompatible, the receiving protocol needs a starting cost called a **seed metric**.
+Think of a boundary router as a transfer desk between two courier companies. Company A prices routes by link cost, while Company B prices them by hop count. Two rules apply before a clerk copies a route across. First, redistribution copies only active routes from the router’s own **routing table (RIB)**, never inactive static lines whose next hop is unreachable. Second, because protocol metrics (the cost numbers protocols use to rank routes) are incompatible, the receiving protocol needs a starting cost called a **seed metric**.
 
 Protocols handle missing seed metrics differently:
 
 - **OSPF** defaults to a seed metric of `20` for most redistributed protocols (such as static, EIGRP, or RIP) and `1` for BGP.
 - **EIGRP and RIP** default to an **infinite** seed metric (unreachable), silently dropping redistributed routes unless you set an explicit metric or `default-metric` (aside from narrow exceptions like connected interfaces in EIGRP).
 
-Older Cisco releases have another catch: without the **`subnets`** keyword, OSPF takes only whole classful networks and skips subnetted routes like `10.10.20.0/24`. Newer releases add the keyword for you, but you will still see it in many configurations, and writing it does no harm.
+Older Cisco releases have another catch: without the **`subnets`** keyword, OSPF takes only whole classful networks (old fixed sizes such as `10.0.0.0`) and skips subnetted routes like `10.10.20.0/24`. Newer releases add the keyword for you, but you will still see it in many configurations, and writing it does no harm.
 
 ```networks
 title: Boundary router translating routes into OSPF

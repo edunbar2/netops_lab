@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Advertising every route in sight clutters routing tables and leaks private subnets. Engineers control which routes enter, leave, or get modified with **prefix lists**, **route maps**, **distribute lists**, and **route summarization**.
+Advertising every route in sight clutters routing tables and leaks private subnets. Engineers control which routes enter, leave, or get modified with **prefix lists**, **route maps**, **distribute lists**, and **route summarization** (combining adjacent subnets into one shorter route).
 
 Picture a company mailroom sorting route cards. A **prefix list** is a stencil that checks two things at once: the network prefix **and** the prefix length (subnet mask). Entries run top-down by sequence number, stopping at the first match. Anything unmatched hits a hidden **implicit deny** at the end and is dropped.
 
@@ -15,13 +15,13 @@ A **route map** is the mailroom’s full rulebook. It contains numbered `permit`
 
 ```networks
 title: Route map filtering versus an OSPF inbound distribute list
-Route Map Clause 10 | Match 10.20.0.0/16 ge 24 le 24 | Permit and set metric-type E1
+Route Map Clause 10 | Match prefix list (10.20.0.0/16 ge 24 le 24) | Permit and set metric-type E1
 Route Map End | Unmatched prefixes | Dropped by implicit deny
 OSPF Distribute List (in) | LSDB keeps all LSAs unchanged | Local RIB blocks denied routes
 caption: Route maps filter and modify routes; an OSPF distribute list filters only the local RIB.
 ```
 
-In OSPF, an inbound **distribute list** (`distribute-list ... in`) acts like a tray filter on one clerk’s desk. Because every router in an OSPF area must share an identical **Link-State Database (LSDB)**, a distribute list does **not** remove LSAs from the LSDB or stop flooding to neighbors. It only blocks matched routes from entering that router’s local **RIB**.
+In OSPF, an inbound **distribute list** (`distribute-list ... in`) acts like a tray filter on one clerk’s desk. Because every router in an OSPF area must share an identical **Link-State Database (LSDB)**, a distribute list does **not** remove LSAs (link-state advertisements, individual OSPF route records) from the LSDB or stop flooding to neighbors. It only blocks matched routes from entering that router’s local **RIB**.
 
 Finally, **route summarization** merges contiguous subnets into one shorter prefix (such as `10.10.0.0/24` through `10.10.3.0/24` into `10.10.0.0/22`). Picking the exact **summary mask** is critical: too long leaves gaps, while too short swallows neighboring subnets you never meant to advertise.
 

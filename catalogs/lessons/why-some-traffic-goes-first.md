@@ -10,19 +10,19 @@ Congestion creates three problems:
 - **Jitter:** uneven gaps between arriving packets, like cars bunching up and then leaving a pause.
 - **Packet loss:** packets dropped when the waiting lane fills up.
 
-Live voice suffers first. A file download can pause and ask for missing pieces again. Real-time voice cannot wait for yesterday’s syllable to be re-sent. It tolerates tiny amounts of delay, jitter, and loss, but much more makes speech lag, sound choppy, or cut out.
+Live voice suffers first. A file download can pause and ask for missing pieces again. Real-time voice cannot wait for a missing syllable to be re-sent. It tolerates tiny amounts of delay, jitter, and loss, but much more makes speech lag, sound choppy, or cut out.
 
 Devices handle this by sorting traffic into classes (**classification**) and stamping priority labels (**marking**) in headers so later hops do not have to re-inspect everything:
 
-- **CoS (Class of Service):** a 3-bit tag (`0` to `7`) inside the **802.1Q VLAN tag** at Layer 2. Voice is commonly `5`. It travels only on tagged links and vanishes if a router strips the tag.
-- **DSCP (Differentiated Services Code Point):** a 6-bit label (`0` to `63`) inside the **IP header** at Layer 3. It survives across routers. Voice is commonly **EF** (Expedited Forwarding, `46`).
+- **CoS (Class of Service):** a 3-bit tag (`0` to `7`) inside the **802.1Q VLAN tag** (a small label added to each Ethernet frame) at Layer 2 (switch level). Voice is commonly `5`. It travels only on tagged links and vanishes if a router strips the tag.
+- **DSCP (Differentiated Services Code Point):** a 6-bit label (`0` to `63`) inside the **IP header** at Layer 3 (IP level). It survives across routers. Voice is commonly **EF** (Expedited Forwarding, `46`).
 
 Toll staff would not let drivers stick emergency decals on their own windshields, and switches do not blindly trust user tags. The **trust boundary** is where the network starts trusting markings. A **PC** is untrusted because an app could mark downloads as urgent and starve calls, so the switch resets its tags to `0`. A managed **IP phone** may be trusted (when the switch recognizes and trusts it) because IT controls it and it marks voice accurately, while a PC behind the phone stays untrusted.
 
 ```networks
 title: Trust boundary and QoS labels from desk to WAN
 User desk | PC (untrusted, reset to 0) | IP phone (voice CoS 5, DSCP EF 46)
-Access switch | Data VLAN 10 (192.0.2.0/24) | Voice VLAN 20 (198.51.100.0/24)
+Access switch | Data VLAN 10 (192.0.2.0/24) | Voice VLAN 20 (for phones) (198.51.100.0/24)
 WAN router | Keeps DSCP across Layer 3 | Priority queue sends voice first
 caption: Markings apply from the trust boundary onward, and QoS decides order only during congestion.
 ```
@@ -32,7 +32,7 @@ During congestion, **queuing** sorts outgoing packets into separate waiting lane
 Devices also limit speed in two ways:
 
 - **Policing** enforces a hard cap immediately, dropping excess packets or re-marking them lower.
-- **Shaping** buffers excess packets and releases them smoothly to reduce bursts. That adds delay, and packets still drop if the buffer fills.
+- **Shaping** holds excess packets in a buffer (a waiting queue) and releases them steadily to smooth sudden bursts. That adds delay, and packets still drop if the buffer fills.
 
 Most importantly, **QoS does not add bandwidth**. Express lanes never widen the bridge. If urgent traffic fills the link, QoS cannot create room; it only decides what goes first and what waits or drops.
 

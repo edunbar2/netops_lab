@@ -21,7 +21,7 @@ The prefix length marks the split between the street and the house number. On a 
 title: Two local networks connected by a router
 Office LAN | 2001:db8:50::/64 | Gateway ::1 | PC1 ::10 | PRINTER ::20
 Warehouse LAN | 2001:db8:60::/64 | Gateway ::1 | PC2 ::10 | SCANNER ::20
-caption: Devices reach each other directly only inside the same prefix (::1 is shorthand for that prefix’s .1-style global gateway address).
+caption: Devices reach each other directly only inside the same prefix (`::1` in the table means the address ending in `1` within that network).
 ```
 
 To send data, a device checks the destination prefix:

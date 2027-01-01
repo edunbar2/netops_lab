@@ -16,10 +16,17 @@
       "passes_at_start": true
     },
     {
-      "title": "HQ reaches the tunnel destination through the underlay, not Tunnel0",
+      "title": "HQ sends the tunnel destination out the underlay, not Tunnel0",
       "device": "HQ",
-      "command": "show ip route 100.64.0.6",
+      "command": "show ip cef 100.64.0.6",
       "shows": "100\\.64\\.0\\.1"
+    },
+    {
+      "title": "Tunnel0 keeps its source and destination",
+      "device": "HQ",
+      "command": "show interfaces Tunnel0",
+      "shows": "destination 100\\.64\\.0\\.6",
+      "passes_at_start": true
     }
   ],
   "solution": [

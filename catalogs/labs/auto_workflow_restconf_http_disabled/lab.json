@@ -87,5 +87,8 @@
   ],
   "learner": {
     "title": "“The router refuses my API requests”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

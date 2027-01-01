@@ -92,5 +92,8 @@
   ],
   "learner": {
     "title": "“R1_ABR and R3_AREA10 won’t stay neighbors”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/408"
   }
 }

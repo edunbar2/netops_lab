@@ -94,5 +94,8 @@
   ],
   "learner": {
     "title": "“Our PCs don’t take the special path we set up”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

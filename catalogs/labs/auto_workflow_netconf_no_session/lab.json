@@ -90,5 +90,8 @@
   ],
   "learner": {
     "title": "“My script can’t connect to the router”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

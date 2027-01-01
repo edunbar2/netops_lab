@@ -1,4 +1,8 @@
 adv_route_redistribution_route_map_denies
+Recorded 2026-12-31 from commit 0cf6efd
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_[owner]_adv_route_redistribution_route_map_denies_cdcd4949
+Devices: R1_CORE is iol3, R2_EDGE is iol3, R3_DIST is iol3, R4_BRANCH is iol3, ISP is iol3, BRANCH_PC is alpine, INTERNET_HOST is alpine
 
 ======================================================================
 See the problem for yourself

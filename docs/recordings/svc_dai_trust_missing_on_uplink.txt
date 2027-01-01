@@ -1,0 +1,93 @@
+svc_dai_trust_missing_on_uplink
+Recorded 2026-12-31 from commit 78b6f2a
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_dai_trust_missing_on_uplink_9cbd0364
+Devices: DIST1 is iol3, DIST2 is iol3, ACCESS1 is iosvl2, USER_PC is alpine, DHCP_SERVER is iol3, PHONE is iol3
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- DIST1 console -----
+DIST1#ping 10.130.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.130.0.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show ip arp inspection interfaces
+
+ Interface        Trust State     Rate (pps)    Burst Interval
+ ---------------  -----------     ----------    --------------
+ Gi0/0            Untrusted               15                 1
+ Gi0/1            Trusted               None               N/A
+ Gi0/2            Untrusted               15                 1
+ Gi0/3            Untrusted               15                 1
+ Gi1/0            Untrusted               15                 1
+ Gi1/1            Untrusted               15                 1
+ Gi1/2            Untrusted               15                 1
+ Gi1/3            Untrusted               15                 1
+ Gi2/0            Untrusted               15                 1
+ Gi2/1            Untrusted               15                 1
+ Gi2/2            Untrusted               15                 1
+ Gi2/3            Untrusted               15                 1
+ Gi3/0            Untrusted               15                 1
+ Gi3/1            Untrusted               15                 1
+ Gi3/2            Untrusted               15                 1
+ Gi3/3            Untrusted               15                 1
+*Dec 31 18:25:59.788: %SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Res) on Gi0/0, vlan 20.([0000.0c07.ac14/10.130.20.1/aabb.cc00.0e00/10.130.20.100/18:25:58 UTC Thu Dec 31 2026])
+
+======================================================================
+Make the fix
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACCESS1(config)#interface Gi0/0
+ACCESS1(config-if)#ip arp inspection trust
+ACCESS1(config-if)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACCESS1 console -----
+[appeared by itself]
+*Dec 31 18:26:07.746: %SYS-5-CONFIG_I: Configured from console by console
+ACCESS1#
+[end of what appeared by itself]
+ACCESS1#show ip arp inspection interfaces
+
+ Interface        Trust State     Rate (pps)    Burst Interval
+ ---------------  -----------     ----------    --------------
+ Gi0/0            Trusted               None               N/A
+ Gi0/1            Trusted               None               N/A
+ Gi0/2            Untrusted               15                 1
+ Gi0/3            Untrusted               15                 1
+ Gi1/0            Untrusted               15                 1
+ Gi1/1            Untrusted               15                 1
+ Gi1/2            Untrusted               15                 1
+ Gi1/3            Untrusted               15                 1
+ Gi2/0            Untrusted               15                 1
+ Gi2/1            Untrusted               15                 1
+ Gi2/2            Untrusted               15                 1
+ Gi2/3            Untrusted               15                 1
+ Gi3/0            Untrusted               15                 1
+ Gi3/1            Untrusted               15                 1
+ Gi3/2            Untrusted               15                 1
+ Gi3/3            Untrusted               15                 1
+
+----- DIST1 console -----
+DIST1#ping 10.130.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.130.0.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms

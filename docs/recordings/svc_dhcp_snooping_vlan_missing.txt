@@ -1,0 +1,92 @@
+svc_dhcp_snooping_vlan_missing
+Recorded 2026-12-31 from commit 78b6f2a
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_svc_dhcp_snooping_vlan_missing_6a986d31
+Devices: DIST1 is iol3, DIST2 is iol3, ACCESS1 is iosvl2, USER_PC is alpine, DHCP_SERVER is iol3, PHONE is iol3
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show ip dhcp snooping
+Switch DHCP snooping is enabled
+Switch DHCP gleaning is disabled
+DHCP snooping is configured on following VLANs:
+20
+DHCP snooping is operational on following VLANs:
+20
+DHCP snooping is configured on the following L3 Interfaces:
+
+Insertion of option 82 is enabled
+   circuit-id default format: vlan-mod-port
+   remote-id: 0cd6.524d.0000 (MAC)
+Option 82 on untrusted port is not allowed
+Verification of hwaddr field is enabled
+Verification of giaddr field is enabled
+DHCP snooping trust/rate is configured on the following Interfaces:
+
+Interface                  Trusted    Allow option    Rate limit (pps)
+-----------------------    -------    ------------    ----------------   
+GigabitEthernet0/0         yes        yes             unlimited
+  Custom circuit-ids:
+GigabitEthernet0/1         yes        yes             unlimited
+  Custom circuit-ids:
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#show running-config | include snooping
+ip dhcp snooping vlan 20
+ip dhcp snooping
+ ip dhcp snooping trust
+ ip dhcp snooping trust
+[took 8 seconds]
+
+======================================================================
+Make the fix
+======================================================================
+
+----- ACCESS1 console -----
+ACCESS1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+ACCESS1(config)#no ip dhcp snooping vlan 20
+ACCESS1(config)#ip dhcp snooping vlan 10,20
+ACCESS1(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- ACCESS1 console -----
+[appeared by itself]
+*Dec 31 18:32:14.967: %SYS-5-CONFIG_I: Configured from console by console
+ACCESS1#
+[end of what appeared by itself]
+ACCESS1#show ip dhcp snooping
+Switch DHCP snooping is enabled
+Switch DHCP gleaning is disabled
+DHCP snooping is configured on following VLANs:
+10,20
+DHCP snooping is operational on following VLANs:
+10,20
+DHCP snooping is configured on the following L3 Interfaces:
+
+Insertion of option 82 is enabled
+   circuit-id default format: vlan-mod-port
+   remote-id: 0cd6.524d.0000 (MAC)
+Option 82 on untrusted port is not allowed
+Verification of hwaddr field is enabled
+Verification of giaddr field is enabled
+DHCP snooping trust/rate is configured on the following Interfaces:
+
+Interface                  Trusted    Allow option    Rate limit (pps)
+-----------------------    -------    ------------    ----------------   
+GigabitEthernet0/0         yes        yes             unlimited
+  Custom circuit-ids:
+GigabitEthernet0/1         yes        yes             unlimited
+  Custom circuit-ids:

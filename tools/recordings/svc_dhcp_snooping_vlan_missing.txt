@@ -1,0 +1,12 @@
+== See the problem for yourself
+ACCESS1> show ip dhcp snooping
+== Find where the fault is
+ACCESS1> show running-config | include snooping
+== Make the fix
+ACCESS1> configure terminal
+ACCESS1> no ip dhcp snooping vlan 20
+ACCESS1> ip dhcp snooping vlan 10,20
+ACCESS1> end
+wait 60
+== Prove that it's fixed
+ACCESS1> show ip dhcp snooping

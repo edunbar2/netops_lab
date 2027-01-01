@@ -46,6 +46,10 @@ SECONDS_QUIET_BEFORE_ENTER = 5
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re.IGNORECASE | re.MULTILINE)
+# A login from one device to another, or `enable`, asks for a password that the lab itself set.
+SSH_LOGIN = re.compile(r"ssh -l (?P<username>\S+) \S+")
+PASSWORD_OR_READY = re.compile(ASA_PASSWORD_LINE.pattern + "|" + CISCO_READY.pattern)
+ANSWERED = "[answered with the lab's password]"
 EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^\n)]*\))?#\s*")
 IOS_PROMPT_PREFIX = re.compile(r"^[A-Za-z0-9_.-]+(?:\([^)]*\))?[#>] ?")
 IOS_SYSLOG = re.compile(r"^\*?[A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}(?:\.\d+)?: %\w+-\d-\w+:")
@@ -172,6 +176,16 @@ def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) 
     return "\n".join(shown)
 
 
+def password_to_answer(command: str, login: Dict[str, str]) -> Optional[str]:
+    """Return the lab password this command may ask for, or None. `login` is the lab's own, never anyone's."""
+    if not login:
+        return None
+    if command.strip() == "enable":
+        return login["enable_secret"]
+    ssh = SSH_LOGIN.fullmatch(command.strip())
+    return login["password"] if ssh and ssh["username"] == login["username"] else None
+
+
 class _AsaAuthenticationError(CommandError):
     """An ASAv returned a login prompt instead of accepting a credential."""
 
@@ -186,6 +200,7 @@ class _Console:
         self.asa_enable_secrets: FrozenSet[str] = frozenset()
         self.skipped_enable = False
         self._recording_needs_login = False
+        self.login: Dict[str, str] = {}
 
     def command_label(self, command: str) -> str:
         """Return the command label a recorder may log."""
@@ -230,14 +245,15 @@ class _Console:
 
     async def cisco(
         self, command: str, ready: re.Pattern = CISCO_READY, seconds: Optional[int] = None, require_echo: bool = False,
-        *, refuse_login: bool = False, initial: str = "",
+        *, refuse_login: bool = False, initial: str = "", hold: bool = False,
     ) -> str:
         answering_password = self.awaiting_asa_password
         # Keep the trial driver's matcher unchanged; replay requires a whole prompt line.
         if ready is ASA_PASSWORD_PROMPT:
             ready = ASA_PASSWORD_LINE
         # An ASAv's Password: prompt would take the second half of write_line's CRLF as its answer.
-        write = type_line if self.system in ("nxos", "asa") else write_line
+        # `hold` sends no line feed, so that a Password: prompt does not take it as its answer.
+        write = type_line if hold or self.system in ("nxos", "asa") else write_line
         await write(self.writer, command, 0.3)
         deadline = time.monotonic() + (SECONDS_FOR_A_COMMAND if seconds is None else seconds)
         text = initial
@@ -324,6 +340,11 @@ class _Console:
             text = await run_shell_line(
                 self.reader, self.writer, device, command, self.shell_prompt, SECONDS_FOR_A_COMMAND
             )
+        elif self.system == "ios" and (secret := password_to_answer(command, self.login)) is not None:
+            text = await self.cisco(command, PASSWORD_OR_READY, require_echo=True, hold=True)
+            if ASA_PASSWORD_LINE.search(_plain(text)):
+                reply = await self.cisco(secret, hold=True)
+                text = f"{text}\n{ANSWERED}\n{reply.lstrip()}"
         else:
             text = await self.cisco(command, ready, require_echo=True)
         if self.system == "asa":
@@ -458,6 +479,7 @@ class ConsoleSession:
             )
             greeting = await log_in_to_linux_console(reader, writer, device, username, password)
         else:
+            console.login = management_login(node)
             await prepare_console(reader, writer, device, system)
             await console.cisco("terminal length 0")
             greeting = await console.cisco("terminal width 511")

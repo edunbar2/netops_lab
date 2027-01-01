@@ -222,6 +222,13 @@ row says what that lab is to explain.
 | `mcast_rpf_path_wrong` | `show ip rpf <source-ip>` and `failed, no route exists` |
 | `sec_aaa_method_list_wrong` | `aaa new-model`, `aaa authentication login <list> none` vs `local`, `aaa authorization exec <list> local`, and `login authentication` / `authorization exec` under `line vty` |
 | `sec_ios_urpf_strict_breaks_asymmetry` | strict uRPF (`ip verify unicast source reachable-via rx`), `verification drops` in `show ip interface`, and `allow-default` |
+| `svc_dhcp_snooping_vlan_missing` | reading trusted-port rows (`Trusted`, `Allow option`, `Rate limit (pps)`) in `show ip dhcp snooping`; indented interface lines in `show running-config \| include`; replacing the VLAN list with `no ip dhcp snooping vlan` and `ip dhcp snooping vlan 10,20` |
+| `svc_dhcp_snooping_untrusted_uplink` | checking the trusted-port table in `show ip dhcp snooping` against both redundant uplinks (no new commands) |
+| `svc_dai_trust_missing_on_uplink` | `show ip arp inspection interfaces` (`Trust State`, `Rate (pps)`, `Burst Interval`); reading `%SW_DAI-4-DHCP_SNOOPING_DENY` on an untrusted uplink |
+| `l3_pbr_wrong_next_hop` | `show ip policy`; `show route-map` (`Match clauses`, `Set clauses`, `Policy routing matches`); editing an existing sequence with `route-map <name> permit <seq>`, `no set ip next-hop`, and `set ip next-hop` |
+| `virt_vrf_rd_duplicate` | `show ip vrf` (`Name`, `Default RD`, `Interfaces`, `<not set>`); `ip vrf <name>` and `rd <asn:num>`; indented `ip vrf forwarding` lines in `show running-config \| section ip vrf`; `address-family ipv4 vrf <name>`, `redistribute connected`, and `exit-address-family` under `router bgp` |
+| `adv_route_bgp_redistribute_ospf_missing` | `redistribute ospf <process> match internal external 1 external 2` under `router bgp` (why the `match` keywords are needed for OSPF external routes); OSPF cost carried into BGP’s `Metric` column |
+| `adv_route_floating_static_ad_wrong` | `type extern 2` and `forward metric` in `show ip route <network>`; `O E2` and `O*E2` in `show ip route` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

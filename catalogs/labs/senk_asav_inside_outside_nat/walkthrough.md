@@ -113,12 +113,12 @@ The dynamic rule is listed under `INSIDE_NET` in `show run nat`, and appears in 
 
 ## Test with real traffic
 
-Start a continuous ping from `USER_PC` (no `-c`, so it runs until you stop it with `Ctrl+C`) and check `show xlate` and `show conn` on `ASAV1` while it runs. ICMP entries expire quickly once pings stop. `show conn` shows the active connection (state) table. Press `Ctrl+C` on `USER_PC` after checking.
+Send four pings from `USER_PC`, then check `show xlate` and `show conn` on `ASAV1` right away, because ICMP entries expire soon after the pings stop. `show conn` shows the active connection (state) table.
 
 On USER_PC:
 
 ```
-ping 198.51.100.100
+ping -c 4 198.51.100.100
 ```
 
 On ASAV1:

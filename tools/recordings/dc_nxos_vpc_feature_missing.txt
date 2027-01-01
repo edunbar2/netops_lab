@@ -1,0 +1,19 @@
+== See the problem for yourself
+NX1> show feature | include vpc
+NX1> show vpc brief
+== Find what NX1 is missing
+NX1> show running-config vpc
+== Enable vPC on NX1
+NX1> configure terminal
+NX1> feature vpc
+NX1> vpc domain 10
+NX1> peer-keepalive destination 10.200.0.2 source 10.200.0.1 vrf default
+NX1> exit
+NX1> interface port-channel10
+NX1> vpc peer-link
+NX1> end
+wait 60
+== Prove that it's fixed
+NX1> show feature | include vpc
+NX1> show vpc brief
+NX2> show vpc brief

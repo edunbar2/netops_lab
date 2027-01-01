@@ -1,0 +1,11 @@
+== See the problem for yourself
+WAN1> show ip ospf neighbor
+DIST1> ping 10.100.30.100
+== Find the design note on WAN1
+WAN1> show running-config | include DESIGN FAULT
+== Check the underlay and the overlay separately
+DIST1> show ip route 10.100.30.0
+WAN1> show ip route 10.100.30.0
+DIST1> show ip route
+== Test the service itself, not only the links
+DIST1> ping 10.100.30.100

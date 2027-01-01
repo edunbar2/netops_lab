@@ -4,7 +4,7 @@ Reading time: 3 minutes
 
 Imagine two departments, Finance and Guest, moving into one office building. Buying a second building just to separate their files wastes money, so the manager gives each group its own locked filing cabinet under one roof. A **Virtual Routing and Forwarding (VRF)** instance does the exact same thing at Layer 3 inside one router.
 
-Normally, a router keeps one **global routing table** shared by every interface. When you create VRFs (often called **VRF-Lite** without MPLS), the router builds separate, independent routing tables. Each interface belongs to only one table: either the global table or a specific VRF. Assigning an interface to a VRF moves it into that VRF’s cabinet and out of the global table. On Cisco routers, that command also removes the interface’s IP address, so you enter the address again afterwards.
+Normally, a router keeps one **global routing table** shared by every interface. When you create VRFs (often called **VRF-Lite** without MPLS (a provider backbone technology)), the router builds separate, independent routing tables. Each interface belongs to only one table: either the global table or a specific VRF. Assigning an interface to a VRF moves it into that VRF’s cabinet and out of the global table. On Cisco routers, that command also removes the interface’s IP address, so you enter the address again afterwards.
 
 Because each VRF keeps its own routing table, two VRFs can use **overlapping IP addresses** on the very same physical router without colliding. Finance can use `10.10.0.0/24` on one interface while Guest uses `10.10.0.0/24` on another. A router with a single global table would reject that overlap immediately, because it would not know where to send packets for `10.10.0.5`. With VRFs, each lookup stays inside the arriving interface’s own table.
 
@@ -28,7 +28,7 @@ Complete isolation is the default, yet real networks often need one controlled e
 
 - **VRF:** a virtual routing instance giving assigned interfaces their own isolated Layer 3 routing table.
 - **Global routing table:** the default routing table used by interfaces not assigned to a VRF.
-- **VRF-Lite:** running multiple VRFs on an enterprise router without an MPLS core.
+- **VRF-Lite:** running multiple VRFs on an enterprise router without an MPLS (provider label-switching) core.
 - **Overlapping IP space:** identical subnets used safely in different VRFs on the same router.
 - **VRF-aware command:** a routing or test command (like `ping`) aimed at a specific VRF table.
 - **Route leaking:** selectively sharing specific routes between VRFs, or with the global table, for controlled access.

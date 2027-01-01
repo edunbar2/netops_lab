@@ -4,11 +4,11 @@ Reading time: 3 minutes
 
 A **VRF (Virtual Routing and Forwarding)** splits one physical router into separate, isolated routing tables, letting different departments or customers share hardware without seeing each other’s traffic. Yet full isolation is rarely the end of the story. Two isolated teams often still need access to a common DNS server, authentication service, or management subnet sitting in a third VRF. Selectively sharing prefixes across VRF boundaries is called **route leaking**.
 
-Picture a multi-tenant office building where every company keeps its own locked filing cabinet (its VRF routing table). Even if Tenant A and Tenant B both number their internal rooms `10.10.1.0/24`, their cabinets never collide. Now suppose the building opens a common mailroom VRF that both tenants need to reach. To move select routes between cabinets without mixing up identical room numbers, the building uses **MP-BGP (Multiprotocol BGP)** with the **VPNv4** address family, guided by two very different tags: a **Route Distinguisher (RD)** and a **Route Target (RT)**.
+Picture a multi-tenant office building where every company keeps its own locked filing cabinet (its VRF routing table). Even if Tenant A and Tenant B both number their internal rooms `10.10.1.0/24`, their cabinets never collide. Now suppose the building opens a common mailroom VRF that both tenants need to reach. To move select routes between cabinets without mixing up identical room numbers, the building uses **MP-BGP (Multiprotocol BGP)** with the **VPNv4** address family (IPv4 routes tagged so overlapping addresses stay distinct), guided by two very different tags: a **Route Distinguisher (RD)** and a **Route Target (RT)**.
 
 People often confuse RDs and RTs because both look like `ASN:number` (such as `64496:10`), yet they do completely different jobs:
 
-- **Route Distinguisher (RD) creates uniqueness:** an RD is a 64-bit tag prepended to a 32-bit IPv4 prefix inside MP-BGP to form a unique 96-bit **VPNv4 prefix**. Because Tenant A’s route becomes `64496:10:10.10.1.0/24` and Tenant B’s becomes `64496:20:10.10.1.0/24`, BGP keeps both safely apart. Every VRF on a router needs its own distinct RD; trying to reuse the same RD across two VRFs causes collisions or prevents the second VRF from operating in BGP.
+- **Route Distinguisher (RD) creates uniqueness:** an RD is a 64-bit tag prepended to a 32-bit IPv4 prefix inside MP-BGP to form a unique 96-bit **VPNv4 prefix**. Because Tenant A’s route becomes `64496:10:10.10.1.0/24` and Tenant B’s becomes `64496:20:10.10.1.0/24`, BGP keeps both safely apart. Every VRF on a router needs its own distinct RD; reusing an RD would make VPNv4 prefixes collide, and IOS will not let you set an RD that another VRF already uses.
 - **Route Target (RT) controls sharing policy:** an RT is a BGP **extended community** attached to a route to decide **which VRFs receive it**. When a VRF exports routes into MP-BGP, it stamps them with its `route-target export` value. Any VRF configured with a matching `route-target import` value pulls those routes into its own routing table.
 
 ```networks
@@ -19,7 +19,7 @@ VRF TENANT-B | RD 64496:20 | Exports 64496:20, Imports 64496:30 (Common)
 caption: Both tenants reach COMMON in both directions, while TENANT-A and TENANT-B stay isolated.
 ```
 
-Remember that real communication needs a **two-way** path. If `TENANT-A` imports `COMMON`’s route target, `TENANT-A` learns how to send requests to the shared server, but replies fail unless `COMMON` also imports `TENANT-A`’s route target. When you want to leak only one specific subnet from a VRF while keeping its other subnets private, an **export map** or **import map** (using a route map and prefix list) tags or accepts only the approved prefixes.
+Remember that real communication needs a **two-way** path. If `TENANT-A` imports `COMMON`’s route target, `TENANT-A` learns how to send requests to the shared server, but replies fail unless `COMMON` also imports `TENANT-A`’s route target. When you want to leak only one specific subnet from a VRF while keeping its other subnets private, an **export map** or **import map** (a route map matching a prefix list of approved subnets) tags or accepts only those prefixes.
 
 ## Words to know
 
@@ -41,7 +41,7 @@ An RD makes overlapping IPv4 prefixes unique by forming a 96-bit VPNv4 prefix. I
 
 ### Why must each VRF on a router have its own unique Route Distinguisher?
 
-- [x] Reusing an RD across VRFs causes prefix collisions or stops the router from assigning the RD so BGP cannot handle that VRF cleanly
+- [x] Reusing an RD would make VPNv4 prefixes collide, and IOS will not let you set an RD that another VRF already uses
 - [ ] Routers allow only one VRF to use MP-BGP unless all VRFs share the same RD
 - [ ] The RD sets the OSPF area ID for every interface in the VRF
 
@@ -58,7 +58,7 @@ Each VRF stamps outgoing routes with its export Route Target, and other VRFs pul
 ### How can you leak only one specific subnet from VRF SALES into VRF HR while keeping SALES’s other subnets private?
 
 - [ ] Remove the Route Distinguisher from the private subnets
-- [x] Use an export map or import map with a prefix list so only the approved prefix receives or matches the shared Route Target
+- [x] Use an export map or import map with a prefix list so only the approved prefix is matched and leaked with the shared Route Target
 - [ ] Disable MP-BGP and rely on default OSPF flooding across VRFs
 
 An export map or import map pairs route targets with a route map and prefix list, letting you leak chosen prefixes while keeping other subnets isolated.

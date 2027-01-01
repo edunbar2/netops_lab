@@ -6,11 +6,11 @@ A well-protected museum never relies on a single locked front door. It combines 
 
 At the internet edge, perimeter devices filter what enters and leaves the organization. A **Next-Generation Firewall (NGFW)** looks deeper than simple IP addresses and port numbers, inspecting traffic by application and user identity. Paired with it, an **Intrusion Prevention System (IPS)** compares packet contents against known attack signatures and suspicious behavior so it can block threats in real time before they reach internal hosts.
 
-Inside the network, **segmentation** breaks one flat LAN into separate security **zones**, such as guest Wi-Fi, corporate users, printers, and servers. Routers, VLANs, and internal firewalls enforce rules between zones so one infected laptop cannot roam freely across the company. **Micro-segmentation** takes that idea further, applying tight access rules right down to individual servers or user groups so attackers have almost nowhere to move sideways.
+Inside the network, **segmentation** breaks one flat LAN into separate security **zones**, such as guest Wi-Fi, corporate users, printers, and servers. Routers, VLANs, and internal firewalls enforce rules between zones so one infected laptop cannot roam freely across the company. **Micro-segmentation** takes that idea further, applying tight access rules right down to individual servers or user groups so attackers have almost nowhere to move sideways (lateral movement).
 
-Before any device even earns an IP address on the access edge, wired and wireless ports check who is plugging in:
+Before any device even earns an IP address on the access edge (the ports where devices first connect), wired and wireless ports check who is plugging in:
 
-- **IEEE 802.1X** provides port-based network access control. The switch or access point (the **authenticator**) keeps the port closed to normal traffic until the connecting device (the **supplicant**) proves its identity to a central **authentication server**, usually running RADIUS.
+- **IEEE 802.1X** provides port-based network access control. The switch or access point (the **authenticator**) keeps the port closed to normal traffic until the connecting device (the **supplicant**) proves its identity to a central **authentication server**, usually running RADIUS (a central login-checking service).
 - On Wi-Fi, **WPA2-Enterprise** and **WPA3-Enterprise** pair 802.1X authentication with strong per-session encryption. **WPA3** also strengthens personal networks against offline password guessing and protects management frames from tampering.
 
 ```networks
@@ -18,7 +18,7 @@ title: Layered controls across a secure network
 Internet edge | NGFW and IPS | Inspects applications and blocks attacks
 Internal zones | Segmentation and micro-segmentation | Limits lateral movement between groups
 Access edge | 802.1X and WPA3 | Verifies wired and wireless devices before entry
-Endpoints | EDR and telemetry | Protects hosts and streams logs for visibility
+Endpoints | EDR (endpoint detection and response) and telemetry | Protects hosts and streams logs for visibility
 caption: Each layer narrows exposure so no single failure hands over the network.
 ```
 

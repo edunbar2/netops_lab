@@ -9,7 +9,7 @@ Configuring routers and switches one box at a time works in a small office. Acro
 - **Control plane:** the brain that decides which paths and policies traffic should follow.
 - **Data plane:** the local hardware that actually forwards packets, just as baristas still make every drink on site. If a controller goes unreachable briefly, devices keep forwarding with the rules they already learned, though new changes wait.
 - **Underlay:** the physical transport underneath, like public roads connecting the shops (broadband, MPLS, or routed campus switches).
-- **Overlay:** the virtual network built on top, like the chain’s delivery map carried over tunnels so sites behave consistently across any road.
+- **Overlay:** the virtual network built on top, like the chain’s delivery map carried over tunnels (packets wrapped inside other packets) so sites behave consistently across any road.
 
 **SD-WAN** applies this model between branches. Instead of leaving backup links idle, branch routers steer apps across mixed links (broadband, MPLS, or cellular) based on loss, delay, or cost. Cisco’s current **Catalyst SD-WAN** splits central jobs across three roles (older names in parentheses):
 
@@ -32,7 +32,7 @@ caption: Central tools decide and distribute the rules; edge hardware still forw
 - **VXLAN** (data plane) wraps packets in tunnels over the routed underlay so networks follow endpoints across the building.
 - **TrustSec** (policy plane) stamps each packet with a role-based **Security Group Tag** carried inside the VXLAN header, so rules follow the user or device role instead of fixed IP lists.
 
-The tools change, yet engineering basics do not. Packets still obey IP routing, subnets, gateways, DNS, and firewalls. A bad cable, wrong MTU, or miswritten policy still breaks traffic, just at bigger scale when pushed from one dashboard.
+The tools change, yet engineering basics do not. Packets still obey IP routing, subnets, gateways, DNS, and firewalls. A bad cable, wrong MTU (maximum packet size), or miswritten policy still breaks traffic, just at bigger scale when pushed from one dashboard.
 
 ## Words to know
 

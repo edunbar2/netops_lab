@@ -8,9 +8,9 @@ Think of an audit-ready network like a hospital pharmacy. Every wall clock shows
 
 The first pillar is **synchronized time** via **NTP** (Network Time Protocol). Routers, switches, firewalls, and servers stamp logs using their local clocks. If your firewall is seven minutes fast and your switch is ten minutes slow, tracing an attacker’s path across devices becomes guesswork. Syncing every device to an authoritative NTP server (RFC 5905, supporting standards like NIST SP 800-53) aligns timestamps into one accurate timeline. A single typo in the NTP server IP leaves a device drifting quietly out of sync.
 
-The second pillar is **centralized logging** with **syslog**. Local RAM log buffers act like a tiny whiteboard: full buffers overwrite old entries, reboots erase memory, and attackers who breach a device can wipe local logs. Streaming events off every device via syslog to a **central log collector** preserves an independent audit trail that survives reboots, buffer wraps, and tampering. Watch one catch: standard UDP syslog is fire-and-forget. Sending logs to the wrong collector IP drops them silently with no router error, so always confirm messages arrive on the collector.
+The second pillar is **centralized logging** with **syslog**. Local memory (RAM) log buffers act like a tiny whiteboard: full buffers overwrite old entries, reboots erase memory, and attackers who breach a device can wipe local logs. Streaming events off every device via syslog to a **central log collector** preserves an independent audit trail that survives reboots, buffer wraps, and tampering. Watch one catch: standard UDP syslog is fire-and-forget. Sending logs to the wrong collector IP drops them silently with no router error, so always confirm messages arrive on the collector.
 
-The third pillar is a **golden baseline** built on **least privilege**. Auditors verify that every device enforces the same documented hardening standard instead of hand-crafted one-off configs:
+The third pillar is a **golden baseline** built on **least privilege** (only the minimum access needed). Auditors verify that every device enforces the same documented hardening standard instead of hand-crafted one-off configs:
 
 - **Encrypted administration:** SSH enabled and plaintext Telnet disabled.
 - **Restricted management:** admin logins permitted only from dedicated management subnets.

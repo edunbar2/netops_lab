@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-An **access list** (also called an **ACL**) tells a router which packets to allow and which to drop. Think of it like a security guard standing at a building doorway with a clipboard checklist. Unlike a real guard, the router checks only packet headers (never people or full contents), and it reads that checklist the exact same way every time.
+An **access list** (also called an **ACL**) tells a router which packets to allow and which to drop. Think of it like a security guard standing at a building doorway with a clipboard checklist. Unlike a real guard, the router checks only packet headers (never people or full contents), and it reads that checklist the same way every time.
 
 Two rules control every checklist:
 
@@ -12,7 +12,7 @@ Two rules control every checklist:
 Two main types of IPv4 access list exist:
 
 - **Standard list:** Matches **only the source address** (numbers `1` to `99`, `1300` to `1999`, or a name). Like a simple badge check, it ignores destination and service, so engineers usually place it close to the destination.
-- **Extended list:** Matches **source, destination, protocol** (such as TCP, UDP, or ICMP), and **port numbers** (like web port `443`), using numbers `100` to `199`, `2000` to `2699`, or a name. Engineers usually place it close to the source to drop unwanted traffic early.
+- **Extended list:** Matches **source, destination, protocol** (the transport or control protocols carrying traffic, such as TCP, UDP, or ICMP), and **port numbers** (like web port `443`), using numbers `100` to `199`, `2000` to `2699`, or a name. Engineers usually place it close to the source to drop unwanted traffic early.
 
 A list does nothing until placed on an interface in one direction: **in** or **out**. Stand inside the router facing each doorway. Traffic entering toward you is **in** (checked before routing); traffic leaving away from you is **out** (checked after routing). One interface can hold one IPv4 list for `in` and one for `out`. The wrong direction guards the exit while traffic walks in unchecked.
 

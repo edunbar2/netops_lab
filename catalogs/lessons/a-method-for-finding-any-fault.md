@@ -8,11 +8,11 @@ First, **define the problem** clearly. A ticket saying “the network is down”
 
 Next, **gather facts** instead of guessing at fixes. Check port status, addresses, logs, and what still works. From those facts, form **one likely cause**, called a **hypothesis**, and test it. Just like changing only the bulb before rewiring the outlet, **change one thing at a time** so you know what actually helped. If a change doesn’t fix it, **undo it** before trying your next idea. Leaving failed tweaks behind hides the real fault and can add a second one.
 
-To pick where to start, use the **OSI layers**, which stack network jobs from cables at the bottom (Layer 1) up to apps at the top (Layer 7), like tracing power from the wall socket to the bulb:
+To pick where to start, use the **Open Systems Interconnection (OSI) layers**, which stack network jobs from cables at the bottom (Layer 1) up to apps at the top (Layer 7), like tracing power from the wall socket to the bulb:
 
 - **Bottom up:** start at Layer 1 (cables, power, and link lights) and climb upward. Good when a port or room looks completely dead.
 - **Top down:** start at Layer 7 (the app, browser, or service settings) and work down. Good when basic connectivity works and only one app fails.
-- **Divide and conquer:** start in the middle, usually Layer 3 (IP addressing and checks like ping). If Layer 3 works, look above it; if it fails, look below. Good for splitting a broad mystery in half quickly.
+- **Divide and conquer:** start in the middle, usually Layer 3 (IP addressing and checks like ping (a test that sends a message and waits for a reply)). If Layer 3 works, look above it; if it fails, look below. Good for splitting a broad mystery in half quickly.
 
 ```networks
 title: Three ways to walk the OSI layers

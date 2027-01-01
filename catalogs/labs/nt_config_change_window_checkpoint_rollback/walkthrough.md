@@ -106,7 +106,7 @@ show ip route 10.255.2.2
 
 ### What you should see
 
-Two neighbors are FULL and the route uses 10.0.0.5.
+Two neighbors are FULL and the route uses 10.0.0.5, with metric 12. OSPF needs a few seconds after the change. If the route still shows 10.0.0.13, run `show ip route 10.255.2.2` again.
 
 ## Rehearse the rollback
 
@@ -126,7 +126,7 @@ The router asks for confirmation before it changes anything:
 Enter Y if you are sure you want to proceed. ? [no]:
 ```
 
-Type y at that prompt. It takes about a minute, so wait for the prompt to return before you run the next command.
+Type y at that prompt. It can take up to a minute, so wait for the prompt to return before you run the next command.
 
 On DIST1:
 

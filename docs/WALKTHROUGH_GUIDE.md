@@ -172,6 +172,11 @@ row says what that lab is to explain.
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
 | `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
+| `assurance_netflow_json_wrong_field` | the `g` (global) flag in `sed -i 's/.../.../g'`; `octets` as another name for bytes and `dport` in a NetFlow JSON summary |
+| `assurance_snmp_community_mismatch_workflow` | no new commands or ideas; replaces `WRONGRO` with `LABRO` using `no snmp-server community WRONGRO RO` and `snmp-server community LABRO RO` without an ACL |
+| `assurance_syslog_correlation_wrong_device` | `python3 <script.py>`; ISO 8601 UTC timestamps (`T`, `Z`); correlating a link-down event with the routing neighbor loss right after it |
+| `assurance_syslog_severity_too_high` | `logging trap warnings` (level `4`) allowing `%LINK-3-UPDOWN` (level `3`) while still filtering out level-`5` `%OSPF-5-ADJCHG`, `%LINEPROTO-5-UPDOWN`, and `%SYS-5-CONFIG_I` |
+| `auto_eem_interface_event` | `show event manager policy registered` and its columns (`No.`, `Class`, `Type`, `Event Type`, `Trap`, `Time Registered`, `Name`, `pattern`, `maxrun`, `action`); `event manager applet`, `no event syslog pattern`, and `event syslog pattern "..."` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

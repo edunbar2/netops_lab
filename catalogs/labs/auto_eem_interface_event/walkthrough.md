@@ -49,6 +49,7 @@ On DIST1:
 configure terminal
 interface GigabitEthernet0/0
 shutdown
+<!-- wait 5 -->
 no shutdown
 end
 <!-- wait 20 -->
@@ -112,6 +113,7 @@ show event manager policy registered
 configure terminal
 interface GigabitEthernet0/0
 shutdown
+<!-- wait 5 -->
 no shutdown
 end
 <!-- wait 20 -->

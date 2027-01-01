@@ -3,7 +3,7 @@
 BR1> show logging
 == Lower the trap level to warnings
 BR1> configure terminal
-BR1> logging trap warnings
+BR1> logging trap notifications
 BR1> end
 == Prove that it's fixed
 BR1> show logging

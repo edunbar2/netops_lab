@@ -180,7 +180,7 @@ Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State
 
 Memory, version and activity counters vary by run; check the neighbor rows.
 
-Instead of `Active` or `Idle`, every neighbor now shows an `Up/Down` time of about a minute or less and a number in `State/PfxRcd`. Prefix counts vary, and one can be `0`: `8` from `198.51.100.2`, `7` from `198.51.100.6`, `2` from `198.51.100.10`, and `2` from `198.51.100.14`. (Your timers and message counts will vary.)
+Instead of `Active` or `Idle`, every neighbor now shows an `Up/Down` time of about a minute or less and a number in `State/PfxRcd`. Prefix counts vary, and one can be `0`. (Your timers and message counts will vary.)
 
 ### Why this matters
 

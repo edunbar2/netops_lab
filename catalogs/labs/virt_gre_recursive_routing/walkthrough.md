@@ -39,7 +39,7 @@ From HQ_PC’s `ping` (it took about 13 seconds to finish):
 From `show logging | include TUN`:
 
 ```text
-*Dec 31 07:38:49.361: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Jan  1 10:05:23.935: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
 ```
 
 From `show running-config | include ip route`:
@@ -98,7 +98,7 @@ end
 
 ### What you should see
 
-The prompt returns to `HQ#`. Wait about 60 seconds—in the recording, `Tunnel0` comes back up nearly a minute after the change (from `07:40:06` to `07:40:59`).
+The prompt returns to `HQ#`. Wait about 60 seconds—in the recording, `Tunnel0` comes back up nearly a minute after the change (from `10:06:33` to `10:07:33`).
 
 ### Why this matters
 
@@ -135,15 +135,15 @@ When you remove the route, HQ prints these lines from the same run:
 After that, `Tunnel0` and OSPF come back up by themselves:
 
 ```text
-*Dec 31 07:40:59.371: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to up
-*Dec 31 07:40:59.385: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Tunnel0 from LOADING to FULL, Loading Done
+*Jan  1 10:07:33.944: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel0, changed state to up
+*Jan  1 10:07:33.957: %OSPF-5-ADJCHG: Process 10, Nbr 2.2.2.2 on Tunnel0 from LOADING to FULL, Loading Done
 ```
 
 From `show logging | include TUN`:
 
 ```text
-*Dec 31 07:38:49.361: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
-*Dec 31 07:39:59.367: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Jan  1 10:05:23.935: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+*Jan  1 10:06:33.938: %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
 ```
 
 From `show ip route 100.64.0.6`:
@@ -160,22 +160,22 @@ Tunnel0 is up, line protocol is up
   Tunnel linestate evaluation up
   Tunnel source 100.64.0.2 (Ethernet0/0), destination 100.64.0.6
   Tunnel state info: 
-    State change to up   : Dec 31 2026 07:40:59
-    State change to down : Dec 31 2026 07:39:59
+    State change to up   : Jan 1 2027 10:07:33
+    State change to down : Jan 1 2027 10:06:33
     Last state info      : down - no output interface
 ```
 
 From HQ_PC’s `ping`:
 
 ```text
-64 bytes from 10.2.2.101: seq=0 ttl=62 time=3.877 ms
-64 bytes from 10.2.2.101: seq=1 ttl=62 time=3.960 ms
-64 bytes from 10.2.2.101: seq=2 ttl=62 time=3.806 ms
-64 bytes from 10.2.2.101: seq=3 ttl=62 time=3.576 ms
+64 bytes from 10.2.2.101: seq=0 ttl=62 time=3.295 ms
+64 bytes from 10.2.2.101: seq=1 ttl=62 time=3.382 ms
+64 bytes from 10.2.2.101: seq=2 ttl=62 time=3.337 ms
+64 bytes from 10.2.2.101: seq=3 ttl=62 time=3.216 ms
 
 --- 10.2.2.101 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.576/3.804/3.960 ms
+round-trip min/avg/max = 3.216/3.307/3.382 ms
 ```
 
 Round-trip times will differ from run to run.

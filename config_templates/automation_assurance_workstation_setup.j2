@@ -1,7 +1,8 @@
 # {{ hostname }} automation/assurance workstation notes
 # This host stages mock API responses, telemetry outputs, and workflow scripts.
 
-ip addr add {{ ip }} dev eth0 2>/dev/null || true
+ip link set eth0 up
+for try in 1 2 3 4 5 6 7 8 9 10; do ip addr add {{ ip }} dev eth0 2>/dev/null; ip addr show eth0 | grep -qF "inet {{ ip.split('/')[0] }}/" && break; sleep 2; done
 ip route replace default via {{ gateway }}
 {% if dns is defined %}echo "nameserver {{ dns }}" > /etc/resolv.conf
 {% endif -%}

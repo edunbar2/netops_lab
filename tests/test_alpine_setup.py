@@ -36,6 +36,15 @@ class AlpineSetupTests(unittest.TestCase):
             self.assertEqual(len((Path(folder) / "tries").read_text().split()), 3)
             self.assertIn("192.168.50.100/24", (Path(folder) / "address").read_text())
 
+    def test_every_lab_pc_brings_its_port_up_before_its_address(self):
+        environment = Environment(loader=FileSystemLoader(str(TEMPLATES)))
+        names = ["alpine_host_setup.j2", *(path.name for path in TEMPLATES.glob("*workstation_setup.j2"))]
+        self.assertEqual(len(names), 4)
+        for name in names:
+            with self.subTest(name):
+                script = environment.get_template(name).render(ip="192.168.60.100/24", gateway="192.168.60.1")
+                self.assertLess(script.index("ip link set eth0 up"), script.index("ip addr add"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,133 @@
+skill_encor_security_edge
+Recorded 2026-12-31 from commit c17604b
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_skill_encor_security_edge_9545209b
+Devices: EDGE_R is iol3, ASAV1 is asav, ISP_R is iol3, USER_PC is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, PARTNER_APP is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- OUTSIDE_CLIENT console -----
+/ # nc -zvv -w 3 203.0.113.100 443
+nc: 203.0.113.100 (203.0.113.100:443): Operation timed out
+sent 0, rcvd 0
+
+======================================================================
+Build the EDGE_R side
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE_R(config)#ip route 0.0.0.0 0.0.0.0 10.150.254.2
+EDGE_R(config)#ip access-list extended USER_EGRESS
+EDGE_R(config-ext-nacl)#permit tcp 10.150.10.0 0.0.0.255 any eq 443
+EDGE_R(config-ext-nacl)#permit tcp 10.150.10.0 0.0.0.255 any eq 80
+EDGE_R(config-ext-nacl)#permit icmp 10.150.10.0 0.0.0.255 any
+EDGE_R(config-ext-nacl)#deny ip any any log
+EDGE_R(config-ext-nacl)#exit
+EDGE_R(config)#ip access-list standard MGMT_ONLY
+EDGE_R(config-std-nacl)#permit 10.150.99.0 0.0.0.255
+EDGE_R(config-std-nacl)#exit
+EDGE_R(config)#line vty 0 4
+EDGE_R(config-line)#access-class MGMT_ONLY in
+EDGE_R(config-line)#login local
+EDGE_R(config-line)#transport input ssh
+EDGE_R(config-line)#end
+EDGE_R#show running-config | section line vty
+line vty 0 4
+ access-class MGMT_ONLY in
+ login local
+ transport input ssh
+[appeared by itself]
+*Jan  1 01:12:46.147: %SYS-5-CONFIG_I: Configured from console by console
+EDGE_R#
+[end of what appeared by itself]
+EDGE_R#show access-lists
+Standard IP access list MGMT_ONLY
+    10 permit 10.150.99.0, wildcard bits 0.0.0.255
+Extended IP access list USER_EGRESS
+    10 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    30 permit icmp 10.150.10.0 0.0.0.255 any
+    40 deny ip any any log
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- ASAV1 console -----
+ASAV1#show running-config | include hostname|nat
+hostname ASAV1
+prompt hostname context 
+  destination address http https://tools.cisco.com/its/service/oddce/services/DDCEService
+  destination transport-method http
+  destination address http https://tools.cisco.com/its/service/oddce/services/DDCEService
+  destination address email callhome@cisco.com
+  destination transport-method http
+
+======================================================================
+Build the firewall side
+======================================================================
+
+----- ASAV1 console -----
+ASAV1#configure terminal
+ASAV1(config)#same-security-traffic permit inter-interface
+ASAV1(config)#class-map inspection_default
+ASAV1(config-cmap)#match default-inspection-traffic
+ASAV1(config-cmap)#exit
+ASAV1(config)#policy-map global_policy
+ASAV1(config-pmap)#class inspection_default
+ASAV1(config-pmap-c)#inspect icmp
+ASAV1(config-pmap-c)#exit
+ASAV1(config-pmap)#exit
+ASAV1(config)#service-policy global_policy global
+WARNING: Policy map global_policy is already configured as a service policy
+ASAV1(config)#ssh 10.150.99.0 255.255.255.0 inside
+ASAV1(config)#object network INSIDE_NET
+ASAV1(config-network-object)#subnet 10.150.0.0 255.255.0.0
+ASAV1(config-network-object)#nat (inside,outside) dynamic interface
+ASAV1(config-network-object)#exit
+ASAV1(config)#object network DMZ_WEB
+ASAV1(config-network-object)#host 10.150.30.100
+ASAV1(config-network-object)#nat (dmz,outside) static 203.0.113.100
+ASAV1(config-network-object)#exit
+ASAV1(config)#access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443
+ASAV1(config)#access-group OUTSIDE_IN in interface outside
+ASAV1(config)#end
+ASAV1#show access-list OUTSIDE_IN
+access-list OUTSIDE_IN; 1 elements; name hash: 0xe01d8199
+access-list OUTSIDE_IN line 1 extended permit tcp any host 10.150.30.100 eq https (hitcnt=0) 0xf4b9b320 
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 198.51.100.100
+PING 198.51.100.100 (198.51.100.100): 56 data bytes
+64 bytes from 198.51.100.100: seq=0 ttl=62 time=13.415 ms
+64 bytes from 198.51.100.100: seq=1 ttl=62 time=11.309 ms
+64 bytes from 198.51.100.100: seq=2 ttl=62 time=12.090 ms
+64 bytes from 198.51.100.100: seq=3 ttl=62 time=11.238 ms
+
+--- 198.51.100.100 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 11.238/12.013/13.415 ms
+
+----- MGMT_PC console -----
+/ # nc -zvv -w 3 10.150.99.1 22; echo exit=$?
+10.150.99.1 (10.150.99.1:22) open
+sent 0, rcvd 0
+exit=0
+
+----- OUTSIDE_CLIENT console -----
+/ # nc -zvv -w 3 203.0.113.100 443
+nc: 203.0.113.100 (203.0.113.100:443): Connection refused
+sent 0, rcvd 0
+/ # nc -zvv -w 3 203.0.113.100 22
+nc: 203.0.113.100 (203.0.113.100:22): Operation timed out
+sent 0, rcvd 0

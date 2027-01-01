@@ -88,11 +88,11 @@ Routing entry for 0.0.0.0/0, supernet
       Route metric is 0, traffic share count is 1
 ```
 
-Look at those four drops (`4 verification drops`)—matching the four pings you just sent from `USER_PC`. `EDGE_R`’s only route back to `198.51.100.100` is the static default route (`0.0.0.0/0`) via `10.150.254.2` (`ASAV1`), and strict uRPF on `Ethernet0/0` does not allow the default route to satisfy the check. Your drop count will differ if you sent more or fewer packets.
+Look at the verification drops the counter shows (`verification drops`); they include the four pings you just sent from `USER_PC`. `EDGE_R`’s only route back to `198.51.100.100` is the static default route (`0.0.0.0/0`) via `10.150.254.2` (`ASAV1`), and strict uRPF on `Ethernet0/0` does not allow the default route to satisfy the check. Your drop count will differ if you sent more or fewer packets.
 
 ### Why this matters
 
-The drop counter matches the missing replies one for one, proving that strict uRPF—not routing or the firewall—is dropping the return packets.
+The drop counter rises with the missing replies, proving that strict uRPF—not routing or the firewall—is dropping the return packets.
 
 ## Allow the default route in the source check
 

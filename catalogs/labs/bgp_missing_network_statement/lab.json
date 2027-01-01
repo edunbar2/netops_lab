@@ -93,5 +93,8 @@
   ],
   "learner": {
     "title": "“I can’t reach the PCs at the Branch 1 office”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

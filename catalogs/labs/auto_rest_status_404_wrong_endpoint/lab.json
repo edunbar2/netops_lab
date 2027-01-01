@@ -89,5 +89,8 @@
   ],
   "learner": {
     "title": "Why did the server find nothing for that request?"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

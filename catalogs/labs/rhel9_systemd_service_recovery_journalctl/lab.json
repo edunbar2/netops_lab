@@ -114,6 +114,7 @@
     "title": "Fix a failing systemd service with a drop-in"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/21"
   }
 }

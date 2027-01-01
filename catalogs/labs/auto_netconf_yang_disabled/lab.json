@@ -93,5 +93,8 @@
   ],
   "learner": {
     "title": "“Logging in to AUTO_R1 works, but my tool can’t connect”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

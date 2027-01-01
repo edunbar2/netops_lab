@@ -82,5 +82,8 @@
   ],
   "learner": {
     "title": "“The event script prints nothing despite real alerts”"
+  },
+  "reviews": {
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/413"
   }
 }

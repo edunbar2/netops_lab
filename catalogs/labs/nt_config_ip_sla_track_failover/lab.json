@@ -109,6 +109,7 @@
     "title": "Fail over to a backup path with IP SLA"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/21"
   }
 }

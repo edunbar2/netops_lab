@@ -1,0 +1,244 @@
+senk_aaa_tacacs_local_fallback
+Recorded 2027-01-01 from commit aec8e1e
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_[owner]_senk_aaa_tacacs_local_fallback_d77ace38
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+Test the current login
+======================================================================
+
+----- CORE1 console -----
+CORE1#ssh -l admin 10.80.255.1
+Password: 
+[answered with the lab's password]
+
+
+
+EDGE1#show running-config | include username
+username admin privilege 15 secret 9 $9$neV6cethpRbf3E$TKbpUeS.N0xJ45kJENu7GMiLgHPQfZWNWD0CSA76y56
+EDGE1#exit
+
+[Connection to 10.80.255.1 closed by foreign host]
+
+======================================================================
+Enable AAA
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show running-config | section aaa
+no aaa new-model
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#aaa new-model
+EDGE1(config)#end
+
+======================================================================
+Define the TACACS+ server
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show tacacs
+*Jan  1 07:43:56.534: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1#ping 10.80.10.100 source Loopback0
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.80.10.100, timeout is 2 seconds:
+Packet sent with a source address of 10.80.255.1 
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/3 ms
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#tacacs server LAB-TAC
+EDGE1(config-server-tacacs)#address ipv4 10.80.10.100
+*Jan  1 07:44:00.210: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+EDGE1(config-server-tacacs)#key LAB-ONLY-KEY
+EDGE1(config-server-tacacs)#timeout 3
+*Jan  1 07:44:02.253: %AAAA-4-CLI_DEPRECATED: WARNING: Command has been added to the configuration using a type 0 password. However, recommended to migrate to strong type-6 encryption
+*Jan  1 07:44:02.253: %AAAA-4-CLI_DEPRECATED: WARNING: Command has been added to the configuration using a type 0 password. However, recommended to migrate to strong type-6 encryption
+EDGE1(config-server-tacacs)#exit
+EDGE1(config)#aaa group server tacacs+ LAB-TACACS
+EDGE1(config-sg-tacacs+)#server name LAB-TAC
+*Jan  1 07:44:05.195: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+EDGE1(config-sg-tacacs+)#ip tacacs source-interface Loopback0
+EDGE1(config-sg-tacacs+)#end
+*Jan  1 07:44:07.258: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+
+======================================================================
+Create the method lists
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+*Jan  1 07:44:08.177: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1(config)#aaa authentication login VTY_AUTH group LAB-TACACS local
+EDGE1(config)#aaa authorization exec VTY_AUTH group LAB-TACACS local
+*Jan  1 07:44:10.259: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+*Jan  1 07:44:11.216: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+EDGE1(config)#end
+EDGE1#show running-config | section aaa
+
+*Jan  1 07:44:12.252: %SYS-5-CONFIG_I: Configured from console by consoleaaa new-model
+aaa group server tacacs+ LAB-TACACS
+ server name LAB-TAC
+ ip tacacs source-interface Loopback0
+aaa authentication login VTY_AUTH group LAB-TACACS local
+aaa authorization exec VTY_AUTH group LAB-TACACS local 
+aaa session-id common
+
+======================================================================
+Apply the lists to the VTY lines
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#line vty 0 4
+EDGE1(config-line)#login authentication VTY_AUTH
+EDGE1(config-line)#authorization exec VTY_AUTH
+EDGE1(config-line)#end
+EDGE1#show running-config | section line vty
+line vty 0 4
+ access-class MGMT_ONLY in
+ authorization exec VTY_AUTH
+ login authentication VTY_AUTH
+ transport input ssh
+*Jan  1 07:44:18.038: %SYS-5-CONFIG_I: Configured from console by console
+
+======================================================================
+Turn on the TACACS+ debugs on EDGE1, with the buffered log
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#logging buffered 64000 debugging
+EDGE1(config)#end
+*Jan  1 07:44:21.195: %SYS-5-LOG_CONFIG_CHANGE: Buffer logging: level debugging, xml disabled, filtering disabled, size (64000)
+*Jan  1 07:44:22.122: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1#debug tacacs
+TACACS access control debugging is on
+EDGE1#debug aaa authentication
+AAA Authentication debugging is on
+
+======================================================================
+Log in from CORE1 while TACACS+ is unreachable
+======================================================================
+
+----- CORE1 console -----
+CORE1#ssh -l admin 10.80.255.1
+Password: 
+[answered with the lab's password]
+
+
+
+======================================================================
+While that session is open, check the session and the TACACS+ attempt on EDGE1
+======================================================================
+
+----- CORE1 console -----
+EDGE1#show users
+    Line       User       Host(s)              Idle       Location
+   0 con 0                idle                 00:00:03   
+*  2 vty 0     admin      idle                 00:00:00 10.80.1.2
+
+  Interface    User               Mode         Idle     Peer Address
+EDGE1#show logging | include TPLUS|TACACS|AAA
+*Jan  1 07:44:25.201: AAA/BIND(0000000E): Bind i/f  
+*Jan  1 07:44:25.201: AAA/AUTHEN/LOGIN (0000000E): Pick method list 'VTY_AUTH' 
+*Jan  1 07:44:25.201: TPLUS: Queuing AAA Authentication request 14 for processing
+*Jan  1 07:44:25.201: TPLUS(0000000E) login timer started 1020 sec timeout
+*Jan  1 07:44:25.201: TPLUS: processing authentication start request id 14
+*Jan  1 07:44:25.201: TPLUS: Authentication start packet created for 14(admin)
+*Jan  1 07:44:25.201: TPLUS: Using server 10.80.10.100
+*Jan  1 07:44:25.201: TPLUS: Source IP selected is: 10.80.255.1
+*Jan  1 07:44:25.202: TPLUS(0000000E)/0/NB_WAIT/7F05AFBC50A8: Started 3 sec timeout
+*Jan  1 07:44:25.204: TPLUS(0000000E)/0/NB_WAIT: socket event 2
+*Jan  1 07:44:25.204: TPLUS(0000000E)/0/NB_WAIT: write to 10.80.10.100 failed with errno 257((ENOTCONN))
+*Jan  1 07:44:25.204: TPLUS: Authentication start packet created for 14(admin)
+*Jan  1 07:44:25.204: TPLUS(0000000E)/0/7F05AFBC50A8: Processing the reply packet
+*Jan  1 07:44:26.010: TPLUS: Queuing AAA Authorization request 14 for processing
+*Jan  1 07:44:26.010: TPLUS(0000000E) login timer started 1020 sec timeout
+*Jan  1 07:44:26.010: TPLUS: processing authorization request id 14
+*Jan  1 07:44:26.010: TPLUS: Protocol set to None .....Skipping
+*Jan  1 07:44:26.010: TPLUS: Sending AV service=shell
+*Jan  1 07:44:26.010: TPLUS: Sending AV cmd*
+*Jan  1 07:44:26.010: TPLUS: Authorization request created for 14(admin)
+*Jan  1 07:44:26.010: TPLUS: Using server 10.80.10.100
+*Jan  1 07:44:26.010: TPLUS: Source IP selected is: 10.80.255.1
+*Jan  1 07:44:26.010: TPLUS(0000000E)/0/NB_WAIT/7F05B1471460: Started 3 sec timeout
+ --More--         EDGE1#
+[took 10 seconds]
+EDGE1#show tacacs
+
+Tacacs+ Server -  public  :
+               Server name: LAB-TAC
+            Server address: 10.80.10.100
+               Server port: 49
+              Socket opens:          2
+             Socket closes:          2
+             Socket aborts:          0
+             Socket errors:          0
+           Socket Timeouts:          0
+   Failed Connect Attempts:          0
+        Total Packets Sent:          0
+        Total Packets Recv:          0
+             Server Status: Alive
+Continous Authc fail count:          0
+Continous Authz fail count:          0
+EDGE1#exit
+
+[Connection to 10.80.255.1 closed by foreign host]
+
+======================================================================
+Turn the debugs off on EDGE1
+======================================================================
+
+----- EDGE1 console -----
+[appeared by itself]
+*Jan  1 07:44:25.197: %SSH-5-SSH2_SESSION: SSH2 Session request from 10.80.1.2 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
+*Jan  1 07:44:25.201: AAA/BIND(0000000E): Bind i/f  
+*Jan  1 07:44:25.201: AAA/AUTHEN/LOGIN (0000000E): Pick method list 'VTY_AUTH' 
+*Jan  1 07:44:25.201: TPLUS: Queuing AAA Authentication request 14 for processing
+*Jan  1 07:44:25.201: TPLUS(0000000E) login timer started 1020 sec timeout
+*Jan  1 07:44:25.201: TPLUS: processing authentication start request id 14
+*Jan  1 07:44:25.201: TPLUS: Authentication start packet created for 14(admin)
+*Jan  1 07:44:25.201: TPLUS: Using server 10.80.10.100
+*Jan  1 07:44:25.201: TPLUS: Source IP selected is: 10.80.255.1
+*Jan  1 07:44:25.202: TPLUS(0000000E)/0/NB_WAIT/7F05AFBC50A8: Started 3 sec timeout
+EDGE1#
+*Jan  1 07:44:25.204: TPLUS(0000000E)/0/NB_WAIT: socket event 2
+*Jan  1 07:44:25.204:  %TAC+: Shared secret is LAB-ONLY-KEY
+*Jan  1 07:44:25.204: TPLUS(0000000E)/0/NB_WAIT: write to 10.80.10.100 failed with errno 257((ENOTCONN))
+*Jan  1 07:44:25.204: TPLUS: Authentication start packet created for 14(admin)
+*Jan  1 07:44:25.204: TPLUS(0000000E)/0/7F05AFBC50A8: Processing the reply packet
+*Jan  1 07:44:26.004: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.80.1.2] [localport: 22] at 07:44:26 UTC Fri Jan 1 2027
+*Jan  1 07:44:26.004: %SSH-5-SSH2_USERAUTH: User 'admin' authentication for SSH2 Session from 10.80.1.2 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
+*Jan  1 07:44:26.010: TPLUS: Queuing AAA Authorization request 14 for processing
+*Jan  1 07:44:26.010: TPLUS(0000000E) login timer started 1020 sec timeout
+*Jan  1 07:44:26.010: TPLUS: processing authorization request id 14
+*Jan  1 07:44:26.010: TPLUS: Protocol set to None .....Skipping
+*Jan  1 07:44:26.010: TPLUS: Sending AV service=shell
+*Jan  1 07:44:26.010: TPLUS: Sending AV cmd*
+*Jan  1 07:44:26.010: TPLUS: Authorization request created for 14(admin)
+*Jan  1 07:44:26.010: TPLUS: Using server 10.80.10.100
+*Jan  1 07:44:26.010: TPLUS: Source IP selected is: 10.80.255.1
+*Jan  1 07:44:26.010: TPLUS(0000000E)/0/NB_WAIT/7F05B1471460: Started 3 sec timeout
+EDGE1#
+*Jan  1 07:44:26.013: TPLUS(0000000E)/0/NB_WAIT: socket event 2
+*Jan  1 07:44:26.013:  %TAC+: Shared secret is LAB-ONLY-KEY
+*Jan  1 07:44:26.013: TPLUS(0000000E)/0/NB_WAIT: write to 10.80.10.100 failed with errno 257((ENOTCONN))
+*Jan  1 07:44:26.013: TPLUS: Protocol set to None .....Skipping
+*Jan  1 07:44:26.013: TPLUS: Sending AV service=shell
+*Jan  1 07:44:26.013: TPLUS: Sending AV cmd*
+*Jan  1 07:44:26.013: TPLUS: Authorization request created for 14(admin)
+*Jan  1 07:44:26.013: TPLUS(0000000E)/0/7F05B1471460: Processing the reply packet
+EDGE1#
+*Jan  1 07:44:39.230: %SYS-6-LOGOUT: User admin has exited tty session 2(10.80.1.2)
+*Jan  1 07:44:39.230: %SSH-5-SSH2_CLOSE: SSH2 Session from 10.80.1.2 (tty = 0) for user 'admin' using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' closed
+EDGE1#
+[end of what appeared by itself]
+EDGE1#undebug all
+All possible debugging has been turned off
+*Jan  1 07:44:39.230:  Socket I/O cleanup message sent to TACACS
+TPLUS Proc:SOCKET IO CLEANUP EVENT

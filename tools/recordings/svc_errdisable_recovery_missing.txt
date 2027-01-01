@@ -1,0 +1,17 @@
+== See what ACCESS1 does about a port that breaks its rule
+ACCESS1> show interfaces status err-disabled
+ACCESS1> show errdisable recovery
+# No port is off at the moment, and the interval is 300 seconds, but every reason shows Disabled.
+== Look at the rules that turn a port off
+ACCESS1> show running-config interface Gi0/2
+ACCESS1> show running-config | include errdisable
+# Port security and BPDU Guard both turn a port off. Neither reason has its recovery timer turned on.
+== Turn the timer on for both reasons
+ACCESS1> configure terminal
+ACCESS1> errdisable recovery cause psecure-violation
+ACCESS1> errdisable recovery cause bpduguard
+ACCESS1> end
+== Prove that it's fixed
+ACCESS1> show errdisable recovery
+ACCESS1> show running-config | include errdisable
+USER_PC> ping -c 4 10.130.10.1

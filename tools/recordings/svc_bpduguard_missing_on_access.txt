@@ -1,0 +1,18 @@
+== Look at the ports to USER_PC and PHONE
+ACCESS1> show running-config interface Gi0/2
+ACCESS1> show running-config interface Gi1/0
+ACCESS1> show spanning-tree interface Gi0/2 detail
+ACCESS1> show spanning-tree interface Gi1/0 detail
+# Both ports skip the spanning tree waiting time, but only the phone port turns off when a switch speaks spanning tree.
+== See that the network works right now
+USER_PC> ping -c 4 10.130.10.1
+PHONE> ping 10.130.20.1
+== Turn BPDU Guard on for the port to USER_PC
+ACCESS1> configure terminal
+ACCESS1> interface Gi0/2
+ACCESS1> spanning-tree bpduguard enable
+ACCESS1> end
+== Prove that the port is protected
+ACCESS1> show running-config interface Gi0/2
+ACCESS1> show spanning-tree interface Gi0/2 detail
+USER_PC> ping -c 4 10.130.10.1

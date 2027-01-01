@@ -17,5 +17,13 @@
     "Syslog",
     "Syslog Severity Too Restrictive for Workflow (IOSv Legacy)",
     "assurance_syslog_severity_too_high_iosv"
+  ],
+  "solution_data_patches": [
+    {
+      "device": "BR1",
+      "action": "set",
+      "path": "vars.extra_config.0",
+      "value": "logging host 10.160.99.50\nlogging source-interface Gi0/0\nlogging trap notifications"
+    }
   ]
 }

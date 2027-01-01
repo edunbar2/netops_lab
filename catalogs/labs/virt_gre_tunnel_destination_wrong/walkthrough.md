@@ -171,10 +171,10 @@ show ip ospf neighbor
 `HQ_PC` shows:
 
 ```text
-64 bytes from 10.2.2.101: seq=0 ttl=62 time=3.749 ms
-64 bytes from 10.2.2.101: seq=1 ttl=62 time=3.682 ms
-64 bytes from 10.2.2.101: seq=2 ttl=62 time=4.115 ms
-64 bytes from 10.2.2.101: seq=3 ttl=62 time=3.791 ms
+64 bytes from 10.2.2.101: seq=0 ttl=62 time=<ms>
+64 bytes from 10.2.2.101: seq=1 ttl=62 time=<ms>
+64 bytes from 10.2.2.101: seq=2 ttl=62 time=<ms>
+64 bytes from 10.2.2.101: seq=3 ttl=62 time=<ms>
 
 --- 10.2.2.101 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
@@ -191,7 +191,7 @@ And `show ip ospf neighbor` now shows:
 
 ```text
 Neighbor ID     Pri   State           Dead Time   Address         Interface
-2.2.2.2           0   FULL/  -        00:00:39    172.16.0.2      Tunnel0
+2.2.2.2           0   FULL/  -        <timer>    172.16.0.2      Tunnel0
 ```
 
 `FULL/  -` is normal on a point-to-point tunnel link, because OSPF does not elect a DR or BDR there.

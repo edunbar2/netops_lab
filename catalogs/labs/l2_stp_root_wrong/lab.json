@@ -33,7 +33,7 @@
   ],
   "hints": [
     "Spanning tree picks one switch as the center of VLAN 10, the root. Find out which switch won and whether that is a good place for it.",
-    "Run “show spanning-tree vlan 10” on the four switches. The root says “This bridge is the root”. Compare the priority in the “Bridge ID” part of each switch.",
+    "Run “show spanning-tree vlan 10” on ACC1 and DIST1. The root says “This bridge is the root”. Compare the priority in the “Bridge ID” part of each switch.",
     "The switch with the lowest priority becomes the root, and traffic then flows toward it. The root belongs in the distribution layer, so ask why this access switch has such a low number."
   ],
   "expected_results": [

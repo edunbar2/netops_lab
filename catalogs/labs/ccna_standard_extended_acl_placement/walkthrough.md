@@ -125,7 +125,7 @@ ping -c 4 10.255.1.1
 
 ### What you should see
 
-Only the port 23 test fails.
+Only the port 23 test fails. It prints `nc: 10.255.2.2 (10.255.2.2:23): Host is unreachable`, while port 22 prints `open`.
 
 ## Test management access and check counters
 
@@ -152,4 +152,4 @@ show logging
 
 ### What you should see
 
-PC1 connects, PC2 is refused, and the matching lines count the attempts.
+PC1 prints `10.10.10.2 (10.10.10.2:23) open`. PC2 prints nothing, because no connection is made, so that silence is the result. On DIST1, the `MGMT_ONLY` list shows `20 deny any log (1 match)`, and the matching lines count the attempts.

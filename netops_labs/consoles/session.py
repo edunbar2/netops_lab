@@ -44,8 +44,16 @@ SECONDS_FOR_A_COMMAND = 180
 # How long a console says nothing behind a log message before it is asked for its prompt again.
 SECONDS_QUIET_BEFORE_ENTER = 5
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
+# A question a Cisco console waits on, such as "[confirm]" or "? [no]:".
+OPEN_QUESTION = re.compile(r"(?:\[confirm\]|\][?:]) ?$")
+# NX-OS marks its console messages this way, also those without a %FACILITY-N-NAME code.
+NXOS_SYSLOG_ANYWHERE = re.compile(r"%\$ VDC-\d+ %\$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re.IGNORECASE | re.MULTILINE)
+# A login from one device to another, or `enable`, asks for a password that the lab itself set.
+SSH_LOGIN = re.compile(r"ssh -l (?P<username>\S+) \S+")
+PASSWORD_OR_READY = re.compile(ASA_PASSWORD_LINE.pattern + "|" + CISCO_READY.pattern)
+ANSWERED = "[answered with the lab's password]"
 EMPTY_PROMPT = re.compile(r"[A-Za-z0-9_.-]+(?:\([^\n)]*\))?#\s*")
 IOS_PROMPT_PREFIX = re.compile(r"^[A-Za-z0-9_.-]+(?:\([^)]*\))?[#>] ?")
 IOS_SYSLOG = re.compile(r"^\*?[A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}(?:\.\d+)?: %\w+-\d-\w+:")
@@ -155,6 +163,12 @@ def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> s
     return "\n".join(before + [line for line in lines[index + 1:] if line.strip()] + [lines[index]])
 
 
+def _ends_in_log_message(plain: str, system: str) -> bool:
+    """Whether the last thing shown is a log message, which can hide the prompt."""
+    last = plain.rstrip().rsplit("\n", 1)[-1]
+    return bool(LOG_MESSAGE.search(last) or (system == "nxos" and NXOS_SYSLOG_ANYWHERE.search(last)))
+
+
 def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) -> str:
     """Describe a command that never finished, with the console's bytes escaped so nothing is hidden."""
     before, after = (text, "") if enter_at is None else (text[:enter_at], text[enter_at:])
@@ -172,6 +186,16 @@ def _console_diagnostics(text: str, enter_at: Optional[int], prompt_seen: bool) 
     return "\n".join(shown)
 
 
+def password_to_answer(command: str, login: Dict[str, str]) -> Optional[str]:
+    """Return the lab password this command may ask for, or None. `login` is the lab's own, never anyone's."""
+    if not login:
+        return None
+    if command.strip() == "enable":
+        return login["enable_secret"]
+    ssh = SSH_LOGIN.fullmatch(command.strip())
+    return login["password"] if ssh and ssh["username"] == login["username"] else None
+
+
 class _AsaAuthenticationError(CommandError):
     """An ASAv returned a login prompt instead of accepting a credential."""
 
@@ -186,6 +210,7 @@ class _Console:
         self.asa_enable_secrets: FrozenSet[str] = frozenset()
         self.skipped_enable = False
         self._recording_needs_login = False
+        self.login: Dict[str, str] = {}
 
     def command_label(self, command: str) -> str:
         """Return the command label a recorder may log."""
@@ -230,14 +255,15 @@ class _Console:
 
     async def cisco(
         self, command: str, ready: re.Pattern = CISCO_READY, seconds: Optional[int] = None, require_echo: bool = False,
-        *, refuse_login: bool = False, initial: str = "",
+        *, refuse_login: bool = False, initial: str = "", hold: bool = False,
     ) -> str:
         answering_password = self.awaiting_asa_password
         # Keep the trial driver's matcher unchanged; replay requires a whole prompt line.
         if ready is ASA_PASSWORD_PROMPT:
             ready = ASA_PASSWORD_LINE
         # An ASAv's Password: prompt would take the second half of write_line's CRLF as its answer.
-        write = type_line if self.system in ("nxos", "asa") else write_line
+        # `hold` sends no line feed, so that a Password: prompt does not take it as its answer.
+        write = type_line if hold or self.system in ("nxos", "asa") else write_line
         await write(self.writer, command, 0.3)
         deadline = time.monotonic() + (SECONDS_FOR_A_COMMAND if seconds is None else seconds)
         text = initial
@@ -286,13 +312,14 @@ class _Console:
                 break
             # A log message printed after the prompt hides it. One Enter brings a new prompt.
             if (
-                self.system == "ios"
+                self.system in ("ios", "nxos")
                 and not answering_password
                 and time.monotonic() - heard >= SECONDS_QUIET_BEFORE_ENTER
-                and LOG_MESSAGE.search(plain.rstrip().rsplit("\n", 1)[-1])
+                and _ends_in_log_message(plain, self.system)
             ):
                 enter_at = len(text)
-                await write_line(self.writer, "", 0.0)
+                # NX-OS takes a line feed as a second Enter.
+                await (type_line if self.system == "nxos" else write_line)(self.writer, "", 0.0)
                 heard = time.monotonic()
             await asyncio.sleep(0.1)
         error = TelnetPushError("the console did not return a prompt", "" if answering_password else text)
@@ -301,8 +328,11 @@ class _Console:
             error.diagnostics = _console_diagnostics(text, enter_at, prompt_seen)
         raise error
 
-    async def enter(self, device: str, command: str) -> str:
+    async def enter(self, device: str, command: str, hold: bool = False) -> str:
+        """Type a walkthrough line. `hold` sends no line feed, so a question it raises stays open."""
         command = validate_command(device, command)
+        # The answer to an open question goes without one too, or the feed is typed after it.
+        hold = hold or bool(OPEN_QUESTION.search(self.prompt or ""))
         ready = CISCO_READY
         if self.system == "asa":
             follows_skipped_enable = self.skipped_enable
@@ -324,8 +354,13 @@ class _Console:
             text = await run_shell_line(
                 self.reader, self.writer, device, command, self.shell_prompt, SECONDS_FOR_A_COMMAND
             )
+        elif self.system == "ios" and (secret := password_to_answer(command, self.login)) is not None:
+            text = await self.cisco(command, PASSWORD_OR_READY, require_echo=True, hold=True)
+            if ASA_PASSWORD_LINE.search(_plain(text)):
+                reply = await self.cisco(secret, hold=True)
+                text = f"{text}\n{ANSWERED}\n{reply.lstrip()}"
         else:
-            text = await self.cisco(command, ready, require_echo=True)
+            text = await self.cisco(command, ready, require_echo=True, hold=hold)
         if self.system == "asa":
             text = _with_typed_echo(text, command.strip())
         return self.format_answer(text)
@@ -386,10 +421,10 @@ class ConsoleSession:
         """Pause between walkthrough commands, leaving every opened console open."""
         await asyncio.sleep(seconds)
 
-    async def enter(self, device: str, command: str) -> str:
+    async def enter(self, device: str, command: str, hold: bool = False) -> str:
         console = await self._device(device)
         try:
-            return await console.enter(device, command)
+            return await console.enter(device, command, hold)
         except TelnetPushError as exc:
             # Never record the login exchange, even if console setup fails.
             error = _InterruptedCommand(str(exc), exc.console_log)
@@ -458,6 +493,7 @@ class ConsoleSession:
             )
             greeting = await log_in_to_linux_console(reader, writer, device, username, password)
         else:
+            console.login = management_login(node)
             await prepare_console(reader, writer, device, system)
             await console.cisco("terminal length 0")
             greeting = await console.cisco("terminal width 511")

@@ -33,11 +33,11 @@ From `show policy-map control-plane`:
 
     Class-map: CM-BGP (match-any)  
       Match: access-group name COPP-BLOCK-BGP
-        97 packets, 6294 bytes
+        <N> packets, <N> bytes
         5 minute rate 0 bps
       police:
           cir 8000 bps, bc 1500 bytes
-        conformed 97 packets, 6294 bytes; actions:
+        conformed <N> packets, <N> bytes; actions:
           drop 
         exceeded 0 packets, 0 bytes; actions:
           drop 
@@ -51,8 +51,8 @@ From `show access-lists COPP-BLOCK-BGP`:
 
 ```text
 Extended IP access list COPP-BLOCK-BGP
-    10 permit tcp any any eq bgp (40 matches)
-    20 permit tcp any eq bgp any (58 matches)
+    10 permit tcp any any eq bgp (non-zero matches)
+    20 permit tcp any eq bgp any (non-zero matches)
 ```
 
 From `show ip bgp summary`:
@@ -70,19 +70,19 @@ BGP activity 1/0 prefixes, 1/0 paths, scan interval 60 secs
 1 networks peaked at 17:15:00 Dec 31 2026 UTC (00:01:19.071 ago)
 
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
-198.51.100.2    4        65000       0       0        1    0    0 never    Idle
-198.51.100.6    4        65100       0       0        1    0    0 never    Idle
-198.51.100.10   4        65200       0       0        1    0    0 never    Idle
+198.51.100.2    4        65000       0       0        1    0    0 never    Active
+198.51.100.6    4        65100       0       0        1    0    0 never    Active
+198.51.100.10   4        65200       0       0        1    0    0 never    Active
 198.51.100.14   4        65302       0       0        1    0    0 never    Idle
 ```
 
-- `PM-COPP` is applied inbound on the control plane. `CM-BGP` matches `COPP-BLOCK-BGP` (`97 packets, 6294 bytes`) and its `actions:` line says `drop` for **both** `conformed` and `exceeded` packets. Every matched BGP packet is dropped.
-- `COPP-BLOCK-BGP` shows active matches in both directions (`40 matches` and `58 matches`; your counts will vary, and may tick up between commands).
-- All four BGP neighbors (`198.51.100.2`, `198.51.100.6`, `198.51.100.10`, and `198.51.100.14`) are `Idle` with `0` messages received and sent (`never` up).
+- `PM-COPP` is applied inbound on the control plane. `CM-BGP` matches `COPP-BLOCK-BGP` (a non-zero packet count) and its `actions:` line says `drop` for **both** `conformed` and `exceeded` packets. Every matched BGP packet is dropped.
+- `COPP-BLOCK-BGP` shows active matches in both directions (non-zero matches in both; your counts will vary, and may tick up between commands).
+- All four BGP neighbors (`198.51.100.2`, `198.51.100.6`, `198.51.100.10`, and `198.51.100.14`) are `Active` or `Idle` with `0` messages received and sent (`never` up).
 
 ### Why this matters
 
-Every BGP neighbor on `ISP1` is stuck in `Idle` at the same time because `PM-COPP` drops all TCP port `179` packets before they reach the BGP process.
+Every BGP neighbor on `ISP1` is stuck in `Active` or `Idle` at the same time because `PM-COPP` drops all TCP port `179` packets before they reach the BGP process.
 
 ## Stop the policy from dropping BGP
 
@@ -109,7 +109,7 @@ end
 - `control-plane` enters control-plane configuration mode (`ISP1(config-cp)#`).
 - Remove the chain in dependency order: detach `service-policy input PM-COPP` first, then delete `policy-map PM-COPP`, `class-map match-any CM-BGP`, and `ip access-list extended COPP-BLOCK-BGP`. IOS refuses to delete a class map or access list that is still referenced.
 - On a production router you would usually keep CoPP active and change the BGP class action so BGP is transmitted or safely rate-limited; here, removing the blocking policy restores the sessions.
-- As soon as you detach `PM-COPP`, `%BGP-5-ADJCHANGE` messages appear right between your commands as neighbors come up. Just keep typing.
+- As soon as you detach `PM-COPP`, `%BGP-5-ADJCHANGE` messages appear right between your commands as neighbors come up. Just keep typing. One or more may appear while you type; the rest can appear after `end`.
 
 ### What you should see
 
@@ -131,7 +131,7 @@ ISP1(config)#no ip access-list extended COPP-BLOCK-BGP
 ISP1(config)#end
 ```
 
-All four neighbors report `%BGP-5-ADJCHANGE: neighbor ... Up` right after `PM-COPP` is detached. Wait about 60 seconds before running the next command.
+One or more `%BGP-5-ADJCHANGE: neighbor ... Up` lines may appear while you type; the rest can appear after `end`, once `PM-COPP` is detached. Wait about 60 seconds before running the next command.
 
 ### Why this matters
 
@@ -172,13 +172,15 @@ BGP activity 15/0 prefixes, 22/2 paths, scan interval 60 secs
 15 networks peaked at 17:17:18 Dec 31 2026 UTC (00:00:10.198 ago)
 
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
-198.51.100.2    4        65000      12      11       21    0    0 00:01:03        8
-198.51.100.6    4        65100       8      11       12    0    0 00:01:06        7
-198.51.100.10   4        65200       5      11       12    0    0 00:01:05        2
-198.51.100.14   4        65302       5      11       12    0    0 00:01:05        2
+198.51.100.2    4        65000      12      11       21    0    0 00:01:03        <n>
+198.51.100.6    4        65100       8      11       12    0    0 00:01:06        <n>
+198.51.100.10   4        65200       5      11       12    0    0 00:01:05        <n>
+198.51.100.14   4        65302       5      11       12    0    0 00:01:05        <n>
 ```
 
-Instead of `Idle`, every neighbor now shows an `Up/Down` time just over a minute and a prefix count in `State/PfxRcd`: `8` from `198.51.100.2`, `7` from `198.51.100.6`, `2` from `198.51.100.10`, and `2` from `198.51.100.14`. (Your timers and message counts will vary.)
+Memory, version and activity counters vary by run; check the neighbor rows.
+
+Instead of `Active` or `Idle`, every neighbor now shows an `Up/Down` time of about a minute or less and a number in `State/PfxRcd`. Prefix counts vary, and one can be `0`. (Your timers and message counts will vary.)
 
 ### Why this matters
 

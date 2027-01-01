@@ -150,17 +150,17 @@ show interfaces Ethernet0/0 switchport
 
 ### How it works
 
-- `clear logging` empties the log, so that only new messages show up. It asks `[confirm]` first: press Enter.
+- `clear logging` empties the log, so that only new messages show up. It shows `[confirm]`. If your prompt does not come back by itself, press Enter once.
 
 ### What you should see
 
-This message appeared by itself on `ACC1`:
+This message appeared by itself on `ACC1`. Your time will differ:
 
 ```text
-*Jan  1 16:46:36.084: %SYS-5-CONFIG_I: Configured from console by console
+*Jan  1 17:16:04.245: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
-`clear logging` asks for confirmation. On these switches it also prints an `Error` line first, and the log is cleared all the same:
+`clear logging` asks for confirmation. On these switches it also prints an `Error` line first. You can carry on: the search below finds none of the old warnings. This is what it printed:
 
 ```text
 Error: Failed to set Clear Logging Chasfs Property

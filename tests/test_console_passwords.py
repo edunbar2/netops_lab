@@ -48,6 +48,16 @@ class PasswordTests(unittest.TestCase):
             text = asyncio.run(device.type(command))
         return text, [call.args[1] for call in typed.await_args_list], [call.args[1] for call in written.await_args_list]
 
+    def test_recorder_answers_a_password_prompt_that_a_log_message_follows(self):
+        message = "*Jan  1 12:00:00.000: %SYS-5-CONFIG_I: Configured from console by console"
+        for after in (f"\r\n{message}\r\n", f"{message}\r\n"):
+            with self.subTest(after=after):
+                device = record_labs.CiscoDevice("SW1", reader(), MagicMock())
+                device.login = LOGIN
+                shown = f"ssh -l admin 10.80.255.1\r\nPassword: {after}"
+                _, typed, written = self.record(device, "ssh -l admin 10.80.255.1", [shown, "", "\r\nEDGE1#", ""])
+                self.assertEqual((typed, written), (["ssh -l admin 10.80.255.1", "lab-pass"], []))
+
     def test_recorder_answers_enable_and_the_questions_of_reload(self):
         device = record_labs.CiscoDevice("SW1", reader(), MagicMock())
         device.login = LOGIN

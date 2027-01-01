@@ -59,6 +59,7 @@ from netops_labs.consoles.endpoints import (  # noqa: E402
 from netops_labs.consoles.session import (  # noqa: E402
     ANSWERED,
     ASA_PASSWORD_LINE,
+    IOS_SYSLOG_ANYWHERE,
     ConsoleSession,
     password_to_answer,
 )
@@ -168,6 +169,18 @@ class Device:
         return text
 
 
+def _without_last_messages(shown: str) -> str:
+    """Return what is shown without the log messages at its end, which can hide a password prompt."""
+    lines = shown.split("\n")
+    while lines:
+        message = IOS_SYSLOG_ANYWHERE.search(lines[-1])
+        kept = lines[-1][: message.start()] if message else lines[-1]
+        if kept.strip():
+            return "\n".join(lines[:-1] + [kept])
+        lines.pop()
+    return ""
+
+
 class CiscoDevice(Device):
     system = "ios"
     login: Dict[str, str] = {}
@@ -200,7 +213,7 @@ class CiscoDevice(Device):
                 heard = time.monotonic()
                 continue
             shown = ANSI_ESCAPE.sub("", text).replace("\r", "")
-            if secret is not None and ASA_PASSWORD_LINE.search(shown):
+            if secret is not None and ASA_PASSWORD_LINE.search(_without_last_messages(shown)):
                 await type_line(self.writer, secret, 0.3)
                 text += f"\n{ANSWERED}\n"
                 secret = None

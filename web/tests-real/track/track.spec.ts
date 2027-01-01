@@ -30,11 +30,13 @@ import {
 import {
   isAsavLab,
   labMode,
+  labOutcome,
   NOT_RUN,
   otherAsavProjects,
   trackItems,
   type LabFiles,
   type LabMode,
+  type LabOutcome,
   type TrackItem
 } from '../track-plan.mjs';
 
@@ -84,13 +86,16 @@ function labFiles(id: string): LabFiles {
   };
 }
 
-type Planned = TrackItem & { mode: 'lesson' | LabMode; checks: boolean };
+type Planned = TrackItem & { mode: 'lesson' | LabMode; outcome: 'lesson' | LabOutcome };
 
-const plan: Planned[] = trackItems(track).map((item) => ({
-  ...item,
-  mode: item.kind === 'lesson' ? 'lesson' : labMode(labFiles(item.id)),
-  checks: item.kind === 'lab' && labFiles(item.id).checks === true
-}));
+const plan: Planned[] = trackItems(track).map((item) => {
+  if (item.kind === 'lesson') return { ...item, mode: 'lesson', outcome: 'lesson' };
+  const files = labFiles(item.id);
+  const mode = labMode(files);
+  // A walkthrough lab stays mode 'walkthrough'; what ends it is what follows its steps — its
+  // checks.json, its questions.md, or a person looking at its screen (track-plan.labOutcome).
+  return { ...item, mode, outcome: labOutcome(mode, files) };
+});
 
 // ---------------------------------------------------------------------------------------
 // The ASAv rule: one ASAv lab at a time on the lab's GNS3 server
@@ -370,19 +375,19 @@ async function playLesson(page: Page, row: Row, warnings: string[]) {
 
 /**
  * A lab that has a walkthrough: Guided steps from the walkthrough, each step's commands sent to
- * its device (its console, or the ASAv's screen), Check my work, then Finish.
+ * its device (its console, or the ASAv's screen), and then whatever ends it (track-plan
+ * .walkthroughOutcome, read here from item.outcome): its checks.json judges the work and it
+ * passes, or its questions.md is answered and it passes, or — with neither — its screen is
+ * saved and the item is recorded `needs a look` instead of passed.
  */
 async function playWalkthroughLab(
   page: Page,
   row: Row,
   item: Planned,
   warnings: string[],
-  keep: (session: SessionView) => void
+  keep: (session: SessionView) => void,
+  record: ItemRecord
 ): Promise<SessionView> {
-  expect(
-    item.checks,
-    `the walkthrough lab ${row.id} has checks to judge the work; a walkthrough lab without them is a later card’s job`
-  ).toBe(true);
   const before = await ownNames(page, ownPrefix());
 
   await openItem(page, row);
@@ -403,11 +408,32 @@ async function playWalkthroughLab(
     }
   });
 
-  // The site's own checks judge the work, and it passes.
-  await checkWork(page, 'It all works. You solved it!', 600_000);
-
-  // Finish: the notes are saved and the lab comes off the server.
-  await finishLab(page, before, { prefix: ownPrefix() });
+  // What follows the steps is decided in one place for both this lab and the switch below
+  // (track-plan.labOutcome): the lab's checks.json, its questions.md, or a person's eyes.
+  switch (item.outcome) {
+    case 'checks': {
+      // The site's own checks judge the work, and it passes.
+      await checkWork(page, 'It all works. You solved it!', 600_000);
+      // Finish: the notes are saved and the lab comes off the server.
+      await finishLab(page, before, { prefix: ownPrefix() });
+      break;
+    }
+    case 'questions': {
+      // The lab has questions instead of checks: answer them in the site's own QuestionsPanel,
+      // and every answer right counts as solving it.
+      await answerQuestions(page, started, row.id);
+      await finishLab(page, before, { where: 'header', prefix: ownPrefix() });
+      break;
+    }
+    case 'needs-a-look': {
+      // Nothing in the catalog judges this lab: save the screen for a person to look at, and
+      // leave the lab finished and removed but not marked solved.
+      await recordNeedsALook(page, item, record, before);
+      break;
+    }
+    default:
+      throw new Error(`${String(item.outcome)} is not something a walkthrough lab can end with`);
+  }
   return started;
 }
 
@@ -502,21 +528,15 @@ async function playChecksLab(
 }
 
 /**
- * A lab judged by its questions: start it, answer every question in the site's own QuestionsPanel
- * until every answer is right, then Finish. A wrong answer is told so and not told the right one,
- * so the next option is tried, and no question is offered the same option twice.
+ * Answer every question of the lab's questions.md in the site's own QuestionsPanel until every
+ * answer is right. A wrong answer is told so and not told the right one, so the next option is
+ * tried, and no question is offered the same option twice. Shared by the two modes that ask
+ * questions: a lab judged by its questions, and a walkthrough lab that has questions.md and no
+ * checks.json.
  */
-async function playQuestionsLab(
-  page: Page,
-  row: Row,
-  keep: (session: SessionView) => void
-): Promise<SessionView> {
-  const before = await ownNames(page, ownPrefix());
-  const started = await startLab(page, row);
-  keep(started);
-
-  const answer = await page.request.get(`/api/sessions/${started.id}/questions`);
-  expect(answer.ok(), `the site has the questions of ${row.id}`).toBe(true);
+async function answerQuestions(page: Page, session: SessionView, id: string) {
+  const answer = await page.request.get(`/api/sessions/${session.id}/questions`);
+  expect(answer.ok(), `the site has the questions of ${id}`).toBe(true);
   const questions = (await answer.json()) as LabQuestions;
 
   const panel = page.getByRole('region', { name: questions.title });
@@ -544,13 +564,43 @@ async function playQuestionsLab(
       if ((await fieldsets.nth(index).locator('p.right').count()) > 0) continue;
       if (chosen[index] + 1 >= options[index]) {
         throw new Error(
-          `the site says question ${index + 1} of ${row.id} is not right with any of its ${options[index]} answers`
+          `the site says question ${index + 1} of ${id} is not right with any of its ${options[index]} answers`
         );
       }
       chosen[index] += 1;
     }
   }
-  expect(solved, `the site says every answer of ${row.id} is right`).toBe(true);
+  expect(solved, `the site says every answer of ${id} is right`).toBe(true);
+}
+
+/**
+ * A lab nothing judges: save a picture of the screen for a person to look at, say so on the
+ * record, and leave the lab finished and removed but not marked solved. Shared by a needs-a-look
+ * lab and a walkthrough lab that has neither checks.json nor questions.md.
+ */
+async function recordNeedsALook(page: Page, item: Planned, record: ItemRecord, before: string[]) {
+  record.screenshot = await screenshot(page, item);
+  record.message =
+    `nothing in the catalog judges ${item.id}: a person has to look at the screenshot and say ` +
+    `whether the lab worked. The lab was finished and removed from the server, and the site does ` +
+    `not count it solved`;
+  await finishLab(page, before, { where: 'header', solved: false, prefix: ownPrefix() });
+}
+
+/**
+ * A lab judged by its questions: start it, answer every question in the site's own QuestionsPanel
+ * until every answer is right, then Finish.
+ */
+async function playQuestionsLab(
+  page: Page,
+  row: Row,
+  keep: (session: SessionView) => void
+): Promise<SessionView> {
+  const before = await ownNames(page, ownPrefix());
+  const started = await startLab(page, row);
+  keep(started);
+
+  await answerQuestions(page, started, row.id);
 
   await finishLab(page, before, { where: 'header', prefix: ownPrefix() });
   return started;
@@ -574,12 +624,7 @@ async function playNeedsALookLab(
   if (started.steps.length > 0) {
     await walkSteps(page, started, row.id, { see: 'record', seeTimeout: 15_000 });
   }
-  record.screenshot = await screenshot(page, item);
-  record.message =
-    `nothing in the catalog judges ${item.id}: a person has to look at the screenshot and say ` +
-    `whether the lab worked. The lab was finished and removed from the server, and the site does ` +
-    `not count it solved`;
-  await finishLab(page, before, { where: 'header', solved: false, prefix: ownPrefix() });
+  await recordNeedsALook(page, item, record, before);
   return started;
 }
 
@@ -682,12 +727,14 @@ for (const item of plan) {
 
       // The way the lab is played comes from the files it has (track-plan.labMode): a lesson is
       // read; a lab by its walkthrough, its checks, its questions, or by a person looking at it.
+      // A walkthrough lab is played from its steps, and what ends it after them is its outcome
+      // (track-plan.labOutcome): its checks.json, its questions.md, or needs a look.
       switch (item.mode) {
         case 'lesson':
           await playLesson(page, row, warnings);
           break;
         case 'walkthrough':
-          session = await playWalkthroughLab(page, row, item, warnings, keep);
+          session = await playWalkthroughLab(page, row, item, warnings, keep, record);
           break;
         case 'checks':
           session = await playChecksLab(page, row, keep);
@@ -702,8 +749,10 @@ for (const item of plan) {
           throw new Error(`${String(item.mode)} mode is not built yet`);
       }
 
-      // A lab nothing judged is not passed: a person reads the record and looks at the screenshot.
-      if (item.mode === 'needs-a-look') {
+      // A lab nothing judged is not passed: a needs-a-look lab, and equally a walkthrough lab
+      // with neither checks.json nor questions.md (track-plan.labOutcome). A person reads the
+      // record and looks at the screenshot; the track does not count it done.
+      if (item.outcome === 'needs-a-look') {
         record.result = 'needs a look';
         record.seconds = elapsed(started);
         record.transcript = writeTranscript(page, item, session);

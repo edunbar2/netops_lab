@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import {
   trackItems,
   labMode,
+  labOutcome,
+  walkthroughOutcome,
   parseOnly,
   itemsToRun,
   asavDevices,
@@ -92,6 +94,42 @@ test('labMode: walkthrough beats checks, checks beats questions, none is needs-a
   assert.equal(labMode({ walkthrough: true, checks: false, questions: true }), 'walkthrough');
   assert.equal(labMode({ walkthrough: false, checks: true, questions: true }), 'checks');
   assert.equal(labMode({}), 'needs-a-look');
+});
+
+test('walkthroughOutcome: checks.json judges it, else questions.md, else needs a look', () => {
+  // Shape 1: a walkthrough lab with checks.json ends with its checks.
+  assert.equal(walkthroughOutcome({ walkthrough: true, checks: true, questions: false }), 'checks');
+  // A walkthrough lab with both files: checks win, as labMode already decides for a lab with no
+  // walkthrough.
+  assert.equal(walkthroughOutcome({ walkthrough: true, checks: true, questions: true }), 'checks');
+  // Shape 2: a walkthrough lab with questions.md and no checks.json ends with its questions.
+  assert.equal(walkthroughOutcome({ walkthrough: true, checks: false, questions: true }), 'questions');
+  // Shape 3: a walkthrough lab with neither is one a person has to look at.
+  assert.equal(walkthroughOutcome({ walkthrough: true, checks: false, questions: false }), 'needs-a-look');
+  assert.equal(walkthroughOutcome({}), 'needs-a-look');
+  assert.equal(walkthroughOutcome(null), 'needs-a-look');
+});
+
+test('labOutcome: a walkthrough lab ends with what follows its steps; the other modes end with themselves', () => {
+  const checks = { walkthrough: true, checks: true, questions: false };
+  const questions = { walkthrough: true, checks: false, questions: true };
+  const neither = { walkthrough: true, checks: false, questions: false };
+  // All three shapes keep labMode 'walkthrough'; the outcome is the judge after the steps.
+  assert.equal(labMode(checks), 'walkthrough');
+  assert.equal(labOutcome(labMode(checks), checks), 'checks');
+  assert.equal(labMode(questions), 'walkthrough');
+  assert.equal(labOutcome(labMode(questions), questions), 'questions');
+  assert.equal(labMode(neither), 'walkthrough');
+  assert.equal(labOutcome(labMode(neither), neither), 'needs-a-look');
+  // Both files on a walkthrough lab: checks win.
+  const both = { walkthrough: true, checks: true, questions: true };
+  assert.equal(labOutcome(labMode(both), both), 'checks');
+  // A lab with no walkthrough is ended by its mode, unchanged.
+  assert.equal(labOutcome('checks', { checks: true, questions: true }), 'checks');
+  assert.equal(labOutcome('questions', { questions: true }), 'questions');
+  assert.equal(labOutcome('needs-a-look', {}), 'needs-a-look');
+  // Anything that is not a lab mode is named in the error.
+  assert.throws(() => labOutcome('lesson', {}), /"lesson" is not a lab mode/);
 });
 
 const items = trackItems(fixture); // 5 items: 1 lesson, 2 lab, 3 lab, 4 lab, 5 lesson

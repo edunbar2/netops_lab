@@ -71,6 +71,41 @@ export function labMode(files) {
   return 'needs-a-look';
 }
 
+/**
+ * What finishes a walkthrough lab once its steps are done: its `checks.json` when it has one,
+ * its `questions.md` when it has questions instead, and a person looking at its screen when it
+ * has neither. Checks beat questions, as in labMode.
+ *
+ * @param {{walkthrough?: boolean, checks?: boolean, questions?: boolean}} files
+ * @returns {'checks' | 'questions' | 'needs-a-look'}
+ */
+export function walkthroughOutcome(files) {
+  const have = files ?? {};
+  if (have.checks) return 'checks';
+  if (have.questions) return 'questions';
+  return 'needs-a-look';
+}
+
+/**
+ * What finishes a lab — its checks, its questions, or a person looking at its screen.
+ *
+ * `mode` is what labMode returns. A lab played by its checks, its questions or a person is
+ * finished by that same thing; a walkthrough lab is finished by what follows its steps
+ * (walkthroughOutcome). This is the one decision both the spec's switch and the walkthrough
+ * lab read, so a walkthrough lab with no checks.json and no questions.md is recorded
+ * `needs a look` and is not counted done by the track.
+ *
+ * @param {'walkthrough' | 'checks' | 'questions' | 'needs-a-look'} mode from labMode
+ * @param {{walkthrough?: boolean, checks?: boolean, questions?: boolean}} files
+ * @returns {'checks' | 'questions' | 'needs-a-look'}
+ */
+export function labOutcome(mode, files) {
+  if (!LAB_MODES.includes(mode)) {
+    throw new Error(`${JSON.stringify(mode)} is not a lab mode (${LAB_MODES.join(', ')}).`);
+  }
+  return mode === 'walkthrough' ? walkthroughOutcome(files) : mode;
+}
+
 // ---------------------------------------------------------------------------------------
 // The ASAv rule: never two ASAv labs at once (the lab's GNS3 server runs one at a time)
 

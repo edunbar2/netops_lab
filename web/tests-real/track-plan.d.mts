@@ -13,6 +13,9 @@ export type LabFiles = { walkthrough?: boolean; checks?: boolean; questions?: bo
 /** The ways a lab can be played, in order of precedence (see labMode). */
 export type LabMode = 'walkthrough' | 'checks' | 'questions' | 'needs-a-look';
 
+/** What finishes a lab: its checks, its questions, or a person looking at its screen. */
+export type LabOutcome = 'checks' | 'questions' | 'needs-a-look';
+
 /** A result a finished item can have. Any of these counts as done when a run resumes. */
 export const TERMINAL_RESULTS: string[];
 /** The result of an item that has not been played yet, and so is played again on resume. */
@@ -24,6 +27,16 @@ export const LAB_MODES: LabMode[];
 export function trackItems(track: unknown): TrackItem[];
 /** The way a lab is played, from the files the lab has. */
 export function labMode(files: LabFiles | null | undefined): LabMode;
+/**
+ * What finishes a walkthrough lab once its steps are done: its checks.json when it has one, its
+ * questions.md when it has questions instead, and a person looking at its screen otherwise.
+ */
+export function walkthroughOutcome(files: LabFiles | null | undefined): LabOutcome;
+/**
+ * What finishes a lab: the mode itself for a checks, questions or needs-a-look lab, and
+ * walkthroughOutcome(files) for a walkthrough lab.
+ */
+export function labOutcome(mode: LabMode, files: LabFiles | null | undefined): LabOutcome;
 /**
  * The server's project names that belong to one run: those that start with its prefix
  * (`NetOpsLabs_<instance>_`, the trailing underscore included). An empty prefix matches nothing.

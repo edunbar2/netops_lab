@@ -97,11 +97,12 @@ The service starts and stays active, and `sudo podman ps` shows a newly created 
 
 ## Check the application
 
-Load the page and read the logs from both sides: `podman logs` shows output from the web server inside the container, while `journalctl` shows systemd starting and managing the service (`-u` picks one unit, `-n 20` shows the last 20 lines).
+A new container needs a few seconds before the web server answers, so wait about 15 seconds after it starts before you load the page. Then load the page and read the logs from both sides: `podman logs` shows output from the web server inside the container, while `journalctl` shows systemd starting and managing the service (`-u` picks one unit, `-n 20` shows the last 20 lines).
 
 On RHEL9_SRV:
 
 ```
+<!-- wait 15 -->
 curl -s http://localhost:8080/
 sudo podman logs LABAPP
 journalctl -u container-LABAPP.service -n 20 --no-pager

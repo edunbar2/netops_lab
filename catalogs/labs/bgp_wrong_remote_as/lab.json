@@ -95,6 +95,7 @@
     "title": "“Our provider connection is up, but nothing goes through it”"
   },
   "reviews": {
-    "writing": "Claude, 2027-01-01"
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/323"
   }
 }

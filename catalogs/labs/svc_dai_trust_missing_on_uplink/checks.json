@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show ip arp inspection interfaces",
+      "shows": "Gi0/0\\s+Untrusted"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 reaches DIST2 on the direct link",
+      "device": "DIST1",
+      "command": "ping 10.130.0.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The uplink to DIST1 is trusted for ARP inspection",
+      "device": "ACCESS1",
+      "command": "show ip arp inspection interfaces",
+      "shows": "Gi0/0\\s+Trusted"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/0",
+        "ip arp inspection trust",
+        "end"
+      ]
+    }
+  ]
+}

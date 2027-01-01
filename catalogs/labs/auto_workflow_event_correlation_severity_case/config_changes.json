@@ -4,7 +4,7 @@
       "device": "AUTO_WS",
       "action": "set",
       "path": "vars.correlate_events_py",
-      "value": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\nevents = json.loads(Path('/root/lab/api/events.json').read_text())['events']\nfor event in events:\n    if event['severity'] in ('CRITICAL', 'WARNING'):\n        print(f\"{event['timestamp']} {event['device']} {event['severity']} {event['message']}\")\n"
+      "value": "#!/usr/bin/env python3\nimport json\nfrom pathlib import Path\n\nevents = json.loads(Path('/root/lab/api/events.json').read_text())['events']\nmatches = [event for event in events if event['severity'] in ('CRITICAL', 'WARNING')]\nfor event in matches:\n    print(f\"{event['timestamp']} {event['device']} {event['severity']} {event['message']}\")\nprint(f\"{len(matches)} events matched\")\n"
     }
   ]
 }

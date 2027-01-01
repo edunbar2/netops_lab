@@ -209,6 +209,12 @@ row says what that lab is to explain.
 | `virt_gre_tunnel_source_wrong` | `show interface tunnel0` (`Tunnel source`, `src-track`, `Tunnel transport MTU 1476 bytes`, and input/output packet counters); changing `tunnel source <interface>` |
 | `virt_vrf_interface_wrong` | `show ip vrf interfaces` and its columns; `show ip route vrf <name>` (including `B ... is directly connected` for a locally leaked route); `ip vrf forwarding <name>` and its address-removal notice |
 | `virt_vrf_route_leak_missing` | `show running-config \| section ip vrf` (including matching `ip vrf forwarding` lines); reading `rd`, `route-target export`, and `route-target import`; `ip vrf <name>` (`(config-vrf)#`) and `route-target import <rt>` |
+| `auto_workflow_invalid_api_json` | `python3 -m json.tool <file>` (`-m` runs a module); reading a JSON trailing-comma line/column error; `$` end-of-line anchor in `sed -i 's/},$/}/'` |
+| `auto_workflow_inventory_wrong_key` | `python3 <script>`; reading a Python `Traceback` and `KeyError` |
+| `auto_workflow_filter_logic_wrong` | flipping `==` and `and` to `!=` and `or` to catch non-`up/up` interfaces; escaping `\[` and `\]` in a `sed` search pattern |
+| `mcast_rpf_path_wrong` | `show ip rpf <source-ip>` and `failed, no route exists` |
+| `sec_aaa_method_list_wrong` | `aaa new-model`, `aaa authentication login <list> none` vs `local`, `aaa authorization exec <list> local`, and `login authentication` / `authorization exec` under `line vty` |
+| `sec_ios_urpf_strict_breaks_asymmetry` | strict uRPF (`ip verify unicast source reachable-via rx`), `verification drops` in `show ip interface`, and `allow-default` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

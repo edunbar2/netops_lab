@@ -42,7 +42,7 @@ A lab with a `checks.json` can be tested automatically on a real GNS3 server. Th
 | `shows`, `lacks` | Regular expressions that the device's answer must match, or must not match |
 
 - **Check the outcome, not the configuration.** A ping or a route lets every valid solution pass.
-- **Add checks with `passes_at_start`.** They prove that the rest of the lab works. Without them, a lab that is completely broken would look like one with a good fault.
+- **Add checks with `passes_at_start`.** They prove that the rest of the lab works. Without them, a lab that is completely broken would look like one with a good fault. If one of them worked and then fails right before the solution, a trial asks twice more, 10 seconds apart, and fails the lab only if it still does.
 - **Learners will read the titles.** Say what works, such as "PC1 reaches PC2", and never what to change. The site must not send anything else from this file to the browser before the lab is finished.
 - **Follow the traffic.** List the checks from the PC outwards: its gateway first, then what lies behind. The first one that fails tells the learner where to begin.
 - **Order counts** when one check depends on the traffic of another.

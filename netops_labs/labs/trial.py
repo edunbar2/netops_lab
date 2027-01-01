@@ -27,6 +27,8 @@ STARTING = "starting and configuring the devices"
 REMOVING = "removing the lab"
 # The network may need longer than usual, but not forever.
 PATIENCE = 3
+# How often a working part that stops answering right before the solution is asked again.
+EXTRA_ASKS = 2
 # The longest a lab is left alone, to see that its fault is not only the network still starting.
 LONGEST_QUIET_WAIT = 30
 
@@ -100,9 +102,25 @@ def confirm_fault(consoles: LabConsoles, checks: Dict[str, Any], full_wait: bool
     solved = [a.proof["title"] for a in answers if a.found and not a.proof["passes_at_start"]]
     if solved:
         raise TrialFailed(f"The fault has no effect. This works before the solution: {'; '.join(solved)}")
-    broken = [a.proof["title"] for a in answers if not a.found and a.proof["passes_at_start"]]
+    broken = [a.proof["title"] for a in _ask_again(consoles, [a for a in answers if a.proof["passes_at_start"]])]
     if broken:
         raise TrialFailed(f"This worked and then stopped, before the solution: {'; '.join(broken)}")
+
+
+def _ask_again(consoles: LabConsoles, answers: List[Answer]) -> List[Answer]:
+    """Ask for what was not found a few more times, and return what still is not.
+
+    Only for what worked a moment before: one lost ping does not show that the lab is broken.
+    """
+    missing = [answer for answer in answers if not answer.found]
+    for _ in range(EXTRA_ASKS):
+        if not missing:
+            break
+        titles = "; ".join(answer.proof["title"] for answer in missing)
+        print(f"\nWorked before, not now: {titles}. Asking again in {SECONDS_BETWEEN_ROUNDS} seconds.", flush=True)
+        time.sleep(SECONDS_BETWEEN_ROUNDS)
+        missing = [answer for answer in ask_all(consoles, [a.proof for a in missing]) if not answer.found]
+    return missing
 
 
 def apply_solution(consoles: LabConsoles, checks: Dict[str, Any]) -> None:

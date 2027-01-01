@@ -20,7 +20,7 @@ nc -vz -w 3 10.255.1.1 23
 
 ### What you should see
 
-(`ping` and `-c` are explained in “I can print, but no websites open”, and `nc -vz -w 3` in “Traffic from our server is being stopped on the wrong side”.)
+(`ping` and `-c` are explained in “I can print, but no websites open”, and `nc -vz -w 3` in “We blocked that traffic, but it still gets through”.)
 
 From `PC1` (times and loss during address learning will differ):
 
@@ -58,7 +58,7 @@ From PC2 nc:
 
 ### Why this matters
 
-Successful pings from both PCs show routing works; because `PC2` can open port `23` while `PC1` gets no response, something on `CORE1` is filtering `PC1`’s login attempts.
+Replies to both PCs show that routing works, even with some pings lost; because `PC2` can open port `23` while `PC1` gets no response, something on `CORE1` is filtering `PC1`’s login attempts.
 
 ## Look at what guards the login lines
 
@@ -79,7 +79,7 @@ ip addr show eth0
 
 ### What you should see
 
-(`access-class` is explained in “Allow logins to EDGE_R only from the management network”, `| section` in “This router isn’t talking to its neighbor”, `show access-lists` in “I can reach the router, but not the internet”, and `ip addr show` in “I can print, but no websites open”.)
+(`access-class` is explained in “Allow logins to EDGE_R only from the management network”, `| section` in “The new branch can’t reach head office”, `show access-lists` in “I can reach the router, but not the internet”, and `ip addr show` in “I can print, but no websites open”.)
 
 From `show running-config | section line vty` on `CORE1`:
 
@@ -133,7 +133,7 @@ end
 
 ### How it works
 
-(`line vty 0 4` and `exit` are explained in “I can’t log in to the router over SSH” and “I can’t reach the internet from the LAN”.)
+(`line vty 0 4` and `exit` are explained in “I can’t log in to the router over SSH”.)
 
 - `no access-class 10 in` removes the filter from the VTY lines first.
 - `exit` returns to global configuration, and `no access-list 10` deletes the unused standard access list.

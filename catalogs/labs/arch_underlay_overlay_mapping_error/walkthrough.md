@@ -18,7 +18,7 @@ ping 10.100.30.100
 
 ### What you should see
 
-(`show ip ospf neighbor` is explained in “This router isn’t talking to its neighbor”, and `ping` from a router in “I can’t reach the shared folder on the other side”.)
+(`show ip ospf neighbor` is explained in “The new branch can’t reach head office”, and `ping` from a router in “I can’t reach the shared folder on the other side”.)
 
 From `show ip ospf neighbor` on `WAN1` (dead times will differ):
 
@@ -91,7 +91,7 @@ show ip route
 
 ### What you should see
 
-(`show ip route` and `show ip route <network>` are explained in “I can’t reach the shared folder on the other side” and “A backup route never takes over”.)
+(`show ip route` and `show ip route <network>` are explained in “I can’t reach the shared folder on the other side”.)
 
 From `show ip route 10.100.30.0` on `DIST1` (age will differ):
 

@@ -1,4 +1,4 @@
-# “R1’s clock never syncs up at all”
+# “R1 never picks up a time source”
 
 ## See the problem for yourself
 
@@ -64,7 +64,7 @@ ping 10.70.100.250 source Ethernet0/2
 
 ### What you should see
 
-(`| include` is explained in “Which router is this switch connected to?”, and `ping ... source` in “IPv6 ping fails when the router has no route”.)
+(`| include` is explained in “Which router is this switch connected to?”. Adding `source Ethernet0/2` sends the ping from that interface’s address.)
 
 From `show running-config | include ntp`:
 

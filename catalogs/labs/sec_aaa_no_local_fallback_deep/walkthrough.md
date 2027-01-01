@@ -164,16 +164,16 @@ aaa session-id common
 From `ssh -l admin 10.80.99.1`, `show users`, and `exit` (local user, TACACS+ still unreachable; timestamps will differ):
 
 ```text
-EDGE1>ssh -l admin 10.80.99.1
+ssh -l admin 10.80.99.1
 *Jan  1 17:05:33.560: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.80.99.1] [localport: 22] at 17:05:33 UTC Fri Jan 1 2027
 *Jan  1 17:05:33.560: %SSH-5-SSH2_USERAUTH: User 'admin' authentication for SSH2 Session from 10.80.99.1 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
-EDGE1>show users
+show users
     Line       User       Host(s)              Idle       Location
    0 con 0                10.80.99.1           00:00:00
 *  2 vty 0     admin      idle                 00:00:00 10.80.99.1
 
   Interface    User               Mode         Idle     Peer Address
-EDGE1>exit
+exit
 [Connection to 10.80.99.1 closed by foreign host]
 ```
 

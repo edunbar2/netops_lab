@@ -9,7 +9,7 @@
   "difficulty": "easy",
   "lab_type": "troubleshooting",
   "estimated_minutes": 15,
-  "symptom": "R1 has NTP configured but remains unsynchronized.",
+  "symptom": "R1 has NTP configured but has not chosen a time source.",
   "faults": [
     {
       "device": "R1",
@@ -94,6 +94,6 @@
     "ENCOR"
   ],
   "learner": {
-    "title": "“R1’s clock never syncs up at all”"
+    "title": "“R1 never picks up a time source”"
   }
 }

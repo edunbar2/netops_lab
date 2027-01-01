@@ -1,0 +1,73 @@
+== See the problem for yourself
+DIST1> show policy-map interface Ethernet0/0
+DIST1> show policy-map interface Ethernet0/1.10
+== Find what the starter left out
+DIST1> show running-config | include policy-map|class-map
+DIST1> show running-config interface Ethernet0/1.10
+== Rebuild the classes and the marking policies
+DIST1> configure terminal
+DIST1> class-map match-any VOICE
+DIST1> match dscp ef
+DIST1> exit
+DIST1> class-map match-any VIDEO
+DIST1> match dscp af41
+DIST1> exit
+DIST1> class-map match-any CRITICAL-DATA
+DIST1> match dscp af31
+DIST1> exit
+DIST1> class-map match-any MARKED-VOICE
+DIST1> match dscp ef
+DIST1> exit
+DIST1> class-map match-any MARKED-VIDEO
+DIST1> match dscp af41
+DIST1> exit
+DIST1> policy-map FROM-USERS
+DIST1> class class-default
+DIST1> set dscp default
+DIST1> exit
+DIST1> policy-map FROM-PHONE
+DIST1> class MARKED-VOICE
+DIST1> set dscp ef
+DIST1> class class-default
+DIST1> set dscp default
+DIST1> exit
+DIST1> policy-map FROM-VIDEO
+DIST1> class MARKED-VIDEO
+DIST1> set dscp af41
+DIST1> class class-default
+DIST1> set dscp default
+DIST1> exit
+DIST1> policy-map MARK-VOICE
+DIST1> class class-default
+DIST1> set dscp ef
+DIST1> exit
+== Rebuild the WAN edge policy
+DIST1> policy-map WAN-EDGE-OUT
+DIST1> class VOICE
+DIST1> priority percent 20
+DIST1> class VIDEO
+DIST1> bandwidth percent 25
+DIST1> class CRITICAL-DATA
+DIST1> bandwidth percent 20
+DIST1> class class-default
+DIST1> fair-queue
+DIST1> exit
+DIST1> exit
+== Apply the policies at the trust boundary and on the WAN link
+DIST1> interface Ethernet0/0
+DIST1> service-policy output WAN-EDGE-OUT
+DIST1> exit
+DIST1> interface Ethernet0/1.10
+DIST1> service-policy input FROM-USERS
+DIST1> exit
+DIST1> interface Ethernet0/1.20
+DIST1> service-policy input FROM-PHONE
+DIST1> exit
+DIST1> interface Ethernet0/1.30
+DIST1> service-policy input FROM-VIDEO
+DIST1> end
+== Prove that it's fixed
+DIST1> show policy-map interface Ethernet0/0
+DIST1> show policy-map interface Ethernet0/1.10
+DIST1> show policy-map interface Ethernet0/1.20
+DIST1> show policy-map interface Ethernet0/1.30

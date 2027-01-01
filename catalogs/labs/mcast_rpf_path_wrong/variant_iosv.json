@@ -9,5 +9,12 @@
     "Multicast",
     "Multicast RPF Path Wrong (IOSv Legacy)",
     "mcast_rpf_path_wrong_iosv"
+  ],
+  "faults": [
+    {
+      "device": "R2_RECEIVER",
+      "fault": "An OSPF cost of 500 on Gi0/0 moves the unicast path back to the source onto Gi0/2, a link where PIM is not enabled.",
+      "fix": "Remove the cost and enable PIM on Gi0/2."
+    }
   ]
 }

@@ -1,0 +1,71 @@
+sec_aaa_method_list_wrong
+Recorded 2026-12-31 from commit 4ee91ac
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_aaa_method_list_wrong_ab7ede77
+Devices: EDGE1 is iol3, CORE1 is iol3, SW1 is iol2_64, ASAV1 is asav, INET_R is iol3, USER_PC is alpine, SERVER1 is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#ping 10.80.254.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.80.254.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 4/5/6 ms
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show running-config | section aaa
+aaa new-model
+aaa authentication login VTY_AUTH none
+aaa authorization exec VTY_AUTH local 
+aaa session-id common
+EDGE1#show running-config | section line vty
+line vty 0 4
+ access-class MGMT_ONLY in
+ authorization exec VTY_AUTH
+ login authentication VTY_AUTH
+ transport input ssh
+
+======================================================================
+Make the fix
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#no aaa authentication login VTY_AUTH none
+EDGE1(config)#aaa authentication login VTY_AUTH local
+[appeared by itself]
+*Dec 31 20:12:39.926: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+*Dec 31 20:12:40.842: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+EDGE1(config)#
+[end of what appeared by itself]
+EDGE1(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE1 console -----
+[appeared by itself]
+*Dec 31 20:12:42.155: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1#
+[end of what appeared by itself]
+EDGE1#ping 10.80.254.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.80.254.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 4/5/9 ms
+EDGE1#show running-config | section aaa
+aaa new-model
+aaa authentication login VTY_AUTH local
+aaa authorization exec VTY_AUTH local 
+aaa session-id common

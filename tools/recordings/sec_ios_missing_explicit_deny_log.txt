@@ -1,0 +1,13 @@
+== See the problem for yourself
+EDGE_R> show ip access-lists USER_EGRESS
+EDGE_R> ping 10.150.254.2
+== Find the end of the list
+EDGE_R> show running-config | include ip access-list|deny
+EDGE_R> show ip access-lists USER_EGRESS
+== Add an explicit logged deny at the end
+EDGE_R> configure terminal
+EDGE_R> ip access-list extended USER_EGRESS
+EDGE_R> deny ip any any log
+EDGE_R> end
+== Prove that it's fixed
+EDGE_R> show ip access-lists USER_EGRESS

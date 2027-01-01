@@ -1,77 +1,45 @@
 mcast_rpf_path_wrong
-Recorded 2026-12-31 from commit 1fa7753
+Recorded 2026-12-31 from commit db125b8
 Console text is as received, without terminal control codes. Lines in [ ] are notes.
-project NetOpsLabsTrial_haiku-pc_mcast_rpf_path_wrong_d9346fd9
+project NetOpsLabsTrial_haiku-pc_mcast_rpf_path_wrong_1504f627
 Devices: R1_RP is iol3, R2_RECEIVER is iol3, R3_SOURCE is iol3, R4_REMOTE is iol3, RECEIVER_A is alpine, SOURCE_A is alpine, RECEIVER_B is alpine
 
 ======================================================================
-See the RPF path toward the source on R2
+See the problem for yourself
 ======================================================================
 
 ----- R2_RECEIVER console -----
 R2_RECEIVER#show ip rpf 10.120.30.100
-RPF information for ? (10.120.30.100)
-  RPF interface: Ethernet0/2
-  RPF neighbor: ? (10.120.24.2)
-  RPF route/mask: 10.120.30.0/24
-  RPF type: unicast (ospf 10)
-  Doing distance-preferred lookups across tables
-  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
-R2_RECEIVER#show running-config interface Ethernet0/0
-Building configuration...
-
-Current configuration : 129 bytes
-!
-interface Ethernet0/0
- description to R1_RP
- ip address 10.120.12.2 255.255.255.252
- ip pim sparse-mode
- ip ospf cost 500
-end
-R2_RECEIVER#show ip route 10.120.30.0
-Routing entry for 10.120.30.0/24
-  Known via "ospf 10", distance 110, metric 30, type intra area
-  Last update from 10.120.24.2 on Ethernet0/2, 00:00:31 ago
-  Routing Descriptor Blocks:
-  * 10.120.24.2, from 3.3.3.3, 00:00:31 ago, via Ethernet0/2
-      Route metric is 30, traffic share count is 1
+ failed, no route exists
 
 ======================================================================
-Look at the path on R4
+Check which neighbors R2_RECEIVER can use for multicast
 ======================================================================
-
------ R4_REMOTE console -----
-R4_REMOTE#show ip route 10.120.30.0
-Routing entry for 10.120.30.0/24
-  Known via "ospf 10", distance 110, metric 20, type intra area
-  Last update from 10.120.34.1 on Ethernet0/2, 00:00:37 ago
-  Routing Descriptor Blocks:
-  * 10.120.34.1, from 3.3.3.3, 00:00:37 ago, via Ethernet0/2
-      Route metric is 20, traffic share count is 1
-R4_REMOTE#show running-config interface Ethernet0/1
-Building configuration...
-
-Current configuration : 133 bytes
-!
-interface Ethernet0/1
- description to R2_RECEIVER
- ip address 10.120.24.2 255.255.255.252
- ip pim sparse-mode
- ip ospf cost 1
-end
 
 ----- R2_RECEIVER console -----
-R2_RECEIVER#show ip rpf 10.120.1.1
-RPF information for ? (10.120.1.1)
-  RPF interface: Ethernet0/2
-  RPF neighbor: ? (10.120.24.2)
-  RPF route/mask: 10.120.1.1/32
-  RPF type: unicast (ospf 10)
-  Doing distance-preferred lookups across tables
-  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
+R2_RECEIVER#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.12.1                             Ethernet0/0              00:01:16/00:01:26 v2    1 / S P G
 
 ======================================================================
-Change the OSPF cost on one path (learners may choose another fix)
+Find the unusual cost on the link toward R1_RP
+======================================================================
+
+----- R2_RECEIVER console -----
+R2_RECEIVER#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Lo0          10    0               10.120.2.2/32      1     LOOP  0/0
+Et0/2        10    0               10.120.24.1/30     10    BDR   1/1
+Et0/1        10    0               10.120.20.1/24     10    DR    0/0
+Et0/0        10    0               10.120.12.2/30     500   DR    1/1
+
+======================================================================
+Remove the cost and enable PIM on the link toward R4_REMOTE
 ======================================================================
 
 ----- R2_RECEIVER console -----
@@ -79,9 +47,12 @@ R2_RECEIVER#configure terminal
 Enter configuration commands, one per line.  End with CNTL/Z.
 R2_RECEIVER(config)#interface Ethernet0/0
 R2_RECEIVER(config-if)#no ip ospf cost 500
+R2_RECEIVER(config-if)#exit
+R2_RECEIVER(config)#interface Ethernet0/2
+R2_RECEIVER(config-if)#ip pim sparse-mode
 R2_RECEIVER(config-if)#end
 
-[waited 70 seconds]
+[waited 60 seconds]
 
 ======================================================================
 Prove that it's fixed
@@ -89,31 +60,17 @@ Prove that it's fixed
 
 ----- R2_RECEIVER console -----
 [appeared by itself]
-*Dec 31 08:43:55.357: %SYS-5-CONFIG_I: Configured from console by console
+*Dec 31 20:16:08.009: %PIM-5-NBRCHG: neighbor 10.120.24.2 UP on interface Ethernet0/2 
+*Dec 31 20:16:08.019: %PIM-5-DRCHG: DR change from neighbor 0.0.0.0 to 10.120.24.2 on interface Ethernet0/2
+*Dec 31 20:16:08.963: %SYS-5-CONFIG_I: Configured from console by console
 R2_RECEIVER#
 [end of what appeared by itself]
-R2_RECEIVER#show ip rpf 10.120.1.1
-RPF information for ? (10.120.1.1)
-  RPF interface: Ethernet0/0
-  RPF neighbor: ? (10.120.12.1)
-  RPF route/mask: 10.120.1.1/32
-  RPF type: unicast (ospf 10)
-  Doing distance-preferred lookups across tables
-  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
-R2_RECEIVER#show ip rpf 10.120.30.100
-RPF information for ? (10.120.30.100)
-  RPF interface: Ethernet0/2
-  RPF neighbor: ? (10.120.24.2)
-  RPF route/mask: 10.120.30.0/24
-  RPF type: unicast (ospf 10)
-  Doing distance-preferred lookups across tables
-  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
-R2_RECEIVER#show ip route 10.120.30.0
-Routing entry for 10.120.30.0/24
-  Known via "ospf 10", distance 110, metric 30, type intra area
-  Last update from 10.120.12.1 on Ethernet0/0, 00:01:14 ago
-  Routing Descriptor Blocks:
-  * 10.120.24.2, from 3.3.3.3, 00:01:54 ago, via Ethernet0/2
-      Route metric is 30, traffic share count is 1
-    10.120.12.1, from 3.3.3.3, 00:01:14 ago, via Ethernet0/0
-      Route metric is 30, traffic share count is 1
+R2_RECEIVER#show ip pim neighbor
+PIM Neighbor Table
+Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
+      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
+      L - DR Load-balancing Capable
+Neighbor          Interface                Uptime/Expires    Ver   DR
+Address                                                            Prio/Mode
+10.120.12.1                             Ethernet0/0              00:02:25/00:01:17 v2    1 / S P G
+10.120.24.2                             Ethernet0/2              00:01:02/00:01:41 v2    1 / DR S P G

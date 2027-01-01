@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 10,
+  "fault": [
+    {
+      "device": "AUTOMATION_WS",
+      "command": "python3 /root/lab/restconf_get.py | head -1",
+      "shows": "^404$"
+    }
+  ],
+  "checks": [
+    {
+      "title": "AUTOMATION_WS reaches the router",
+      "device": "AUTOMATION_WS",
+      "command": "ping -c 2 10.90.100.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The RESTCONF request from AUTOMATION_WS gets a 200 answer",
+      "device": "AUTOMATION_WS",
+      "command": "python3 /root/lab/restconf_get.py | head -1",
+      "shows": "^200$"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTOMATION_WS",
+      "commands": [
+        "sed -i 's#native:native/interfacez#native:native/interface#' /root/lab/restconf.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ISP1",
+      "command": "show ip prefix-list DENY_BR2",
+      "shows": "permit 10\\.32\\.32\\.0/24"
+    }
+  ],
+  "checks": [
+    {
+      "title": "COMPB_EDGE1 learns the branch route 10.32.32.0/24",
+      "device": "COMPB_EDGE1",
+      "command": "show ip bgp",
+      "shows": "10\\.32\\.32\\.0/24"
+    },
+    {
+      "title": "COMPB_EDGE1 reaches its ISP neighbor",
+      "device": "COMPB_EDGE1",
+      "command": "ping 198.51.100.9",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "ISP1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65000",
+        "no neighbor 198.51.100.10 route-map FILTER_BR2 out",
+        "exit",
+        "no route-map FILTER_BR2 deny 10",
+        "no route-map FILTER_BR2 permit 20",
+        "no ip prefix-list DENY_BR2",
+        "end",
+        "clear ip bgp 198.51.100.10 out"
+      ]
+    }
+  ]
+}

@@ -130,6 +130,7 @@ configure terminal
 interface Ethernet0/0
 no ip ospf cost 500
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

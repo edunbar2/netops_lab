@@ -1,0 +1,9 @@
+== Before the fix: login depends on TACACS+ alone
+CORE2> show running-config | section aaa
+# Symptom: with TACACS+ down, logins fail because the list has no local fallback.
+== Fix: keep local as the second method
+CORE2> configure terminal
+CORE2> no aaa authentication login default group tacacs+
+CORE2> aaa authentication login default group tacacs+ local
+CORE2> end
+CORE2> show running-config | section aaa

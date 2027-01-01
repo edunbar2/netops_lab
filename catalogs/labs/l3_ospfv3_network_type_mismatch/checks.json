@@ -1,0 +1,43 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R3",
+      "command": "show running-config interface Ethernet0/1",
+      "shows": "ipv6 ospf network point-to-point"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The branch router reaches the services router across the link",
+      "device": "R3",
+      "command": "ping 10.60.34.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The branch router reaches the services server over IPv4",
+      "device": "R3",
+      "command": "ping 10.60.40.101",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The branch router sends traffic for the services LAN over the direct link",
+      "device": "R3",
+      "command": "show ipv6 route ospf",
+      "shows": "(?i)2001:db8:60:40::/64 \\[110/\\d+\\]\\s+via [^\\n]*Ethernet0/1"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R3",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1",
+        "no ipv6 ospf network point-to-point",
+        "end"
+      ]
+    }
+  ]
+}

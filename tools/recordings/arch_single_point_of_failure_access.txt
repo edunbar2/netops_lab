@@ -1,0 +1,20 @@
+== See the problem for yourself
+ACCESS1> show interfaces Gi0/1 switchport
+ACCESS1> show vlan brief
+== Find the uplink that carries the VLANs
+ACCESS1> show running-config interface Gi0/1
+ACCESS1> show spanning-tree
+DIST2> ping 10.100.22.2
+== Make the uplink a trunk for the endpoint VLANs
+ACCESS1> configure terminal
+ACCESS1> interface Gi0/1
+ACCESS1> no spanning-tree portfast
+ACCESS1> no switchport access vlan 10
+ACCESS1> switchport trunk encapsulation dot1q
+ACCESS1> switchport mode trunk
+ACCESS1> switchport trunk allowed vlan 10,20,30,99
+ACCESS1> end
+wait 30
+== Prove that it's fixed
+ACCESS1> show interfaces Gi0/1 switchport
+ACCESS1> show interfaces trunk

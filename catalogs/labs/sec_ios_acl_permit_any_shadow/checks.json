@@ -1,0 +1,47 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE_R",
+      "command": "show running-config | include permit ip any any",
+      "shows": "permit ip any any"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The edge router reaches its upstream neighbor",
+      "device": "EDGE_R",
+      "command": "ping 10.150.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The user egress list still permits the web and ping traffic it is meant for",
+      "device": "EDGE_R",
+      "command": "show ip access-lists USER_EGRESS",
+      "shows": "permit tcp 10\\.150\\.10\\.0",
+      "lacks": "permit ip any any"
+    },
+    {
+      "title": "The user egress list still allows ping from the user LAN",
+      "device": "EDGE_R",
+      "command": "show ip access-lists USER_EGRESS",
+      "shows": "permit icmp 10\\.150\\.10\\.0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE_R",
+      "commands": [
+        "configure terminal",
+        "no ip access-list extended USER_EGRESS",
+        "ip access-list extended USER_EGRESS",
+        "permit tcp 10.150.10.0 0.0.0.255 any eq 443",
+        "permit tcp 10.150.10.0 0.0.0.255 any eq 80",
+        "permit icmp 10.150.10.0 0.0.0.255 any",
+        "deny ip any any log",
+        "end"
+      ]
+    }
+  ]
+}

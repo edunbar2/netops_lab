@@ -19,7 +19,7 @@
     }
   ],
   "verification": [
-    "show running-config | include restconf|netconf|ip http",
+    "show running-config | include http|conf",
     "show ip interface brief",
     "show event manager policy registered"
   ],
@@ -35,7 +35,7 @@
   ],
   "hints": [
     "AUTOMATION_WS reaches AUTO_R1, so the network is fine. Check which services for programs the router offers.",
-    "On AUTO_R1, run “show running-config | include restconf|netconf|ip http”. RESTCONF needs two things: a secure web server and the service itself. Which one is there?",
+    "On AUTO_R1, run “show running-config | include http|conf”. RESTCONF needs two things: a secure web server and the service itself. Which one is there?",
     "RESTCONF is an API that runs on top of the router’s web server. If only the web server is on, the router answers, but it doesn’t know the API."
   ],
   "expected_results": [
@@ -46,7 +46,7 @@
     "root_cause": "`restconf` is missing from AUTO_R1.",
     "fix_summary": "Enable `restconf` and verify HTTPS/API configuration.",
     "verification": [
-      "show running-config | include restconf|netconf|ip http",
+      "show running-config | include http|conf",
       "show ip interface brief",
       "show event manager policy registered"
     ]

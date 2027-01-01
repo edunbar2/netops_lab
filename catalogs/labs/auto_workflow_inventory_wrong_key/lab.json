@@ -88,5 +88,8 @@
   ],
   "learner": {
     "title": "“The inventory job fails reading device addresses”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01"
   }
 }

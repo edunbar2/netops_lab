@@ -98,5 +98,8 @@
   ],
   "learner": {
     "title": "Protect a user port if someone plugs in a switch"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01"
   }
 }

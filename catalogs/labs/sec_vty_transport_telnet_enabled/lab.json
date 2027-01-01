@@ -93,5 +93,8 @@
   ],
   "learner": {
     "title": "Require an encrypted session for every admin login"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01"
   }
 }

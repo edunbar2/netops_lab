@@ -10,12 +10,12 @@
   "difficulty": "easy",
   "lab_type": "hardening",
   "estimated_minutes": 15,
-  "symptom": "Management SSH should only be reachable from inside management space, but the ASA permits outside SSH.",
+  "symptom": "SSH logins to the firewall should not be accepted from outside, but the ASA permits them.",
   "faults": [
     {
       "device": "ASAV1",
       "fault": "The ASA permits SSH from any source on the outside interface.",
-      "fix": "Restrict SSH management to the intended inside management subnet/interface."
+      "fix": "Remove SSH access on the outside interface and allow the management subnet on inside."
     }
   ],
   "verification": [
@@ -37,15 +37,15 @@
   "hints": [
     "Find out from where ASAV1 accepts administrators. That is a separate list, and has nothing to do with the normal access rules.",
     "On ASAV1, run “show running-config ssh”. Look only at the lines with a network and an interface name at the end. What do the zeros stand for, and on which sides of the firewall are they used?",
-    "Zeros mean “any address”. Managing a firewall should only be possible from the network that is meant for it. Look up the address of MGMT_PC to find that network."
+    "Zeros mean “any address”. Nobody outside should be able to log in. Remove that access, and name the management network on the inside port; MGMT_PC’s address tells you which network it is."
   ],
   "expected_results": [
     "The intended security policy matches traffic correctly.",
-    "Unintended broad access or exposure is removed."
+    "The firewall no longer accepts SSH from outside."
   ],
   "answer_key": {
     "root_cause": "The ASA permits SSH from any source on the outside interface.",
-    "fix_summary": "Restrict SSH management to the intended inside management subnet/interface.",
+    "fix_summary": "Remove SSH access on the outside interface and allow the management subnet on inside.",
     "verification": [
       "show access-list",
       "show running-config access-group",
@@ -95,6 +95,9 @@
     "ENCOR"
   ],
   "learner": {
-    "title": "Allow admin logins only from the management network"
+    "title": "Block admin logins from outside"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01"
   }
 }

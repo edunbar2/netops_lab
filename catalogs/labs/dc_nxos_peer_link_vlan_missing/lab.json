@@ -91,5 +91,8 @@
   ],
   "learner": {
     "title": "“The application server can’t reach the database”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01"
   }
 }

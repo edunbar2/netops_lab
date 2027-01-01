@@ -91,5 +91,8 @@
   ],
   "learner": {
     "title": "“Routine link and routing logs never reach our collector”"
+  },
+  "reviews": {
+    "writing": "Claude, 2027-01-01"
   }
 }

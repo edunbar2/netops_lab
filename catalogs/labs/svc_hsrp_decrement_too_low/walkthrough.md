@@ -121,15 +121,15 @@ From `show standby Ethernet0/1.10`:
 ```text
 Ethernet0/1.10 - Group 10
   State is Active
-    2 state changes, last state change 00:<mm:ss>
+    2 state changes, last state change 00:04:27
   Virtual IP address is 10.130.10.1
   Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
     Local virtual MAC address is 0000.0c07.ac0a (v1 default)
   Hello time 3 sec, hold time 10 sec
-    Next hello sent in <n> secs
+    Next hello sent in 1.328 secs
   Preemption enabled
   Active router is local
-  Standby router is 10.130.10.12, priority 100 (expires in <n> sec)
+  Standby router is 10.130.10.12, priority 100 (expires in 10.064 sec)
   Priority 110 (configured 110)
     Track object 10 state Up decrement 5
   Group name is "hsrp-Et0/1.10-10" (default)

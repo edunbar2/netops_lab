@@ -1,0 +1,209 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config | include hostname|router ospf",
+      "shows": "hostname DIST1",
+      "lacks": "^router ospf 10"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The primary distribution router reaches WAN1 on the direct link",
+      "device": "DIST1",
+      "command": "ping 10.100.12.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The primary distribution router has a full OSPF neighbor on the WAN link",
+      "device": "DIST1",
+      "command": "show ip ospf neighbor",
+      "shows": "FULL\\S*\\s.*10\\.100\\.12\\.2\\s+Ethernet0/0"
+    },
+    {
+      "title": "The primary distribution router sends WAN traffic out its primary link",
+      "device": "DIST1",
+      "command": "show ip route 10.100.30.1",
+      "shows": "Ethernet0/0"
+    },
+    {
+      "title": "The access switch's uplink to the second distribution router is a trunk",
+      "device": "ACCESS1",
+      "command": "show interfaces Gi0/2 switchport",
+      "shows": "Operational Mode: trunk"
+    },
+    {
+      "title": "The access switch's uplink to the second distribution router is a trunk",
+      "device": "ACCESS1",
+      "command": "show interfaces Gi0/2 switchport",
+      "shows": "(?i)trunking vlans enabled: 10,20"
+    },
+    {
+      "title": "The access switch's IP phone port is a trunk with VLAN 10 native",
+      "device": "ACCESS1",
+      "command": "show interfaces Gi0/2 switchport",
+      "shows": "Trunking Native Mode VLAN: 10\\b"
+    },
+    {
+      "title": "The user PC port is in VLAN 10",
+      "device": "ACCESS1",
+      "command": "show vlan brief",
+      "shows": "^10\\s+\\S+\\s+active\\s+.*Gi1/0"
+    },
+    {
+      "title": "The video endpoint port is in VLAN 30",
+      "device": "ACCESS1",
+      "command": "show vlan brief",
+      "shows": "^30\\s+\\S+\\s+active\\s+.*Gi0/3"
+    },
+    {
+      "title": "The WAN link has an output QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/0",
+      "shows": "(?i)service-policy output:"
+    },
+    {
+      "title": "The user VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.10",
+      "shows": "(?i)service-policy input:"
+    },
+    {
+      "title": "The phone VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.20",
+      "shows": "(?i)service-policy input:"
+    },
+    {
+      "title": "The video VLAN subinterface has an input QoS policy",
+      "device": "DIST1",
+      "command": "show policy-map interface Ethernet0/1.30",
+      "shows": "(?i)service-policy input:"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "class-map match-any VOICE",
+        "match dscp ef",
+        "exit",
+        "class-map match-any VIDEO",
+        "match dscp af41",
+        "exit",
+        "class-map match-any CRITICAL-DATA",
+        "match dscp af31",
+        "exit",
+        "policy-map WAN-EDGE-OUT",
+        "class VOICE",
+        "priority percent 20",
+        "class VIDEO",
+        "bandwidth percent 25",
+        "class CRITICAL-DATA",
+        "bandwidth percent 20",
+        "class class-default",
+        "fair-queue",
+        "exit",
+        "exit",
+        "policy-map MARK-VOICE",
+        "class class-default",
+        "set dscp ef",
+        "exit",
+        "ip sla 100",
+        "udp-jitter 10.100.30.100 16384 source-ip 10.100.20.11",
+        "frequency 30",
+        "exit",
+        "ip sla schedule 100 life forever start-time now",
+        "class-map match-any MARKED-VOICE",
+        "match dscp ef",
+        "exit",
+        "class-map match-any MARKED-VIDEO",
+        "match dscp af41",
+        "exit",
+        "policy-map FROM-PHONE",
+        "class MARKED-VOICE",
+        "set dscp ef",
+        "class class-default",
+        "set dscp default",
+        "exit",
+        "policy-map FROM-VIDEO",
+        "class MARKED-VIDEO",
+        "set dscp af41",
+        "class class-default",
+        "set dscp default",
+        "exit",
+        "policy-map FROM-USERS",
+        "class class-default",
+        "set dscp default",
+        "exit",
+        "interface Ethernet0/0",
+        "service-policy output WAN-EDGE-OUT",
+        "exit",
+        "interface Ethernet0/1.10",
+        "service-policy input FROM-USERS",
+        "exit",
+        "interface Ethernet0/1.20",
+        "service-policy input FROM-PHONE",
+        "exit",
+        "interface Ethernet0/1.30",
+        "service-policy input FROM-VIDEO",
+        "exit",
+        "router ospf 10",
+        "router-id 1.1.1.1",
+        "network 10.100.0.0 0.0.255.255 area 0",
+        "passive-interface Ethernet0/1.10",
+        "passive-interface Ethernet0/1.20",
+        "passive-interface Ethernet0/1.30",
+        "passive-interface Ethernet0/1.99",
+        "end"
+      ]
+    },
+    {
+      "device": "DIST2",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 2.2.2.2",
+        "network 10.100.0.0 0.0.255.255 area 0",
+        "passive-interface Ethernet0/1.10",
+        "passive-interface Ethernet0/1.20",
+        "passive-interface Ethernet0/1.30",
+        "passive-interface Ethernet0/1.99",
+        "end"
+      ]
+    },
+    {
+      "device": "WAN1",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "router-id 3.3.3.3",
+        "network 10.100.0.0 0.0.255.255 area 0",
+        "end"
+      ]
+    },
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/2",
+        "switchport trunk encapsulation dot1q",
+        "switchport trunk native vlan 10",
+        "switchport trunk allowed vlan 10,20",
+        "switchport mode trunk",
+        "exit",
+        "interface Gi0/3",
+        "switchport access vlan 30",
+        "spanning-tree portfast",
+        "exit",
+        "interface Gi1/0",
+        "switchport access vlan 10",
+        "spanning-tree portfast",
+        "end"
+      ]
+    }
+  ]
+}

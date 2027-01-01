@@ -1,0 +1,19 @@
+== See the problem for yourself
+R3> show ipv6 ospf neighbor
+R3> ping 10.60.34.2
+== Find the router ID on both ends
+R3> show running-config | include router-id
+R4> show running-config | include router-id
+R4> show ipv6 ospf
+== Compare the IDs
+R2> show ipv6 ospf neighbor
+R3> show ipv6 ospf
+== Set a unique OSPFv3 router ID on the services router
+R4> configure terminal
+R4> ipv6 router ospf 10
+R4> router-id 4.4.4.4
+R4> end
+wait 60
+== Prove that it's fixed
+R4> show running-config | include router-id
+R3> show ipv6 ospf neighbor

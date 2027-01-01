@@ -1,0 +1,26 @@
+== See the problem for yourself
+R2_EDGE> show ip route bgp
+R2_EDGE> show ip bgp summary
+R2_EDGE> ping 203.0.113.1
+== Find what the starter left out
+R2_EDGE> show running-config | include router
+ISP> show running-config | include router
+== Configure the edge router's eBGP session and its networks
+R2_EDGE> configure terminal
+R2_EDGE> router bgp 65010
+R2_EDGE> bgp log-neighbor-changes
+R2_EDGE> neighbor 203.0.113.1 remote-as 65000
+R2_EDGE> network 10.140.2.2 mask 255.255.255.255
+R2_EDGE> redistribute ospf 10 match internal external 1 external 2
+R2_EDGE> end
+== Configure the ISP's side of the session
+ISP> configure terminal
+ISP> router bgp 65000
+ISP> bgp log-neighbor-changes
+ISP> neighbor 203.0.113.2 remote-as 65010
+ISP> network 198.51.100.0 mask 255.255.255.0
+ISP> end
+wait 60
+== Prove that it's fixed
+R2_EDGE> show ip bgp summary
+R2_EDGE> show ip route bgp

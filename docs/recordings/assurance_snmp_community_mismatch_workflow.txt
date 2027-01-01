@@ -1,0 +1,47 @@
+assurance_snmp_community_mismatch_workflow
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_assurance_snmp_community_mismatch_workflow_da6ccc9c
+Devices: EDGE1 is iol3, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See the community on EDGE1
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#show snmp community
+
+Community name: WRONGRO
+Community Index: WRONGRO
+Community SecurityName: WRONGRO
+storage-type: nonvolatile	 active
+
+
+======================================================================
+Restore the expected community
+======================================================================
+
+----- EDGE1 console -----
+EDGE1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE1(config)#no snmp-server community WRONGRO RO
+EDGE1(config)#snmp-server community LABRO RO
+EDGE1(config)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE1 console -----
+[appeared by itself]
+*Dec 31 17:29:49.177: %SNMP-5-WARMSTART: SNMP agent on host EDGE1 is undergoing a warm start
+*Dec 31 17:29:50.068: %SYS-5-CONFIG_I: Configured from console by console
+EDGE1#
+[end of what appeared by itself]
+EDGE1#show snmp community
+
+Community name: LABRO
+Community Index: LABRO
+Community SecurityName: LABRO
+storage-type: nonvolatile	 active
+

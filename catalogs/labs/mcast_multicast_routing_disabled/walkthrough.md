@@ -110,6 +110,7 @@ On R2_RECEIVER:
 configure terminal
 ip multicast-routing
 end
+<!-- wait 70 -->
 ```
 
 ### How it works

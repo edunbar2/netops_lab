@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ISP",
+      "command": "show running-config | include network",
+      "shows": "network 198\\.51\\.100\\.0 mask 255\\.255\\.255\\.128"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The edge router reaches the ISP",
+      "device": "R2_EDGE",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The edge router learns the internet-test network from the ISP over BGP",
+      "device": "R2_EDGE",
+      "command": "show ip route bgp",
+      "shows": "^B +198\\.51\\.100\\.0/24 "
+    }
+  ],
+  "solution": [
+    {
+      "device": "ISP",
+      "commands": [
+        "configure terminal",
+        "router bgp 65000",
+        "no network 198.51.100.0 mask 255.255.255.128",
+        "network 198.51.100.0 mask 255.255.255.0",
+        "end"
+      ]
+    }
+  ]
+}

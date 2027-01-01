@@ -1,0 +1,34 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "python3 -m json.tool /root/lab/api/devices.json",
+      "shows": "Expecting|Extra data|Illegal trailing"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The devices file is present",
+      "device": "AUTO_WS",
+      "command": "ls /root/lab/api/devices.json",
+      "shows": "devices\\.json",
+      "passes_at_start": true
+    },
+    {
+      "title": "devices.json parses as JSON",
+      "device": "AUTO_WS",
+      "command": "python3 -m json.tool /root/lab/api/devices.json",
+      "shows": "\"hostname\": \"EDGE1\"",
+      "lacks": "Expecting|Extra data|Illegal trailing comma"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i 's/},$/}/' /root/lab/api/devices.json"
+      ]
+    }
+  ]
+}

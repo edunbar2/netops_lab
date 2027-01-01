@@ -1,0 +1,28 @@
+== See the problem for yourself
+AREA10_PC> ping -c 4 10.20.20.101
+R1_ABR> show ip ospf neighbor
+== Find where the neighbors stop
+R1_ABR> ping 10.0.12.2
+R1_ABR> show ip ospf interface Ethernet0/0
+R1_ABR> show running-config interface Ethernet0/0
+R2_AREA0> show ip ospf interface Ethernet0/0
+R2_AREA0> show running-config interface Ethernet0/0
+== Look at the key on the other end
+R2_AREA0> show running-config | include message-digest
+R1_ABR> show running-config | include message-digest
+== Remove the authentication on both ends
+R1_ABR> configure terminal
+R1_ABR> interface Ethernet0/0
+R1_ABR> no ip ospf authentication message-digest
+R1_ABR> no ip ospf message-digest-key 1
+R1_ABR> end
+R2_AREA0> configure terminal
+R2_AREA0> interface Ethernet0/0
+R2_AREA0> no ip ospf authentication message-digest
+R2_AREA0> no ip ospf message-digest-key 1
+R2_AREA0> end
+wait 60
+== Prove that it's fixed
+R1_ABR> show ip ospf neighbor
+R2_AREA0> show ip ospf neighbor
+AREA10_PC> ping -c 4 10.20.20.101

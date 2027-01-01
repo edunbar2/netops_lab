@@ -80,6 +80,7 @@ configure terminal
 interface Ethernet0/0
 switchport trunk native vlan 100
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

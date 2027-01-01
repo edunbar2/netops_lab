@@ -1,21 +1,29 @@
 {
-  "title": "PBR ACL Mismatch (IOSv/IOSvL2 Legacy)",
-  "topology": "enterprise_wan_isp_iosv",
-  "data_patches": [
-    {
-      "device": "COMPA_CORE",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "access-list 121 permit ip 10.99.99.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.5\ninterface Gi0/2\n ip policy route-map PBR_NO_MATCH"
-    }
-  ],
-  "legacy_variant": true,
-  "progression_rank": [
-    3,
-    3,
-    2,
-    "PBR",
-    "PBR ACL Mismatch (IOSv/IOSvL2 Legacy)",
-    "l3_pbr_acl_mismatch_iosv"
-  ]
+ "title": "PBR ACL Mismatch (IOSv/IOSvL2 Legacy)",
+ "topology": "enterprise_wan_isp_iosv",
+ "data_patches": [
+  {
+   "device": "COMPA_CORE",
+   "action": "append",
+   "path": "vars.extra_config",
+   "value": "access-list 121 permit ip 10.99.99.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.5\ninterface Gi0/2\n ip policy route-map PBR_NO_MATCH"
+  }
+ ],
+ "legacy_variant": true,
+ "progression_rank": [
+  3,
+  3,
+  2,
+  "PBR",
+  "PBR ACL Mismatch (IOSv/IOSvL2 Legacy)",
+  "l3_pbr_acl_mismatch_iosv"
+ ],
+ "solution_data_patches": [
+  {
+   "device": "COMPA_CORE",
+   "action": "append",
+   "path": "vars.extra_config",
+   "value": "access-list 121 permit ip 10.10.10.0 0.0.0.255 any\nroute-map PBR_NO_MATCH permit 10\n match ip address 121\n set ip next-hop 10.100.0.5\ninterface Gi0/2\n ip policy route-map PBR_NO_MATCH"
+  }
+ ]
 }

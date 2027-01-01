@@ -96,5 +96,8 @@
   ],
   "learner": {
     "title": "Which router is the default gateway for each VLAN?"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31"
   }
 }

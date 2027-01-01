@@ -90,5 +90,8 @@
   ],
   "learner": {
     "title": "Make refused traffic show up in the logs"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31"
   }
 }

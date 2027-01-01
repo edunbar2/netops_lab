@@ -95,5 +95,8 @@
   ],
   "learner": {
     "title": "Allow logins to EDGE_R only from the management network"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31"
   }
 }

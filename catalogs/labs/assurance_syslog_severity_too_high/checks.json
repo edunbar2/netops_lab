@@ -16,10 +16,10 @@
       "passes_at_start": true
     },
     {
-      "title": "BR1 logs notifications to the syslog host",
+      "title": "BR1 logs warnings to the syslog host",
       "device": "BR1",
       "command": "show logging",
-      "shows": "Trap logging: level (informational|notifications|debugging)"
+      "shows": "Trap logging: level (warnings|informational|notifications|debugging)"
     }
   ],
   "solution": [
@@ -27,7 +27,7 @@
       "device": "BR1",
       "commands": [
         "configure terminal",
-        "logging trap notifications",
+        "logging trap warnings",
         "end"
       ]
     }

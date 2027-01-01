@@ -15,7 +15,7 @@
     {
       "device": "BR1",
       "fault": "BR1 is configured with an overly restrictive syslog trap level.",
-      "fix": "Use a trap severity such as notifications or informational so that OSPF and interface messages reach the collector."
+      "fix": "Use an appropriate trap severity such as warnings or informational for the workflow."
     }
   ],
   "verification": [
@@ -41,7 +41,7 @@
   ],
   "answer_key": {
     "root_cause": "BR1 is configured with an overly restrictive syslog trap level.",
-    "fix_summary": "Use a trap severity such as notifications or informational so that OSPF and interface messages reach the collector.",
+    "fix_summary": "Use an appropriate trap severity such as warnings or informational for the workflow.",
     "verification": [
       "show logging",
       "show running-config | include logging|snmp|restconf|netconf",

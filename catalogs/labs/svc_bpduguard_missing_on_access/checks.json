@@ -1,0 +1,51 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "ACCESS1",
+      "command": "show running-config interface Gi0/2",
+      "shows": "spanning-tree portfast",
+      "lacks": "bpduguard"
+    }
+  ],
+  "checks": [
+    {
+      "title": "USER_PC reaches its gateway",
+      "device": "USER_PC",
+      "command": "ping -c 4 10.130.10.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "The phone reaches the voice network gateway",
+      "device": "PHONE",
+      "command": "ping 10.130.20.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The port to USER_PC still skips the spanning tree waiting time",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi0/2 portfast",
+      "shows": "enabled",
+      "passes_at_start": true
+    },
+    {
+      "title": "A switch plugged into the port to USER_PC is shut out instead of looping",
+      "device": "ACCESS1",
+      "command": "show spanning-tree interface Gi0/2 detail",
+      "shows": "(?i)bpdu.?guard\\s*(?:is\\s*)?:?\\s*enabled"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ACCESS1",
+      "commands": [
+        "configure terminal",
+        "interface Gi0/2",
+        "spanning-tree bpduguard enable",
+        "end"
+      ]
+    }
+  ]
+}

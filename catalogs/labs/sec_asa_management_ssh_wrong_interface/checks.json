@@ -1,0 +1,50 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "ASAV1",
+      "command": "show running-config | include ssh",
+      "shows": "ssh 0\\.0\\.0\\.0 0\\.0\\.0\\.0 outside"
+    }
+  ],
+  "checks": [
+    {
+      "title": "MGMT_PC reaches its gateway",
+      "device": "MGMT_PC",
+      "command": "ping -c 4 10.150.99.1",
+      "shows": "[1-9]\\d* packets received",
+      "passes_at_start": true
+    },
+    {
+      "title": "EDGE_R reaches the firewall",
+      "device": "EDGE_R",
+      "command": "ping 10.150.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "MGMT_PC can open an SSH session to the firewall",
+      "device": "MGMT_PC",
+      "command": "nc -vz -w 3 10.150.254.2 22 || echo closed",
+      "shows": "\\bopen\\b",
+      "passes_at_start": true
+    },
+    {
+      "title": "OUTSIDE_CLIENT cannot open an SSH session to the firewall",
+      "device": "OUTSIDE_CLIENT",
+      "command": "nc -vz -w 3 203.0.113.2 22 || echo closed",
+      "shows": "^closed"
+    }
+  ],
+  "solution": [
+    {
+      "device": "ASAV1",
+      "commands": [
+        "configure terminal",
+        "no ssh 0.0.0.0 0.0.0.0 outside",
+        "ssh 10.150.99.0 255.255.255.0 inside",
+        "end"
+      ]
+    }
+  ]
+}

@@ -121,7 +121,7 @@ end
 
 ### What you should see
 
-The prompt returns to `BRANCH1#`. Wait about 60 seconds for the update to reach `ISP2`.
+Wait about 60 seconds for the update to reach `ISP2`.
 
 ### Why this matters
 

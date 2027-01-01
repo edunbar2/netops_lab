@@ -171,6 +171,13 @@ row says what that lab is to explain.
 | `na_netflow_exporter_wrong_destination` | `show flow exporter` (destination, source, UDP port `2055`); `flow exporter <name>`, `no destination`, and `destination` |
 | `na_ipsla_wrong_target` | `show track <num>` for IP SLA reachability (`Latest operation return code`, `Latest RTT`, `Tracked by: Static IP Routing 0`); `show ip sla configuration <num>`; `ping <ip> source <interface>`; replacing and scheduling an IP SLA entry (`no ip sla`, `ip sla`, `icmp-echo ... source-interface`, `frequency`, `ip sla schedule ... life forever start-time now`) |
 | `na_ipsla_track_wrong_object` | `show running-config \| include track`; empty output from `show track <num>` when the object does not exist; missing `Tracked by:` until a route references the track; replacing `ip route ... track` |
+| `auto_json_inventory_invalid` | `python3 -m json.tool <file>` and reading its line/column error; `$` matching the end of a line in `sed` |
+| `auto_python_parse_show_output_bug` | running a Python script with `python3 <script.py>`; Python list indexing from `0` vs negative indices (`-2`, `-1`); escaping `[` and `]` with `\` in `sed` |
+| `auto_workflow_event_correlation_severity_case` | double quotes around a `sed` expression containing single quotes |
+| `auto_restconf_disabled` | enabling `restconf` on IOS XE; `| head -1` to show only the HTTP status line printed by `restconf_get.py` |
+| `auto_restconf_auth_missing_local_user` | applying a privilege-15 local user to RESTCONF authentication (no new commands) |
+| `auto_rest_status_401_auth_failure` | reading a RESTCONF `401` JSON error (`error-tag: "access-denied"`, `error-type: "protocol"`); `ip http authentication local` and `ip http secure-server`; salted `secret 9` hashes |
+| `auto_rest_status_404_wrong_endpoint` | reading a RESTCONF `404` JSON error (`"uri keypath not found"`, `error-tag: "invalid-value"`, `error-type: "application"`); using `#` as the `sed` delimiter when the pattern contains `/` |
 | `auto_yang_interface_payload_interpret` | `<module>:<container>` prefix in a RESTCONF JSON payload (`Cisco-IOS-XE-native:interface`); numeric interface `name` values (`"1"`, `"2"`); finding an entry by `"description"` before reading a nested IP address (`ip` → `address` → `primary` → `address`) |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not

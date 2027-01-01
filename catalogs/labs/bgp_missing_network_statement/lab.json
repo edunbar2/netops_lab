@@ -36,7 +36,7 @@
   ],
   "hints": [
     "The other networks of the backbone are visible, so BGP works in general. Start at BRANCH1, the only router that can announce this LAN.",
-    "On BRANCH1, run “show ip bgp” and look for 10.31.31.0/24. Then run “show running-config | section router bgp” and compare its “network” lines with “show ip route connected”.",
+    "On BRANCH1, run “show ip bgp summary” and read the neighbor’s state, then run “show running-config | section router bgp” and compare its “network” lines with the routes you expect to announce.",
     "BGP doesn’t announce a connected network by itself. Each one has to be named, together with its mask, exactly as it stands in the routing table."
   ],
   "expected_results": [

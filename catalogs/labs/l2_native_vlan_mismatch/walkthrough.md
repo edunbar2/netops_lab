@@ -120,14 +120,12 @@ On ACC1:
 
 ```
 clear logging
-y
 ```
 
 On DIST1:
 
 ```
 clear logging
-y
 <!-- wait 70 -->
 ```
 
@@ -152,7 +150,7 @@ show interfaces Ethernet0/0 switchport
 
 ### How it works
 
-- `clear logging` empties the log, so that only new messages show up. It asks `[confirm]` first: type `y` or press Enter.
+- `clear logging` empties the log, so that only new messages show up. It asks `[confirm]` first: press Enter.
 
 ### What you should see
 

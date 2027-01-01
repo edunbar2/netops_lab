@@ -45,6 +45,7 @@ ASAV1> exit
 ASAV1> access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443
 ASAV1> access-group OUTSIDE_IN in interface outside
 ASAV1> end
+ASAV1> show access-list OUTSIDE_IN
 wait 60
 == Prove that it's fixed
 USER_PC> ping -c 4 198.51.100.100

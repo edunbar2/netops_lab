@@ -1,0 +1,38 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE_R",
+      "command": "show running-config | include permit any",
+      "shows": "permit any"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The edge router reaches its upstream neighbor",
+      "device": "EDGE_R",
+      "command": "ping 10.150.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The management ACL admits only the management subnet",
+      "device": "EDGE_R",
+      "command": "show ip access-lists MGMT_ONLY",
+      "shows": "permit 10\\.150\\.99\\.0",
+      "lacks": "permit any"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE_R",
+      "commands": [
+        "configure terminal",
+        "ip access-list standard MGMT_ONLY",
+        "no permit any",
+        "permit 10.150.99.0 0.0.0.255",
+        "end"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Drafted, not yet run on a server. Commands show what a learner would type; no output is recorded here.
+== See which interfaces the script reports
+AUTO_WS> python3 /root/lab/scripts/find_down_interfaces.py
+== Report interfaces that are not up/up
+AUTO_WS> sed -i "s/intf\['status'\] == 'up' and intf\['protocol'\] == 'up'/intf['status'] != 'up' or intf['protocol'] != 'up'/" /root/lab/scripts/find_down_interfaces.py
+== Prove that it's fixed
+AUTO_WS> python3 /root/lab/scripts/find_down_interfaces.py

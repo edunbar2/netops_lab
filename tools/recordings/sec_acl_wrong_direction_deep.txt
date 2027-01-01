@@ -1,0 +1,16 @@
+== See the problem for yourself
+CORE1> ping 10.80.1.1
+== Find where the fault is
+CORE1> show running-config interface Ethernet0/2
+== Make the fix
+CORE1> configure terminal
+CORE1> interface Ethernet0/2
+CORE1> no ip access-group USER_TO_SERVER in
+CORE1> exit
+CORE1> interface Ethernet0/1
+CORE1> ip access-group USER_TO_SERVER in
+CORE1> end
+wait 60
+== Prove that it's fixed
+CORE1> ping 10.80.1.1
+USER_PC> ping -c 4 10.80.20.100

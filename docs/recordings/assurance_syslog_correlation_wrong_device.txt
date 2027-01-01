@@ -1,0 +1,30 @@
+assurance_syslog_correlation_wrong_device
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_assurance_syslog_correlation_wrong_device_5b9dfb81
+Devices: EDGE1 is iol3, DIST1 is iol3, BR1 is iol3, AUTO_WS is alpine, BRANCH_USER is alpine
+
+======================================================================
+See which device the correlator names
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/lab/scripts/correlate_events.py
+2026-04-30T10:01:00Z BR1 warning LINEPROTO-5-UPDOWN Ethernet0/0 changed state to down
+2026-04-30T10:02:00Z DIST1 critical OSPF-5-ADJCHG neighbor 10.160.13.1 Down
+
+======================================================================
+Correct the device for the OSPF event
+======================================================================
+
+----- AUTO_WS console -----
+/ # sed -i 's/"device": "DIST1"/"device": "BR1"/' /root/lab/api/events.json
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTO_WS console -----
+/ # python3 /root/lab/scripts/correlate_events.py
+2026-04-30T10:01:00Z BR1 warning LINEPROTO-5-UPDOWN Ethernet0/0 changed state to down
+2026-04-30T10:02:00Z BR1 critical OSPF-5-ADJCHG neighbor 10.160.13.1 Down

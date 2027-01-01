@@ -1,0 +1,82 @@
+arch_wrong_default_gateway_placement
+Recorded 2026-12-31 from commit 5d051b7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_arch_wrong_default_gateway_placement_859e69dd
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See which router is the VLAN 10 gateway
+======================================================================
+
+----- DIST1 console -----
+DIST1#show standby Ethernet0/1.10
+Ethernet0/1.10 - Group 10
+  State is Standby
+    4 state changes, last state change 00:00:56
+  Virtual IP address is 10.100.10.1
+  Active virtual MAC address is 0000.0c07.ac0a (MAC Not In Use)
+    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 1.360 secs
+  Preemption enabled
+  Active router is 10.100.10.12, priority 100 (expires in 10.320 sec)
+  Standby router is local
+  Priority 90 (configured 90)
+  Group name is "hsrp-Et0/1.10-10" (default)
+  FLAGS: 0/1
+
+----- DIST2 console -----
+DIST2#show standby Ethernet0/1.10
+Ethernet0/1.10 - Group 10
+  State is Active
+    2 state changes, last state change 00:03:58
+  Virtual IP address is 10.100.10.1
+  Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
+    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.672 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 10.100.10.11, priority 90 (expires in 11.072 sec)
+  Priority 100 (default 100)
+  Group name is "hsrp-Et0/1.10-10" (default)
+  FLAGS: 1/1
+
+======================================================================
+Set DIST1's priority for VLAN 10 so it wins
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#interface Ethernet0/1.10
+DIST1(config-subif)#standby 10 priority 110
+DIST1(config-subif)#end
+
+[waited 30 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+[appeared by itself]
+*Dec 31 17:24:45.637: %HSRP-5-STATECHANGE: Ethernet0/1.10 Grp 10 state Standby -> Active
+*Dec 31 17:24:45.909: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show standby Ethernet0/1.10
+Ethernet0/1.10 - Group 10
+  State is Active
+    5 state changes, last state change 00:00:31
+  Virtual IP address is 10.100.10.1
+  Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
+    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
+  Hello time 3 sec, hold time 10 sec
+    Next hello sent in 0.832 secs
+  Preemption enabled
+  Active router is local
+  Standby router is 10.100.10.12, priority 100 (expires in 10.848 sec)
+  Priority 110 (configured 110)
+  Group name is "hsrp-Et0/1.10-10" (default)
+  FLAGS: 1/1

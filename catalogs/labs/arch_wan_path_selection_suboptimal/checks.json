@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Ethernet0/0",
+      "shows": "ip ospf cost 500"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The primary distribution router reaches WAN1 on the direct link",
+      "device": "DIST1",
+      "command": "ping 10.100.12.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The primary distribution router sends WAN traffic out the primary link",
+      "device": "DIST1",
+      "command": "show ip route 10.100.30.1",
+      "shows": "Ethernet0/0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/0",
+        "no ip ospf cost",
+        "end"
+      ]
+    }
+  ]
+}

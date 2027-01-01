@@ -1,0 +1,42 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "R2_EDGE",
+      "command": "show running-config | include hostname|default-information",
+      "lacks": "default-information originate"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The core router reaches the edge router",
+      "device": "R1_CORE",
+      "command": "ping 10.140.2.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The core router learns a default route from OSPF",
+      "device": "R1_CORE",
+      "command": "show ip route ospf",
+      "shows": "^O\\*E2 +0\\.0\\.0\\.0/0 "
+    },
+    {
+      "title": "The branch router reaches the ISP router",
+      "device": "R4_BRANCH",
+      "command": "ping 203.0.113.1",
+      "shows": "Success rate is [1-9]"
+    }
+  ],
+  "solution": [
+    {
+      "device": "R2_EDGE",
+      "commands": [
+        "configure terminal",
+        "router ospf 10",
+        "default-information originate",
+        "end"
+      ]
+    }
+  ]
+}

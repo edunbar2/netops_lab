@@ -163,6 +163,16 @@ OTHER_PORT = Area(
     ("show running-config | section interface",),
     "Compare the ports with each other, and with what each one is for.",
 )
+WEB_APIS = Area(
+    "how {device} offers its web and API services",
+    ("show ip http server status", "show running-config | include http|netconf"),
+    "A web server and the API that runs on it both have to be on.",
+)
+EVENTS = Area(
+    "the event manager applets of {device}",
+    ("show event manager policy registered",),
+    "Each applet needs a trigger, and its actions run in order.",
+)
 OTHER = Area(
     "the configuration of {device}", ("show running-config",), "Read it part by part, and ask what each is for."
 )
@@ -203,6 +213,8 @@ AREAS: Tuple[Tuple[str, Area], ...] = (
     ),
     (r"\| (?:no )?ipv6 unicast-routing", STATIC_ROUTES),
     (r"^interface [^|]*\| (?:no )?(?:ip|ipv6) address", ADDRESSES),
+    (r"\| (?:no )?(?:restconf|netconf-yang|ip http)|^restconf|^netconf-yang", WEB_APIS),
+    (r"^event manager ", EVENTS),
     (r"^line |^aaa|^(?:tacacs|radius) server|\| (?:no )?(?:aaa|username|enable|ip ssh|ip domain[ -]name|login|tacacs|radius)", LOGINS),
     (
         r"\| (?:no )?(?:ntp|logging|snmp-server|lldp|cdp|clock)|^flow|^monitor session|\| (?:no )?monitor session",

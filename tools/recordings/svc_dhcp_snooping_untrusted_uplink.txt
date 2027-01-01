@@ -1,0 +1,12 @@
+== See the problem for yourself
+DIST1> ping 10.130.0.2
+== Find where the fault is
+ACCESS1> show ip dhcp snooping
+== Make the fix
+ACCESS1> configure terminal
+ACCESS1> interface Gi0/0
+ACCESS1> ip dhcp snooping trust
+ACCESS1> end
+wait 60
+== Prove that it's fixed
+ACCESS1> show ip dhcp snooping

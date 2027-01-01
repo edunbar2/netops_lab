@@ -1,0 +1,172 @@
+skill_encor_dual_stack_campus
+Recorded 2026-12-31 from commit 47e6deb
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_skill_encor_dual_stack_campus_560f43d9
+Devices: R1 is iol3, R2 is iol3, R3 is iol3, R4 is iol3, USER_PC is alpine, BRANCH_PC is alpine, SVC_SRV is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- R2 console -----
+R2#show ip route ospf
+R2#show ipv6 route ospf
+IPv6 Routing Table - default - 15 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination
+       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter
+       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1
+       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations
+       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy
+       lp - LISP publications, ls - LISP destinations-summary, a - Application
+       m - OMP
+O   2001:DB8:60:1::1/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:400, Ethernet0/0
+O   2001:DB8:60:3::3/128 [110/20]
+     via FE80::A8BB:CCFF:FE00:400, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:800, Ethernet0/1
+O   2001:DB8:60:4::4/128 [110/10]
+     via FE80::A8BB:CCFF:FE00:800, Ethernet0/1
+O   2001:DB8:60:13::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:400, Ethernet0/0
+O   2001:DB8:60:30::/64 [110/30]
+     via FE80::A8BB:CCFF:FE00:400, Ethernet0/0
+     via FE80::A8BB:CCFF:FE00:800, Ethernet0/1
+O   2001:DB8:60:34::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:800, Ethernet0/1
+O   2001:DB8:60:40::/64 [110/20]
+     via FE80::A8BB:CCFF:FE00:800, Ethernet0/1
+R2#ping 10.60.40.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.40.1, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+[took 11 seconds]
+R2#ping 2001:db8:60:40::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:40::1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/5 ms
+
+======================================================================
+Find what the starter left out
+======================================================================
+
+----- R2 console -----
+R2#show running-config | include router
+ipv6 router ospf 10
+ router-id 2.2.2.2
+R2#show ip ospf neighbor
+
+======================================================================
+Build IPv4 OSPF from the inside out
+======================================================================
+
+----- R1 console -----
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#router ospf 10
+R1(config-router)#router-id 1.1.1.1
+[appeared by itself]
+*Dec 31 17:34:29.876: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:34:30.772: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R1(config-router)#
+[end of what appeared by itself]
+R1(config-router)#network 10.60.0.0 0.0.255.255 area 0
+R1(config-router)#end
+
+----- R3 console -----
+R3#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#router ospf 10
+R3(config-router)#router-id 3.3.3.3
+*Dec 31 17:34:38.445: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:34:39.341: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R3(config-router)#network 10.60.0.0 0.0.255.255 area 0
+R3(config-router)#end
+
+----- R4 console -----
+R4#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R4(config)#router ospf 10
+R4(config-router)#router-id 4.4.4.4
+R4(config-router)#network 10.60.0.0 0.0.255.255 area 0
+*Dec 31 17:34:46.630: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:34:47.557: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R4(config-router)#end
+
+----- R2 console -----
+R2#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R2(config)#router ospf 10
+R2(config-router)#router-id 2.2.2.2
+*Dec 31 17:34:51.257: %OSPF-6-DFT_OPT: Protocol timers for fast convergence are Enabled.
+*Dec 31 17:34:52.174: %OSPF-6-NEW_RTRID: New router-id will take effect immediately. If OSPF adjacencies are UP for OSPF-10 they will be reset.
+R2(config-router)#network 10.60.0.0 0.0.255.255 area 0
+R2(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that both families work
+======================================================================
+
+----- R2 console -----
+[appeared by itself]
+*Dec 31 17:34:54.009: %SYS-5-CONFIG_I: Configured from console by console
+R2#
+*Dec 31 17:35:33.183: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on Ethernet0/0 from LOADING to FULL, Loading Done
+*Dec 31 17:35:33.348: %OSPF-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from LOADING to FULL, Loading Done
+R2#
+[end of what appeared by itself]
+R2#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+4.4.4.4           1   FULL/DR         00:00:35    10.60.24.2      Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:35    10.60.12.1      Ethernet0/0
+R2#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 14 subnets, 3 masks
+O        10.60.1.1/32 [110/11] via 10.60.12.1, 00:00:23, Ethernet0/0
+O        10.60.3.3/32 [110/21] via 10.60.24.2, 00:00:23, Ethernet0/1
+                      [110/21] via 10.60.12.1, 00:00:23, Ethernet0/0
+O        10.60.4.4/32 [110/11] via 10.60.24.2, 00:00:23, Ethernet0/1
+O        10.60.13.0/30 [110/20] via 10.60.12.1, 00:00:23, Ethernet0/0
+O        10.60.30.0/24 [110/30] via 10.60.24.2, 00:00:23, Ethernet0/1
+                       [110/30] via 10.60.12.1, 00:00:23, Ethernet0/0
+O        10.60.34.0/30 [110/20] via 10.60.24.2, 00:00:23, Ethernet0/1
+O        10.60.40.0/24 [110/20] via 10.60.24.2, 00:00:23, Ethernet0/1
+R2#ping 10.60.40.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.60.40.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
+R2#show ipv6 ospf neighbor
+
+            OSPFv3 Router with ID (2.2.2.2) (Process ID 10)
+
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+4.4.4.4           1   FULL/DR         00:00:38    1               Ethernet0/1
+1.1.1.1           1   FULL/BDR        00:00:37    1               Ethernet0/0
+R2#ping 2001:db8:60:40::1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:DB8:60:40::1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms

@@ -105,6 +105,7 @@ configure terminal
 interface Ethernet0/3
 ip igmp join-group 239.1.1.1
 end
+<!-- wait 70 -->
 ```
 
 ### What you should see

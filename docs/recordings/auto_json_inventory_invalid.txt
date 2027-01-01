@@ -1,0 +1,36 @@
+auto_json_inventory_invalid
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_json_inventory_invalid_1d873c14
+Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the parser error
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 -m json.tool /root/lab/inventory.json
+Illegal trailing comma before end of array: line 3 column 75 (char 91)
+
+======================================================================
+Remove the trailing comma
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # sed -i 's/},$/}/' /root/lab/inventory.json
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 -m json.tool /root/lab/inventory.json
+{
+    "devices": [
+        {
+            "hostname": "AUTO_R1",
+            "mgmt_ip": "10.90.100.1",
+            "platform": "iosxe"
+        }
+    ]
+}

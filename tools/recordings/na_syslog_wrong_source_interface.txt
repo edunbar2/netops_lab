@@ -1,0 +1,9 @@
+== Before the fix: syslog leaves from Ethernet0/1
+CORE1> show logging
+# Symptom: the messages arrive at PC1, but the sender address is the Ethernet0/1 address.
+== Fix: send syslog from Loopback0, the stable address
+CORE1> configure terminal
+CORE1> no logging source-interface Ethernet0/1
+CORE1> logging source-interface Loopback0
+CORE1> end
+CORE1> show logging

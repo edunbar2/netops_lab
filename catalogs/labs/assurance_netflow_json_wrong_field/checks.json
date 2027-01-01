@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "cat /root/lab/telemetry/netflow_summary.json",
+      "shows": "\"octets\""
+    }
+  ],
+  "checks": [
+    {
+      "title": "The NetFlow summary file is present",
+      "device": "AUTO_WS",
+      "command": "ls /root/lab/telemetry/netflow_summary.json",
+      "shows": "netflow_summary\\.json",
+      "passes_at_start": true
+    },
+    {
+      "title": "The NetFlow summary uses the bytes field",
+      "device": "AUTO_WS",
+      "command": "cat /root/lab/telemetry/netflow_summary.json",
+      "shows": "\"bytes\": 504000"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i 's/\"octets\"/\"bytes\"/g' /root/lab/telemetry/netflow_summary.json"
+      ]
+    }
+  ]
+}

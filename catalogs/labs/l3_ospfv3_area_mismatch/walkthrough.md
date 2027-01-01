@@ -98,6 +98,7 @@ interface Ethernet0/0
 no ipv6 ospf 10 area 1
 ipv6 ospf 10 area 0
 end
+<!-- wait 60 -->
 ```
 
 ### How it works

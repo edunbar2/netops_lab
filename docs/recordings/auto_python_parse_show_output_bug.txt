@@ -1,0 +1,33 @@
+auto_python_parse_show_output_bug
+Recorded 2026-12-31 from commit be75758
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_python_parse_show_output_bug_b537fe89
+Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the wrong fields
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 /root/lab/parse_interfaces.py
+GigabitEthernet1,10.90.12.1,manual,up
+GigabitEthernet2,10.90.100.1,manual,up
+Loopback0,10.90.1.1,manual,up
+
+======================================================================
+Take the last two columns
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # sed -i 's/parts\[3\], parts\[4\]/parts[-2], parts[-1]/' /root/lab/parse_inte
+rfaces.py
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # python3 /root/lab/parse_interfaces.py
+GigabitEthernet1,10.90.12.1,up,up
+GigabitEthernet2,10.90.100.1,up,up
+Loopback0,10.90.1.1,up,up

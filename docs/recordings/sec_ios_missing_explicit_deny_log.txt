@@ -1,0 +1,59 @@
+sec_ios_missing_explicit_deny_log
+Recorded 2026-12-31 from commit 47e6deb
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_sec_ios_missing_explicit_deny_log_645b8249
+Devices: EDGE_R is iol3, ASAV1 is asav, ISP_R is iol3, USER_PC is alpine, MGMT_PC is alpine, DMZ_WEB is alpine, PARTNER_APP is alpine, OUTSIDE_CLIENT is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show ip access-lists USER_EGRESS
+Extended IP access list USER_EGRESS
+    10 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    30 permit icmp 10.150.10.0 0.0.0.255 any
+EDGE_R#ping 10.150.254.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.150.254.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 3/3/4 ms
+
+======================================================================
+Find the end of the list
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show running-config | include ip access-list|deny
+ip access-list standard MGMT_ONLY
+ip access-list extended USER_EGRESS
+EDGE_R#show ip access-lists USER_EGRESS
+Extended IP access list USER_EGRESS
+    10 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    30 permit icmp 10.150.10.0 0.0.0.255 any
+
+======================================================================
+Add an explicit logged deny at the end
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+EDGE_R(config)#ip access-list extended USER_EGRESS
+EDGE_R(config-ext-nacl)#deny ip any any log
+EDGE_R(config-ext-nacl)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- EDGE_R console -----
+EDGE_R#show ip access-lists USER_EGRESS
+Extended IP access list USER_EGRESS
+    10 permit tcp 10.150.10.0 0.0.0.255 any eq 443
+    20 permit tcp 10.150.10.0 0.0.0.255 any eq www
+    30 permit icmp 10.150.10.0 0.0.0.255 any
+    40 deny ip any any log
+*Dec 31 17:28:35.336: %SYS-5-CONFIG_I: Configured from console by console

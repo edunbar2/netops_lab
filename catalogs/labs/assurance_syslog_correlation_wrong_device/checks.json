@@ -1,0 +1,33 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/correlate_events.py",
+      "shows": "DIST1 critical"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The correlator returns the BR1 warning event",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/correlate_events.py",
+      "shows": "BR1 warning LINEPROTO",
+      "passes_at_start": true
+    },
+    {
+      "title": "The correlator names BR1 for the critical OSPF event",
+      "device": "AUTO_WS",
+      "command": "python3 /root/lab/scripts/correlate_events.py",
+      "shows": "BR1 critical OSPF-5-ADJCHG"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_WS",
+      "commands": [
+        "sed -i 's/\"device\": \"DIST1\"/\"device\": \"BR1\"/' /root/lab/api/events.json"
+      ]
+    }
+  ]
+}

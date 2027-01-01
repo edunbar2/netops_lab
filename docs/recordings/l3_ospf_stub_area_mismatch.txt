@@ -1,0 +1,260 @@
+l3_ospf_stub_area_mismatch
+Recorded 2026-12-31 from commit 58c8703
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_l3_ospf_stub_area_mismatch_ca654e2a
+Devices: R1_ABR is iol3, R2_AREA0 is iol3, R3_AREA10 is iol3, R4_ASBR is iol3, AREA10_PC is alpine, SERVER_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AREA10_PC console -----
+/ # ping -c 4 10.20.20.101
+PING 10.20.20.101 (10.20.20.101): 56 data bytes
+
+--- 10.20.20.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- R1_ABR console -----
+R1_ABR#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:38    10.0.12.2       Ethernet0/0
+
+======================================================================
+Find where the neighbors stop
+======================================================================
+
+----- R1_ABR console -----
+R1_ABR#show ip ospf
+ Routing Process "ospf 10" with ID 1.1.1.1
+ Start time: 00:00:11.944, Time elapsed: 00:01:31.843
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Supports NSSA (compatible with RFC 3101)
+ Supports Database Exchange Summary List Optimization (RFC 5243)
+ Maximum number of non self-generated LSA allowed 50000
+    Current number of non self-generated LSA 5
+    Threshold for warning message 75%
+    Ignore-time 5 minutes, reset-time 10 minutes
+    Ignore-count allowed 5, current ignore-count 0
+ Event-log enabled, Maximum number of events: 1000, Mode: cyclic
+ It is an area border router
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 50 msecs
+ Minimum hold time between two consecutive SPFs 200 msecs
+ Maximum wait time between two consecutive SPFs 5000 msecs
+ Incremental-SPF disabled
+ Per-prefix-distribution disabled
+ Initial LSA throttle delay 50 msecs
+ Minimum hold time for LSA throttle 200 msecs
+ Maximum wait time for LSA throttle 5000 msecs
+ Minimum LSA arrival 100 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ EXCHANGE/LOADING adjacency limit: initial 300, process maximum 300
+ Number of external LSA 1. Checksum Sum 0x0099D5
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 2. 2 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+ IETF NSF helper support enabled
+ Cisco NSF helper support enabled
+ Reference bandwidth unit is 100 mbps
+    Area BACKBONE(0)
+        Number of interfaces in this area is 2 (1 loopback)
+	Area has no authentication
+	SPF algorithm last executed 00:00:40.860 ago
+	SPF algorithm executed 7 times
+	Area ranges are
+	Number of LSA 6. Checksum Sum 0x030E87
+	Number of opaque link LSA 0. Checksum Sum 0x000000
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 0
+    Area 10
+        Number of interfaces in this area is 1
+	Area has no authentication
+	SPF algorithm last executed 00:00:48.389 ago
+	SPF algorithm executed 3 times
+	Area ranges are
+	   10.10.0.0/16 Passive Advertise 
+	Number of LSA 8. Checksum Sum 0x04592B
+	Number of opaque link LSA 0. Checksum Sum 0x000000
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 0
+ Maintenance Mode ID:     140089891439808
+ Maintenance Mode:        disabled
+ Maintenance Mode Timer:  stopped (0)
+  Graceful Reload FSU Global status : None (global: None)
+
+----- R3_AREA10 console -----
+R3_AREA10#show ip ospf
+ Routing Process "ospf 10" with ID 3.3.3.3
+ Start time: 00:00:11.969, Time elapsed: 00:01:35.372
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Supports NSSA (compatible with RFC 3101)
+ Supports Database Exchange Summary List Optimization (RFC 5243)
+ Maximum number of non self-generated LSA allowed 50000
+    Current number of non self-generated LSA 0
+    Threshold for warning message 75%
+    Ignore-time 5 minutes, reset-time 10 minutes
+    Ignore-count allowed 5, current ignore-count 0
+ Event-log enabled, Maximum number of events: 1000, Mode: cyclic
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 50 msecs
+ Minimum hold time between two consecutive SPFs 200 msecs
+ Maximum wait time between two consecutive SPFs 5000 msecs
+ Incremental-SPF disabled
+ Per-prefix-distribution disabled
+ Initial LSA throttle delay 50 msecs
+ Minimum hold time for LSA throttle 200 msecs
+ Maximum wait time for LSA throttle 5000 msecs
+ Minimum LSA arrival 100 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ EXCHANGE/LOADING adjacency limit: initial 300, process maximum 300
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 0 normal 1 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+ IETF NSF helper support enabled
+ Cisco NSF helper support enabled
+ Reference bandwidth unit is 100 mbps
+    Area 10
+        Number of interfaces in this area is 3 (1 loopback)
+        It is a stub area
+	Area has no authentication
+	SPF algorithm last executed 00:00:52.038 ago
+	SPF algorithm executed 5 times
+	Area ranges are
+	Number of LSA 1. Checksum Sum 0x009BF9
+	Number of opaque link LSA 0. Checksum Sum 0x000000
+	Number of DCbitless LSA 0
+	Number of indication LSA 0
+	Number of DoNotAge LSA 0
+	Flood list length 0
+ Maintenance Mode ID:     140169487025344
+ Maintenance Mode:        disabled
+ Maintenance Mode Timer:  stopped (0)
+  Graceful Reload FSU Global status : None (global: None)
+R3_AREA10#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+======================================================================
+Look at the area type on both ends
+======================================================================
+
+----- R1_ABR console -----
+R1_ABR#show running-config | section router ospf
+router ospf 10
+ router-id 1.1.1.1
+ area 10 range 10.10.0.0 255.255.0.0
+
+----- R3_AREA10 console -----
+R3_AREA10#show running-config | section router ospf
+router ospf 10
+ router-id 3.3.3.3
+ area 10 stub
+
+======================================================================
+Remove the stub setting on the area 10 router
+======================================================================
+
+----- R3_AREA10 console -----
+R3_AREA10#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3_AREA10(config)#router ospf 10
+R3_AREA10(config-router)#no area 10 stub
+R3_AREA10(config-router)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- R1_ABR console -----
+[appeared by itself]
+*Dec 31 16:59:46.004: %OSPF-5-ADJCHG: Process 10, Nbr 3.3.3.3 on Ethernet0/1 from LOADING to FULL, Loading Done
+R1_ABR#
+[end of what appeared by itself]
+R1_ABR#show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:32    10.0.12.2       Ethernet0/0
+3.3.3.3           1   FULL/DR         00:00:30    10.0.13.2       Ethernet0/1
+
+----- R3_AREA10 console -----
+[appeared by itself]
+*Dec 31 16:59:41.104: %SYS-5-CONFIG_I: Configured from console by console
+R3_AREA10#
+*Dec 31 16:59:46.005: %OSPF-5-ADJCHG: Process 10, Nbr 1.1.1.1 on Ethernet0/0 from LOADING to FULL, Loading Done
+R3_AREA10#
+[end of what appeared by itself]
+R3_AREA10#show ip route ospf
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
+O IA     10.0.12.0/30 [110/20] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.0.24.0/30 [110/30] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.20.20.0/24 [110/40] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.255.1.1/32 [110/11] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.255.2.2/32 [110/21] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.255.4.4/32 [110/31] via 10.0.13.1, 00:00:57, Ethernet0/0
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.13.1, 00:00:57, Ethernet0/0
+
+----- AREA10_PC console -----
+/ # ping -c 4 10.20.20.101
+PING 10.20.20.101 (10.20.20.101): 56 data bytes
+64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.857 ms
+64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.445 ms
+64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.509 ms
+64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.558 ms
+
+--- 10.20.20.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 3.445/3.592/3.857 ms

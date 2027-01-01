@@ -121,6 +121,7 @@ interface Ethernet0/0
 no ip ospf 10 area 1
 ip ospf 10 area 0
 end
+<!-- wait 60 -->
 ```
 
 ### What you should see

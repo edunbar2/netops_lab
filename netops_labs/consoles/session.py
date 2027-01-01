@@ -44,6 +44,8 @@ SECONDS_FOR_A_COMMAND = 180
 # How long a console says nothing behind a log message before it is asked for its prompt again.
 SECONDS_QUIET_BEFORE_ENTER = 5
 CISCO_READY = re.compile(r"(?:^|\n)[A-Za-z0-9_.-]+(?:\([^\n)]*\))?[#>] ?$|\[confirm\] ?$|\][?:] ?$")
+# A question a Cisco console waits on, such as "[confirm]" or "? [no]:".
+OPEN_QUESTION = re.compile(r"(?:\[confirm\]|\][?:]) ?$")
 ASA_PASSWORD_LINE = re.compile(r"(?:^|\n)Password: ?$")
 ASA_LOGIN_LINE = re.compile(r"^[ 	]*(?:user[ 	]*name|password|login):[ 	]*$", re.IGNORECASE | re.MULTILINE)
 # A login from one device to another, or `enable`, asks for a password that the lab itself set.
@@ -317,8 +319,11 @@ class _Console:
             error.diagnostics = _console_diagnostics(text, enter_at, prompt_seen)
         raise error
 
-    async def enter(self, device: str, command: str) -> str:
+    async def enter(self, device: str, command: str, hold: bool = False) -> str:
+        """Type a walkthrough line. `hold` sends no line feed, so a question it raises stays open."""
         command = validate_command(device, command)
+        # The answer to an open question goes without one too, or the feed is typed after it.
+        hold = hold or bool(OPEN_QUESTION.search(self.prompt or ""))
         ready = CISCO_READY
         if self.system == "asa":
             follows_skipped_enable = self.skipped_enable
@@ -346,7 +351,7 @@ class _Console:
                 reply = await self.cisco(secret, hold=True)
                 text = f"{text}\n{ANSWERED}\n{reply.lstrip()}"
         else:
-            text = await self.cisco(command, ready, require_echo=True)
+            text = await self.cisco(command, ready, require_echo=True, hold=hold)
         if self.system == "asa":
             text = _with_typed_echo(text, command.strip())
         return self.format_answer(text)
@@ -407,10 +412,10 @@ class ConsoleSession:
         """Pause between walkthrough commands, leaving every opened console open."""
         await asyncio.sleep(seconds)
 
-    async def enter(self, device: str, command: str) -> str:
+    async def enter(self, device: str, command: str, hold: bool = False) -> str:
         console = await self._device(device)
         try:
-            return await console.enter(device, command)
+            return await console.enter(device, command, hold)
         except TelnetPushError as exc:
             # Never record the login exchange, even if console setup fails.
             error = _InterruptedCommand(str(exc), exc.console_log)

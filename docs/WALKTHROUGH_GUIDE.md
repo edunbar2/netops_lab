@@ -75,6 +75,20 @@ end
 A mark that is malformed or longer than 120 seconds is refused when the walkthrough is read, with an error
 that names the step.
 
+## Answering a question the device asks
+
+When a command stops at a question, such as `? [no]:`, make the answer the very next command for that
+device: `y`, `yes`, `n` or `no`. The replay then types the command without a line feed, so the question
+stays open for the answer. Without an answer line, a `[confirm]` or `[no]:` prompt takes its default.
+
+## A command that is meant to be refused
+
+Some labs show that a device refuses a command, such as `show vpc brief` while the vPC feature is off.
+Put `<!-- refused -->` on its own line right above that command, inside its command block. The replay
+goes on when the device refuses the command and stops when the device accepts it. The site does not show
+the mark, so the prose still has to say that the command is refused. Mark only the command, each time it
+is meant to fail.
+
 ## What has been explained, in path order
 
 The order of labs is in `catalogs/tracks/ccna-foundations.json`. Where a walkthrough isn't written yet, the

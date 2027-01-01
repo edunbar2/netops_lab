@@ -82,10 +82,10 @@ show running-config | include enable secret
 ### What you should see
 
 ```text
-*Dec 29 01:29:03.694: %SYS-5-CONFIG_I: Configured from console by consoleenable secret 9 $9$ll3DW/3yltADEE$Q/h5qnwQ9S3nMMAPyIJ2GfiSNtHLwYgYanf8Khq05tY
+enable secret 9 $9$ll3DW/3yltADEE$Q/h5qnwQ9S3nMMAPyIJ2GfiSNtHLwYgYanf8Khq05tY
 ```
 
-Here, the `%SYS-5-CONFIG_I` log message printed right in front of the `enable secret` line. The setting itself is `enable secret 9 $9$...`, showing the password stored as a hash instead of `Lab-Secret-1`. (Your hash will differ.)
+The setting is `enable secret 9 $9$...`, showing the password stored as a hash instead of `Lab-Secret-1`. (Your hash will differ.)
 
 ### Why this matters
 

@@ -12,7 +12,7 @@ python3 /root/lab/scripts/correlate_events.py
 
 ### What you should see
 
-Nothing is printed, and the prompt comes right back. Even though `/root/lab/api/events.json` holds `warning` and `critical` events, the script filters for uppercase `'CRITICAL'` and `'WARNING'` and misses them.
+The script prints `0 events matched` and the prompt comes right back. Even though `/root/lab/api/events.json` holds `warning` and `critical` events, the script filters for uppercase `'CRITICAL'` and `'WARNING'` and misses them.
 
 (`python3 <script.py>` is explained in “The script runs, but the fields it prints don’t look right”, and case sensitivity is explained in “How to read JSON and YANG”.)
 
@@ -59,6 +59,7 @@ python3 /root/lab/scripts/correlate_events.py
 ```text
 2026-04-30T10:01:00Z BR1 warning LINEPROTO-5-UPDOWN Ethernet0/0 changed state to down
 2026-04-30T10:02:00Z BR1 critical OSPF-5-ADJCHG neighbor 10.160.13.1 Down
+2 events matched
 ```
 
 Both `BR1` alerts now appear: the `warning` line-protocol event on `Ethernet0/0` and the `critical` OSPF neighbor-down event.

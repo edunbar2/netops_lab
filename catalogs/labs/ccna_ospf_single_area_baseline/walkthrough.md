@@ -220,4 +220,4 @@ ping -c 4 10.255.2.2
 
 ### What you should see
 
-Both pings succeed.
+Both pings should succeed. The first reply can be lost, so the first ping may show some loss (one test run lost 2 of 4 and 1 of 4 replies). Repeat the ping: it should get all four replies.

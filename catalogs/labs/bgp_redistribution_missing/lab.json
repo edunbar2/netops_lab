@@ -34,7 +34,7 @@
   ],
   "hints": [
     "COMPA_EDGE1 learns the internal networks with OSPF and talks to the provider with BGP. Find out whether anything connects the two.",
-    "On COMPA_EDGE1, run “show ip route ospf” and “show ip bgp”. Is 10.10.10.0/24 in both? Then compare “show running-config | section router bgp” on COMPA_EDGE1 and COMPA_EDGE2.",
+    "On COMPA_EDGE1, run “show ip route ospf” and “show ip bgp”. Is 10.10.10.0/24 in the OSPF routes but missing from BGP?",
     "OSPF and BGP keep separate lists of routes. A route moves from one to the other only if the receiving protocol is told to take it over."
   ],
   "expected_results": [
@@ -92,5 +92,9 @@
   ],
   "learner": {
     "title": "“Nobody on the internet can reach our office PCs”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/408"
   }
 }

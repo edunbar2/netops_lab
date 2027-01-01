@@ -189,7 +189,7 @@ end
 
 ### What you should see
 
-`10.140.200.0/24` carries both `65010:10` and `65010:98`, and `10.140.202.0/24` carries both `65010:20` and `65010:99`. The private prefixes keep only their own route target.
+`10.140.200.0/24` carries both `65010:10` and `65010:98`, and `10.140.202.0/24` carries both `65010:20` and `65010:99`.
 
 ## Import the leak
 

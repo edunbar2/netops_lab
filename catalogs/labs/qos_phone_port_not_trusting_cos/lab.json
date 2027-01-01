@@ -35,7 +35,7 @@
   ],
   "hints": [
     "The phone marks its own voice packets. Find out where on the way that mark gets lost, starting where the voice VLAN reaches DIST1.",
-    "On DIST1, run “show policy-map interface” and look at the input policy of each VLAN. Then run “show policy-map” and read what each of them does with a packet that is marked EF.",
+    "On DIST1, run “show policy-map interface” and look at the input policy of each VLAN. Read what each of them does with a packet that is marked EF.",
     "A policy at the trust boundary keeps the marks that it believes and sets all others back to zero. Which kind of device is each policy made for, and which one is in this VLAN?"
   ],
   "expected_results": [
@@ -88,5 +88,9 @@
   ],
   "learner": {
     "title": "“Calls sound choppy when the network is busy”"
+  },
+  "reviews": {
+    "writing": "Claude, 2026-12-31",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/408"
   }
 }

@@ -313,6 +313,25 @@ The clock is shown.
             self.assertEqual(asyncio.run(console.enter("DMZ-FW", command)), f"DMZ-FW(config)#{command}")
         self.assertFalse(console_session._asa_redrawn_echo("show run | include foo$", command))
 
+    def test_the_recorder_also_gets_a_redrawn_echo_as_the_typed_line(self):
+        # As recorded on the server: backspaces and several redraws on one line.
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443"
+        back = "\x08" * 63
+        line = (
+            f"{command[:-7]}{back}$nded permit tcp any host 10.80.30.100{' ' * 26}{chr(8) * 25}eq 443"
+            f"{command[:-8]}$"
+        )
+        reader = MagicMock()
+        reader.at_eof.return_value = True
+        console = console_session._Console(reader, MagicMock(), "asa")
+        console.prompt = "DMZ-FW(config)#"
+        with (
+            patch.object(console_session, "read_some", AsyncMock(side_effect=["", f"{line}\r\nDMZ-FW(config)# ", ""])),
+            patch.object(console_session, "type_line", AsyncMock()),
+        ):
+            answer = asyncio.run(console.type(command))
+        self.assertEqual(answer.split("\n")[0], command)
+
     def test_asa_redraw_with_leftovers_after_the_dollar_is_the_same_echo(self):
         # As recorded on the server: the end of a longer redraw stays after the "$".
         command = "access-list OUTSIDE_IN extended permit tcp any host 10.150.30.10 eq 443"

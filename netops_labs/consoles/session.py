@@ -121,6 +121,13 @@ def _asa_redrawn_echo(line: str, command: str) -> bool:
     return command.startswith(line[start:end]) and line[end + 1:] in command
 
 
+def _with_typed_echo(text: str, command: str) -> str:
+    """Return an ASAv's answer with a redrawn echo written as the line that was typed."""
+    return "\n".join(
+        command if _asa_redrawn_echo(_plain(line), command) else line for line in text.split("\n")
+    )
+
+
 def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> str:
     """Return IOS output with its prompt moved below the log messages printed after it, or "".
 
@@ -206,7 +213,8 @@ class _Console:
             pending = await read_some(self.reader, 0.1)
             if ASA_LOGIN_LINE.search(_plain(pending)):
                 raise _AsaAuthenticationError("ASAv authentication required; login is not recorded")
-            return await self.cisco(command, require_echo=True, refuse_login=True, initial=pending)
+            text = await self.cisco(command, require_echo=True, refuse_login=True, initial=pending)
+            return _with_typed_echo(text, command.strip())
         except (_AsaAuthenticationError, TelnetPushError) as exc:
             # Neither a login reply nor a partial reply is safe to record.
             self._recording_needs_login = True
@@ -315,11 +323,7 @@ class _Console:
         else:
             text = await self.cisco(command, ready, require_echo=True)
         if self.system == "asa":
-            # Record a redrawn echo as the line that was typed.
-            text = "\n".join(
-                command.strip() if _asa_redrawn_echo(line, command.strip()) else line
-                for line in _plain(text).split("\n")
-            )
+            text = _with_typed_echo(text, command.strip())
         return self.format_answer(text)
 
     def format_answer(self, text: str) -> str:

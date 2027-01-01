@@ -96,6 +96,7 @@
     "title": "“My PC can’t reach its default gateway”"
   },
   "reviews": {
-    "writing": "Claude, 2027-01-01"
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/330"
   }
 }

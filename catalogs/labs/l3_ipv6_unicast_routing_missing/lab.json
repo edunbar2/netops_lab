@@ -101,6 +101,7 @@
     "title": "“Our branch can only reach other sites on the old address”"
   },
   "reviews": {
-    "writing": "Claude, 2027-01-01"
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/326"
   }
 }

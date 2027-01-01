@@ -91,6 +91,7 @@
     "title": "“The polling job gets silence from our edge router”"
   },
   "reviews": {
-    "writing": "Claude, 2027-01-01"
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/395"
   }
 }

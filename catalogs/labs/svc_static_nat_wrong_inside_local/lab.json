@@ -88,6 +88,7 @@
     "title": "“Nobody outside can reach my PC’s public address”"
   },
   "reviews": {
-    "writing": "Haiku, 2027-01-01"
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/324"
   }
 }

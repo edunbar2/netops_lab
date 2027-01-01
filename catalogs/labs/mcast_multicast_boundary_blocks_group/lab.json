@@ -98,6 +98,7 @@
     "title": "“The local screen gets no video but the remote one does”"
   },
   "reviews": {
-    "writing": "Claude, 2027-01-01"
+    "writing": "Claude, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/325"
   }
 }

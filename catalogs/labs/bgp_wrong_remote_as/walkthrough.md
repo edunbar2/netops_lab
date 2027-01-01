@@ -81,6 +81,8 @@ router bgp 65100
  neighbor 198.51.100.5 remote-as 65001
 ```
 
+A BGP log message, such as a `%BGP-4-MSGDUMP` hex dump, may print in the middle of this output. Ignore it.
+
 `router bgp 65100` matches `COMPA_EDGE1`’s own AS number. The line `neighbor 198.51.100.5 remote-as 65001` tells `COMPA_EDGE1` that `ISP1` should be in AS `65001`. (Ignore `network` and `redistribute ospf 10` for now — they share internal routes once the session comes up.)
 
 ### Why this matters
@@ -149,7 +151,7 @@ end
 - `router bgp 65100` opens BGP configuration mode (`COMPA_EDGE1(config-router)#`) for this router’s AS (`65100`).
 - Remove the wrong `remote-as 65001` line with `no`, then add `neighbor 198.51.100.5 remote-as 65000`.
 - Because `COMPA_EDGE1` keeps retrying against `ISP1`, BGP log messages may print right on the console before or between your commands. Just keep typing.
-- The line `%BGP-3-NOTIFICATION: sent to neighbor 198.51.100.5 passive 2/2 (peer in wrong AS) 2 bytes FDE8` tells you directly why the session failed: `ISP1` sent an AS number that did not match (`FDE8` in hexadecimal is `65000`).
+- The line `%BGP-3-NOTIFICATION: sent to neighbor 198.51.100.5 passive 2/2 (peer in wrong AS) 2 bytes FDE8` tells you directly why the session failed: `ISP1` sent an AS number that did not match (`FDE8` in hexadecimal is `65000`). Yours may say `active` instead of `passive`, depending on which router opened that connection.
 - The `%BGP-4-MSGDUMP` message right under it is a raw hexadecimal dump of that rejected message. You can ignore it.
 
 ### What you should see
@@ -181,7 +183,7 @@ COMPA_EDGE1(config-router)#end
 *Dec 31 06:04:11.719: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
-After you enter `remote-as 65000`, `%BGP-5-ADJCHANGE: neighbor 198.51.100.5 Up` confirms the BGP session came up. (`%SYS-5-CONFIG_I` only notes that the configuration changed.)
+After you enter `remote-as 65000`, `%BGP-5-ADJCHANGE: neighbor 198.51.100.5 Up` confirms the BGP session came up. It can take a few seconds to appear, so it may show up during the wait. (`%SYS-5-CONFIG_I` only notes that the configuration changed.)
 
 ### Why this matters
 

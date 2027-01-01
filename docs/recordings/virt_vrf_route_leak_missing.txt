@@ -1,0 +1,152 @@
+virt_vrf_route_leak_missing
+Recorded 2026-12-31 from commit 8f34a27
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_virt_vrf_route_leak_missing_f912802b
+Devices: VRF_RTR is iol3, USER_PC is alpine, SERVER_PC is alpine, SHARED_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- USER_PC console -----
+/ # ping -c 4 10.30.30.101
+PING 10.30.30.101 (10.30.30.101): 56 data bytes
+
+--- 10.30.30.101 ping statistics ---
+4 packets transmitted, 0 packets received, 100% packet loss
+[took 13 seconds]
+
+----- VRF_RTR console -----
+VRF_RTR#show ip route vrf USERS
+
+Routing Table: USERS
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.10.10.0/24 is directly connected, Ethernet0/0
+L        10.10.10.1/32 is directly connected, Ethernet0/0
+VRF_RTR#show ip route vrf SERVERS
+
+Routing Table: SERVERS
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
+C        10.20.20.0/24 is directly connected, Ethernet0/1
+L        10.20.20.1/32 is directly connected, Ethernet0/1
+B        10.30.30.0/24 is directly connected, 00:01:22, Ethernet0/2
+L        10.30.30.1/32 is directly connected, Ethernet0/2
+
+======================================================================
+Find the route targets
+======================================================================
+
+----- VRF_RTR console -----
+VRF_RTR#show running-config | section ip vrf
+ip vrf SERVERS
+ rd 65000:20
+ route-target export 65000:20
+ route-target import 65000:20
+ route-target import 65000:30
+ip vrf SHARED
+ rd 65000:30
+ route-target export 65000:30
+ route-target import 65000:30
+ route-target import 65000:10
+ route-target import 65000:20
+ip vrf USERS
+ rd 65000:10
+ route-target export 65000:10
+ route-target import 65000:10
+ ip vrf forwarding USERS
+ ip vrf forwarding SERVERS
+ ip vrf forwarding SHARED
+
+======================================================================
+Import the shared route target into USERS
+======================================================================
+
+----- VRF_RTR console -----
+VRF_RTR#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+VRF_RTR(config)#ip vrf USERS
+VRF_RTR(config-vrf)#route-target import 65000:30
+VRF_RTR(config-vrf)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- VRF_RTR console -----
+[appeared by itself]
+*Dec 31 23:15:33.985: %SYS-5-CONFIG_I: Configured from console by console
+VRF_RTR#
+[end of what appeared by itself]
+VRF_RTR#show ip route vrf USERS
+
+Routing Table: USERS
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
+       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       H - NHRP, G - NHRP registered, g - NHRP registration summary
+       o - ODR, P - periodic downloaded static route, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+       & - replicated local route overrides by connected
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
+C        10.10.10.0/24 is directly connected, Ethernet0/0
+L        10.10.10.1/32 is directly connected, Ethernet0/0
+B        10.30.30.0/24 is directly connected, 00:00:37, Ethernet0/2
+L        10.30.30.1/32 is directly connected, Ethernet0/2
+VRF_RTR#show running-config | section ip vrf USERS
+ip vrf USERS
+ rd 65000:10
+ route-target export 65000:10
+ route-target import 65000:10
+ route-target import 65000:30
+
+----- USER_PC console -----
+/ # ping -c 4 10.30.30.101
+PING 10.30.30.101 (10.30.30.101): 56 data bytes
+64 bytes from 10.30.30.101: seq=0 ttl=63 time=1.753 ms
+64 bytes from 10.30.30.101: seq=1 ttl=63 time=1.660 ms
+64 bytes from 10.30.30.101: seq=2 ttl=63 time=2.177 ms
+64 bytes from 10.30.30.101: seq=3 ttl=63 time=3.036 ms
+
+--- 10.30.30.101 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 1.660/2.156/3.036 ms

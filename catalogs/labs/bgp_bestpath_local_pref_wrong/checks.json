@@ -1,0 +1,44 @@
+{
+  "settle_seconds": 180,
+  "fault": [
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show route-map SET_LOW_LOCAL_PREF",
+      "shows": "local-preference 50"
+    },
+    {
+      "device": "COMPA_EDGE1",
+      "command": "show ip route 10.32.32.0",
+      "shows": "10\\.255\\.10\\.2"
+    }
+  ],
+  "checks": [
+    {
+      "title": "COMPA_EDGE1 leaves through its ISP1 neighbor for the branch route",
+      "device": "COMPA_EDGE1",
+      "command": "show ip route 10.32.32.0",
+      "shows": "198\\.51\\.100\\.5"
+    },
+    {
+      "title": "COMPA_EDGE1 reaches its ISP1 neighbor",
+      "device": "COMPA_EDGE1",
+      "command": "ping 198.51.100.5",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    }
+  ],
+  "solution": [
+    {
+      "device": "COMPA_EDGE1",
+      "commands": [
+        "configure terminal",
+        "router bgp 65100",
+        "no neighbor 198.51.100.5 route-map SET_LOW_LOCAL_PREF in",
+        "exit",
+        "no route-map SET_LOW_LOCAL_PREF permit 10",
+        "end",
+        "clear ip bgp 198.51.100.5 soft in"
+      ]
+    }
+  ]
+}

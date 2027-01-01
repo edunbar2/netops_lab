@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 import stat
 import tempfile
 import unittest
@@ -25,6 +26,28 @@ from tools.record_labs import commands_of
 LAB = "ccna_nf_interface_shutdown"
 HSRP = "ccna_fhrp_hsrp_gateway_redundancy"
 INVALID = "% Invalid input detected at '^' marker."
+
+# The one refusal a saved recording may keep, and only before its feature is turned on: the lab shows
+# that a switch refuses commands for a feature that is off.
+REFUSALS_BEFORE_FEATURE = {"dc_nxos_vpc_feature_missing.txt": ("show vpc brief", "show running-config vpc")}
+FEATURE_ENABLED = re.compile(r"^\S+#\s*feature vpc\s*$")
+PROMPT_COMMAND = re.compile(r"^\S+#(.*)$")
+
+
+def unexpected_refusals(name, text, system):
+    """Refusals in a saved recording, except the allowed ones before the feature is on."""
+    allowed = REFUSALS_BEFORE_FEATURE.get(name, ())
+    refused = set(replay.find_refusals(text, system))
+    kept, last_command, feature_on = [], "", False
+    for line in (line.rstrip() for line in text.split("\n")):
+        if FEATURE_ENABLED.match(line):
+            feature_on = True
+        prompt = PROMPT_COMMAND.match(line)
+        if prompt:
+            last_command = prompt.group(1).strip()
+        if line in refused and not (not feature_on and last_command in allowed):
+            kept.append(line)
+    return kept
 
 
 def step(*commands, device="R1", title="Look at the router"):
@@ -101,7 +124,7 @@ show clock
 
 The clock is shown.
 """)
-        typed = [("R1", "show clock"), ("R2", "show clock"), ("R1", "configure terminal"), ("R1", "end")]
+        typed = [("R1", "configure terminal"), ("R1", "end"), ("R1", "show clock"), ("R2", "show clock")]
         events = []
 
         async def enter(session, device, command):
@@ -119,15 +142,15 @@ The clock is shown.
             self.assertEqual(list(replay.walkthrough_commands(marked)), typed)
             replay.replay_walkthrough(self.consoles, LAB, [marked, following], self.folder)
 
-        self.assertEqual(events, [90, *typed[:2], 3, typed[2], 90, typed[3], 4, ("R1", "show clock")])
+        self.assertEqual(events, [typed[0], 90, typed[1], 4, 90, *typed[2:], 3, ("R1", "show clock")])
         self.assertEqual(run.call_args.args[1], 2 * (replay.NXOS_LOGIN_SECONDS + 600) +
                          5 * replay.SECONDS_FOR_A_COMMAND + 187)
         lines = self.recording.read_text().splitlines()
         self.assertEqual([line for line in lines if line.startswith("[wait ")],
-                         ["[wait 90 seconds]", "[wait 3 seconds]", "[wait 90 seconds]", "[wait 4 seconds]"])
+                         ["[wait 90 seconds]", "[wait 4 seconds]", "[wait 90 seconds]", "[wait 3 seconds]"])
         self.assertEqual([line for line in lines if line.startswith(("[wait ", "R1: ", "R2: "))], [
-            "[wait 90 seconds]", "R1: show clock", "R2: show clock", "[wait 3 seconds]",
-            "R1: configure terminal", "[wait 90 seconds]", "R1: end", "[wait 4 seconds]", "R1: show clock",
+            "R1: configure terminal", "[wait 90 seconds]", "R1: end", "[wait 4 seconds]",
+            "[wait 90 seconds]", "R1: show clock", "R2: show clock", "[wait 3 seconds]", "R1: show clock",
         ])
         self.assertNotIn("[no answer]", self.recording.read_text())
 
@@ -138,19 +161,19 @@ The clock is shown.
             if item.kind == "command":
                 expected.append((item.device, item.text))
                 continue
-            if item.text == "Configure DIST2":
+            if item.text == "Configure DIST1":
                 expected.extend(("DIST1", command) for command in (
                     "configure terminal", "interface Vlan10", "standby 10 ip 10.10.10.1", "standby 10 priority 110",
                     "standby 10 preempt", "interface Vlan20", "standby 20 ip 10.10.20.1", "standby 20 priority 90",
                     "standby 20 preempt", "end",
                 ))
-            elif item.text == "Track the uplink":
+            elif item.text == "Configure DIST2":
                 expected.extend(("DIST2", command) for command in (
                     "configure terminal", "interface Vlan10", "standby 10 ip 10.10.10.1", "standby 10 priority 90",
                     "standby 10 preempt", "interface Vlan20", "standby 20 ip 10.10.20.1", "standby 20 priority 110",
                     "standby 20 preempt", "end",
                 ))
-            elif item.text == "Force a failover":
+            elif item.text == "Track the uplink":
                 for device in ("DIST1", "DIST2"):
                     expected.extend((device, command) for command in (
                         "configure terminal", "track 10 interface GigabitEthernet0/0 line-protocol",
@@ -220,6 +243,26 @@ The clock is shown.
             self.recording.read_text(),
         )
 
+    def test_the_vpc_refusal_is_allowed_only_before_the_feature_is_on(self):
+        name = "dc_nxos_vpc_feature_missing.txt"
+        before = "NX1#show vpc brief\n              ^\n% Invalid command at '^' marker.\nNX1#"
+        after = (
+            "NX1#feature vpc\nNX1#show vpc brief\n              ^\n"
+            "% Invalid command at '^' marker.\nNX1#"
+        )
+        self.assertEqual(unexpected_refusals(name, before, "nxos"), [])
+        self.assertEqual(
+            unexpected_refusals(name, before.replace("show vpc brief", "show ip route"), "nxos"),
+            ["% Invalid command at '^' marker."],
+        )
+        self.assertEqual(
+            unexpected_refusals(name, after, "nxos"), ["% Invalid command at '^' marker."]
+        )
+        self.assertEqual(
+            unexpected_refusals("ccna_other_lab.txt", before, "nxos"),
+            ["% Invalid command at '^' marker."],
+        )
+
     def test_expected_percent_messages_and_saved_recordings_are_not_refusals(self):
         harmless = (
             "% CDP is not enabled",
@@ -243,7 +286,7 @@ The clock is shown.
             text = path.read_text(encoding="utf-8")
             for system in ("ios", "nxos", "asa", "linux"):
                 with self.subTest(recording=path.name, system=system):
-                    self.assertEqual(replay.find_refusals(text, system), [])
+                    self.assertEqual(unexpected_refusals(path.name, text, system), [])
         # The replay accepts an expected % message and still stops on a refused command.
         with patch.object(self.consoles, "enter", return_value="R1#show cdp neighbors\r\n% CDP is not enabled\r\nR1#"):
             self.scripted_replay([step("show cdp neighbors")])
@@ -279,6 +322,73 @@ The clock is shown.
             patch.object(console_session, "write_line", AsyncMock()),
         ):
             self.assertEqual(asyncio.run(console.enter("R1", "show clock")), "R1#show clock\n12:00:00")
+
+    def test_ios_asks_for_a_new_prompt_when_a_log_message_hides_it(self):
+        shown = "show clock\r\n12:00:00\r\n*Dec 31 15:30:00.000: %PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        reader = MagicMock()
+        reader.at_eof.return_value = False
+        console = console_session._Console(reader, MagicMock(), "ios")
+        read = AsyncMock(side_effect=[shown, "", "\r\nR1#", ""])
+        with (
+            patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+            patch.object(console_session, "read_some", read),
+            patch.object(console_session, "write_line", AsyncMock()) as write,
+        ):
+            self.assertEqual(asyncio.run(console.cisco("show clock", require_echo=True)), shown + "\r\nR1#")
+        self.assertEqual([call.args[1] for call in write.await_args_list], ["show clock", ""])
+
+    def test_asa_accepts_the_echo_it_redraws_for_a_long_line(self):
+        # The shape an ASAv showed: backspace redraws, then the start of the line cut off with "$".
+        command = "access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq 443"
+        back = "\x08" * 20
+        output = (
+            f"{command[:-8]}{back}nded permit tcp any host 10.80.30.100 eq 443{back}"
+            f"{command[:-9]}$\x08\x08\x08\x08\r\n\rDMZ-FW(config)# "
+        )
+        reader = MagicMock()
+        reader.at_eof.return_value = True
+        console = console_session._Console(reader, MagicMock(), "asa")
+        console.prompt = "DMZ-FW(config)#"
+        with (
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+            patch.object(console_session, "type_line", AsyncMock()),
+        ):
+            self.assertEqual(asyncio.run(console.enter("DMZ-FW", command)), f"DMZ-FW(config)#{command}")
+        self.assertFalse(console_session._asa_redrawn_echo("show run | include foo$", command))
+
+    def test_ios_accepts_a_prompt_that_log_messages_keep_following(self):
+        command = "show running-config | include username"
+        message = "*Dec 31 22:10:31.566: %LINK-3-UPDOWN: Interface GigabitEthernet3/1, changed state to down"
+        for gap in ("\r\n", ""):
+            with self.subTest(gap=gap):
+                output = f"{command}\r\nusername netops privilege 15\r\nACCESS1#{gap}{message}\r\n{message}\r\n"
+                reader = MagicMock()
+                reader.at_eof.return_value = True
+                console = console_session._Console(reader, MagicMock(), "ios")
+                console.prompt = "ACCESS1#"
+                with (
+                    patch.object(console_session, "read_some", AsyncMock(side_effect=[output, ""])),
+                    patch.object(console_session, "write_line", AsyncMock()),
+                ):
+                    shown = asyncio.run(console.enter("ACCESS1", command))
+                self.assertIn("username netops", shown)
+                self.assertEqual(shown.count("%LINK-3-UPDOWN"), 2)
+                self.assertEqual(console.prompt, "ACCESS1#")
+
+    def test_a_timeout_records_the_escaped_bytes_and_what_the_extra_enter_brought(self):
+        shown = "cl\x08ock\r\n%PNP-6-PNP_DISCOVERY_STOPPED: stopped\r\n"
+        reader = MagicMock()
+        reader.at_eof.side_effect = [False, True]
+        console = console_session._Console(reader, MagicMock(), "ios")
+        with (
+            patch.object(console_session, "SECONDS_QUIET_BEFORE_ENTER", 0),
+            patch.object(console_session, "read_some", AsyncMock(side_effect=[shown, "", "R1>", ""])),
+            patch.object(console_session, "write_line", AsyncMock()),
+        ):
+            with self.assertRaises(TelnetPushError) as caught:
+                asyncio.run(console.cisco("show clock", require_echo=True))
+        self.assertIn(repr(shown), caught.exception.diagnostics)
+        self.assertIn("Enter sent for a hidden prompt; received after it: 'R1>'", caught.exception.diagnostics)
 
     def test_ios_waits_for_prompt_after_echo_split_by_syslog(self):
         command = "no passive-interface GigabitEthernet0/1"

@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show standby Ethernet0/1.10",
+      "shows": "Priority 90\\b"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 is the active gateway for VLAN 20",
+      "device": "DIST1",
+      "command": "show standby Ethernet0/1.20",
+      "shows": "State is Active",
+      "passes_at_start": true
+    },
+    {
+      "title": "DIST1 is the active gateway for VLAN 10",
+      "device": "DIST1",
+      "command": "show standby Ethernet0/1.10",
+      "shows": "State is Active"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Ethernet0/1.10",
+        "standby 10 priority 110",
+        "end"
+      ]
+    }
+  ]
+}

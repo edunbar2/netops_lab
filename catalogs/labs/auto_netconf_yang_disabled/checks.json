@@ -1,0 +1,36 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "AUTO_R1",
+      "command": "show running-config | include hostname|netconf",
+      "shows": "hostname AUTO_R1",
+      "lacks": "^netconf-yang"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The workstation reaches AUTO_R1 over SSH",
+      "device": "AUTOMATION_WS",
+      "command": "nc -zvv -w 3 10.90.100.1 22; echo exit=$?",
+      "shows": "exit=0",
+      "passes_at_start": true
+    },
+    {
+      "title": "NETCONF port 830 opens from the workstation",
+      "device": "AUTOMATION_WS",
+      "command": "nc -zvv -w 3 10.90.100.1 830; echo exit=$?",
+      "shows": "exit=0"
+    }
+  ],
+  "solution": [
+    {
+      "device": "AUTO_R1",
+      "commands": [
+        "configure terminal",
+        "netconf-yang",
+        "end"
+      ]
+    }
+  ]
+}

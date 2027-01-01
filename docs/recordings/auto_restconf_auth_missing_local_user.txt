@@ -1,0 +1,55 @@
+auto_restconf_auth_missing_local_user
+Recorded 2026-12-31 from commit cce8b86
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_auto_restconf_auth_missing_local_user_f7a03132
+Devices: AUTO_R1 is cat8000v, R2 is iol3, AUTOMATION_WS is alpine, BRANCH_PC is alpine
+
+======================================================================
+See the problem for yourself
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # ping -c 2 10.90.100.1
+PING 10.90.100.1 (10.90.100.1): 56 data bytes
+64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.428 ms
+64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.531 ms
+
+--- 10.90.100.1 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 1.428/1.479/1.531 ms
+
+======================================================================
+Find where the fault is
+======================================================================
+
+----- AUTO_R1 console -----
+AUTO_R1#show running-config | include hostname|username
+hostname AUTO_R1
+
+======================================================================
+Make the fix
+======================================================================
+
+----- AUTO_R1 console -----
+AUTO_R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+AUTO_R1(config)#username admin privilege 15 secret admin
+AUTO_R1(config)#end
+
+[waited 60 seconds]
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- AUTOMATION_WS console -----
+/ # ping -c 2 10.90.100.1
+PING 10.90.100.1 (10.90.100.1): 56 data bytes
+64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.992 ms
+64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.205 ms
+
+--- 10.90.100.1 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 1.205/1.598/1.992 ms
+/ # python3 /root/lab/restconf_get.py | head -1
+200

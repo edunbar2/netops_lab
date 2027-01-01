@@ -1,0 +1,22 @@
+== See the problem for yourself
+R3> show ipv6 ospf neighbor
+R4> show ipv6 ospf neighbor
+R3> ping 10.60.34.2
+R3> ping 10.60.40.101
+== Find the network type on both ends
+R3> show ipv6 ospf interface Ethernet0/1
+R4> show ipv6 ospf interface Ethernet0/1
+R3> show running-config interface Ethernet0/1
+== See which way the routes leave
+R3> show ipv6 route ospf
+R4> show ipv6 route ospf
+== Remove the point-to-point setting on the branch side
+R3> configure terminal
+R3> interface Ethernet0/1
+R3> no ipv6 ospf network point-to-point
+R3> end
+wait 60
+== Prove that it's fixed
+R3> show ipv6 ospf interface Ethernet0/1
+R3> show ipv6 route ospf
+R3> ping 10.60.40.101

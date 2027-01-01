@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 30,
+  "fault": [
+    {
+      "device": "EDGE_R",
+      "command": "show running-config | include ip access-list|deny",
+      "shows": "ip access-list extended USER_EGRESS",
+      "lacks": "deny ip any any log"
+    }
+  ],
+  "checks": [
+    {
+      "title": "The edge router reaches its upstream neighbor",
+      "device": "EDGE_R",
+      "command": "ping 10.150.254.2",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "The user egress list logs the traffic it denies",
+      "device": "EDGE_R",
+      "command": "show ip access-lists USER_EGRESS",
+      "shows": "deny ip any any log"
+    }
+  ],
+  "solution": [
+    {
+      "device": "EDGE_R",
+      "commands": [
+        "configure terminal",
+        "ip access-list extended USER_EGRESS",
+        "deny ip any any log",
+        "end"
+      ]
+    }
+  ]
+}

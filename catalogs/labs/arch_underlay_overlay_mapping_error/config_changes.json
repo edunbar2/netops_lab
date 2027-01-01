@@ -2,9 +2,9 @@
   "data_patches": [
     {
       "device": "WAN1",
-      "action": "append",
-      "path": "vars.extra_config",
-      "value": "! DESIGN FAULT: overlay service reachability is incorrectly mapped to underlay transport only"
+      "action": "set",
+      "path": "vars.interfaces.0.description",
+      "value": "to DIST1 DESIGN FAULT: overlay service reachability is incorrectly mapped to underlay transport only"
     }
   ]
 }

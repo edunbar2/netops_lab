@@ -1,0 +1,17 @@
+== See the problem for yourself
+EDGE_R> show ip access-lists USER_EGRESS
+EDGE_R> ping 10.150.254.2
+== Find the entry that matches everything
+EDGE_R> show running-config | include permit ip any any
+EDGE_R> show ip access-lists USER_EGRESS
+== Rebuild the list with the broad permit removed
+EDGE_R> configure terminal
+EDGE_R> no ip access-list extended USER_EGRESS
+EDGE_R> ip access-list extended USER_EGRESS
+EDGE_R> permit tcp 10.150.10.0 0.0.0.255 any eq 443
+EDGE_R> permit tcp 10.150.10.0 0.0.0.255 any eq 80
+EDGE_R> permit icmp 10.150.10.0 0.0.0.255 any
+EDGE_R> deny ip any any log
+EDGE_R> end
+== Prove that it's fixed
+EDGE_R> show ip access-lists USER_EGRESS

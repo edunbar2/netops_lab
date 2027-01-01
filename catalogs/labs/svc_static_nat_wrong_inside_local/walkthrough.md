@@ -98,6 +98,7 @@ configure terminal
 no ip nat inside source static 10.50.50.250 203.0.113.50
 ip nat inside source static 10.50.50.101 203.0.113.50
 end
+<!-- wait 30 -->
 ```
 
 ### How it works

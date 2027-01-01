@@ -1,0 +1,37 @@
+{
+  "settle_seconds": 60,
+  "fault": [
+    {
+      "device": "DIST1",
+      "command": "show running-config interface Vlan10",
+      "shows": "interface Vlan10",
+      "lacks": "ip helper-address"
+    }
+  ],
+  "checks": [
+    {
+      "title": "DIST1 reaches CORE1 over OSPF",
+      "device": "DIST1",
+      "command": "ping 10.255.1.1",
+      "shows": "Success rate is [1-9]",
+      "passes_at_start": true
+    },
+    {
+      "title": "PC1 gets an address in VLAN 10 from the DHCP server",
+      "device": "PC1",
+      "command": "udhcpc -i eth0 -n -q 2>&1; ip -4 addr show eth0",
+      "shows": "lease of 10\\.10\\.10\\.\\d+ obtained"
+    }
+  ],
+  "solution": [
+    {
+      "device": "DIST1",
+      "commands": [
+        "configure terminal",
+        "interface Vlan10",
+        "ip helper-address 10.255.1.1",
+        "end"
+      ]
+    }
+  ]
+}

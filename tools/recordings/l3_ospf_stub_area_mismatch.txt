@@ -1,0 +1,20 @@
+== See the problem for yourself
+AREA10_PC> ping -c 4 10.20.20.101
+R1_ABR> show ip ospf neighbor
+== Find where the neighbors stop
+R1_ABR> show ip ospf
+R3_AREA10> show ip ospf
+R3_AREA10> show ip route ospf
+== Look at the area type on both ends
+R1_ABR> show running-config | section router ospf
+R3_AREA10> show running-config | section router ospf
+== Remove the stub setting on the area 10 router
+R3_AREA10> configure terminal
+R3_AREA10> router ospf 10
+R3_AREA10> no area 10 stub
+R3_AREA10> end
+wait 60
+== Prove that it's fixed
+R1_ABR> show ip ospf neighbor
+R3_AREA10> show ip route ospf
+AREA10_PC> ping -c 4 10.20.20.101

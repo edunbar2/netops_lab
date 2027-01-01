@@ -162,6 +162,7 @@ configure terminal
 no ip route 0.0.0.0 0.0.0.0 203.0.113.254
 ip route 0.0.0.0 0.0.0.0 203.0.113.1
 end
+<!-- wait 20 -->
 ```
 
 ### How it works

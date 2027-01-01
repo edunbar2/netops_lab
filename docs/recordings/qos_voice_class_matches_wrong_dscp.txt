@@ -1,0 +1,49 @@
+qos_voice_class_matches_wrong_dscp
+Recorded 2026-12-31 from commit 5d051b7
+Console text is as received, without terminal control codes. Lines in [ ] are notes.
+project NetOpsLabsTrial_haiku-pc_qos_voice_class_matches_wrong_dscp_00aeeea9
+Devices: DIST1 is iol3, DIST2 is iol3, WAN1 is iol3, ACCESS1 is iosvl2, IP_PHONE is iol3, VIDEO_ENDPOINT is alpine, USER_PC is alpine, REMOTE_APP is alpine
+
+======================================================================
+See what the VOICE class matches
+======================================================================
+
+----- DIST1 console -----
+DIST1#show class-map VOICE
+ Class Map match-any VOICE (id 1)
+   Match   dscp af41 (34)
+
+======================================================================
+Match EF instead of AF41
+======================================================================
+
+----- DIST1 console -----
+DIST1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+DIST1(config)#class-map match-any VOICE
+DIST1(config-cmap)#no match dscp af41
+DIST1(config-cmap)#match dscp ef
+DIST1(config-cmap)#end
+
+======================================================================
+Prove that it's fixed
+======================================================================
+
+----- DIST1 console -----
+DIST1#show class-map VOICE
+ Class Map match-any VOICE (id 1)
+   Match   dscp ef (46)
+[appeared by itself]
+*Dec 31 17:30:27.604: %SYS-5-CONFIG_I: Configured from console by console
+DIST1#
+[end of what appeared by itself]
+DIST1#show policy-map WAN-EDGE-OUT
+  Policy Map WAN-EDGE-OUT
+    Class VOICE
+      priority 20 (%)
+    Class VIDEO
+      bandwidth 25 (%)
+    Class CRITICAL-DATA
+      bandwidth 20 (%)
+    Class class-default
+      fair-queue

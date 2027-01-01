@@ -197,6 +197,13 @@ row says what that lab is to explain.
 | `qos_voice_class_matches_wrong_dscp` | `show class-map <name>` (`match-any`, `id`, `Match dscp`); changing a class map with `class-map match-any`, `no match dscp`, and `match dscp` |
 | `arch_wrong_default_gateway_placement` | `(default 100)` vs `(configured ...)` and `(MAC In Use)` vs `(MAC Not In Use)` in `show standby <interface>`; changing HSRP priority with `standby <group> priority <value>` |
 | `sec_local_user_privilege_low` | Cisco IOS omitting `privilege 1` from a `username` line in `show running-config` because level `1` is the default |
+| `l3_ospf_redistribution_missing_subnets` | `show ip route connected`; `static, includes subnets in redistribution` in `show ip protocols`; pointing an inactive static route at `Null0` (`is directly connected, Null0`); `O E2` in `show ip route ospf` |
+| `adv_route_metric_type_wrong` | `O E1` and `type extern 1` (seed metric plus internal cost); `show ip ospf database external` (Type-5 LSAs, `Metric Type`, `Metric`, ignoring `0.0.0.0`); `show route-map <name>` (`Match clauses:`, `Set clauses:`); `no redistribute connected` and replacing with `redistribute connected subnets route-map <name>` (IOS omitting `subnets` in running config) |
+| `adv_route_summary_mask_wrong` | `Area ranges are` in `show ip ospf`; `area <area> range <prefix> <mask>` and `no area <area> range`; automatic `is a summary, ..., Null0` discard route on an ABR |
+| `adv_route_bgp_network_mask_wrong` | BGP `network` requiring an exact prefix and mask match in the RIB (contrasted with OSPF wildcard masks in `\| include network`); `Next Hop 0.0.0.0` and `Weight 32768` for locally originated routes; classful display omitting `/24` in `show ip bgp`; replacing with `no network ... mask ...` and `network ... mask ...` |
+| `bgp_next_hop_unreachable` | `* i` without `>` in `show ip bgp` (valid iBGP route not chosen as best); `show ip bgp <prefix>`; administrative distance `200` (iBGP) vs `20` (eBGP) in `show ip route bgp`; `neighbor <ip> next-hop-self` |
+| `bgp_redistribution_missing` | `redistribute ospf <process>` under `router bgp`; `Origin incomplete` matching `?` in `show ip bgp <prefix>`; `Paths: (2 available, best #1, table default)` when an eBGP path (`external, best`) joins an existing iBGP path |
+| `l3_ipv6_acl_blocks_traffic` | `show ipv6 access-list` (named IPv6 ACL, prefix lengths, trailing `sequence`, `(N matches)`); `ipv6 traffic-filter <name> in` and `no ipv6 traffic-filter`; `no ipv6 access-list <name>` |
 
 `ccna_na_access_vlan_wrong` is the approved sample of the style. It comes later on the path, so it does not
 repeat what the labs above explain. What is new in it: `show interfaces status`, and `|` inside a filter meaning “or”.

@@ -90,6 +90,7 @@ On R4_BRANCH:
 configure terminal
 no route-map CONNECTED-TO-OSPF deny 10
 route-map CONNECTED-TO-OSPF permit 10
+match ip address prefix-list BRANCH_CONNECTED
 end
 <!-- wait 60 -->
 ```
@@ -97,7 +98,7 @@ end
 ### How it works
 
 - `no route-map CONNECTED-TO-OSPF deny 10` deletes sequence `10` along with its `match` clause.
-- `route-map CONNECTED-TO-OSPF permit 10` creates a new sequence `10` with action `permit`. With no `match` clause under it, a `permit` entry matches every route passed to the route map.
+- `route-map CONNECTED-TO-OSPF permit 10` creates a new sequence `10` with action `permit`. `match ip address prefix-list BRANCH_CONNECTED` makes it match only the branch prefixes in that list.
 
 ### What you should see
 
@@ -105,7 +106,7 @@ The prompt returns to `R4_BRANCH#`. Wait about 60 seconds before verifying.
 
 ### Why this matters
 
-Changing sequence `10` from `deny` to `permit` lets the redistributed connected prefixes enter OSPF.
+Changing sequence `10` from `deny` to `permit` lets the branch connected prefixes in `BRANCH_CONNECTED` enter OSPF.
 
 ## Prove that it’s fixed
 

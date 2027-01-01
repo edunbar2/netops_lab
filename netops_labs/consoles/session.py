@@ -108,13 +108,28 @@ def _ios_split_echo(lines: List[str], command: str) -> bool:
 def _asa_redrawn_echo(line: str, command: str) -> bool:
     """Recognize the echo of a long line on an ASAv, which redraws it with backspaces.
 
-    Its last redraw is the start of the command, cut off with a "$" at the right-hand end.
+    Its last redraw is the start of the command, cut off with a "$" at the right-hand end. What is
+    left of a longer, earlier redraw can still show after the "$".
     """
     line = line.rstrip()
-    if not line.endswith("$") or len(command) < 20:
+    if "$" not in line or len(command) < 20:
         return False
-    start = line.rfind(command[:20], 0, -1)
-    return start >= 0 and command.startswith(line[start:-1])
+    start = line.rfind(command[:20])
+    end = line.find("$", start)
+    if start < 0 or end < 0:
+        return False
+    return command.startswith(line[start:end]) and line[end + 1:] in command
+
+
+def _with_typed_echo(text: str, command: str) -> str:
+    """Return an ASAv's answer with a redrawn echo written as the line that was typed."""
+    lines = []
+    for line in text.split("\n"):
+        shown = _plain(line)
+        # A line that is the command apart from the redraw's backspaces is the typed line too.
+        typed = shown.rstrip() == command or _asa_redrawn_echo(shown, command)
+        lines.append(command if typed else line)
+    return "\n".join(lines)
 
 
 def _prompt_above_log_messages(plain: str, ready: re.Pattern, command: str) -> str:
@@ -202,7 +217,8 @@ class _Console:
             pending = await read_some(self.reader, 0.1)
             if ASA_LOGIN_LINE.search(_plain(pending)):
                 raise _AsaAuthenticationError("ASAv authentication required; login is not recorded")
-            return await self.cisco(command, require_echo=True, refuse_login=True, initial=pending)
+            text = await self.cisco(command, require_echo=True, refuse_login=True, initial=pending)
+            return _with_typed_echo(text, command.strip())
         except (_AsaAuthenticationError, TelnetPushError) as exc:
             # Neither a login reply nor a partial reply is safe to record.
             self._recording_needs_login = True
@@ -311,11 +327,7 @@ class _Console:
         else:
             text = await self.cisco(command, ready, require_echo=True)
         if self.system == "asa":
-            # Record a redrawn echo as the line that was typed.
-            text = "\n".join(
-                command.strip() if _asa_redrawn_echo(line, command.strip()) else line
-                for line in _plain(text).split("\n")
-            )
+            text = _with_typed_echo(text, command.strip())
         return self.format_answer(text)
 
     def format_answer(self, text: str) -> str:

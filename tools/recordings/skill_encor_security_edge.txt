@@ -1,0 +1,54 @@
+== See the problem for yourself
+OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 443
+== Build the EDGE_R side
+EDGE_R> configure terminal
+EDGE_R> ip route 0.0.0.0 0.0.0.0 10.150.254.2
+EDGE_R> ip access-list extended USER_EGRESS
+EDGE_R> permit tcp 10.150.10.0 0.0.0.255 any eq 443
+EDGE_R> permit tcp 10.150.10.0 0.0.0.255 any eq 80
+EDGE_R> permit icmp 10.150.10.0 0.0.0.255 any
+EDGE_R> deny ip any any log
+EDGE_R> exit
+EDGE_R> ip access-list standard MGMT_ONLY
+EDGE_R> permit 10.150.99.0 0.0.0.255
+EDGE_R> exit
+EDGE_R> line vty 0 4
+EDGE_R> access-class MGMT_ONLY in
+EDGE_R> login local
+EDGE_R> transport input ssh
+EDGE_R> end
+EDGE_R> show running-config | section line vty
+EDGE_R> show access-lists
+== Find where the fault is
+ASAV1> show running-config | include hostname|nat
+== Build the firewall side
+ASAV1> configure terminal
+ASAV1> same-security-traffic permit inter-interface
+ASAV1> class-map inspection_default
+ASAV1> match default-inspection-traffic
+ASAV1> exit
+ASAV1> policy-map global_policy
+ASAV1> class inspection_default
+ASAV1> inspect icmp
+ASAV1> exit
+ASAV1> exit
+ASAV1> service-policy global_policy global
+ASAV1> ssh 10.150.99.0 255.255.255.0 inside
+ASAV1> object network INSIDE_NET
+ASAV1> subnet 10.150.0.0 255.255.0.0
+ASAV1> nat (inside,outside) dynamic interface
+ASAV1> exit
+ASAV1> object network DMZ_WEB
+ASAV1> host 10.150.30.100
+ASAV1> nat (dmz,outside) static 203.0.113.100
+ASAV1> exit
+ASAV1> access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq 443
+ASAV1> access-group OUTSIDE_IN in interface outside
+ASAV1> end
+ASAV1> show access-list OUTSIDE_IN
+wait 60
+== Prove that it's fixed
+USER_PC> ping -c 4 198.51.100.100
+MGMT_PC> nc -zvv -w 3 10.150.99.1 22; echo exit=$?
+OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 443
+OUTSIDE_CLIENT> nc -zvv -w 3 203.0.113.100 22

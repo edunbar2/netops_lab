@@ -1,5 +1,8 @@
 import io
 import unittest
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader
 
 try:
     from pycdlib import PyCdlib
@@ -17,6 +20,14 @@ class Day0Tests(unittest.TestCase):
         text = day0_config("hostname ASAV1\n!\nwrite memory\n")
 
         self.assertEqual(text, "hostname ASAV1\n!\n")
+
+    def test_the_firewall_is_told_not_to_ask_about_error_reporting(self):
+        templates = Path(__file__).resolve().parents[1] / "config_templates"
+        template = Environment(loader=FileSystemLoader(templates)).get_template("asa_firewall.j2")
+
+        text = day0_config(template.render(hostname="ASAV1"))
+
+        self.assertIn("\nno call-home reporting anonymous\n", text)
 
     @unittest.skipIf(PyCdlib is None, "needs pycdlib")
     def test_the_disk_holds_the_file_under_the_name_an_asav_looks_for(self):

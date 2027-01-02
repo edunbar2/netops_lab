@@ -3,6 +3,8 @@ hostname {{ hostname }}
 domain-name {{ domain_name | default("lab.local") }}
 enable password {{ enable_secret | default("admin") }}
 username {{ username | default("admin") }} password {{ password | default("admin") }} privilege 15
+! Without this, the first `configure terminal` stops to ask about reporting errors to Cisco.
+no call-home reporting anonymous
 !
 {% for intf in interfaces | default([]) %}
 interface {{ intf.name }}

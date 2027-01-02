@@ -35,6 +35,8 @@ From `show policy-map control-plane`:
       Match: access-group name COPP-BLOCK-BGP
         <N> packets, <N> bytes
 ...
+      police:
+          cir 8000 bps, bc 1500 bytes
         conformed <N> packets, <N> bytes; actions:
           drop 
         exceeded 0 packets, 0 bytes; actions:

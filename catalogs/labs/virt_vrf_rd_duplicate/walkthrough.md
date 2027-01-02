@@ -66,6 +66,7 @@ ip vrf SERVERS
 ip vrf SHARED
  rd 65000:30
  route-target export 65000:30
+ route-target import 65000:30
 ...
  route-target import 65000:20
 ip vrf USERS

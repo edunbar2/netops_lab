@@ -175,6 +175,8 @@ Inside interfaces:
 ...
 CEF Translated packets: 8, CEF Punted packets: 0 (cumulative; it does not rise with this fix)
 ...
+Dynamic mappings:
+-- Inside Source
 [Id: 1] access-list 100 interface Ethernet0/0 refcount 1
 ```
 

@@ -150,6 +150,7 @@ From `show ip route vrf USERS` (leaving out the `Codes:` legend):
 ```text
 Routing Table: USERS
 ...
+      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
 C        10.10.10.0/24 is directly connected, Ethernet0/0
 L        10.10.10.1/32 is directly connected, Ethernet0/0
 B        10.30.30.0/24 is directly connected, 00:00:37, Ethernet0/2

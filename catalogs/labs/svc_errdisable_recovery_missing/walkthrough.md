@@ -34,6 +34,8 @@ bpduguard                    Disabled
 psecure-violation            Disabled
 ...
 Timer interval: 300 seconds
+
+Interfaces that will be enabled at the next timeout:
 ```
 
 - Every reason in the full output—including `bpduguard` and `psecure-violation`—says `Disabled`.

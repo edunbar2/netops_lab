@@ -38,6 +38,11 @@ From `PC1` (takes about 16 seconds while retrying):
 
 ```text
 ...
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
 udhcpc failed to get a DHCP lease
 udhcpc: no lease, failing
 ```

@@ -22,9 +22,12 @@ nc -vz -w 3 10.255.1.1 23
 
 (`ping` and `-c` are explained in “I can print, but no websites open”, and `nc -vz -w 3` in “We blocked that traffic, but it still gets through”.)
 
-From `PC1` (loss during address learning will differ):
+From `PC1` (times and loss during address learning will differ):
 
 ```text
+...
+64 bytes from 10.255.1.1: seq=2 ttl=254 time=5.389 ms
+64 bytes from 10.255.1.1: seq=3 ttl=254 time=5.562 ms
 ...
 4 packets transmitted, 2 packets received, 50% packet loss
 ```
@@ -34,6 +37,9 @@ On `PC1`, `nc -vz -w 3 10.255.1.1 23` prints nothing (empty output).
 From `PC2`:
 
 ```text
+...
+64 bytes from 10.255.1.1: seq=2 ttl=254 time=4.896 ms
+64 bytes from 10.255.1.1: seq=3 ttl=254 time=5.209 ms
 ...
 4 packets transmitted, 2 packets received, 50% packet loss
 ```

@@ -38,6 +38,8 @@ Inside interfaces:
 ...
 CEF Translated packets: 0, CEF Punted packets: 0
 ...
+Dynamic mappings:
+-- Inside Source
 [Id: 1] access-list 100 interface Ethernet0/0 refcount 0
 ```
 

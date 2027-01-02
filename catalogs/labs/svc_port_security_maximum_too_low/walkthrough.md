@@ -22,6 +22,7 @@ PHONE#ping 10.130.10.1
 Success rate is 80 percent (4/5), round-trip min/avg/max = 9/10/15 ms
 PHONE#ping 10.130.20.1
 ...
+Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
 .....
 Success rate is 0 percent (0/5)
 ```

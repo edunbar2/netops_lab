@@ -104,6 +104,7 @@ ping 192.168.20.100
 From `show ip route` on R1, leaving out the code legend:
 
 ```text
+...
 Gateway of last resort is not set
 
       1.0.0.0/32 is subnetted, 1 subnets

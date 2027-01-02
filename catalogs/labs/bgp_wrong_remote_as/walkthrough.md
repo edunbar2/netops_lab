@@ -29,6 +29,7 @@ show ip bgp summary
 From `ping 198.51.100.5`:
 
 ```text
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -138,6 +139,7 @@ end
 Timestamps and the exact moment these log messages land will vary:
 
 ```text
+...
 *Dec 31 06:04:03.809: %BGP-3-NOTIFICATION: sent to neighbor 198.51.100.5 passive 2/2 (peer in wrong AS) 2 bytes FDE8
 COMPA_EDGE1#
 *Dec 31 06:04:03.810: %BGP-4-MSGDUMP: unsupported or mal-formatted message received from 198.51.100.5:

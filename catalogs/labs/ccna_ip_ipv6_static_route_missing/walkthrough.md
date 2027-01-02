@@ -39,6 +39,7 @@ ping ipv6 2001:db8:20::1
 ### What you should see
 
 ```text
+...
 % No valid route for destination
 Success rate is 0 percent (0/1)
 ```
@@ -204,6 +205,7 @@ ping ipv6 2001:db8:20::1 source Ethernet0/1
 From `ping ipv6 2001:db8:20::1`:
 
 ```text
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```

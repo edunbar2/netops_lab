@@ -7,7 +7,7 @@
 // steps are the spec tests-real/track/track.spec.ts; this file is the runner around it.
 //
 //  1. Reads the arguments, then the track file (a missing track exits 2 naming the file), then
-//     NETOPS_GNS3_SERVER (required, there is no default), then the 07:00-23:30 New York clock.
+//     NETOPS_GNS3_SERVER (required, there is no default), then the 03:00-23:30 New York clock.
 //  2. Refuses to start (exit 2, naming the project) only while the GNS3 server has a project
 //     whose name starts NetOpsLabs_<instance>_: another track's projects, NetOpsLabsTrial_* and
 //     NetOpsLabs_browser_* do not stop it.
@@ -56,7 +56,7 @@ const INSTANCE_RULE = /^[a-z0-9-]{1,20}$/;
 const TRACK_RULE = /^[a-z0-9][a-z0-9-]*$/;
 
 const ZONE = 'America/New_York';
-const OPENS_AT = 7 * 60; // 07:00
+const OPENS_AT = 3 * 60; // 03:00, after the nightly run (00:00-02:00)
 const CLOSES_AT = 23 * 60 + 30; // 23:30
 
 const PASSED = 0;
@@ -87,7 +87,7 @@ Options:
                      --only 4,5,6 or --only 4 --only 5
   --help             print this text and exit 0
 
-It runs only between 07:00 and 23:30 in New York (America/New_York): outside it refuses to
+It runs only between 03:00 and 23:30 in New York (America/New_York): outside it refuses to
 start, and at 23:30 it stops, cleans up and exits 2. It refuses to start while the server has a
 project named NetOpsLabs_<instance>_*, and removes the labs it made after each item and at the
 end, also on a failure, Ctrl+C or the deadline.
@@ -130,7 +130,7 @@ function trouble(line) {
 }
 
 // ---------------------------------------------------------------------------------------
-// The 07:00 - 23:30 America/New_York window
+// The 03:00 - 23:30 America/New_York window
 
 const newYorkClock = new Intl.DateTimeFormat('en-US', {
   timeZone: ZONE,
@@ -152,7 +152,7 @@ function newYork(now = new Date()) {
 function windowProblem(now = new Date()) {
   const at = newYork(now);
   if (at.minutes >= OPENS_AT && at.minutes < CLOSES_AT) return '';
-  return `It is ${at.text} in New York. The track runner only runs between 07:00 and 23:30 ${ZONE}.`;
+  return `It is ${at.text} in New York. The track runner only runs between 03:00 and 23:30 ${ZONE}.`;
 }
 
 function millisecondsUntilClosing(now = new Date()) {

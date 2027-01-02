@@ -157,11 +157,7 @@ The `ISP2` output (legends and unrelated routes omitted):
 And on `BR1_PC`:
 
 ```text
-64 bytes from 10.31.31.1: seq=0 ttl=255 time=1.626 ms
-64 bytes from 10.31.31.1: seq=1 ttl=255 time=1.657 ms
-64 bytes from 10.31.31.1: seq=2 ttl=255 time=1.444 ms
-64 bytes from 10.31.31.1: seq=3 ttl=255 time=1.529 ms
-
+...
 --- 10.31.31.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
 ```

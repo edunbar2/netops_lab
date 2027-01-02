@@ -27,20 +27,12 @@ From `show ip bgp 10.32.32.0`:
 ```text
 BGP routing table entry for 10.32.32.0/24, version 21
 Paths: (2 available, best #1, table default)
-  Advertised to update-groups:
-     1         
-  Refresh Epoch 1
-  65000 65302
+...
     10.255.10.2 (metric 11) from 10.255.10.2 (10.255.10.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best
-      rx pathid: 0, tx pathid: 0x0
-      Updated on Dec 31 2026 19:52:51 UTC
-  Refresh Epoch 1
-  65000 65302
+...
     198.51.100.5 from 198.51.100.5 (203.0.113.1)
       Origin IGP, localpref 50, valid, external
-      rx pathid: 0, tx pathid: 0
-      Updated on Dec 31 2026 19:52:22 UTC
 ```
 
 From `show ip route 10.32.32.0`:
@@ -49,14 +41,8 @@ From `show ip route 10.32.32.0`:
 Routing entry for 10.32.32.0/24
   Known via "bgp 65100", distance 200, metric 0
   Tag 65000, type internal
-  Last update from 10.255.10.2 00:02:40 ago
-  Routing Descriptor Blocks:
+...
   * 10.255.10.2, from 10.255.10.2, 00:02:40 ago
-      opaque_ptr 0x7F16B26E4D48 
-      Route metric is 0, traffic share count is 1
-      AS Hops 2
-      Route tag 65000
-      MPLS label: none
 ```
 
 From `show running-config | section route-map`:
@@ -67,7 +53,7 @@ route-map SET_LOW_LOCAL_PREF permit 10
  set local-preference 50
 ```
 
-Your timestamps, update ages, version number, and `opaque_ptr` will differ. `COMPA_EDGE1` receives `10.32.32.0/24` from both `10.255.10.2` (`internal`, `localpref 100`) and its direct eBGP peer `198.51.100.5` (`external`, `localpref 50`). Because higher local preference wins, `COMPA_EDGE1` chooses `10.255.10.2` (`distance 200`, `type internal`).
+Your version number and update age will differ. `COMPA_EDGE1` receives `10.32.32.0/24` from both `10.255.10.2` (`internal`, `localpref 100`) and its direct eBGP peer `198.51.100.5` (`external`, `localpref 50`). Because higher local preference wins, `COMPA_EDGE1` chooses `10.255.10.2` (`distance 200`, `type internal`).
 
 ### Why this matters
 
@@ -120,20 +106,14 @@ From `show ip bgp 10.32.32.0`:
 ```text
 BGP routing table entry for 10.32.32.0/24, version 27
 Paths: (2 available, best #2, table default)
-  Advertised to update-groups:
-     2         
-  Refresh Epoch 1
+...
   65000 65302
     10.255.10.2 (metric 11) from 10.255.10.2 (10.255.10.2)
       Origin IGP, metric 0, localpref 100, valid, internal
-      rx pathid: 0, tx pathid: 0
-      Updated on Dec 31 2026 19:52:51 UTC
-  Refresh Epoch 2
+...
   65000 65302
     198.51.100.5 from 198.51.100.5 (203.0.113.1)
       Origin IGP, localpref 100, valid, external, best
-      rx pathid: 0, tx pathid: 0x0
-      Updated on Dec 31 2026 19:56:05 UTC
 ```
 
 From `show ip route 10.32.32.0`:
@@ -142,17 +122,11 @@ From `show ip route 10.32.32.0`:
 Routing entry for 10.32.32.0/24
   Known via "bgp 65100", distance 20, metric 0
   Tag 65000, type external
-  Last update from 198.51.100.5 00:00:35 ago
-  Routing Descriptor Blocks:
+...
   * 198.51.100.5, from 198.51.100.5, 00:00:35 ago
-      opaque_ptr 0x7F16B26E5D88 
-      Route metric is 0, traffic share count is 1
-      AS Hops 2
-      Route tag 65000
-      MPLS label: none
 ```
 
-Your timestamps, update ages, version number, and `opaque_ptr` will differ. Both paths now show `localpref 100`, and because they also tie on AS path (`65000 65302`) and `Origin IGP`, BGP prefers `external` (`198.51.100.5`, `best #2`, `distance 20`) over `internal` (`10.255.10.2`).
+Your version number and update age will differ. Both paths now show `localpref 100`, and because they also tie on AS path (`65000 65302`) and `Origin IGP`, BGP prefers `external` (`198.51.100.5`, `best #2`, `distance 20`) over `internal` (`10.255.10.2`).
 
 ### Why this matters
 

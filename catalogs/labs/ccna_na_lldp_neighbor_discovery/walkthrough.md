@@ -138,24 +138,16 @@ From `show lldp neighbors detail`, leaving out the `Copyright` and `Compiled` li
 
 ```text
 Local Intf: Et0/0
-Local Intf service instance: -
-Chassis id: aabb.cc00.0300
+...
 Port id: Et0/0
-Port Description: to SW1 access VLAN 10
+...
 System Name: R1.lab.local
-
-System Description:
-Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX-ADVENTERPRISEK9-M), Version 17.16.1a, RELEASE SOFTWARE (fc1)
-Technical Support: http://www.cisco.com/techsupport
-
+...
 Time remaining: 98 seconds
 System Capabilities: B,R
 Enabled Capabilities: R
 Management Addresses:
     IP: 192.168.10.1
-Peer Source MAC: aabb.cc00.0300
-
-Total entries displayed: 1
 ```
 
 - `R` means Router (`B` in `System Capabilities` means Bridge, which is a switch feature, though only `R` is enabled).

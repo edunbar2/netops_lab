@@ -39,14 +39,9 @@ ping -c 4 192.168.10.1
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.642 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.149 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.383 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.104 ms
-
+...
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.104/1.569/2.642 ms
 ```
 
 All four replies return with `0% packet loss`.
@@ -204,15 +199,6 @@ During the wait, `%SYS-5-CONFIG_I` appears on its own. Leaving out extra spaces 
 ```text
 Port   Mode  Encapsulation  Status    Native vlan
 Et0/0  on    802.1q         trunking  1
-
-Port   Vlans allowed on trunk
-Et0/0  10,20,99
-
-Port   Vlans allowed and active in management domain
-Et0/0  10,20,99
-
-Port   Vlans in spanning tree forwarding state and not pruned
-Et0/0  10,20,99
 ```
 
 `Native vlan` on `Et0/0` is back to `1`, so VLAN `99` is sent tagged again like VLANs `10` and `20`.
@@ -243,28 +229,18 @@ From MGMT_PC:
 
 ```text
 PING 192.168.99.1 (192.168.99.1): 56 data bytes
-64 bytes from 192.168.99.1: seq=0 ttl=255 time=2.194 ms
-64 bytes from 192.168.99.1: seq=1 ttl=255 time=1.674 ms
-64 bytes from 192.168.99.1: seq=2 ttl=255 time=1.699 ms
-64 bytes from 192.168.99.1: seq=3 ttl=255 time=1.608 ms
-
+...
 --- 192.168.99.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.608/1.793/2.194 ms
 ```
 
 From USER_PC:
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.780 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.284 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.314 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.352 ms
-
+...
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.284/1.432/1.780 ms
 ```
 
 Both PCs get four replies and `0% packet loss`.

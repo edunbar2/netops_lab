@@ -17,21 +17,16 @@ ping 198.51.100.2
 
 ### What you should see
 
-From `show ip route bgp` (codes legend omitted):
+From `show ip route bgp` (codes legend and unrelated routes omitted):
 
 ```text
 Gateway of last resort is not set
 
       10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
-B        10.10.10.0/24 [20/20] via 198.51.100.6, 00:00:04
+...
 B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:00:04
 B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:00:04
-B        10.100.0.0/30 [20/0] via 198.51.100.6, 00:00:04
-B        10.100.0.4/30 [20/0] via 198.51.100.6, 00:00:04
-B        10.100.0.8/30 [20/20] via 198.51.100.6, 00:00:04
-B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:00:04
-B        10.255.10.2/32 [20/11] via 198.51.100.6, 00:00:04
-B        10.255.10.10/32 [20/11] via 198.51.100.6, 00:00:04
+...
 B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:00:04
 B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:00:04
       203.0.113.0/32 is subnetted, 2 subnets
@@ -41,8 +36,7 @@ B        203.0.113.2 [200/0] via 198.51.100.2, 00:00:04
 From `ping 198.51.100.2`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 198.51.100.2, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
 ```
@@ -109,30 +103,16 @@ show ip route 198.51.100.22
 
 ### What you should see
 
-From `show ip bgp` (legends omitted):
+From `show ip bgp` (legends and unrelated routes omitted):
 
 ```text
      Network          Next Hop            Metric LocPrf Weight Path
  * i  10.10.10.0/24    198.51.100.18           20    100      0 65100 ?
  *>                    198.51.100.6            20             0 65100 ?
- *>   10.20.20.0/24    198.51.100.10            0             0 65200 i
+...
  * i  10.31.31.0/24    198.51.100.22            0    100      0 65301 i
- *>   10.32.32.0/24    198.51.100.14            0             0 65302 i
- * i  10.100.0.0/30    198.51.100.18            0    100      0 65100 ?
- *>                    198.51.100.6             0             0 65100 ?
- *>   10.100.0.4/30    198.51.100.6             0             0 65100 ?
- * i  10.100.0.8/30    198.51.100.18            0    100      0 65100 ?
- *>                    198.51.100.6            20             0 65100 ?
- *>   10.255.10.1/32   198.51.100.6             0             0 65100 i
- * i  10.255.10.2/32   198.51.100.18            0    100      0 65100 i
- *>                    198.51.100.6            11             0 65100 ?
- * i  10.255.10.10/32  198.51.100.18           11    100      0 65100 ?
- *>                    198.51.100.6            11             0 65100 ?
- *>   10.255.20.1/32   198.51.100.10            0             0 65200 i
+...
  * i  10.255.31.1/32   198.51.100.22            0    100      0 65301 i
- *>   10.255.32.1/32   198.51.100.14            0             0 65302 i
- *>   203.0.113.1/32   0.0.0.0                  0         32768 i
- *>i  203.0.113.2/32   198.51.100.2             0    100      0 i
 ```
 
 From `show ip route 198.51.100.22`:
@@ -190,27 +170,16 @@ show ip bgp 10.31.31.0
 
 ### What you should see
 
-From `show ip route bgp` (codes legend omitted):
+From `show ip route bgp` (codes legend and unrelated routes omitted):
 
 ```text
 Gateway of last resort is not set
 
       10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
-B        10.10.10.0/24 [20/20] via 198.51.100.6, 00:01:17
-B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:01:17
+...
 B        10.31.31.0/24 [200/0] via 198.51.100.2, 00:00:32
-B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:01:17
-B        10.100.0.0/30 [20/0] via 198.51.100.6, 00:01:17
-B        10.100.0.4/30 [20/0] via 198.51.100.6, 00:01:17
-B        10.100.0.8/30 [200/0] via 198.51.100.2, 00:00:32
-B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:01:17
-B        10.255.10.2/32 [200/0] via 198.51.100.2, 00:00:32
-B        10.255.10.10/32 [20/11] via 198.51.100.6, 00:01:17
-B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:01:17
+...
 B        10.255.31.1/32 [200/0] via 198.51.100.2, 00:00:32
-B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:01:17
-      203.0.113.0/32 is subnetted, 2 subnets
-B        203.0.113.2 [200/0] via 198.51.100.2, 00:01:17
 ```
 
 From `show ip bgp 10.31.31.0`:
@@ -218,14 +187,10 @@ From `show ip bgp 10.31.31.0`:
 ```text
 BGP routing table entry for 10.31.31.0/24, version 15
 Paths: (1 available, best #1, table default)
-  Advertised to update-groups:
-     1         
-  Refresh Epoch 1
+...
   65301
     198.51.100.2 from 198.51.100.2 (203.0.113.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best
-      rx pathid: 0, tx pathid: 0x0
-      Updated on Dec 31 2026 17:20:28 UTC
 ```
 
 `10.31.31.0/24` and `10.255.31.1/32` are now installed as `[200/0] via 198.51.100.2`, and `show ip bgp 10.31.31.0` reports `198.51.100.2` as the next hop with `valid, internal, best`.

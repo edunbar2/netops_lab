@@ -18,34 +18,26 @@ ping 10.100.0.6
 
 ### What you should see
 
-From `ISP1` (codes legend omitted):
+From `ISP1` (codes legend and unrelated routes omitted):
 
 ```text
 Gateway of last resort is not set
 
       10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
 B        10.10.10.0/24 [200/20] via 198.51.100.2, 00:00:10
-B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:00:10
-B        10.31.31.0/24 [200/0] via 198.51.100.2, 00:00:10
-B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:00:10
+...
 B        10.100.0.0/30 [200/0] via 198.51.100.2, 00:00:10
 B        10.100.0.4/30 [200/20] via 198.51.100.2, 00:00:10
 B        10.100.0.8/30 [200/0] via 198.51.100.2, 00:00:10
 B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:00:10
-B        10.255.10.2/32 [200/0] via 198.51.100.2, 00:00:10
+...
 B        10.255.10.10/32 [200/11] via 198.51.100.2, 00:00:10
-B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:00:10
-B        10.255.31.1/32 [200/0] via 198.51.100.2, 00:00:10
-B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:00:10
-      203.0.113.0/32 is subnetted, 2 subnets
-B        203.0.113.2 [200/0] via 198.51.100.2, 00:00:10
 ```
 
 From `COMPA_EDGE1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.100.0.6, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
 ```
@@ -122,25 +114,14 @@ show ip bgp
 
 ### What you should see
 
-`ISP1`’s BGP table (legends omitted):
+`ISP1`’s BGP table (legends and unrelated routes omitted):
 
 ```text
      Network          Next Hop            Metric LocPrf Weight Path
  *>i  10.10.10.0/24    198.51.100.2            20    100      0 65100 ?
  *>   10.20.20.0/24    198.51.100.10            0             0 65200 i
- *>i  10.31.31.0/24    198.51.100.2             0    100      0 65301 i
- *>   10.32.32.0/24    198.51.100.14            0             0 65302 i
- *>i  10.100.0.0/30    198.51.100.2             0    100      0 65100 ?
- *>i  10.100.0.4/30    198.51.100.2            20    100      0 65100 ?
- *>i  10.100.0.8/30    198.51.100.2             0    100      0 65100 ?
+...
  *>   10.255.10.1/32   198.51.100.6             0             0 65100 i
- *>i  10.255.10.2/32   198.51.100.2             0    100      0 65100 i
- *>i  10.255.10.10/32  198.51.100.2            11    100      0 65100 ?
- *>   10.255.20.1/32   198.51.100.10            0             0 65200 i
- *>i  10.255.31.1/32   198.51.100.2             0    100      0 65301 i
- *>   10.255.32.1/32   198.51.100.14            0             0 65302 i
- *>   203.0.113.1/32   0.0.0.0                  0         32768 i
- *>i  203.0.113.2/32   198.51.100.2             0    100      0 i
 ```
 
 (`show ip bgp` and the `?` origin code for redistributed routes are explained in “I can’t reach the PCs at the Branch 1 office”.)
@@ -192,27 +173,18 @@ show ip bgp 10.10.10.0
 
 ### What you should see
 
-From `show ip route bgp` (codes legend omitted):
+From `show ip route bgp` (codes legend and unrelated routes omitted):
 
 ```text
 Gateway of last resort is not set
 
       10.0.0.0/8 is variably subnetted, 13 subnets, 3 masks
 B        10.10.10.0/24 [20/20] via 198.51.100.6, 00:00:54
-B        10.20.20.0/24 [20/0] via 198.51.100.10, 00:01:23
-B        10.31.31.0/24 [200/0] via 198.51.100.2, 00:01:23
-B        10.32.32.0/24 [20/0] via 198.51.100.14, 00:01:23
+...
 B        10.100.0.0/30 [20/0] via 198.51.100.6, 00:00:54
 B        10.100.0.4/30 [20/0] via 198.51.100.6, 00:00:54
-B        10.100.0.8/30 [200/0] via 198.51.100.2, 00:01:23
-B        10.255.10.1/32 [20/0] via 198.51.100.6, 00:01:23
-B        10.255.10.2/32 [200/0] via 198.51.100.2, 00:01:23
+...
 B        10.255.10.10/32 [20/11] via 198.51.100.6, 00:00:54
-B        10.255.20.1/32 [20/0] via 198.51.100.10, 00:01:23
-B        10.255.31.1/32 [200/0] via 198.51.100.2, 00:01:23
-B        10.255.32.1/32 [20/0] via 198.51.100.14, 00:01:23
-      203.0.113.0/32 is subnetted, 2 subnets
-B        203.0.113.2 [200/0] via 198.51.100.2, 00:01:23
 ```
 
 From `show ip bgp 10.10.10.0`:
@@ -220,20 +192,12 @@ From `show ip bgp 10.10.10.0`:
 ```text
 BGP routing table entry for 10.10.10.0/24, version 17
 Paths: (2 available, best #1, table default)
-  Advertised to update-groups:
-     1          2         
-  Refresh Epoch 1
-  65100
+...
     198.51.100.6 from 198.51.100.6 (10.255.10.1)
       Origin incomplete, metric 20, localpref 100, valid, external, best
-      rx pathid: 0, tx pathid: 0x0
-      Updated on Dec 31 2026 17:23:29 UTC
-  Refresh Epoch 1
-  65100
+...
     198.51.100.2 from 198.51.100.2 (203.0.113.2)
       Origin incomplete, metric 20, localpref 100, valid, internal
-      rx pathid: 0, tx pathid: 0
-      Updated on Dec 31 2026 17:22:59 UTC
 ```
 
 (`show ip bgp <prefix>` is explained in “The branch LAN shows up, but nothing gets to it”. `Origin incomplete` matches the `?` code shown in `show ip bgp`.)

@@ -28,10 +28,12 @@ From `show nat detail`:
 Manual NAT Policies (Section 1)
 ...
 2 (dmz) to (outside) source dynamic INSIDE_NET interface
+...
     Source - Origin: 10.150.0.0/16, Translated: 203.0.113.2/30
 
 Auto NAT Policies (Section 2)
 1 (dmz) to (outside) source static DMZ_WEB 203.0.113.100
+...
     Source - Origin: 10.150.30.100/32, Translated: 203.0.113.100/32
 ```
 

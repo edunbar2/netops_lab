@@ -28,9 +28,11 @@ class TelnetPushError(RuntimeError):
 
 def require_telnetlib3() -> None:
     if telnetlib3 is None:
-        print("telnetlib3 is required for --push-config or --verify.", file=sys.stderr)
-        print("Install it with: /usr/bin/python3 -m pip install telnetlib3", file=sys.stderr)
-        raise SystemExit(2)
+        # A string, so the site shows this and not its general "GNS3 stopped answering".
+        raise SystemExit(
+            "The telnetlib3 package is missing, so the lab's devices can't be configured. "
+            f"Install it with: {sys.executable} -m pip install telnetlib3"
+        )
 
 
 def wait_for_console_port(host: str, port: int, timeout: int = 420) -> None:

@@ -23,15 +23,8 @@ show running-config | include logging
 From `show logging`, keeping only the key lines (leaving out the inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list):
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
-    Trap logging: level informational, 162 message lines logged
         Logging to 10.10.10.101  (udp port 514, audit disabled,
-              link up),
-              16 message lines logged, 
-              0 message lines rate-limited, 
-              0 message lines dropped-by-MD, 
-              xml disabled, sequence number disabled
-              filtering disabled
+...
         Logging Source-Interface:       VRF Name:
         Ethernet0/1                     
 ```
@@ -39,11 +32,9 @@ Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes,
 From `show running-config | include logging`:
 
 ```text
-no logging btrace
+...
 logging source-interface Ethernet0/1
 logging host 10.10.10.101
- logging synchronous
- logging synchronous
 ```
 
 - `CORE1` sends syslog messages to `10.10.10.101` on UDP port `514`, with `Logging Source-Interface` set to `Ethernet0/1`.
@@ -70,9 +61,9 @@ Keeping only the assigned interfaces (the unassigned Ethernet and Serial ports a
 
 ```text
 Interface              IP-Address      OK? Method Status                Protocol
-Ethernet0/0            10.0.0.1        YES manual up                    up      
+...
 Ethernet0/1            10.0.0.5        YES manual up                    up      
-Ethernet0/2            10.0.0.9        YES manual up                    up      
+...
 Loopback0              10.255.1.1      YES manual up                    up      
 ```
 
@@ -107,7 +98,7 @@ end
 
 ```text
 CORE1#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
+...
 CORE1(config)#no logging source-interface Ethernet0/1
 CORE1(config)#logging source-interface Lo0
 CORE1(config)#end
@@ -135,25 +126,18 @@ A `%SYS-5-CONFIG_I: Configured from console by console` line may also appear; ig
 From `show running-config | include logging`:
 
 ```text
-no logging btrace
 logging source-interface Loopback0
 logging host 10.10.10.101
- logging synchronous
- logging synchronous
 ```
 
 From `show logging`, keeping only the key lines:
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
-    Trap logging: level informational, 163 message lines logged
+...
         Logging to 10.10.10.101  (udp port 514, audit disabled,
               link down),
               16 message lines logged, 
-              0 message lines rate-limited, 
-              0 message lines dropped-by-MD, 
-              xml disabled, sequence number disabled
-              filtering disabled
+...
         Logging Source-Interface:       VRF Name:
         Loopback0                       
 ```

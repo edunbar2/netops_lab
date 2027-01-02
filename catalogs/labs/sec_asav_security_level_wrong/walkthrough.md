@@ -35,38 +35,19 @@ sent 0, rcvd 0
 From `ASAV1`:
 
 ```text
-Phase: 1
-Type: ACCESS-LIST
-Subtype: 
-Result: ALLOW
-Config:
-Implicit Rule
-Additional Information:
-MAC Access list
-
+...
 Phase: 2
 Type: ROUTE-LOOKUP
-Subtype: Resolve Egress Interface
-Result: ALLOW
-Config:
-Additional Information:
+...
 found next-hop 10.80.30.100 using egress ifc  dmz
-
+...
 Phase: 3
 Type: ACCESS-LIST
-Subtype: 
+...
 Result: DROP
 Config:
 Implicit Rule
-Additional Information:
-
-Result:
-input-interface: inside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: drop
 Drop-reason: (acl-drop) Flow is denied by configured rule
 ```
@@ -199,73 +180,13 @@ From `packet-tracer`:
 ```text
 Phase: 1
 Type: ROUTE-LOOKUP
-Subtype: Resolve Egress Interface
-Result: ALLOW
-Config:
-Additional Information:
+...
 found next-hop 10.80.30.100 using egress ifc  dmz
-
-Phase: 2
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 3
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 4
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 5
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 6
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 7
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 8
-Type: FLOW-CREATION
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-New flow created with id 7, packet dispatched to next module
-
-Result:
-input-interface: inside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: allow
 ```
 
-Your flow `id` may differ. Every phase now reports `ALLOW`, and `Action: allow` confirms the flow is created.
+`Phase: 1` resolves the egress interface to `dmz`, and `Action: allow` confirms the flow is created.
 
 ### Why this matters
 

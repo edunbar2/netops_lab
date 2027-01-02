@@ -45,15 +45,14 @@ show running-config | section monitor session
 
 ### What you should see
 
-From `show interfaces description` (keeping the header and the five labeled ports; empty ports `Et1/1`–`Et7/3` and `Vl1` are left out):
+From `show interfaces description`:
 
 ```text
 Interface                      Status         Protocol Description
 Et0/0                          up             up       to R1 collector VLAN
 Et0/1                          up             up       to COLLECTOR
-Et0/2                          up             up       RSPAN trunk to SW2
+...
 Et0/3                          up             down     local monitor port
-Et1/0                          up             up       to NTP_SERVER
 ```
 
 From `show monitor session all`:
@@ -65,15 +64,6 @@ Type                     : Local Session
 Source Ports             : 
     Both                 : Et0/1
 Destination Ports        : Et0/3
-    Encapsulation        : Native
-
-
-Session 2
----------
-Type                     : Remote Source Session
-Source Ports             : 
-    Both                 : Et1/0
-Dest RSPAN VLAN          : 999
 ```
 
 Note the `LOCAL_ANALYZER` byte count before the ping. Your number will differ.
@@ -81,10 +71,7 @@ Note the `LOCAL_ANALYZER` byte count before the ping. Your number will differ.
 `R1` shows:
 
 ```text
-Type escape sequence to abort.
-Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+...
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 ```
 
@@ -95,8 +82,6 @@ From `show running-config | section monitor session`:
 ```text
 monitor session 1 source interface Et0/1
 monitor session 1 destination interface Et0/3
-monitor session 2 source interface Et1/0
-monitor session 2 destination remote vlan 999 
 ```
 
 `LOCAL_ANALYZER`’s byte count does not move during the ping while the fault is there. It stays the same before and after, because session `1` copies `Et0/1` (`to COLLECTOR`), not `Et0/0` (`to R1 collector VLAN`), so none of `R1`’s ping traffic reaches the analyzer.
@@ -120,15 +105,6 @@ show interfaces trunk
 ```text
 Port           Mode             Encapsulation  Status        Native vlan  
 Et0/2          on               802.1q         trunking      1
-
-Port           Vlans allowed on trunk
-Et0/2          100,200,999
-
-Port           Vlans allowed and active in management domain
-Et0/2          100,200,999
-
-Port           Vlans in spanning tree forwarding state and not pruned
-Et0/2          100,200,999
 ```
 
 (`show interfaces trunk` is explained in “I can’t reach the management tools”.)
@@ -204,15 +180,6 @@ Type                     : Local Session
 Source Ports             : 
     Both                 : Et0/0
 Destination Ports        : Et0/3
-    Encapsulation        : Native
-
-
-Session 2
----------
-Type                     : Remote Source Session
-Source Ports             : 
-    Both                 : Et1/0
-Dest RSPAN VLAN          : 999
 ```
 
 Note the `LOCAL_ANALYZER` byte count before the ping. Background traffic moves it a little, so your number will differ.
@@ -220,10 +187,7 @@ Note the `LOCAL_ANALYZER` byte count before the ping. Background traffic moves i
 `R1` shows:
 
 ```text
-Type escape sequence to abort.
-Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+...
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 ```
 

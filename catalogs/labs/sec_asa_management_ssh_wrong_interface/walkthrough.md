@@ -16,15 +16,8 @@ ping -c 4 10.150.99.1
 
 ```text
 / # ping -c 4 10.150.99.1
-PING 10.150.99.1 (10.150.99.1): 56 data bytes
-64 bytes from 10.150.99.1: seq=0 ttl=255 time=1.112 ms
-64 bytes from 10.150.99.1: seq=1 ttl=255 time=1.105 ms
-64 bytes from 10.150.99.1: seq=2 ttl=255 time=1.207 ms
-64 bytes from 10.150.99.1: seq=3 ttl=255 time=1.346 ms
-
---- 10.150.99.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.105/1.192/1.346 ms
 ```
 
 All four replies return (`0% packet loss`).
@@ -47,9 +40,7 @@ ping 10.150.254.2
 
 ```text
 EDGE_R#ping 10.150.254.2
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.150.254.2, timeout is 2 seconds:
-!!!!!
+...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 4/6/8 ms
 ```
 
@@ -79,12 +70,9 @@ On a Cisco ASA, `ssh <network> <mask> <interface>` controls which addresses may 
 
 ```text
 ASAV1#show running-config | include ssh
-aaa authentication ssh console LOCAL 
-ssh stricthostkeycheck
+...
 ssh 0.0.0.0 0.0.0.0 outside
 ssh 0.0.0.0 0.0.0.0 inside
-ssh timeout 5
-ssh key-exchange group dh-group1-sha1
 ```
 
 Both `ssh 0.0.0.0 0.0.0.0 outside` and `ssh 0.0.0.0 0.0.0.0 inside` are present, so SSH is open to any address on both `outside` and `inside`.
@@ -207,12 +195,9 @@ From `ASAV1`:
 
 ```text
 ASAV1#show running-config | include ssh
-aaa authentication ssh console LOCAL 
-ssh stricthostkeycheck
+...
 ssh 0.0.0.0 0.0.0.0 inside
 ssh 10.150.99.0 255.255.255.0 inside
-ssh timeout 5
-ssh key-exchange group dh-group1-sha1
 ```
 
 From `MGMT_PC`:

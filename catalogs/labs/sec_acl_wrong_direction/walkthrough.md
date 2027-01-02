@@ -26,28 +26,19 @@ From `PC1`:
 ```text
 / # ping -c 4 10.10.10.1
 PING 10.10.10.1 (10.10.10.1): 56 data bytes
-64 bytes from 10.10.10.1: seq=0 ttl=255 time=3.033 ms
-64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.767 ms
-64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.695 ms
-64 bytes from 10.10.10.1: seq=3 ttl=255 time=3.111 ms
-
---- 10.10.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.695/2.901/3.111 ms
+...
 / # ping -c 4 10.10.20.102
 PING 10.10.20.102 (10.10.20.102): 56 data bytes
-
---- 10.10.20.102 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
 From `PC2`:
 
 ```text
-/ # ping -c 4 10.10.10.101
-PING 10.10.10.101 (10.10.10.101): 56 data bytes
-
---- 10.10.10.101 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -84,25 +75,15 @@ From `show access-lists`:
 Extended IP access list USERS10_FILTER
     10 deny ip 10.10.10.0 0.0.0.255 10.10.20.0 0.0.0.255 (7 matches)
     20 permit ip any any (43 matches)
-Extended IP access list implicit_deny
-    10 deny ip any any
-Extended IP access list implicit_permit
-    10 permit ip any any
-Extended IP access list meraki-fqdn-dns
-IPv6 access list implicit_deny_v6
-    deny ipv6 any any sequence 10
-IPv6 access list implicit_permit_v6
-    permit ipv6 any any sequence 10
 ```
 
 From `show ip interface Vlan10`, keeping the key lines:
 
 ```text
 Vlan10 is up, line protocol is up
-  Internet address is 10.10.10.2/24
-  Outgoing Common access list is not set 
+...
   Outgoing access list is not set
-  Inbound Common access list is not set 
+...
   Inbound  access list is USERS10_FILTER
 ```
 
@@ -110,13 +91,8 @@ From `show running-config interface Vlan10`, leaving out the header lines and `!
 
 ```text
 interface Vlan10
- ip address 10.10.10.2 255.255.255.0
+...
  ip access-group USERS10_FILTER in
- standby 10 ip 10.10.10.1
- standby 10 priority 110
- standby 10 preempt
- ip ospf 10 area 0
-end
 ```
 
 - `USERS10_FILTER` is applied inbound (`in`) on `Vlan10`, where packets from `PC1` (`10.10.10.0/24`) enter `DIST1`.
@@ -152,13 +128,9 @@ end
 ### What you should see
 
 ```text
-DIST1#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-DIST1(config)#interface Vlan10
 DIST1(config-if)#no ip access-group USERS10_FILTER in
-DIST1(config-if)#exit
+...
 DIST1(config)#no ip access-list extended USERS10_FILTER
-DIST1(config)#end
 ```
 
 ### Why this matters
@@ -194,28 +166,15 @@ From `PC1`:
 ```text
 / # ping -c 4 10.10.20.102
 PING 10.10.20.102 (10.10.20.102): 56 data bytes
-64 bytes from 10.10.20.102: seq=1 ttl=63 time=5.748 ms
-64 bytes from 10.10.20.102: seq=2 ttl=63 time=5.783 ms
-64 bytes from 10.10.20.102: seq=3 ttl=63 time=6.127 ms
-
---- 10.10.20.102 ping statistics ---
+...
 4 packets transmitted, 3 packets received, 25% packet loss
-round-trip min/avg/max = 5.748/5.886/6.127 ms
 ```
 
 From `PC2`:
 
 ```text
-/ # ping -c 4 10.10.10.101
-PING 10.10.10.101 (10.10.10.101): 56 data bytes
-64 bytes from 10.10.10.101: seq=0 ttl=63 time=6.417 ms
-64 bytes from 10.10.10.101: seq=1 ttl=63 time=5.991 ms
-64 bytes from 10.10.10.101: seq=2 ttl=63 time=5.515 ms
-64 bytes from 10.10.10.101: seq=3 ttl=63 time=6.782 ms
-
---- 10.10.10.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 5.515/6.176/6.782 ms
 ```
 
 `PC1` and `PC2` each receive three or four of the four replies. The first packet is sometimes lost while the devices learn each other’s hardware addresses.

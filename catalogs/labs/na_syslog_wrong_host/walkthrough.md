@@ -29,13 +29,10 @@ logging host 10.70.100.250
 From `show logging` (keeping only the key lines; inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
-    Trap logging: level informational, 162 message lines logged
+...
         Logging to 10.70.100.250  (udp port 514, audit disabled,
               link up),
               16 message lines logged, 
-        Logging Source-Interface:       VRF Name:
-        Ethernet0/2                     
 ```
 
 R1 is sending logs to `10.70.100.250` on UDP port `514`, and has already sent `16` message lines there.
@@ -139,13 +136,9 @@ show logging
 Keeping only the key lines (inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
-    Trap logging: level informational, 166 message lines logged
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link up),
               4 message lines logged, 
-        Logging Source-Interface:       VRF Name:
-        Ethernet0/2                     
 ```
 
 - `Logging to` now lists only `10.70.100.50` on UDP port `514`, with `link up`.

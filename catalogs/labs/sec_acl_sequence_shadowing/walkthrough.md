@@ -74,13 +74,7 @@ end
 Timestamps and the exact moment the log line lands will vary:
 
 ```text
-CORE1#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-CORE1(config)#
 *Dec 31 17:11:36.487: %SEC-6-IPACCESSLOGP: list USER_TO_SERVER denied tcp 10.80.10.100(39283) -> 10.80.20.100(443), 1 packet 
-CORE1(config)#ip access-list extended USER_TO_SERVER
-CORE1(config-ext-nacl)#no deny ip 10.80.10.0 0.0.0.255 any log
-CORE1(config-ext-nacl)#end
 ```
 
 The `%SEC-6-IPACCESSLOGP` message came from the `log` keyword on line `10` during your earlier `nc` test. It confirms `USER_TO_SERVER` denied the TCP packet from `10.80.10.100` to `10.80.20.100` on port `443`. Just keep typing through the message.

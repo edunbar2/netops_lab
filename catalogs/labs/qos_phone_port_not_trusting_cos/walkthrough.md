@@ -23,19 +23,15 @@ show policy-map interface Ethernet0/1.20
 
 ```text
  Ethernet0/1.20 
-
+...
   Service-policy input: FROM-USERS
-
+...
     Class-map: class-default (match-any)  
-      28 packets, 1730 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match: any 
       QoS Set
         dscp default
-          Packets marked 28
 ```
-
-(Your packet and byte counts will differ.)
 
 `Ethernet0/1.20` is using `FROM-USERS` as its input policy. That policy has only `class-default`, which sets every packet to `dscp default` (`0`).
 
@@ -84,29 +80,22 @@ show policy-map interface Ethernet0/1.20
 
 ```text
  Ethernet0/1.20 
-
+...
   Service-policy input: FROM-PHONE
-
+...
     Class-map: MARKED-VOICE (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match:  dscp ef (46)
-        0 packets, 0 bytes
-        5 minute rate 0 bps
+...
       QoS Set
         dscp ef
-          Packets marked 0
-
+...
     Class-map: class-default (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match: any 
       QoS Set
         dscp default
-          Packets marked 0
 ```
-
-(Your timestamp will differ, and the counters are run-specific and start low right after the policy is attached.)
 
 `Ethernet0/1.20` now shows `Service-policy input: FROM-PHONE`. Class `MARKED-VOICE` matches `dscp ef (46)` and keeps `dscp ef`, while `class-default` resets any other traffic to `dscp default`.
 

@@ -63,20 +63,15 @@ show policy-map interface Ethernet0/1.10
 
 ```text
  Ethernet0/1.10 
-
+...
   Service-policy input: FROM-USERS
-
+...
     Class-map: class-default (match-any)  
-      1 packets, 62 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match: any 
       QoS Set
         dscp default
-          Packets marked 1
-*Dec 31 17:14:52.369: %SYS-5-CONFIG_I: Configured from console by console
 ```
-
-(Your packet count, byte count, and timestamp will differ.)
 
 `Ethernet0/1.10` now shows `Service-policy input: FROM-USERS`, matching `any` in `class-default` and applying `QoS Set` / `dscp default`.
 

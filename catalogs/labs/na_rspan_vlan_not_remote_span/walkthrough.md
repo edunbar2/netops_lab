@@ -47,10 +47,7 @@ show running-config | section monitor session
 `R1` shows:
 
 ```text
-Type escape sequence to abort.
-Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+...
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/5 ms
 ```
 
@@ -67,8 +64,7 @@ From `SW2`’s `show vlan brief` (leaving out the `default` and legacy `fddi`/`t
 ```text
 VLAN Name                             Status    Ports
 ---- -------------------------------- --------- -------------------------------
-100  MGMT                             active    
-200  APP                              active    Et0/1, Et0/3
+...
 999  RSPAN                            active    
 ```
 
@@ -105,15 +101,6 @@ show monitor session all
 ### What you should see
 
 ```text
-Session 1
----------
-Type                     : Local Session
-Source Ports             : 
-    Both                 : Et0/0
-Destination Ports        : Et0/3
-    Encapsulation        : Native
-
-
 Session 2
 ---------
 Type                     : Remote Source Session
@@ -212,10 +199,7 @@ Remote SPAN VLANs
 `R1` shows:
 
 ```text
-Type escape sequence to abort.
-Sending 100, 1000-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+...
 Success rate is 100 percent (100/100), round-trip min/avg/max = 2/2/3 ms
 ```
 

@@ -73,61 +73,33 @@ In outbound queuing output from `show policy-map interface`:
 
 ```text
  Ethernet0/0 
-
+...
   Service-policy output: WAN-EDGE-OUT
-
-    queue stats for all priority classes:
-      Queueing
-      queue limit 64 packets
-      (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
-
+...
     Class-map: VOICE (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match:  dscp ef (46)
-        0 packets, 0 bytes
-        5 minute rate 0 bps
+...
       Priority: 20% (2000 kbps), burst bytes 50000, b/w exceed drops: 0
-      
-
+...
     Class-map: VIDEO (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match:  dscp af41 (34)
-        0 packets, 0 bytes
-        5 minute rate 0 bps
-      Queueing
-      queue limit 64 packets
-      (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+...
       bandwidth 25% (2500 kbps)
-
+...
     Class-map: CRITICAL-DATA (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match:  dscp af31 (26)
-        0 packets, 0 bytes
-        5 minute rate 0 bps
-      Queueing
-      queue limit 64 packets
-      (queue depth/total drops/no-buffer drops) 0/0/0
-      (pkts output/bytes output) 0/0
+...
       bandwidth 20% (2000 kbps)
-
+...
     Class-map: class-default (match-any)  
-      0 packets, 0 bytes
-      5 minute offered rate 0000 bps, drop rate 0000 bps
+...
       Match: any 
-      Queueing
-      queue limit 64 packets
-      (queue depth/total drops/no-buffer drops/flowdrops) 0/0/0/0
-      (pkts output/bytes output) 0/0
+...
       Fair-queue: per-flow queue limit 16 packets
-*Dec 31 17:19:48.186: %SYS-5-CONFIG_I: Configured from console by console
 ```
-
-(Your timestamp will differ, and the counters start at `0` right after the policy is attached.)
 
 `Ethernet0/0` now shows `Service-policy output: WAN-EDGE-OUT` with all four classes (`VOICE`, `VIDEO`, `CRITICAL-DATA`, and `class-default`) enforced.
 

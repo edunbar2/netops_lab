@@ -37,15 +37,8 @@ From `show policy-map WAN-EDGE-OUT`:
 From `show running-config | section class-map`:
 
 ```text
-class-map match-any CRITICAL-DATA
- match dscp af31 
-class-map match-any VIDEO
- match dscp af41 
+...
 class-map match-any VOICE
- match dscp ef 
-class-map match-any MARKED-VIDEO
- match dscp af41 
-class-map match-any MARKED-VOICE
  match dscp ef 
 ```
 

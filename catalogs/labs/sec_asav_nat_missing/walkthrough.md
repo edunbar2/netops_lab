@@ -38,9 +38,8 @@ ping 10.10.10.1
 ### What you should see
 
 ```text
-Type escape sequence to abort.
 Sending 5, 100-byte ICMP Echos to 10.10.10.1, timeout is 2 seconds:
-!!!!!
+...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 5/7/18 ms
 ```
 
@@ -78,66 +77,18 @@ show running-config object
 From `packet-tracer input inside icmp 10.10.11.101 8 0 198.51.100.101`:
 
 ```text
-Phase: 1
-Type: ACCESS-LIST
-Subtype: 
-Result: ALLOW
-Config:
-Implicit Rule
-Additional Information:
-MAC Access list
-
 Phase: 2
 Type: ROUTE-LOOKUP
-Subtype: Resolve Egress Interface
-Result: ALLOW
-Config:
-Additional Information:
+...
 found next-hop 203.0.113.1 using egress ifc  outside
-
+...
 Phase: 3
 Type: NAT
 Subtype: per-session
 Result: ALLOW
 Config:
 Additional Information:
-
-Phase: 4
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 5
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 6
-Type: INSPECT
-Subtype: np-inspect
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 7
-Type: FLOW-CREATION
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-New flow created with id 6, packet dispatched to next module
-
-Result:
-input-interface: inside
-input-status: up
-input-line-status: up
-output-interface: outside
-output-status: up
-output-line-status: up
+...
 Action: allow
 ```
 
@@ -150,7 +101,7 @@ object network INSIDE_NET
  subnet 10.10.10.0 255.255.254.0
 ```
 
-- `packet-tracer` ends with `Action: allow` and routes the packet out `outside` via `203.0.113.1` (your flow `id` will differ), so routing and policy allow it outbound. However, `Phase: 3` shows only `Subtype: per-session` with no rule under `Config:` and no translation under `Additional Information:`.
+- `packet-tracer` ends with `Action: allow` and routes the packet out `outside` via `203.0.113.1`, so routing and policy allow it outbound. However, `Phase: 3` shows only `Subtype: per-session` with no rule under `Config:` and no translation under `Additional Information:`.
 - `show nat` prints nothing—that empty output is the evidence that no NAT rule is configured on `ASAV1`.
 - `object network INSIDE_NET` already covers `10.10.10.0/23` (including `10.10.11.101`), so the object exists, but it has no `nat` statement inside it.
 
@@ -212,27 +163,18 @@ From `ping -c 4 198.51.100.101` on `INSIDE_PC`:
 
 ```text
 PING 198.51.100.101 (198.51.100.101): 56 data bytes
-64 bytes from 198.51.100.101: seq=0 ttl=62 time=16.441 ms
-64 bytes from 198.51.100.101: seq=1 ttl=62 time=10.415 ms
-64 bytes from 198.51.100.101: seq=2 ttl=62 time=10.639 ms
-64 bytes from 198.51.100.101: seq=3 ttl=62 time=10.401 ms
-
---- 198.51.100.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 10.401/11.974/16.441 ms
 ```
 
 From `show xlate` on `ASAV1`:
 
 ```text
-1 in use, 1 most used
-Flags: D - DNS, e - extended, I - identity, i - dynamic, r - portmap,
-       s - static, T - twice, N - net-to-net
-
+...
 ICMP PAT from inside:10.10.11.101/311 to outside:203.0.113.2/311 flags ri idle 0:00:03 timeout 0:00:30
 ```
 
-All four replies arrive (`0% packet loss`; your times will differ). `show xlate` shows `INSIDE_PC` (`10.10.11.101`) dynamically port-mapped (`flags ri`) behind `ASAV1`’s `outside` address (`203.0.113.2`). Your ICMP identifier (`/311`) and `idle` timer will differ.
+All four replies arrive (`0% packet loss`). `show xlate` shows `INSIDE_PC` (`10.10.11.101`) dynamically port-mapped (`flags ri`) behind `ASAV1`’s `outside` address (`203.0.113.2`). Your ICMP identifier (`/311`) and `idle` timer will differ.
 
 ### Why this matters
 

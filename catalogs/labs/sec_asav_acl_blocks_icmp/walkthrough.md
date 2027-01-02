@@ -62,39 +62,15 @@ access-group OUTSIDE_IN in interface outside
 From `packet-tracer`:
 
 ```text
-Phase: 1
-Type: ACCESS-LIST
-Subtype: 
-Result: ALLOW
-Config:
-Implicit Rule
-Additional Information:
-MAC Access list
-
-Phase: 2
-Type: ROUTE-LOOKUP
-Subtype: Resolve Egress Interface
-Result: ALLOW
-Config:
-Additional Information:
-found next-hop 10.10.20.254 using egress ifc  dmz
-
+...
 Phase: 3
 Type: ACCESS-LIST
-Subtype: log
+...
 Result: DROP
 Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended deny icmp any4 any4 
-Additional Information:
-
-Result:
-input-interface: outside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: drop
 Drop-reason: (acl-drop) Flow is denied by configured rule
 ```
@@ -157,70 +133,19 @@ access-list OUTSIDE_IN line 1 extended permit icmp any any (hitcnt=0) 0x835eb415
 From `packet-tracer`:
 
 ```text
-Phase: 1
-Type: ROUTE-LOOKUP
-Subtype: Resolve Egress Interface
-Result: ALLOW
-Config:
-Additional Information:
-found next-hop 10.10.20.254 using egress ifc  dmz
-
+...
 Phase: 2
 Type: ACCESS-LIST
-Subtype: log
+...
 Result: ALLOW
 Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended permit icmp any any 
-Additional Information:
-
-Phase: 3
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 4
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 5
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 6
-Type: INSPECT
-Subtype: np-inspect
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 7
-Type: FLOW-CREATION
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-New flow created with id 4, packet dispatched to next module
-
-Result:
-input-interface: outside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: allow
 ```
 
-Your flow `id` may differ. Phase 2 (`ACCESS-LIST`) now allows the packet, and `Result:` reports `Action: allow`.
+Phase 2 (`ACCESS-LIST`) now allows the packet, and `Result:` reports `Action: allow`.
 
 ### Why this matters
 

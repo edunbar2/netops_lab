@@ -23,13 +23,10 @@ show running-config | include logging trap
 From `show logging` (keeping only the key lines; inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
     Trap logging: level emergencies, 145 message lines logged
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link down),
               0 message lines logged, 
-        Logging Source-Interface:       VRF Name:
-        Ethernet0/2                     
 ```
 
 From `show running-config | include logging trap`:
@@ -88,13 +85,11 @@ Right after the change, R1 logs the configuration change (`%SYS-5-CONFIG_I`) and
 From `show logging` (keeping only the key lines; inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+...
     Trap logging: level informational, 147 message lines logged
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link up),
               1 message lines logged, 
-        Logging Source-Interface:       VRF Name:
-        Ethernet0/2                     
 ```
 
 - `Trap logging` now says `level informational`.

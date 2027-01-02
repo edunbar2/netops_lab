@@ -56,56 +56,31 @@ packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
 
 ```text
 ASAV1#show access-list
-access-list cached ACL log flows: total 0, denied 0 (deny-flow-max 4096)
-            alert-interval 300
+...
 access-list OUTSIDE_IN; 1 elements; name hash: 0xe01d8199
 access-list OUTSIDE_IN line 1 extended permit icmp any4 any4 (hitcnt=0) 0xc475488f 
 ASAV1#show running-config access-group
 access-group OUTSIDE_IN in interface outside
 ASAV1#show nat
-
+...
 Auto NAT Policies (Section 2)
 1 (dmz) to (outside) source static DMZ_WEB 203.0.113.100 
     translate_hits = 0, untranslate_hits = 3
-2 (inside) to (outside) source dynamic INSIDE_NET interface 
-    translate_hits = 0, untranslate_hits = 0
+...
 ASAV1#packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
-
-Phase: 1
-Type: ACCESS-LIST
-Subtype: 
-Result: ALLOW
-Config:
-Implicit Rule
-Additional Information:
-MAC Access list
-
+...
 Phase: 2
 Type: UN-NAT
-Subtype: static
-Result: ALLOW
-Config:
-object network DMZ_WEB
- nat (dmz,outside) static 203.0.113.100
-Additional Information:
-NAT divert to egress interface dmz
+...
 Untranslate 203.0.113.100/443 to 10.80.30.100/443
-
+...
 Phase: 3
 Type: ACCESS-LIST
-Subtype: 
+...
 Result: DROP
 Config:
 Implicit Rule
-Additional Information:
-
-Result:
-input-interface: outside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: drop
 Drop-reason: (acl-drop) Flow is denied by configured rule
 ```
@@ -173,99 +148,25 @@ From `ASAV1`:
 
 ```text
 ASAV1#show access-list
-access-list cached ACL log flows: total 0, denied 0 (deny-flow-max 4096)
-            alert-interval 300
+...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
-access-list OUTSIDE_IN line 1 extended permit icmp any4 any4 (hitcnt=0) 0xc475488f 
+...
 access-list OUTSIDE_IN line 2 extended permit tcp any host 10.80.30.100 eq https (hitcnt=0) 0xbca12b5a 
 ASAV1#packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
-
+...
 Phase: 1
 Type: UN-NAT
-Subtype: static
-Result: ALLOW
-Config:
-object network DMZ_WEB
- nat (dmz,outside) static 203.0.113.100
-Additional Information:
-NAT divert to egress interface dmz
+...
 Untranslate 203.0.113.100/443 to 10.80.30.100/443
-
+...
 Phase: 2
 Type: ACCESS-LIST
-Subtype: log
+...
 Result: ALLOW
 Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended permit tcp any host 10.80.30.100 eq https 
-Additional Information:
-
-Phase: 3
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 4
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 5
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 6
-Type: NAT
-Subtype: rpf-check
-Result: ALLOW
-Config:
-object network DMZ_WEB
- nat (dmz,outside) static 203.0.113.100
-Additional Information:
-
-Phase: 7
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 8
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 9
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 10
-Type: FLOW-CREATION
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-New flow created with id 5, packet dispatched to next module
-
-Result:
-input-interface: outside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: allow
 ```
 
@@ -278,7 +179,7 @@ sent 0, rcvd 0
 ```
 
 - `OUTSIDE_IN` now has `2 elements`, including `line 2 extended permit tcp any host 10.80.30.100 eq https (hitcnt=0)`. The counter is still `0` because you have not retried `nc` yet.
-- `packet-tracer` now runs `UN-NAT` (`Phase: 1`), matches the new `OUTSIDE_IN` rule in `Phase: 2` (`Result: ALLOW`), creates a flow in `Phase: 10`, and ends with `Action: allow`.
+- `packet-tracer` now runs `UN-NAT` (`Phase: 1`), matches the new `OUTSIDE_IN` rule in `Phase: 2` (`Result: ALLOW`), and ends with `Action: allow`.
 - On `OUTSIDE_CLIENT`, `nc` now prints `Connection refused` where it printed `Operation timed out` before. That means the firewall now lets the traffic through to `DMZ_WEB` — it does **not** mean a web page loads, because nothing is listening on port `443` on `DMZ_WEB` in this lab.
 
 ### Why this matters

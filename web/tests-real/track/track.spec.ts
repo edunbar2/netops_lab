@@ -498,6 +498,9 @@ async function typeCommands(page: Page, device: SessionDevice, commands: string[
   }
 }
 
+/** How long to wait for a solved check: ten minutes, or longer for a lab that says it settles slowly. */
+const patience = (settleSeconds = 0) => Math.max(600_000, (settleSeconds * 3 + 120) * 1000);
+
 /**
  * A lab judged by its checks.json: start it, type the catalog's solution commands into each
  * device's console, Check my work until the site says it all works, then Finish.
@@ -523,7 +526,7 @@ async function playChecksLab(
   }
 
   // The site's own checks judge the work, and it passes.
-  await checkWork(page, 'It all works. You solved it!', 600_000);
+  await checkWork(page, 'It all works. You solved it!', patience(checks.settle_seconds));
   await finishLab(page, before, { prefix: ownPrefix() });
   return started;
 }
@@ -554,6 +557,8 @@ async function answerQuestions(page: Page, session: SessionView, id: string) {
       await fieldsets.nth(index).locator(`input[name="answer-${index}"][value="${chosen[index]}"]`).check();
     }
     await panel.getByRole('button', { name: 'Submit answers' }).click();
+    // The status still holds the last round's words until this round's answer is back.
+    await expect(panel.getByRole('button', { name: 'Checking…' })).toBeHidden({ timeout: 120_000 });
     await expect(status).toContainText(/Every answer is right|Change your answers and submit again/, {
       timeout: 120_000
     });

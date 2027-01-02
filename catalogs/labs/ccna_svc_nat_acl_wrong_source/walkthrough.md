@@ -139,13 +139,8 @@ From USER:
 ```text
 PING 198.51.100.100 (198.51.100.100): 56 data bytes
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=3.104 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.111 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=1.959 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=1.926 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.926/2.275/3.104 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=62` (two routers crossed).

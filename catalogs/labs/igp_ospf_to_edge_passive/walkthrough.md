@@ -61,19 +61,10 @@ From `show ip protocols`, keeping only the `ospf 10` block (ignoring the `applic
 
 ```text
 Routing Protocol is "ospf 10"
-  Outgoing update filter list for all interfaces is not set
-  Incoming update filter list for all interfaces is not set
-  Router ID 10.10.10.2
-  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
-  Maximum path: 4
+...
   Routing for Networks:
     10.100.0.0 0.0.0.3 area 0
     10.255.10.2 0.0.0.0 area 0
-  Routing Information Sources:
-    Gateway         Distance      Last Update
-    10.10.10.10          110      00:00:28
-    10.10.10.1           110      00:00:44
-  Distance: (default is 110)
 ```
 
 From `show running-config | section router ospf`:
@@ -110,20 +101,16 @@ From `show ip ospf interface brief`:
 
 ```text
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
-Lo0          10    0               10.255.10.10/32    1     LOOP  0/0
-Et0/2        10    0               10.10.10.1/24      10    DR    0/0
+...
 Et0/1        10    0               10.100.0.10/30     10    DR    0/0
-Et0/0        10    0               10.100.0.6/30      10    DR    1/1
 ```
 
 From `show ip route ospf`, leaving out the code legend:
 
 ```text
-Gateway of last resort is not set
-
+...
       10.0.0.0/8 is variably subnetted, 10 subnets, 3 masks
-O        10.100.0.0/30 [110/20] via 10.100.0.5, 00:00:47, Ethernet0/0
-O        10.255.10.1/32 [110/11] via 10.100.0.5, 00:00:55, Ethernet0/0
+...
 O        10.255.10.2/32 [110/21] via 10.100.0.5, 00:00:42, Ethernet0/0
 ```
 
@@ -204,12 +191,11 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 From `show ip route ospf`, leaving out the code legend:
 
 ```text
-Gateway of last resort is not set
-
+...
       10.0.0.0/8 is variably subnetted, 10 subnets, 3 masks
 O        10.100.0.0/30 [110/20] via 10.100.0.9, 00:01:03, Ethernet0/1
                        [110/20] via 10.100.0.5, 00:01:03, Ethernet0/0
-O        10.255.10.1/32 [110/11] via 10.100.0.5, 00:02:02, Ethernet0/0
+...
 O        10.255.10.2/32 [110/11] via 10.100.0.9, 00:01:03, Ethernet0/1
 ```
 

@@ -15,15 +15,12 @@ udhcpc -i eth0 -n -q
 ```text
 udhcpc: started, v1.37.0
 udhcpc: broadcasting discover
-udhcpc: broadcasting discover
-udhcpc: broadcasting discover
-udhcpc: broadcasting discover
-udhcpc: broadcasting discover
+...
 udhcpc failed to get a DHCP lease
 udhcpc: no lease, failing
 ```
 
-(`udhcpc` is explained in “My PC got an address that belongs to IT”.) PC1 sends five discover broadcasts and receives no lease.
+(`udhcpc` is explained in “My PC got an address that belongs to IT”.) PC1 broadcasts discover requests and receives no lease.
 
 ### Why this matters
 

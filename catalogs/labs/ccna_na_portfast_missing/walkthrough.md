@@ -21,24 +21,20 @@ Switches forward broadcasts out of every port in a VLAN. If switches are wired i
 
 ### What you should see
 
-From `show spanning-tree interface Ethernet0/1 detail`, keeping only the key lines:
+From `show spanning-tree interface Ethernet0/1 detail`:
 
 ```text
  Port 2 (Ethernet0/1) of VLAN0010 is designated forwarding
-   Link type is point-to-point by default
-   BPDU: sent 41, received 0
 ```
 
-From `show spanning-tree interface Ethernet0/2 detail`, keeping only the key lines:
+From `show spanning-tree interface Ethernet0/2 detail`:
 
 ```text
  Port 3 (Ethernet0/2) of VLAN0010 is designated forwarding
    The port is in the portfast mode
-   Link type is point-to-point by default
-   BPDU: sent 39, received 0
 ```
 
-`Ethernet0/2` has the line `The port is in the portfast mode`, and `Ethernet0/1` does not. (BPDUs are spanning tree messages switches exchange to check for loops; your counts will differ.)
+`Ethernet0/2` has the line `The port is in the portfast mode`, and `Ethernet0/1` does not.
 
 From `show running-config interface Ethernet0/1`, leaving out the header lines, `!`, and `end`:
 
@@ -198,13 +194,11 @@ VLAN0010  Desg FWD 100  128.2    P2p Edge
 
 `Sts` is `FWD` immediately, and `Type` now says `P2p Edge`. (`%SYS-5-CONFIG_I` may appear around these lines.)
 
-From `show spanning-tree interface Ethernet0/1 detail`, keeping only the key lines:
+From `show spanning-tree interface Ethernet0/1 detail`:
 
 ```text
  Port 2 (Ethernet0/1) of VLAN0010 is designated forwarding
    The port is in the portfast mode
-   Link type is point-to-point by default
-   BPDU: sent 2, received 0
 ```
 
 `The port is in the portfast mode` now appears on `Ethernet0/1`, matching `Ethernet0/2`.
@@ -213,13 +207,8 @@ From PC1:
 
 ```text
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=10.877 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.534 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.651 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.427 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.427/4.622/10.877 ms
 ```
 
 All four replies come back with `0% packet loss`.

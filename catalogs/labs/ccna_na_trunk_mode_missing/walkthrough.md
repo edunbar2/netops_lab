@@ -93,7 +93,6 @@ Port   Name         Status     Vlan  Duplex Speed
 Et0/0  trunk to R1  connected  10    full   auto
 Et0/1  USER_PC      connected  10    full   auto
 Et0/2  MGMT_PC      connected  99    full   auto
-Et0/3  unused       disabled   1     full   auto
 ```
 
 `Et0/1` (`USER_PC`) is in VLAN `10` and `Et0/2` (`MGMT_PC`) is in VLAN `99`. Both are right. `Et0/0` (to R1) says `10` in the `Vlan` column instead of `trunk`.
@@ -242,13 +241,8 @@ ping -c 4 192.168.99.100
 ```text
 PING 192.168.99.100 (192.168.99.100): 56 data bytes
 64 bytes from 192.168.99.100: seq=0 ttl=63 time=5.052 ms
-64 bytes from 192.168.99.100: seq=1 ttl=63 time=2.058 ms
-64 bytes from 192.168.99.100: seq=2 ttl=63 time=2.575 ms
-64 bytes from 192.168.99.100: seq=3 ttl=63 time=1.968 ms
-
---- 192.168.99.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.968/2.913/5.052 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=63`.

@@ -64,10 +64,6 @@ These two commands replace the old community string with `LABRO` using `RO` (rea
 The prompt returns to `EDGE#`, followed by two log messages (your timestamps will differ):
 
 ```text
-EDGE#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-EDGE(config)#no snmp-server community WRONGRO
-EDGE(config)#snmp-server community LABRO RO
 EDGE(config)#end
 *Dec 29 01:24:14.708: %SNMP-5-WARMSTART: SNMP agent on host EDGE is undergoing a warm start
 *Dec 29 01:24:15.611: %SYS-5-CONFIG_I: Configured from console by console

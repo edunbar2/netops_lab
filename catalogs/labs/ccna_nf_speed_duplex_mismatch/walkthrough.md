@@ -15,13 +15,8 @@ ping -c 4 192.168.10.1
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=9.393 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=15.746 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=12.893 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=27.107 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 9.393/16.284/27.107 ms
 ```
 
 (`ping` and `-c` are explained in “I can print, but no websites open”.) All four replies come back with `0% packet loss`; round-trip times vary.
@@ -57,14 +52,13 @@ show running-config interface Gi0/2
 
 ### What you should see
 
-From `show interfaces status`, leaving out the `Type` column (`RJ45`) and the unused `Gi1/0` to `Gi3/3` rows:
+From `show interfaces status`, leaving out the `Type` column (`RJ45`) and the unused rows:
 
 ```text
 Port   Name    Status     Vlan  Duplex  Speed
 Gi0/0  to R1   connected  10    a-full  auto
 Gi0/1  PC1     connected  10    half    10
 Gi0/2  PC2     connected  10    a-full  auto
-Gi0/3  unused  disabled   1     auto    auto
 ```
 
 `Gi0/0` and `Gi0/2` both show `a-full` and `auto`. `Gi0/1` (PC1) shows `half` and `10`.
@@ -73,26 +67,18 @@ From `show running-config interface Gi0/1`:
 
 ```text
 interface GigabitEthernet0/1
- description PC1
- switchport access vlan 10
- switchport mode access
+...
  speed 10
  duplex half
  no negotiation auto
- spanning-tree portfast edge
-end
 ```
 
 From `show running-config interface Gi0/2`:
 
 ```text
 interface GigabitEthernet0/2
- description PC2
- switchport access vlan 10
- switchport mode access
+...
  negotiation auto
- spanning-tree portfast edge
-end
 ```
 
 `Gi0/1` has three wrong lines compared with `Gi0/2`: `speed 10`, `duplex half`, and `no negotiation auto`.
@@ -171,14 +157,13 @@ ping -c 4 192.168.10.1
 
 ### What you should see
 
-From `show interfaces status`, leaving out `Type` (`RJ45`) and the unused `Gi1/0` to `Gi3/3` rows:
+From `show interfaces status`, leaving out `Type` (`RJ45`) and the other rows:
 
 ```text
 Port   Name    Status     Vlan  Duplex  Speed
-Gi0/0  to R1   connected  10    a-full  auto
+...
 Gi0/1  PC1     connected  10    a-full  auto
 Gi0/2  PC2     connected  10    a-full  auto
-Gi0/3  unused  disabled   1     auto    auto
 ```
 
 `Gi0/1` now matches `Gi0/2` with `a-full` and `auto`.
@@ -187,11 +172,10 @@ From `show interfaces Gi0/1`, keeping only the key lines:
 
 ```text
 GigabitEthernet0/1 is up, line protocol is up (connected)
-  Description: PC1
+...
   Auto Duplex, Auto Speed, link type is auto, media type is RJ45
      0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
      0 output errors, 0 collisions, 8 interface resets
-     0 babbles, 0 late collision, 0 deferred
 ```
 
 `Auto Duplex, Auto Speed, link type is auto` confirms automatic negotiation is active, and the error and collision counters are `0`. (`show interfaces` is explained in “I can’t reach the shared folder on the other side”.)
@@ -201,13 +185,8 @@ From PC1:
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=12.572 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=11.830 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=15.625 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=22.591 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 11.830/15.654/22.591 ms
 ```
 
 All four replies come back with `0% packet loss`; round-trip times vary.

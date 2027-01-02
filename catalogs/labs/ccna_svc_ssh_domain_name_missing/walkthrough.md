@@ -57,11 +57,8 @@ end
 ### What you should see
 
 ```text
-EDGE#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
 EDGE(config)#crypto key generate rsa modulus 2048
 % Please define a domain-name first.
-EDGE(config)#end
 ```
 
 EDGE refuses with `% Please define a domain-name first.` (A `%PARSER-5-HIDDEN` warning and `%SYS-5-CONFIG_I` appear afterward; the warning is normal on this IOS version.)
@@ -91,16 +88,12 @@ end
 ### What you should see
 
 ```text
-EDGE#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-EDGE(config)#ip domain name lab.local
 EDGE(config)#crypto key generate rsa modulus 2048
 The name for the keys will be: EDGE.lab.local
 
 % The key modulus size is 2048 bits
 % Generating 2048 bit RSA keys, keys will be non-exportable...
 [OK] (elapsed time was 1 seconds)
-EDGE(config)#end
 ```
 
 After `end`, log messages appear on their own (your timestamps will differ):
@@ -141,17 +134,12 @@ IOS Keys in SECSH format(ssh-rsa, base64 encoded): EDGE.lab.local
 Modulus Size : 2048 bits
 ```
 
-From `show crypto key mypubkey rsa`, showing only the first lines of the `EDGE.lab.local` key (leaving out the rest of the hex data and the temporary `EDGE.lab.local.server` key):
+From `show crypto key mypubkey rsa`, showing the `EDGE.lab.local` key header:
 
 ```text
-% Key pair was generated at: 12:29:32 UTC Dec 29 2026
+...
 Key name: EDGE.lab.local
 Key type: RSA KEYS      2048 bits
- Storage Device: not specified
- Usage: General Purpose Key
- Key is not exportable. Redundancy enabled.
- Key Data:
-  30820122 300D0609 2A864886 F70D0101 01050003 82010F00 3082010A 02820101
 ```
 
 SSH version `2.0` is now enabled with the `2048`-bit key named `EDGE.lab.local`.

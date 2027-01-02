@@ -38,32 +38,12 @@ VLAN Name                             Status    Ports
 From `NX2`’s `show interface trunk`:
 
 ```text
---------------------------------------------------------------------------------
-Port          Native  Status        Port
-              Vlan                  Channel
---------------------------------------------------------------------------------
-Eth1/1        1       trnk-bndl     Po10
-Po10          1       trunking      --
-
---------------------------------------------------------------------------------
+...
 Port          Vlans Allowed on Trunk
 --------------------------------------------------------------------------------
 Eth1/1        10
 Po10          10
-
---------------------------------------------------------------------------------
-Port          Vlans Err-disabled on Trunk
---------------------------------------------------------------------------------
-Eth1/1        none
-Po10          none
-
---------------------------------------------------------------------------------
-Port          STP Forwarding
---------------------------------------------------------------------------------
-Eth1/1        none
-Po10          10
-
---------------------------------------------------------------------------------
+...
 Port          Vlans in spanning tree forwarding state and not pruned
 --------------------------------------------------------------------------------
 Eth1/1        Feature VTP is not enabled
@@ -165,32 +145,12 @@ VLAN Name                             Status    Ports
 From `NX2`’s `show interface trunk`:
 
 ```text
---------------------------------------------------------------------------------
-Port          Native  Status        Port
-              Vlan                  Channel
---------------------------------------------------------------------------------
-Eth1/1        1       trnk-bndl     Po10
-Po10          1       trunking      --
-
---------------------------------------------------------------------------------
+...
 Port          Vlans Allowed on Trunk
 --------------------------------------------------------------------------------
 Eth1/1        10,20
 Po10          10,20
-
---------------------------------------------------------------------------------
-Port          Vlans Err-disabled on Trunk
---------------------------------------------------------------------------------
-Eth1/1        none
-Po10          none
-
---------------------------------------------------------------------------------
-Port          STP Forwarding
---------------------------------------------------------------------------------
-Eth1/1        none
-Po10          10,20
-
---------------------------------------------------------------------------------
+...
 Port          Vlans in spanning tree forwarding state and not pruned
 --------------------------------------------------------------------------------
 Eth1/1        Feature VTP is not enabled
@@ -202,14 +162,11 @@ Po10          Feature VTP is not enabled
 From `NX2`’s `show vpc brief` (selected status lines and peer-link table):
 
 ```text
-vPC domain id                     : 10  
-Peer status                       : peer adjacency formed ok      
-vPC keep-alive status             : peer is alive                 
+...
 Configuration consistency status  : success 
 Per-vlan consistency status       : success                       
 Type-2 consistency status         : success 
-vPC role                          : primary                       
-
+...
 vPC Peer-link status
 ---------------------------------------------------------------------
 id    Port   Status Active vlans    

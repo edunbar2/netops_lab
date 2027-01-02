@@ -70,13 +70,8 @@ From PC2:
 
 ```text
 64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.533 ms
-64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.676 ms
-64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.865 ms
-64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.448 ms
-
---- 192.168.20.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.448/1.630/1.865 ms
 ```
 
 - Each `64 bytes from ...` line is one reply.
@@ -112,22 +107,19 @@ ping -c 4 192.168.10.254
 
 ### What you should see
 
-From `ip addr show eth0` (the interface index, hardware address, IPv6 addresses, and timers can differ in your lab):
+From `ip addr show eth0` (the interface index, hardware address, and IPv6 address can differ in your lab):
 
 ```text
 2556: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
     link/ether 02:42:84:4e:89:00 brd ff:ff:ff:ff:ff:ff
     inet 192.168.10.100/24 scope global eth0
-       valid_lft forever preferred_lft forever
+...
     inet6 2001:db8:10:0:42:84ff:fe4e:8900/64 scope global dynamic flags 100
-       valid_lft 2591950sec preferred_lft 604750sec
-    inet6 fe80::42:84ff:fe4e:8900/64 scope link
-       valid_lft forever preferred_lft forever
 ```
 
 - The `inet` line shows PC1’s IPv4 address: `192.168.10.100/24`.
 - The `link/ether` line is the port’s hardware (MAC) address.
-- The `inet6` lines are IPv6 addresses. You can ignore them in this lab.
+- The `inet6` line is an IPv6 address. You can ignore it in this lab.
 
 From `ip route`:
 
@@ -174,14 +166,13 @@ On a Cisco router, the prompt tells you which mode you are in.
 
 ### What you should see
 
-Below are the key lines from the output, leaving out the many unused ports between `Ethernet0/2` and `Loopback0`:
+Below are the key lines from the output:
 
 ```text
 Interface              IP-Address      OK? Method Status                Protocol
-Ethernet0/0            10.12.12.1      YES manual up                    up
+...
 Ethernet0/1            192.168.10.1    YES manual up                    up
 Ethernet0/2            unassigned      YES NVRAM  administratively down down
-Loopback0              1.1.1.1         YES manual up                    up
 ```
 
 Focus on these four columns:
@@ -254,26 +245,16 @@ From PC1:
 
 ```text
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.878 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.065 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=3.023 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=3.066 ms
-
---- 192.168.20.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.878/3.008/3.066 ms
 ```
 
 From PC2:
 
 ```text
 64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.728 ms
-64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.041 ms
-64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.818 ms
-64 bytes from 192.168.10.100: seq=3 ttl=62 time=3.244 ms
-
---- 192.168.10.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.728/2.957/3.244 ms
 ```
 
 Both pings show `4 packets transmitted, 4 packets received, 0% packet loss`.

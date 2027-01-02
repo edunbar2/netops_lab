@@ -47,26 +47,16 @@ From PC1:
 
 ```text
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.607 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.789 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.676 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.621 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.607/1.673/1.789 ms
 ```
 
 From PC2:
 
 ```text
 64 bytes from 192.168.20.1: seq=0 ttl=255 time=1.640 ms
-64 bytes from 192.168.20.1: seq=1 ttl=255 time=1.682 ms
-64 bytes from 192.168.20.1: seq=2 ttl=255 time=1.583 ms
-64 bytes from 192.168.20.1: seq=3 ttl=255 time=1.804 ms
-
---- 192.168.20.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.583/1.677/1.804 ms
 ```
 
 Both PCs get `4 packets transmitted, 4 packets received, 0% packet loss` with `ttl=255`.
@@ -133,9 +123,8 @@ default via 192.168.20.1 dev eth0
 From R2:
 
 ```text
-  Internet address is 10.12.12.2/30
+...
   Internet address is 192.168.20.1/24
-  Internet address is 2.2.2.2/32
 ```
 
 - R2 uses `/24` on `192.168.20.1/24`, and PC1 uses `/24` on `192.168.10.100/24`.
@@ -202,13 +191,8 @@ From PC1:
 ```text
 PING 192.168.20.100 (192.168.20.100): 56 data bytes
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=3.892 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.120 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.920 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=3.047 ms
-
---- 192.168.20.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.920/3.244/3.892 ms
 ```
 
 From PC2:
@@ -216,13 +200,8 @@ From PC2:
 ```text
 PING 192.168.10.100 (192.168.10.100): 56 data bytes
 64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.853 ms
-64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.048 ms
-64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.872 ms
-64 bytes from 192.168.10.100: seq=3 ttl=62 time=3.018 ms
-
---- 192.168.10.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.853/2.947/3.048 ms
 ```
 
 Both pings show `4 packets transmitted, 4 packets received, 0% packet loss` and `ttl=62` (two routers crossed). Round-trip times can vary.

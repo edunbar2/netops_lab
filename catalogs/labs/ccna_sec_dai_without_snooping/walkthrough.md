@@ -149,13 +149,8 @@ From PC1 to `192.168.10.1`:
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=44.041 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=14.755 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=13.215 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=15.936 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 13.215/21.986/44.041 ms
 ```
 
 From PC1 to `192.168.10.102`:
@@ -163,13 +158,8 @@ From PC1 to `192.168.10.102`:
 ```text
 PING 192.168.10.102 (192.168.10.102): 56 data bytes
 64 bytes from 192.168.10.102: seq=0 ttl=64 time=38.066 ms
-64 bytes from 192.168.10.102: seq=1 ttl=64 time=9.261 ms
-64 bytes from 192.168.10.102: seq=2 ttl=64 time=8.175 ms
-64 bytes from 192.168.10.102: seq=3 ttl=64 time=5.497 ms
-
---- 192.168.10.102 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 5.497/15.249/38.066 ms
 ```
 
 Both pings succeed with `0% packet loss` (`ttl=255` from R1, `ttl=64` from PC2).

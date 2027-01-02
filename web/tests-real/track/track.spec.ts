@@ -10,6 +10,7 @@ import {
   finishLab,
   labCatalogOf,
   linuxGuests,
+  openBuiltLab,
   ownNames,
   paste,
   pingsLeftRunning,
@@ -460,7 +461,7 @@ async function startLab(page: Page, row: Row): Promise<SessionView> {
   if (await guided.isEnabled()) return startGuided(page);
   // With no walkthrough to guide it, the site starts the lab as a Challenge: the ticket and hints.
   await page.getByRole('button', { name: 'Start lab' }).click();
-  await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 600_000 });
+  await openBuiltLab(page);
   await expect(page).toHaveURL(/\/sessions\//);
   const started = await sessionOf(page);
   expect(started.mode, `the lab ${row.id} has no walkthrough, so the site starts it as a Challenge`).toBe('challenge');

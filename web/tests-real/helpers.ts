@@ -335,12 +335,27 @@ export function seeLine(step: SessionStep): RegExp | undefined {
   return undefined;
 }
 
+/**
+ * Wait for the started lab to build, then open it. A build that fails says so on the page at once,
+ * so stop there with what the page says instead of waiting out the whole time limit.
+ */
+export async function openBuiltLab(page: Page): Promise<void> {
+  const open = page.getByRole('button', { name: 'Open the lab' });
+  const failed = page.getByText('Your lab could not start', { exact: true });
+  await expect(open.or(failed)).toBeVisible({ timeout: 600_000 });
+  if (await failed.isVisible()) {
+    const why = await page.locator('.problem p').allInnerTexts();
+    throw new Error(`The lab could not start: ${why.join(' ') || 'the page gave no reason'}`);
+  }
+  await open.click();
+}
+
 /** Start the lab page already open in Guided mode, and wait for the lab to build. */
 export async function startGuided(page: Page): Promise<SessionView> {
   await expect(page.getByRole('radio', { name: 'Guided' })).toBeEnabled();
   await page.getByRole('radio', { name: 'Guided' }).check();
   await page.getByRole('button', { name: 'Start lab' }).click();
-  await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 600_000 });
+  await openBuiltLab(page);
   await expect(page).toHaveURL(/\/sessions\//);
   const started = await sessionOf(page);
   expect(started.mode).toBe('guided');

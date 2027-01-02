@@ -29,8 +29,7 @@ From `R1_CORE`:
 From `R4_BRANCH`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+...
 .....
 Success rate is 0 percent (0/5)
 ```
@@ -131,17 +130,11 @@ From `show ip ospf database summary`:
             OSPF Router with ID (1.1.1.1) (Process ID 10)
 
 		Summary Net Link States (Area 0)
-
-  LS age: 106
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: Summary Links(Network)
+...
   Link State ID: 10.140.100.0 (summary Network Number)
   Advertising Router: 3.3.3.3
-  LS Seq Number: 80000001
-  Checksum: 0xC077
-  Length: 28
+...
   Network Mask: /22
-	MTID: 0 	Metric: 1
 ```
 
 `R1_CORE` learns all internal and redistributed prefixes (`10.140.x.x`), including `O IA 10.140.100.0/22` in the summary database—so OSPF adjacencies are healthy. Only `0.0.0.0/0` is missing, leaving `Gateway of last resort is not set`.
@@ -206,22 +199,12 @@ From `R1_CORE`, leaving out the code legend:
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
 
 O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:02, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:02:09, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:02:09, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:02:00, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:02:01, Ethernet0/1
-O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:02:09, Ethernet0/1
-O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:02:00, Ethernet0/1
-O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:02:00, Ethernet0/1
-O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:02:00, Ethernet0/1
 ```
 
 From `R4_BRANCH`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 3/3/4 ms
 ```

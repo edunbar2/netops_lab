@@ -22,9 +22,7 @@ Gateway of last resort is 203.0.113.1 to network 0.0.0.0
 From `ping 203.0.113.1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
-!!!!!
+...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
 
@@ -54,15 +52,8 @@ From `show ip route connected` (codes legend omitted):
 
 ```text
 Gateway of last resort is not set
-
-      9.0.0.0/32 is subnetted, 1 subnets
-C        9.9.9.9 is directly connected, Loopback0
-      198.51.100.0/24 is variably subnetted, 2 subnets, 2 masks
+...
 C        198.51.100.0/24 is directly connected, Ethernet0/1
-L        198.51.100.1/32 is directly connected, Ethernet0/1
-      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
-C        203.0.113.0/30 is directly connected, Ethernet0/0
-L        203.0.113.1/32 is directly connected, Ethernet0/0
 ```
 
 From `show ip bgp` (legends omitted):
@@ -115,10 +106,8 @@ show ip route 198.51.100.0
 
 ```text
 Routing entry for 198.51.100.0/24, 2 known subnets
-  Attached (2 connections)
-  Variably subnetted with 2 masks
+...
 C        198.51.100.0/24 is directly connected, Ethernet0/1
-L        198.51.100.1/32 is directly connected, Ethernet0/1
 ```
 
 The routing table has `198.51.100.0/24` (`255.255.255.0`), not `198.51.100.0/25` (`255.255.255.128`).
@@ -178,17 +167,7 @@ From `show ip bgp` on `ISP` (legends omitted):
 
 ```text
      Network          Next Hop            Metric LocPrf Weight Path
- *>   10.140.1.1/32    203.0.113.2             11             0 65010 ?
- *>   10.140.2.2/32    203.0.113.2              0             0 65010 i
- *>   10.140.3.3/32    203.0.113.2             21             0 65010 ?
- *>   10.140.4.4/32    203.0.113.2             31             0 65010 ?
- *>   10.140.12.0/30   203.0.113.2              0             0 65010 ?
- *>   10.140.13.0/30   203.0.113.2             20             0 65010 ?
- *>   10.140.34.0/30   203.0.113.2             30             0 65010 ?
- *>   10.140.100.0/22  203.0.113.2             21             0 65010 ?
- *>   10.140.200.0/24  203.0.113.2             20             0 65010 ?
- *>   10.140.201.0/24  203.0.113.2             20             0 65010 ?
- *>   10.140.202.0/24  203.0.113.2             20             0 65010 ?
+...
  *>   198.51.100.0     0.0.0.0                  0         32768 i
 ```
 

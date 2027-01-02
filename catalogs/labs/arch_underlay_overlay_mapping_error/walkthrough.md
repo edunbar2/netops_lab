@@ -31,8 +31,7 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 From `ping 10.100.30.100` on `DIST1` (times will differ):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.100.30.100, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -117,40 +116,14 @@ Routing entry for 10.100.30.0/24
 From `show ip route` on `DIST1` (ages will differ):
 
 ```text
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
-       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
-       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
-       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
-       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
-       ia - IS-IS inter area, * - candidate default, U - per-user static route
-       H - NHRP, G - NHRP registered, g - NHRP registration summary
-       o - ODR, P - periodic downloaded static route, l - LISP
-       a - application route
-       + - replicated route, % - next hop override, p - overrides from PfR
-       & - replicated local route overrides by connected
-
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 17 subnets, 3 masks
+...
 C        10.100.0.0/30 is directly connected, Ethernet0/2
-L        10.100.0.1/32 is directly connected, Ethernet0/2
-C        10.100.10.0/24 is directly connected, Ethernet0/1.10
-L        10.100.10.11/32 is directly connected, Ethernet0/1.10
+...
 C        10.100.12.0/30 is directly connected, Ethernet0/0
-L        10.100.12.1/32 is directly connected, Ethernet0/0
-C        10.100.20.0/24 is directly connected, Ethernet0/1.20
-L        10.100.20.11/32 is directly connected, Ethernet0/1.20
+...
 O        10.100.22.0/30 [110/20] via 10.100.12.2, 00:04:33, Ethernet0/0
                         [110/20] via 10.100.0.2, 00:04:33, Ethernet0/2
 O        10.100.30.0/24 [110/20] via 10.100.12.2, 00:04:33, Ethernet0/0
-C        10.100.31.0/24 is directly connected, Ethernet0/1.30
-L        10.100.31.11/32 is directly connected, Ethernet0/1.30
-C        10.100.99.0/24 is directly connected, Ethernet0/1.99
-L        10.100.99.11/32 is directly connected, Ethernet0/1.99
-C        10.100.255.1/32 is directly connected, Loopback0
-O        10.100.255.2/32 [110/11] via 10.100.0.2, 00:04:39, Ethernet0/2
-O        10.100.255.3/32 [110/11] via 10.100.12.2, 00:04:33, Ethernet0/0
 ```
 
 `10.100.30.0/24` is directly connected on `WAN1`’s `Ethernet0/2` and learned on `DIST1` via OSPF (`10.100.12.2` on `Ethernet0/0`). Notice how the transport links (`10.100.0.0/30`, `10.100.12.0/30`, and `10.100.22.0/30`) are separate from the service subnet (`10.100.30.0/24`).

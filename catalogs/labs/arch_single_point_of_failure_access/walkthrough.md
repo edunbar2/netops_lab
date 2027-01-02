@@ -40,15 +40,11 @@ From `show vlan brief`:
 ```text
 VLAN Name                             Status    Ports
 ---- -------------------------------- --------- -------------------------------
-1    default                          active    Gi1/1, Gi1/2, Gi1/3, Gi2/0, Gi2/1, Gi2/2, Gi2/3, Gi3/0, Gi3/1, Gi3/2, Gi3/3
+...
 10   DATA                             active    Gi0/1, Gi1/0
 20   VOICE                            active    
 30   VIDEO                            active    Gi0/3
 99   MGMT                             active    
-1002 fddi-default                     act/unsup 
-1003 token-ring-default               act/unsup 
-1004 fddinet-default                  act/unsup 
-1005 trnet-default                    act/unsup 
 ```
 
 `Gi0/1` is running as a `static access` port in VLAN `10` (`DATA`), right alongside `USER_PC` (`Gi1/0`). It is not a trunk.
@@ -131,8 +127,7 @@ Gi0/0               Desg FWD 4         128.1    P2p
 From `ping 10.100.22.2` on `DIST2`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.100.22.2, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```

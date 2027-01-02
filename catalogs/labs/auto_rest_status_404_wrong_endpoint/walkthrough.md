@@ -97,7 +97,7 @@ python3 /root/lab/restconf_get.py
 
 ### What you should see
 
-Here is the start of the output (the remaining `GigabitEthernet` entries and `Loopback` `0` follow):
+Here is the start of the output (the rest of the interface data follows):
 
 ```text
 200
@@ -107,41 +107,6 @@ Here is the start of the output (the remaining `GigabitEthernet` entries and `Lo
       {
         "name": "1",
         "description": "to R2",
-        "ip": {
-          "address": {
-            "primary": {
-              "address": "10.90.12.1",
-              "mask": "255.255.255.252"
-            }
-          }
-        },
-        "mop": {
-          "enabled": false,
-          "sysid": false
-        },
-        "Cisco-IOS-XE-ethernet:negotiation": {
-          "auto": true
-        }
-      },
-      {
-        "name": "2",
-        "description": "management/API LAN",
-        "ip": {
-          "address": {
-            "primary": {
-              "address": "10.90.100.1",
-              "mask": "255.255.255.0"
-            }
-          }
-        },
-        "mop": {
-          "enabled": false,
-          "sysid": false
-        },
-        "Cisco-IOS-XE-ethernet:negotiation": {
-          "auto": true
-        }
-      },
 ```
 
 The status changed from `404` to `200`, and `AUTO_R1` returned the interface data from its `Cisco-IOS-XE-native:interface` container. (Reading that JSON payload in detail is covered in “Find the address of the interface you were asked about”.)

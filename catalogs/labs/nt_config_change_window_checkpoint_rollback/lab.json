@@ -114,6 +114,7 @@
     "title": "Archive a switch change and rehearse the rollback"
   },
   "reviews": {
-    "writing": "Claude, 2026-12-30"
+    "writing": "Claude, 2026-12-30",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/21"
   }
 }

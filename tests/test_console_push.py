@@ -664,6 +664,13 @@ class IOSReadbackTests(unittest.TestCase):
             problems = self.push({"R1": "hostname R1\n"}, {"R1": console})
         self.assertEqual(len(problems), 1, problems)
         self.assertRegex(problems[0], r"^R1: its running configuration could not be read\. .*incomplete")
+        self.assertEqual(console.typed.count("show running-config"), cisco.READBACK_ATTEMPTS)
+
+    def test_a_running_config_that_comes_back_cut_short_is_read_again(self):
+        answers = iter(["Building configuration...\r\nhostname R1\r\nR1#", self.running("R1")])
+        with self.console("R1", lambda: next(answers)) as console:
+            self.assertEqual(self.push({"R1": "hostname R1\n"}, {"R1": console}), [])
+        self.assertEqual(console.typed.count("show running-config"), 2)
 
     def test_restart_during_show_is_an_unreadable_device(self):
         with self.console("R1", lambda: CRASH) as console:
@@ -706,7 +713,7 @@ class IOSReadbackTests(unittest.TestCase):
         # push() was given 5 seconds for a console: the read-back gets the same 5 seconds for its
         # prompt, and enough in all to wait for that prompt and both of its answers.
         self.assertEqual(prepare_waits, [5, 5])
-        self.assertGreaterEqual(limits["read_ios_running_config"], 5 + 2 * cisco.READBACK_SECONDS)
+        self.assertGreaterEqual(limits["read_ios_running_config"], 5 + (1 + cisco.READBACK_ATTEMPTS) * cisco.READBACK_SECONDS)
         # Not the 15 seconds that called seven healthy switches unreadable.
         self.assertGreaterEqual(cisco.READBACK_SECONDS, cisco.SECONDS_TO_FINISH)
 

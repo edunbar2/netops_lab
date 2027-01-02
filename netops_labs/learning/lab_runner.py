@@ -6,7 +6,7 @@ import shutil
 import threading
 import traceback
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from netops_labs.cli import apply_settings, build_parser, resolve_node_actions
 from netops_labs.gns3.client import delete_project, explain_request_error, request_json
@@ -18,6 +18,9 @@ from netops_labs.labs.progress import ProgressReporter
 from netops_labs.learning.store import BUILDING, FAILED, READY, REMOVED, LearningStore
 
 PROJECT_PREFIX = "NetOpsLabs"
+# How long to wait before a project that could not be deleted is tried again: twice as long each time, up to the limit.
+FIRST_RETRY_SECONDS = 5.0
+LONGEST_RETRY_SECONDS = 300.0
 
 
 class LabError(Exception):
@@ -53,10 +56,57 @@ class LabRunner:
         self._start_lock = threading.Lock()
         # The one device that is being started over or put back, by session.
         self._resetting: Dict[str, str] = {}
+        # Projects that a thread is deleting now.
+        self._removing: Set[str] = set()
+        self._removing_lock = threading.Lock()
+        self._closing = threading.Event()
         for session in store.current_sessions():
             if session["status"] == BUILDING:
                 problem = "NetOps Labs was restarted while it was building this lab."
                 store.update_session(session["id"], status=FAILED, problems=[problem])
+
+    def resume_removals(self) -> None:
+        """Delete the projects of closed labs that are still on a server, each in a thread of its own."""
+        self._closing.clear()
+        for removal in self.store.removals():
+            self._delete_in_background(removal["project_id"], removal["server_id"])
+
+    def stop_removals(self) -> None:
+        """Stop trying. What is left is taken up again when the site next starts."""
+        self._closing.set()
+
+    def _delete_in_background(self, project_id: str, server_id: str) -> None:
+        with self._removing_lock:
+            if project_id in self._removing:
+                return
+            self._removing.add(project_id)
+        threading.Thread(target=self._delete, args=(project_id, server_id), daemon=True).start()
+
+    def _delete(self, project_id: str, server_id: str) -> None:
+        """Delete one project, trying again until the server has done it."""
+        wait = FIRST_RETRY_SECONDS
+        try:
+            while not self._closing.is_set():
+                try:
+                    delete_project(self.servers.get(server_id).url, project_id)
+                except KeyError:
+                    # The server was taken out of the settings. It may be back after a restart.
+                    print(f"Project {project_id} is still on '{server_id}', which is not in the settings.", flush=True)
+                    return
+                except Exception as exc:
+                    print(
+                        f"Project {project_id} is still on the server. {explain_request_error(exc)}"
+                        f" Trying again in {wait:.0f} s.",
+                        flush=True,
+                    )
+                else:
+                    self.store.forget_removal(project_id)
+                    return
+                self._closing.wait(wait)
+                wait = min(wait * 2, LONGEST_RETRY_SECONDS)
+        finally:
+            with self._removing_lock:
+                self._removing.discard(project_id)
 
     def device_states(self, session: Dict[str, Any]) -> Dict[str, str]:
         """Return how far each device is. After a restart, only what the session says is known."""
@@ -197,7 +247,7 @@ class LabRunner:
             # The generator stops with a message, or prints one and stops with a number.
             problem = exc.code if isinstance(exc.code, str) else "GNS3 stopped answering while the lab was built."
         except Exception as exc:
-            if self.store.session(session_id)["status"] != BUILDING:
+            if not self._is_building(session_id):
                 # The learner cancelled, so requests about the removed project fail.
                 return
             traceback.print_exc()
@@ -215,6 +265,12 @@ class LabRunner:
                 self.when_ready(session_id, list(nodes))
             return
         self.store.update_session(session_id, only_if_status=BUILDING, status=FAILED, problems=[problem])
+
+    def _is_building(self, session_id: str) -> bool:
+        try:
+            return self.store.session(session_id)["status"] == BUILDING
+        except KeyError:
+            return False  # Discarded.
 
     def _build_on(self, session: Dict[str, Any], server: Gns3Server) -> Any:
         lab_id = session["lab_id"]
@@ -244,35 +300,31 @@ class LabRunner:
         return args, create_template_environment(resolve_template_dirs(args, self.catalog))
 
     def discard(self, session_id: str) -> None:
-        """Delete the lab from its server and keep nothing about it."""
+        """Take the lab off its server and keep nothing about it."""
         self.remove(session_id)
         self.store.forget_session(session_id)
 
     def remove(self, session_id: str, **result: Any) -> None:
-        """Delete the lab from its server, then close the session with its notes and result."""
+        """Close the session with its notes and result, and have the lab deleted from its server.
+
+        The project is deleted in the background, so the learner does not wait for it.
+        """
         session = self.store.session(session_id)
         if session["status"] == REMOVED:
             return
-        try:
-            server = self.servers.get(session["server_id"])
-        except KeyError as exc:
-            raise LabError(
-                f"This lab runs on the server '{session['server_id']}', which is no longer in the settings."
-            ) from exc
+        server = self._server_of(session)
         if session["status"] == BUILDING:
             # From here on, the build stops by itself and removes a project that it is just creating.
             self.store.update_session(session_id, only_if_status=BUILDING, status=FAILED)
-            session = self.store.session(session_id)
-        if session["project_id"]:
-            try:
-                delete_project(server.url, session["project_id"])
-            except Exception as exc:
-                raise LabError(f"The lab is still on the server. {explain_request_error(exc)}") from exc
-        self.store.update_session(session_id, status=REMOVED, **result)
+        self.store.close_session(session_id, **result)
         self._device_states.pop(session_id, None)
         self.store.forget_checks(session_id)
         self.store.forget_checkpoints(session_id)
         self._remove_files(session_id)
+        # Read again, because a build may have recorded its project just now.
+        project_id = self.store.session(session_id)["project_id"]
+        if project_id:
+            self._delete_in_background(project_id, server.id)
 
     def _remove_files(self, session_id: str) -> None:
         for folder in self.files_dir.glob(f"{PROJECT_PREFIX}_*_{session_id[:8]}"):

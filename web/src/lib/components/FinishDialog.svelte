@@ -58,7 +58,7 @@
 <dialog bind:this={dialog} aria-labelledby="finish-title" oncancel={(event) => removing && event.preventDefault()}>
   {#if session.status === 'removed'}
     <h2 id="finish-title">Lab finished</h2>
-    <p>Your notes are saved and the lab is off the server.</p>
+    <p>Your notes are saved. The lab is being removed from the server, and you don’t need to wait for that.</p>
     {#if session.lab.teaches}
       <p>
         This lab was about <b>{session.lab.teaches}</b>.
@@ -102,13 +102,13 @@
       <textarea rows="3" placeholder="What was wrong, and how did you find it?" bind:value={notes}></textarea>
     </label>
     <p class="muted">
-      Finishing saves your notes, then removes {deviceCount === 1 ? 'the device' : `all ${deviceCount} devices`} from
+      Finishing saves your notes and removes {deviceCount === 1 ? 'the device' : `all ${deviceCount} devices`} from
       the server.
     </p>
     {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
     <div class="buttons">
       <button class="button primary" type="button" disabled={removing} onclick={finish}>
-        {removing ? 'Removing the lab…' : 'Save and remove lab'}
+        {removing ? 'Saving…' : 'Save and remove lab'}
       </button>
       <button class="button" type="button" disabled={removing} onclick={() => dialog.close()}>Keep working</button>
     </div>

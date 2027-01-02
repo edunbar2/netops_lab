@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { lab, labs, names } from './helpers';
+import { lab, labs, names, madeLabs } from './helpers';
 
 /**
  * Issue #259, items 7-10, against the real GNS3 server. Each test starts its own lab and
@@ -16,13 +16,14 @@ const LABS = join(CATALOG, 'labs');
 const TOPOLOGIES = join(CATALOG, 'topologies');
 
 /** Finish (remove) every session the site still has, so each test starts with no lab open. */
-test.beforeEach(async ({ request, baseURL }) => {
+test.beforeEach(async ({ request, baseURL, page }) => {
   for (const { id } of await (await request.get('/api/sessions')).json()) {
     const answer = await request.post(`/api/sessions/${id}/discard`, {
       headers: { origin: baseURL ?? '' }
     });
     expect(answer.ok()).toBe(true);
   }
+  await expect.poll(() => madeLabs(page), { timeout: 180_000 }).toEqual([]);
 });
 
 type Node = { template?: string };
@@ -185,7 +186,7 @@ async function finishLab(page: Page, before: string[]) {
   await expect(solved).toBeChecked();
   await page.getByRole('button', { name: 'Save and remove lab' }).click();
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
-  expect(await names(page)).toEqual(before);
+  await expect.poll(() => names(page), { timeout: 180_000 }).toEqual(before);
 }
 
 /** Throw the lab away from the header dialog, so a test that stops early leaves nothing behind. */

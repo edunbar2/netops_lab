@@ -2,13 +2,13 @@
 
 Reading time: 3 minutes
 
-Inside users browsing the web share one public IP through dynamic PAT. Publishing a company web server in a DMZ works the opposite way: outside clients need one fixed public IP they can reach anytime, without exposing your internal network.
+Users inside browsing the web share one public IP through dynamic PAT (port address translation). Publishing a company web server in a DMZ (a separate zone for public servers) works the opposite way: outside clients need one fixed public IP they can reach anytime, without exposing your internal network.
 
-Think of publishing a server like a lobby directory paired with a prioritized mail chute. The street sign shows a public suite number while keeping room numbers private. When a visitor arrives, reception translates the suite to the real room number before checking the security list.
+Think of publishing a server like a building’s lobby directory. The street sign shows a public suite number while keeping room numbers private. When a visitor arrives, reception translates the suite to the real room number before checking the security list.
 
 To publish a DMZ server such as `WEB1` (`10.10.30.100`), you configure **static NAT**: a permanent one-to-one mapping between its **real IP address** (`10.10.30.100`) and its **mapped IP address** (`203.0.113.100`). Inbound traffic to `203.0.113.100` reaches `10.10.30.100`, and outbound connections from `WEB1` translate to `203.0.113.100`.
 
-Static NAT alone does not open the door. Because external traffic moves from `outside` (level 0) to `dmz` (level 50), you must pair it with an inbound **ACL** bound to the `outside` interface allowing only the required port, such as TCP 443 for HTTPS. Binding the ACL to the wrong interface leaves the service unreachable.
+Static NAT alone does not open the door. Because external traffic moves from `outside` (security level 0, least trusted) to `dmz` (level 50; higher numbers mean more trust), you must pair it with an inbound **ACL** bound to the `outside` interface allowing only the required port, such as TCP 443 for HTTPS. Binding the ACL to the wrong interface leaves the service unreachable.
 
 Here is the rule that surprises newcomers on Cisco ASA 8.3 and newer: **ACLs match the server’s real IP address, not its mapped public IP.** Just like reception checking the real room number, the ASA evaluates the outside ACL against `10.10.30.100`. Permitting `203.0.113.100` instead drops every HTTPS request.
 

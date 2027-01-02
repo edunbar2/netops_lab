@@ -95,6 +95,7 @@
     "title": "“My PC can’t reach the other group’s PC”"
   },
   "reviews": {
+    "writing": "Haiku, 2027-01-01",
     "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/346"
   }
 }

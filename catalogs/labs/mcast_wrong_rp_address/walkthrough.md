@@ -78,7 +78,7 @@ end
 
 ### What you should see
 
-Your timestamp will differ:
+Your timestamp will differ.
 
 ```text
 *Dec 31 08:40:51.262: %SYS-5-CONFIG_I: Configured from console by console

@@ -4,7 +4,7 @@ Reading time: 3 minutes
 
 Inside one office network, OSPF helps routers share every internal road. Across the internet, thousands of separate companies and providers each run their own network, called an **autonomous system (AS)**, stamped with a unique **AS number**. Think of independent courier companies trading delivery lists at a border depot. Because each company has its own rules and trust limits, they use **BGP** (Border Gateway Protocol) instead of OSPF to trade routes between autonomous systems.
 
-Unlike OSPF, BGP routers do not shout out multicast Hellos to find each other. Engineers configure every neighbor’s IP address and expected AS number by hand. BGP then opens a reliable **TCP port 179** connection between peers. Only routing messages travel over port 179; ordinary user packets still forward hop by hop using the routing table. When the connection comes up, each router sends an **Open** message announcing its own AS number. The AS number each side expects **must match** what the neighbor sends. If Router A expects AS `64497` and Router B announces AS `64498`, Router A sends a `Bad Peer AS` error notification and drops the session.
+Unlike OSPF, BGP routers do not shout out multicast Hellos to find each other. Engineers configure every neighbor’s IP address and expected AS number by hand. BGP then opens a reliable **TCP port 179** connection between peers. Only routing messages travel over port 179; ordinary user packets still forward hop by hop using the routing table. When the connection comes up, each router sends an **Open** message (the handshake starting a BGP session) announcing its own AS number. The AS number each side expects **must match** what the neighbor sends. If Router A expects AS `64497` and Router B announces AS `64498`, Router A sends a `Bad Peer AS` error notification and drops the session.
 
 BGP runs in two ways:
 
@@ -16,15 +16,15 @@ title: External and internal BGP between two autonomous systems
 AS 64496 (Office A) | R1 (.1) and R2 (.2) on 192.0.2.0/24 | iBGP inside AS 64496
 Border link (eBGP) | 198.51.100.0/30 (R1 .1, R3 .2) | TCP port 179
 AS 64497 (Provider B) | R3 originates 203.0.113.0/24 | Sends AS_PATH 64497
-caption: R3 prepends 64497 when advertising over eBGP; R1 shares that prefix with R2 over iBGP.
+caption: R3 adds 64497 to AS_PATH when it originates the route over eBGP; R1 shares that prefix with R2 over iBGP.
 ```
 
-To reach **Established** (actively trading routes), a BGP session walks through six states: **Idle**, **Connect**, **Active**, **OpenSent**, **OpenConfirm**, and **Established**. Two stuck states tell you where to look:
+To reach **Established** (actively trading routes), a BGP session walks through six states: **Idle**, **Connect** (trying to reach the peer), **Active**, **OpenSent** (Open message sent), **OpenConfirm** (waiting for final confirmation), and **Established**. Two stuck states tell you where to look:
 
 - **Idle:** waiting to start or resting after an error. Stuck here suggests a neighbor shut down on purpose, no route to the peer, or resets after an error such as a **mismatched AS number**.
 - **Active:** trying to complete **TCP port 179** and failing. Stuck here points to a wrong peer IP, a missing route back, a firewall blocking port 179, or a neighbor missing your entry on the far end.
 
-Once Established, BGP advertises destination **prefixes** (like `203.0.113.0/24`) with a list called **AS_PATH** (like stamping each carrier’s ID onto the front of a manifest). When advertising to an external peer, the **sending** router prepends its own AS number. That list stops loops between companies: if a router receives an external update that already contains its own AS number in **AS_PATH**, it drops the route. Inside one AS, iBGP uses a separate rule instead: routes learned from one iBGP peer are not re-advertised to another iBGP peer.
+Once Established, BGP advertises destination **prefixes** (destination networks, like `203.0.113.0/24`) with a list called **AS_PATH** (like stamping each carrier’s ID onto the front of a manifest). When advertising to an external peer, the **sending** router prepends its own AS number. That list stops loops between companies: if a router receives an external update that already contains its own AS number in **AS_PATH**, it drops the route. Inside one AS, iBGP uses a separate rule instead: routes learned from one iBGP peer are not re-advertised to another iBGP peer.
 
 ## Words to know
 

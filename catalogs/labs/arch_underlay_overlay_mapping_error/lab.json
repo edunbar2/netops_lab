@@ -90,5 +90,9 @@
   ],
   "learner": {
     "title": "Does the design verify the remote service properly?"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/433"
   }
 }

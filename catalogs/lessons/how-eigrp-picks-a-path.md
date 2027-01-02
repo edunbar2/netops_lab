@@ -2,11 +2,11 @@
 
 Reading time: 3 minutes
 
-When packets travel across an enterprise network, routers must decide which neighbor should handle each hop. Enhanced Interior Gateway Routing Protocol, or EIGRP, is a routing protocol in which routers discover neighbors and share paths.
+When packets travel across an enterprise network, routers must decide which neighbor should handle each hop. Enhanced Interior Gateway Routing Protocol, or EIGRP, is a routing protocol that finds neighbor routers and shares the best paths between them.
 
 Think of EIGRP like a cooperative fleet of delivery drivers sharing commute times. Drivers do not know every distant side street firsthand. Instead, they consult trusted colleagues stationed at nearby dispatch depots to find the best way forward.
 
-To share routes, two routers must first become neighbors. Just like drivers on the same delivery team, routers only partner up if they share the same autonomous system number, a group identifier for their routing domain. They must also sit on the same local subnet and agree on how they score paths, using matching metric weights.
+To share routes, two routers must first become neighbors. Just like drivers on the same delivery team, routers only partner up if they share the same autonomous system number, a group identifier for their routing domain. They must also sit on the same local subnet and agree on how they score paths, using matching path-scoring weights (metric weights).
 
 When rating a route, distance alone is not enough. A short route stuck behind a bottleneck is worse than a longer trip on a wide highway. By default, EIGRP calculates its route score, called the metric, using two factors:
 
@@ -21,7 +21,7 @@ Branch LAN | 10.10.10.0/24 | Router R1 .1 | PC1 .10
 Primary Link | 10.1.12.0/30 | Router R1 .1 | Router R2 .2
 Backup Link | 10.1.13.0/30 | Router R1 .1 | Router R3 .2
 Server LAN | 10.20.20.0/24 | Router R2 .1 | Router R3 .2 | SERVER .10
-caption: R1 learns two paths to Server LAN through neighbor routers R2 and R3.
+caption: R1 learns two paths to Server LAN through neighbor routers R2 and R3, each with its own Server LAN address.
 ```
 
 Above, router `R1` needs to reach `Server LAN` (`10.20.20.0/24`). Both neighbor `R2` and neighbor `R3` offer a path, each advertising its own score:

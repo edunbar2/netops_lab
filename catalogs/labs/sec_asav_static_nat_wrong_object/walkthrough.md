@@ -29,7 +29,7 @@ This confirms outside traffic sent to `203.0.113.100` gets no answer, and gives 
 
 Check `ASAV1`’s NAT rules, network objects, and access lists, then trace an outside HTTPS request to `203.0.113.100`.
 
-`ASAV1`’s own console is a graphical screen, so reach its command line over telnet from `EDGE1`. At `EDGE1#`, type `telnet 10.80.254.2` and press Enter. Sign in with username `admin` and password `admin` (the defaults in this lab). If the prompt ends in `>`, type `enable` and enter `admin` again so the prompt ends in `#`.
+Type these commands on `ASAV1`’s own screen in the lab. Click in the screen to type, and press Enter if it is blank. If the prompt ends in `>`, type `enable` and press Enter, then enter `admin` (the enable password in this lab) so the prompt ends in `#`. Enter one command at a time: long output stops at `<--- More --->`, and pressing Space shows the next page. The screen can’t scroll back, so read each page before you go on.
 
 On ASAV1:
 

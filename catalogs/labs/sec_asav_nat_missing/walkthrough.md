@@ -54,7 +54,7 @@ Traffic reaches `ASAV1`’s `inside` interface, so the failure is not a broken l
 
 Simulate a ping from `INSIDE_PC` (`10.10.11.101`) to `INET_SRV` (`198.51.100.101`) with `packet-tracer`, list NAT rules with `show nat`, and inspect network objects with `show running-config object`.
 
-`ASAV1`’s own console is a graphical screen, so reach its command line over telnet from `INSIDE_R`. At `INSIDE_R#`, type `telnet 10.10.10.1` and press Enter. Sign in with username `admin` and password `admin` (the defaults in this lab). If the prompt ends in `>`, type `enable` and enter `admin` again so the prompt ends in `#`.
+Type these commands on `ASAV1`’s own screen in the lab. Click in the screen to type, and press Enter if it is blank. If the prompt ends in `>`, type `enable` and press Enter, then enter `admin` (the enable password in this lab) so the prompt ends in `#`. Enter one command at a time: long output stops at `<--- More --->`, and pressing Space shows the next page. The screen can’t scroll back, so read each page before you go on.
 
 On ASAV1:
 

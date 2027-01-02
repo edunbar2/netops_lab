@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
-  checkWork,
   checksOf,
   consoleMark,
   consoleTab,
@@ -414,7 +413,7 @@ async function playWalkthroughLab(
   switch (item.outcome) {
     case 'checks': {
       // The site's own checks judge the work, and it passes.
-      await checkWork(page, 'It all works. You solved it!', 600_000);
+      await checkUntilSolved(page, patience(checksOf(row.id).settle_seconds));
       // Finish: the notes are saved and the lab comes off the server.
       await finishLab(page, before, { prefix: ownPrefix() });
       break;
@@ -502,6 +501,21 @@ async function typeCommands(page: Page, device: SessionDevice, commands: string[
 const patience = (settleSeconds = 0) => Math.max(600_000, (settleSeconds * 3 + 120) * 1000);
 
 /**
+ * Check my work until the site says it all works. One press is one check: a lab that is still
+ * settling answers "check again later", so press again, as a learner would.
+ */
+async function checkUntilSolved(page: Page, timeout: number) {
+  const panel = page.getByRole('region', { name: 'Your work' });
+  const again = page.getByRole('button', { name: 'Check my work' });
+  await again.click();
+  await expect(async () => {
+    const later = await panel.getByText('check again later').isVisible();
+    if (later && (await again.isVisible()) && (await again.isEnabled())) await again.click();
+    await expect(panel).toContainText('It all works. You solved it!', { timeout: 30_000 });
+  }).toPass({ timeout, intervals: [30_000] });
+}
+
+/**
  * A lab judged by its checks.json: start it, type the catalog's solution commands into each
  * device's console, Check my work until the site says it all works, then Finish.
  */
@@ -526,7 +540,7 @@ async function playChecksLab(
   }
 
   // The site's own checks judge the work, and it passes.
-  await checkWork(page, 'It all works. You solved it!', patience(checks.settle_seconds));
+  await checkUntilSolved(page, patience(checks.settle_seconds));
   await finishLab(page, before, { prefix: ownPrefix() });
   return started;
 }

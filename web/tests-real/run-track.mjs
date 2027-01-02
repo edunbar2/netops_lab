@@ -34,6 +34,7 @@
 // environment only and replaced with <server>.
 
 import { spawn, spawnSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { NOT_RUN, TERMINAL_RESULTS, itemsToRun, ownProjects, parseOnly, trackItems } from './track-plan.mjs';
@@ -401,11 +402,20 @@ function startSite(server) {
   const site = { child, log: '', stopped: false };
   const keep = (line) => {
     site.log += `${line}\n`;
+    siteLog(line);
   };
   readLines(child.stdout, keep);
   readLines(child.stderr, keep);
   site.exited = new Promise((resolve) => child.on('close', resolve));
   return site;
+}
+
+/**
+ * Keep what the site prints in <data>/site.log. The site explains a failed GNS3 request only there,
+ * so a lab that does not build can't be diagnosed without it.
+ */
+function siteLog(line) {
+  appendFileSync(join(run.dataDir, 'site.log'), `${hide(line)}\n`, 'utf8');
 }
 
 const tail = (text, lines = 20) => hide(text.trimEnd().split('\n').slice(-lines).join('\n'));
@@ -914,6 +924,7 @@ async function main() {
         const reportPath = join(run.dataDir, `report-${item.number}.json`);
         await rm(reportPath, { force: true });
         say(`\nItem ${item.number} of ${run.items.length}: ${item.kind} ${item.id}`);
+        siteLog(`--- ${new Date().toISOString()} item ${item.number}: ${item.id}`);
         state.running = command(
           process.execPath,
           [PLAYWRIGHT, 'test', '--config', CONFIG, '--grep', grepFor(item.number)],

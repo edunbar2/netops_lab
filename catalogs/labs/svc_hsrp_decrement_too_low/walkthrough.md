@@ -120,35 +120,20 @@ From `show standby Ethernet0/1.10`:
 
 ```text
 Ethernet0/1.10 - Group 10
-  State is Active
-    2 state changes, last state change 00:04:27
-  Virtual IP address is 10.130.10.1
-  Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
-    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
-  Hello time 3 sec, hold time 10 sec
-    Next hello sent in 1.328 secs
-  Preemption enabled
-  Active router is local
+...
   Standby router is 10.130.10.12, priority 100 (expires in 10.064 sec)
   Priority 110 (configured 110)
     Track object 10 state Up decrement 5
-  Group name is "hsrp-Et0/1.10-10" (default)
-  FLAGS: 1/1
 ```
 
 From `show running-config | section Ethernet0/1.10`:
 
 ```text
 interface Ethernet0/1.10
- description VLAN 10 gateway
- encapsulation dot1Q 10
- ip address 10.130.10.11 255.255.255.0
- ip helper-address 10.130.99.50
- standby 10 ip 10.130.10.1
+...
  standby 10 priority 110
  standby 10 preempt
  standby 10 track 10 decrement 5
- passive-interface Ethernet0/1.10
 ```
 
 - DIST1’s configured priority is `110`, and DIST2’s priority is `100`.

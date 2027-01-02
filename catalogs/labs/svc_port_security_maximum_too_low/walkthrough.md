@@ -17,13 +17,11 @@ ping 10.130.20.1
 
 ```text
 PHONE#ping 10.130.10.1
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.130.10.1, timeout is 2 seconds:
+...
 .!!!!
 Success rate is 80 percent (4/5), round-trip min/avg/max = 9/10/15 ms
 PHONE#ping 10.130.20.1
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
+...
 .....
 Success rate is 0 percent (0/5)
 ```
@@ -62,10 +60,9 @@ From `show interfaces status`, keeping the connected ports:
 
 ```text
 Port      Name               Status       Vlan       Duplex  Speed Type 
-Gi0/0     trusted uplink to  connected    trunk      a-full   auto RJ45
-Gi0/1     trusted uplink to  connected    trunk      a-full   auto RJ45
+...
 Gi0/2     USER_PC            connected    10         a-full   auto RJ45
-Gi0/3     DHCP_SERVER        connected    99         a-full   auto RJ45
+...
 Gi1/0     PHONE              connected    trunk      a-full   auto RJ45
 ```
 
@@ -83,15 +80,10 @@ From `show port-security interface Gi1/0`:
 
 ```text
 Port Security              : Enabled
-Port Status                : Secure-up
-Violation Mode             : Shutdown
-Aging Time                 : 0 mins
-Aging Type                 : Absolute
-SecureStatic Address Aging : Disabled
+...
 Maximum MAC Addresses      : 1
 Total MAC Addresses        : 1
-Configured MAC Addresses   : 0
-Sticky MAC Addresses       : 0
+...
 Last Source Address:Vlan   : aabb.cc00.0c00:10
 Security Violation Count   : 0
 ```
@@ -102,14 +94,10 @@ From `show running-config interface Gi1/0`, leaving out the header lines and `!`
 interface GigabitEthernet1/0
  description PHONE
  switchport trunk allowed vlan 10,20
- switchport trunk encapsulation dot1q
+...
  switchport trunk native vlan 10
- switchport mode trunk
+...
  switchport port-security
- negotiation auto
- spanning-tree portfast edge trunk
- spanning-tree bpduguard enable
-end
 ```
 
 - `Gi1/0` carries VLANs `10` (native) and `20`, and `Last Source Address:Vlan` shows `aabb.cc00.0c00:10` (VLAN `10`). Your MAC address may differ.
@@ -181,8 +169,7 @@ From `PHONE`:
 
 ```text
 PHONE#ping 10.130.20.1
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.130.20.1, timeout is 2 seconds:
+...
 .!!!!
 Success rate is 80 percent (4/5), round-trip min/avg/max = 13/19/25 ms
 ```
@@ -195,15 +182,10 @@ From `show port-security interface Gi1/0`:
 
 ```text
 Port Security              : Enabled
-Port Status                : Secure-up
-Violation Mode             : Shutdown
-Aging Time                 : 0 mins
-Aging Type                 : Absolute
-SecureStatic Address Aging : Disabled
+...
 Maximum MAC Addresses      : 3
 Total MAC Addresses        : 1
-Configured MAC Addresses   : 0
-Sticky MAC Addresses       : 0
+...
 Last Source Address:Vlan   : aabb.cc00.0c00:10
 Security Violation Count   : 0
 ```

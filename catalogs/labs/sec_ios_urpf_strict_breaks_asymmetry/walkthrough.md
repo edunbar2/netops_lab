@@ -15,9 +15,6 @@ ping -c 4 198.51.100.100
 (`ping` and `-c` are explained in “I can print, but no websites open”.)
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-
---- 198.51.100.100 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -74,8 +71,6 @@ Ethernet0/0 is up, line protocol is up
 ```text
   IP verify source reachable-via RX
    4 verification drops
-   0 suppressed verification drops
-   0 verification drop-rate
 ```
 
 From `show ip route 0.0.0.0`:
@@ -134,18 +129,10 @@ ping -c 4 198.51.100.100
 ### What you should see
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=62 time=14.408 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=12.857 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=11.746 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=12.065 ms
-
---- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 11.746/12.769/14.408 ms
 ```
 
-All four pings now get replies (`4 packets received, 0% packet loss`). Your round-trip times will differ.
+All four pings now get replies (`4 packets received, 0% packet loss`).
 
 ### Why this matters
 

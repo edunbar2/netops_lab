@@ -13,15 +13,7 @@ ping -c 4 10.20.20.101
 ### What you should see
 
 ```text
-PING 10.20.20.101 (10.20.20.101): 56 data bytes
-64 bytes from 10.20.20.101: seq=0 ttl=63 time=1.065 ms
-64 bytes from 10.20.20.101: seq=1 ttl=63 time=0.869 ms
-64 bytes from 10.20.20.101: seq=2 ttl=63 time=0.994 ms
-64 bytes from 10.20.20.101: seq=3 ttl=63 time=0.973 ms
-
---- 10.20.20.101 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 0.869/0.975/1.065 ms
 ```
 
 `USER_PC` reaches `10.20.20.101` with `0% packet loss`, proving the two segments are not separated.
@@ -141,9 +133,7 @@ Et0/0                  10.10.10.1      USERS                            up
 From `USER_PC` (this ping takes about 13 seconds to time out):
 
 ```text
-PING 10.20.20.101 (10.20.20.101): 56 data bytes
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 

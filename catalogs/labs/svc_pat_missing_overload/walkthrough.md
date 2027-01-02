@@ -21,23 +21,13 @@ ping -c 4 198.51.100.100
 From `INSIDE_PC`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=1.973 ms
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.110 ms
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.916 ms
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.951 ms
-
---- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.916/1.987/2.110 ms
 ```
 
 From `INSIDE_PC2` (this ping takes about 13 seconds to time out):
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -135,29 +125,14 @@ show running-config | include ip nat
 From `INSIDE_PC`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.137 ms
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.652 ms
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.959 ms
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.952 ms
-
---- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.652/1.925/2.137 ms
 ```
 
 From `INSIDE_PC2`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.006 ms
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.975 ms
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.069 ms
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.030 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.975/2.020/2.069 ms
 ```
 
 From `show ip nat translations` on `EDGE`:
@@ -171,14 +146,12 @@ icmp 203.0.113.9:1025     10.50.60.101:311      198.51.100.100:311    198.51.100
 From `show running-config | include ip nat` on `EDGE`:
 
 ```text
- ip nat outside
- ip nat inside
- ip nat inside
+...
 ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252
 ip nat inside source list 100 pool OFFICE overload
 ```
 
-Both `10.50.50.101` (`INSIDE_PC`) and `10.50.60.101` (`INSIDE_PC2`) appear behind `203.0.113.9` with different translated numbers (`1024` and `1025`; your numbers and times will differ). The rule now ends in `overload`.
+Both `10.50.50.101` (`INSIDE_PC`) and `10.50.60.101` (`INSIDE_PC2`) appear behind `203.0.113.9` with different translated numbers (`1024` and `1025`; your numbers will differ). The rule now ends in `overload`.
 
 ### Why this matters
 

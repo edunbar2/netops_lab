@@ -36,14 +36,7 @@ show track 10
 From USER_PC’s `ping`:
 
 ```text
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=32.043 ms
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=15.714 ms
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=392.036 ms
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=24.405 ms
-
---- 10.130.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 15.714/116.049/392.036 ms
 ```
 
 From DIST1:
@@ -148,12 +141,8 @@ Leaving out unused ports (`Et0/3` through `Se9/3`, which are all `admin down`):
 ```text
 Interface                      Status         Protocol Description
 Et0/0                          up             up       to DIST2
-Et0/1                          up             up       to ACCESS1 trunk
-Et0/1.10                       up             up       VLAN 10 gateway
-Et0/1.20                       up             up       VLAN 20 gateway
-Et0/1.99                       up             up       VLAN 99 gateway
+...
 Et0/2                          up             up       upstream/core
-Lo0                            up             up       DIST1 loopback
 ```
 
 - `Et0/0` is the link `to DIST2`, not the core.

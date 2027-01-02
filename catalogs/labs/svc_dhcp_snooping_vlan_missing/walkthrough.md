@@ -22,7 +22,7 @@ The key lines (leaving out the `L3 Interfaces`, `option 82`, `hwaddr`, and `giad
 
 ```text
 Switch DHCP snooping is enabled
-Switch DHCP gleaning is disabled
+...
 DHCP snooping is configured on following VLANs:
 20
 DHCP snooping is operational on following VLANs:
@@ -30,9 +30,8 @@ DHCP snooping is operational on following VLANs:
 Interface                  Trusted    Allow option    Rate limit (pps)
 -----------------------    -------    ------------    ----------------
 GigabitEthernet0/0         yes        yes             unlimited
-  Custom circuit-ids:
+...
 GigabitEthernet0/1         yes        yes             unlimited
-  Custom circuit-ids:
 ```
 
 DHCP snooping is enabled globally, and both uplinks (`GigabitEthernet0/0` and `GigabitEthernet0/1`) are trusted (`yes`). However, it is configured and operational only on VLAN `20`. VLAN `10` (the users’ VLAN) is missing.
@@ -111,7 +110,7 @@ The key lines (leaving out the `L3 Interfaces`, `option 82`, `hwaddr`, and `giad
 
 ```text
 Switch DHCP snooping is enabled
-Switch DHCP gleaning is disabled
+...
 DHCP snooping is configured on following VLANs:
 10,20
 DHCP snooping is operational on following VLANs:
@@ -119,9 +118,8 @@ DHCP snooping is operational on following VLANs:
 Interface                  Trusted    Allow option    Rate limit (pps)
 -----------------------    -------    ------------    ----------------
 GigabitEthernet0/0         yes        yes             unlimited
-  Custom circuit-ids:
+...
 GigabitEthernet0/1         yes        yes             unlimited
-  Custom circuit-ids:
 ```
 
 Both `configured on following VLANs` and `operational on following VLANs` now show `10,20`, and both uplinks remain trusted.

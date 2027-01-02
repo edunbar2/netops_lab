@@ -24,9 +24,6 @@ show ip route vrf SERVERS
 From `USER_PC` (this ping takes about 13 seconds to time out):
 
 ```text
-PING 10.30.30.101 (10.30.30.101): 56 data bytes
-
---- 10.30.30.101 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -45,13 +42,8 @@ From `show ip route vrf SERVERS` (leaving out the `Codes:` legend):
 
 ```text
 Routing Table: SERVERS
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
-C        10.20.20.0/24 is directly connected, Ethernet0/1
-L        10.20.20.1/32 is directly connected, Ethernet0/1
+...
 B        10.30.30.0/24 is directly connected, 00:01:22, Ethernet0/2
-L        10.30.30.1/32 is directly connected, Ethernet0/2
 ```
 
 `SERVERS` has a leaked BGP (`B`) route to `10.30.30.0/24`, while `USERS` has only its own connected network (`10.10.10.0/24`).
@@ -96,12 +88,7 @@ ip vrf USERS
  rd 65000:10
  route-target export 65000:10
  route-target import 65000:10
- ip vrf forwarding USERS
- ip vrf forwarding SERVERS
- ip vrf forwarding SHARED
 ```
-
-(The last three indented `ip vrf forwarding` lines come from the router’s interfaces—you can ignore them here.)
 
 - `SHARED` exports `65000:30` and already imports both `65000:10` (`USERS`) and `65000:20` (`SERVERS`).
 - `SERVERS` imports `65000:30`, so it learns `10.30.30.0/24`.
@@ -161,9 +148,7 @@ From `show ip route vrf USERS` (leaving out the `Codes:` legend):
 
 ```text
 Routing Table: USERS
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
+...
 C        10.10.10.0/24 is directly connected, Ethernet0/0
 L        10.10.10.1/32 is directly connected, Ethernet0/0
 B        10.30.30.0/24 is directly connected, 00:00:37, Ethernet0/2
@@ -183,18 +168,11 @@ ip vrf USERS
 From `USER_PC`:
 
 ```text
-PING 10.30.30.101 (10.30.30.101): 56 data bytes
-64 bytes from 10.30.30.101: seq=0 ttl=63 time=1.753 ms
-64 bytes from 10.30.30.101: seq=1 ttl=63 time=1.660 ms
-64 bytes from 10.30.30.101: seq=2 ttl=63 time=2.177 ms
-64 bytes from 10.30.30.101: seq=3 ttl=63 time=3.036 ms
-
---- 10.30.30.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.660/2.156/3.036 ms
 ```
 
-`USERS` now has the BGP (`B`) route to `10.30.30.0/24` via `Ethernet0/2` (and still no route to `10.20.20.0/24`), the config includes `route-target import 65000:30`, and `USER_PC` reaches `10.30.30.101` with `0% packet loss`. (The route age and ping times will differ.)
+`USERS` now has the BGP (`B`) route to `10.30.30.0/24` via `Ethernet0/2` (and still no route to `10.20.20.0/24`), the config includes `route-target import 65000:30`, and `USER_PC` reaches `10.30.30.101` with `0% packet loss`. (The route age will differ.)
 
 ### Why this matters
 

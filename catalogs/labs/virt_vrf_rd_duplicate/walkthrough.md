@@ -27,9 +27,6 @@ show ip vrf
 From `SERVER_PC`:
 
 ```text
-PING 10.30.30.101 (10.30.30.101): 56 data bytes
-
---- 10.30.30.101 ping statistics ---
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -68,14 +65,13 @@ ip vrf SERVERS
 ip vrf SHARED
  rd 65000:30
  route-target export 65000:30
- route-target import 65000:30
- route-target import 65000:10
+...
  route-target import 65000:20
 ip vrf USERS
  rd 65000:10
  route-target export 65000:10
  route-target import 65000:10
- route-target import 65000:30
+...
  ip vrf forwarding USERS
  ip vrf forwarding SERVERS
  ip vrf forwarding SHARED
@@ -159,37 +155,16 @@ ip vrf SERVERS
  route-target export 65000:20
  route-target import 65000:20
  route-target import 65000:30
-ip vrf SHARED
- rd 65000:30
- route-target export 65000:30
- route-target import 65000:30
- route-target import 65000:10
- route-target import 65000:20
-ip vrf USERS
- rd 65000:10
- route-target export 65000:10
- route-target import 65000:10
- route-target import 65000:30
- ip vrf forwarding USERS
- ip vrf forwarding SERVERS
- ip vrf forwarding SHARED
 ```
 
 From `SERVER_PC`:
 
 ```text
-PING 10.30.30.101 (10.30.30.101): 56 data bytes
-64 bytes from 10.30.30.101: seq=0 ttl=63 time=1.761 ms
-64 bytes from 10.30.30.101: seq=1 ttl=63 time=1.784 ms
-64 bytes from 10.30.30.101: seq=2 ttl=63 time=1.484 ms
-64 bytes from 10.30.30.101: seq=3 ttl=63 time=1.750 ms
-
---- 10.30.30.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.484/1.694/1.784 ms
 ```
 
-Every VRF now has a unique RD (`SERVERS` shows `65000:20`), and all four pings succeed (`0% packet loss`; reply times will vary).
+Every VRF now has a unique RD (`SERVERS` shows `65000:20`), and all four pings succeed (`0% packet loss`).
 
 ### Why this matters
 

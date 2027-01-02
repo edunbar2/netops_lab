@@ -15,18 +15,10 @@ ping -c 4 10.130.10.1
 (`ping` and `-c` are explained in “I can print, but no websites open”.)
 
 ```text
-PING 10.130.10.1 (10.130.10.1): 56 data bytes
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=13.323 ms
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=13.890 ms
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=28.266 ms
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=19.192 ms
-
---- 10.130.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 13.323/18.667/28.266 ms
 ```
 
-All four replies return with `0% packet loss`. Your round-trip times will differ.
+All four replies return with `0% packet loss`.
 
 ### Why this matters
 
@@ -57,11 +49,8 @@ From `show interfaces status`, keeping the connected ports:
 
 ```text
 Port      Name               Status       Vlan       Duplex  Speed Type 
-Gi0/0     trusted uplink to  connected    trunk      a-full   auto RJ45
-Gi0/1     trusted uplink to  connected    trunk      a-full   auto RJ45
+...
 Gi0/2     USER_PC            connected    10         a-full   auto RJ45
-Gi0/3     DHCP_SERVER        connected    99         a-full   auto RJ45
-Gi1/0     PHONE              connected    trunk      a-full   auto RJ45
 ```
 
 `USER_PC` is on `Gi0/2` in VLAN `10`.
@@ -82,13 +71,10 @@ From `show port-security interface Gi0/2`:
 Port Security              : Enabled
 Port Status                : Secure-up
 Violation Mode             : Shutdown
-Aging Time                 : 0 mins
-Aging Type                 : Absolute
-SecureStatic Address Aging : Disabled
+...
 Maximum MAC Addresses      : 2
 Total MAC Addresses        : 1
-Configured MAC Addresses   : 0
-Sticky MAC Addresses       : 0
+...
 Last Source Address:Vlan   : 0242.577b.4b00:10
 Security Violation Count   : 0
 ```
@@ -173,15 +159,8 @@ From `show port-security interface Gi0/2`:
 Port Security              : Enabled
 Port Status                : Secure-up
 Violation Mode             : Restrict
-Aging Time                 : 0 mins
-Aging Type                 : Absolute
-SecureStatic Address Aging : Disabled
+...
 Maximum MAC Addresses      : 2
-Total MAC Addresses        : 1
-Configured MAC Addresses   : 0
-Sticky MAC Addresses       : 0
-Last Source Address:Vlan   : 0242.577b.4b00:10
-Security Violation Count   : 0
 ```
 
 A `%SYS-5-CONFIG_I: Configured from console by console` line may appear right after; it only notes that the configuration changed.
@@ -202,15 +181,8 @@ Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
 From `USER_PC`:
 
 ```text
-PING 10.130.10.1 (10.130.10.1): 56 data bytes
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=98.544 ms
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=15.245 ms
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=21.015 ms
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=19.233 ms
-
---- 10.130.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 15.245/38.509/98.544 ms
 ```
 
 All four replies return with `0% packet loss`.

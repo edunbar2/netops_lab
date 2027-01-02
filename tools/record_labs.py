@@ -18,8 +18,9 @@ When `ssh -l <the lab's user> <address>` or `enable` asks for a password on a Ci
 After `reload`, the next lines answer its questions, such as `DEVICE> no` and then `DEVICE>`.
 
 Each recording is written to `recordings/<lab>.txt`, also while it is still going on. Three labs run side
-by side (`--at-once`), and each is removed, also when something goes wrong. Other commands, the learning
-site and runs on other computers can use the server at the same time.
+by side (`--at-once`), and each is removed, also when something goes wrong. `--start-gap` waits that many
+seconds between the starts of two labs' commands, so that they do not all start typing at the same moment.
+Other commands, the learning site and runs on other computers can use the server at the same time.
 
 Exit code: 0 if every command was recorded, 1 if some lab needs a look, 2 if the labs could not be recorded.
 """
@@ -451,6 +452,7 @@ def record_lab(
     items: List[Item],
     heading: List[str],
     devices_made: Callable[[], None],
+    wait_for_start: Optional[Callable[[], None]] = None,
 ) -> List[str]:
     """Build the lab in a new project with this name, record it and remove it. Return what needs a look."""
     args = build_generator_parser().parse_args(
@@ -474,6 +476,8 @@ def record_lab(
             recording.problem(f"Built with a problem: {problem}")
         print(f"\n===== {lab_id}: recording, after {options.settle} seconds to settle =====", flush=True)
         time.sleep(options.settle)
+        if wait_for_start is not None:
+            wait_for_start()
         session = LabSession(args, catalog, lab, built.nodes)
         seconds = 600 + sum(item.seconds if item.kind == "wait" else SECONDS_FOR_A_COMMAND for item in items)
         try:
@@ -504,6 +508,9 @@ class Recordings:
         self.stop = threading.Event()
         # Held while a lab's devices are made, so that this happens to one lab at a time.
         self.creating = threading.Lock()
+        # When the next lab's commands may start, and the lock that keeps the turns in order.
+        self.next_start = 0.0
+        self.starting = threading.Lock()
         self.names: List[str] = []
         self.running = 0
 
@@ -579,7 +586,14 @@ class Recordings:
             heading.append("Console text is as received, without terminal control codes. Lines in [ ] are notes.")
             try:
                 self.problems[lab_id] = record_lab(
-                    self.options, self.catalog, lab_id, name, self.commands[lab_id], heading, devices_made
+                    self.options,
+                    self.catalog,
+                    lab_id,
+                    name,
+                    self.commands[lab_id],
+                    heading,
+                    devices_made,
+                    self._wait_for_start,
                 )
             except Exception as exc:
                 if not self.stop.is_set():
@@ -589,6 +603,14 @@ class Recordings:
             if counted:
                 self.running -= 1
             devices_made()
+
+    def _wait_for_start(self) -> None:
+        """Wait for this lab's turn to start its commands, keeping --start-gap between the starts."""
+        with self.starting:
+            delay = self.next_start - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            self.next_start = time.monotonic() + self.options.start_gap
 
     def _wait_for_memory(self) -> None:
         """Wait for one of the other labs to be removed, if the server is too full for one more."""
@@ -636,6 +658,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="First remove projects of the same owner that no recording is using any more.",
     )
     parser.add_argument("--at-once", type=int, default=3, help="Labs to record side by side. Default: 3.")
+    parser.add_argument(
+        "--start-gap",
+        type=int,
+        default=0,
+        help="Seconds between the starts of two labs' commands. Default: 0.",
+    )
     parser.add_argument("--memory-limit", type=int, default=80, help="Don't start above this percentage. Default: 80.")
     return parser
 
@@ -647,6 +675,8 @@ def main(arguments: Optional[List[str]] = None) -> int:
         parser.error("--owner can only have letters, digits and hyphens.")
     if options.at_once < 1:
         parser.error("--at-once must be at least 1.")
+    if options.start_gap < 0:
+        parser.error("--start-gap cannot be negative.")
     signal.signal(signal.SIGTERM, try_labs.stop_gently)
     require_telnetlib3()
     catalog = load_catalog(None)

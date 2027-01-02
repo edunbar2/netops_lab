@@ -108,6 +108,22 @@ class RecordLabsTests(unittest.TestCase):
         # Each project's devices and links are made in one go.
         self.assertEqual(len([key for key, _ in itertools.groupby(made)]), len(labs), made)
 
+    def test_a_start_gap_keeps_the_starts_of_two_labs_commands_apart(self):
+        starts = []
+        original = record_labs.run_on_console
+
+        def stamp(*args, **kwargs):
+            starts.append(time.monotonic())
+            return original(*args, **kwargs)
+
+        labs = [LAB, "ccna_nf_interface_shutdown"]
+        with patch.object(record_labs, "run_on_console", stamp):
+            exit_code, left, _, recorded, printed = self.record(labs, ["--at-once", "2", "--start-gap", "2"])
+        self.assertIn(exit_code, (0, 1), printed)
+        self.assertEqual((left, recorded), ([], sorted(labs)), printed)
+        self.assertEqual(len(starts), 2, printed)
+        self.assertGreaterEqual(max(starts) - min(starts), 1.7, printed)
+
     def test_stopping_removes_every_lab(self):
         def interrupt(run, threads):
             while len(run.names) < 2:

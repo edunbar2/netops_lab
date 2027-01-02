@@ -28,8 +28,7 @@ From `show snmp community`:
 
 ```text
 Community name: LABRO
-Community Index: LABRO
-Community SecurityName: LABRO
+...
 storage-type: nonvolatile	 active	access-list: 70
 ```
 
@@ -53,14 +52,9 @@ ping -c 4 10.70.1.1
 
 ```text
 PING 10.70.1.1 (10.70.1.1): 56 data bytes
-64 bytes from 10.70.1.1: seq=0 ttl=255 time=2.766 ms
-64 bytes from 10.70.1.1: seq=1 ttl=255 time=2.726 ms
-64 bytes from 10.70.1.1: seq=2 ttl=255 time=2.964 ms
-64 bytes from 10.70.1.1: seq=3 ttl=255 time=2.771 ms
-
+...
 --- 10.70.1.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.726/2.806/2.964 ms
 ```
 
 All four pings succeed, confirming basic routing works.
@@ -83,11 +77,8 @@ ip addr show eth0
 
 ```text
 3346: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
-    link/ether 02:42:66:df:70:00 brd ff:ff:ff:ff:ff:ff
+...
     inet 10.70.100.50/24 scope global eth0
-       valid_lft forever preferred_lft forever
-    inet6 fe80::42:66ff:fedf:7000/64 scope link 
-       valid_lft forever preferred_lft forever
 ```
 
 `COLLECTOR` sits in `10.70.100.0/24` (`10.70.100.50/24`), not `10.70.200.0/24`.

@@ -56,15 +56,12 @@ From `show nat`:
 Auto NAT Policies (Section 2)
 1 (dmz) to (outside) source static DMZ_WEB 203.0.113.100 
     translate_hits = 0, untranslate_hits = 5
-2 (inside) to (outside) source dynamic INSIDE_NET interface 
-    translate_hits = 0, untranslate_hits = 0
 ```
 
 From `show running-config object`:
 
 ```text
-object network INSIDE_NET
- subnet 10.80.0.0 255.255.0.0
+...
 object network DMZ_WEB
  host 10.80.30.200
 ```
@@ -72,8 +69,7 @@ object network DMZ_WEB
 From `show access-list`:
 
 ```text
-access-list cached ACL log flows: total 0, denied 0 (deny-flow-max 4096)
-            alert-interval 300
+...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
 access-list OUTSIDE_IN line 1 extended permit tcp any4 host 10.80.30.100 eq https (hitcnt=0) 0x301713f3 
 access-list OUTSIDE_IN line 2 extended permit icmp any4 any4 (hitcnt=5) 0xc475488f 
@@ -82,41 +78,19 @@ access-list OUTSIDE_IN line 2 extended permit icmp any4 any4 (hitcnt=5) 0xc47548
 From `packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443`:
 
 ```text
-Phase: 1
-Type: ACCESS-LIST
-Subtype: 
-Result: ALLOW
-Config:
-Implicit Rule
-Additional Information:
-MAC Access list
-
+...
 Phase: 2
 Type: UN-NAT
-Subtype: static
-Result: ALLOW
-Config:
-object network DMZ_WEB
- nat (dmz,outside) static 203.0.113.100
-Additional Information:
-NAT divert to egress interface dmz
+...
 Untranslate 203.0.113.100/443 to 10.80.30.200/443
-
+...
 Phase: 3
 Type: ACCESS-LIST
-Subtype: 
+...
 Result: DROP
 Config:
 Implicit Rule
-Additional Information:
-
-Result:
-input-interface: outside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: drop
 Drop-reason: (acl-drop) Flow is denied by configured rule
 ```
@@ -177,8 +151,7 @@ ping -c 4 203.0.113.100
 From `show running-config object`:
 
 ```text
-object network INSIDE_NET
- subnet 10.80.0.0 255.255.0.0
+...
 object network DMZ_WEB
  host 10.80.30.100
 ```
@@ -188,110 +161,30 @@ From `packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443`:
 ```text
 Phase: 1
 Type: UN-NAT
-Subtype: static
-Result: ALLOW
-Config:
-object network DMZ_WEB
- nat (dmz,outside) static 203.0.113.100
-Additional Information:
-NAT divert to egress interface dmz
+...
 Untranslate 203.0.113.100/443 to 10.80.30.100/443
-
+...
 Phase: 2
 Type: ACCESS-LIST
-Subtype: log
+...
 Result: ALLOW
 Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended permit tcp any4 host 10.80.30.100 eq https 
-Additional Information:
-
-Phase: 3
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 4
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 5
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 6
-Type: NAT
-Subtype: rpf-check
-Result: ALLOW
-Config:
-object network DMZ_WEB
- nat (dmz,outside) static 203.0.113.100
-Additional Information:
-
-Phase: 7
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 8
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 9
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 10
-Type: FLOW-CREATION
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-New flow created with id 5, packet dispatched to next module
-
-Result:
-input-interface: outside
-input-status: up
-input-line-status: up
-output-interface: dmz
-output-status: up
-output-line-status: up
+...
 Action: allow
 ```
 
 From `ping -c 4 203.0.113.100` on `OUTSIDE_CLIENT`:
 
 ```text
-PING 203.0.113.100 (203.0.113.100): 56 data bytes
-64 bytes from 203.0.113.100: seq=0 ttl=63 time=13.008 ms
-64 bytes from 203.0.113.100: seq=1 ttl=63 time=7.964 ms
-64 bytes from 203.0.113.100: seq=2 ttl=63 time=7.806 ms
-64 bytes from 203.0.113.100: seq=3 ttl=63 time=17.020 ms
-
---- 203.0.113.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 7.806/11.449/17.020 ms
 ```
 
 - `DMZ_WEB` now reads `host 10.80.30.100`.
-- `packet-tracer` untranslates `203.0.113.100/443` to `10.80.30.100/443`, matches `access-list OUTSIDE_IN extended permit tcp any4 host 10.80.30.100 eq https`, and finishes with `Action: allow` (your flow `id` will differ).
-- All four pings from `OUTSIDE_CLIENT` succeed (`0% packet loss`; your round-trip times will differ).
+- `packet-tracer` untranslates `203.0.113.100/443` to `10.80.30.100/443`, matches `access-list OUTSIDE_IN extended permit tcp any4 host 10.80.30.100 eq https`, and finishes with `Action: allow`.
+- All four pings from `OUTSIDE_CLIENT` succeed (`0% packet loss`).
 
 ### Why this matters
 

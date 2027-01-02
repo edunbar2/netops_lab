@@ -18,9 +18,9 @@ ssh -l admin 10.80.99.1
 From `ping 10.80.254.2`:
 
 ```text
-Type escape sequence to abort.
+...
 Sending 5, 100-byte ICMP Echos to 10.80.254.2, timeout is 2 seconds:
-!!!!!
+...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/5 ms
 ```
 
@@ -28,11 +28,10 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/5 ms
 
 All five replies arrive, so `EDGE1` has basic link reachability to `ASAV1`.
 
-From `ssh -l admin 10.80.99.1` (timestamps will differ):
+From `ssh -l admin 10.80.99.1`:
 
 ```text
-EDGE1#ssh -l admin 10.80.99.1
-*Jan  1 17:03:49.293: %SSH-5-SSH2_SESSION: SSH2 Session request from 10.80.99.1 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
+...
 Password:
 [Connection to 10.80.99.1 closed by foreign host]
 ```
@@ -63,11 +62,9 @@ show running-config | include aaa
 ### What you should see
 
 ```text
-aaa new-model
-aaa group server tacacs+ TACACS-SERVERS
+...
 aaa authentication login VTY_AUTH group TACACS-SERVERS
 aaa authorization exec VTY_AUTH group TACACS-SERVERS 
-aaa session-id common
 ```
 
 Neither `VTY_AUTH` line includes `local` after `group TACACS-SERVERS`.
@@ -100,16 +97,13 @@ end
 ### What you should see
 
 ```text
-EDGE1#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-EDGE1(config)#no aaa authentication login VTY_AUTH
+...
 EDGE1(config)#aaa authentication login VTY_AUTH group TACACS-SERVERS local
 EDGE1(config)#no aaa authorization exec VTY_AUTH
 *Jan  1 04:18:18.497: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
-*Jan  1 04:18:19.419: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+...
 EDGE1(config)#aaa authorization exec VTY_AUTH group TACACS-SERVERS local
-*Jan  1 04:18:20.345: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
-*Jan  1 04:18:21.265: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+...
 EDGE1(config)#end
 ```
 
@@ -139,15 +133,12 @@ Before `ping`, `%SYS-5-CONFIG_I` may appear by itself (timestamp will differ):
 
 ```text
 *Jan  1 04:18:22.182: %SYS-5-CONFIG_I: Configured from console by console
-EDGE1#
 ```
 
 From `ping 10.80.254.2` (times will differ):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.80.254.2, timeout is 2 seconds:
-!!!!!
+...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/5 ms
 ```
 
@@ -164,15 +155,14 @@ aaa session-id common
 From `ssh -l admin 10.80.99.1`, `show users`, and `exit` (local user, TACACS+ still unreachable; timestamps will differ):
 
 ```text
-ssh -l admin 10.80.99.1
+...
 *Jan  1 17:05:33.560: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.80.99.1] [localport: 22] at 17:05:33 UTC Fri Jan 1 2027
-*Jan  1 17:05:33.560: %SSH-5-SSH2_USERAUTH: User 'admin' authentication for SSH2 Session from 10.80.99.1 (tty = 0) using crypto cipher 'chacha20-poly1305@openssh.com', hmac 'hmac-sha2-256-etm@openssh.com' Succeeded
+...
 show users
     Line       User       Host(s)              Idle       Location
-   0 con 0                10.80.99.1           00:00:00
+...
 *  2 vty 0     admin      idle                 00:00:00 10.80.99.1
-
-  Interface    User               Mode         Idle     Peer Address
+...
 exit
 [Connection to 10.80.99.1 closed by foreign host]
 ```

@@ -52,38 +52,20 @@ packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101
 From `show route`:
 
 ```text
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
-       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
-       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN
-       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
-       ia - IS-IS inter area, * - candidate default, U - per-user static route
-       o - ODR, P - periodic downloaded static route, + - replicated route
+...
 Gateway of last resort is 203.0.113.254 to network 0.0.0.0
 
 S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.254, outside
-C        10.10.10.0 255.255.255.0 is directly connected, inside
-L        10.10.10.1 255.255.255.255 is directly connected, inside
-S        10.10.11.0 255.255.255.0 [1/0] via 10.10.10.254, inside
-C        10.10.20.0 255.255.255.0 is directly connected, dmz
-L        10.10.20.1 255.255.255.255 is directly connected, dmz
-S        10.10.21.0 255.255.255.0 [1/0] via 10.10.20.254, dmz
+...
 C        203.0.113.0 255.255.255.252 is directly connected, outside
-L        203.0.113.2 255.255.255.255 is directly connected, outside
 ```
 
 From `show interface ip brief`:
 
 ```text
 Interface                  IP-Address      OK? Method Status                Protocol
-GigabitEthernet0/0         unassigned      YES unset  administratively down down
+...
 GigabitEthernet0/1         203.0.113.2     YES CONFIG up                    up  
-GigabitEthernet0/2         10.10.10.1      YES CONFIG up                    up  
-GigabitEthernet0/3         10.10.20.1      YES CONFIG up                    up  
-GigabitEthernet0/4         unassigned      YES unset  administratively down down
-GigabitEthernet0/5         unassigned      YES unset  administratively down down
-GigabitEthernet0/6         unassigned      YES unset  administratively down down
-Management0/0              unassigned      YES unset  administratively down down
 ```
 
 From `packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101`:
@@ -218,24 +200,10 @@ ping -c 4 198.51.100.101
 From `show route`:
 
 ```text
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
-       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
-       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN
-       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
-       ia - IS-IS inter area, * - candidate default, U - per-user static route
-       o - ODR, P - periodic downloaded static route, + - replicated route
+...
 Gateway of last resort is 203.0.113.1 to network 0.0.0.0
 
 S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.1, outside
-C        10.10.10.0 255.255.255.0 is directly connected, inside
-L        10.10.10.1 255.255.255.255 is directly connected, inside
-S        10.10.11.0 255.255.255.0 [1/0] via 10.10.10.254, inside
-C        10.10.20.0 255.255.255.0 is directly connected, dmz
-L        10.10.20.1 255.255.255.255 is directly connected, dmz
-S        10.10.21.0 255.255.255.0 [1/0] via 10.10.20.254, dmz
-C        203.0.113.0 255.255.255.252 is directly connected, outside
-L        203.0.113.2 255.255.255.255 is directly connected, outside
 ```
 
 From `packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101`:
@@ -243,85 +211,22 @@ From `packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101`:
 ```text
 Phase: 1
 Type: ROUTE-LOOKUP
-Subtype: Resolve Egress Interface
-Result: ALLOW
-Config:
-Additional Information:
+...
 found next-hop 203.0.113.1 using egress ifc  outside
-
-Phase: 2
-Type: NAT
-Subtype: 
-Result: ALLOW
-Config:
-object network INSIDE_NET
- nat (inside,outside) dynamic interface
-Additional Information:
-Dynamic translate 10.10.10.10/0 to 203.0.113.2/54036
-
-Phase: 3
-Type: NAT
-Subtype: per-session
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 4
-Type: IP-OPTIONS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 5
-Type: QOS
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 6
-Type: INSPECT
-Subtype: np-inspect
-Result: ALLOW
-Config:
-Additional Information:
-
-Phase: 7
-Type: FLOW-CREATION
-Subtype: 
-Result: ALLOW
-Config:
-Additional Information:
-New flow created with id 6, packet dispatched to next module
-
-Result:
-input-interface: inside
-input-status: up
-input-line-status: up
-output-interface: outside
-output-status: up
-output-line-status: up
+...
 Action: allow
 ```
 
 From `ping -c 4 198.51.100.101` on `INSIDE_PC`:
 
 ```text
-PING 198.51.100.101 (198.51.100.101): 56 data bytes
-64 bytes from 198.51.100.101: seq=0 ttl=62 time=12.774 ms
-64 bytes from 198.51.100.101: seq=1 ttl=62 time=12.181 ms
-64 bytes from 198.51.100.101: seq=2 ttl=62 time=10.354 ms
-64 bytes from 198.51.100.101: seq=3 ttl=62 time=12.146 ms
-
---- 198.51.100.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 10.354/11.863/12.774 ms
 ```
 
 - `show route` now shows `Gateway of last resort is 203.0.113.1 to network 0.0.0.0` and `S* 0.0.0.0 0.0.0.0 [1/0] via 203.0.113.1, outside`.
-- `packet-tracer` says `Action: allow` just like before, so look at `Phase: 1`: the next hop is now `203.0.113.1` (your translated port and flow `id` will differ).
-- All four pings from `INSIDE_PC` get replies (`0% packet loss`; your round-trip times will differ).
+- `packet-tracer` says `Action: allow` just like before, so look at `Phase: 1`: the next hop is now `203.0.113.1`.
+- All four pings from `INSIDE_PC` get replies (`0% packet loss`).
 
 ### Why this matters
 

@@ -43,10 +43,6 @@ class-map match-any VIDEO
  match dscp af41 
 class-map match-any VOICE
  match dscp ef 
-class-map match-any MARKED-VIDEO
- match dscp af41 
-class-map match-any MARKED-VOICE
- match dscp ef 
 ```
 
 `VOICE` correctly matches `dscp ef`, yet inside `WAN-EDGE-OUT` it only gets `bandwidth 20 (%)`—the same kind of share given to `VIDEO` and `CRITICAL-DATA`.

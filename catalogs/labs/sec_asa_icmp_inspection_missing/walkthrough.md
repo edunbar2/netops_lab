@@ -80,12 +80,7 @@ Global policy:
 From `show running-config policy-map`:
 
 ```text
-!
-policy-map type inspect dns preset_dns_map
- parameters
-  message-length maximum client auto
-  message-length maximum 512
-  no tcp-inspection
+...
 policy-map global_policy
  class inspection_default
   inspect ip-options 
@@ -103,24 +98,12 @@ policy-map global_policy
   inspect sqlnet 
   inspect sip  
   inspect skinny  
-policy-map type inspect dns migrated_dns_map_2
- parameters
-  message-length maximum client auto
-  message-length maximum 512
-  no tcp-inspection
-policy-map type inspect dns migrated_dns_map_1
- parameters
-  message-length maximum client auto
-  message-length maximum 512
-  no tcp-inspection
-!
 ```
 
 From `show access-list`:
 
 ```text
-access-list cached ACL log flows: total 0, denied 0 (deny-flow-max 4096)
-            alert-interval 300
+...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
 access-list OUTSIDE_IN line 1 extended permit tcp any4 host 10.150.30.100 eq https (hitcnt=0) 0x635f11fa 
 access-list OUTSIDE_IN line 2 extended permit tcp any4 host 10.150.40.100 eq 8443 (hitcnt=0) 0xccf75493 
@@ -187,45 +170,19 @@ From `show service-policy`:
 Global policy: 
   Service-policy: global_policy
     Class-map: inspection_default
-      Inspect: ip-options _default_ip_options_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: netbios, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: rtsp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-               tcp-proxy: bytes in buffer 0, bytes dropped 0
-      Inspect: sunrpc, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-               tcp-proxy: bytes in buffer 0, bytes dropped 0
-      Inspect: tftp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: xdmcp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: dns preset_dns_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: ftp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: h323 h225 _default_h323_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-               tcp-proxy: bytes in buffer 0, bytes dropped 0
-      Inspect: h323 ras _default_h323_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: rsh, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: esmtp _default_esmtp_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: sqlnet, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-      Inspect: sip , packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-               tcp-proxy: bytes in buffer 0, bytes dropped 0
-      Inspect: skinny , packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
-               tcp-proxy: bytes in buffer 0, bytes dropped 0
+...
       Inspect: icmp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0
 ```
 
 From `ping -c 4 198.51.100.100` on `USER_PC`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=62 time=14.549 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=9.547 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=12.760 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=11.367 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 9.547/12.055/14.549 ms
 ```
 
 - `show service-policy` now ends with `Inspect: icmp, packet 0, ...` (its counter is still `0` because the ping has not run yet).
-- All four pings from `USER_PC` receive replies (`0% packet loss`; your round-trip times will differ).
+- All four pings from `USER_PC` receive replies (`0% packet loss`).
 
 ### Why this matters
 

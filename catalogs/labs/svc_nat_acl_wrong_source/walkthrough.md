@@ -38,7 +38,7 @@ Outside interfaces:
 Inside interfaces: 
   Ethernet0/1
 Hits: 0  Misses: 0
-CEF Translated packets: 0, CEF Punted packets: <n>
+CEF Translated packets: 0, CEF Punted packets: 0
  Reserved port setting disabled provisioned no
  Dynamic overload mapping configured: 1
 Expired translations: 0
@@ -128,14 +128,14 @@ From `INSIDE_PC`:
 
 ```text
 PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=<ms>
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=<ms>
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=<ms>
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=<ms>
+64 bytes from 198.51.100.100: seq=0 ttl=254 time=1.382 ms
+64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.551 ms
+64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.470 ms
+64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.250 ms
 
 --- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = <ms>
+round-trip min/avg/max = 1.250/1.413/1.551 ms
 ```
 
 On `EDGE`, a `%SYS-5-CONFIG_I: Configured from console by console` message may appear first; it only notes that the configuration changed. Then `show ip nat translations` shows:

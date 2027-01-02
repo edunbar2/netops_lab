@@ -94,7 +94,7 @@ end
 
 ### What you should see
 
-Entering `vpc domain 10` takes about 9 seconds. Two informational STP warnings appear—one noting that `vPC peer-switch configuration is disabled` (`%STP-2-VPC_PEERSWITCH_CONFIG_DISABLED`), and another when you enter `vpc peer-link` noting that Bridge Assurance must be enabled at the remote end and that the port type changed to `network` (`%STP-2-BRIDGE_ASSURANCE_WARNING`). Both are normal here. Wait about 60 seconds after `end` before verifying.
+Entering `vpc domain 10` takes about 9 seconds. Two STP warnings (`%STP-2`) appear—one noting that `vPC peer-switch configuration is disabled` (`%STP-2-VPC_PEERSWITCH_CONFIG_DISABLED`), and another when you enter `vpc peer-link` noting that Bridge Assurance must be enabled at the remote end and that the port type changed to `network` (`%STP-2-BRIDGE_ASSURANCE_WARNING`). Both are normal here. Wait about 60 seconds after `end` before verifying.
 
 ### Why this matters
 
@@ -161,7 +161,7 @@ id    Port   Status Active vlans
 1     Po10   up     10,20
 ```
 
-Both switches show `peer adjacency formed ok`, `peer is alive`, and `success` on all three consistency checks. `NX2` holds the `primary` role and `NX1` is `secondary`, and `Po10` is `up` carrying VLANs `10,20`.
+Both switches show `peer adjacency formed ok`, `peer is alive`, and `success` on all three consistency checks. One switch holds the `primary` role and the other is `secondary` (which is which can differ from run to run), and `Po10` is `up` carrying VLANs `10,20`.
 
 ### Why this matters
 

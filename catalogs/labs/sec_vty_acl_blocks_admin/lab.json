@@ -93,5 +93,9 @@
   ],
   "learner": {
     "title": "“I can reach CORE1, but it won’t let me log in”"
+  },
+  "reviews": {
+    "writing": "Haiku, 2027-01-01",
+    "hands_on": "Haiku, https://github.com/edunbar2/netops_lab/pull/433"
   }
 }

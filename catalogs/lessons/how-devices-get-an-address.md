@@ -21,9 +21,9 @@ Along with the address, the server hands out three key settings: the **subnet ma
 
 ```networks
 title: One DHCP server serving two separate networks
-Office LAN | 192.168.10.0/24 | Gateway .1 (excluded) | DHCP_SRV .5 (excluded) | Pool .10 to .250
+Office LAN | 192.168.10.0/24 | Gateway .1 (excluded) | DHCP server .5 (excluded) | Pool .10 to .250
 Branch LAN | 192.168.20.0/24 | Gateway .1 (relay) | PC1 (no address yet) | Pool .10 to .250
-caption: The branch router relays local broadcasts to DHCP_SRV so Branch LAN gets addresses from its own pool.
+caption: The branch router relays local broadcasts to the DHCP server so Branch LAN gets addresses from its own pool.
 ```
 
 Because broadcasts stay on their local subnet, routers do not forward them. When the server sits elsewhere, the local router acts as a **DHCP relay**, like a branch-lobby concierge calling the main desk. It forwards the request directly (**unicast**) to the server and stamps its receiving interface address (`giaddr`) so the server picks the right pool.

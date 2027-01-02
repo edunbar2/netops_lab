@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Typing commands into one switch works fine. Across fifty branches, it is slow and error-prone. A script can try typing into the command line too, but that output is meant for human eyes. One extra space or a new message after an update can break it.
+Typing commands into one switch works fine. Across fifty branches, it is slow and error-prone. A script can try typing into the command line (CLI) too, but that output is meant for human eyes. One extra space or a new message after an update can break it.
 
 An **API** (application programming interface) fixes this. Think of a restaurant order counter. You do not walk into the kitchen and edit the whiteboard yourself. You use a fixed menu and hand in a neat order slip. With a web API, a program sends a structured **request** over **HTTP** (the protocol web browsers use) and gets back a structured **response**.
 
@@ -33,7 +33,7 @@ Before accepting an order, the counter checks who is asking (**authentication**)
 
 Always use **HTTPS**, which wraps HTTP in **TLS** (Transport Layer Security) encryption. Base64 only reformats text; anyone watching the wire can decode it. HTTPS hides traffic in transit and checks the server’s identity. It does not replace permissions or stop misuse of a stolen secret.
 
-Instead of calling every box, teams often talk to a **controller**, like a chain’s head office. It is central software managing many switches and routers at once. Your script calls the controller’s API, and the controller updates the devices underneath while they keep forwarding packets.
+Instead of calling every device, teams often talk to a **controller**, like a chain’s head office. It is central software managing many switches and routers at once. Your script calls the controller’s API, and the controller updates the devices underneath while they keep forwarding packets.
 
 ```networks
 title: One API call across a managed network

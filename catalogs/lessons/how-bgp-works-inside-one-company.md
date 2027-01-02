@@ -4,9 +4,9 @@ Reading time: 3 minutes
 
 Earlier, we saw how autonomous systems exchange routes over eBGP at the network edge. Once an edge router learns external prefixes from a provider, internal routers need those routes too. That internal exchange is **iBGP (Internal BGP)**, and it follows three rules that often catch OSPF engineers off guard.
 
-Think of iBGP peers as branch managers inside one courier company sharing outside schedules over an internal phone directory. Instead of calling a single desk line that dies if one cable snaps, managers dial a stable office extension. In iBGP, that extension is a **loopback interface**. An IGP like OSPF keeps every loopback reachable across redundant links, and `update-source` ties the session to the loopback so peering survives single link failures.
+Think of iBGP peers as branch managers inside one courier company sharing outside schedules over an internal phone directory. Instead of calling a single desk line that dies if one cable snaps, managers dial a stable office extension. In iBGP, that extension is a **loopback interface**. An IGP like OSPF keeps every loopback reachable across redundant links, and `update-source` (which tells BGP which interface address to use as its source) ties the session to the loopback so peering survives single link failures.
 
-The first rule governs how routes enter BGP. Unlike OSPF’s `network` command (which enables OSPF on matching interfaces), BGP’s **`network` command** checks the local **routing table (RIB)** and advertises a prefix **only** if an **exact prefix and mask match** exists there. If the RIB holds `198.51.100.0/24` and BGP lists `198.51.100.0/25`, nothing is advertised. Routers can also inject internal prefixes with `redistribute` (such as redistributing OSPF into BGP), though explicit `network` statements keep tighter control over what leaves the company.
+The first rule governs how routes enter BGP. Unlike OSPF’s `network` command (which enables OSPF on matching interfaces), BGP’s **`network` command** checks the local **routing table (RIB)** and advertises a prefix **only** if an **exact prefix and mask match** exists there. If the RIB holds `198.51.100.0/24` and BGP lists `198.51.100.0/25`, nothing is advertised. Routers can also inject internal prefixes with `redistribute` (copying routes from another protocol, such as OSPF, into BGP), though explicit `network` statements keep tighter control over what leaves the company.
 
 ```networks
 title: iBGP next-hop behavior inside AS 64496
@@ -16,7 +16,7 @@ Company Core (AS 64496) | R2 loopback 10.0.0.2 | Installs 192.0.2.0/24 via 10.0.
 caption: Without next-hop-self or an IGP route to 203.0.113.2, R2 marks the route inaccessible.
 ```
 
-The second rule is **iBGP split horizon**. Because `AS_PATH` never changes inside one AS, BGP prevents internal loops by forbidding a router from re-advertising routes learned from one iBGP peer to another iBGP peer, like managers refusing to play telephone with colleague memos. Networks solve this with a **full iBGP mesh** or **Route Reflectors**, which safely relay routes to clients.
+The second rule is **iBGP split horizon**. Because `AS_PATH` stays the same inside one company (AS), BGP prevents internal loops by forbidding a router from re-advertising routes learned from one iBGP peer to another iBGP peer, like managers refusing to play telephone with colleague memos. Networks solve this with a **full iBGP mesh** or **Route Reflectors**, which safely relay routes to clients.
 
 The third rule is **next-hop preservation**. When an edge router forwards an eBGP route over iBGP, it leaves the external peer’s IP (`203.0.113.2`) as **NEXT_HOP** by default. If internal routers lack an IGP route to that border link, BGP marks the route **inaccessible** and skips RIB installation. Fix this by advertising the border link into the IGP or configuring **`next-hop-self`** on the edge router so internal peers route to its loopback instead.
 

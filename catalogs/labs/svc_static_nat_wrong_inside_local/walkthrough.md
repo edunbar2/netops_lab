@@ -141,7 +141,7 @@ show running-config | include ip nat inside source static
 ```text
 Sending 5, 100-byte ICMP Echos to 203.0.113.50, timeout is 2 seconds:
 !!!!!
-Success rate is 100 percent (5/5), round-trip min/avg/max = <ms>
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/2 ms
 ```
 
 This message appeared by itself on `EDGE`:

@@ -9,19 +9,19 @@ Inside one physical server, a **hypervisor** acts as the building superintendent
 - **Type 1 (bare-metal):** installs directly on physical server hardware with no host operating system underneath. Data centers use Type 1 for high performance and efficiency.
 - **Type 2 (hosted):** runs as an application on top of a regular operating system like Windows, macOS, or Linux. Engineers use Type 2 on laptops for testing and labs.
 
-Each VM gets one or more **virtual NICs (vNICs)**, like each suite’s front door. Inside the hypervisor, a **virtual switch (vSwitch)** acts as the hallway switchboard: it connects VM vNICs to each other on the same server and bridges them out through the server’s **physical NICs (uplinks)** to the physical network switch.
+Each VM gets one or more **virtual NICs (vNICs)**, like each suite’s front door. Inside the hypervisor, a **virtual switch (vSwitch)** acts as the hallway switchboard: it connects VM vNICs to each other on the same server and bridges them out through the server’s **physical network interface cards (NICs)** to the physical network switch.
 
 ```networks
 title: Virtualized hosts connected by LISP or VXLAN overlays
 Server 1 (Type 1 Hypervisor) | VM-A & VM-B vNICs | vSwitch -> Physical Uplink
-Layer 3 Underlay | Routes outer IP packets between hosts | 198.51.100.1 to 198.51.100.2
-Overlay Fabric | VXLAN VTEP (UDP 4789, 24-bit VNI) | LISP (EID mapped to RLOC)
+Layer 3 Underlay (ordinary routed network) | Routes outer IP packets between hosts | 198.51.100.1 to 198.51.100.2
+Overlay Fabric | VXLAN tunnel endpoint (VTEP, UDP 4789, 24-bit VNI) | LISP (EID mapped to RLOC)
 caption: Virtual switches link VMs to physical uplinks while overlays decouple workloads from physical location.
 ```
 
-Once thousands of VMs start moving between racks and buildings, traditional networks hit two limits: IP addresses normally tie a host to one subnet, and standard 12-bit VLAN tags allow only 4,094 isolated segments. Two overlay technologies solve those limits across a Layer 3 underlay:
+Once thousands of VMs start moving between racks and buildings, traditional networks hit two limits: IP addresses normally tie a host to one subnet, and standard 12-bit VLAN tags allow only 4,094 isolated segments. Two overlay technologies (virtual networks built on top) solve those limits across a Layer 3 underlay (the ordinary routed network carrying outer packets):
 
-- **LISP (Locator/ID Separation Protocol):** separates *who* a device is from *where* it currently sits, like a campus directory that maps a permanent resident name to their current building. A host’s **Endpoint Identifier (EID)** stays the same even if the VM moves, while the **Routing Locator (RLOC)** names the edge router currently hosting it. Edge routers register mappings with a **Map-Server** and look them up through a **Map-Resolver** (control messages on UDP 4342), then encapsulate packets from RLOC to RLOC (data on UDP 4341).
+- **LISP (Locator/ID Separation Protocol):** separates *who* a device is from *where* it sits, like a campus directory matching a permanent name to a current building. A host’s **Endpoint Identifier (EID)** stays the same if the VM moves, while its **Routing Locator (RLOC)** names the edge router currently hosting it. Edge routers register mappings with a **Map-Server**, look them up via a **Map-Resolver** (UDP 4342), and wrap packets from RLOC to RLOC (UDP 4341).
 - **VXLAN (Virtual eXtensible LAN):** extends Layer 2 Ethernet across a Layer 3 network by wrapping each Ethernet frame inside a **UDP packet on port 4789**. **VXLAN Tunnel Endpoints (VTEPs)** perform the wrapping and unwrapping, stamping every frame with a **24-bit VNI (VXLAN Network Identifier)** that supports over 16 million isolated virtual networks.
 
 ## Words to know

@@ -4,11 +4,11 @@ Reading time: 3 minutes
 
 Locked doors protect a server room, yet access ports sit out at desks and hallways where anyone can plug in. Treat each access port like a reception desk at an office: visitors walk right up, so the switch needs clear rules for who may pass and what happens when someone brings the wrong gear.
 
-Normally, when a device plugs in, spanning tree checks the port through its **listening** and **learning** states to prevent loops. That wait can slow down a PC joining the network. **PortFast** waves an expected visitor straight through, moving the port straight to **forwarding**. It still listens for switch messages, though. If another switch plugs into a PortFast port without a guard, the port falls back to normal spanning tree, and a brief loop can form before the switch reacts. So PortFast belongs only on ports facing end devices like PCs and printers.
+Normally, when a device plugs in, spanning tree (a switch protocol that blocks loops) checks the port through its **listening** and **learning** states to prevent loops. That wait can slow down a PC joining the network. **PortFast** waves an expected visitor straight through, moving the port straight to **forwarding**. It still listens for switch messages, though. If another switch plugs into a PortFast port without a guard, the port falls back to normal spanning tree, and a brief loop can form before the switch reacts. So PortFast belongs only on ports facing end devices like PCs and printers.
 
 To stop an unexpected switch at that desk, add **BPDU Guard**. Switches send **BPDUs** (Bridge Protocol Data Units), short control messages used to keep spanning tree loop-free. End devices don’t send BPDUs. If a BPDU arrives on a PortFast port with BPDU Guard enabled, the switch shuts that port down right away into the **err-disabled** state. Err-disabled is a software shutoff on that one port: traffic stops until you remove the stray switch and turn the port off and back on manually. If automatic recovery is configured, the switch can also retry after a timer.
 
-Next, **port security** caps the guest list by limiting how many **MAC addresses** (the hardware address on each network card) a port will accept, often just one, or a few where a desk phone has a PC plugged into it. When an extra or unknown device sends frames, one of three **violation modes** applies:
+Next, **port security** caps the guest list by limiting how many **MAC addresses** (the hardware address on each network card) a port will accept, often just one, or a few where a desk phone has a PC plugged into it. When an extra or unknown device sends frames (Ethernet packets), one of three **violation modes** applies:
 
 - **protect:** drops frames from the extra device while approved devices keep working. No counter rises and no alert is sent.
 - **restrict:** drops frames from the extra device, keeps approved devices working, raises the violation counter, and sends a log message (syslog) and monitoring alert (SNMP trap).
@@ -49,7 +49,7 @@ PortFast moves a port straight to forwarding. It still listens for BPDUs, yet pl
 - [ ] The port turns into a trunk link automatically
 - [x] The switch places the port into the err-disabled state
 
-BPDU Guard treats any incoming BPDU on that edge port as an unexpected switch and shuts the port down logically in the err-disabled state.
+BPDU Guard treats any incoming BPDU on that edge port as an unexpected switch and puts the port into the err-disabled state.
 
 ### How does restrict mode differ from protect mode when an unauthorized MAC address sends frames?
 

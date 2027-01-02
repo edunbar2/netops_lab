@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Most computers store only one **default gateway**, the local router IP they use to reach other networks. If that router fails, every host using it loses access off the subnet. It is a **single point of failure**.
+Most computers store only one **default gateway**, the local router IP they use to reach other networks. If that router fails, every host using it loses access off the local network. It is a **single point of failure**.
 
 Think of a shared front-desk phone line staffed by two receptionists. Each receptionist has a private extension, yet callers dial one main number. **Hot Standby Router Protocol (HSRP)** works the same way. Two or more routers share a **virtual IP address** and a **virtual MAC address** (for HSRP version 1, `0000.0c07.ac01` in group 1; version 2 uses `0000.0c9f.f001` for group 1 and supports more groups). Hosts point to that virtual IP, unaware of which router answers.
 
@@ -13,12 +13,12 @@ title: Two routers sharing one front-desk gateway on a LAN
 Clients | 192.0.2.0/24 | Default gateway 192.0.2.1 (virtual IP) | MAC 0000.0c07.ac01
 R1 (active) | Real IP 192.0.2.2 | Priority 110 | Preempt on | Tracks uplink to 198.51.100.0/30
 R2 (standby) | Real IP 192.0.2.3 | Priority 100 | Preempt on | Uplink to 203.0.113.0/30
-caption: Hosts keep using 192.0.2.1; R1 and R2 decide behind the scenes who answers it.
+caption: Hosts keep using 192.0.2.1; R1 and R2 decide behind the scenes who answers it. This diagram shows preempt enabled on both routers.
 ```
 
 To confirm who is on duty, the active and standby routers check in with **hello** messages every `3` seconds by default. If the standby hears nothing for the **hold time** (`10` seconds by default), it assumes the active router is gone and takes over.
 
-What if R1 stays healthy on the LAN, so hellos still flow, yet its back-door uplink fails? Hosts would keep sending traffic to a dead end. **Interface tracking** fixes that: R1 watches its uplink and lowers its priority (by `10` by default on Cisco routers, or more if needed) to drop below R2. Still, R2 will not grab the active role from a still-answering router unless **preempt** is turned on for R2. By default, HSRP keeps preempt off, so a lower-priority active router keeps answering until it stops sending hellos or a higher-priority peer has preempt enabled.
+What if R1 stays healthy on the LAN, so hellos still flow, yet its uplink to `198.51.100.0/30` fails? Hosts would keep sending traffic to a dead end. **Interface tracking** fixes that: R1 watches its uplink and lowers its priority. The default decrement of `10` is not enough here (110 minus 10 ties R2’s 100), so R1 needs a decrement of `20`, dropping to `90` so R2 has the higher priority. Still, R2 will not grab the active role from a still-answering router unless **preempt** is turned on for R2. By default, HSRP keeps preempt off, so a lower-priority active router keeps answering until it stops sending hellos or a higher-priority peer has preempt enabled.
 
 HSRP is Cisco-proprietary. **VRRP** (Virtual Router Redundancy Protocol) is the open-standard equivalent; it keeps one active router (formerly called master) with backups, and turns preemption on by default. **GLBP** (Gateway Load Balancing Protocol), another Cisco-proprietary option, lets multiple routers share gateway traffic at the same time instead of leaving a backup idle.
 

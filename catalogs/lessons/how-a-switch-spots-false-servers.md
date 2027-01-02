@@ -2,7 +2,7 @@
 
 Reading time: 3 minutes
 
-Even when an access port allows only one PC, someone at a desk can still impersonate key network services. A laptop can run a rogue DHCP server handing out a fake gateway, or send forged ARP replies claiming the router’s IP so office traffic detours through it.
+Even when an access port allows only one PC, someone at a desk can still impersonate key network services. A laptop can run a rogue Dynamic Host Configuration Protocol (DHCP) server handing out a fake gateway, or send forged Address Resolution Protocol (ARP) replies claiming the router’s IP so office traffic detours through it.
 
 Think of a protected switch like a building guard with an official sign-in ledger. Only the front desk may issue visitor badges, and anyone walking down the hall claiming a name and room gets checked against that ledger.
 
@@ -21,7 +21,7 @@ That ledger powers the second defense: **Dynamic ARP Inspection (DAI)**. Normall
 title: DHCP snooping and DAI on access switch SW1 (VLAN 10)
 Desk port | Untrusted (DHCP + DAI) | PC1 192.168.10.25 | Lease saved in binding table
 Rogue port | Untrusted (DHCP + DAI) | Fake DHCP Offer or ARP | Dropped and logged by SW1
-Uplink | Trusted (DHCP + DAI) | To distribution and DHCP | Real offers and ARP pass
+Uplink | Trusted (DHCP + DAI) | To upstream switch and DHCP | Real offers and ARP pass
 caption: User ports stay untrusted and verified, while known uplinks are trusted.
 ```
 

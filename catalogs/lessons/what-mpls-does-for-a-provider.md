@@ -9,10 +9,10 @@ Think of an MPLS network like an express parcel courier. When a customer drops o
 In a provider network, routers divide into three roles:
 
 - **Customer Edge (CE) router:** Located at the customer’s site. It sends and receives regular IP packets and knows nothing about labels.
-- **Provider Edge (PE) router:** Sits at the provider’s boundary. Inbound from the customer (as the ingress router), the PE pushes an MPLS label onto the packet. Outbound toward the destination customer (as the egress router), the PE removes the label before delivering the IP packet to the receiving CE router.
-- **Provider (P) router:** Sits inside the provider core. P routers never inspect customer IP addresses. They read the outer label, swap it for a new outgoing label, and forward the packet to the next hop.
+- **Provider Edge (PE) router:** Sits at the provider’s boundary. Inbound from the customer (as the ingress router), the PE pushes MPLS labels onto the packet. Outbound toward the destination customer (as the egress router), the PE removes any label still present before delivering the IP packet to the receiving CE router.
+- **Provider (P) router:** Sits inside the provider core. P routers never inspect customer IP addresses. They read the outer label, swap it for a new outgoing label, and forward the packet to the next router.
 
-Labels are only meaningful locally between neighboring routers. Routers exchange these label assignments automatically using Label Distribution Protocol (LDP). In many networks, the last P router removes the outer label one hop early (a practice called penultimate hop popping), so the destination PE router does not need to strip that outer label itself.
+Labels are only meaningful locally between neighboring routers. Routers exchange these label assignments automatically using Label Distribution Protocol (LDP). In many networks, the last P router removes the outer label one hop early (penultimate hop popping—the second-to-last router removes the outer label), so the destination PE router does not need to strip that outer label itself.
 
 ```networks
 title: A provider MPLS network connecting two customer offices
@@ -27,7 +27,7 @@ caption: PE1 adds labels, P1 forwards on the outer label, and PE2 delivers a pla
 
 An old myth suggests providers use MPLS simply because label switching is faster. Decades ago, matching fixed tags was simpler for early hardware, but modern router chips process IP packets at full wire speed (known as line rate). Providers use MPLS because labels separate (decouple) core forwarding from customer routing so the core stays simple and independent. Core P routers never need to learn customer routes or carry full internet routing tables.
 
-MPLS also enables Layer 3 Virtual Private Networks (L3VPN). To carry customer traffic securely across the core, the inbound PE router pushes two labels: the outer label gets the packet across the provider core, and the inner label tells the far PE router which customer the packet belongs to. On each PE router, customers are isolated into their own Virtual Routing and Forwarding (VRF) tables. Just like two companies can ship packages to a “Suite 100” in different cities, separate customers can use the same private IP subnet (such as `10.0.0.0/24`) without colliding.
+MPLS also enables Layer 3 (IP-level) Virtual Private Networks (L3VPN). To carry customer traffic securely across the core, the inbound PE router pushes two labels: the outer label gets the packet across the provider core, and the inner label tells the far PE router which customer the packet belongs to. On each PE router, customers are isolated into their own Virtual Routing and Forwarding (VRF) tables. Just like two companies can ship packages to a “Suite 100” in different cities, separate customers can use the same private IP subnet (such as `10.0.0.0/24`) without colliding.
 
 ## Words to know
 
@@ -58,11 +58,11 @@ A Customer Edge router sits on customer premises and forwards normal IP packets.
 
 ### What happens when an inbound Provider Edge router receives a packet from a customer?
 
-- [x] It checks the customer routing table and pushes an MPLS label onto the packet
+- [x] It checks the customer routing table and pushes MPLS labels onto the packet
 - [ ] It removes the destination IP address from the packet header
 - [ ] It drops the packet if another customer uses the same private subnet
 
-The inbound Provider Edge router (the ingress router) matches the traffic to the customer’s private VRF table, adds (pushes) a label, and forwards it into the core.
+The inbound Provider Edge router (the ingress router) matches the traffic to the customer’s private VRF table, adds (pushes) labels (two for an L3VPN), and forwards it into the core.
 
 ### How does MPLS Layer 3 VPN allow different customers to use the same private IP addresses?
 

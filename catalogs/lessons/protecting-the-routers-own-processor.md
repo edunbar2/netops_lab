@@ -8,11 +8,11 @@ Think of a router like a busy airport. Automated baggage belts move millions of 
 - **Control plane:** runs on the router’s CPU to build and maintain routing and neighbor tables using protocols like OSPF (IP protocol 89), BGP (TCP port 179), and ARP.
 - **Management plane:** handles direct administration and monitoring traffic aimed at the router itself, such as SSH, SNMP, NTP, and syslog.
 
-Because the data plane runs in specialized hardware, a router can push gigabits of transit traffic effortlessly. The CPU, however, handles far fewer packets per second. If a flood of pings, port scans, or malformed packets is addressed directly to the router’s own IP addresses, every packet gets punted to the CPU. Once the processor hits full load, it cannot answer legitimate routing hellos or keepalives in time, and the entire network starts dropping routes.
+Because the data plane runs in specialized hardware, a router can push gigabits of transit traffic effortlessly. The CPU, however, handles far fewer packets per second. If a flood of pings, port scans, or malformed packets is addressed directly to the router’s own IP addresses, every packet gets sent up (punted) to the CPU. Once the processor hits full load, it cannot answer legitimate routing hellos or keepalives in time, and the entire network starts dropping routes.
 
 **Control Plane Policing (CoPP)** acts like a metered security queue outside the airport tower. It inspects traffic destined for the router’s processor and limits how fast each category may enter, leaving transit data-plane traffic completely untouched.
 
-CoPP uses standard Modular QoS building blocks applied inbound to the router’s control plane:
+CoPP uses standard Modular QoS (quality-of-service) building blocks applied inbound to the router’s control plane:
 
 - **Access lists** identify specific traffic types, such as BGP, OSPF, SSH, or ICMP.
 - **Class maps** group those matched flows into named traffic classes.
@@ -26,7 +26,7 @@ SSH and SNMP sessions | Management plane (CPU) | Checked by CoPP class and rate 
 caption: CoPP polices packets aimed at the router’s CPU without slowing transit forwarding.
 ```
 
-Because CoPP sits directly in front of the CPU, a small mistake has big consequences. If an access list or class map accidentally puts a critical routing protocol like BGP (TCP port 179) or OSPF into a drop action or a rate limit far too tight, the router’s own policy starves those sessions. Interfaces stay physically up and transit pings may even work for a moment, while neighbor adjacencies flap or vanish until the CoPP policy is fixed.
+Because CoPP sits directly in front of the CPU, a small mistake has big consequences. If an access list or class map accidentally puts a critical routing protocol like BGP (TCP port 179) or OSPF into a drop action or a rate limit far too tight, the router’s own policy starves those sessions. Interfaces stay physically up and transit pings may even work for a moment, while neighbor sessions (adjacencies) flap or vanish until the CoPP policy is fixed.
 
 ## Words to know
 

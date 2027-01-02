@@ -11,21 +11,21 @@ Before entering configuration mode, run **pre-change checks**. Record interface 
 Keep the device’s two configuration files straight:
 
 - **Running-config:** the active configuration in RAM controlling traffic right now.
-- **Startup-config:** the saved file in non-volatile storage loaded after a reboot.
+- **Startup-config:** the saved file in non-volatile storage (memory that keeps data without power) loaded after a reboot.
 
 Never overwrite startup-config before verifying your change. Enable a **configuration archive** and save a **checkpoint**, a clean snapshot of the current running-config. An archive lets you compare exact line-by-line differences and restore the prior state cleanly.
 
-When working remotely over SSH, one wrong access list or mask can lock you out instantly. Before risky edits, clip into a **rollback timer**. On Cisco IOS, a timed revert session (`configure terminal revert timer` or `configure replace` with a timer) watches the clock while you edit. If you lose access and cannot run `configure confirm` in time, the device automatically restores the checkpoint to running-config without rebooting or dropping unaffected traffic. On devices without archive rollback, scheduling a timed reboot (`reload in`) is the fallback: a lockout triggers a reboot back to the untouched startup-config, while a verified change is kept with `reload cancel`.
+When working remotely over SSH, one wrong access list or mask can lock you out instantly. Before risky edits, clip into a **rollback timer**. On Cisco IOS, a timed revert session (`configure terminal revert timer 5` for a five-minute window—with the configuration archive set up first—or `configure replace` with a timer) watches the clock while you edit. If you lose access and cannot run `configure confirm` in time, the device automatically restores the checkpoint to running-config without rebooting or dropping unaffected traffic. On devices without archive rollback, scheduling a timed reboot (`reload in`) is the fallback: a lockout triggers a reboot back to the untouched startup-config, while a verified change is kept with `reload cancel`.
 
 ```networks
 title: Safe change workflow on a remote router
 1. Prepare | Golden baseline | Run pre-change checks | Save archive checkpoint
 2. Protect | Start rollback timer | Edit running-config | Keep startup-config untouched
-3. Verify | Re-run checks | Confirm change | Save to startup-config
+3. Verify | Re-run checks | Confirm change | Save (write memory)
 caption: Every step records what changed and provides an automatic path back if access drops.
 ```
 
-After editing, re-run your exact pre-change checks and compare the results line by line. If you configured conditional failover (such as a tracked route backed by an active reachability probe), test that traffic actually shifts to the backup path when the primary link fails. Only once everything matches your plan do you confirm the change, cancel the timer, and save running-config to startup-config.
+After editing, re-run your exact pre-change checks and compare the results line by line. If you configured conditional failover (such as a route tied to an IP SLA probe), test that traffic actually shifts to the backup path when the primary link fails. Only once everything matches your plan do you confirm the change, cancel the timer, and save running-config to startup-config (with `write memory` or `copy running-config startup-config`).
 
 ## Words to know
 

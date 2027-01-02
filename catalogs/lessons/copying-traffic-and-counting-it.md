@@ -8,8 +8,8 @@ Suppose traffic slows on a busy highway and you need to know why. You have two t
 
 When the analyzer sits on a *different* switch, two extensions carry copies farther:
 
-- **RSPAN (Remote SPAN):** copies frames into a dedicated **remote-span VLAN** riding across Layer 2 trunks to the destination switch’s analyzer port. That VLAN must be explicitly marked as a remote-span VLAN (disabling MAC learning on it) so mirrored copies cross trunks cleanly.
-- **ERSPAN (Encapsulated Remote SPAN):** wraps mirrored packets in GRE over Layer 3 to cross routed links to a distant collector.
+- **RSPAN (Remote SPAN):** copies frames into a dedicated **remote-span VLAN** riding across Layer 2 (the switching layer, which uses MAC addresses) trunks to the destination switch’s analyzer port. That VLAN must be explicitly marked as a remote-span VLAN (disabling MAC learning so the switch does not record source addresses on it) so mirrored copies cross trunks cleanly.
+- **ERSPAN (Encapsulated Remote SPAN):** wraps mirrored packets in GRE (Generic Routing Encapsulation, a tunnel wrapper) over Layer 3 (routed IP networks) to cross routed links to a distant collector.
 
 ```networks
 title: Packet mirroring (SPAN and RSPAN) vs flow summaries (Flexible NetFlow)
@@ -18,7 +18,7 @@ Edge Router | Interface with Flow Monitor | Flow Record + Flow Exporter -> Colle
 caption: SPAN copies full packet payloads for deep inspection, while NetFlow exports lightweight conversation summaries.
 ```
 
-Copying every byte of every packet works great for short troubleshooting sessions, but running full captures across an entire enterprise would drown links and storage. **NetFlow** (and **Flexible NetFlow**) solves this by counting conversations instead of copying payloads. A flow summary records key fields like source IP, destination IP, protocol, ports, and byte or packet counts, then ships compact summaries (commonly using NetFlow v9 or IPFIX over UDP, such as port `2055`) to a collector.
+Copying every byte of every packet works great for short troubleshooting sessions, but running full captures across an entire enterprise would drown links and storage. **NetFlow** (and **Flexible NetFlow**) solves this by counting conversations instead of copying payloads. A flow summary records key fields like source IP, destination IP, protocol, ports, and byte or packet counts, then ships compact summaries (commonly using NetFlow v9 or IPFIX, its open-standard successor, over UDP—a lightweight delivery protocol—such as port `2055`) to a collector.
 
 **Flexible NetFlow** splits configuration into three modular pieces:
 
@@ -26,7 +26,7 @@ Copying every byte of every packet works great for short troubleshooting session
 - **Flow exporter:** defines *where* and *how* to send summaries (the collector’s IP address, transport port, and export protocol).
 - **Flow monitor:** combines a flow record and a flow exporter, then gets applied to specific interfaces in the input or output direction.
 
-If the exporter points to the wrong collector IP, or nobody applies the flow monitor to the active interface, the router never reports traffic to the dashboard.
+If the exporter points to the wrong collector IP, or nobody applies the flow monitor to the active interface, the router never reports traffic to the collector server.
 
 ## Words to know
 

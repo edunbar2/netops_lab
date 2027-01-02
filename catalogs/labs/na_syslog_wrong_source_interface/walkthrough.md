@@ -130,7 +130,7 @@ show logging
 
 ### What you should see
 
-A `%SYS-5-CONFIG_I: Configured from console by console` line may appear right before `no logging btrace`; ignore it when reading the configuration lines.
+A `%SYS-5-CONFIG_I: Configured from console by console` line may also appear; ignore it when reading the configuration lines.
 
 From `show running-config | include logging`:
 

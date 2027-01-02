@@ -18,6 +18,7 @@ show running-config interface Ethernet0/3
 From `show interfaces trunk`:
 
 ```text
+...
 Port           Vlans allowed on trunk
 Et0/2          10,20,100
 Et0/3          10,100
@@ -62,6 +63,7 @@ show interfaces trunk
 (EtherChannels and port-channels such as `Po12` are explained in “We added a second link, and now nothing gets across”.)
 
 ```text
+...
 Port           Vlans allowed on trunk
 Et0/0          10,20,100
 Po12           10,20,100
@@ -135,6 +137,7 @@ show interfaces trunk
 From `DIST2` (`%SYS-5-CONFIG_I: Configured from console by console` may appear right before the output):
 
 ```text
+...
 Port           Vlans allowed on trunk
 Et0/2          10,20,100
 Et0/3          10,20,100

@@ -73,6 +73,7 @@ show running-config interface Ethernet0/0
 From `R1_ABR`’s ping (one packet can drop while the routers learn each other’s hardware addresses):
 
 ```text
+...
 .!!!!
 Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms
 ```

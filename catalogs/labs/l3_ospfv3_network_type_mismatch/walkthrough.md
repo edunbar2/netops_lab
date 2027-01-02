@@ -30,6 +30,7 @@ ping 10.60.40.101
 From `R3`:
 
 ```text
+...
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 4.4.4.4           0   FULL/  -        00:00:34    2               Ethernet0/1
 ```

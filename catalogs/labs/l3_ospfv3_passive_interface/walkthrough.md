@@ -16,6 +16,7 @@ ping 10.60.24.2
 (`show ipv6 ospf neighbor` is explained in “Our branch can only reach other sites on the old address”, and `ping` from a router in “I can’t reach the shared folder on the other side”.)
 
 ```text
+...
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 1.1.1.1           1   FULL/BDR        00:00:33    1               Ethernet0/0
 ```
@@ -173,6 +174,7 @@ ping 10.60.40.101
 From `show ipv6 ospf neighbor`:
 
 ```text
+...
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 4.4.4.4           1   FULL/DR         00:00:37    1               Ethernet0/1
 ```

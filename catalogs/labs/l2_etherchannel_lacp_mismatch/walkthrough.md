@@ -23,6 +23,7 @@ show etherchannel summary
 We omitted the flag legend lines above the table.
 
 ```text
+...
 Group  Port-channel  Protocol    Ports
 ------+-------------+-----------+-----------------------------------------------
 12     Po12(SD)        LACP        Et0/1(s)

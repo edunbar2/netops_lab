@@ -73,6 +73,7 @@ show running-config | include spanning-tree
 ### What you should see
 
 ```text
+...
 spanning-tree vlan 10 priority 0
 ```
 

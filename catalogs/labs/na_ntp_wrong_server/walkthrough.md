@@ -107,6 +107,7 @@ show running-config | include ntp master
 From `ping 10.70.100.60 source Ethernet0/2` on `R1` (times will differ):
 
 ```text
+...
 Packet sent with a source address of 10.70.100.1 
 .!!!!
 Success rate is 80 percent (4/5), round-trip min/avg/max = 2/2/4 ms

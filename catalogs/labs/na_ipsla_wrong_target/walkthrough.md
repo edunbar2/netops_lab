@@ -123,6 +123,7 @@ ping 10.70.30.100 source Ethernet0/1
 ### What you should see
 
 ```text
+...
 Packet sent with a source address of 10.70.13.1 
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/2 ms
@@ -185,6 +186,7 @@ show ip route 10.70.30.0
 After waiting on `R1`, this message appears by itself (your timestamp will differ):
 
 ```text
+...
 *Dec 31 15:05:49.801: %TRACK-6-STATE: 10 ip sla 10 reachability Down -> Up
 ```
 

@@ -55,6 +55,7 @@ show standby brief
 `DIST1` shows:
 
 ```text
+...
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Vl10        10   110 P Active  local           unknown         10.10.10.1
 Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1

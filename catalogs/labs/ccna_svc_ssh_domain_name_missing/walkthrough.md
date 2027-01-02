@@ -57,6 +57,7 @@ end
 ### What you should see
 
 ```text
+...
 EDGE(config)#crypto key generate rsa modulus 2048
 % Please define a domain-name first.
 ```
@@ -88,6 +89,7 @@ end
 ### What you should see
 
 ```text
+...
 EDGE(config)#crypto key generate rsa modulus 2048
 The name for the keys will be: EDGE.lab.local
 

@@ -69,6 +69,7 @@ A VLAN (virtual LAN) splits one switch into separate networks. Devices in one VL
 On SW1, `Et0/0` leads to R1, `Et0/1` leads to PC1, and `Et0/2` leads to PC2. (The exact MAC addresses will differ on your lab.)
 
 ```text
+...
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
   10    0242.5996.7700    DYNAMIC     Et0/1

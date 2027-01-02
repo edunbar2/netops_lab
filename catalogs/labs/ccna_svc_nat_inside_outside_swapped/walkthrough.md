@@ -97,6 +97,7 @@ show running-config interface Ethernet0/1
 From `show ip nat statistics`, keeping only the key lines:
 
 ```text
+...
 Outside interfaces:
   Ethernet0/0
 Inside interfaces:

@@ -4,7 +4,7 @@
 
 List `ASAV1`’s NAT rules in detail, inspect its network objects, and trace an outbound HTTPS connection from `DMZ_WEB` (`10.150.30.100`) to `198.51.100.100`.
 
-`ASAV1`’s own console is a graphical screen, so reach its command line over telnet from `EDGE_R`. At `EDGE_R#`, type `telnet 10.150.254.2` and press Enter. Sign in with username `admin` and password `admin` (the defaults in this lab). If the prompt ends in `>`, type `enable` and enter `admin` again so the prompt ends in `#`.
+Type these commands on `ASAV1`’s own screen in the lab. Click in the screen to type, and press Enter if it is blank. If the prompt ends in `>`, type `enable` and press Enter, then enter `admin` (the enable password in this lab) so the prompt ends in `#`. Enter one command at a time: long output stops at `<--- More --->`, and pressing Space shows the next page. The screen can’t scroll back, so read each page before you go on.
 
 On ASAV1:
 

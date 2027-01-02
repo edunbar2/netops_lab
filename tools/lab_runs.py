@@ -41,7 +41,7 @@ MEGABYTES_OF_A_SMALL_DEVICE = 128
 # memory. Counting all of it on top kept places empty on a server that had used less than half.
 SHARE_OF_A_STARTING_LAB = 0.25
 # Booting devices keep the processor far busier than running ones, and memory doesn't show that.
-MOST_LABS_STARTING = 8
+MOST_LABS_STARTING = 12
 
 
 class CannotTry(Exception):

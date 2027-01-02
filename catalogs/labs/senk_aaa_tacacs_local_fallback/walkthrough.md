@@ -10,6 +10,14 @@ On CORE1:
 ssh -l admin 10.80.255.1
 ```
 
+Then leave that session, so that `CORE1` is back at its own prompt for the later test.
+
+On CORE1:
+
+```
+exit
+```
+
 On EDGE1:
 
 ```

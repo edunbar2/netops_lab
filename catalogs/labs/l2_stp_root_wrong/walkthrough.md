@@ -32,43 +32,27 @@ From `ACC1`:
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
+...
   Root ID    Priority    10
              Address     aabb.cc00.0700
              This bridge is the root
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
+...
   Bridge ID  Priority    10     (priority 0 sys-id-ext 10)
-             Address     aabb.cc00.0700
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
-Interface           Role Sts Cost      Prio.Nbr Type
-------------------- ---- --- --------- -------- --------------------------------
-Et0/0               Desg FWD 100       128.1    P2p
-Et0/2               Desg FWD 100       128.3    P2p Edge
-Po12                Desg FWD 100       128.65   P2p
 ```
 
 From `DIST2`:
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
+...
   Root ID    Priority    10
              Address     aabb.cc00.0700
-             Cost        200
-             Port        3 (Ethernet0/2)
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
+...
   Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
-             Address     aabb.cc00.0600
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
+...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
-Et0/2               Root FWD 100       128.3    P2p
+...
 Et0/3               Altn BLK 100       128.4    P2p
 ```
 
@@ -91,14 +75,11 @@ show running-config | include spanning-tree
 ### What you should see
 
 ```text
-spanning-tree mode rapid-pvst
-spanning-tree extend system-id
+...
 spanning-tree vlan 10 priority 0
- spanning-tree portfast
- spanning-tree bpduguard enable
 ```
 
-`spanning-tree vlan 10 priority 0` is configured globally on `ACC1`. (The last two indented lines belong to an interface configuration.)
+`spanning-tree vlan 10 priority 0` is configured globally on `ACC1`.
 
 ### Why this matters
 
@@ -118,22 +99,13 @@ show spanning-tree vlan 10
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
+...
   Root ID    Priority    10
              Address     aabb.cc00.0700
-             Cost        100
+...
              Port        4 (Ethernet0/3)
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
+...
   Bridge ID  Priority    4106   (priority 4096 sys-id-ext 10)
-             Address     aabb.cc00.0500
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
-Interface           Role Sts Cost      Prio.Nbr Type
-------------------- ---- --- --------- -------- --------------------------------
-Et0/2               Desg FWD 100       128.3    P2p
-Et0/3               Root FWD 100       128.4    P2p
 ```
 
 `DIST1` has base priority `4096` (`4106` with `sys-id-ext 10`) and currently treats `ACC1` (`aabb.cc00.0700`) as the root through `Et0/3`.
@@ -203,18 +175,12 @@ A `%SYS-5-CONFIG_I` message may appear on `ACC1` first. Then `ACC1` shows:
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
+...
   Root ID    Priority    4106
              Address     aabb.cc00.0500
-             Cost        100
-             Port        1 (Ethernet0/0)
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
+...
   Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
-             Address     aabb.cc00.0700
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
+...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Et0/0               Root FWD 100       128.1    P2p
@@ -226,17 +192,11 @@ Po12                Desg FWD 100       128.65   P2p
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
+...
   Root ID    Priority    4106
              Address     aabb.cc00.0500
              This bridge is the root
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
-  Bridge ID  Priority    4106   (priority 4096 sys-id-ext 10)
-             Address     aabb.cc00.0500
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
+...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Et0/2               Desg FWD 100       128.3    P2p
@@ -247,18 +207,7 @@ Et0/3               Desg FWD 100       128.4    P2p
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
-  Root ID    Priority    4106
-             Address     aabb.cc00.0500
-             Cost        100
-             Port        3 (Ethernet0/2)
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
-  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
-             Address     aabb.cc00.0600
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
+...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Et0/2               Root FWD 100       128.3    P2p
@@ -269,18 +218,7 @@ And `ACC2` shows:
 
 ```text
 VLAN0010
-  Spanning tree enabled protocol rstp
-  Root ID    Priority    4106
-             Address     aabb.cc00.0500
-             Cost        200
-             Port        1 (Ethernet0/0)
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-
-  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
-             Address     aabb.cc00.0800
-             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
-             Aging Time  300 sec
-
+...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Et0/0               Root FWD 100       128.1    P2p

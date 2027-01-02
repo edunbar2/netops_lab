@@ -23,19 +23,14 @@ From `show flow exporter`:
 
 ```text
 Flow Exporter COLLECTOR:
-  Description:              User defined
+...
   Export protocol:          NetFlow Version 9
-  Transport Configuration:
-    Destination type:       IP
+...
     Destination IP address: 10.70.100.250
     Source IP address:      10.70.100.1
     Source Interface:       Ethernet0/2
     Transport Protocol:     UDP
     Destination Port:       2055
-    Source Port:            49503
-    DSCP:                   0x0
-    TTL:                    255
-    Output Features:        Not Used
 ```
 
 From `show running-config | section flow exporter`:
@@ -68,15 +63,9 @@ show logging
 Keeping only the key lines (inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
-Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
-    Trap logging: level informational, 162 message lines logged
+...
         Logging to 10.70.100.50  (udp port 514, audit disabled,
-              link up),
-              16 message lines logged, 
-              0 message lines rate-limited, 
-              0 message lines dropped-by-MD, 
-              xml disabled, sequence number disabled
-              filtering disabled
+...
         Logging Source-Interface:       VRF Name:
         Ethernet0/2                     
 ```
@@ -103,11 +92,8 @@ ip addr show eth0
 
 ```text
 3331: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
-    link/ether 02:42:67:7e:20:00 brd ff:ff:ff:ff:ff:ff
+...
     inet 10.70.100.50/24 scope global eth0
-       valid_lft forever preferred_lft forever
-    inet6 fe80::42:67ff:fe7e:2000/64 scope link 
-       valid_lft forever preferred_lft forever
 ```
 
 (`ip addr show` is explained in “I can print, but no websites open”.)
@@ -159,22 +145,16 @@ show flow exporter
 
 ```text
 Flow Exporter COLLECTOR:
-  Description:              User defined
+...
   Export protocol:          NetFlow Version 9
-  Transport Configuration:
-    Destination type:       IP
+...
     Destination IP address: 10.70.100.50
-    Source IP address:      10.70.100.1
-    Source Interface:       Ethernet0/2
+...
     Transport Protocol:     UDP
     Destination Port:       2055
-    Source Port:            49426
-    DSCP:                   0x0
-    TTL:                    255
-    Output Features:        Not Used
 ```
 
-`Destination IP address` is now `10.70.100.50` (the ephemeral `Source Port` may differ each time). This lab does not run a collector capture tool on `COLLECTOR`, so this check confirms `R1`’s export destination matches `COLLECTOR`.
+`Destination IP address` is now `10.70.100.50`. This lab does not run a collector capture tool on `COLLECTOR`, so this check confirms `R1`’s export destination matches `COLLECTOR`.
 
 ### Why this matters
 

@@ -41,7 +41,7 @@ From `show track 1`:
 Track 1
   IP SLA 1 reachability
   Reachability is Up
-    2 changes, last change 00:01:03
+...
   Latest operation return code: OK
   Latest RTT (millisecs) 2
 ```
@@ -115,9 +115,7 @@ From `show track 1`:
 Track 1
   IP SLA 1 reachability
   Reachability is Up
-    2 changes, last change 00:02:20
-  Latest operation return code: OK
-  Latest RTT (millisecs) 2
+...
   Tracked by:
     Static IP Routing 0
 ```
@@ -127,9 +125,8 @@ From `show ip route 0.0.0.0`:
 ```text
 Routing entry for 0.0.0.0/0, supernet
   Known via "static", distance 1, metric 0, candidate default path
-  Routing Descriptor Blocks:
+...
   * 198.51.100.5
-      Route metric is 0, traffic share count is 1
 ```
 
 The configuration numbers now match (`track 1`), `show track 1` lists `Tracked by: Static IP Routing 0`, and the default route (`0.0.0.0/0`) is installed via `198.51.100.5`.

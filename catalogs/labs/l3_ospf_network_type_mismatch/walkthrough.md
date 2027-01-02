@@ -24,14 +24,8 @@ From `AREA10_PC`:
 
 ```text
 PING 10.10.10.1 (10.10.10.1): 56 data bytes
-64 bytes from 10.10.10.1: seq=0 ttl=255 time=1.014 ms
-64 bytes from 10.10.10.1: seq=1 ttl=255 time=0.973 ms
-64 bytes from 10.10.10.1: seq=2 ttl=255 time=0.996 ms
-64 bytes from 10.10.10.1: seq=3 ttl=255 time=1.025 ms
-
---- 10.10.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 0.973/1.002/1.025 ms
 ```
 
 From `R1_ABR`:
@@ -85,11 +79,10 @@ From `R3_AREA10`’s `show ip ospf interface Ethernet0/0`, keeping the key lines
 
 ```text
 Ethernet0/0 is up, line protocol is up
-  Internet Address 10.0.13.2/30, Interface ID 2, Area 10
+...
   Process ID 10, Router ID 3.3.3.3, Network Type NON_BROADCAST, Cost: 10
   Transmit Delay is 1 sec, State DR, Priority 1
-  Designated Router (ID) 3.3.3.3, Interface address 10.0.13.2
-  No backup designated router on this network
+...
   Timer intervals configured, Hello 30, Dead 120, Wait 120, Retransmit 5
   Neighbor Count is 0, Adjacent neighbor count is 0
 ```
@@ -98,11 +91,10 @@ From `R1_ABR`’s `show ip ospf interface Ethernet0/1`, keeping the key lines:
 
 ```text
 Ethernet0/1 is up, line protocol is up
-  Internet Address 10.0.13.1/30, Interface ID 3, Area 10
+...
   Process ID 10, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 10
   Transmit Delay is 1 sec, State DR, Priority 1
-  Designated Router (ID) 1.1.1.1, Interface address 10.0.13.1
-  No backup designated router on this network
+...
   Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
   Neighbor Count is 0, Adjacent neighbor count is 0
 ```
@@ -111,11 +103,8 @@ From `R3_AREA10`’s `show running-config interface Ethernet0/0`:
 
 ```text
 interface Ethernet0/0
- description to R1_ABR
- ip address 10.0.13.2 255.255.255.252
+...
  ip ospf network non-broadcast
- ip ospf 10 area 10
-end
 ```
 
 `R3_AREA10` has `ip ospf network non-broadcast` on `Ethernet0/0`, putting it in `NON_BROADCAST` mode with `Hello 30, Dead 120`, while `R1_ABR` uses the Ethernet default `BROADCAST` with `Hello 10, Dead 40`.
@@ -232,14 +221,8 @@ From `AREA10_PC`:
 
 ```text
 PING 10.20.20.101 (10.20.20.101): 56 data bytes
-64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.380 ms
-64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.643 ms
-64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.821 ms
-64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.477 ms
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.380/3.580/3.821 ms
 ```
 
 `3.3.3.3` (`R3_AREA10`) is now `FULL/BDR` on `R1_ABR`’s `Ethernet0/1`, and `AREA10_PC` reaches `SERVER_PC` with `0% packet loss`.

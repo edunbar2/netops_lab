@@ -19,14 +19,8 @@ From the IPv4 ping:
 
 ```text
 PING 10.60.40.101 (10.60.40.101): 56 data bytes
-64 bytes from 10.60.40.101: seq=0 ttl=62 time=1.181 ms
-64 bytes from 10.60.40.101: seq=1 ttl=62 time=1.138 ms
-64 bytes from 10.60.40.101: seq=2 ttl=62 time=1.440 ms
-64 bytes from 10.60.40.101: seq=3 ttl=62 time=1.457 ms
-
---- 10.60.40.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.138/1.304/1.457 ms
 ```
 
 From the IPv6 ping:
@@ -74,14 +68,8 @@ From `USER_PC`:
 
 ```text
 PING 10.60.20.1 (10.60.20.1): 56 data bytes
-64 bytes from 10.60.20.1: seq=0 ttl=255 time=0.643 ms
-64 bytes from 10.60.20.1: seq=1 ttl=255 time=0.795 ms
-64 bytes from 10.60.20.1: seq=2 ttl=255 time=0.792 ms
-64 bytes from 10.60.20.1: seq=3 ttl=255 time=0.890 ms
-
---- 10.60.20.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 0.643/0.780/0.890 ms
 ```
 
 From `R2` (`show ipv6 route <prefix>` is explained in “Nobody can reach our services server on the new address”):
@@ -89,12 +77,6 @@ From `R2` (`show ipv6 route <prefix>` is explained in “Nobody can reach our se
 ```text
 Routing entry for 2001:DB8:60:40::/64
   Known via "ospf 10", distance 110, metric 20, type intra area
-  Route count is 1/1, share count 0
-  Routing paths:
-    FE80::A8BB:CCFF:FE00:1400, Ethernet0/1
-      Route metric is 20, traffic share count is 1
-      From FE80::A8BB:CCFF:FE00:1400
-      Last updated 00:00:53 ago
 ```
 
 From `show ipv6 access-list`:
@@ -129,12 +111,9 @@ show running-config interface Ethernet0/2
 
 ```text
 interface Ethernet0/2
- description Campus users LAN
- ip address 10.60.20.1 255.255.255.0
+...
  ipv6 address 2001:DB8:60:20::1/64
  ipv6 traffic-filter USERS_V6_IN in
- ipv6 ospf 10 area 0
-end
 ```
 
 (`show running-config interface` is explained in “Since I moved desks, nothing works”.)
@@ -218,14 +197,8 @@ From `USER_PC`:
 
 ```text
 PING 2001:db8:60:40::101 (2001:db8:60:40::101): 56 data bytes
-64 bytes from 2001:db8:60:40::101: seq=0 ttl=62 time=5.531 ms
-64 bytes from 2001:db8:60:40::101: seq=1 ttl=62 time=1.567 ms
-64 bytes from 2001:db8:60:40::101: seq=2 ttl=62 time=1.446 ms
-64 bytes from 2001:db8:60:40::101: seq=3 ttl=62 time=1.640 ms
-
---- 2001:db8:60:40::101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.446/2.546/5.531 ms
 ```
 
 `USERS_V6_IN` and `ipv6 traffic-filter` are both gone from `R2`, and all four IPv6 pings from `USER_PC` to `2001:db8:60:40::101` succeed (`0% packet loss`).

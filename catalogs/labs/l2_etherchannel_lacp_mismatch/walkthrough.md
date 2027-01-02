@@ -23,9 +23,7 @@ show etherchannel summary
 We omitted the flag legend lines above the table.
 
 ```text
-Number of channel-groups in use: 1
-Number of aggregators:           1
-
+...
 Group  Port-channel  Protocol    Ports
 ------+-------------+-----------+-----------------------------------------------
 12     Po12(SD)        LACP        Et0/1(s)
@@ -51,13 +49,8 @@ show running-config interface Ethernet0/1
 
 ```text
 interface Ethernet0/1
- description to ACC1
- switchport trunk encapsulation dot1q
- switchport trunk native vlan 100
- switchport trunk allowed vlan 10,20,100
- switchport mode trunk
+...
  channel-group 12 mode on
-end
 ```
 
 `ACC2` uses `channel-group 12 mode on`.
@@ -80,13 +73,8 @@ show running-config interface Ethernet0/1
 
 ```text
 interface Ethernet0/1
- description to ACC2
- switchport trunk encapsulation dot1q
- switchport trunk native vlan 100
- switchport trunk allowed vlan 10,20,100
- switchport mode trunk
+...
  channel-group 12 mode active
-end
 ```
 
 `ACC1` uses `channel-group 12 mode active`.
@@ -153,9 +141,7 @@ These messages appeared by themselves on `ACC1`:
 And on `ACC1` (flag legend omitted):
 
 ```text
-Number of channel-groups in use: 1
-Number of aggregators:           1
-
+...
 Group  Port-channel  Protocol    Ports
 ------+-------------+-----------+-----------------------------------------------
 12     Po12(SU)        LACP        Et0/1(P)
@@ -164,7 +150,7 @@ Group  Port-channel  Protocol    Ports
 These messages appeared by themselves on `ACC2`:
 
 ```text
-*Dec 31 06:25:38.146: %SYS-5-CONFIG_I: Configured from console by console
+...
 *Dec 31 06:25:38.310: %LINK-3-UPDOWN: Interface Port-channel12, changed state to down
 *Dec 31 06:25:41.145: %LINK-3-UPDOWN: Interface Port-channel12, changed state to up
 ```
@@ -172,9 +158,7 @@ These messages appeared by themselves on `ACC2`:
 And on `ACC2` (flag legend omitted):
 
 ```text
-Number of channel-groups in use: 1
-Number of aggregators:           1
-
+...
 Group  Port-channel  Protocol    Ports
 ------+-------------+-----------+-----------------------------------------------
 12     Po12(SU)        LACP        Et0/1(P)

@@ -30,34 +30,30 @@ ping 10.60.40.101
 From `R3`:
 
 ```text
-            OSPFv3 Router with ID (3.3.3.3) (Process ID 10)
-
+...
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 4.4.4.4           0   FULL/  -        00:00:34    2               Ethernet0/1
-1.1.1.1           1   FULL/BDR        00:00:32    2               Ethernet0/0
 ```
 
 From `R4`:
 
 ```text
-            OSPFv3 Router with ID (4.4.4.4) (Process ID 10)
-
+...
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 3.3.3.3           1   FULL/BDR        00:00:39    2               Ethernet0/1
-2.2.2.2           1   FULL/BDR        00:00:38    2               Ethernet0/0
 ```
 
 From `R3`’s two pings:
 
 ```text
-Type escape sequence to abort.
+...
 Sending 5, 100-byte ICMP Echos to 10.60.34.2, timeout is 2 seconds:
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
 
 ```text
-Type escape sequence to abort.
+...
 Sending 5, 100-byte ICMP Echos to 10.60.40.101, timeout is 2 seconds:
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
@@ -105,7 +101,7 @@ From `R3`’s `show ipv6 ospf interface Ethernet0/1`, keeping the key lines:
 ```text
 Ethernet0/1 is up, line protocol is up
   Link Local Address FE80::A8BB:CCFF:FE00:910, Interface ID 2 (snmp-if-index)
-  Area 0, Process ID 10, Instance ID 0, Router ID 3.3.3.3
+...
   Network Type POINT_TO_POINT, Cost: 10
   Transmit Delay is 1 sec, State POINT_TO_POINT
   Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
@@ -118,7 +114,7 @@ From `R4`’s `show ipv6 ospf interface Ethernet0/1`, keeping the key lines:
 ```text
 Ethernet0/1 is up, line protocol is up
   Link Local Address FE80::A8BB:CCFF:FE00:1810, Interface ID 2 (snmp-if-index)
-  Area 0, Process ID 10, Instance ID 0, Router ID 4.4.4.4
+...
   Network Type BROADCAST, Cost: 10
   Transmit Delay is 1 sec, State DR, Priority 1
   Designated Router (ID) 4.4.4.4, local address FE80::A8BB:CCFF:FE00:1810
@@ -132,12 +128,8 @@ From `R3`’s `show running-config interface Ethernet0/1`:
 
 ```text
 interface Ethernet0/1
- description to R4
- ip address 10.60.34.1 255.255.255.252
- ipv6 address 2001:DB8:60:34::1/64
- ipv6 ospf 10 area 0
+...
  ipv6 ospf network point-to-point
-end
 ```
 
 `R3` forces `ipv6 ospf network point-to-point`, while `R4` uses the default `BROADCAST`.
@@ -170,18 +162,7 @@ From `R3`, leaving out the code legend:
 
 ```text
 IPv6 Routing Table - default - 15 entries
-O   2001:DB8:60:1::1/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
-O   2001:DB8:60:2::2/128 [110/20]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
-O   2001:DB8:60:4::4/128 [110/30]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
-O   2001:DB8:60:12::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
-O   2001:DB8:60:20::/64 [110/30]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
-O   2001:DB8:60:24::/64 [110/30]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+...
 O   2001:DB8:60:40::/64 [110/40]
      via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
 ```
@@ -189,19 +170,7 @@ O   2001:DB8:60:40::/64 [110/40]
 From `R4`, leaving out the code legend:
 
 ```text
-IPv6 Routing Table - default - 15 entries
-O   2001:DB8:60:1::1/128 [110/20]
-     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
-O   2001:DB8:60:2::2/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
-O   2001:DB8:60:3::3/128 [110/30]
-     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
-O   2001:DB8:60:12::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
-O   2001:DB8:60:13::/64 [110/30]
-     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
-O   2001:DB8:60:20::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
+...
 O   2001:DB8:60:30::/64 [110/40]
      via FE80::A8BB:CCFF:FE00:610, Ethernet0/0
 ```
@@ -259,42 +228,29 @@ During the wait, `R3` briefly drops and restores its neighbor with `4.4.4.4` (yo
 ```text
 *Dec 31 17:06:24.129: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached
 *Dec 31 17:06:24.134: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from LOADING to FULL, Loading Done
-*Dec 31 17:06:25.044: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
 From `show ipv6 ospf interface Ethernet0/1`, keeping the key lines:
 
 ```text
 Ethernet0/1 is up, line protocol is up
-  Link Local Address FE80::A8BB:CCFF:FE00:910, Interface ID 2 (snmp-if-index)
-  Area 0, Process ID 10, Instance ID 0, Router ID 3.3.3.3
+...
   Network Type BROADCAST, Cost: 10
   Transmit Delay is 1 sec, State BDR, Priority 1
-  Designated Router (ID) 4.4.4.4, local address FE80::A8BB:CCFF:FE00:1810
-  Backup Designated router (ID) 3.3.3.3, local address FE80::A8BB:CCFF:FE00:910
-  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
-  Neighbor Count is 1, Adjacent neighbor count is 1
-    Adjacent with neighbor 4.4.4.4  (Designated Router)
 ```
 
 From `show ipv6 route ospf`, leaving out the code legend:
 
 ```text
-IPv6 Routing Table - default - 15 entries
-O   2001:DB8:60:1::1/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+...
 O   2001:DB8:60:2::2/128 [110/20]
      via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
      via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
-O   2001:DB8:60:4::4/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
-O   2001:DB8:60:12::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
+...
 O   2001:DB8:60:20::/64 [110/30]
      via FE80::A8BB:CCFF:FE00:210, Ethernet0/0
      via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
-O   2001:DB8:60:24::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
+...
 O   2001:DB8:60:40::/64 [110/20]
      via FE80::A8BB:CCFF:FE00:1810, Ethernet0/1
 ```
@@ -302,8 +258,7 @@ O   2001:DB8:60:40::/64 [110/20]
 From `ping 10.60.40.101`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.60.40.101, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```

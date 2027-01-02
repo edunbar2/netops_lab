@@ -36,20 +36,14 @@ From R1’s `show ipv6 route ospf` (the code legend is left out):
 
 ```text
 IPv6 Routing Table - default - 13 entries
-O   2001:DB8:60:2::2/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
-O   2001:DB8:60:3::3/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
+...
 O   2001:DB8:60:4::4/128 [110/20]
      via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
      via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
 O   2001:DB8:60:20::/64 [110/20]
      via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
-O   2001:DB8:60:24::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:200, Ethernet0/0
+...
 O   2001:DB8:60:30::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
-O   2001:DB8:60:34::/64 [110/20]
      via FE80::A8BB:CCFF:FE00:300, Ethernet0/1
 ```
 
@@ -57,9 +51,8 @@ From SVC_SRV’s `ip -6 route`:
 
 ```text
 2001:db8:60:40::/64 dev eth0  metric 256 
-fe80::/64 dev eth0  metric 256 
+...
 default via 2001:db8:60:40::1 dev eth0  metric 1024 
-default via fe80::a8bb:ccff:fe00:420 dev eth0  metric 1024  expires 0sec
 ```
 
 From R1’s pings:
@@ -105,38 +98,30 @@ From `show ipv6 interface brief` (unused ports `Ethernet0/3` through `Serial9/3`
 
 ```text
 Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:400
+...
     2001:DB8:60:24::2
-Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:410
-    2001:DB8:60:34::2
+...
 Ethernet0/2            [up/up]
     FE80::A8BB:CCFF:FE00:420
-Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:400
-    2001:DB8:60:4::4
 ```
 
 From `show running-config interface Ethernet0/2`:
 
 ```text
 interface Ethernet0/2
- description Services LAN
+...
  ip address 10.60.40.1 255.255.255.0
  ipv6 enable
  ipv6 ospf 10 area 0
-end
 ```
 
 From `show running-config interface Ethernet0/0`:
 
 ```text
 interface Ethernet0/0
- description to R2
- ip address 10.60.24.2 255.255.255.252
+...
  ipv6 address 2001:DB8:60:24::2/64
  ipv6 ospf 10 area 0
-end
 ```
 
 - `Ethernet0/2` has its IPv4 address (`10.60.40.1`) and `ipv6 ospf 10 area 0`, so IPv4 works fine.
@@ -199,16 +184,11 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/3 ms
 ```text
 Routing entry for 2001:DB8:60:40::/64
   Known via "ospf 10", distance 110, metric 30, type intra area
-  Route count is 2/2, share count 0
+...
   Routing paths:
     FE80::A8BB:CCFF:FE00:200, Ethernet0/0
-      Route metric is 30, traffic share count is 1
-      From FE80::A8BB:CCFF:FE00:200
-      Last updated 00:01:01 ago
+...
     FE80::A8BB:CCFF:FE00:300, Ethernet0/1
-      Route metric is 30, traffic share count is 1
-      From FE80::A8BB:CCFF:FE00:300
-      Last updated 00:01:01 ago
 ```
 
 - All five pings succeed.

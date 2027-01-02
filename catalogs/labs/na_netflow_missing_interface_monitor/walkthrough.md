@@ -32,14 +32,10 @@ From `show flow monitor IPV4-MON cache`:
 From `show running-config interface Ethernet0/2`:
 
 ```text
-Building configuration...
-
-Current configuration : 113 bytes
-!
+...
 interface Ethernet0/2
  description to SW1 management/collector VLAN
  ip address 10.70.100.1 255.255.255.0
-end
 ```
 
 `Ethernet0/2` faces the management/collector VLAN, and it has no `ip flow monitor` line.
@@ -62,14 +58,8 @@ ping -c 4 10.70.100.1
 
 ```text
 PING 10.70.100.1 (10.70.100.1): 56 data bytes
-64 bytes from 10.70.100.1: seq=0 ttl=255 time=2.683 ms
-64 bytes from 10.70.100.1: seq=1 ttl=255 time=2.330 ms
-64 bytes from 10.70.100.1: seq=2 ttl=255 time=2.460 ms
-64 bytes from 10.70.100.1: seq=3 ttl=255 time=2.628 ms
-
---- 10.70.100.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.330/2.525/2.683 ms
 ```
 
 All four replies succeed, so traffic is flowing into `R1`’s `Ethernet0/2`.
@@ -145,14 +135,8 @@ From `COLLECTOR`:
 
 ```text
 PING 10.70.100.1 (10.70.100.1): 56 data bytes
-64 bytes from 10.70.100.1: seq=0 ttl=255 time=2.675 ms
-64 bytes from 10.70.100.1: seq=1 ttl=255 time=2.806 ms
-64 bytes from 10.70.100.1: seq=2 ttl=255 time=2.920 ms
-64 bytes from 10.70.100.1: seq=3 ttl=255 time=2.787 ms
-
---- 10.70.100.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.675/2.797/2.920 ms
 ```
 
 From `show flow monitor IPV4-MON cache` (your counts, aged flows, and entries may vary slightly depending on timing):
@@ -173,7 +157,7 @@ From `show flow monitor IPV4-MON cache` (your counts, aged flows, and entries ma
 
 IPV4 SRC ADDR    IPV4 DST ADDR    TRNS SRC PORT  TRNS DST PORT            bytes long             pkts long
 ===============  ===============  =============  =============  ====================  ====================
-10.70.100.50     10.70.100.1                  0            771                   108                     1
+...
 10.70.100.50     10.70.100.1                  0           2048                   336                     4
 ```
 

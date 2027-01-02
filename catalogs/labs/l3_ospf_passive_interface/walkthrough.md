@@ -44,8 +44,6 @@ show ip ospf interface brief
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
 Et0/0        10    0               10.0.0.10/30       10    DR    1/1
 Et0/1        10    0               10.0.0.18/30       10    DR    0/0
-Vl10         10    0               10.10.10.3/24      1     DR    0/0
-Vl20         10    0               10.10.20.3/24      1     DR    0/0
 ```
 
 `Et0/0` has `1/1` neighbors. `Et0/1` (`10.0.0.18/30`) is in OSPF process `10`, area `0`, yet has `0/0` neighbors.
@@ -74,12 +72,10 @@ show running-config | section router ospf
 
 ```text
 router ospf 10
- router-id 22.22.22.22
+...
  passive-interface default
  no passive-interface Ethernet0/0
  network 10.0.0.0 0.0.0.255 area 0
- network 10.10.10.0 0.0.0.255 area 0
- network 10.10.20.0 0.0.0.255 area 0
 ```
 
 Only `Ethernet0/0` has `no passive-interface`. `Ethernet0/1` is still passive, so `DIST2` sends no OSPF Hellos on it.
@@ -102,13 +98,10 @@ show running-config | section router ospf
 
 ```text
 router ospf 10
- router-id 11.11.11.11
+...
  passive-interface default
  no passive-interface Ethernet0/0
  no passive-interface Ethernet0/1
- network 10.0.0.0 0.0.0.255 area 0
- network 10.10.10.0 0.0.0.255 area 0
- network 10.10.20.0 0.0.0.255 area 0
 ```
 
 `DIST1` exempts both `Ethernet0/0` and `Ethernet0/1` from `passive-interface default`.
@@ -168,8 +161,6 @@ And the neighbor table now shows:
 ```text
 Neighbor ID     Pri   State           Dead Time   Address         Interface
 22.22.22.22       1   FULL/BDR        00:00:35    10.0.0.18       Ethernet0/2
-11.11.11.11       1   FULL/DR         00:00:30    10.0.0.14       Ethernet0/1
-1.1.1.1           1   FULL/BDR        00:00:31    10.0.0.1        Ethernet0/0
 ```
 
 `22.22.22.22` (`DIST2`, `10.0.0.18`) is now `FULL/BDR` on `CORE2`'s `Ethernet0/2`.

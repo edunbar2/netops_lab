@@ -32,10 +32,8 @@ From DIST1’s `show ip route 10.255.1.1`:
 ```text
 Routing entry for 10.255.1.1/32
   Known via "ospf 10", distance 110, metric 21, type intra area
-  Last update from 10.0.0.13 on Ethernet0/1, 00:00:35 ago
-  Routing Descriptor Blocks:
+...
   * 10.0.0.13, from 1.1.1.1, 00:00:35 ago, via Ethernet0/1
-      Route metric is 21, traffic share count is 1
 ```
 
 From DIST1’s `show ip ospf interface brief`:
@@ -44,19 +42,15 @@ From DIST1’s `show ip ospf interface brief`:
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
 Et0/1        10    0               10.0.0.14/30       10    DR    1/1
 Et0/0        10    0               10.0.0.6/30        500   DR    1/1
-Vl10         10    0               10.10.10.2/24      1     DR    0/0
-Vl20         10    0               10.10.20.2/24      1     DR    0/0
 ```
 
 From DIST1’s `show ip ospf interface Ethernet0/0` (keeping only the header, cost, and neighbor lines; timer, NSF, FRR, and flood lines are left out):
 
 ```text
 Ethernet0/0 is up, line protocol is up (connected) 
-  Internet Address 10.0.0.6/30, Interface ID 36, Area 0
-  Attached via Interface Enable
+...
   Process ID 10, Router ID 11.11.11.11, Network Type BROADCAST, Cost: 500
-  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
-        0           500       no          no            Base
+...
   Neighbor Count is 1, Adjacent neighbor count is 1 
     Adjacent with neighbor 1.1.1.1  (Backup Designated Router)
 ```
@@ -67,10 +61,8 @@ From PC1’s `ping`:
 64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.741 ms
 64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.464 ms
 64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.810 ms
-
---- 10.10.10.1 ping statistics ---
+...
 4 packets transmitted, 3 packets received, 25% packet loss
-round-trip min/avg/max = 2.464/2.671/2.810 ms
 ```
 
 - DIST1 reaches `10.255.1.1` through `Ethernet0/1` (`10.0.0.13`, toward CORE2) with a total metric of `21`, even though `Ethernet0/0` is up and `FULL` (`1/1`) with CORE1 (`1.1.1.1`).
@@ -96,12 +88,8 @@ show running-config interface Ethernet0/1
 
 ```text
 interface Ethernet0/0
- description to CORE1
- no switchport
- ip address 10.0.0.6 255.255.255.252
- ip ospf 10 area 0
+...
  ip ospf cost 500
-end
 ```
 
 ```text
@@ -110,7 +98,6 @@ interface Ethernet0/1
  no switchport
  ip address 10.0.0.14 255.255.255.252
  ip ospf 10 area 0
-end
 ```
 
 `Ethernet0/0` has a manual `ip ospf cost 500` line. `Ethernet0/1` does not, so it uses its normal default cost of `10`.
@@ -164,10 +151,8 @@ From `show ip route 10.255.1.1`:
 ```text
 Routing entry for 10.255.1.1/32
   Known via "ospf 10", distance 110, metric 11, type intra area
-  Last update from 10.0.0.5 on Ethernet0/0, 00:01:02 ago
-  Routing Descriptor Blocks:
+...
   * 10.0.0.5, from 1.1.1.1, 00:01:02 ago, via Ethernet0/0
-      Route metric is 11, traffic share count is 1
 ```
 
 From `show ip ospf interface brief`:
@@ -176,19 +161,15 @@ From `show ip ospf interface brief`:
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
 Et0/1        10    0               10.0.0.14/30       10    DR    1/1
 Et0/0        10    0               10.0.0.6/30        10    DR    1/1
-Vl10         10    0               10.10.10.2/24      1     DR    0/0
-Vl20         10    0               10.10.20.2/24      1     DR    0/0
 ```
 
 From `show ip ospf interface Ethernet0/0` (again keeping only the header, cost, and neighbor lines):
 
 ```text
 Ethernet0/0 is up, line protocol is up (connected) 
-  Internet Address 10.0.0.6/30, Interface ID 36, Area 0
-  Attached via Interface Enable
+...
   Process ID 10, Router ID 11.11.11.11, Network Type BROADCAST, Cost: 10
-  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
-        0           10        no          no            Base
+...
   Neighbor Count is 1, Adjacent neighbor count is 1 
     Adjacent with neighbor 1.1.1.1  (Backup Designated Router)
 ```

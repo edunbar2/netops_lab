@@ -45,14 +45,8 @@ ping -c 4 10.255.10.1
 
 ```text
 PING 10.255.10.1 (10.255.10.1): 56 data bytes
-64 bytes from 10.255.10.1: seq=0 ttl=254 time=1.697 ms
-64 bytes from 10.255.10.1: seq=1 ttl=254 time=1.563 ms
-64 bytes from 10.255.10.1: seq=2 ttl=254 time=1.749 ms
-64 bytes from 10.255.10.1: seq=3 ttl=254 time=1.832 ms
-
---- 10.255.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.563/1.710/1.832 ms
 ```
 
 All four pings succeed (`4 packets transmitted, 4 packets received, 0% packet loss`).
@@ -144,24 +138,15 @@ From `A_PC1`:
 
 ```text
 PING 10.255.10.1 (10.255.10.1): 56 data bytes
-64 bytes from 10.255.10.1: seq=0 ttl=254 time=2.110 ms
-64 bytes from 10.255.10.1: seq=1 ttl=254 time=1.586 ms
-64 bytes from 10.255.10.1: seq=2 ttl=254 time=1.868 ms
-64 bytes from 10.255.10.1: seq=3 ttl=254 time=1.796 ms
-
---- 10.255.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.586/1.840/2.110 ms
 ```
 
 From `COMPA_CORE`:
 
 ```text
 route-map PBR_NO_MATCH, permit, sequence 10
-  Match clauses:
-    ip address (access-lists): 121 
-  Set clauses:
-    ip next-hop 10.100.0.5
+...
   Policy routing matches: 4 packets, 392 bytes
 ```
 

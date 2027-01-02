@@ -73,8 +73,7 @@ show running-config interface Ethernet0/0
 From `R1_ABR`’s ping (one packet can drop while the routers learn each other’s hardware addresses):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.0.12.2, timeout is 2 seconds:
+...
 .!!!!
 Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -95,12 +94,9 @@ From `R1_ABR`’s `show running-config interface Ethernet0/0`:
 
 ```text
 interface Ethernet0/0
- description to R2_AREA0
- ip address 10.0.12.1 255.255.255.252
+...
  ip ospf authentication message-digest
  ip ospf message-digest-key 1 md5 cisco
- ip ospf 10 area 0
-end
 ```
 
 From `R2_AREA0`’s `show ip ospf interface Ethernet0/0`, keeping the key lines:
@@ -119,12 +115,9 @@ From `R2_AREA0`’s `show running-config interface Ethernet0/0`:
 
 ```text
 interface Ethernet0/0
- description to R1_ABR
- ip address 10.0.12.2 255.255.255.252
+...
  ip ospf authentication message-digest
  ip ospf message-digest-key 1 md5 wrongkey
- ip ospf 10 area 0
-end
 ```
 
 Both ends have `up`/`up`, matching area (`0`), matching `Network Type` (`BROADCAST`), matching timers (`Hello 10, Dead 40`), and key ID `1`—but `R1_ABR` uses key `cisco` while `R2_AREA0` uses `wrongkey`.
@@ -266,13 +259,8 @@ From `AREA10_PC`:
 ```text
 PING 10.20.20.101 (10.20.20.101): 56 data bytes
 64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.542 ms
-64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.981 ms
-64 bytes from 10.20.20.101: seq=2 ttl=60 time=4.153 ms
-64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.992 ms
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.542/3.917/4.153 ms
 ```
 
 `R1_ABR` and `R2_AREA0` are now `FULL` neighbors on `Ethernet0/0`, and all four pings succeed (`0% packet loss`, `ttl=60`).

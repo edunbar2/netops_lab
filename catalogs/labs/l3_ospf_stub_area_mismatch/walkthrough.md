@@ -91,7 +91,7 @@ From `R3_AREA10`’s `show ip ospf`, keeping the key lines:
  Routing Process "ospf 10" with ID 3.3.3.3
  Number of areas in this router is 1. 0 normal 1 stub 0 nssa
     Area 10
-        Number of interfaces in this area is 3 (1 loopback)
+...
         It is a stub area
 ```
 
@@ -239,14 +239,8 @@ From `AREA10_PC`:
 
 ```text
 PING 10.20.20.101 (10.20.20.101): 56 data bytes
-64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.857 ms
-64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.445 ms
-64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.509 ms
-64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.558 ms
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.445/3.592/3.857 ms
 ```
 
 `R1_ABR` now sees `3.3.3.3` in `FULL/DR`, `R3_AREA10` learns all the `O IA` routes (including `10.20.20.0/24`) plus `O E2 172.16.100.0`, and `AREA10_PC` reaches `SERVER_PC` with `0% packet loss`.

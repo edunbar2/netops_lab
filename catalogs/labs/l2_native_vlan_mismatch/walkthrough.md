@@ -36,11 +36,9 @@ For the switchport output, we kept the lines that matter and omitted the rest.
 
 ```text
 Name: Et0/0
-Switchport: Enabled
-Administrative Mode: trunk
+...
 Operational Mode: trunk
-Administrative Trunking Encapsulation: dot1q
-Operational Trunking Encapsulation: dot1q
+...
 Trunking Native Mode VLAN: 999 (Inactive)
 Trunking VLANs Enabled: 10,20,100
 ```
@@ -67,13 +65,8 @@ Again, we kept the lines that matter and omitted the rest of the switchport outp
 
 ```text
 Name: Et0/3
-Switchport: Enabled
-Administrative Mode: trunk
-Operational Mode: trunk
-Administrative Trunking Encapsulation: dot1q
-Operational Trunking Encapsulation: dot1q
+...
 Trunking Native Mode VLAN: 100 (NATIVE)
-Trunking VLANs Enabled: 10,20,100
 ```
 
 `DIST1` uses native VLAN `100 (NATIVE)` on `Et0/3`.
@@ -183,15 +176,7 @@ Then `show interfaces trunk` shows:
 Port           Mode             Encapsulation  Status        Native vlan
 Et0/0          on               802.1q         trunking      100
 Po12           on               802.1q         trunking      100
-
-Port           Vlans allowed on trunk
-Et0/0          10,20,100
-Po12           10,20,100
-
-Port           Vlans allowed and active in management domain
-Et0/0          10,20,100
-Po12           10,20,100
-
+...
 Port           Vlans in spanning tree forwarding state and not pruned
 Et0/0          10,20,100
 Po12           10,20,100
@@ -203,11 +188,7 @@ And the key lines of `show interfaces Ethernet0/0 switchport` (other lines omitt
 
 ```text
 Name: Et0/0
-Switchport: Enabled
-Administrative Mode: trunk
-Operational Mode: trunk
-Administrative Trunking Encapsulation: dot1q
-Operational Trunking Encapsulation: dot1q
+...
 Trunking Native Mode VLAN: 100 (NATIVE)
 Trunking VLANs Enabled: 10,20,100
 ```

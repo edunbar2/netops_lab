@@ -34,8 +34,7 @@ O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:00:32, Ethernet0/1
 From `R1_ABR`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.255.4.4, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -125,24 +124,9 @@ From `show ip protocols` (the `ospf 10` section):
 
 ```text
 Routing Protocol is "ospf 10"
-  Outgoing update filter list for all interfaces is not set
-  Incoming update filter list for all interfaces is not set
-  Router ID 4.4.4.4
-  It is an autonomous system boundary router
+...
  Redistributing External Routes from,
     static, includes subnets in redistribution
-  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
-  Maximum path: 4
-  Routing for Networks:
-  Routing on Interfaces Configured Explicitly (Area 0):
-    Loopback0
-    Ethernet0/1
-    Ethernet0/0
-  Routing Information Sources:
-    Gateway         Distance      Last Update
-    1.1.1.1              110      00:00:44
-    2.2.2.2              110      00:00:44
-  Distance: (default is 110)
 ```
 
 None of `R4_ASBR`’s connected subnets contains `10.20.30.2`, and OSPF is already redistributing static routes with subnets included.
@@ -213,14 +197,7 @@ S        172.16.100.0 is directly connected, Null0
 From `show ip route ospf` on `R2_AREA0` (codes legend omitted):
 
 ```text
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
-O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:01:52, Ethernet0/0
-O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:01:50, Ethernet0/0
-O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:01:50, Ethernet0/1
-O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:01:52, Ethernet0/0
-O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:01:50, Ethernet0/1
+...
       172.16.0.0/24 is subnetted, 1 subnets
 O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:01:03, Ethernet0/1
 ```

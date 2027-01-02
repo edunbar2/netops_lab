@@ -11,8 +11,15 @@ The commands of a lab come from `tools/recordings/<lab>.txt`, one per line:
     wait 40
 
 A line that starts with `==` is a heading in the recording. `DEVICE>` without a command presses Enter.
-`wait 40` waits that many seconds, for the network to catch up with a change. Lines that start with `#`
-are notes. A lab without such a file gets the commands of its walkthrough, in their order.
+`wait 40` waits that many seconds, for the network to catch up with a change.
+`wait 2400 for R1> show ntp status to show Clock is synchronized` polls immediately and then every
+30 seconds for literal text in a reply, up to the given cap. Only read-only IOS show commands can be
+polled. Lines that start with `#` are notes.
+A lab without a list gets the commands of its walkthrough, in their order. Empty IOS/Linux answers
+get `(no output)`; ASAv keeps the shared console session's format.
+Unsolicited console logs in answers to read-only IOS show commands cause up to three attempts, unless
+the console changes state. `show logging` and `show log`, including pipe filters, keep the log buffer as
+command output.
 
 When `ssh -l <the lab's user> <address>` or `enable` asks for a password on a Cisco device, the lab's own is typed.
 After `reload`, the next lines answer its questions, such as `DEVICE> no` and then `DEVICE>`.
@@ -59,6 +66,7 @@ from netops_labs.consoles.endpoints import (  # noqa: E402
 from netops_labs.consoles.session import (  # noqa: E402
     ANSWERED,
     ASA_PASSWORD_LINE,
+    ASA_QUESTION,
     IOS_SYSLOG_ANYWHERE,
     ConsoleSession,
     password_to_answer,
@@ -102,14 +110,27 @@ QUESTION = re.compile(r"(?:\[confirm\]|\][?:]) ?$")
 USER_PROMPT = re.compile(r"[\r\n][A-Za-z0-9_.-]+> ?$")
 WAIT_LINE = re.compile(r"^wait (?P<seconds>\d+)$")
 
+WAIT_UNTIL_LINE = re.compile(
+    r"^wait (?P<seconds>\d+) for (?P<device>[A-Za-z0-9_.-]+)> (?P<command>.+?) to show (?P<text>.+)$"
+)
+CONSOLE_LOG_LINE = re.compile(
+    r"^(?:\*?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) +\d{1,2} \d{2}:\d{2}:\d{2}\.\d{3}:"
+    r"|\*?%[A-Z][A-Z0-9_]*-[0-7]-[A-Z0-9_]+:)"
+)
+SECONDS_BETWEEN_POLLS = 30
+ATTEMPTS_FOR_A_CLEAN_ANSWER = 3
+SECONDS_BETWEEN_ATTEMPTS = 1
+NO_OUTPUT = "(no output)"
+
 
 @dataclass
 class Item:
     kind: str
-    """`heading`, `command` or `wait`."""
+    """`heading`, `command`, `wait` or `wait_until`."""
     text: str = ""
     device: str = ""
     seconds: int = 0
+    command: str = ""
 
 
 def parse_commands(text: str) -> List[Item]:
@@ -120,20 +141,64 @@ def parse_commands(text: str) -> List[Item]:
             continue
         command = COMMAND_LINE.match(line)
         wait = WAIT_LINE.match(line)
+        wait_until = WAIT_UNTIL_LINE.match(line)
         if line.startswith("=="):
             items.append(Item("heading", line.strip("= ")))
         elif command:
             items.append(Item("command", (command["command"] or "").strip(), command["device"]))
         elif wait:
             items.append(Item("wait", seconds=int(wait["seconds"])))
+        elif wait_until and (wait_command := wait_until["command"].strip()):
+            items.append(Item(
+                "wait_until", wait_until["text"].strip(), wait_until["device"],
+                int(wait_until["seconds"]), command=wait_command,
+            ))
         else:
             raise ValueError(f"line {number} is not a heading, a wait or a command such as 'SW1> show clock': {line}")
     return items
 
 
+def budget_seconds(items: List[Item]) -> int:
+    return 600 + sum(item.seconds if item.kind in ("wait", "wait_until") else SECONDS_FOR_A_COMMAND for item in items)
+
+
 def without_empty_prompts(lines: List[str]) -> List[str]:
     """Drop the lines that are only a prompt after the typed command. A learner does not see them."""
     return lines[:1] + [line for line in lines[1:] if not EMPTY_PROMPT.fullmatch(line)]
+
+
+def answer_lines(answer: str) -> List[str]:
+    return ANSI_ESCAPE.sub("", answer).replace("\r", "").rstrip("\n").split("\n")
+
+
+def is_console_log_line(line: str) -> bool:
+    # A complete timestamped message can also be glued to the end of a reply line.
+    return bool(CONSOLE_LOG_LINE.match(line) or IOS_SYSLOG_ANYWHERE.search(line))
+
+
+def has_console_log_line(answer: str) -> bool:
+    return any(is_console_log_line(line) for line in answer_lines(answer))
+
+
+def without_console_log_lines(lines: List[str]) -> List[str]:
+    return [line for line in lines if not is_console_log_line(line)]
+
+
+def reads_log_buffer(command: str) -> bool:
+    return command.partition("|")[0].lower().split() in (["show", "logging"], ["show", "log"])
+
+
+def is_read_only_ios_show(command: str) -> bool:
+    # Only output filters are safe: IOS also accepts file-writing pipes such as redirect and append.
+    if re.search(r"[\x00-\x1f\x7f-\x9f;]", command):
+        return False
+    show, *filters = command.split("|")
+    if not re.fullmatch(r"show +[a-z0-9][^<>]*", show.strip(), re.IGNORECASE):
+        return False
+    return all(
+        re.fullmatch(r"(?:(?:begin|exclude|include|section) +\S.*|count)", part.strip(), re.IGNORECASE)
+        for part in filters
+    )
 
 
 def commands_of(lab_id: str, lab: Dict[str, Any], folder: Path) -> List[Item]:
@@ -196,10 +261,10 @@ class CiscoDevice(Device):
         shown = await self.type("")
         self.prompt = shown.rstrip("\r\n ").splitlines()[-1].strip()
 
-    async def type(self, command: str) -> str:
+    async def type(self, command: str, *, poll: bool = False) -> str:
         secret = password_to_answer(command, self.login) if self.system == "ios" else None
         # No line feed where a question follows or is open, or the feed answers it before the next line does.
-        hold = secret is not None or command == "reload" or self.asking
+        hold = poll or secret is not None or command == "reload" or self.asking
         await (type_line if hold else write_line)(self.writer, command, 0.3)
         self.asking = False
         self.reloaded = self.reloaded or command == "reload"
@@ -220,7 +285,7 @@ class CiscoDevice(Device):
                 heard = time.monotonic()
                 continue
             privileged = CISCO_READY.search(ANSI_ESCAPE.sub("", text))
-            if privileged or (self.reloaded and USER_PROMPT.search(shown)):
+            if privileged or ((poll or self.reloaded) and USER_PROMPT.search(shown)):
                 if privileged and not QUESTION.search(shown):
                     self.reloaded = command == "reload"
                 self.asking = bool(QUESTION.search(shown))
@@ -228,7 +293,7 @@ class CiscoDevice(Device):
             if self.reader.at_eof():
                 raise TelnetPushError(f"{self.name}: the console closed the connection", text)
             # Enter at a login's password prompt would be a wrong password.
-            if (secret is None or command == "enable") and time.monotonic() - heard >= QUIET_BEFORE_ENTER:
+            if not poll and (secret is None or command == "enable") and time.monotonic() - heard >= QUIET_BEFORE_ENTER:
                 await write_line(self.writer, "", 0.0)
                 heard = time.monotonic()
             await asyncio.sleep(0.2)
@@ -272,6 +337,28 @@ class AsaDevice:
 
     async def type(self, command: str) -> str:
         return await self.console.type(command)
+
+
+def repeat_command_block(command: str, device: Device | AsaDevice) -> Optional[str]:
+    """Explain why this command must not be issued automatically more than once."""
+    if command.strip().lower() == "reload":
+        return "it is a reload command"
+    login = getattr(device.console if isinstance(device, AsaDevice) else device, "login", {})
+    if password_to_answer(command, login) is not None:
+        return "the command can use the lab's password"
+    return None
+
+
+def dialogue_block(device: Device | AsaDevice) -> Optional[str]:
+    if isinstance(device, AsaDevice) and device.console.awaiting_asa_password:
+        return "the ASAv is awaiting a password"
+    if getattr(device, "asking", False) or (
+        isinstance(device, AsaDevice) and (QUESTION.search(device.prompt) or ASA_QUESTION.search(device.prompt))
+    ):
+        return "the console has an open question"
+    if getattr(device, "reloaded", False):
+        return "a reload dialogue is in progress"
+    return None
 
 
 class Recording:
@@ -331,18 +418,22 @@ class LabSession:
         host = resolve_console_host(self.nodes[name], self.args.server)
         port = int(self.nodes[name].get("console") or 0)
         reader, writer = await telnetlib3.open_connection(host=host, port=port, connect_minwait=0.5, shell=None)
-        device = kind(name, reader, writer)
-        if isinstance(device, CiscoDevice):
-            device.system = node.get("device_os", "ios")
-            device.login = management_login(node)
-        else:
-            key = resolve_node_template_key(node, self.args.host_type)
-            device.username, device.password = choose_linux_login(
-                self.catalog["templates"].get(key, {}),
-                self.args.linux_endpoint_username,
-                self.args.linux_endpoint_password or "",
-            )
-        await device.open()
+        try:
+            device = kind(name, reader, writer)
+            if isinstance(device, CiscoDevice):
+                device.system = node.get("device_os", "ios")
+                device.login = management_login(node)
+            else:
+                key = resolve_node_template_key(node, self.args.host_type)
+                device.username, device.password = choose_linux_login(
+                    self.catalog["templates"].get(key, {}),
+                    self.args.linux_endpoint_username,
+                    self.args.linux_endpoint_password or "",
+                )
+            await device.open()
+        except (asyncio.CancelledError, Exception):
+            writer.close()  # Not yet cached for record() to close.
+            raise
         self.devices[name] = device
         return device
 
@@ -377,6 +468,8 @@ class LabSession:
                     print(f"Waiting {item.seconds} seconds", flush=True)
                     recording.add(f"\n[waited {item.seconds} seconds]")
                     await asyncio.sleep(item.seconds)
+                elif item.kind == "wait_until":
+                    await self._wait_until(item, recording)
                 else:
                     shown_last = await self._command(item, shown_last, recording)
         finally:
@@ -386,9 +479,93 @@ class LabSession:
             await self.asa_session.close()
         return ""
 
+    async def _wait_until(self, item: Item, recording: Recording) -> None:
+        """Poll for literal reply text within the item's full cap, including console setup."""
+        if self.topology["nodes"][item.device].get("device_os") != "ios":
+            recording.problem(f"{item.device}: wait-until is only supported on IOS consoles")
+            return
+        started = time.monotonic()
+        deadline = started + item.seconds
+        where = item.device
+        try:
+            device = await asyncio.wait_for(self.device(item.device), timeout=item.seconds)
+            where = f"{item.device}> {item.command}"
+            blocked = repeat_command_block(item.command, device)
+            if not blocked and not is_read_only_ios_show(item.command):
+                blocked = "only read-only IOS show commands can be polled"
+            if blocked:
+                recording.problem(f"{where}: wait-until stopped because {blocked}")
+                return
+            print(f"Waiting up to {item.seconds} seconds for {where} to show {item.text}", flush=True)
+            while (remaining := deadline - time.monotonic()) > 0:
+                if blocked := dialogue_block(device):
+                    recording.problem(f"{where}: wait-until stopped because {blocked}")
+                    return
+                poll_started = time.monotonic()
+                previous_prompt = device.prompt.strip()
+                ios = isinstance(device, CiscoDevice)
+                try:
+                    if ios:
+                        pending_lines = answer_lines(await asyncio.wait_for(device.waiting(), timeout=remaining))
+                        while pending_lines and (
+                            not pending_lines[-1].strip() or CONSOLE_LOG_LINE.match(pending_lines[-1])
+                        ):
+                            pending_lines.pop()
+                        pending = _without_last_messages("\n".join(pending_lines))
+                        if QUESTION.search(pending) or ASA_PASSWORD_LINE.search(pending):
+                            device.asking = True
+                            recording.problem(f"{where}: wait-until stopped because the console has an open question or password prompt")
+                            return
+                        if CISCO_READY.search("\n" + pending) or USER_PROMPT.search("\n" + pending):
+                            device.prompt = pending.splitlines()[-1].strip()
+                            if device.prompt != previous_prompt:
+                                recording.problem(f"{where}: wait-until stopped because the console prompt changed")
+                                return
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        break
+                    query = device.type(item.command, poll=True) if ios else device.type(item.command)
+                    answer = await asyncio.wait_for(query, timeout=remaining)
+                except (asyncio.CancelledError, asyncio.TimeoutError, TelnetPushError, OSError):
+                    # A later command must not read a failed or cancelled poll's leftover reply.
+                    self.devices.pop(item.device, None)
+                    device.writer.close()
+                    raise
+                lines = answer_lines(answer)
+                if not is_console_log_line(lines[-1]):
+                    device.prompt = lines[-1].strip() or device.prompt
+                blocked = dialogue_block(device)
+                if not blocked and device.prompt.strip() != previous_prompt:
+                    blocked = "the console prompt changed"
+                if blocked:
+                    recording.problem(f"{where}: wait-until stopped because {blocked}")
+                    return
+                now = time.monotonic()
+                if now >= deadline:
+                    break
+                # Pending console output can precede the echo; only search the reply after it.
+                output = []
+                for index, line in enumerate(lines[:-1]):
+                    if not is_console_log_line(line) and line.rstrip().endswith(item.command):
+                        output = lines[index + 1:-1]
+                        break
+                if not reads_log_buffer(item.command):
+                    output = without_console_log_lines([line for line in output if not EMPTY_PROMPT.fullmatch(line)])
+                if item.text in "\n".join(output):
+                    recording.add(f"\n[waited {int(now - started)} seconds until {item.device} showed {item.text}]")
+                    return
+                await asyncio.sleep(max(0, min(poll_started + SECONDS_BETWEEN_POLLS, deadline) - now))
+        except asyncio.TimeoutError:
+            pass  # Console setup or a reply can use up the rest of the wait.
+        except (TelnetPushError, OSError) as exc:
+            recording.problem(f"waiting for {where} to show `{item.text}`: {exc}")
+            return
+        recording.problem(f"{where} did not show `{item.text}` within {item.seconds} seconds")
+
     async def _command(self, item: Item, shown_last: str, recording: Recording) -> str:
         """Type one command and add it to the recording. Return the device it was typed on."""
-        asa = is_asa(self.topology["nodes"][item.device])
+        node = self.topology["nodes"][item.device]
+        asa = is_asa(node)
         label = None if asa else item.text
         if label is not None:
             print(f"{item.device}> {label}", flush=True)
@@ -405,18 +582,60 @@ class LabSession:
             if meanwhile.strip():
                 recording.add(f"[appeared by itself]\n{meanwhile.strip()}\n[end of what appeared by itself]")
             started = time.monotonic()
-            answer = await device.type(item.text)
+            log_buffer = reads_log_buffer(item.text)
+            blocked = None
+            for attempts in range(1, ATTEMPTS_FOR_A_CLEAN_ANSWER + 1):
+                was_asking = getattr(device, "asking", False)
+                previous_prompt = device.prompt
+                answer = await device.type(item.text)
+                polluted = not log_buffer and has_console_log_line(answer)
+                if not polluted:
+                    break
+                blocked = repeat_command_block(item.text, device)
+                if not blocked and was_asking:
+                    blocked = "the console was already asking a question"
+                blocked = blocked or dialogue_block(device)
+                # ASAv question and authentication handling are owned by the shared session.
+                if not blocked and isinstance(device, AsaDevice):
+                    blocked = "the shared ASAv console cannot be retried safely"
+                if not blocked and answer_lines(answer)[-1].strip() != previous_prompt.strip():
+                    blocked = "the console prompt changed"
+                if not blocked and (node.get("device_os") != "ios" or not is_read_only_ios_show(item.text)):
+                    blocked = "only read-only IOS show commands can be retried"
+                if blocked or attempts == ATTEMPTS_FOR_A_CLEAN_ANSWER:
+                    break
+                print(f"{item.device}> {label} (again, a console log line came with the answer)", flush=True)
+                await asyncio.sleep(SECONDS_BETWEEN_ATTEMPTS)
+                if blocked := dialogue_block(device):
+                    break
         except (TelnetPushError, OSError) as exc:
             where = item.device if label is None else f"{item.device}> {label}"
             recording.problem(f"{where}: {exc}")
             if not asa and getattr(exc, "console_log", ""):
                 recording.add(exc.console_log[-4000:])
             return ""
-        lines = ANSI_ESCAPE.sub("", answer).replace("\r", "").split("\n")
+        lines = answer_lines(answer)
+        shown = lines[:-1] if log_buffer else without_empty_prompts(lines[:-1])
+        if attempts > 1:
+            recording.add(f"[typed {attempts} times: a console log line came with the answer]")
+        if polluted:
+            leading_log = bool(shown and is_console_log_line(shown[0]))
+            shown = without_console_log_lines(shown)
+            safe_echo = label or ""
+            if leading_log:
+                if shown and shown[0].strip().removeprefix(device.prompt.strip()).lstrip() == safe_echo.strip():
+                    shown[0] = safe_echo  # The recorder supplies the prompt below.
+                elif not shown or shown[0].strip() != safe_echo.strip():
+                    shown.insert(0, safe_echo)  # Rebuild a lost command echo without exposing a secret.
+            problem = f"console log line inside the answer to `{label}` on {item.device} after {attempts} attempts"
+            recording.problem(f"{problem}; not retried because {blocked}" if blocked else problem)
+        if not isinstance(device, AsaDevice) and not any(line.strip() for line in shown[1:]):
+            shown = [*shown[:1], NO_OUTPUT]
         # What was typed follows the prompt that the console showed before.
         space = " " if isinstance(device, LinuxDevice) else ""
-        recording.add(device.prompt + space + "\n".join(without_empty_prompts(lines[:-1])))
-        device.prompt = lines[-1].strip() or device.prompt
+        recording.add(device.prompt + space + "\n".join(shown))
+        if log_buffer or not is_console_log_line(lines[-1]):
+            device.prompt = lines[-1].strip() or device.prompt
         seconds = time.monotonic() - started
         if seconds >= 5:
             recording.add(f"[took {seconds:.0f} seconds]")
@@ -475,7 +694,7 @@ def record_lab(
         print(f"\n===== {lab_id}: recording, after {options.settle} seconds to settle =====", flush=True)
         time.sleep(options.settle)
         session = LabSession(args, catalog, lab, built.nodes)
-        seconds = 600 + sum(item.seconds if item.kind == "wait" else SECONDS_FOR_A_COMMAND for item in items)
+        seconds = budget_seconds(items)
         try:
             run_on_console(session.record(items, recording), seconds)
         except TelnetPushError as exc:

@@ -123,7 +123,7 @@ Type: NAT
 Static translate 10.150.30.100/12345 to 10.150.30.100/12345
 ```
 
-Rule 1 in `show nat detail` now shows `Destination - Origin: 10.150.40.100/32, Translated: 10.150.40.100/32`, and `packet-tracer` now hits that rule in `Phase: 2` (`UN-NAT`, `Untranslate 10.150.40.100/8443 to 10.150.40.100/8443`), and `Phase: 4` (`Static translate 10.150.30.100/12345 to 10.150.30.100/12345`).
+Rule 1 in `show nat detail` now shows `Destination - Origin: 10.150.40.100/32, Translated: 10.150.40.100/32`, and `packet-tracer` now hits that rule in `Phase: 2` (`UN-NAT`, `Untranslate 10.150.40.100/8443 to 10.150.40.100/8443`) and `Phase: 4` (`Static translate 10.150.30.100/12345 to 10.150.30.100/12345`).
 
 ### Why this matters
 

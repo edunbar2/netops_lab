@@ -52,6 +52,7 @@ packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101
 From `show route`:
 
 ```text
+...
 Gateway of last resort is 203.0.113.254 to network 0.0.0.0
 
 S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.254, outside
@@ -135,6 +136,7 @@ ping -c 4 198.51.100.101
 From `show route`:
 
 ```text
+...
 Gateway of last resort is 203.0.113.1 to network 0.0.0.0
 
 S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.1, outside

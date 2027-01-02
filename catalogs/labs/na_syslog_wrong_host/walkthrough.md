@@ -136,6 +136,7 @@ show logging
 Keeping only the key lines (inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
+...
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link up),
               4 message lines logged, 

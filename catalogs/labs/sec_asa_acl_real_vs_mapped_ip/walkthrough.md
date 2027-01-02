@@ -57,6 +57,7 @@ packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
 From `show access-list`:
 
 ```text
+...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
 access-list OUTSIDE_IN line 1 extended permit tcp any4 host 203.0.113.100 eq https (hitcnt=0) 0xad6e7665 
 ```
@@ -148,6 +149,7 @@ packet-tracer input outside tcp 198.51.100.100 12345 203.0.113.100 443
 From `show access-list`:
 
 ```text
+...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
 ...
 access-list OUTSIDE_IN line 2 extended permit tcp any host 10.150.30.100 eq https (hitcnt=0) 0xf4b9b320 

@@ -38,6 +38,7 @@ ping 10.10.10.1
 ### What you should see
 
 ```text
+...
 Sending 5, 100-byte ICMP Echos to 10.10.10.1, timeout is 2 seconds:
 ...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 5/7/18 ms
@@ -77,6 +78,7 @@ show running-config object
 From `packet-tracer input inside icmp 10.10.11.101 8 0 198.51.100.101`:
 
 ```text
+...
 Phase: 2
 Type: ROUTE-LOOKUP
 ...

@@ -74,6 +74,7 @@ end
 Timestamps and the exact moment the log line lands will vary:
 
 ```text
+...
 *Dec 31 17:11:36.487: %SEC-6-IPACCESSLOGP: list USER_TO_SERVER denied tcp 10.80.10.100(39283) -> 10.80.20.100(443), 1 packet 
 ```
 

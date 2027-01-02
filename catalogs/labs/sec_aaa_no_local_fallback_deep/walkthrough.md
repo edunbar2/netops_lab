@@ -18,6 +18,7 @@ ssh -l admin 10.80.99.1
 From `ping 10.80.254.2`:
 
 ```text
+...
 Sending 5, 100-byte ICMP Echos to 10.80.254.2, timeout is 2 seconds:
 ...
 Success rate is 100 percent (5/5), round-trip min/avg/max = 4/4/5 ms
@@ -61,6 +62,7 @@ show running-config | include aaa
 ### What you should see
 
 ```text
+...
 aaa authentication login VTY_AUTH group TACACS-SERVERS
 aaa authorization exec VTY_AUTH group TACACS-SERVERS 
 ```
@@ -95,6 +97,7 @@ end
 ### What you should see
 
 ```text
+...
 EDGE1(config)#no aaa authorization exec VTY_AUTH
 *Jan  1 04:18:18.497: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
 ```

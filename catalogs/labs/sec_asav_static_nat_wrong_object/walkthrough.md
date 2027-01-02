@@ -151,6 +151,7 @@ ping -c 4 203.0.113.100
 From `show running-config object`:
 
 ```text
+...
 object network DMZ_WEB
  host 10.80.30.100
 ```

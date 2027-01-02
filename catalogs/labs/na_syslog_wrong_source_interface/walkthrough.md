@@ -23,6 +23,7 @@ show running-config | include logging
 From `show logging`, keeping only the key lines (leaving out the inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list):
 
 ```text
+...
         Logging to 10.10.10.101  (udp port 514, audit disabled,
 ...
         Logging Source-Interface:       VRF Name:
@@ -126,6 +127,7 @@ A `%SYS-5-CONFIG_I: Configured from console by console` line may also appear; ig
 From `show running-config | include logging`:
 
 ```text
+...
 logging source-interface Loopback0
 logging host 10.10.10.101
 ```

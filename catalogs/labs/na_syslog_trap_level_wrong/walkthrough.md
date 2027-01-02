@@ -23,6 +23,7 @@ show running-config | include logging trap
 From `show logging` (keeping only the key lines; inactive discriminator lines, console/monitor/buffer lines, and the long `Log Buffer` list are left out):
 
 ```text
+...
     Trap logging: level emergencies, 145 message lines logged
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link down),

@@ -128,6 +128,7 @@ end
 ### What you should see
 
 ```text
+...
 DIST1(config-if)#no ip access-group USERS10_FILTER in
 ...
 DIST1(config)#no ip access-list extended USERS10_FILTER

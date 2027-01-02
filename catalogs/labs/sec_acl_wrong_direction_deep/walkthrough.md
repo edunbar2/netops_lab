@@ -109,6 +109,7 @@ The rules inside `USER_TO_SERVER` do not change; you only move the inbound attac
 ### What you should see
 
 ```text
+...
 CORE1(config)#interface Ethernet0/2
 CORE1(config-if)#no ip access-group USER_TO_SERVER in
 ...

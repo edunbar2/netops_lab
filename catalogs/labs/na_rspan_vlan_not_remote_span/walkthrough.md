@@ -101,6 +101,7 @@ show monitor session all
 ### What you should see
 
 ```text
+...
 Session 2
 ---------
 Type                     : Remote Source Session

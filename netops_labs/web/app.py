@@ -471,7 +471,8 @@ async def _share_console(socket: WebSocket, console: DeviceConsole, activity: Ac
             if isinstance(message.get("type"), str):
                 await console.type(message["type"])
             elif isinstance(message.get("run"), list):
-                await console.run([str(command) for command in message["run"]])
+                # Beside this loop, which has to go on reading what the learner types.
+                both.start_soon(console.run, [str(command) for command in message["run"]])
 
     async def until_either_side_closes(share: Callable[[], Awaitable[None]]) -> None:
         # Both errors only mean that the browser is gone.

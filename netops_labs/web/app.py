@@ -107,7 +107,9 @@ def create_app(
             work_checks.remember_first_settings, session_id, devices
         )
         runner.when_put_back = lambda session_id: loop.call_soon_threadsafe(consoles.note_put_back, session_id)
+        runner.resume_removals()
         yield
+        runner.stop_removals()
         runner.when_ready = lambda session_id, devices: None
         runner.when_put_back = lambda session_id: None
         if backups:

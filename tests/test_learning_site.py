@@ -13,6 +13,7 @@ import requests
 
 from netops_labs.catalog.loader import load_catalog
 from netops_labs.catalog.scenarios import is_legacy_scenario
+from netops_labs.gns3.client import delete_project
 from netops_labs.gns3.servers import ServerList
 from netops_labs.learning.backup import Backups, BackupSchedule
 from netops_labs.learning.store import FAILED, REMOVED, LearningStore
@@ -73,6 +74,16 @@ class SiteTestCase(unittest.TestCase):
                 return session
             time.sleep(0.05)
         self.fail("the lab was not built in time")
+
+    def projects(self):
+        return self.gns3.respond("GET", "/v2/projects", None)
+
+    def wait_until_removed(self, count=0):
+        """A finished lab is deleted in the background. Wait until this many projects are left."""
+        deadline = time.time() + 30
+        while len(self.projects()) != count:
+            self.assertLess(time.time(), deadline, "the project was not deleted in time")
+            time.sleep(0.02)
 
     def start_without_setup(self, client, lab_id=LAB, mode="guided"):
         """Start a lab whose devices are not configured, which is quick."""
@@ -190,17 +201,69 @@ class LabFromStartToFinishTests(SiteTestCase):
         self.assertEqual((session["status"], session["problems"]), ("failed", ["No free port on SW1."]))
         self.assertEqual(len(self.gns3.respond("GET", "/v2/projects", None)), 1)
         client.post(f"/api/sessions/{session['id']}/finish", json={"completed": False})
-        self.assertEqual(self.gns3.respond("GET", "/v2/projects", None), [])
+        self.wait_until_removed()
 
-    def test_a_lab_stays_listed_when_its_server_does_not_answer(self):
+    def test_finishing_does_not_wait_for_the_server_to_delete_the_lab(self):
         client = self.open_site()
         session = self.start_without_setup(client)
         address = f"/api/sessions/{session['id']}"
-        with patch("netops_labs.learning.lab_runner.delete_project", side_effect=RuntimeError("Too busy.")):
-            answer = client.post(f"{address}/finish", json={"completed": True})
-        self.assertEqual(answer.status_code, 409)
-        self.assertIn("still on the server. Too busy.", answer.json()["detail"])
-        self.assertEqual(client.get(address).json()["status"], "ready")
+        asked, let_go = threading.Event(), threading.Event()
+        self.addCleanup(let_go.set)
+
+        def slow_delete(server_url, project_id):
+            asked.set()
+            let_go.wait(30)
+            delete_project(server_url, project_id)
+
+        with patch("netops_labs.learning.lab_runner.delete_project", side_effect=slow_delete):
+            finished = client.post(f"{address}/finish", json={"completed": True})
+            self.assertEqual(finished.json()["status"], "removed")
+            self.assertTrue(asked.wait(10))
+            self.assertEqual(len(self.projects()), 1)
+            # The same lab can be started again while the old one is still there.
+            again = self.start_without_setup(client)
+            self.assertEqual((again["status"], again["id"] != session["id"]), ("ready", True))
+            self.assertEqual(len(self.projects()), 2)
+            let_go.set()
+            self.wait_until_removed(1)
+
+    def test_a_server_that_does_not_answer_is_asked_again(self):
+        client = self.open_site()
+        session = self.start_without_setup(client)
+        failures = [RuntimeError("Too busy."), RuntimeError("Too busy.")]
+
+        def busy_twice(server_url, project_id):
+            if failures:
+                raise failures.pop()
+            delete_project(server_url, project_id)
+
+        with (
+            patch("netops_labs.learning.lab_runner.FIRST_RETRY_SECONDS", 0.01),
+            patch("netops_labs.learning.lab_runner.delete_project", side_effect=busy_twice),
+        ):
+            answer = client.post(f"/api/sessions/{session['id']}/finish", json={"completed": True})
+            self.assertEqual(answer.status_code, 200)
+            self.wait_until_removed()
+        self.assertEqual(failures, [])
+
+    def test_a_restart_takes_up_a_removal_that_was_not_done(self):
+        first = self.open_site()
+        session = self.start_without_setup(first)
+        tried = threading.Event()
+
+        def busy(server_url, project_id):
+            tried.set()
+            raise RuntimeError("Too busy.")
+
+        with (
+            patch("netops_labs.learning.lab_runner.FIRST_RETRY_SECONDS", 1000),
+            patch("netops_labs.learning.lab_runner.delete_project", side_effect=busy),
+        ):
+            first.post(f"/api/sessions/{session['id']}/discard")
+            self.assertTrue(tried.wait(10))
+        self.assertEqual(len(self.projects()), 1)
+        self.open_site()
+        self.wait_until_removed()
 
     def test_says_when_the_server_is_missing_or_unreachable(self):
         for settings, message in (

@@ -296,7 +296,7 @@
     {:else}
       <div class="gone">
         {#if session.status === 'removed'}
-          <p>This lab is finished and removed from the server.</p>
+          <p>This lab is finished.</p>
         {:else}
           <p>This lab isn’t ready. <a href="/labs/{lab.id}">See how it is doing</a></p>
         {/if}

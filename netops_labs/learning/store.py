@@ -58,6 +58,10 @@ CREATE TABLE IF NOT EXISTS checkpoints (
     saved_at TEXT NOT NULL, settings TEXT NOT NULL
 );
 """
+# Added later too. Projects of closed labs that are still to be deleted from their server.
+REMOVALS = """
+CREATE TABLE IF NOT EXISTS removals (project_id TEXT PRIMARY KEY, server_id TEXT NOT NULL)
+"""
 # For each device. An older one makes room for a new one.
 CHECKPOINTS_KEPT = 5
 JSON_FIELDS = ("nodes", "problems")
@@ -91,6 +95,7 @@ class LearningStore:
                 connection.execute(MY_TRACKS)
             connection.execute(SKILL_CHECKS)
             connection.executescript(CHECKED_WORK + CHECKPOINTS)
+            connection.execute(REMOVALS)
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=10)
@@ -145,6 +150,28 @@ class LearningStore:
         if only_if_status:
             sql, values = f"{sql} AND status = ?", [*values, only_if_status]
         return self._write(sql, *values) == 1
+
+    def close_session(self, session_id: str, **result: Any) -> None:
+        """Mark a session removed, and remember that its project, if it has one, is still to be deleted.
+
+        Both are written at once, so a site that stops here never loses track of the project.
+        """
+        fields = {**result, "status": REMOVED, "removed_at": _now()}
+        assignments = ", ".join(f"{field} = ?" for field in fields)
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO removals"
+                " SELECT project_id, server_id FROM lab_sessions WHERE id = ? AND project_id IS NOT NULL",
+                (session_id,),
+            )
+            connection.execute(f"UPDATE lab_sessions SET {assignments} WHERE id = ?", (*fields.values(), session_id))
+
+    def removals(self) -> List[Dict[str, Any]]:
+        """List the projects that are still to be deleted."""
+        return [dict(row) for row in self._query("SELECT project_id, server_id FROM removals ORDER BY rowid")]
+
+    def forget_removal(self, project_id: str) -> None:
+        self._write("DELETE FROM removals WHERE project_id = ?", project_id)
 
     def forget_session(self, session_id: str) -> None:
         """Drop a session with everything it saved. Earlier runs of the same lab stay."""

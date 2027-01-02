@@ -13,6 +13,7 @@ ping -c 4 10.20.20.101
 ### What you should see
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

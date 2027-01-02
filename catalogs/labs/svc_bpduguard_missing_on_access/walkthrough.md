@@ -92,6 +92,7 @@ ping 10.130.20.1
 From `USER_PC`:
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

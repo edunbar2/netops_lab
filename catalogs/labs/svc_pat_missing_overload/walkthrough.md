@@ -21,6 +21,7 @@ ping -c 4 198.51.100.100
 From `INSIDE_PC`:
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 
@@ -125,6 +126,7 @@ show running-config | include ip nat
 From `INSIDE_PC`:
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

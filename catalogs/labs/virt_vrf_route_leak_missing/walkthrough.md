@@ -24,6 +24,7 @@ show ip route vrf SERVERS
 From `USER_PC` (this ping takes about 13 seconds to time out):
 
 ```text
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 

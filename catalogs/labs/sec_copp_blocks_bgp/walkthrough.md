@@ -100,6 +100,7 @@ end
 Timestamps and the exact moment the log lines appear will vary:
 
 ```text
+...
 ISP1(config-cp)#no service-policy input PM-COPP
 ...
 *Dec 31 17:16:22.144: %BGP-5-ADJCHANGE: neighbor 198.51.100.6 Up 

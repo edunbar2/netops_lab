@@ -25,6 +25,7 @@ nc -vz -w 3 10.255.1.1 23
 From `PC1` (loss during address learning will differ):
 
 ```text
+...
 4 packets transmitted, 2 packets received, 50% packet loss
 ```
 

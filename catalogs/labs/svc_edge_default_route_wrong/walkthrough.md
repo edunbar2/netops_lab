@@ -15,6 +15,7 @@ ping -c 4 198.51.100.100
 (`ping` and `-c` are explained in “I can print, but no websites open”.)
 
 ```text
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -208,6 +209,7 @@ show ip cef 198.51.100.100
 From `INSIDE_PC`:
 
 ```text
+...
 64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.303 ms
 ...
 4 packets transmitted, 4 packets received, 0% packet loss

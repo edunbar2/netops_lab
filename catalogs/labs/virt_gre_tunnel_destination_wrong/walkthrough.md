@@ -171,6 +171,7 @@ show ip ospf neighbor
 `HQ_PC` shows:
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

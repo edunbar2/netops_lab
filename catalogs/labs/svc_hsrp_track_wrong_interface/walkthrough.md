@@ -36,6 +36,7 @@ show track 10
 From USER_PC’s `ping`:
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

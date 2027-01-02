@@ -15,6 +15,7 @@ ping -c 4 10.130.10.1
 (`ping` and `-c` are explained in “I can print, but no websites open”.)
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

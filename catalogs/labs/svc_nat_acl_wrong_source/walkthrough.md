@@ -23,6 +23,7 @@ show ip nat statistics
 From `INSIDE_PC`:
 
 ```text
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -118,6 +119,7 @@ show ip nat translations
 From `INSIDE_PC`:
 
 ```text
+...
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 

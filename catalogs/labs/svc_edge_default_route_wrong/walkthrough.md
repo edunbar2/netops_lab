@@ -15,9 +15,7 @@ ping -c 4 198.51.100.100
 (`ping` and `-c` are explained in “I can print, but no websites open”.)
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -211,15 +209,10 @@ show ip cef 198.51.100.100
 From `INSIDE_PC`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
+...
 64 bytes from 198.51.100.100: seq=0 ttl=254 time=2.303 ms
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=2.404 ms
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=2.317 ms
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=2.291 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.291/2.328/2.404 ms
 ```
 
 All four replies come back with `0% packet loss`. `ttl=254` confirms the reply left the `ISP` loopback (TTL `255`) and crossed `EDGE` once on the way back.

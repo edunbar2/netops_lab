@@ -168,17 +168,9 @@ Tunnel0 is up, line protocol is up
 From HQ_PC’s `ping`:
 
 ```text
-64 bytes from 10.2.2.101: seq=0 ttl=62 time=3.295 ms
-64 bytes from 10.2.2.101: seq=1 ttl=62 time=3.382 ms
-64 bytes from 10.2.2.101: seq=2 ttl=62 time=3.337 ms
-64 bytes from 10.2.2.101: seq=3 ttl=62 time=3.216 ms
-
---- 10.2.2.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.216/3.307/3.382 ms
 ```
-
-Round-trip times will differ from run to run.
 
 - Only two `%TUN-5-RECURDOWN` entries remain in the log: the original, and one logged when the static route was removed.
 - `show ip route 100.64.0.6` still prints `% Subnet not in table`, because only the default route `0.0.0.0/0` covers `100.64.0.6`—that is normal here, not a sign the fix failed.

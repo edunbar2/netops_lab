@@ -44,15 +44,12 @@ The key lines (leaving out the `L3 Interfaces`, `option 82`, `hwaddr`, and `giad
 
 ```text
 Switch DHCP snooping is enabled
-Switch DHCP gleaning is disabled
-DHCP snooping is configured on following VLANs:
-10,20
+...
 DHCP snooping is operational on following VLANs:
 10,20
 Interface                  Trusted    Allow option    Rate limit (pps)
 -----------------------    -------    ------------    ----------------
 GigabitEthernet0/1         yes        yes             unlimited
-  Custom circuit-ids:
 ```
 
 DHCP snooping is enabled and operational on VLANs `10,20`, so the VLAN list is fine. However, the table at the bottom only lists ports that have a trust setting or a rate limit: `GigabitEthernet0/1` (to `DIST2`) is trusted, while `GigabitEthernet0/0` (to `DIST1`) is missing.
@@ -99,17 +96,14 @@ The key lines (leaving out the `L3 Interfaces`, `option 82`, `hwaddr`, and `giad
 
 ```text
 Switch DHCP snooping is enabled
-Switch DHCP gleaning is disabled
-DHCP snooping is configured on following VLANs:
-10,20
+...
 DHCP snooping is operational on following VLANs:
 10,20
 Interface                  Trusted    Allow option    Rate limit (pps)
 -----------------------    -------    ------------    ----------------
 GigabitEthernet0/0         yes        yes             unlimited
-  Custom circuit-ids:
+...
 GigabitEthernet0/1         yes        yes             unlimited
-  Custom circuit-ids:
 ```
 
 Both `GigabitEthernet0/0` and `GigabitEthernet0/1` now show `Trusted: yes`, `Allow option: yes`, and `Rate limit (pps): unlimited`, while DHCP snooping remains enabled and operational on VLANs `10,20`.

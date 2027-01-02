@@ -71,23 +71,19 @@ show policy-map control-plane
 
 ```text
  Control Plane
-
+...
   Service-policy input: CONTROL-PLANE-POLICY
-
+...
     Class-map: CONTROL-PLANE-ROUTING (match-any)
       Match: access-group name CONTROL-PLANE-OSPF
         21 packets, 2390 bytes
-        5 minute rate 0 bps
+...
       police:
           cir 64000 bps, bc 2000 bytes
         conformed 21 packets, 2390 bytes; actions:
           drop
         exceeded 0 packets, 0 bytes; actions:
           drop
-        conformed 0000 bps, exceeded 0000 bps
-
-    Class-map: class-default (match-any)
-      Match: any
 ```
 
 All `21 packets` (`2390 bytes`; your counts may differ) stayed within the `64000 bps` rate (`conformed`), and `0 packets` exceeded it. Even so, both `conformed` and `exceeded` are set to `drop`, so `EDGE1` throws away every OSPF packet aimed at its CPU.

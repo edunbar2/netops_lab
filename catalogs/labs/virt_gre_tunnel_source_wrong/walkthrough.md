@@ -21,9 +21,7 @@ show ip ospf neighbor
 From `HQ_PC` (this ping takes about 13 seconds to time out):
 
 ```text
-PING 10.2.2.101 (10.2.2.101): 56 data bytes
-
---- 10.2.2.101 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -58,14 +56,12 @@ Keeping the state, tunnel setup, timing, and packet-counter lines (queue, error,
 
 ```text
 Tunnel0 is up, line protocol is up 
-  Internet address is 172.16.0.2/30
-  Tunnel linestate evaluation up
+...
   Tunnel source 10.2.2.1 (Ethernet0/1), destination 100.64.0.2
    Tunnel Subblocks:
       src-track:
          Tunnel0 source tracking subblock associated with Ethernet0/1
-          Set of tunnels with source Ethernet0/1, 1 member (includes iterators), on interface <OK>
-  Tunnel protocol/transport GRE/IP
+...
   Tunnel transport MTU 1476 bytes
   Last input never, output 00:00:03, output hang never
      0 packets input, 0 bytes, 0 no buffer
@@ -134,14 +130,12 @@ From `show interface tunnel0` (keeping the same key lines as before):
 
 ```text
 Tunnel0 is up, line protocol is up 
-  Internet address is 172.16.0.2/30
-  Tunnel linestate evaluation up
+...
   Tunnel source 100.64.0.6 (Ethernet0/0), destination 100.64.0.2
    Tunnel Subblocks:
       src-track:
          Tunnel0 source tracking subblock associated with Ethernet0/0
-          Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
-  Tunnel protocol/transport GRE/IP
+...
   Tunnel transport MTU 1476 bytes
   Last input 00:00:03, output 00:00:00, output hang never
      15 packets input, 1712 bytes, 0 no buffer
@@ -158,20 +152,13 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 From `HQ_PC`:
 
 ```text
-PING 10.2.2.101 (10.2.2.101): 56 data bytes
-64 bytes from 10.2.2.101: seq=0 ttl=62 time=2.574 ms
-64 bytes from 10.2.2.101: seq=1 ttl=62 time=2.460 ms
-64 bytes from 10.2.2.101: seq=2 ttl=62 time=2.291 ms
-64 bytes from 10.2.2.101: seq=3 ttl=62 time=2.664 ms
-
---- 10.2.2.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.291/2.497/2.664 ms
 ```
 
 - `Tunnel source` is now `100.64.0.6 (Ethernet0/0)` with `src-track` on `Ethernet0/0`, and `packets input` rose from `0` to `15`.
 - `1.1.1.1` (`HQ`) is in state `FULL/  -` over `Tunnel0` (`FULL/  -` is normal on a point-to-point tunnel, as noted in “HQ PCs can’t reach the branch PCs”).
-- `HQ_PC` gets all four replies from `10.2.2.101`. (Your packet counts, dead time, and ping times will differ.)
+- `HQ_PC` gets all four replies from `10.2.2.101`. (Your packet counts and dead time will differ.)
 
 ### Why this matters
 

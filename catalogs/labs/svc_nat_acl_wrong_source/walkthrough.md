@@ -23,9 +23,7 @@ show ip nat statistics
 From `INSIDE_PC`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 0 packets received, 100% packet loss
 ```
 
@@ -37,16 +35,12 @@ Outside interfaces:
   Ethernet0/0
 Inside interfaces: 
   Ethernet0/1
-Hits: 0  Misses: 0
+...
 CEF Translated packets: 0, CEF Punted packets: 0
- Reserved port setting disabled provisioned no
- Dynamic overload mapping configured: 1
-Expired translations: 0
+...
 Dynamic mappings:
 -- Inside Source
 [Id: 1] access-list 100 interface Ethernet0/0 refcount 0
-nat-limit statistics:
- max entry: max allowed 0, used 0, missed 0
 ```
 
 All four pings are lost, `Total active translations` is `0`, and `CEF Translated packets` is `0`. The inside and outside interfaces are set properly (`Ethernet0/1` inside, `Ethernet0/0` outside), and the dynamic NAT rule references `access-list 100` with `refcount 0`.
@@ -127,15 +121,8 @@ show ip nat translations
 From `INSIDE_PC`:
 
 ```text
-PING 198.51.100.100 (198.51.100.100): 56 data bytes
-64 bytes from 198.51.100.100: seq=0 ttl=254 time=1.382 ms
-64 bytes from 198.51.100.100: seq=1 ttl=254 time=1.551 ms
-64 bytes from 198.51.100.100: seq=2 ttl=254 time=1.470 ms
-64 bytes from 198.51.100.100: seq=3 ttl=254 time=1.250 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.250/1.413/1.551 ms
 ```
 
 On `EDGE`, a `%SYS-5-CONFIG_I: Configured from console by console` message may appear first; it only notes that the configuration changed. Then `show ip nat translations` shows:
@@ -145,7 +132,7 @@ Pro Inside global         Inside local          Outside local         Outside gl
 icmp 203.0.113.2:1024     10.50.50.101:311      198.51.100.100:311    198.51.100.100:1024
 ```
 
-All four replies return (`0% packet loss`), and `EDGE` now translates `INSIDE_PC` (`10.50.50.101`) to `203.0.113.2`. The latency and port/ID numbers after `:` may differ.
+All four replies return (`0% packet loss`), and `EDGE` now translates `INSIDE_PC` (`10.50.50.101`) to `203.0.113.2`. The port/ID numbers after `:` may differ.
 
 ### Why this matters
 

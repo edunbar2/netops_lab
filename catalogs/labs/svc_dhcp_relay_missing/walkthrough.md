@@ -37,7 +37,7 @@ The first `.` timed out while devices learned each other’s hardware addresses 
 From `PC1` (takes about 16 seconds while retrying):
 
 ```text
-udhcpc: started, v1.38.0
+...
 udhcpc: broadcasting discover
 udhcpc: broadcasting discover
 udhcpc: broadcasting discover
@@ -139,24 +139,15 @@ From `DIST1` (header lines omitted):
 interface Vlan10
  ip address 10.10.10.2 255.255.255.0
  ip helper-address 10.255.1.1
- standby 10 ip 10.10.10.1
- standby 10 priority 110
- standby 10 preempt
- ip ospf 10 area 0
-end
 ```
 
 From `PC1`:
 
 ```text
-udhcpc: started, v1.38.0
-udhcpc: broadcasting discover
-udhcpc: broadcasting discover
-udhcpc: broadcasting select for 10.10.10.21, server 10.0.0.5
+...
 udhcpc: lease of 10.10.10.21 obtained from 10.0.0.5, lease time 86400
-5088: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
+...
     inet 10.10.10.21/24 scope global eth0
-       valid_lft forever preferred_lft forever
 ```
 
 (`10.0.0.5` is `CORE1`’s `Ethernet0/1` address facing `DIST1`, so `CORE1` replies from that address even though the relay targets `10.255.1.1`.)
@@ -170,7 +161,7 @@ IP address      Client-ID/ 		Lease expiration 	Type       State      Interface
 10.10.10.21     0102.421d.7c73.00       Jan 01 2027 08:37 PM    Automatic  Active     Ethernet0/1
 ```
 
-(`show ip dhcp binding` is explained in “My PC got an address that belongs to IT”.) Your interface index (`5088`), client ID, and expiration time will differ.
+(`show ip dhcp binding` is explained in “My PC got an address that belongs to IT”.) Your client ID and expiration time will differ.
 
 ### Why this matters
 

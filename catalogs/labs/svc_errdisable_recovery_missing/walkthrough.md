@@ -28,40 +28,17 @@ From `show errdisable recovery`:
 ```text
 ErrDisable Reason            Timer Status
 -----------------            --------------
-arp-inspection               Disabled
+...
 bpduguard                    Disabled
-channel-misconfig (STP)      Disabled
-dhcp-rate-limit              Disabled
-dtp-flap                     Disabled
-gbic-invalid                 Disabled
-inline-power                 Disabled
-l2ptguard                    Disabled
-link-flap                    Disabled
-mac-limit                    Disabled
-link-monitor-failure         Disabled
-loopback                     Disabled
-oam-remote-failure           Disabled
-pagp-flap                    Disabled
-port-mode-failure            Disabled
-pppoe-ia-rate-limit          Disabled
+...
 psecure-violation            Disabled
-security-violation           Disabled
-sfp-config-mismatch          Disabled
-storm-control                Disabled
-udld                         Disabled
-unicast-flood                Disabled
-vmps                         Disabled
-psp                          Disabled
-dual-active-recovery         Disabled
-evc-lite input mapping fa    Disabled
-Recovery command: "clear     Disabled
-
+...
 Timer interval: 300 seconds
 
 Interfaces that will be enabled at the next timeout:
 ```
 
-- Every reason—including `bpduguard` and `psecure-violation`—says `Disabled`.
+- Every reason in the full output—including `bpduguard` and `psecure-violation`—says `Disabled`.
 - `Timer interval` is already `300 seconds`.
 
 ### Why this matters
@@ -87,16 +64,11 @@ From `show running-config interface Gi0/2`, leaving out the header lines and `!`
 
 ```text
 interface GigabitEthernet0/2
- description USER_PC
- switchport access vlan 10
- switchport mode access
- switchport port-security maximum 2
+...
  switchport port-security violation restrict
  switchport port-security
- negotiation auto
- spanning-tree portfast edge
+...
  spanning-tree bpduguard enable
-end
 ```
 
 `show running-config | include errdisable` prints nothing at all—no `errdisable recovery` lines are configured.
@@ -160,17 +132,17 @@ ping -c 4 10.130.10.1
 
 ### What you should see
 
-From `show errdisable recovery`, keeping the changed lines and footer:
+From `show errdisable recovery`, keeping the changed lines and timer:
 
 ```text
 ErrDisable Reason            Timer Status
 -----------------            --------------
+...
 bpduguard                    Enabled
+...
 psecure-violation            Enabled
-
+...
 Timer interval: 300 seconds
-
-Interfaces that will be enabled at the next timeout:
 ```
 
 (The other reasons remain `Disabled`.) A `%SYS-5-CONFIG_I: Configured from console by console` line may appear right after.
@@ -187,15 +159,8 @@ Because `300` seconds is the default interval, IOS only displays the two `cause`
 From `USER_PC`:
 
 ```text
-PING 10.130.10.1 (10.130.10.1): 56 data bytes
-64 bytes from 10.130.10.1: seq=0 ttl=255 time=20.595 ms
-64 bytes from 10.130.10.1: seq=1 ttl=255 time=23.690 ms
-64 bytes from 10.130.10.1: seq=2 ttl=255 time=13.343 ms
-64 bytes from 10.130.10.1: seq=3 ttl=255 time=28.945 ms
-
---- 10.130.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 13.343/21.643/28.945 ms
 ```
 
 All four replies return with `0% packet loss`.

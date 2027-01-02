@@ -28,23 +28,19 @@ From `show policy-map control-plane`:
 
 ```text
  Control Plane 
-
+...
   Service-policy input: PM-COPP
-
+...
     Class-map: CM-BGP (match-any)  
       Match: access-group name COPP-BLOCK-BGP
         <N> packets, <N> bytes
-        5 minute rate 0 bps
+...
       police:
           cir 8000 bps, bc 1500 bytes
         conformed <N> packets, <N> bytes; actions:
           drop 
         exceeded 0 packets, 0 bytes; actions:
           drop 
-        conformed 0000 bps, exceeded 0000 bps
-
-    Class-map: class-default (match-any)  
-      Match: any 
 ```
 
 From `show access-lists COPP-BLOCK-BGP`:
@@ -58,17 +54,7 @@ Extended IP access list COPP-BLOCK-BGP
 From `show ip bgp summary`:
 
 ```text
-BGP router identifier 203.0.113.1, local AS number 65000
-BGP table version is 1, main routing table version 1
-1 network entries using 248 bytes of memory
-1 path entries using 136 bytes of memory
-1/0 BGP path/bestpath attribute entries using 296 bytes of memory
-0 BGP route-map cache entries using 0 bytes of memory
-0 BGP filter-list cache entries using 0 bytes of memory
-BGP using 680 total bytes of memory
-BGP activity 1/0 prefixes, 1/0 paths, scan interval 60 secs
-1 networks peaked at 17:15:00 Dec 31 2026 UTC (00:01:19.071 ago)
-
+...
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 198.51.100.2    4        65000       0       0        1    0    0 never    Active
 198.51.100.6    4        65100       0       0        1    0    0 never    Active
@@ -116,17 +102,13 @@ end
 Timestamps and the exact moment the log lines appear will vary:
 
 ```text
-ISP1#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-ISP1(config)#control-plane
+...
 ISP1(config-cp)#no service-policy input PM-COPP
-ISP1(config-cp)#exit
+...
 *Dec 31 17:16:22.144: %BGP-5-ADJCHANGE: neighbor 198.51.100.6 Up 
 *Dec 31 17:16:22.503: %BGP-5-ADJCHANGE: neighbor 198.51.100.14 Up 
 *Dec 31 17:16:22.553: %BGP-5-ADJCHANGE: neighbor 198.51.100.10 Up 
-ISP1(config)#no policy-map PM-COPP
-ISP1(config)#no class-map match-any CM-BGP
-ISP1(config)#no ip access-list extended COPP-BLOCK-BGP
+...
 *Dec 31 17:16:24.601: %BGP-5-ADJCHANGE: neighbor 198.51.100.2 Up 
 ISP1(config)#end
 ```
@@ -159,26 +141,13 @@ ISP1#
 From `show ip bgp summary`:
 
 ```text
-BGP router identifier 203.0.113.1, local AS number 65000
-BGP table version is 21, main routing table version 21
-15 network entries using 3720 bytes of memory
-20 path entries using 2720 bytes of memory
-13/11 BGP path/bestpath attribute entries using 3848 bytes of memory
-4 BGP AS-PATH entries using 96 bytes of memory
-0 BGP route-map cache entries using 0 bytes of memory
-0 BGP filter-list cache entries using 0 bytes of memory
-BGP using 10384 total bytes of memory
-BGP activity 15/0 prefixes, 22/2 paths, scan interval 60 secs
-15 networks peaked at 17:17:18 Dec 31 2026 UTC (00:00:10.198 ago)
-
+...
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 198.51.100.2    4        65000      12      11       21    0    0 00:01:03        <n>
 198.51.100.6    4        65100       8      11       12    0    0 00:01:06        <n>
 198.51.100.10   4        65200       5      11       12    0    0 00:01:05        <n>
 198.51.100.14   4        65302       5      11       12    0    0 00:01:05        <n>
 ```
-
-Memory, version and activity counters vary by run; check the neighbor rows.
 
 Instead of `Active` or `Idle`, every neighbor now shows an `Up/Down` time of about a minute or less and a number in `State/PfxRcd`. Prefix counts vary, and one can be `0`. (Your timers and message counts will vary.)
 

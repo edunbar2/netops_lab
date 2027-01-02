@@ -20,7 +20,6 @@ PING 10.10.10.1 (10.10.10.1): 56 data bytes
 
 --- 10.10.10.1 ping statistics ---
 4 packets transmitted, 3 packets received, 25% packet loss
-round-trip min/avg/max = 2.494/2.673/2.779 ms
 ```
 
 The ping actually works: `seq=1`, `seq=2`, and `seq=3` come back from `10.10.10.1` (`25%` loss happens when only the first packet drops while devices learn each other’s hardware addresses, as in “My PC can’t reach its gateway at all”). `PC1` can reach its gateway right now, so a healthy ping does not mean failover is working.
@@ -56,8 +55,7 @@ show standby brief
 `DIST1` shows:
 
 ```text
-                     P indicates configured to preempt.
-                     |
+...
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Vl10        10   110 P Active  local           unknown         10.10.10.1
 Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
@@ -66,8 +64,7 @@ Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
 `DIST2` shows:
 
 ```text
-                     P indicates configured to preempt.
-                     |
+...
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Vl10        10   90  P Active  local           unknown         10.10.10.254
 Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
@@ -142,11 +139,9 @@ After waiting on `DIST2`, these messages appear by themselves (your timestamps w
 Then `show standby brief` on `DIST2` shows:
 
 ```text
-                     P indicates configured to preempt.
-                     |
+...
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Vl10        10   90  P Standby 10.10.10.2      local           10.10.10.1
-Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
 ```
 
 And `PC1` shows:
@@ -154,13 +149,8 @@ And `PC1` shows:
 ```text
 PING 10.10.10.1 (10.10.10.1): 56 data bytes
 64 bytes from 10.10.10.1: seq=0 ttl=255 time=4.136 ms
-64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.949 ms
-64 bytes from 10.10.10.1: seq=2 ttl=255 time=3.153 ms
-64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.624 ms
-
---- 10.10.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.624/3.215/4.136 ms
 ```
 
 `DIST2` is now `Standby` for group `10`, recognizes `10.10.10.2` (`DIST1`) as `Active`, and shares virtual IP `10.10.10.1`. All four pings from `PC1` return (`0%` loss).

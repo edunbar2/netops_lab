@@ -23,13 +23,8 @@ From USER:
 
 ```text
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=3.307 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.199 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.530 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.559 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.199/2.648/3.307 ms
 ```
 
 From COLLECTOR to `198.51.100.100`:
@@ -45,13 +40,8 @@ From COLLECTOR to `192.168.51.1`:
 
 ```text
 64 bytes from 192.168.51.1: seq=0 ttl=255 time=1.479 ms
-64 bytes from 192.168.51.1: seq=1 ttl=255 time=1.250 ms
-64 bytes from 192.168.51.1: seq=2 ttl=255 time=1.070 ms
-64 bytes from 192.168.51.1: seq=3 ttl=255 time=1.013 ms
-
---- 192.168.51.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.013/1.203/1.479 ms
 ```
 
 USER reaches `198.51.100.100`, while COLLECTOR reaches its own gateway (`192.168.51.1`) but fails to reach `198.51.100.100`.
@@ -93,11 +83,9 @@ The second line (`---`) reserves the whole address `203.0.113.9` for `192.168.50
 From `show ip nat statistics`, keeping the key lines:
 
 ```text
-Total active translations: 2 (0 static, 2 dynamic; 1 extended)
+...
  Dynamic overload mapping configured: 0
-Dynamic mappings:
--- Inside Source
-[Id: 1] access-list NAT_INSIDE pool OFFICE refcount 2
+...
  pool OFFICE: id 1, netmask 255.255.255.252
 	start 203.0.113.9 end 203.0.113.9
 	type generic, total addresses 1, allocated 1 (100%), misses 4
@@ -109,9 +97,7 @@ Dynamic mappings:
 From `show running-config | include ip nat`:
 
 ```text
- ip nat inside
- ip nat outside
- ip nat inside
+...
 ip nat pool OFFICE 203.0.113.9 203.0.113.9 netmask 255.255.255.252
 ip nat inside source list NAT_INSIDE pool OFFICE
 ```

@@ -25,9 +25,7 @@ From `show interfaces Ethernet0/1 switchport`, keeping only the lines that matte
 
 ```text
 Name: Et0/1
-Switchport: Enabled
-Administrative Mode: static access
-Operational Mode: static access
+...
 Access Mode VLAN: 10 (USERS)
 Voice VLAN: none
 ```
@@ -54,7 +52,6 @@ From `show vlan brief`, leaving out `default` and the `1002`–`1005` rows:
 VLAN Name   Status  Ports
 10   USERS  active  Et0/1
 20   VOICE  active
-99   MGMT   active  Et0/2
 ```
 
 VLAN `20` (`VOICE`) already exists on SW1, with no ports assigned to it yet.
@@ -122,9 +119,7 @@ From `show interfaces Ethernet0/1 switchport`, keeping only the lines that matte
 
 ```text
 Name: Et0/1
-Switchport: Enabled
-Administrative Mode: static access
-Operational Mode: static access
+...
 Access Mode VLAN: 10 (USERS)
 Voice VLAN: 20 (VOICE)
 ```
@@ -137,7 +132,6 @@ From `show vlan brief`, leaving out `default` and the `1002`–`1005` rows:
 VLAN Name   Status  Ports
 10   USERS  active  Et0/1
 20   VOICE  active  Et0/1
-99   MGMT   active  Et0/2
 ```
 
 `Et0/1` now appears in both VLAN `10` (`USERS`) and VLAN `20` (`VOICE`).
@@ -147,13 +141,8 @@ From USER_PC:
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.622 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.794 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.740 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.904 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.740/3.265/4.622 ms
 ```
 
 (`ping` and `-c` are explained in “I can print, but no websites open”.) All four replies return with `0% packet loss` and `ttl=255`.

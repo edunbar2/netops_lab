@@ -55,14 +55,12 @@ ip addr show eth0
 
 ### What you should see
 
-From `show interfaces status`, leaving out `Type` (`10/100/1000BaseTX`) and the unused `Et1/0` to `Et7/3` rows:
+From `show interfaces status`, leaving out `Type` (`10/100/1000BaseTX`) and the other rows:
 
 ```text
 Port   Name    Status        Vlan  Duplex  Speed
-Et0/0  to R1   connected     10    full    auto
+...
 Et0/1  PC1     err-disabled  10    full    auto
-Et0/2  PC2     connected     10    full    auto
-Et0/3  unused  disabled      1     full    auto
 ```
 
 `Et0/1` says `err-disabled`.
@@ -83,9 +81,7 @@ Port Security              : Enabled
 Port Status                : Secure-shutdown
 Violation Mode             : Shutdown
 Maximum MAC Addresses      : 1
-Total MAC Addresses        : 1
-Configured MAC Addresses   : 1
-Sticky MAC Addresses       : 0
+...
 Last Source Address:Vlan   : 0242.d3f5.ed00:10
 Security Violation Count   : 1
 ```
@@ -94,13 +90,9 @@ From `show running-config interface Ethernet0/1`:
 
 ```text
 interface Ethernet0/1
- description PC1
- switchport access vlan 10
- switchport mode access
+...
  switchport port-security mac-address 0000.1111.2222
  switchport port-security
- spanning-tree portfast
-end
 ```
 
 From PC1’s `ip addr show eth0`, showing only the `link/ether` and `inet` lines:
@@ -181,13 +173,8 @@ From PC1:
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.367 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.004 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.756 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.054 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.756/2.295/3.367 ms
 ```
 
 From SW1, keeping the key lines:
@@ -195,12 +182,10 @@ From SW1, keeping the key lines:
 ```text
 Port Security              : Enabled
 Port Status                : Secure-up
-Violation Mode             : Shutdown
-Maximum MAC Addresses      : 1
+...
 Total MAC Addresses        : 1
 Configured MAC Addresses   : 0
-Sticky MAC Addresses       : 0
-Last Source Address:Vlan   : 0242.d3f5.ed00:10
+...
 Security Violation Count   : 1
 ```
 

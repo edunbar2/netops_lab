@@ -90,32 +90,20 @@ show ipv6 neighbors
 
 ### What you should see
 
-From R1’s `show ipv6 interface brief`, showing only the ports that are up:
+From R1’s `show ipv6 interface brief`:
 
 ```text
 Ethernet0/0            [up/up]
     FE80::A8BB:CCFF:FE00:100
     2001:DB8:12::1
-Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:110
-    2001:DB8:10::1
-Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:100
-    2001:DB8:1::1
 ```
 
-From R2’s `show ipv6 interface brief`, showing only the ports that are up:
+From R2’s `show ipv6 interface brief`:
 
 ```text
 Ethernet0/0            [up/up]
     FE80::A8BB:CCFF:FE00:200
     2001:DB8:21::2
-Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:210
-    2001:DB8:20::1
-Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:200
-    2001:DB8:2::2
 ```
 
 All the other ports are unused and show `[administratively down/down]` with `unassigned`. Look at `Ethernet0/0` on each router: R1 has `2001:DB8:12::1`, while R2 has `2001:DB8:21::2`. The two digits are swapped (`21` instead of `12`), so the two ends do not share the same `/64` prefix.
@@ -168,18 +156,12 @@ An interface can have several IPv6 addresses at once, so adding the right one do
 
 After you enter the commands, the prompt returns to `R2#`. A `%SYS-5-CONFIG_I` message may appear on its own to note that the configuration changed.
 
-From R2’s `show ipv6 interface brief`, showing only the ports that are up:
+From R2’s `show ipv6 interface brief`:
 
 ```text
 Ethernet0/0            [up/up]
     FE80::A8BB:CCFF:FE00:200
     2001:DB8:12::2
-Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:210
-    2001:DB8:20::1
-Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:200
-    2001:DB8:2::2
 ```
 
 `Ethernet0/0` now shows `2001:DB8:12::2`, and `2001:DB8:21::2` is gone.

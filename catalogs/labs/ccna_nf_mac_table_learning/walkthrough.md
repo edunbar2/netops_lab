@@ -31,13 +31,8 @@ From PC1:
 
 ```text
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=2.683 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.741 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.825 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.694 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.683/2.735/2.825 ms
 ```
 
 (Round-trip times can vary. `ping`, `-c`, and reading replies are explained in “I can print, but no websites open”.) PC2 gets `100% packet loss`, while PC1 gets all four replies with `0% packet loss`.
@@ -74,15 +69,12 @@ A VLAN (virtual LAN) splits one switch into separate networks. Devices in one VL
 On SW1, `Et0/0` leads to R1, `Et0/1` leads to PC1, and `Et0/2` leads to PC2. (The exact MAC addresses will differ on your lab.)
 
 ```text
-          Mac Address Table
--------------------------------------------
-
+...
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
   10    0242.5996.7700    DYNAMIC     Et0/1
   10    aabb.cc00.0300    DYNAMIC     Et0/0
   20    0242.30e8.1400    DYNAMIC     Et0/2
-Total Mac Addresses for this criterion: 3
 ```
 
 - `Vlan` is the VLAN number the switch learned the address in.
@@ -209,13 +201,8 @@ From PC2:
 
 ```text
 64 bytes from 192.168.10.1: seq=0 ttl=255 time=4.504 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.378 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.399 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.443 ms
-
---- 192.168.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.378/2.931/4.504 ms
 ```
 
 All four replies come back with `0% packet loss`.
@@ -223,15 +210,12 @@ All four replies come back with `0% packet loss`.
 From SW1 (the MAC addresses can differ on your lab):
 
 ```text
-          Mac Address Table
--------------------------------------------
-
+...
 Vlan    Mac Address       Type        Ports
 ----    -----------       --------    -----
   10    0242.30e8.1400    DYNAMIC     Et0/2
   10    0242.5996.7700    DYNAMIC     Et0/1
   10    aabb.cc00.0300    DYNAMIC     Et0/0
-Total Mac Addresses for this criterion: 3
 ```
 
 PC2’s address (`0242.30e8.1400`) on `Et0/2` is now learned in VLAN `10`, alongside PC1 (`Et0/1`) and R1 (`Et0/0`).

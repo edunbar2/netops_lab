@@ -112,13 +112,13 @@ show ip route
 
 ### What you should see
 
-From `show ip interface brief`, leaving out the unused ports between `Ethernet0/2` and `Loopback0`:
+From `show ip interface brief`, leaving out the unused ports:
 
 ```text
 Interface    IP-Address    Status                 Protocol
 Ethernet0/0  10.12.12.1    administratively down  down
 Ethernet0/1  192.168.10.1  up                     up
-Ethernet0/2  unassigned    administratively down  down
+...
 Loopback0    1.1.1.1       up                     up
 ```
 
@@ -148,9 +148,7 @@ From `show ip route`, leaving out most of the code legend:
 
 ```text
 Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-
-Gateway of last resort is not set
-
+...
       1.0.0.0/32 is subnetted, 1 subnets
 C        1.1.1.1 is directly connected, Loopback0
       192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
@@ -242,14 +240,11 @@ ping 10.12.12.2
 
 ### What you should see
 
-From `show ip interface brief`, leaving out the unused ports between `Ethernet0/2` and `Loopback0`:
+From `show ip interface brief`:
 
 ```text
 Interface    IP-Address    Status                 Protocol
 Ethernet0/0  10.12.12.1    up                     up
-Ethernet0/1  192.168.10.1  up                     up
-Ethernet0/2  unassigned    administratively down  down
-Loopback0    1.1.1.1       up                     up
 ```
 
 `Ethernet0/0` now shows `up` in both `Status` and `Protocol`.
@@ -258,17 +253,11 @@ From `show ip route`, leaving out most of the code legend:
 
 ```text
 Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-
-Gateway of last resort is not set
-
-      1.0.0.0/32 is subnetted, 1 subnets
-C        1.1.1.1 is directly connected, Loopback0
+...
       10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
 C        10.12.12.0/30 is directly connected, Ethernet0/0
 L        10.12.12.1/32 is directly connected, Ethernet0/0
-      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
-C        192.168.10.0/24 is directly connected, Ethernet0/1
-L        192.168.10.1/32 is directly connected, Ethernet0/1
+...
 S     192.168.20.0/24 [1/0] via 10.12.12.2
 ```
 
@@ -307,13 +296,8 @@ From `ping -c 4 192.168.20.100`:
 
 ```text
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.987 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.643 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.630 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.651 ms
-
---- 192.168.20.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.630/2.727/2.987 ms
 ```
 
 All four replies came back with `0% packet loss` and `ttl=62` (two routers crossed).

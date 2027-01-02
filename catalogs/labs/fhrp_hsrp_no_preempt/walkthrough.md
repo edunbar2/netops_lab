@@ -68,8 +68,7 @@ Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1
 And on `DIST2`:
 
 ```text
-                     P indicates configured to preempt.
-                     |
+...
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Vl10        10   90  P Active  local           10.10.10.2      10.10.10.1
 Vl20        20   110 P Active  local           10.10.20.2      10.10.20.1
@@ -103,12 +102,9 @@ show running-config interface Vlan10
 
 ```text
 interface Vlan10
- ip address 10.10.10.3 255.255.255.0
- standby 10 ip 10.10.10.1
+...
  standby 10 priority 90
  standby 10 preempt
- ip ospf 10 area 0
-end
 ```
 
 And on `DIST1`:
@@ -119,7 +115,6 @@ interface Vlan10
  standby 10 ip 10.10.10.1
  standby 10 priority 110
  ip ospf 10 area 0
-end
 ```
 
 `DIST2` has `standby 10 preempt`, while `DIST1` is missing that line.
@@ -178,8 +173,7 @@ These messages appeared by themselves on `DIST1`:
 And `show standby brief` now shows:
 
 ```text
-                     P indicates configured to preempt.
-                     |
+...
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Vl10        10   110 P Active  local           10.10.10.3      10.10.10.1
 Vl20        20   90  P Standby 10.10.20.3      local           10.10.20.1

@@ -52,13 +52,8 @@ From `ping -c 4 192.168.50.1`:
 ```text
 PING 192.168.50.1 (192.168.50.1): 56 data bytes
 64 bytes from 192.168.50.1: seq=0 ttl=255 time=2.111 ms
-64 bytes from 192.168.50.1: seq=1 ttl=255 time=1.037 ms
-64 bytes from 192.168.50.1: seq=2 ttl=255 time=1.187 ms
-64 bytes from 192.168.50.1: seq=3 ttl=255 time=1.124 ms
-
---- 192.168.50.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.037/1.364/2.111 ms
 ```
 
 All four replies from `192.168.50.1` come back (`0% packet loss`).
@@ -98,14 +93,11 @@ ip dhcp pool USERS
  dns-server 1.1.1.1
 ```
 
-From `show ip interface brief`, keeping only the active ports (leaving out `OK?` and `Method`):
+From `show ip interface brief` (leaving out `OK?` and `Method`):
 
 ```text
 Interface    IP-Address    Status  Protocol
 Ethernet0/0  192.168.50.1  up      up
-Ethernet0/1  203.0.113.2   up      up
-Ethernet0/2  192.168.51.1  up      up
-Loopback0    5.5.5.5       up      up
 ```
 
 EDGE’s LAN interface (`Ethernet0/0`) is `192.168.50.1`, not `192.168.50.254`.
@@ -196,13 +188,8 @@ From `ping -c 4 198.51.100.100`:
 ```text
 PING 198.51.100.100 (198.51.100.100): 56 data bytes
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=3.579 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.272 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.179 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.115 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.115/2.536/3.579 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=62` (two routers crossed).

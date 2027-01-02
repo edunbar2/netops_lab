@@ -176,13 +176,8 @@ From `ping -c 4 198.51.100.100` on `USER`:
 ```text
 PING 198.51.100.100 (198.51.100.100): 56 data bytes
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.915 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.954 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.741 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.681 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.681/2.822/2.954 ms
 ```
 
 All four pings succeed with `0% packet loss`, so allowed traffic still gets through.
@@ -196,8 +191,7 @@ Before the command output on `EDGE`, the `%SYS-5-CONFIG_I` message from your ear
 From `show access-lists` on `EDGE`:
 
 ```text
-Standard IP access list NAT_INSIDE
-    10 permit 192.168.50.0, wildcard bits 0.0.0.255 (2 matches)
+...
 Extended IP access list USER_FILTER
     10 deny tcp any any eq telnet (1 match)
     20 permit ip any any (25 matches)

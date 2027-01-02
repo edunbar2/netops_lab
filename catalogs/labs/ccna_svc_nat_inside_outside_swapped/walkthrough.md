@@ -36,13 +36,8 @@ From `ping -c 4 5.5.5.5`:
 
 ```text
 64 bytes from 5.5.5.5: seq=0 ttl=255 time=1.278 ms
-64 bytes from 5.5.5.5: seq=1 ttl=255 time=1.355 ms
-64 bytes from 5.5.5.5: seq=2 ttl=255 time=1.291 ms
-64 bytes from 5.5.5.5: seq=3 ttl=255 time=1.455 ms
-
---- 5.5.5.5 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.278/1.344/1.455 ms
 ```
 
 (`ping` and `-c` are explained in “I can print, but no websites open”.) Neither `198.51.100.100` nor `192.168.50.1` replies, yet `5.5.5.5` (on EDGE) replies every time with `ttl=255`.
@@ -102,14 +97,11 @@ show running-config interface Ethernet0/1
 From `show ip nat statistics`, keeping only the key lines:
 
 ```text
-Total active translations: 2 (0 static, 2 dynamic; 2 extended)
+...
 Outside interfaces:
   Ethernet0/0
 Inside interfaces:
   Ethernet0/1
-Dynamic mappings:
--- Inside Source
-[Id: 1] access-list NAT_INSIDE interface Ethernet0/1 refcount 2
 ```
 
 From `show running-config interface Ethernet0/0`, leaving out the header lines, `!`, and `end`:
@@ -214,13 +206,8 @@ From USER:
 
 ```text
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.182 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.016 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.222 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.225 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.016/2.161/2.225 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=62` (two routers crossed).
@@ -241,7 +228,6 @@ Outside interfaces:
   Ethernet0/1
 Inside interfaces:
   Ethernet0/0
-Hits: 23  Misses: 0
 ```
 
 `Ethernet0/1` is now under `Outside interfaces`, and `Ethernet0/0` is under `Inside interfaces`.

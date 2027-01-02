@@ -128,13 +128,8 @@ From USER:
 ```text
 PING 198.51.100.100 (198.51.100.100): 56 data bytes
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.271 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.489 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.442 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.582 ms
-
---- 198.51.100.100 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.271/2.446/2.582 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=62`.

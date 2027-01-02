@@ -17,11 +17,11 @@ R1> no ntp server 10.70.100.250
 R1> ntp server 10.70.100.60 source Ethernet0/2
 R1> end
 R1> show running-config | include ntp
+R1> show ntp associations
 # Keep the source interface: it makes the time packets leave with the address of the collector VLAN.
-== Wait for the clock to be set
+== Optional: watch R1 set its clock
 # The time server needs about 15 to 17 minutes before the * appears beside 10.70.100.60. The status line can take as long again.
 wait 1020
-== Prove that R1 now takes its time from the time server
 R1> show ntp associations
 R1> show ntp status
 R1> show logging

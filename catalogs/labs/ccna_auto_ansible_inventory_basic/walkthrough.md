@@ -54,13 +54,7 @@ From `/root/ccna/api/device.json`:
 {
   "hostname": "R1",
   "managementIp": "192.168.60.1",
-  "platform": "ios",
-  "interfaces": [
-    {
-      "name": "Ethernet0/0",
-      "status": "up"
-    }
-  ]
+...
 }
 ```
 

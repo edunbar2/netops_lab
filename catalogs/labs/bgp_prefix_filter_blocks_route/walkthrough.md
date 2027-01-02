@@ -67,26 +67,18 @@ From `show route-map`:
 route-map FILTER_BR2, deny, sequence 10
   Match clauses:
     ip address prefix-lists: DENY_BR2 
-  Set clauses:
-  Policy routing matches: 0 packets, 0 bytes
+...
 route-map FILTER_BR2, permit, sequence 20
   Match clauses:
-  Set clauses:
-  Policy routing matches: 0 packets, 0 bytes
 ```
 
 From `show running-config | section router bgp`:
 
 ```text
 router bgp 65000
- bgp log-neighbor-changes
- network 203.0.113.1 mask 255.255.255.255
- neighbor 198.51.100.2 remote-as 65000
- neighbor 198.51.100.2 next-hop-self
- neighbor 198.51.100.6 remote-as 65100
+...
  neighbor 198.51.100.10 remote-as 65200
  neighbor 198.51.100.10 route-map FILTER_BR2 out
- neighbor 198.51.100.14 remote-as 65302
 ```
 
 `DENY_BR2` matches `10.32.32.0/24` (`seq 5 permit`). `FILTER_BR2` sequence `10` (`deny`) drops anything matching `DENY_BR2`, while sequence `20` (`permit`, no match clauses) lets all other prefixes through. The route map is applied outbound to `198.51.100.10` (`COMPB_EDGE1`, AS `65200`).

@@ -245,14 +245,9 @@ ping -c 4 192.168.10.102
 
 ```text
 PING 192.168.10.102 (192.168.10.102): 56 data bytes
-64 bytes from 192.168.10.102: seq=0 ttl=64 time=42.677 ms
-64 bytes from 192.168.10.102: seq=1 ttl=64 time=25.608 ms
-64 bytes from 192.168.10.102: seq=2 ttl=64 time=19.756 ms
-64 bytes from 192.168.10.102: seq=3 ttl=64 time=27.499 ms
-
+...
 --- 192.168.10.102 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 19.756/28.885/42.677 ms
 ```
 
 All four replies return with `0% packet loss`.

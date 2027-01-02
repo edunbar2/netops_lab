@@ -17,13 +17,9 @@ nc -zvv -w 3 10.160.99.1 443; echo exit=$?
 
 ```text
 / # ping -c 2 10.160.99.1
-PING 10.160.99.1 (10.160.99.1): 56 data bytes
-64 bytes from 10.160.99.1: seq=0 ttl=255 time=1.460 ms
-64 bytes from 10.160.99.1: seq=1 ttl=255 time=1.458 ms
-
---- 10.160.99.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.458/1.459/1.460 ms
+...
 / # nc -zvv -w 3 10.160.99.1 443; echo exit=$?
 nc: 10.160.99.1 (10.160.99.1:443): Connection refused
 sent 0, rcvd 0
@@ -111,13 +107,9 @@ nc -zvv -w 3 10.160.99.1 443; echo exit=$?
 
 ```text
 / # ping -c 2 10.160.99.1
-PING 10.160.99.1 (10.160.99.1): 56 data bytes
-64 bytes from 10.160.99.1: seq=0 ttl=255 time=1.465 ms
-64 bytes from 10.160.99.1: seq=1 ttl=255 time=1.472 ms
-
---- 10.160.99.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.465/1.468/1.472 ms
+...
 / # nc -zvv -w 3 10.160.99.1 443; echo exit=$?
 10.160.99.1 (10.160.99.1:443) open
 sent 0, rcvd 0

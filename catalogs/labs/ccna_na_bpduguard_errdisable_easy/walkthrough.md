@@ -39,14 +39,9 @@ ping -c 4 192.168.10.1
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.632 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.843 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.783 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.703 ms
-
+...
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.703/2.240/3.632 ms
 ```
 
 All four replies return with `0% packet loss`.
@@ -198,14 +193,9 @@ ping -c 4 192.168.10.1
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=3.448 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=1.922 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=1.743 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=1.800 ms
-
+...
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.743/2.228/3.448 ms
 ```
 
 All four replies return with `0% packet loss`.

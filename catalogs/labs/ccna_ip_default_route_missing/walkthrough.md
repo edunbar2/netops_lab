@@ -39,13 +39,9 @@ ping -c 4 192.168.50.1
 
 ```text
 64 bytes from 192.168.50.1: seq=0 ttl=255 time=1.445 ms
-64 bytes from 192.168.50.1: seq=1 ttl=255 time=1.501 ms
-64 bytes from 192.168.50.1: seq=2 ttl=255 time=1.401 ms
-64 bytes from 192.168.50.1: seq=3 ttl=255 time=1.471 ms
-
+...
 --- 192.168.50.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.401/1.454/1.501 ms
 ```
 
 All four replies come back with `0% packet loss` and `ttl=255`.
@@ -101,8 +97,7 @@ L        203.0.113.2/32 is directly connected, Ethernet0/1
 From `ping 203.0.113.1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -110,8 +105,7 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 From `ping 198.51.100.100` (takes about 10 seconds):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 198.51.100.100, timeout is 2 seconds:
+...
 .....
 Success rate is 0 percent (0/5)
 ```
@@ -144,23 +138,12 @@ show ip route
 
 ### What you should see
 
-From `show ip route` on `EDGE`, leaving out the code legend:
+From `show ip route` on `EDGE`, leaving out the code legend and unchanged routes:
 
 ```text
 Gateway of last resort is 203.0.113.1 to network 0.0.0.0
 
 S*    0.0.0.0/0 [1/0] via 203.0.113.1
-      5.0.0.0/32 is subnetted, 1 subnets
-C        5.5.5.5 is directly connected, Loopback0
-      192.168.50.0/24 is variably subnetted, 2 subnets, 2 masks
-C        192.168.50.0/24 is directly connected, Ethernet0/0
-L        192.168.50.1/32 is directly connected, Ethernet0/0
-      192.168.51.0/24 is variably subnetted, 2 subnets, 2 masks
-C        192.168.51.0/24 is directly connected, Ethernet0/2
-L        192.168.51.1/32 is directly connected, Ethernet0/2
-      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
-C        203.0.113.0/30 is directly connected, Ethernet0/1
-L        203.0.113.2/32 is directly connected, Ethernet0/1
 ```
 
 Two things are new: `Gateway of last resort is 203.0.113.1 to network 0.0.0.0` and `S*    0.0.0.0/0 [1/0] via 203.0.113.1`.
@@ -190,8 +173,7 @@ ping -c 4 198.51.100.100
 From `EDGE`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 198.51.100.100, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -202,13 +184,9 @@ From `USER`:
 
 ```text
 64 bytes from 198.51.100.100: seq=0 ttl=62 time=2.366 ms
-64 bytes from 198.51.100.100: seq=1 ttl=62 time=2.252 ms
-64 bytes from 198.51.100.100: seq=2 ttl=62 time=2.170 ms
-64 bytes from 198.51.100.100: seq=3 ttl=62 time=2.606 ms
-
+...
 --- 198.51.100.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.170/2.348/2.606 ms
 ```
 
 All four replies come back with `0% packet loss` and `ttl=62` (crossing both `EDGE` and `ISP`).

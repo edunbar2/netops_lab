@@ -94,9 +94,7 @@ From `show ip ospf interface Ethernet0/1`, keeping the key lines:
 ```text
 Ethernet0/1 is up, line protocol is up
   Internet Address 10.0.23.1/30, Interface ID 3, Area 0
-  Attached via Network Statement
-  Process ID 1, Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
-  Transmit Delay is 1 sec, State DR, Priority 1
+...
   Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
     No Hellos (Passive interface)
   Neighbor Count is 0, Adjacent neighbor count is 0
@@ -109,15 +107,9 @@ From `show ip protocols`, keeping the key `ospf 1` lines:
 ```text
 Routing Protocol is "ospf 1"
   Router ID 2.2.2.2
-  Routing for Networks:
-    10.0.12.0 0.0.0.3 area 0
-    10.0.23.0 0.0.0.3 area 0
+...
   Passive Interface(s):
     Ethernet0/1
-  Routing Information Sources:
-    Gateway         Distance      Last Update
-    1.1.1.1              110      00:01:33
-  Distance: (default is 110)
 ```
 
 `Passive Interface(s):` lists `Ethernet0/1`.
@@ -201,14 +193,12 @@ From R2’s `show ip ospf interface Ethernet0/1`, keeping the key lines:
 
 ```text
 Ethernet0/1 is up, line protocol is up
-  Internet Address 10.0.23.1/30, Interface ID 3, Area 0
+...
   Transmit Delay is 1 sec, State BDR, Priority 1
   Designated Router (ID) 3.3.3.3, Interface address 10.0.23.2
-  Backup Designated router (ID) 2.2.2.2, Interface address 10.0.23.1
-  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+...
     Hello due in 00:00:04
   Neighbor Count is 1, Adjacent neighbor count is 1
-    Adjacent with neighbor 3.3.3.3  (Designated Router)
 ```
 
 `No Hellos (Passive interface)` is gone, replaced by `Hello due in 00:00:04` (your countdown will differ), and R2 is now `BDR` next to R3 (`3.3.3.3`) as `DR`.
@@ -238,15 +228,11 @@ O     192.168.30.0/24 [110/30] via 10.0.12.2, 00:00:56, Ethernet0/0
 From `ping -c 4 192.168.30.100` on PC1:
 
 ```text
-PING 192.168.30.100 (192.168.30.100): 56 data bytes
+...
 64 bytes from 192.168.30.100: seq=0 ttl=61 time=3.587 ms
-64 bytes from 192.168.30.100: seq=1 ttl=61 time=3.351 ms
-64 bytes from 192.168.30.100: seq=2 ttl=61 time=3.643 ms
-64 bytes from 192.168.30.100: seq=3 ttl=61 time=3.555 ms
-
+...
 --- 192.168.30.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.351/3.534/3.643 ms
 ```
 
 All four replies come back with `0% packet loss` and `ttl=61` (three routers crossed).

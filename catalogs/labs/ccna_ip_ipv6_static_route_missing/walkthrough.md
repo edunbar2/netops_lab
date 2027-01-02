@@ -15,13 +15,9 @@ ping -c 4 192.168.20.100
 ```text
 PING 192.168.20.100 (192.168.20.100): 56 data bytes
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.688 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.829 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.823 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.822 ms
-
+...
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.688/2.790/2.829 ms
 ```
 
 All four replies came back with `0% packet loss` and `ttl=62` (crossing R1 and R2). (`ping` and `-c` are explained in “I can print, but no websites open”.)
@@ -43,9 +39,7 @@ ping ipv6 2001:db8:20::1
 ### What you should see
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 2001:DB8:20::1, timeout is 2 seconds:
-
+...
 % No valid route for destination
 Success rate is 0 percent (0/1)
 ```
@@ -123,24 +117,16 @@ L   FF00::/8 [0/0]
 
 R1 has no entry for `2001:DB8:20::/64`.
 
-From R2’s `show ipv6 route`, leaving out the code legend:
+From R2’s `show ipv6 route`, leaving out the code legend and unrelated entries:
 
 ```text
 IPv6 Routing Table - default - 7 entries
-LC  2001:DB8:2::2/128 [0/0]
-     via Loopback0, receive
+...
 S   2001:DB8:10::/64 [1/0]
      via 2001:DB8:12::1
-C   2001:DB8:12::/64 [0/0]
-     via Ethernet0/0, directly connected
+...
 L   2001:DB8:12::2/128 [0/0]
      via Ethernet0/0, receive
-C   2001:DB8:20::/64 [0/0]
-     via Ethernet0/1, directly connected
-L   2001:DB8:20::1/128 [0/0]
-     via Ethernet0/1, receive
-L   FF00::/8 [0/0]
-     via Null0, receive
 ```
 
 R2 already has a static route back to R1’s LAN: `S   2001:DB8:10::/64 [1/0]` via `2001:DB8:12::1`. It also shows R2’s address on the shared link: `2001:DB8:12::2`.
@@ -148,8 +134,7 @@ R2 already has a static route back to R1’s LAN: `S   2001:DB8:10::/64 [1/0]` v
 From `ping ipv6 2001:db8:12::2` on R1:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 2001:DB8:12::2, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/6 ms
 ```
@@ -183,24 +168,13 @@ show ipv6 route
 
 ### What you should see
 
-From R1’s `show ipv6 route`, leaving out the code legend:
+From R1’s `show ipv6 route`, leaving out the code legend and unchanged entries:
 
 ```text
 IPv6 Routing Table - default - 7 entries
-LC  2001:DB8:1::1/128 [0/0]
-     via Loopback0, receive
-C   2001:DB8:10::/64 [0/0]
-     via Ethernet0/1, directly connected
-L   2001:DB8:10::1/128 [0/0]
-     via Ethernet0/1, receive
-C   2001:DB8:12::/64 [0/0]
-     via Ethernet0/0, directly connected
-L   2001:DB8:12::1/128 [0/0]
-     via Ethernet0/0, receive
+...
 S   2001:DB8:20::/64 [1/0]
      via 2001:DB8:12::2
-L   FF00::/8 [0/0]
-     via Null0, receive
 ```
 
 The new `S` entry for `2001:DB8:20::/64 [1/0]` via `2001:DB8:12::2` is now in the table (`7 entries`). A `%SYS-5-CONFIG_I` message may appear afterward, noting the configuration changed.
@@ -231,8 +205,7 @@ ping ipv6 2001:db8:20::1 source Ethernet0/1
 From `ping ipv6 2001:db8:20::1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 2001:DB8:20::1, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -240,8 +213,7 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 From `ping ipv6 2001:db8:20::1 source Ethernet0/1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 2001:DB8:20::1, timeout is 2 seconds:
+...
 Packet sent with a source address of 2001:DB8:10::1
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms

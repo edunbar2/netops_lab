@@ -191,15 +191,11 @@ Both `3.3.3.3` (R3) and `1.1.1.1` (R1) are in `FULL` state.
 From PC1:
 
 ```text
-PING 192.168.30.100 (192.168.30.100): 56 data bytes
+...
 64 bytes from 192.168.30.100: seq=0 ttl=61 time=2.881 ms
-64 bytes from 192.168.30.100: seq=1 ttl=61 time=2.635 ms
-64 bytes from 192.168.30.100: seq=2 ttl=61 time=2.909 ms
-64 bytes from 192.168.30.100: seq=3 ttl=61 time=3.324 ms
-
+...
 --- 192.168.30.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.635/2.937/3.324 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=61` (three routers crossed).

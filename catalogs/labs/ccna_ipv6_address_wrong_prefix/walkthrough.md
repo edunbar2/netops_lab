@@ -45,13 +45,9 @@ ping -c 4 10.60.20.1
 
 ```text
 64 bytes from 10.60.20.1: seq=0 ttl=255 time=1.726 ms
-64 bytes from 10.60.20.1: seq=1 ttl=255 time=1.726 ms
-64 bytes from 10.60.20.1: seq=2 ttl=255 time=1.772 ms
-64 bytes from 10.60.20.1: seq=3 ttl=255 time=1.796 ms
-
+...
 --- 10.60.20.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.726/1.755/1.796 ms
 ```
 
 All four replies came back with `0% packet loss` and `ttl=255`. Your reply times will differ here and in the later pings.
@@ -111,21 +107,13 @@ default via fe80::a8bb:ccff:fe00:420 dev eth0  metric 1024  expires 0sec
 
 `USER_PC` expects its default gateway at `2001:db8:60:20::1` on prefix `2001:db8:60:20::/64`. (Ignore the `metric` and `expires` numbers here. The route learned from the router and its `fe80::` next hop can vary.)
 
-From R2’s `show ipv6 interface brief`, showing only the ports that are up (the `FE80::` addresses can differ):
+From R2’s `show ipv6 interface brief`, showing `Ethernet0/2` (the `FE80::` address can differ):
 
 ```text
-Ethernet0/0            [up/up]
-    FE80::A8BB:CCFF:FE00:400
-    2001:DB8:60:12::2
-Ethernet0/1            [up/up]
-    FE80::A8BB:CCFF:FE00:410
-    2001:DB8:60:24::1
+...
 Ethernet0/2            [up/up]
     FE80::A8BB:CCFF:FE00:420
     2001:DB8:60:200::1
-Loopback0              [up/up]
-    FE80::A8BB:CCFF:FE00:400
-    2001:DB8:60:2::2
 ```
 
 All the other ports are unused and show `[administratively down/down]` with `unassigned`. Look at `Ethernet0/2`: R2 has `2001:DB8:60:200::1`—an extra zero (`200` instead of `20`)! With `/64`, the first four groups must match, so `2001:db8:60:20` and `2001:db8:60:200` are different networks.
@@ -216,26 +204,18 @@ From `ping -c 4 2001:db8:60:20::1`:
 
 ```text
 64 bytes from 2001:db8:60:20::1: seq=0 ttl=64 time=3.966 ms
-64 bytes from 2001:db8:60:20::1: seq=1 ttl=64 time=4.503 ms
-64 bytes from 2001:db8:60:20::1: seq=2 ttl=64 time=1.505 ms
-64 bytes from 2001:db8:60:20::1: seq=3 ttl=64 time=1.552 ms
-
+...
 --- 2001:db8:60:20::1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.505/2.881/4.503 ms
 ```
 
 From `ping -c 4 2001:db8:60:30::101`:
 
 ```text
 64 bytes from 2001:db8:60:30::101: seq=0 ttl=61 time=3.874 ms
-64 bytes from 2001:db8:60:30::101: seq=1 ttl=61 time=3.985 ms
-64 bytes from 2001:db8:60:30::101: seq=2 ttl=61 time=3.751 ms
-64 bytes from 2001:db8:60:30::101: seq=3 ttl=61 time=4.048 ms
-
+...
 --- 2001:db8:60:30::101 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.751/3.914/4.048 ms
 ```
 
 Both pings show `4 packets transmitted, 4 packets received, 0% packet loss`. On the second ping, `ttl=61` is three lower than `64` because the reply crossed routers between the two networks.

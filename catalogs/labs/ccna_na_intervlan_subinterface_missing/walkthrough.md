@@ -39,14 +39,9 @@ ping -c 4 192.168.10.1
 
 ```text
 PING 192.168.10.1 (192.168.10.1): 56 data bytes
-64 bytes from 192.168.10.1: seq=0 ttl=255 time=1.935 ms
-64 bytes from 192.168.10.1: seq=1 ttl=255 time=2.125 ms
-64 bytes from 192.168.10.1: seq=2 ttl=255 time=2.053 ms
-64 bytes from 192.168.10.1: seq=3 ttl=255 time=2.117 ms
-
+...
 --- 192.168.10.1 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.935/2.057/2.125 ms
 ```
 
 All four replies return with `0% packet loss`.
@@ -293,13 +288,9 @@ ping -c 4 192.168.99.100
 ```text
 PING 192.168.99.100 (192.168.99.100): 56 data bytes
 64 bytes from 192.168.99.100: seq=0 ttl=63 time=4.068 ms
-64 bytes from 192.168.99.100: seq=1 ttl=63 time=2.482 ms
-64 bytes from 192.168.99.100: seq=2 ttl=63 time=2.147 ms
-64 bytes from 192.168.99.100: seq=3 ttl=63 time=2.556 ms
-
+...
 --- 192.168.99.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.147/2.813/4.068 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=63` (one router crossed).

@@ -101,11 +101,10 @@ ping 192.168.20.100
 
 ### What you should see
 
-From `show ip route` on R1, leaving out most of the code legend:
+From `show ip route` on R1, leaving out the code legend:
 
 ```text
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-
+...
 Gateway of last resort is not set
 
       1.0.0.0/32 is subnetted, 1 subnets
@@ -120,20 +119,13 @@ L        192.168.10.1/32 is directly connected, Ethernet0/1
 
 R1 has no route to `192.168.20.0/24`, and `Gateway of last resort is not set`.
 
-From `show ip route` on R2, leaving out the code legend:
+From `show ip route` on R2, leaving out the code legend and unrelated routes:
 
 ```text
-Gateway of last resort is not set
-
-      2.0.0.0/32 is subnetted, 1 subnets
-C        2.2.2.2 is directly connected, Loopback0
-      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+...
 C        10.12.12.0/30 is directly connected, Ethernet0/0
 L        10.12.12.2/32 is directly connected, Ethernet0/0
 S     192.168.10.0/24 [1/0] via 10.12.12.1
-      192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks
-C        192.168.20.0/24 is directly connected, Ethernet0/1
-L        192.168.20.1/32 is directly connected, Ethernet0/1
 ```
 
 R2 already has a static route back to PC1’s office: `S     192.168.10.0/24 [1/0] via 10.12.12.1`. Notice R1 and R2 share `10.12.12.0/30`, with R1 at `10.12.12.1` and R2 at `10.12.12.2`.
@@ -141,8 +133,7 @@ R2 already has a static route back to PC1’s office: `S     192.168.10.0/24 [1/
 From `ping 192.168.20.100` on R1 (takes about 10 seconds):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 192.168.20.100, timeout is 2 seconds:
+...
 .....
 Success rate is 0 percent (0/5)
 ```
@@ -178,19 +169,11 @@ show ip route
 
 ### What you should see
 
-From `show ip route` on R1, leaving out the code legend:
+From `show ip route` on R1, leaving out the code legend and unchanged routes:
 
 ```text
 Gateway of last resort is not set
-
-      1.0.0.0/32 is subnetted, 1 subnets
-C        1.1.1.1 is directly connected, Loopback0
-      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
-C        10.12.12.0/30 is directly connected, Ethernet0/0
-L        10.12.12.1/32 is directly connected, Ethernet0/0
-      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
-C        192.168.10.0/24 is directly connected, Ethernet0/1
-L        192.168.10.1/32 is directly connected, Ethernet0/1
+...
 S     192.168.20.0/24 [1/0] via 10.12.12.2
 ```
 
@@ -228,26 +211,18 @@ From PC1:
 
 ```text
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=3.341 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=3.004 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.973 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=4.387 ms
-
+...
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.973/3.426/4.387 ms
 ```
 
 From PC2:
 
 ```text
 64 bytes from 192.168.10.100: seq=0 ttl=62 time=2.784 ms
-64 bytes from 192.168.10.100: seq=1 ttl=62 time=3.134 ms
-64 bytes from 192.168.10.100: seq=2 ttl=62 time=2.706 ms
-64 bytes from 192.168.10.100: seq=3 ttl=62 time=2.757 ms
-
+...
 --- 192.168.10.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.706/2.845/3.134 ms
 ```
 
 Both pings show `0% packet loss` and `ttl=62` (crossing both R1 and R2).

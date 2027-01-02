@@ -29,8 +29,7 @@ show ip bgp summary
 From `ping 198.51.100.5`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 198.51.100.5, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -39,16 +38,7 @@ From `show ip bgp summary`:
 
 ```text
 BGP router identifier 10.255.10.1, local AS number 65100
-BGP table version is 1, main routing table version 1
-7 network entries using 1736 bytes of memory
-7 path entries using 952 bytes of memory
-4/0 BGP path/bestpath attribute entries using 1184 bytes of memory
-0 BGP route-map cache entries using 0 bytes of memory
-0 BGP filter-list cache entries using 0 bytes of memory
-BGP using 3872 total bytes of memory
-BGP activity 7/0 prefixes, 7/0 paths, scan interval 60 secs
-7 networks peaked at 06:03:22 Dec 31 2026 UTC (00:00:38.762 ago)
-
+...
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 198.51.100.5    4        65001       2       2        1    0    0 00:00:03 Closing
 ```
@@ -103,17 +93,7 @@ show ip bgp summary
 
 ```text
 BGP router identifier 203.0.113.1, local AS number 65000
-BGP table version is 16, main routing table version 16
-15 network entries using 3720 bytes of memory
-15 path entries using 2040 bytes of memory
-9/9 BGP path/bestpath attribute entries using 2664 bytes of memory
-4 BGP AS-PATH entries using 96 bytes of memory
-0 BGP route-map cache entries using 0 bytes of memory
-0 BGP filter-list cache entries using 0 bytes of memory
-BGP using 8520 total bytes of memory
-BGP activity 15/0 prefixes, 15/0 paths, scan interval 60 secs
-15 networks peaked at 06:03:52 Dec 31 2026 UTC (00:00:14.537 ago)
-
+...
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 198.51.100.2    4        65000      10       7       16    0    0 00:01:11       10
 198.51.100.6    4        65100       0       0        1    0    0 never    Idle
@@ -159,24 +139,11 @@ end
 Timestamps and the exact moment these log messages land will vary:
 
 ```text
-*Dec 31 06:04:01.836: %BGP-5-NBR_RESET: Neighbor 198.51.100.5 passive reset (BGP Notification sent)
-*Dec 31 06:04:01.836: %BGP-5-ADJCHANGE: neighbor 198.51.100.5 passive Down BGP Notification sent
-COMPA_EDGE1#
-*Dec 31 06:04:02.860: %BGP-5-NBR_RESET: Neighbor 198.51.100.5 active reset (BGP Notification sent)
-*Dec 31 06:04:02.860: %BGP-5-ADJCHANGE: neighbor 198.51.100.5 active Down BGP Notification sent
-*Dec 31 06:04:02.861: %BGP_SESSION-5-ADJCHANGE: neighbor 198.51.100.5 IPv4 Unicast topology base removed from session  BGP Notification sent
+...
 *Dec 31 06:04:03.809: %BGP-3-NOTIFICATION: sent to neighbor 198.51.100.5 passive 2/2 (peer in wrong AS) 2 bytes FDE8
 COMPA_EDGE1#
 *Dec 31 06:04:03.810: %BGP-4-MSGDUMP: unsupported or mal-formatted message received from 198.51.100.5:
-FFFF FFFF FFFF FFFF FFFF FFFF FFFF FFFF 0039 0104 FDE8 00B4 CB00 7101 1C02 0601
-0400 0100 0102 0280 0002 0202 0002 0246 0002 0641 0400 00FD E8
-COMPA_EDGE1#
-COMPA_EDGE1#configure terminal
-Enter configuration commands, one per line.  End with CNTL/Z.
-COMPA_EDGE1(config)#router bgp 65100
-*Dec 31 06:04:07.980: %BGP-5-NBR_RESET: Neighbor 198.51.100.5 passive reset (BGP Notification sent)
-*Dec 31 06:04:07.980: %BGP-5-ADJCHANGE: neighbor 198.51.100.5 passive Down BGP Notification sent
-COMPA_EDGE1(config-router)#no neighbor 198.51.100.5 remote-as 65001
+...
 COMPA_EDGE1(config-router)#neighbor 198.51.100.5 remote-as 65000
 COMPA_EDGE1(config-router)#end
 *Dec 31 06:04:10.980: %BGP-5-ADJCHANGE: neighbor 198.51.100.5 Up
@@ -213,17 +180,7 @@ From `show ip bgp summary`:
 
 ```text
 BGP router identifier 10.255.10.1, local AS number 65100
-BGP table version is 16, main routing table version 16
-15 network entries using 3720 bytes of memory
-15 path entries using 2040 bytes of memory
-9/9 BGP path/bestpath attribute entries using 2664 bytes of memory
-4 BGP AS-PATH entries using 144 bytes of memory
-0 BGP route-map cache entries using 0 bytes of memory
-0 BGP filter-list cache entries using 0 bytes of memory
-BGP using 8568 total bytes of memory
-BGP activity 15/0 prefixes, 15/0 paths, scan interval 60 secs
-15 networks peaked at 06:04:10 Dec 31 2026 UTC (00:01:02.877 ago)
-
+...
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 198.51.100.5    4        65000      19       9       16    0    0 00:01:01        8
 ```
@@ -233,19 +190,7 @@ Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State
 From `show ip route bgp`:
 
 ```text
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
-       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
-       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP
-       n - NAT, Ni - NAT inside, No - NAT outside, Nd - NAT DIA
-       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
-       ia - IS-IS inter area, * - candidate default, U - per-user static route
-       H - NHRP, G - NHRP registered, g - NHRP registration summary
-       o - ODR, P - periodic downloaded static route, l - LISP
-       a - application route
-       + - replicated route, % - next hop override, p - overrides from PfR
-       & - replicated local route overrides by connected
-
+...
 Gateway of last resort is not set
 
       10.0.0.0/8 is variably subnetted, 15 subnets, 3 masks

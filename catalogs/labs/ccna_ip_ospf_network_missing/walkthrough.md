@@ -240,15 +240,11 @@ O     192.168.30.0/24 [110/30] via 10.0.12.2, 00:01:01, Ethernet0/0
 From `ping -c 4 192.168.30.100` on PC1:
 
 ```text
-PING 192.168.30.100 (192.168.30.100): 56 data bytes
+...
 64 bytes from 192.168.30.100: seq=0 ttl=61 time=3.548 ms
-64 bytes from 192.168.30.100: seq=1 ttl=61 time=3.596 ms
-64 bytes from 192.168.30.100: seq=2 ttl=61 time=3.362 ms
-64 bytes from 192.168.30.100: seq=3 ttl=61 time=3.295 ms
-
+...
 --- 192.168.30.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.295/3.450/3.596 ms
 ```
 
 All four replies come back with `0% packet loss` and `ttl=61` (crossing R3, R2, and R1).

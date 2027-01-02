@@ -157,15 +157,11 @@ The backup route is still saved in the configuration with AD `10`.
 From PC1:
 
 ```text
-PING 192.168.20.100 (192.168.20.100): 56 data bytes
+...
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.475 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.678 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.478 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.504 ms
-
+...
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.475/2.533/2.678 ms
 ```
 
 All four replies return with `0% packet loss` and `ttl=62`.

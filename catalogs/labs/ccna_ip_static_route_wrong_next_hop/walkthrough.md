@@ -105,8 +105,7 @@ Loopback0    1.1.1.1       up      up
 From `ping 10.12.12.99` (takes about 10 seconds):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.12.12.99, timeout is 2 seconds:
+...
 .....
 Success rate is 0 percent (0/5)
 ```
@@ -114,8 +113,7 @@ Success rate is 0 percent (0/5)
 From `ping 10.12.12.2`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.12.12.2, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -181,13 +179,9 @@ From `ping -c 4 192.168.20.100`:
 ```text
 PING 192.168.20.100 (192.168.20.100): 56 data bytes
 64 bytes from 192.168.20.100: seq=0 ttl=62 time=2.311 ms
-64 bytes from 192.168.20.100: seq=1 ttl=62 time=2.438 ms
-64 bytes from 192.168.20.100: seq=2 ttl=62 time=2.751 ms
-64 bytes from 192.168.20.100: seq=3 ttl=62 time=2.466 ms
-
+...
 --- 192.168.20.100 ping statistics ---
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.311/2.491/2.751 ms
 ```
 
 All four replies come back with `0% packet loss` and `ttl=62` (crossing R1 and R2).

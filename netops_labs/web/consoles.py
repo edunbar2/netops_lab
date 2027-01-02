@@ -64,6 +64,8 @@ class DeviceConsole:
         self._reader = reader
         self._writer = writer
         self._shown = bytearray()
+        # How much was ever shown, which goes on counting when the start of `_shown` is cut off.
+        self._shown_ever = 0
         self._windows: Set[asyncio.Queue] = set()
         self._typing = asyncio.Lock()
         # One list of commands at a time, also while a ping is waited for.
@@ -101,6 +103,7 @@ class DeviceConsole:
             self._hidden += text
             return
         self._shown += text
+        self._shown_ever += len(text)
         if len(self._shown) > REMEMBERED_BYTES:
             # Cut at a line, so that the start is not half a character or color code.
             cut = self._shown.find(b"\n", len(self._shown) - REMEMBERED_BYTES)
@@ -144,17 +147,25 @@ class DeviceConsole:
         async with self._sending:
             if not all(ONLY_LOOKS.match(command.strip()) for command in commands):
                 self.last_change = time.monotonic()
+            # Asked once, before anything is typed: between commands the last line may be half an answer.
+            on_cisco = read_prompt(self._recent(), is_cisco=True) is not None
             for number, command in enumerate(commands, 1):
                 async with self._typing:
-                    on_cisco = read_prompt(self._recent(), is_cisco=True) is not None
+                    before = self._shown_ever
                     await self._write(f"{command}\r")
                 await asyncio.sleep(SECONDS_BETWEEN_COMMANDS)
                 if number < len(commands) and on_cisco and SENDS_PINGS.match(command.strip()):
                     # The lock is free meanwhile, so that Ctrl+Shift+6 still stops the ping.
-                    await self._until(self._back_at_cisco_prompt, SECONDS_FOR_A_PING)
+                    await self._until(lambda: self._ping_answered(command.strip(), before), SECONDS_FOR_A_PING)
 
-    def _back_at_cisco_prompt(self) -> bool:
-        line = read_prompt(self._recent(), is_cisco=True)
+    def _ping_answered(self, command: str, before: int) -> bool:
+        """Whether the ping was shown and the prompt came back after it. Older prompts don't count."""
+        new = self._shown_ever - before
+        shown = self._shown[-new:].decode("utf-8", "replace") if new else ""
+        typed_at = shown.find(command)
+        if typed_at < 0 or "\n" not in shown[typed_at:]:
+            return False
+        line = read_prompt(shown, is_cisco=True)
         return bool(line) and not line.typed and self._quiet()
 
     def _note_change(self, text: str) -> None:

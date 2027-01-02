@@ -1,5 +1,5 @@
 {
-  "settle_seconds": 360,
+  "settle_seconds": 60,
   "fault": [
     {
       "device": "R1",
@@ -16,17 +16,11 @@
       "passes_at_start": true
     },
     {
-      "title": "The time server offers its clock to the lab",
-      "device": "NTP_SERVER",
-      "command": "show ntp status",
-      "shows": "Clock is synchronized, stratum 3",
-      "passes_at_start": true
-    },
-    {
-      "title": "R1 gets its time from 10.70.100.60",
+      "title": "R1 asks 10.70.100.60 for the time",
       "device": "R1",
       "command": "show ntp associations",
-      "shows": "^\\s*\\*~?10\\.70\\.100\\.60\\s"
+      "shows": "^[ *#+x-]*~10\\.70\\.100\\.60\\s",
+      "lacks": "~10\\.70\\.100\\.250\\s"
     }
   ],
   "solution": [

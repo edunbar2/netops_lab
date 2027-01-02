@@ -24,17 +24,12 @@ show ntp associations
 
 ### What you should see
 
-From `show ntp status` (uptime and dispersion will differ):
+From `show ntp status`:
 
 ```text
 Clock is unsynchronized, stratum 16, no reference clock
-nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
-ntp uptime is 9500 (1/100 of seconds), resolution is 4000
-reference time is 00000000.00000000 (00:00:00.000 UTC Mon Jan 1 1900)
-clock offset is 0.0000 msec, root delay is 0.00 msec
-root dispersion is 1.44 msec, peer dispersion is 0.00 msec
+...
 loopfilter state is 'NSET' (Never set), drift is 0.000000000 s/s
-system poll interval is 8, never updated.
 ```
 
 From `show ntp associations`:
@@ -42,7 +37,6 @@ From `show ntp associations`:
 ```text
   address         ref clock       st   when   poll reach  delay  offset   disp
  ~10.70.100.250   .INIT.          16      -     64     0  0.000   0.000 15937.
- * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
 ```
 
 The clock is unsynchronized at stratum `16`, and `R1`’s only configured server (`10.70.100.250`) shows `.INIT.` and `reach` `0`.
@@ -75,8 +69,7 @@ ntp server 10.70.100.250 source Ethernet0/2
 From `ping 10.70.100.250 source Ethernet0/2`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.70.100.250, timeout is 2 seconds:
+...
 Packet sent with a source address of 10.70.100.1 
 .....
 Success rate is 0 percent (0/5)
@@ -114,8 +107,7 @@ show running-config | include ntp master
 From `ping 10.70.100.60 source Ethernet0/2` on `R1` (times will differ):
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.70.100.60, timeout is 2 seconds:
+...
 Packet sent with a source address of 10.70.100.1 
 .!!!!
 Success rate is 80 percent (4/5), round-trip min/avg/max = 2/2/4 ms
@@ -123,17 +115,12 @@ Success rate is 80 percent (4/5), round-trip min/avg/max = 2/2/4 ms
 
 (Losing the first packet while devices learn each other’s hardware addresses is normal.)
 
-From `show ntp status` on `NTP_SERVER` (uptime, timestamp, and dispersion will differ):
+From `show ntp status` on `NTP_SERVER`:
 
 ```text
 Clock is unsynchronized, stratum 3, reference is 127.127.1.1    
-nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
-ntp uptime is 11500 (1/100 of seconds), resolution is 4000
-reference time is EEE19533.CB4397B0 (03:00:03.794 UTC Fri Jan 1 2027)
-clock offset is 0.0000 msec, root delay is 0.00 msec
-root dispersion is 2.22 msec, peer dispersion is 1.20 msec
+...
 loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
-system poll interval is 16, last update was 3 sec ago.
 ```
 
 From `show running-config | include ntp master` on `NTP_SERVER`:
@@ -158,6 +145,7 @@ no ntp server 10.70.100.250
 ntp server 10.70.100.60 source Ethernet0/2
 end
 show running-config | include ntp
+show ntp associations
 ```
 
 ### How it works
@@ -174,23 +162,13 @@ ntp server 10.70.100.60 source Ethernet0/2
 
 ### Why this matters
 
-`R1` now points to the reachable NTP server on the lab network while preserving its intended source interface.
+`R1` now points to the reachable NTP server on the lab network while preserving its intended source interface. The fix is done, and **Check My Work** passes now.
 
-## Wait for the clock to be set
+Setting the clock takes longer: the `*` can need about 15 minutes after the lab starts to appear. You can finish the lab here, or do the last step to watch it happen.
 
-Wait about 17 minutes (the recording waited 1020 seconds) before checking `show ntp associations`. As the lab hint notes, the time service needs about 15 to 17 minutes after the lab starts before a `*` appears beside the new address, and the synchronized status line can take about as long again.
+## Optional: watch R1 set its clock
 
-### What you should see
-
-Nothing needs to be typed during the wait; wait until enough time has passed for `R1` to poll `10.70.100.60` several times before moving on.
-
-### Why this matters
-
-Checking `show ntp associations` too early shows `reach` still at `0` or no `*`, even when the configuration is already right.
-
-## Prove that R1 now takes its time from the time server
-
-Check `show ntp associations`, `show ntp status`, and `show logging` on `R1`.
+You don’t need this step to finish the lab. A real time source isn’t trusted at once. Here, wait until about 17 minutes after the lab started, then check `show ntp associations`, `show ntp status`, and `show logging` on `R1`. Checking sooner can show `reach` at `0` or no `*`, even though your configuration is right.
 
 On R1:
 
@@ -206,7 +184,6 @@ Before `show ntp associations`, `%SYS-5-CONFIG_I` may appear by itself (timestam
 
 ```text
 *Jan  1 03:00:11.790: %SYS-5-CONFIG_I: Configured from console by console
-R1#
 ```
 
 From `show ntp associations` (counters and timers will differ):
@@ -214,39 +191,30 @@ From `show ntp associations` (counters and timers will differ):
 ```text
   address         ref clock       st   when   poll reach  delay  offset   disp
 *~10.70.100.60    127.127.1.1      3     60     64     7  4.000   0.000 65.153
- * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
 ```
 
 The `*` beside `~10.70.100.60` marks `NTP_SERVER` as `sys.peer`, `ref clock` is `127.127.1.1`, `st` is `3`, and `reach` is `7` instead of `0`.
 
-From `show ntp status` (uptime, timestamp, dispersion, and poll counters will differ):
+From `show ntp status` (timestamp will differ):
 
 ```text
 Clock is unsynchronized, stratum 4, reference is 10.70.100.60   
-nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
-ntp uptime is 102400 (1/100 of seconds), resolution is 4000
+...
 reference time is EEE198FD.D020C6D8 (03:16:13.813 UTC Fri Jan 1 2027)
-clock offset is 0.0000 msec, root delay is 4.00 msec
-root dispersion is 69.36 msec, peer dispersion is 65.15 msec
+...
 loopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s
-system poll interval is 64, last update was 61 sec ago.
 ```
 
 `R1` now shows `stratum 4, reference is 10.70.100.60` (one stratum below `NTP_SERVER`’s stratum `3`) with a 2027 reference time. The first words of the status line depend on how long `R1` has had to settle. Yours may read `Clock is synchronized`, or it may still read `Clock is unsynchronized` with `loopfilter state is 'FREQ' (Drift being measured)`, as in the block above. Both are fine here. The status line can stay unsynchronized for a while after the `*` appears, so look for the `*` beside `10.70.100.60` in `show ntp associations` as the proof.
 
-In `show logging` (leaving out the startup interface messages; counts and timestamps will differ), syslog confirms `0 messages dropped` and logging to `10.70.100.50` is `link up` with `Logging Source-Interface: Ethernet0/2`, ending with `%SYS-5-CONFIG_I`:
+In `show logging` (leaving out the startup interface messages; timestamps will differ), syslog confirms `0 messages dropped` and logging to `10.70.100.50` is `link up` with `Logging Source-Interface: Ethernet0/2`, ending with `%SYS-5-CONFIG_I`:
 
 ```text
 Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
 ...
-    Trap logging: level informational, 163 message lines logged
         Logging to 10.70.100.50  (udp port 514, audit disabled,
               link up),
-              17 message lines logged, 
-              0 message lines rate-limited, 
-              0 message lines dropped-by-MD, 
-              xml disabled, sequence number disabled
-              filtering disabled
+...
         Logging Source-Interface:       VRF Name:
         Ethernet0/2                     
 ...

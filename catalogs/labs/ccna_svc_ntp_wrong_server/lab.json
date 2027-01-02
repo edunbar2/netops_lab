@@ -15,7 +15,7 @@
     {
       "device": "EDGE",
       "fault": "NTP server is configured as 203.0.113.99 instead of 203.0.113.1.",
-      "fix": "Replace the NTP server with 203.0.113.1, and wait until EDGE has synchronized."
+      "fix": "Replace the NTP server with 203.0.113.1. EDGE then synchronizes by itself, which takes about 15 minutes."
     }
   ],
   "verification": [
@@ -27,15 +27,15 @@
   "hints": [
     "The router gets its time from another device on the network. Find out which one it asks, and whether it gets an answer.",
     "On EDGE, run “show ntp associations”. The address column shows who it asks. Look at “reach”: 0 means that no usable answer ever came. Then ping that address.",
-    "The provider’s router is meant to give the time. EDGE also sends its internet traffic to that router. Run “show ip route” and read the line “Gateway of last resort”. Is that the address that EDGE asks for the time? Be patient after the change: a time server needs about 15 minutes after its start before others trust it. A star in front of the address means that EDGE uses it."
+    "The provider’s router is meant to give the time. EDGE also sends its internet traffic to that router. Run “show ip route” and read the line “Gateway of last resort”. Is that the address that EDGE asks for the time? After the change, check that “show ntp associations” lists the new address. A star in front of it means that EDGE uses it. The star can take about 15 minutes to appear, and you don’t need to wait for it: Check My Work passes without it."
   ],
   "expected_results": [
     "EDGE asks 203.0.113.1 for the time.",
-    "About 15 to 20 minutes after the start of the lab, “show ntp associations” marks 203.0.113.1 with a star."
+    "“show ntp associations” lists 203.0.113.1. About 15 to 20 minutes after the start of the lab, it marks that address with a star."
   ],
   "answer_key": {
     "root_cause": "NTP server is configured as 203.0.113.99 instead of 203.0.113.1.",
-    "fix_summary": "Replace the NTP server with 203.0.113.1, and wait until EDGE has synchronized.",
+    "fix_summary": "Replace the NTP server with 203.0.113.1. EDGE then synchronizes by itself, which takes about 15 minutes.",
     "verification": [
       "show ntp associations",
       "show ntp status",

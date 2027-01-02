@@ -37,11 +37,11 @@
   "hints": [
     "R1 asks another machine for the time. Check which one it asks, and whether that machine is there.",
     "On R1, run “show ntp associations” and look at the address and at the “reach” column. A reach of 0 means that no answer ever came. Compare the address with the one that NTP_SERVER has.",
-    "R1 keeps asking the address that it was given, and doesn’t look for another server. After a correction, check with “show ntp associations” that the new address is there, and ping it. The clock is only set if a time service really runs on that machine. That time service needs about 15 to 17 minutes after the lab starts before a “*” appears beside the new address in “show ntp associations”, and the “synchronized” status line can take about as long again."
+    "R1 keeps asking the address that it was given, and doesn’t look for another server. After a correction, check with “show ntp associations” that the new address is there, and ping it. The clock is only set if a time service really runs on that machine. A “*” beside the new address means that R1 uses it. It can take about 15 minutes to appear, and you don’t need to wait for it: Check My Work passes without it."
   ],
   "expected_results": [
-    "Monitoring/telemetry data reaches the intended collector or parses correctly.",
-    "The observed event/output matches the root cause."
+    "R1 asks 10.70.100.60 for the time.",
+    "“show ntp associations” lists 10.70.100.60. About 15 to 17 minutes after the start of the lab, it marks that address with a star."
   ],
   "answer_key": {
     "root_cause": "R1 points to the wrong NTP server address.",

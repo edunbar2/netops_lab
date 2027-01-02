@@ -1,5 +1,5 @@
 {
-  "settle_seconds": 360,
+  "settle_seconds": 60,
   "fault": [
     {
       "device": "EDGE",
@@ -16,10 +16,11 @@
       "passes_at_start": true
     },
     {
-      "title": "EDGE gets its time from 203.0.113.1",
+      "title": "EDGE asks 203.0.113.1 for the time",
       "device": "EDGE",
       "command": "show ntp associations",
-      "shows": "^\\s*\\*~?203\\.0\\.113\\.1\\s"
+      "shows": "^[ *#+x-]*~203\\.0\\.113\\.1\\s",
+      "lacks": "~203\\.0\\.113\\.99\\s"
     }
   ],
   "solution": [

@@ -613,6 +613,33 @@ class LabTrialTests(unittest.TestCase):
         ):
             confirm_fault(ScriptedConsoles(devices), self.catalog["scenarios"][LAB]["automatic_checks"])
 
+    def test_one_lost_answer_of_a_working_part_is_asked_again(self):
+        checks = self.catalog["scenarios"][LAB]["automatic_checks"]
+        working = next(check for check in checks["checks"] if check["passes_at_start"])
+        for lost, passes in ((1, True), (3, False)):
+            consoles = ScriptedConsoles(scripted_devices(self.catalog, LAB))
+            ask = consoles.ask
+            asked = itertools.count()
+
+            def lose_some(device, command):
+                # The first time is before the quiet wait. The answers after it go missing.
+                if (device, command) == (working["device"], working["command"]) and 0 < next(asked) <= lost:
+                    return "no answer"
+                return ask(device, command)
+
+            consoles.ask = lose_some
+            with (
+                self.subTest(lost=lost),
+                patch("netops_labs.labs.trial.time.sleep"),
+                contextlib.redirect_stdout(io.StringIO()) as printed,
+            ):
+                if passes:
+                    confirm_fault(consoles, checks)
+                else:
+                    with self.assertRaisesRegex(TrialFailed, "worked and then stopped"):
+                        confirm_fault(consoles, checks)
+                self.assertIn(f"Worked before, not now: {working['title']}", printed.getvalue())
+
     def test_waits_at_most_half_a_minute_before_looking_at_the_fault_again(self):
         for settle_seconds, waited in ((10, 10), (360, 30)):
             checks = {**self.catalog["scenarios"][LAB]["automatic_checks"], "settle_seconds": settle_seconds}

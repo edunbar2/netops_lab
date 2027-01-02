@@ -16,15 +16,9 @@ ping -c 2 10.90.100.1
 
 ```text
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.202 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.335 ms
-
---- 10.90.100.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.202/1.268/1.335 ms
 ```
-
-(Your round-trip times will differ.)
 
 Both packets come back with `0% packet loss`, so network reachability to `AUTO_R1` is fine.
 
@@ -96,40 +90,23 @@ After `shutdown` (during the 5-second wait), these messages appear by themselves
 
 ```text
 *Jan  1 07:14:11.471: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
-*Jan  1 07:14:11.472: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
-*Jan  1 07:14:11.481: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
+...
 *Jan  1 07:14:11.582: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
 *Jan  1 07:14:11.582: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>show running-config
-*Jan  1 07:14:11.697: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : show running-config
-*Jan  1 07:14:11.697: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : ^
+...
 *Jan  1 07:14:11.698: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : % Invalid input detected at '^' marker.
-*Jan  1 07:14:11.698: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : 
-*Jan  1 07:14:11.698: 
-AUTO_R1(config-if)#%HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
-*Jan  1 07:14:11.699: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
-*Jan  1 07:14:11.700: 
-*Jan  1 07:14:11.701: tty is now going through its death sequence
 ```
 
 After `no shutdown` and `end` (during the 20-second wait), the applet fires again on the `up` event and fails the same way:
 
 ```text
-*Jan  1 07:14:16.529: %SYS-5-CONFIG_I: Configured from console by console
+...
 *Jan  1 07:14:17.598: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
-*Jan  1 07:14:17.598: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
-AUTO_R1#
-*Jan  1 07:14:17.609: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
+...
 *Jan  1 07:14:17.710: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
 *Jan  1 07:14:17.710: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>show running-config
-*Jan  1 07:14:17.822: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : show running-config
-*Jan  1 07:14:17.822: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : ^
+...
 *Jan  1 07:14:17.822: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : % Invalid input detected at '^' marker.
-*Jan  1 07:14:17.823: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : 
-*Jan  1 07:14:17.823: 
-AUTO_R1#%HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
-*Jan  1 07:14:17.823: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
-*Jan  1 07:14:17.825: 
-*Jan  1 07:14:17.825: tty is now going through its death sequence
 ```
 
 In `show logging` (`Buffer logging:  level debugging, 143 messages logged`; count and timestamps will differ), leaving out earlier startup messages, the same `%HA_EM-6-LOG` debug lines appear at the end of the buffer. Remember that those lines are debug output that you turned on—not output the applet writes for you—and they confirm the applet opened at user EXEC (`AUTO_R1>`) and `show running-config` failed with `% Invalid input detected at '^' marker.`.
@@ -202,16 +179,12 @@ undebug all
 
 ### What you should see
 
-From `ping -c 2 10.90.100.1` on `AUTOMATION_WS` (times will differ):
+From `ping -c 2 10.90.100.1` on `AUTOMATION_WS`:
 
 ```text
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.215 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.313 ms
-
---- 10.90.100.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.215/1.264/1.313 ms
 ```
 
 Before the next command on `AUTO_R1`, `%SYS-5-CONFIG_I` may appear by itself (timestamp will differ):
@@ -238,47 +211,27 @@ After `shutdown` (during the 5-second wait), the debug output that you turned on
 
 ```text
 *Jan  1 07:15:52.087: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to down
-*Jan  1 07:15:52.088: %LINK-5-CHANGED: Interface Loopback0, changed state to administratively down
-*Jan  1 07:15:52.096: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
-*Jan  1 07:15:52.197: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
+...
 *Jan  1 07:15:52.197: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>enable
 *Jan  1 07:15:52.308: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
 *Jan  1 07:15:52.308: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1#show ip interface brief
 *Jan  1 07:15:52.422: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Interface              IP-Address      OK? Method Status                Protocol
-*Jan  1 07:15:52.422: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet1       10.90.12.1      YES manual up                    up      
-*Jan  1 07:15:52.423: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet2       10.90.100.1     YES manual up                    up      
-*Jan  1 07:15:52.423: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet3       unassigned      YES unset  administratively down down    
-*Jan  1 07:15:52.423: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet4       unassigned      YES unset  administratively down down    
-*Jan  1 07:15:52.424: 
+...
 AUTO_R1(config-if)#%HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Loopback0              10.90.1.1       YES manual administratively down down    
-*Jan  1 07:15:52.424: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
-*Jan  1 07:15:52.424: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
-*Jan  1 07:15:52.425: 
-*Jan  1 07:15:52.426: tty is now going through its death sequence
 ```
 
 After `no shutdown` and `end` (during the 20-second wait), the applet runs again and prints the table with `Loopback0` back `up` / `up`:
 
 ```text
-*Jan  1 07:15:57.113: %SYS-5-CONFIG_I: Configured from console by console
+...
 *Jan  1 07:15:58.197: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
-*Jan  1 07:15:58.197: %LINK-3-UPDOWN: Interface Loopback0, changed state to up
-*Jan  1 07:15:58.205: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_open called.
-*Jan  1 07:15:58.306: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1>
+...
 *Jan  1 07:15:58.306: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1>enable
 *Jan  1 07:15:58.423: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
 *Jan  1 07:15:58.424: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : IN  : AUTO_R1#show ip interface brief
 *Jan  1 07:15:58.538: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Interface              IP-Address      OK? Method Status                Protocol
-*Jan  1 07:15:58.538: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet1       10.90.12.1      YES manual up                    up      
-*Jan  1 07:15:58.539: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet2       10.90.100.1     YES manual up                    up      
-*Jan  1 07:15:58.539: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet3       unassigned      YES unset  administratively down down    
-*Jan  1 07:15:58.539: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : GigabitEthernet4       unassigned      YES unset  administratively down down    
-*Jan  1 07:15:58.539: 
+...
 AUTO_R1#%HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : Loopback0              10.90.1.1       YES manual up                    up      
-*Jan  1 07:15:58.539: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : OUT : AUTO_R1#
-*Jan  1 07:15:58.540: %HA_EM-6-LOG: IF_DOWN_DIAG : DEBUG(cli_lib) : : CTL : cli_close called.
-*Jan  1 07:15:58.540: 
-*Jan  1 07:15:58.540: tty is now going through its death sequence
 ```
 
 (Remember: these `%HA_EM-6-LOG` lines are debug output that you turned on, not output the applet writes for you. You may not see the applet’s output on the console unless debugging is on.)
@@ -290,14 +243,9 @@ From `show event manager history events` (job IDs and timestamps will differ):
 ```text
 No.  Job Id Proc Status   Time of Event            Event Type        Name
 1    15     Actv success  Fri Jan 1 07:14:42 2027  cli               callback: iosp_global_eem_proc 
-2    16     Actv success  Fri Jan 1 07:14:43 2027  cli               callback: iosp_global_eem_proc 
-3    17     Actv success  Fri Jan 1 07:14:44 2027  syslog            callback: iosp_global_eem_proc 
-4    18     Actv success  Fri Jan 1 07:15:48 2027  cli               callback: iosp_global_eem_proc 
-5    19     Actv success  Fri Jan 1 07:15:49 2027  cli               callback: iosp_global_eem_proc 
-6    20     Actv success  Fri Jan 1 07:15:50 2027  cli               callback: iosp_global_eem_proc 
+...
 7    21     Actv success  Fri Jan 1 07:15:52 2027  syslog            applet: IF_DOWN_DIAG 
-8    22     Actv success  Fri Jan 1 07:15:56 2027  cli               callback: iosp_global_eem_proc 
-9    23     Actv success  Fri Jan 1 07:15:57 2027  syslog            callback: iosp_global_eem_proc 
+...
 10   24     Actv success  Fri Jan 1 07:15:58 2027  syslog            applet: IF_DOWN_DIAG 
 ```
 

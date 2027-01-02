@@ -17,24 +17,14 @@ From `show ip route ospf` (codes legend omitted):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:00:44, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
+...
 O IA     10.140.0.0/16 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:00:44, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:30, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:34, Ethernet0/1
-O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:00:30, Ethernet0/1
-O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:00:30, Ethernet0/1
-O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:00:30, Ethernet0/1
 ```
 
 From `ping 10.140.100.1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.140.100.1, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -75,10 +65,7 @@ From `show ip ospf` (the `Area 10` section):
 
 ```text
     Area 10
-        Number of interfaces in this area is 1 (1 loopback)
-	Area has no authentication
-	SPF algorithm last executed 00:01:30.623 ago
-	SPF algorithm executed 2 times
+...
 	Area ranges are
 	   10.140.0.0/16 Active(16777215) Advertise 
 ```
@@ -126,17 +113,8 @@ From `show ip route ospf` (codes legend omitted):
 
 ```text
 Gateway of last resort is 10.140.13.1 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.13.1, 00:00:52, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 15 subnets, 4 masks
+...
 O        10.140.0.0/16 is a summary, 00:01:33, Null0
-O        10.140.1.1/32 [110/11] via 10.140.13.1, 00:00:52, Ethernet0/0
-O        10.140.2.2/32 [110/21] via 10.140.13.1, 00:00:52, Ethernet0/0
-O        10.140.4.4/32 [110/11] via 10.140.34.2, 00:00:44, Ethernet0/1
-O        10.140.12.0/30 [110/20] via 10.140.13.1, 00:00:52, Ethernet0/0
-O E2     10.140.200.0/24 [110/20] via 10.140.34.2, 00:00:44, Ethernet0/1
-O E2     10.140.201.0/24 [110/20] via 10.140.34.2, 00:00:44, Ethernet0/1
-O E2     10.140.202.0/24 [110/20] via 10.140.34.2, 00:00:44, Ethernet0/1
 ```
 
 Only `Lo100` (`10.140.100.1/24`) is in area `10`; `Lo0`, `Et0/0`, and `Et0/1` are all in area `0`. Also notice the line `O 10.140.0.0/16 is a summary, 00:01:33, Null0`: an ABR automatically adds a `Null0` discard route for every active summary range so traffic for unused addresses inside the summary is dropped instead of looping.
@@ -206,17 +184,8 @@ From `show ip route ospf` on `R1_CORE` (codes legend omitted):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:02:00, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:02:00, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:58, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:46, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:50, Ethernet0/1
+...
 O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:03, Ethernet0/1
-O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
-O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
-O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
 ```
 
 `O IA 10.140.0.0/16` is gone and replaced by `O IA 10.140.100.0/22 [110/11] via 10.140.13.2`.

@@ -41,21 +41,14 @@ From `show ip ospf database external`:
             OSPF Router with ID (1.1.1.1) (Process ID 10)
 
 		Type-5 AS External Link States
-
-  LS age: 83
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: AS External Link
+...
   Link State ID: 0.0.0.0 (External Network Number )
   Advertising Router: 2.2.2.2
-  LS Seq Number: 80000001
-  Checksum: 0xA1FF
-  Length: 36
+...
   Network Mask: /0
 	Metric Type: 2 (Larger than any link state path)
-	MTID: 0 
+...
 	Metric: 1 
-	Forward Address: 0.0.0.0
-	External Route Tag: 10
 ```
 
 `R1_CORE` only has the default route (`0.0.0.0/0` from `2.2.2.2`) as an external LSA. None of the branch networks (`10.140.200.0/24`, `10.140.201.0/24`, `10.140.202.0/24`) is in the routing table or the external database.
@@ -158,14 +151,7 @@ From `show ip route ospf` (code legend omitted):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:55, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:55, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:54, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:41, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:46, Ethernet0/1
-O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:54, Ethernet0/1
+...
 O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
 O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
 O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
@@ -174,53 +160,33 @@ O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
 From `show ip ospf database external` (showing the three new entries; the existing `0.0.0.0` entry from `2.2.2.2` is omitted):
 
 ```text
-  LS age: 64
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: AS External Link
+...
   Link State ID: 10.140.200.0 (External Network Number )
   Advertising Router: 4.4.4.4
-  LS Seq Number: 80000001
-  Checksum: 0xB57B
-  Length: 36
+...
   Network Mask: /24
 	Metric Type: 2 (Larger than any link state path)
-	MTID: 0 
+...
 	Metric: 20 
-	Forward Address: 0.0.0.0
-	External Route Tag: 0
-
-  LS age: 64
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: AS External Link
+...
   Link State ID: 10.140.201.0 (External Network Number )
   Advertising Router: 4.4.4.4
-  LS Seq Number: 80000001
-  Checksum: 0xAA85
-  Length: 36
+...
   Network Mask: /24
 	Metric Type: 2 (Larger than any link state path)
-	MTID: 0 
+...
 	Metric: 20 
-	Forward Address: 0.0.0.0
-	External Route Tag: 0
-
-  LS age: 64
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: AS External Link
+...
   Link State ID: 10.140.202.0 (External Network Number )
   Advertising Router: 4.4.4.4
-  LS Seq Number: 80000001
-  Checksum: 0x9F8F
-  Length: 36
+...
   Network Mask: /24
 	Metric Type: 2 (Larger than any link state path)
-	MTID: 0 
+...
 	Metric: 20 
-	Forward Address: 0.0.0.0
-	External Route Tag: 0
 ```
 
-All three branch networks (`10.140.200.0/24`, `10.140.201.0/24`, and `10.140.202.0/24`) now appear in `R1_CORE`’s routing table as `O E2` routes with metric `20` via `10.140.13.2`, and in its external LSDB advertised by `4.4.4.4`. The `LS age` and route uptime values will differ.
+All three branch networks (`10.140.200.0/24`, `10.140.201.0/24`, and `10.140.202.0/24`) now appear in `R1_CORE`’s routing table as `O E2` routes with metric `20` via `10.140.13.2`, and in its external LSDB advertised by `4.4.4.4`. The route uptime values will differ.
 
 ### Why this matters
 

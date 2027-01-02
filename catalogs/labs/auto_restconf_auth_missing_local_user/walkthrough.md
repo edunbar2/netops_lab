@@ -14,12 +14,8 @@ ping -c 2 10.90.100.1
 
 ```text
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.428 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.531 ms
-
---- 10.90.100.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.428/1.479/1.531 ms
 ```
 
 Both replies came back with 0% loss. (How to read `ping` is explained in “I can print, but no websites open”.)
@@ -94,12 +90,8 @@ python3 /root/lab/restconf_get.py | head -1
 
 ```text
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.992 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.205 ms
-
---- 10.90.100.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.205/1.598/1.992 ms
 ```
 
 And from `python3 /root/lab/restconf_get.py | head -1`:
@@ -110,7 +102,7 @@ And from `python3 /root/lab/restconf_get.py | head -1`:
 
 (`| head -1` is explained in “I can reach the device, but my tool can’t use it”.)
 
-`200` confirms the `admin` login is now accepted by RESTCONF. (Your ping times in milliseconds will vary.)
+`200` confirms the `admin` login is now accepted by RESTCONF.
 
 ### Why this matters
 

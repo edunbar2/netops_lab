@@ -77,12 +77,9 @@ From `DIST1`’s `show ip ospf interface brief`:
 
 ```text
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
-Lo0          10    0               10.100.255.1/32    1     LOOP  0/0
+...
 Et0/2        10    0               10.100.0.1/30      10    BDR   1/1
-Et0/1.99     10    0               10.100.99.11/24    10    DR    0/0
-Et0/1.30     10    0               10.100.31.11/24    10    DR    0/0
-Et0/1.20     10    0               10.100.20.11/24    10    DR    0/0
-Et0/1.10     10    0               10.100.10.11/24    10    DR    0/0
+...
 Et0/0        10    0               10.100.12.1/30     500   BDR   1/1
 ```
 
@@ -90,12 +87,7 @@ From `DIST2`’s `show ip ospf interface brief`:
 
 ```text
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
-Lo0          10    0               10.100.255.2/32    1     LOOP  0/0
-Et0/2        10    0               10.100.0.2/30      10    DR    1/1
-Et0/1.99     10    0               10.100.99.12/24    10    DR    0/0
-Et0/1.30     10    0               10.100.31.12/24    10    DR    0/0
-Et0/1.20     10    0               10.100.20.12/24    10    DR    0/0
-Et0/1.10     10    0               10.100.10.12/24    10    DR    0/0
+...
 Et0/0        10    0               10.100.22.1/30     10    BDR   1/1
 ```
 

@@ -46,17 +46,11 @@ From `show ip ospf database summary`:
             OSPF Router with ID (1.1.1.1) (Process ID 10)
 
 		Summary Net Link States (Area 0)
-
-  LS age: 84
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: Summary Links(Network)
+...
   Link State ID: 10.140.100.0 (summary Network Number)
   Advertising Router: 3.3.3.3
-  LS Seq Number: 80000001
-  Checksum: 0xC077
-  Length: 28
+...
   Network Mask: /22
-	MTID: 0 	Metric: 1 
 ```
 
 `R1_CORE` has `O E2` routes for `10.140.201.0/24` and `10.140.202.0/24`, so branch redistribution is working—only `10.140.200.0/24` is missing from `show ip route`. (The `database summary` output shows only the inter-area route `10.140.100.0/22`, not redistributed external routes.)
@@ -157,19 +151,9 @@ From `show ip route` (code legend omitted):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:04, Ethernet0/0
+...
       10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-C        10.140.1.1/32 is directly connected, Loopback0
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:04, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:04, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:04, Ethernet0/1
-C        10.140.12.0/30 is directly connected, Ethernet0/0
-L        10.140.12.1/32 is directly connected, Ethernet0/0
-C        10.140.13.0/30 is directly connected, Ethernet0/1
-L        10.140.13.1/32 is directly connected, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
-O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:04, Ethernet0/1
+...
 O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
 O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
 O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1

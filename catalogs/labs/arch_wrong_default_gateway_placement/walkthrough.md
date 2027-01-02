@@ -30,18 +30,13 @@ show standby Ethernet0/1.10
 ```text
 Ethernet0/1.10 - Group 10
   State is Standby
-    4 state changes, last state change 00:00:56
-  Virtual IP address is 10.100.10.1
+...
   Active virtual MAC address is 0000.0c07.ac0a (MAC Not In Use)
-    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
-  Hello time 3 sec, hold time 10 sec
-    Next hello sent in 1.360 secs
+...
   Preemption enabled
   Active router is 10.100.10.12, priority 100 (expires in 10.320 sec)
   Standby router is local
   Priority 90 (configured 90)
-  Group name is "hsrp-Et0/1.10-10" (default)
-  FLAGS: 0/1
 ```
 
 `DIST2` shows:
@@ -49,21 +44,16 @@ Ethernet0/1.10 - Group 10
 ```text
 Ethernet0/1.10 - Group 10
   State is Active
-    2 state changes, last state change 00:03:58
-  Virtual IP address is 10.100.10.1
+...
   Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
-    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
-  Hello time 3 sec, hold time 10 sec
-    Next hello sent in 0.672 secs
+...
   Preemption enabled
   Active router is local
   Standby router is 10.100.10.11, priority 90 (expires in 11.072 sec)
   Priority 100 (default 100)
-  Group name is "hsrp-Et0/1.10-10" (default)
-  FLAGS: 1/1
 ```
 
-(Your timers and state-change counts will differ.)
+(Your timers will differ.)
 
 `DIST2` is `Active` for VLAN 10 with default priority `100`, while `DIST1` is `Standby` with configured priority `90`. Both already have preemption enabled.
 
@@ -122,21 +112,15 @@ Then `show standby Ethernet0/1.10` shows:
 ```text
 Ethernet0/1.10 - Group 10
   State is Active
-    5 state changes, last state change 00:00:31
-  Virtual IP address is 10.100.10.1
+...
   Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)
-    Local virtual MAC address is 0000.0c07.ac0a (v1 default)
-  Hello time 3 sec, hold time 10 sec
-    Next hello sent in 0.832 secs
-  Preemption enabled
+...
   Active router is local
   Standby router is 10.100.10.12, priority 100 (expires in 10.848 sec)
   Priority 110 (configured 110)
-  Group name is "hsrp-Et0/1.10-10" (default)
-  FLAGS: 1/1
 ```
 
-(Your timers and state-change count will differ.)
+(Your timers will differ.)
 
 `DIST1` now shows `State is Active`, `(MAC In Use)`, `Active router is local`, `Standby router is 10.100.10.12, priority 100`, and `Priority 110 (configured 110)`.
 

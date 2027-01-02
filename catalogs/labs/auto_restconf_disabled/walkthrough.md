@@ -14,12 +14,8 @@ ping -c 2 10.90.100.1
 
 ```text
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=1.220 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.348 ms
-
---- 10.90.100.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.220/1.284/1.348 ms
 ```
 
 Both replies came back with 0% loss. (How to read `ping` is explained in “I can print, but no websites open”.)
@@ -99,12 +95,8 @@ python3 /root/lab/restconf_get.py | head -1
 
 ```text
 PING 10.90.100.1 (10.90.100.1): 56 data bytes
-64 bytes from 10.90.100.1: seq=0 ttl=255 time=2.162 ms
-64 bytes from 10.90.100.1: seq=1 ttl=255 time=1.391 ms
-
---- 10.90.100.1 ping statistics ---
+...
 2 packets transmitted, 2 packets received, 0% packet loss
-round-trip min/avg/max = 1.391/1.776/2.162 ms
 ```
 
 And from `python3 /root/lab/restconf_get.py | head -1`:
@@ -113,7 +105,7 @@ And from `python3 /root/lab/restconf_get.py | head -1`:
 200
 ```
 
-`200` means `AUTO_R1` accepted and answered the RESTCONF request. (Your ping times in milliseconds will vary.)
+`200` means `AUTO_R1` accepted and answered the RESTCONF request.
 
 ### Why this matters
 

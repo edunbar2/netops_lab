@@ -17,14 +17,7 @@ From `show ip route ospf` (codes legend omitted):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:00:43, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:00:43, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:00:33, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:00:34, Ethernet0/1
-O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:00:42, Ethernet0/1
+...
 O E1     10.140.200.0/24 [110/40] via 10.140.13.2, 00:00:33, Ethernet0/1
 O E1     10.140.201.0/24 [110/40] via 10.140.13.2, 00:00:33, Ethernet0/1
 O E1     10.140.202.0/24 [110/40] via 10.140.13.2, 00:00:33, Ethernet0/1
@@ -33,8 +26,7 @@ O E1     10.140.202.0/24 [110/40] via 10.140.13.2, 00:00:33, Ethernet0/1
 From `ping 10.140.201.1`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.140.201.1, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -78,18 +70,14 @@ Routing entry for 10.140.201.0/24
 From `show ip ospf database external` (one of the three branch entries; `0.0.0.0` from `2.2.2.2` is the default route and is left out):
 
 ```text
-  LS Type: AS External Link
+...
   Link State ID: 10.140.201.0 (External Network Number )
   Advertising Router: 4.4.4.4
-  LS Seq Number: 80000001
-  Checksum: 0x2789
-  Length: 36
+...
   Network Mask: /24
 	Metric Type: 1 (Comparable directly to link state metric)
-	MTID: 0 
+...
 	Metric: 20 
-	Forward Address: 0.0.0.0
-	External Route Tag: 0
 ```
 
 `10.140.200.0/24`, `10.140.201.0/24`, and `10.140.202.0/24` all come from `Advertising Router: 4.4.4.4` (`R4_BRANCH`) with `Metric Type: 1` and `Metric: 20`. (`0.0.0.0` comes from `2.2.2.2`, `R2_EDGE`, with `Metric Type: 2` and `Metric: 1`.)
@@ -188,14 +176,7 @@ From `show ip route ospf` on `R1_CORE` (codes legend omitted):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:58, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:58, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:57, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:48, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:49, Ethernet0/1
-O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:57, Ethernet0/1
+...
 O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
 O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1
 O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:02, Ethernet0/1

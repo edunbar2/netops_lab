@@ -107,19 +107,7 @@ From `show ip route` (omitting the `Codes:` legend):
 
 ```text
 Gateway of last resort is 10.140.12.2 to network 0.0.0.0
-
-O*E2  0.0.0.0/0 [110/1] via 10.140.12.2, 00:01:51, Ethernet0/0
-      10.0.0.0/8 is variably subnetted, 13 subnets, 4 masks
-C        10.140.1.1/32 is directly connected, Loopback0
-O        10.140.2.2/32 [110/11] via 10.140.12.2, 00:01:51, Ethernet0/0
-O        10.140.3.3/32 [110/11] via 10.140.13.2, 00:01:49, Ethernet0/1
-O        10.140.4.4/32 [110/21] via 10.140.13.2, 00:01:40, Ethernet0/1
-C        10.140.12.0/30 is directly connected, Ethernet0/0
-L        10.140.12.1/32 is directly connected, Ethernet0/0
-C        10.140.13.0/30 is directly connected, Ethernet0/1
-L        10.140.13.1/32 is directly connected, Ethernet0/1
-O        10.140.34.0/30 [110/20] via 10.140.13.2, 00:01:42, Ethernet0/1
-O IA     10.140.100.0/22 [110/11] via 10.140.13.2, 00:01:49, Ethernet0/1
+...
 O E2     10.140.200.0/24 [110/20] via 10.140.13.2, 00:01:04, Ethernet0/1
 O E2     10.140.201.0/24 [110/20] via 10.140.13.2, 00:01:40, Ethernet0/1
 O E2     10.140.202.0/24 [110/20] via 10.140.13.2, 00:01:40, Ethernet0/1

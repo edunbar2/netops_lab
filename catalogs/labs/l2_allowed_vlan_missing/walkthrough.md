@@ -18,10 +18,6 @@ show running-config interface Ethernet0/3
 From `show interfaces trunk`:
 
 ```text
-Port           Mode             Encapsulation  Status        Native vlan
-Et0/2          on               802.1q         trunking      100
-Et0/3          on               802.1q         trunking      100
-
 Port           Vlans allowed on trunk
 Et0/2          10,20,100
 Et0/3          10,100
@@ -38,17 +34,11 @@ Et0/3          10,100
 From `show running-config interface Ethernet0/3`:
 
 ```text
-Building configuration...
-
-Current configuration : 183 bytes
-!
+...
 interface Ethernet0/3
  description to ACC2
- switchport trunk encapsulation dot1q
- switchport trunk native vlan 100
+...
  switchport trunk allowed vlan 10,100
- switchport mode trunk
-end
 ```
 
 On `DIST2`, `Et0/2` (to `DIST1`) allows VLANs `10,20,100`, while `Et0/3` (`description to ACC2`) only allows `10,100`. VLAN `20` is missing from all three VLAN tables on `Et0/3`, and the running configuration confirms `switchport trunk allowed vlan 10,100`.
@@ -72,18 +62,10 @@ show interfaces trunk
 (EtherChannels and port-channels such as `Po12` are explained in “We added a second link, and now nothing gets across”.)
 
 ```text
-Port           Mode             Encapsulation  Status        Native vlan
-Et0/0          on               802.1q         trunking      100
-Po12           on               802.1q         trunking      100
-
 Port           Vlans allowed on trunk
 Et0/0          10,20,100
 Po12           10,20,100
-
-Port           Vlans allowed and active in management domain
-Et0/0          10,20,100
-Po12           10,20,100
-
+...
 Port           Vlans in spanning tree forwarding state and not pruned
 Et0/0          10,20,100
 Po12           20
@@ -153,10 +135,6 @@ show interfaces trunk
 From `DIST2` (`%SYS-5-CONFIG_I: Configured from console by console` may appear right before the output):
 
 ```text
-Port           Mode             Encapsulation  Status        Native vlan
-Et0/2          on               802.1q         trunking      100
-Et0/3          on               802.1q         trunking      100
-
 Port           Vlans allowed on trunk
 Et0/2          10,20,100
 Et0/3          10,20,100
@@ -175,18 +153,7 @@ Et0/3          10,20,100
 From `ACC2`:
 
 ```text
-Port           Mode             Encapsulation  Status        Native vlan
-Et0/0          on               802.1q         trunking      100
-Po12           on               802.1q         trunking      100
-
-Port           Vlans allowed on trunk
-Et0/0          10,20,100
-Po12           10,20,100
-
-Port           Vlans allowed and active in management domain
-Et0/0          10,20,100
-Po12           10,20,100
-
+...
 Port           Vlans in spanning tree forwarding state and not pruned
 Et0/0          10,20,100
 Po12           none

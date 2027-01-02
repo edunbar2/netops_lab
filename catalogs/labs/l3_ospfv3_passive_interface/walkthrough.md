@@ -16,15 +16,12 @@ ping 10.60.24.2
 (`show ipv6 ospf neighbor` is explained in “Our branch can only reach other sites on the old address”, and `ping` from a router in “I can’t reach the shared folder on the other side”.)
 
 ```text
-            OSPFv3 Router with ID (2.2.2.2) (Process ID 10)
-
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 1.1.1.1           1   FULL/BDR        00:00:33    1               Ethernet0/0
 ```
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.60.24.2, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```
@@ -63,17 +60,14 @@ From `R2`:
 
 ```text
 Interface    PID   Area            Intf ID    Cost  State Nbrs F/C
-Lo0          10    0               43         1     LOOP  0/0
-Et0/2        10    0               4          10    DR    0/0
+...
 Et0/1        10    0               3          10    DR    0/0
-Et0/0        10    0               2          10    DR    1/1
 ```
 
 From `R4`:
 
 ```text
-            OSPFv3 Router with ID (4.4.4.4) (Process ID 10)
-
+...
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 3.3.3.3           1   FULL/BDR        00:00:39    2               Ethernet0/1
 ```
@@ -112,19 +106,12 @@ From `show running-config | include passive-interface`:
 From `show ipv6 protocols`:
 
 ```text
-IPv6 Routing Protocol is "connected"
-IPv6 Routing Protocol is "application"
-IPv6 Routing Protocol is "ND"
+...
 IPv6 Routing Protocol is "ospf 10"
-  Router ID 2.2.2.2
-  Number of areas: 1 normal, 0 stub, 0 nssa
+...
   Interfaces (Area 0):
-    Loopback0
-    Ethernet0/2
+...
     Ethernet0/1
-    Ethernet0/0
-  Redistribution:
-    None
 ```
 
 `Ethernet0/1` is marked `passive-interface` inside `R2`’s OSPFv3 configuration, even though it connects to `R4`.
@@ -155,11 +142,10 @@ end
 
 ### What you should see
 
-As soon as you finish, `R2` logs the new `FULL` adjacency with `4.4.4.4` (`R4`) (your timestamps will differ):
+As soon as you finish, `R2` logs the new `FULL` adjacency with `4.4.4.4` (`R4`) (your timestamp will differ):
 
 ```text
 *Dec 31 16:59:37.541: %OSPFv3-5-ADJCHG: Process 10, Nbr 4.4.4.4 on Ethernet0/1 from LOADING to FULL, Loading Done
-*Dec 31 16:59:38.460: %SYS-5-CONFIG_I: Configured from console by console
 ```
 
 Wait about 60 seconds before running the next checks.
@@ -187,26 +173,20 @@ ping 10.60.40.101
 From `show ipv6 ospf neighbor`:
 
 ```text
-            OSPFv3 Router with ID (2.2.2.2) (Process ID 10)
-
 Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
 4.4.4.4           1   FULL/DR         00:00:37    1               Ethernet0/1
-1.1.1.1           1   FULL/BDR        00:00:35    1               Ethernet0/0
 ```
 
 From `show ipv6 route ospf`, leaving out the code legend:
 
 ```text
-IPv6 Routing Table - default - 15 entries
-O   2001:DB8:60:1::1/128 [110/10]
-     via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
+...
 O   2001:DB8:60:3::3/128 [110/20]
      via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
      via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
 O   2001:DB8:60:4::4/128 [110/10]
      via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
-O   2001:DB8:60:13::/64 [110/20]
-     via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
+...
 O   2001:DB8:60:30::/64 [110/30]
      via FE80::A8BB:CCFF:FE00:2400, Ethernet0/0
      via FE80::A8BB:CCFF:FE00:2700, Ethernet0/1
@@ -219,8 +199,7 @@ O   2001:DB8:60:40::/64 [110/20]
 From `ping 10.60.40.101`:
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.60.40.101, timeout is 2 seconds:
+...
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms
 ```

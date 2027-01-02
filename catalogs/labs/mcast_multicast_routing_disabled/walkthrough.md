@@ -25,9 +25,7 @@ show running-config | include ip multicast-routing
 
 ```text
 PIM Neighbor Table
-Mode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,
-      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,
-      L - DR Load-balancing Capable
+...
 Neighbor          Interface                Uptime/Expires    Ver   DR
 Address                                                            Prio/Mode
 10.120.12.1                             Ethernet0/0              00:01:15/00:01:28 v2    1 / S P G

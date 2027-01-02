@@ -81,14 +81,11 @@ show ip interface brief
 
 ### What you should see
 
-Showing the header and the active interfaces (all other interfaces are `unassigned` and `administratively down`):
+Showing the header and `Ethernet0/0`:
 
 ```text
 Interface              IP-Address      OK? Method Status                Protocol
 Ethernet0/0            10.100.0.6      YES manual up                    up
-Ethernet0/1            10.100.0.10     YES manual up                    up
-Ethernet0/2            10.10.10.1      YES manual up                    up
-Loopback0              10.255.10.10    YES manual up                    up
 ```
 
 (`show ip interface brief` is explained in “I can print, but no websites open”.)
@@ -149,28 +146,20 @@ From `A_PC1`:
 
 ```text
 PING 10.255.10.1 (10.255.10.1): 56 data bytes
-64 bytes from 10.255.10.1: seq=0 ttl=254 time=1.930 ms
-64 bytes from 10.255.10.1: seq=1 ttl=254 time=1.848 ms
-64 bytes from 10.255.10.1: seq=2 ttl=254 time=1.888 ms
-64 bytes from 10.255.10.1: seq=3 ttl=254 time=2.072 ms
-
---- 10.255.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 1.848/1.934/2.072 ms
 ```
 
 From `COMPA_CORE`:
 
 ```text
 route-map BAD_PBR, permit, sequence 10
-  Match clauses:
-    ip address (access-lists): 120
-  Set clauses:
+...
     ip next-hop 10.100.0.5
   Policy routing matches: 8 packets, 784 bytes
 ```
 
-All four replies return (`0% packet loss`, reply times will vary), and `Policy routing matches` climbed from `4 packets, 392 bytes` to `8 packets, 784 bytes` while pointing at `10.100.0.5`.
+All four replies return (`0% packet loss`), and `Policy routing matches` climbed from `4 packets, 392 bytes` to `8 packets, 784 bytes` while pointing at `10.100.0.5`.
 
 ### Why this matters
 

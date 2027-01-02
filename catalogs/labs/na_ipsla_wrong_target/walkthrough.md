@@ -30,7 +30,7 @@ From `show track 10`:
 Track 10
   IP SLA 10 reachability
   Reachability is Down
-    1 change, last change 00:01:29
+...
   Latest operation return code: Timeout
   Tracked by:
     Static IP Routing 0
@@ -39,38 +39,12 @@ Track 10
 From `show ip sla configuration 10`:
 
 ```text
-IP SLAs Infrastructure Engine-III
+...
 Entry number: 10
-Owner: 
-Tag: 
-Operation timeout (milliseconds): 5000
-Type of operation to perform: icmp-echo
+...
 Target address/Source interface: 10.70.30.250/Ethernet0/1
-Type Of Service parameter: 0x0
-Request size (ARR data portion): 28
-Data pattern: 0xABCDABCD
-Verify data: No
-Vrf Name: 
-Do not fragment: No
-Schedule:
-   Operation frequency (seconds): 10  (not considered if randomly scheduled)
-   Next Scheduled Start Time: Start Time already passed
-   Group Scheduled : FALSE
-   Randomly Scheduled : FALSE
-   Life (seconds): Forever
-   Entry Ageout (seconds): never
-   Recurring (Starting Everyday): FALSE
+...
    Status of entry (SNMP RowStatus): Active
-Threshold (milliseconds): 5000
-Distribution Statistics:
-   Number of statistic hours kept: 2
-   Number of statistic distribution buckets kept: 1
-   Statistic distribution interval (milliseconds): 20
-Enhanced History:
-History Statistics:
-   Number of history Lives kept: 0
-   Number of history Buckets kept: 15
-   History Filter Type: None
 ```
 
 Track `10` is `Down` with `Latest operation return code: Timeout`, and a static route depends on it (`Static IP Routing 0`). IP SLA `10` is active and scheduled, and it is probing `10.70.30.250` from `Ethernet0/1`.
@@ -94,10 +68,8 @@ show ip route 10.70.30.0
 ```text
 Routing entry for 10.70.30.0/24
   Known via "ospf 10", distance 110, metric 20, type intra area
-  Last update from 10.70.13.2 on Ethernet0/1, 00:00:51 ago
-  Routing Descriptor Blocks:
+...
   * 10.70.13.2, from 3.3.3.3, 00:00:51 ago, via Ethernet0/1
-      Route metric is 20, traffic share count is 1
 ```
 
 (`show ip route <network>` and administrative distance are explained in “Why does our traffic use the slow backup link?”.)
@@ -124,11 +96,8 @@ ip addr show eth0
 
 ```text
 3370: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN qlen 1000
-    link/ether 02:42:59:e7:1b:00 brd ff:ff:ff:ff:ff:ff
+...
     inet 10.70.30.100/24 scope global eth0
-       valid_lft forever preferred_lft forever
-    inet6 fe80::42:59ff:fee7:1b00/64 scope link 
-       valid_lft forever preferred_lft forever
 ```
 
 `PROBE_TARGET`’s address is `10.70.30.100/24`, not `10.70.30.250`.
@@ -154,8 +123,6 @@ ping 10.70.30.100 source Ethernet0/1
 ### What you should see
 
 ```text
-Type escape sequence to abort.
-Sending 5, 100-byte ICMP Echos to 10.70.30.100, timeout is 2 seconds:
 Packet sent with a source address of 10.70.13.1 
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/2 ms
@@ -215,11 +182,9 @@ show ip route 10.70.30.0
 
 ### What you should see
 
-After waiting on `R1`, these messages appear by themselves (your timestamps will differ):
+After waiting on `R1`, this message appears by itself (your timestamp will differ):
 
 ```text
-*Dec 31 15:05:46.409: %SYS-5-CONFIG_I: Configured from console by console
-R1#
 *Dec 31 15:05:49.801: %TRACK-6-STATE: 10 ip sla 10 reachability Down -> Up
 ```
 
@@ -231,48 +196,20 @@ From `show track 10`:
 Track 10
   IP SLA 10 reachability
   Reachability is Up
-    2 changes, last change 00:01:07
+...
   Latest operation return code: OK
   Latest RTT (millisecs) 2
-  Tracked by:
-    Static IP Routing 0
 ```
 
 From `show ip sla configuration 10`:
 
 ```text
-IP SLAs Infrastructure Engine-III
+...
 Entry number: 10
-Owner: 
-Tag: 
-Operation timeout (milliseconds): 5000
-Type of operation to perform: icmp-echo
+...
 Target address/Source interface: 10.70.30.100/Ethernet0/1
-Type Of Service parameter: 0x0
-Request size (ARR data portion): 28
-Data pattern: 0xABCDABCD
-Verify data: No
-Vrf Name: 
-Do not fragment: No
-Schedule:
-   Operation frequency (seconds): 10  (not considered if randomly scheduled)
-   Next Scheduled Start Time: Start Time already passed
-   Group Scheduled : FALSE
-   Randomly Scheduled : FALSE
-   Life (seconds): Forever
-   Entry Ageout (seconds): never
-   Recurring (Starting Everyday): FALSE
+...
    Status of entry (SNMP RowStatus): Active
-Threshold (milliseconds): 5000
-Distribution Statistics:
-   Number of statistic hours kept: 2
-   Number of statistic distribution buckets kept: 1
-   Statistic distribution interval (milliseconds): 20
-Enhanced History:
-History Statistics:
-   Number of history Lives kept: 0
-   Number of history Buckets kept: 15
-   History Filter Type: None
 ```
 
 From `show ip route 10.70.30.0`:
@@ -280,9 +217,8 @@ From `show ip route 10.70.30.0`:
 ```text
 Routing entry for 10.70.30.0/24
   Known via "static", distance 1, metric 0
-  Routing Descriptor Blocks:
+...
   * 10.70.13.2
-      Route metric is 0, traffic share count is 1
 ```
 
 Track `10` is `Up` with `Latest operation return code: OK` (`Latest RTT (millisecs) 2`), IP SLA `10` probes `10.70.30.100/Ethernet0/1` and is `Active`, and the static route (`distance 1`) is back in the table for `10.70.30.0/24`, replacing OSPF (`distance 110`).

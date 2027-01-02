@@ -71,7 +71,7 @@ show ip ospf interface brief
 
 ```text
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
-Lo0          10    0               10.120.2.2/32      1     LOOP  0/0
+...
 Et0/2        10    0               10.120.24.1/30     10    BDR   1/1
 Et0/1        10    0               10.120.20.1/24     10    DR    0/0
 Et0/0        10    0               10.120.12.2/30     500   DR    1/1
@@ -123,11 +123,10 @@ show ip rpf 10.120.30.100
 
 ### What you should see
 
-These log lines appeared on their own after the change (your timestamps will differ):
+This log line appeared on its own after the change (your timestamp will differ):
 
 ```text
 *Dec 31 20:16:08.009: %PIM-5-NBRCHG: neighbor 10.120.24.2 UP on interface Ethernet0/2 
-*Dec 31 20:16:08.019: %PIM-5-DRCHG: DR change from neighbor 0.0.0.0 to 10.120.24.2 on interface Ethernet0/2
 ```
 
 Then `show ip pim neighbor` shows (the `Mode:` legend is omitted):
@@ -145,10 +144,6 @@ Then `show ip rpf 10.120.30.100` shows that traffic from the source now arrives 
 RPF information for ? (10.120.30.100)
   RPF interface: Ethernet0/2
   RPF neighbor: ? (10.120.24.2)
-  RPF route/mask: 10.120.30.0/24
-  RPF type: unicast (ospf 10)
-  Doing distance-preferred lookups across tables
-  RPF topology: ipv4 multicast base, originated from ipv4 unicast base
 ```
 
 `R2_RECEIVER` now has PIM neighbors on both `Ethernet0/0` (`10.120.12.1`, `R1_RP`) and `Ethernet0/2` (`10.120.24.2`, `R4_REMOTE`). Your timers will differ.

@@ -38,15 +38,11 @@ From `PC2`:
 ```text
 PING 10.10.20.1 (10.10.20.1): 56 data bytes
 64 bytes from 10.10.20.1: seq=1 ttl=255 time=2.661 ms
-64 bytes from 10.10.20.1: seq=2 ttl=255 time=2.691 ms
-64 bytes from 10.10.20.1: seq=3 ttl=255 time=2.842 ms
-
---- 10.10.20.1 ping statistics ---
+...
 4 packets transmitted, 3 packets received, 25% packet loss
-round-trip min/avg/max = 2.661/2.731/2.842 ms
 ```
 
-`PC1` gets no replies (`100% packet loss`). `PC2` misses `seq=0` (`25% packet loss`) while hardware addresses are learned, then receives `seq=1`, `seq=2`, and `seq=3` with `ttl=255`.
+`PC1` gets no replies (`100% packet loss`). `PC2` misses `seq=0` (`25% packet loss`) while hardware addresses are learned, then receives replies starting with `seq=1` (`ttl=255`).
 
 ### Why this matters
 
@@ -99,10 +95,8 @@ Leaving out the unused ports (`Et0/3` through `Et7/3`, all `connected` in VLAN `
 
 ```text
 Port         Name               Status       Vlan       Duplex  Speed Type
-Et0/0        to DIST1           connected    trunk        full   auto 10/100/1000BaseTX
-Et0/1        to ACC2            connected    trunk        full   auto 10/100/1000BaseTX
+...
 Et0/2        to PC1             connected    20           full   auto 10/100/1000BaseTX
-Po12                            connected    trunk        full   auto 10/100/1000BaseTX
 ```
 
 `PC1` is on `Et0/2`, its status is `connected`, and its `Vlan` column shows `20`.
@@ -133,15 +127,13 @@ VLAN Name                             Status    Ports
 ---- -------------------------------- --------- -------------------------------
 10   USERS_A                          active
 20   USERS_B                          active    Et0/2
-100  NATIVE                           active
 ```
 
 From `show interfaces Ethernet0/2 switchport`, keeping only the lines that matter:
 
 ```text
 Name: Et0/2
-Switchport: Enabled
-Administrative Mode: static access
+...
 Operational Mode: static access
 Access Mode VLAN: 20 (USERS_B)
 ```
@@ -204,13 +196,8 @@ From `ping -c 4 10.10.10.1`:
 ```text
 PING 10.10.10.1 (10.10.10.1): 56 data bytes
 64 bytes from 10.10.10.1: seq=0 ttl=255 time=5.104 ms
-64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.708 ms
-64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.783 ms
-64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.522 ms
-
---- 10.10.10.1 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 2.522/3.279/5.104 ms
 ```
 
 From `ping -c 4 10.10.20.102`:
@@ -218,14 +205,11 @@ From `ping -c 4 10.10.20.102`:
 ```text
 PING 10.10.20.102 (10.10.20.102): 56 data bytes
 64 bytes from 10.10.20.102: seq=2 ttl=63 time=6.106 ms
-64 bytes from 10.10.20.102: seq=3 ttl=63 time=6.423 ms
-
---- 10.10.20.102 ping statistics ---
+...
 4 packets transmitted, 2 packets received, 50% packet loss
-round-trip min/avg/max = 6.106/6.264/6.423 ms
 ```
 
-`PC1` now reaches its gateway `10.10.10.1` with `0% packet loss` (`ttl=255`). On the ping to `PC2`, `seq=0` and `seq=1` are lost (`50% packet loss`) while the devices learn each other’s hardware addresses, then `seq=2` and `seq=3` return with `ttl=63` (one router hop between VLAN `10` and VLAN `20`).
+`PC1` now reaches its gateway `10.10.10.1` with `0% packet loss` (`ttl=255`). On the ping to `PC2`, `seq=0` and `seq=1` are lost (`50% packet loss`) while the devices learn each other’s hardware addresses, then replies return starting at `seq=2` with `ttl=63` (one router hop between VLAN `10` and VLAN `20`).
 
 ### Why this matters
 

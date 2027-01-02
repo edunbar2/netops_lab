@@ -75,14 +75,11 @@ From `R1_ABR`’s `show ip ospf`, keeping the key lines:
 
 ```text
  Routing Process "ospf 10" with ID 1.1.1.1
- It is an area border router
+...
  Number of areas in this router is 2. 2 normal 0 stub 0 nssa
-    Area BACKBONE(0)
-        Number of interfaces in this area is 2 (1 loopback)
+...
     Area 10
         Number of interfaces in this area is 1
-	Area ranges are
-	   10.10.0.0/16 Passive Advertise
 ```
 
 From `R3_AREA10`’s `show ip ospf`, keeping the key lines:
@@ -91,7 +88,7 @@ From `R3_AREA10`’s `show ip ospf`, keeping the key lines:
  Routing Process "ospf 10" with ID 3.3.3.3
  Number of areas in this router is 1. 0 normal 1 stub 0 nssa
     Area 10
-        Number of interfaces in this area is 3 (1 loopback)
+...
         It is a stub area
 ```
 
@@ -222,16 +219,9 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 From `R3_AREA10`, leaving out the code legend:
 
 ```text
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
-O IA     10.0.12.0/30 [110/20] via 10.0.13.1, 00:00:57, Ethernet0/0
-O IA     10.0.24.0/30 [110/30] via 10.0.13.1, 00:00:57, Ethernet0/0
+...
 O IA     10.20.20.0/24 [110/40] via 10.0.13.1, 00:00:57, Ethernet0/0
-O IA     10.255.1.1/32 [110/11] via 10.0.13.1, 00:00:57, Ethernet0/0
-O IA     10.255.2.2/32 [110/21] via 10.0.13.1, 00:00:57, Ethernet0/0
-O IA     10.255.4.4/32 [110/31] via 10.0.13.1, 00:00:57, Ethernet0/0
-      172.16.0.0/24 is subnetted, 1 subnets
+...
 O E2     172.16.100.0 [110/20] via 10.0.13.1, 00:00:57, Ethernet0/0
 ```
 
@@ -239,14 +229,8 @@ From `AREA10_PC`:
 
 ```text
 PING 10.20.20.101 (10.20.20.101): 56 data bytes
-64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.857 ms
-64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.445 ms
-64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.509 ms
-64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.558 ms
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.445/3.592/3.857 ms
 ```
 
 `R1_ABR` now sees `3.3.3.3` in `FULL/DR`, `R3_AREA10` learns all the `O IA` routes (including `10.20.20.0/24`) plus `O E2 172.16.100.0`, and `AREA10_PC` reaches `SERVER_PC` with `0% packet loss`.

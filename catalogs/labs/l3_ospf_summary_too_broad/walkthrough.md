@@ -24,28 +24,16 @@ From `AREA10_PC`:
 
 ```text
 PING 10.20.20.101 (10.20.20.101): 56 data bytes
-64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.498 ms
-64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.986 ms
-64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.494 ms
-64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.397 ms
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.397/3.593/3.986 ms
 ```
 
 From `R2_AREA0`, leaving out the code legend:
 
 ```text
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 9 subnets, 4 masks
+...
 O IA     10.0.0.0/8 [110/20] via 10.0.12.1, 00:00:37, Ethernet0/0
 O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:00:36, Ethernet0/1
-O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:00:37, Ethernet0/0
-O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:00:36, Ethernet0/1
-      172.16.0.0/24 is subnetted, 1 subnets
-O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:00:36, Ethernet0/1
 ```
 
 The ping works today because more specific routes (such as `10.20.20.0/24`) still win by longest-prefix match—but look at the summary route from `R1_ABR`: `O IA 10.0.0.0/8` claims to reach **every** `10.x.x.x` address through `R1_ABR` (`10.0.12.1`), even addresses that belong in Area `0` or somewhere else.
@@ -78,17 +66,8 @@ From `R1_ABR`’s `show ip route ospf`, leaving out the code legend:
 
 ```text
 Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 12 subnets, 4 masks
+...
 O        10.0.0.0/8 is a summary, 00:00:41, Null0
-O        10.0.24.0/30 [110/20] via 10.0.12.2, 00:00:41, Ethernet0/0
-O        10.10.3.3/32 [110/11] via 10.0.13.2, 00:00:41, Ethernet0/1
-O        10.10.10.0/24 [110/20] via 10.0.13.2, 00:00:41, Ethernet0/1
-O        10.20.20.0/24 [110/30] via 10.0.12.2, 00:00:40, Ethernet0/0
-O        10.255.2.2/32 [110/11] via 10.0.12.2, 00:00:42, Ethernet0/0
-O        10.255.4.4/32 [110/21] via 10.0.12.2, 00:00:40, Ethernet0/0
-      172.16.0.0/24 is subnetted, 1 subnets
-O E2     172.16.100.0 [110/20] via 10.0.12.2, 00:00:40, Ethernet0/0
 ```
 
 From `R1_ABR`’s `show running-config | include area 10 range`:
@@ -134,40 +113,28 @@ From `R3_AREA10`’s `show ip route`, leaving out the code legend:
 
 ```text
 Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
+...
 O IA     10.0.12.0/30 [110/20] via 10.0.13.1, 00:00:47, Ethernet0/0
 C        10.0.13.0/30 is directly connected, Ethernet0/0
-L        10.0.13.2/32 is directly connected, Ethernet0/0
+...
 O IA     10.0.24.0/30 [110/30] via 10.0.13.1, 00:00:47, Ethernet0/0
 C        10.10.3.3/32 is directly connected, Loopback0
 C        10.10.10.0/24 is directly connected, Ethernet0/1
-L        10.10.10.1/32 is directly connected, Ethernet0/1
+...
 O IA     10.20.20.0/24 [110/40] via 10.0.13.1, 00:00:46, Ethernet0/0
 O IA     10.255.1.1/32 [110/11] via 10.0.13.1, 00:00:47, Ethernet0/0
-O IA     10.255.2.2/32 [110/21] via 10.0.13.1, 00:00:47, Ethernet0/0
-O IA     10.255.4.4/32 [110/31] via 10.0.13.1, 00:00:46, Ethernet0/0
-      172.16.0.0/24 is subnetted, 1 subnets
-O E2     172.16.100.0 [110/20] via 10.0.13.1, 00:00:46, Ethernet0/0
 ```
 
 From `R1_ABR`’s `show ip ospf database summary`, keeping the `Area 0` summary LSA (Area `10` holds the specific `O IA` entries `10.0.12.0/30`, `10.0.24.0/30`, `10.20.20.0/24`, `10.255.1.1/32`, `10.255.2.2/32`, and `10.255.4.4/32`):
 
 ```text
-            OSPF Router with ID (1.1.1.1) (Process ID 10)
-
+...
 		Summary Net Link States (Area 0)
-
-  LS age: 89
-  Options: (No TOS-capability, DC, Upward)
-  LS Type: Summary Links(Network)
+...
   Link State ID: 10.0.0.0 (summary Network Number)
   Advertising Router: 1.1.1.1
-  LS Seq Number: 80000001
-  Checksum: 0x4DD7
-  Length: 28
+...
   Network Mask: /8
-	MTID: 0 	Metric: 10
 ```
 
 Area `10`’s internal networks are `10.10.3.3/32`, `10.10.10.0/24`, and the transit link `10.0.13.0/30`. Meanwhile, Area `0` also uses `10.x.x.x` addresses (`10.0.12.0/30`, `10.0.24.0/30`, `10.20.20.0/24`, `10.255.x.x`). Summarizing Area `10` as `10.10.0.0/16` (`255.255.0.0`) covers Area `10`’s `10.10.x.x` subnets without overlapping Area `0`’s `10.0.x.x`, `10.20.x.x`, or `10.255.x.x` space.
@@ -238,30 +205,17 @@ From `R1_ABR`:
 From `R2_AREA0`, leaving out the code legend:
 
 ```text
-Gateway of last resort is not set
-
-      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
+...
 O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:01:04, Ethernet0/0
 O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:01:03, Ethernet0/0
-O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:01:54, Ethernet0/1
-O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:01:55, Ethernet0/0
-O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:01:54, Ethernet0/1
-      172.16.0.0/24 is subnetted, 1 subnets
-O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:01:54, Ethernet0/1
 ```
 
 From `AREA10_PC`:
 
 ```text
 PING 10.20.20.101 (10.20.20.101): 56 data bytes
-64 bytes from 10.20.20.101: seq=0 ttl=60 time=3.420 ms
-64 bytes from 10.20.20.101: seq=1 ttl=60 time=3.152 ms
-64 bytes from 10.20.20.101: seq=2 ttl=60 time=3.763 ms
-64 bytes from 10.20.20.101: seq=3 ttl=60 time=3.077 ms
-
---- 10.20.20.101 ping statistics ---
+...
 4 packets transmitted, 4 packets received, 0% packet loss
-round-trip min/avg/max = 3.077/3.353/3.763 ms
 ```
 
 `O IA 10.0.0.0/8` is gone from `R2_AREA0`, replaced by `O IA 10.10.0.0/16` and `O IA 10.0.13.0/30`, and `AREA10_PC` still pings `SERVER_PC` with `0% packet loss`.

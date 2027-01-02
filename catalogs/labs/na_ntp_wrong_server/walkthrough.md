@@ -160,6 +160,15 @@ From `show running-config | include ntp`:
 ntp server 10.70.100.60 source Ethernet0/2
 ```
 
+From `show ntp associations`:
+
+```text
+  address         ref clock       st   when   poll reach  delay  offset   disp
+ ~10.70.100.60    .INIT.          16      0     64     0  0.000   0.000 15937.
+```
+
+The new address is listed and the old one is gone. `.INIT.` and `reach` `0` are normal this soon after the change. A `%SYS-5-CONFIG_I` log message may also land in the middle of your output. It only says that the configuration was changed.
+
 ### Why this matters
 
 `R1` now points to the reachable NTP server on the lab network while preserving its intended source interface. The fix is done, and **Check My Work** passes now.

@@ -26,7 +26,7 @@ Before you write, read the table below. After you write, add what your walkthrou
 1. Why you are doing this, in a sentence or two.
 2. The commands.
 3. `How it works`, only if there is something new to explain.
-4. `What you should see`: the lines that matter, and what they tell you.
+4. `What you should see`: only the lines that matter, and what they tell you. See [Showing output](#showing-output).
 5. `Why this matters`.
 6. A wait mark, if the learner has to pause for the network to settle. See [Waiting for the network](#waiting-for-the-network).
 
@@ -37,6 +37,17 @@ can try first. See the [authoring guide](LLM_AUTHORING_GUIDE.md#writing-a-walkth
 
 In such a step, the commands above `### Commands to enter` check the result. The walkthrough replay types the
 configuration first and those commands after it.
+
+## Showing output
+
+Don't paste the whole output of a command. The learner runs it to see the rest. Show the part they should
+look for: the line that proves the fault or the fix, with just enough around it to find it, such as the
+section heading or the object's name.
+
+- Put `...` on its own line where you leave lines out.
+- Keep each line you show exactly as the recording has it.
+- Start the first example with a line the command really prints. A full track run looks for it on the console.
+- If the proof is that a line is missing, show what is there instead and say which line is not.
 
 ## Waiting for the network
 

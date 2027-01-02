@@ -75,6 +75,7 @@ router ospf 10
 ...
  passive-interface default
  no passive-interface Ethernet0/0
+ network 10.0.0.0 0.0.0.255 area 0
 ```
 
 Only `Ethernet0/0` has `no passive-interface`. `Ethernet0/1` is still passive, so `DIST2` sends no OSPF Hellos on it.

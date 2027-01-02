@@ -123,6 +123,8 @@ C        10.10.10.0/24 is directly connected, Ethernet0/1
 ...
 O IA     10.20.20.0/24 [110/40] via 10.0.13.1, 00:00:46, Ethernet0/0
 O IA     10.255.1.1/32 [110/11] via 10.0.13.1, 00:00:47, Ethernet0/0
+O IA     10.255.2.2/32 [110/21] via 10.0.13.1, 00:00:47, Ethernet0/0
+O IA     10.255.4.4/32 [110/31] via 10.0.13.1, 00:00:46, Ethernet0/0
 ```
 
 From `R1_ABR`’s `show ip ospf database summary`, keeping the `Area 0` summary LSA (Area `10` holds the specific `O IA` entries `10.0.12.0/30`, `10.0.24.0/30`, `10.20.20.0/24`, `10.255.1.1/32`, `10.255.2.2/32`, and `10.255.4.4/32`):
@@ -135,6 +137,7 @@ From `R1_ABR`’s `show ip ospf database summary`, keeping the `Area 0` summary 
   Advertising Router: 1.1.1.1
 ...
   Network Mask: /8
+	MTID: 0 	Metric: 10
 ```
 
 Area `10`’s internal networks are `10.10.3.3/32`, `10.10.10.0/24`, and the transit link `10.0.13.0/30`. Meanwhile, Area `0` also uses `10.x.x.x` addresses (`10.0.12.0/30`, `10.0.24.0/30`, `10.20.20.0/24`, `10.255.x.x`). Summarizing Area `10` as `10.10.0.0/16` (`255.255.0.0`) covers Area `10`’s `10.10.x.x` subnets without overlapping Area `0`’s `10.0.x.x`, `10.20.x.x`, or `10.255.x.x` space.
@@ -205,9 +208,16 @@ From `R1_ABR`:
 From `R2_AREA0`, leaving out the code legend:
 
 ```text
-...
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
 O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:01:04, Ethernet0/0
 O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:01:03, Ethernet0/0
+O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:01:54, Ethernet0/1
+O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:01:55, Ethernet0/0
+O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:01:54, Ethernet0/1
+      172.16.0.0/24 is subnetted, 1 subnets
+O E2     172.16.100.0 [110/20] via 10.0.24.2, 00:01:54, Ethernet0/1
 ```
 
 From `AREA10_PC`:

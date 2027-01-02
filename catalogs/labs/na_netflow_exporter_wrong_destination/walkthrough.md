@@ -146,7 +146,12 @@ show flow exporter
 ```text
 Flow Exporter COLLECTOR:
 ...
+  Export protocol:          NetFlow Version 9
+...
     Destination IP address: 10.70.100.50
+...
+    Transport Protocol:     UDP
+    Destination Port:       2055
 ```
 
 `Destination IP address` is now `10.70.100.50`. This lab does not run a collector capture tool on `COLLECTOR`, so this check confirms `R1`’s export destination matches `COLLECTOR`.

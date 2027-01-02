@@ -75,11 +75,14 @@ From `R1_ABR`’s `show ip ospf`, keeping the key lines:
 
 ```text
  Routing Process "ospf 10" with ID 1.1.1.1
-...
+ It is an area border router
  Number of areas in this router is 2. 2 normal 0 stub 0 nssa
-...
+    Area BACKBONE(0)
+        Number of interfaces in this area is 2 (1 loopback)
     Area 10
         Number of interfaces in this area is 1
+	Area ranges are
+	   10.10.0.0/16 Passive Advertise
 ```
 
 From `R3_AREA10`’s `show ip ospf`, keeping the key lines:
@@ -219,9 +222,16 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 From `R3_AREA10`, leaving out the code legend:
 
 ```text
-...
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
+O IA     10.0.12.0/30 [110/20] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.0.24.0/30 [110/30] via 10.0.13.1, 00:00:57, Ethernet0/0
 O IA     10.20.20.0/24 [110/40] via 10.0.13.1, 00:00:57, Ethernet0/0
-...
+O IA     10.255.1.1/32 [110/11] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.255.2.2/32 [110/21] via 10.0.13.1, 00:00:57, Ethernet0/0
+O IA     10.255.4.4/32 [110/31] via 10.0.13.1, 00:00:57, Ethernet0/0
+      172.16.0.0/24 is subnetted, 1 subnets
 O E2     172.16.100.0 [110/20] via 10.0.13.1, 00:00:57, Ethernet0/0
 ```
 

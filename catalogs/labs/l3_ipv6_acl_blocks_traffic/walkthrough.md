@@ -75,7 +75,6 @@ PING 10.60.20.1 (10.60.20.1): 56 data bytes
 From `R2` (`show ipv6 route <prefix>` is explained in “Nobody can reach our services server on the new address”):
 
 ```text
-...
 Routing entry for 2001:DB8:60:40::/64
   Known via "ospf 10", distance 110, metric 20, type intra area
 ```
@@ -113,6 +112,7 @@ show running-config interface Ethernet0/2
 ```text
 interface Ethernet0/2
 ...
+ ipv6 address 2001:DB8:60:20::1/64
  ipv6 traffic-filter USERS_V6_IN in
 ```
 

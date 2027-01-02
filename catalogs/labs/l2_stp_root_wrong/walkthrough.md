@@ -48,6 +48,8 @@ VLAN0010
   Root ID    Priority    10
              Address     aabb.cc00.0700
 ...
+  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 ...
@@ -178,6 +180,12 @@ VLAN0010
              Address     aabb.cc00.0500
 ...
   Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+...
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/0               Root FWD 100       128.1    P2p
+Et0/2               Desg FWD 100       128.3    P2p Edge
+Po12                Desg FWD 100       128.65   P2p
 ```
 
 `DIST1` shows:
@@ -188,6 +196,11 @@ VLAN0010
   Root ID    Priority    4106
              Address     aabb.cc00.0500
              This bridge is the root
+...
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Et0/2               Desg FWD 100       128.3    P2p
+Et0/3               Desg FWD 100       128.4    P2p
 ```
 
 `DIST2` shows:
@@ -197,7 +210,7 @@ VLAN0010
 ...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
-...
+Et0/2               Root FWD 100       128.3    P2p
 Et0/3               Desg FWD 100       128.4    P2p
 ```
 
@@ -208,7 +221,7 @@ VLAN0010
 ...
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
-...
+Et0/0               Root FWD 100       128.1    P2p
 Po12                Altn BLK 100       128.65   P2p
 ```
 

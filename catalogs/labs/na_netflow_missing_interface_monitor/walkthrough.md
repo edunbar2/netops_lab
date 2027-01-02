@@ -139,10 +139,22 @@ PING 10.70.100.1 (10.70.100.1): 56 data bytes
 4 packets transmitted, 4 packets received, 0% packet loss
 ```
 
-From `show flow monitor IPV4-MON cache` (your counts and entries may vary slightly depending on timing):
+From `show flow monitor IPV4-MON cache` (your counts, aged flows, and entries may vary slightly depending on timing):
 
 ```text
-...
+  Cache type:                               Normal
+  Cache size:                                 4096
+  Current entries:                               2
+  High Watermark:                                2
+
+  Flows added:                                   6
+  Flows aged:                                    4
+    - Active timeout      (  1800 secs)          0
+    - Inactive timeout    (    15 secs)          4
+    - Event aged                                 0
+    - Watermark aged                             0
+    - Emergency aged                             0
+
 IPV4 SRC ADDR    IPV4 DST ADDR    TRNS SRC PORT  TRNS DST PORT            bytes long             pkts long
 ===============  ===============  =============  =============  ====================  ====================
 ...

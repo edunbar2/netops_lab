@@ -107,8 +107,11 @@ From `show running-config | include passive-interface`:
 From `show ipv6 protocols`:
 
 ```text
-...
+IPv6 Routing Protocol is "connected"
+IPv6 Routing Protocol is "application"
+IPv6 Routing Protocol is "ND"
 IPv6 Routing Protocol is "ospf 10"
+  Router ID 2.2.2.2
 ...
   Interfaces (Area 0):
 ...

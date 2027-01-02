@@ -137,7 +137,8 @@ From `R3_AREA10`:
 
 ```text
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
-...
+Lo0          10    10              10.10.3.3/32       1     LOOP  0/0
+Et0/1        10    10              10.10.10.1/24      10    DR    0/0
 Et0/0        10    10              10.0.13.2/30       10    DR    0/0
 ```
 
@@ -145,7 +146,8 @@ From `R1_ABR`:
 
 ```text
 Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
-...
+Lo0          10    0               10.255.1.1/32      1     LOOP  0/0
+Et0/0        10    0               10.0.12.1/30       10    BDR   1/1
 Et0/1        10    10              10.0.13.1/30       10    DR    0/0
 ```
 

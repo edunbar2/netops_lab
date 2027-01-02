@@ -58,6 +58,9 @@ Ethernet0/0 is up, line protocol is up (connected)
 From PC1’s `ping`:
 
 ```text
+64 bytes from 10.10.10.1: seq=1 ttl=255 time=2.741 ms
+64 bytes from 10.10.10.1: seq=2 ttl=255 time=2.464 ms
+64 bytes from 10.10.10.1: seq=3 ttl=255 time=2.810 ms
 ...
 4 packets transmitted, 3 packets received, 25% packet loss
 ```

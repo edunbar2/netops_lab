@@ -185,6 +185,7 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/3 ms
 Routing entry for 2001:DB8:60:40::/64
   Known via "ospf 10", distance 110, metric 30, type intra area
 ...
+  Routing paths:
     FE80::A8BB:CCFF:FE00:200, Ethernet0/0
 ...
     FE80::A8BB:CCFF:FE00:300, Ethernet0/1

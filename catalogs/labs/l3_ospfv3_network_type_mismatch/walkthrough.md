@@ -100,23 +100,28 @@ From `R3`’s `show ipv6 ospf interface Ethernet0/1`, keeping the key lines:
 
 ```text
 Ethernet0/1 is up, line protocol is up
+  Link Local Address FE80::A8BB:CCFF:FE00:910, Interface ID 2 (snmp-if-index)
 ...
   Network Type POINT_TO_POINT, Cost: 10
   Transmit Delay is 1 sec, State POINT_TO_POINT
   Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
   Neighbor Count is 1, Adjacent neighbor count is 1
+    Adjacent with neighbor 4.4.4.4
 ```
 
 From `R4`’s `show ipv6 ospf interface Ethernet0/1`, keeping the key lines:
 
 ```text
 Ethernet0/1 is up, line protocol is up
+  Link Local Address FE80::A8BB:CCFF:FE00:1810, Interface ID 2 (snmp-if-index)
 ...
   Network Type BROADCAST, Cost: 10
   Transmit Delay is 1 sec, State DR, Priority 1
-...
+  Designated Router (ID) 4.4.4.4, local address FE80::A8BB:CCFF:FE00:1810
+  Backup Designated router (ID) 3.3.3.3, local address FE80::A8BB:CCFF:FE00:910
   Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
   Neighbor Count is 1, Adjacent neighbor count is 1
+    Adjacent with neighbor 3.3.3.3  (Backup Designated Router)
 ```
 
 From `R3`’s `show running-config interface Ethernet0/1`:

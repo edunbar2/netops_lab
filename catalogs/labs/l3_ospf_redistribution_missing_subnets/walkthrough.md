@@ -22,9 +22,12 @@ From `R2_AREA0` (codes legend omitted):
 
 ```text
 Gateway of last resort is not set
-...
+
+      10.0.0.0/8 is variably subnetted, 10 subnets, 4 masks
+O IA     10.0.13.0/30 [110/20] via 10.0.12.1, 00:00:34, Ethernet0/0
+O IA     10.10.0.0/16 [110/21] via 10.0.12.1, 00:00:32, Ethernet0/0
 O        10.20.20.0/24 [110/20] via 10.0.24.2, 00:00:32, Ethernet0/1
-...
+O        10.255.1.1/32 [110/11] via 10.0.12.1, 00:00:34, Ethernet0/0
 O        10.255.4.4/32 [110/11] via 10.0.24.2, 00:00:32, Ethernet0/1
 ```
 

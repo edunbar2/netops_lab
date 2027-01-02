@@ -459,7 +459,7 @@ class ConsoleSession:
         if device in self.opened:
             return self.opened[device]
         require_telnetlib3()
-        # An ASAv has no console of its own: the learner sits at the router beside it and telnets over.
+        # An ASAv's console is a screen that can't be read, so record over telnet from the router beside it.
         router, address = device, ""
         if system == "asa":
             path = management_path(device, consoles.topology)

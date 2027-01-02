@@ -441,6 +441,15 @@ export async function selectConsole(tab: Locator) {
   if (await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
 }
 
+/** Wait for the password prompt, or for the command to end without one, and type the password. */
+async function typePassword(page: Page, device: string, since: number, password: string) {
+  const end = () => consoleText(page, device, since).trimEnd().split('\n').at(-1)?.trim() ?? '';
+  await expect.poll(end, { timeout: 60_000, message: `${device} password prompt` }).toMatch(/Password:$|^[\w.-]+[#>]$/i);
+  if (!/Password:$/i.test(end())) return;
+  await page.locator('.xterm-helper-textarea:visible').focus();
+  await page.keyboard.type(`${password}\r`, { delay: 20 });
+}
+
 /** Send the visible buttons in DOM order: solution first, then the ordinary command boxes. */
 export async function sendStep(page: Page, step: SessionStep, session: SessionView, guests: Set<string>) {
   const runningPings = new Set<string>();
@@ -476,6 +485,9 @@ export async function sendStep(page: Page, step: SessionStep, session: SessionVi
       const mark = consoleMark(page);
       await send.click();
       await expect(tab).toHaveAttribute('aria-pressed', 'true');
+      // An SSH login stops at "Password:". The walkthrough says which password to type there.
+      const password = /^ssh\b/.test(lastCommand) && /password `([^`]+)`/i.exec(`${step.instructions}\n${step.see}`)?.[1];
+      if (password) await typePassword(page, device, mark, password);
       if (await terminalDone(page, device, mark, commands,
         /^clear counters\b/i.test(lastCommand) && /press Enter/i.test(step.instructions),
         pingsLeftRunning(lastCommand, target, guests))) runningPings.add(device);

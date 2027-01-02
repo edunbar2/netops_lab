@@ -60,6 +60,7 @@ From `show access-list`:
 ...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
 access-list OUTSIDE_IN line 1 extended permit tcp any4 host 203.0.113.100 eq https (hitcnt=0) 0xad6e7665 
+access-list OUTSIDE_IN line 2 extended permit tcp any4 host 10.150.40.100 eq 8443 (hitcnt=0) 0xccf75493 
 ```
 
 From `show nat detail`:
@@ -151,7 +152,7 @@ From `show access-list`:
 ```text
 ...
 access-list OUTSIDE_IN; 2 elements; name hash: 0xe01d8199
-...
+access-list OUTSIDE_IN line 1 extended permit tcp any4 host 10.150.40.100 eq 8443 (hitcnt=0) 0xccf75493 
 access-list OUTSIDE_IN line 2 extended permit tcp any host 10.150.30.100 eq https (hitcnt=0) 0xf4b9b320 
 ```
 
@@ -171,10 +172,20 @@ Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended permit tcp any host 10.150.30.100 eq https 
 ...
+Phase: 10
+Type: FLOW-CREATION
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+New flow created with id 6, packet dispatched to next module
+...
+Result:
+...
 Action: allow
 ```
 
-`OUTSIDE_IN` line 2 now permits `any host 10.150.30.100 eq https` (still `hitcnt=0` because no live traffic has run since the change). In `packet-tracer`, Phase 1 runs `UN-NAT` to `10.150.30.100/443`, Phase 2 matches `OUTSIDE_IN` and reports `ALLOW`, and `Result:` reports `Action: allow`.
+`OUTSIDE_IN` line 2 now permits `any host 10.150.30.100 eq https` (still `hitcnt=0` because no live traffic has run since the change). In `packet-tracer`, Phase 1 runs `UN-NAT` to `10.150.30.100/443`, Phase 2 matches `OUTSIDE_IN` and reports `ALLOW`, Phase 10 (`FLOW-CREATION`) creates a flow (your flow `id` may differ), and `Result:` reports `Action: allow`.
 
 ### Why this matters
 

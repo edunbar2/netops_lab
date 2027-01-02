@@ -90,6 +90,8 @@ Result: DROP
 Config:
 Implicit Rule
 ...
+Result:
+...
 Action: drop
 Drop-reason: (acl-drop) Flow is denied by configured rule
 ```
@@ -166,6 +168,8 @@ Result: ALLOW
 Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended permit tcp any4 host 10.150.30.100 eq https
+...
+Result:
 ...
 Action: allow
 ```

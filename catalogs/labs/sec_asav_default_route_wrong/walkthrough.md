@@ -71,18 +71,82 @@ GigabitEthernet0/1         203.0.113.2     YES CONFIG up                    up
 From `packet-tracer input inside icmp 10.10.10.10 8 0 198.51.100.101`:
 
 ```text
-...
+Phase: 1
+Type: ACCESS-LIST
+Subtype: 
+Result: ALLOW
+Config:
+Implicit Rule
+Additional Information:
+MAC Access list
+
 Phase: 2
 Type: ROUTE-LOOKUP
-...
+Subtype: Resolve Egress Interface
+Result: ALLOW
+Config:
+Additional Information:
 found next-hop 203.0.113.254 using egress ifc  outside
-...
+
+Phase: 3
+Type: NAT
+Subtype: 
+Result: ALLOW
+Config:
+object network INSIDE_NET
+ nat (inside,outside) dynamic interface
+Additional Information:
+Dynamic translate 10.10.10.10/0 to 203.0.113.2/24067
+
+Phase: 4
+Type: NAT
+Subtype: per-session
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 5
+Type: IP-OPTIONS
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 6
+Type: QOS
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 7
+Type: INSPECT
+Subtype: np-inspect
+Result: ALLOW
+Config:
+Additional Information:
+
+Phase: 8
+Type: FLOW-CREATION
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+New flow created with id 5, packet dispatched to next module
+
+Result:
+input-interface: inside
+input-status: up
+input-line-status: up
+output-interface: outside
+output-status: up
+output-line-status: up
 Action: allow
 ```
 
 - `show route` shows `S* 0.0.0.0 0.0.0.0 [1/0] via 203.0.113.254, outside` and `Gateway of last resort is 203.0.113.254 to network 0.0.0.0`.
 - `outside` (`GigabitEthernet0/1`) is `203.0.113.2` on the connected `/30` subnet `203.0.113.0 255.255.255.252`. A `/30` has only two usable host addresses: `203.0.113.1` and `203.0.113.2`. Since `ASAV1` uses `.2`, the neighbor (`OUTSIDE_R`) is `203.0.113.1`—`203.0.113.254` is not even in that subnet.
-- Notice `packet-tracer` still prints `Action: allow`. The real clue is `found next-hop 203.0.113.254 using egress ifc  outside` in `Phase: 2`, matching the wrong default route in `show route`.
+- Notice `packet-tracer` still prints `Action: allow` (your translated port and flow `id` will differ). The real clue is `found next-hop 203.0.113.254 using egress ifc  outside` in `Phase: 2`, matching the wrong default route in `show route`.
 
 ### Why this matters
 

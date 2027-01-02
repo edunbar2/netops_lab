@@ -33,6 +33,8 @@ From `show logging` (keeping only the key lines; inactive discriminator lines, c
         Logging to 10.70.100.250  (udp port 514, audit disabled,
               link up),
               16 message lines logged, 
+        Logging Source-Interface:       VRF Name:
+        Ethernet0/2                     
 ```
 
 R1 is sending logs to `10.70.100.250` on UDP port `514`, and has already sent `16` message lines there.

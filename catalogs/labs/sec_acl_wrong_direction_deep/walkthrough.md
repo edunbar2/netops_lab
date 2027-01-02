@@ -73,6 +73,7 @@ From `show running-config interface Ethernet0/2`:
 ```text
 ...
 interface Ethernet0/2
+ description server VLAN gateway
 ...
  ip access-group USER_TO_SERVER in
 ```

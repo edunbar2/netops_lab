@@ -98,8 +98,13 @@ end
 
 ```text
 ...
+EDGE1(config)#aaa authentication login VTY_AUTH group TACACS-SERVERS local
 EDGE1(config)#no aaa authorization exec VTY_AUTH
 *Jan  1 04:18:18.497: %AAA-6-METHOD_LIST_STATE: authen mlist  pvt_authen_0 of DOT1X service is marked for notifyingstate and its current state is : DEAD
+...
+EDGE1(config)#aaa authorization exec VTY_AUTH group TACACS-SERVERS local
+...
+EDGE1(config)#end
 ```
 
 The unrelated `DOT1X` `%AAA-6-METHOD_LIST_STATE` messages may appear while editing the AAA lines (timestamps will differ); you can ignore them. Wait about 60 seconds before running the next step.

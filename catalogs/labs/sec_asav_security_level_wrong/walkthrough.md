@@ -183,10 +183,18 @@ Type: ROUTE-LOOKUP
 ...
 found next-hop 10.80.30.100 using egress ifc  dmz
 ...
+Phase: 8
+Type: FLOW-CREATION
+Subtype: 
+Result: ALLOW
+Config:
+Additional Information:
+New flow created with id 7, packet dispatched to next module
+...
 Action: allow
 ```
 
-`Phase: 1` resolves the egress interface to `dmz`, and `Action: allow` confirms the flow is created.
+Your flow `id` may differ. `Phase: 1` resolves the egress interface to `dmz`, `Phase: 8` (`FLOW-CREATION`) creates a flow, and `Action: allow` confirms it is allowed.
 
 ### Why this matters
 

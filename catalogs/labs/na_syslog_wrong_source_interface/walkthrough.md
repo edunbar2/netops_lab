@@ -25,6 +25,8 @@ From `show logging`, keeping only the key lines (leaving out the inactive discri
 ```text
 ...
         Logging to 10.10.10.101  (udp port 514, audit disabled,
+              link up),
+              16 message lines logged, 
 ...
         Logging Source-Interface:       VRF Name:
         Ethernet0/1                     

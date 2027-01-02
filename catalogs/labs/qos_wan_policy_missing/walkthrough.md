@@ -75,7 +75,13 @@ In outbound queuing output from `show policy-map interface`:
  Ethernet0/0 
 ...
   Service-policy output: WAN-EDGE-OUT
-...
+
+    queue stats for all priority classes:
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops) 0/0/0
+      (pkts output/bytes output) 0/0
+
     Class-map: VOICE (match-any)  
 ...
       Match:  dscp ef (46)
@@ -97,7 +103,10 @@ In outbound queuing output from `show policy-map interface`:
     Class-map: class-default (match-any)  
 ...
       Match: any 
-...
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops/flowdrops) 0/0/0/0
+      (pkts output/bytes output) 0/0
       Fair-queue: per-flow queue limit 16 packets
 ```
 

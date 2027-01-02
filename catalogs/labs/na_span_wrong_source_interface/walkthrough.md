@@ -51,7 +51,7 @@ From `show interfaces description`:
 Interface                      Status         Protocol Description
 Et0/0                          up             up       to R1 collector VLAN
 Et0/1                          up             up       to COLLECTOR
-...
+Et0/2                          up             up       RSPAN trunk to SW2
 Et0/3                          up             down     local monitor port
 ```
 
@@ -64,6 +64,15 @@ Type                     : Local Session
 Source Ports             : 
     Both                 : Et0/1
 Destination Ports        : Et0/3
+    Encapsulation        : Native
+
+
+Session 2
+---------
+Type                     : Remote Source Session
+Source Ports             : 
+    Both                 : Et1/0
+Dest RSPAN VLAN          : 999
 ```
 
 Note the `LOCAL_ANALYZER` byte count before the ping. Your number will differ.

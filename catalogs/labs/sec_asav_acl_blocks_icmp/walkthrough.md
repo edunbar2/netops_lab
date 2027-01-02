@@ -142,6 +142,8 @@ Config:
 access-group OUTSIDE_IN in interface outside
 access-list OUTSIDE_IN extended permit icmp any any 
 ...
+Result:
+...
 Action: allow
 ```
 

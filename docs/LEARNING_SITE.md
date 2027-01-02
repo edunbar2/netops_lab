@@ -129,6 +129,10 @@ Just-look labs have no devices to check, so a lab can have `catalogs/labs/<lab>/
 
 The words for the areas are in `netops_labs/learning/diagnosis.py`, the check itself is in `netops_labs/web/work_checks.py`, and asking a console is `DeviceConsole.ask` in `netops_labs/web/consoles.py`. Only titles, results and the hint reach the browser. Firewalls (ASAv) and NX-OS switches can't be asked yet.
 
+## Finish or discard a lab
+
+The site saves the notes and the result at once and deletes the lab from GNS3 in the background, so the learner doesn't wait. What is still to be deleted is kept in the database. If the server refuses or doesn't answer, the site asks again, up to every five minutes, and also after a restart. Each failure is written to the site's log.
+
 ## Start a lab or a device over
 
 **Start over** on the lab page replaces one device, or builds the whole lab again, without finishing it.

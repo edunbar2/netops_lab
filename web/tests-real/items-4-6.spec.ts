@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { consoleMark, consoleText, names, watchConsoles } from './helpers';
+import { consoleMark, consoleText, names, watchConsoles, madeLabs } from './helpers';
 
 /**
  * Issue #259, items 4-6, against the real GNS3 server. Each test starts its own lab and
@@ -22,6 +22,7 @@ test.beforeEach(async ({ request, baseURL, page }) => {
     });
     expect(answer.ok()).toBe(true);
   }
+  await expect.poll(() => madeLabs(page), { timeout: 180_000 }).toEqual([]);
 });
 
 type SessionStep = {
@@ -322,7 +323,7 @@ async function finishLab(page: Page, before: string[]) {
   await expect(page.getByRole('checkbox', { name: /I solved it/ })).toBeChecked();
   await page.getByRole('button', { name: 'Save and remove lab' }).click();
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
-  expect(await names(page)).toEqual(before);
+  await expect.poll(() => names(page), { timeout: 180_000 }).toEqual(before);
 }
 
 /** A check the catalog says fails at the start of the lab, to read out of the before check. */

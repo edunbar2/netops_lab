@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { consoleMark, consoleText, lab, names, watchConsoles } from './helpers';
+import { consoleMark, consoleText, lab, names, watchConsoles, madeLabs } from './helpers';
 
 /**
  * Issue #259, items 1-3, against the real GNS3 server. Each test starts its own lab and
@@ -28,6 +28,7 @@ test.beforeEach(async ({ request, baseURL, page }) => {
     });
     expect(answer.ok()).toBe(true);
   }
+  await expect.poll(() => madeLabs(page), { timeout: 180_000 }).toEqual([]);
 });
 
 type TrackItem = { kind: string; id: string; title: string; done: boolean; guided: boolean };
@@ -327,7 +328,7 @@ test('2: ccna_na_access_vlan_wrong Guided — check, hints, checkpoint, steps, f
   await expect(page.getByRole('checkbox', { name: /I solved it/ })).toBeChecked();
   await page.getByRole('button', { name: 'Save and remove lab' }).click();
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 120_000 });
-  expect(await names(page)).toEqual(before);
+  await expect.poll(() => names(page), { timeout: 180_000 }).toEqual(before);
 
   // The finish dialog says what this lab was about, and what is suggested next.
   const teaches = (await lab(page, id)).teaches;
@@ -411,6 +412,6 @@ test('3: l2_access_vlan_wrong Challenge — nothing gives the answer away before
   await page.getByRole('checkbox', { name: /I solved it/ }).check();
   await page.getByRole('button', { name: 'Save and remove lab' }).click();
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 120_000 });
-  expect(await names(page)).toEqual(before);
+  await expect.poll(() => names(page), { timeout: 180_000 }).toEqual(before);
   expect(errors).toEqual([]);
 });

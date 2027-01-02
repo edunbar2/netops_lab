@@ -620,7 +620,10 @@ export async function finishLab(page: Page, before: string[], options: FinishOpt
   await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
   // A track run passes its own prefix, so both `before` and what is read here are only the names
   // that start it. Without a prefix the whole list is compared: `npm run test:real`'s behaviour.
-  expect(prefix === undefined ? await names(page) : await ownNames(page, prefix)).toEqual(before);
+  // The site may delete the project in the background, so it can outlive "Lab finished" a while.
+  await expect
+    .poll(() => (prefix === undefined ? names(page) : ownNames(page, prefix)), { timeout: 180_000 })
+    .toEqual(before);
 }
 
 /** A check the catalog says fails at the start of the lab, to read out of the before check. */

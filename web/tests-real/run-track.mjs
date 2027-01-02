@@ -261,7 +261,8 @@ async function projectList(server) {
 async function removeOwnLabs(server, baseline) {
   const before = new Set(baseline.map((each) => each.name));
   let left = [];
-  for (let attempt = 1; attempt <= 5; attempt += 1) {
+  // Up to a minute: a lab the site is already deleting stays listed until GNS3 is done with it.
+  for (let attempt = 1; attempt <= 20; attempt += 1) {
     const now = await projectList(server);
     const own = now.filter((each) => each.name.startsWith(OWN_LABS()) && !before.has(each.name));
     if (own.length === 0) return [];
@@ -269,7 +270,8 @@ async function removeOwnLabs(server, baseline) {
     if (attempt === 1) say(`Removing the ${own.length} lab(s) this run made: ${left.join(', ')}`);
     for (const each of own) {
       const answer = await gns3('DELETE', server, `/v2/projects/${encodeURIComponent(each.id)}`);
-      if (!answer.ok && answer.status !== 404) {
+      // The last try has to work; before it, a refusal can be the site's own delete still running.
+      if (!answer.ok && answer.status !== 404 && attempt === 20) {
         throw new Error(`The GNS3 server answered HTTP ${answer.status} when removing ${each.name}.`);
       }
     }

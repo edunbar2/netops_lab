@@ -27,6 +27,9 @@ __MACOSX/
 # The real-server browser run: results, screenshots, logs and traces are never committed.
 web/browser-results/
 
+# The track runner's runs: results and screenshots are never committed either.
+web/track-data/
+
 # Private files, kept out of this repository
 /private/
 

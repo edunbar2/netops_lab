@@ -1,7 +1,19 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { consoleMark, consoleText, names, watchConsoles } from './helpers';
+import { expect, test } from '@playwright/test';
+import {
+  checkWork,
+  checksOf,
+  consoleTab,
+  finishLab,
+  labCatalogOf,
+  names,
+  openGuided,
+  paste,
+  screenIdle,
+  startsBroken,
+  terminalText,
+  walkSteps,
+  watchConsoles
+} from './helpers';
 
 /**
  * Issue #259, items 4-6, against the real GNS3 server. Each test starts its own lab and
@@ -9,9 +21,10 @@ import { consoleMark, consoleText, names, watchConsoles } from './helpers';
  *
  * Solution commands, quiz answers and lab metadata all come from the catalog at run time
  * (the site's API, or the catalog files this repo ships) instead of copies in this spec.
+ *
+ * How a guided lab is opened, walked, checked and finished lives in `helpers.ts` now: the track
+ * spec (`track/track.spec.ts`) plays a lab the same way.
  */
-
-const CATALOG = join(import.meta.dirname, '..', '..', 'catalogs');
 
 /** Finish (remove) every session the site still has, so each test starts with no lab open. */
 test.beforeEach(async ({ request, baseURL, page }) => {
@@ -23,314 +36,6 @@ test.beforeEach(async ({ request, baseURL, page }) => {
     expect(answer.ok()).toBe(true);
   }
 });
-
-type SessionStep = {
-  title: string;
-  instructions: string;
-  command_groups: { devices: string[]; commands: string[] }[];
-  solution?: { why: string; command_groups: { devices: string[]; commands: string[] }[] };
-  see: string;
-};
-type SessionDevice = { name: string; kind: string; console?: string };
-type SessionView = {
-  id: string;
-  status: string;
-  mode: 'guided' | 'challenge';
-  step: number;
-  step_count: number;
-  hints: string[];
-  hint_count: number;
-  lab: { diagram: { devices: SessionDevice[] } };
-  steps: SessionStep[];
-};
-type ChecksCatalog = {
-  settle_seconds?: number;
-  checks: { title: string; device: string; command: string; shows: string; passes_at_start?: boolean }[];
-  solution?: { device: string; commands: string[] }[];
-};
-type LabCatalog = {
-  title: string;
-  topology: string;
-  /** The title the lab's own page shows, when the catalog gives the learner one. */
-  learner?: { title?: string };
-  verification?: string[];
-  answer_key?: { verification?: string[] };
-};
-
-/** The session the open lab page shows. */
-async function sessionOf(page: Page): Promise<SessionView> {
-  const id = new URL(page.url()).pathname.split('/').pop() ?? '';
-  const answer = await page.request.get(`/api/sessions/${id}`);
-  expect(answer.ok()).toBe(true);
-  return (await answer.json()) as SessionView;
-}
-
-/** The catalog's checks for a lab, read at run time. */
-function checksOf(id: string): ChecksCatalog {
-  return JSON.parse(readFileSync(join(CATALOG, 'labs', id, 'checks.json'), 'utf8')) as ChecksCatalog;
-}
-
-/** The catalog's own description of a lab. */
-function labCatalogOf(id: string): LabCatalog {
-  return JSON.parse(readFileSync(join(CATALOG, 'labs', id, 'lab.json'), 'utf8')) as LabCatalog;
-}
-
-/**
- * The title the lab's page shows: the learner's title when the catalog ships one
- * (student_view.py: learner.title or title), and the catalog's title otherwise.
- */
-function shownTitle(id: string): string {
-  const entry = labCatalogOf(id);
-  return entry.learner?.title || entry.title;
-}
-
-/** The console's text, as the learner sees it. */
-const screenOf = (page: Page) => page.locator('.xterm-rows:visible');
-
-/** Explicit Linux guests (a portable `host` is resolved by the server instead). */
-function linuxGuests(id: string): Set<string> {
-  const { nodes } = JSON.parse(readFileSync(join(CATALOG, 'topologies', `${labCatalogOf(id).topology}.json`), 'utf8')) as {
-    nodes: Record<string, { template: string }>;
-  };
-  const templates = JSON.parse(readFileSync(join(CATALOG, 'device_templates.json'), 'utf8')) as Record<string, { role: string }>;
-  return new Set(Object.entries(nodes).filter(([, { template }]) =>
-    ['linux_host', 'lightweight_host'].includes(templates[template]?.role)).map(([device]) => device));
-}
-
-/** Could this box leave a Linux ping running? Portable computers still need Linux output. */
-function pingsLeftRunning(command: string, device: SessionDevice, guests: Set<string>): boolean {
-  return device.console !== 'vnc' && (device.kind === 'computer' || guests.has(device.name)) &&
-    /^ping\s/.test(command) && !/\s-c(?:\s|\d|$)/.test(command);
-}
-
-/** The footer under the screen of a device that has no text console (the ASAv). */
-const screenFoot = (page: Page) => page.locator('.screen:visible .foot');
-
-/** Wait until the VNC screen is connected and done typing the commands it was given. */
-async function screenIdle(page: Page) {
-  await expect(screenFoot(page)).toContainText('Click in the screen to type', { timeout: 180_000 });
-}
-
-/** Latch the typing transition before clicking; an idle footer can belong to the previous box. */
-async function screenSend(page: Page, send: Locator, tab: Locator) {
-  const transition = await tab.locator('xpath=ancestor::section').evaluateHandle((console) => {
-    let seen = false;
-    const observer = new MutationObserver(() => {
-      seen ||= console.querySelector('.screen:not([hidden]) .foot')?.textContent?.includes('Typing for you') ?? false;
-    });
-    observer.observe(console, { subtree: true, childList: true, characterData: true });
-    return { seen: () => seen, stop: () => observer.disconnect() };
-  });
-  try {
-    await send.click();
-    await expect(tab).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => transition.evaluate((watch) => watch.seen()), { timeout: 180_000 }).toBe(true);
-    await screenIdle(page);
-  } finally {
-    await transition.evaluate((watch) => watch.stop());
-    await transition.dispose();
-  }
-}
-
-/**
- * Paste commands into a device's screen the way the browser does: one paste event carrying the
- * text, which the screen types key by key because the firewall's VNC server offers no clipboard.
- */
-async function paste(page: Page, text: string) {
-  const picture = page.locator('.picture:visible').first();
-  await expect(picture).toBeVisible({ timeout: 60_000 });
-  await picture.evaluate((element, value) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', value);
-    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  }, text);
-}
-
-/**
- * A line from a step's "What you should see" block, to wait on after its commands run.
- * The first non-empty line of its first code block is what the walkthrough promises.
- */
-function seeLine(step: SessionStep): RegExp | undefined {
-  for (const block of step.see.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
-    const line = block[1]
-      .split('\n')
-      .map((each) => each.trim())
-      .find((each) => each.length > 3);
-    if (line) {
-      // The example line is a sample of real output: a measured value in it, such as the
-      // `time=3.829 ms` of a ping, is a different number on every run, and the columns of a
-      // table such as `show interfaces status` are spaced differently by every device. Match
-      // any number, and any run of spaces.
-      const escaped = line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(escaped.replace(/\s+/g, '\\s+').replace(/\d+\\\.\d+/g, '\\d+(?:\\.\\d+)?'));
-    }
-  }
-  return undefined;
-}
-
-/** Open one lab in Guided mode on a fresh lab of its own, through the page the learner uses. */
-async function openGuided(page: Page, id: string): Promise<SessionView> {
-  await page.goto(`/labs/${id}`);
-  // The page shows the learner's title, which is not always the catalog's own one.
-  await expect(page.getByRole('heading', { name: shownTitle(id) })).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Guided' })).toBeEnabled();
-  await page.getByRole('radio', { name: 'Guided' }).check();
-  await page.getByRole('button', { name: 'Start lab' }).click();
-  await page.getByRole('button', { name: 'Open the lab' }).click({ timeout: 600_000 });
-  await expect(page).toHaveURL(/\/sessions\//);
-  const started = await sessionOf(page);
-  expect(started.mode).toBe('guided');
-  expect(started.step_count).toBeGreaterThan(0);
-  return started;
-}
-
-/** xterm renders one div per row; ignore the empty rows below the cursor. */
-async function terminalText(page: Page) {
-  return (await screenOf(page).locator(':scope > div').allTextContents()).join('\n').trimEnd();
-}
-
-const terminalPrompt = /^(?:[\w.-]+(?:\([^()]*\))?[>#]|(?:\[[^\]]+\]|[\w.@:~/+-]+ ?)[#$])$/;
-// iputils and BusyBox use these forms; a portable `host` can also resolve to VPCS.
-const linuxPing = /(?:^PING .*\b(?:bytes of data|data bytes)\b|\bbytes from .*\bicmp_seq[= ])/m;
-
-async function terminalDone(
-  page: Page,
-  device: string,
-  since: number,
-  commands: string[],
-  confirm: boolean,
-  mayPing: boolean
-) {
-  // Require the final command's echo, not the prompt from before the click or between commands.
-  // Match its tail without spaces so a long echo that wraps still counts.
-  const lastCommand = commands.at(-1)!;
-  const echo = lastCommand.replace(/\s/g, '').slice(-28);
-  let pingRunning = false;
-  const waitFor = async (end: RegExp, allowPing = false) => {
-    await expect.poll(async () => {
-      const text = consoleText(page, device, since);
-      const last = text.trimEnd().split('\n').at(-1)?.trim() ?? '';
-      if (!text.replace(/\s/g, '').includes(echo)) {
-        return `no echo of "${lastCommand}" yet; last 400 chars received: ${text.slice(-400)}`;
-      }
-      pingRunning = allowPing && !end.test(last) && linuxPing.test(text);
-      return pingRunning ? 'Linux ping running' : last;
-    }, { timeout: 180_000, message: `Console after ${lastCommand}` })
-      .toMatch(allowPing ? new RegExp(`${end.source}|^Linux ping running$`) : end)
-      .catch((error) => {
-        const received = consoleText(page, device, since).slice(-400);
-        if (error instanceof Error) error.message += `\nLast 400 chars received on ${device} console:\n${received}`;
-        throw error;
-      });
-    return pingRunning;
-  };
-  if (confirm) {
-    await waitFor(/\[confirm\]$/i);
-    await page.locator('.xterm-helper-textarea:visible').press('Enter');
-  }
-  return waitFor(terminalPrompt, mayPing);
-}
-
-const consoleTab = (page: Page, device: string) =>
-  page.getByRole('region', { name: 'Console', exact: true }).getByRole('button', { name: device, exact: true });
-
-async function selectConsole(tab: Locator) {
-  if (await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
-}
-
-/** Send the visible buttons in DOM order: solution first, then the ordinary command boxes. */
-async function sendStep(page: Page, step: SessionStep, session: SessionView, guests: Set<string>) {
-  const runningPings = new Set<string>();
-  let lastConsole: 'screen' | 'terminal' | undefined;
-  const open = page.locator('ol.plain-list > li.open > .body');
-  await expect(open).toBeVisible();
-  if (step.solution) {
-    const summary = open.locator('details:not([open]) > summary').filter({ hasText: /^Show the commands$/ });
-    if (await summary.count()) await summary.click();
-  }
-  for (const send of await open.getByRole('button', { name: /^Send to .+$/ }).all()) {
-    const device = (await send.innerText()).trim().slice('Send to '.length);
-    const commands = (await send.locator('xpath=../following-sibling::pre').innerText()).trim().split('\n').map((line) => line.trim());
-    const lastCommand = commands.at(-1)!;
-    const target = session.lab.diagram.devices.find((each) => each.name === device)!;
-    const screen = target.console === 'vnc';
-    lastConsole = screen ? 'screen' : 'terminal';
-    const tab = consoleTab(page, device);
-    // Take a baseline on the actual receiving device, not the previously selected console.
-    await selectConsole(tab);
-    if (screen) {
-      await screenIdle(page);
-      await screenSend(page, send, tab);
-      // `configure terminal` asks whether to enable anonymous error reporting. N answers it, and
-      // at a normal prompt the letter is a harmless error. Check my work shows whether it all took.
-      if (commands.includes('configure terminal')) {
-        await paste(page, 'N\n');
-        await screenIdle(page);
-      }
-    } else {
-      const mark = consoleMark(page);
-      await send.click();
-      await expect(tab).toHaveAttribute('aria-pressed', 'true');
-      if (await terminalDone(page, device, mark, commands,
-        /^clear counters\b/i.test(lastCommand) && /press Enter/i.test(step.instructions),
-        pingsLeftRunning(lastCommand, target, guests))) runningPings.add(device);
-    }
-  }
-  return { runningPings, lastConsole };
-}
-
-/** Walk the guided steps, waiting for the sample on a text console after its commands actually ran. */
-async function walkSteps(page: Page, session: SessionView, id: string) {
-  const guests = linuxGuests(id);
-  for (const [index, step] of session.steps.entries()) {
-    await expect(page.getByText(`Step ${index + 1} of ${session.step_count}`)).toBeVisible();
-    const sample = seeLine(step);
-    const { runningPings, lastConsole } = await sendStep(page, step, session, guests);
-    // The screen's footer says when the typing is done; nothing is read off the ASAv screen.
-    if (sample && lastConsole === 'terminal') {
-      await expect(screenOf(page)).toContainText(sample, { timeout: 300_000 });
-    }
-    // NAT reads the firewall tables while the host's ping runs, in the same step.
-    for (const device of runningPings) {
-      await selectConsole(consoleTab(page, device));
-      const before = await terminalText(page);
-      if (terminalPrompt.test(before.split('\n').at(-1) ?? '')) continue;
-      await page.locator('.xterm-helper-textarea:visible').press('Control+c');
-      await expect.poll(async () => {
-        const after = await terminalText(page);
-        return after === before ? '' : after.split('\n').at(-1);
-      }, { timeout: 120_000, message: `${device} prompt after stopping ping` }).toMatch(terminalPrompt);
-    }
-    if (index < session.step_count - 1) {
-      await page.getByRole('button', { name: 'I see it, next step' }).click();
-    }
-  }
-}
-
-/** Check my work and wait for the panel to say what the check found. */
-async function checkWork(page: Page, wanted: string | RegExp, timeout: number) {
-  const panel = page.getByRole('region', { name: 'Your work' });
-  await page.getByRole('button', { name: 'Check my work' }).click();
-  await expect(panel).toContainText(wanted, { timeout });
-  return panel;
-}
-
-/** Finish the solved lab and confirm it is off the server again. */
-async function finishLab(page: Page, before: string[]) {
-  const panel = page.getByRole('region', { name: 'Your work' });
-  await panel.getByRole('button', { name: 'Finish lab' }).click();
-  await expect(page.getByRole('checkbox', { name: /I solved it/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Save and remove lab' }).click();
-  await expect(page.getByRole('heading', { name: 'Lab finished' })).toBeVisible({ timeout: 180_000 });
-  expect(await names(page)).toEqual(before);
-}
-
-/** A check the catalog says fails at the start of the lab, to read out of the before check. */
-function startsBroken(checks: ChecksCatalog): string {
-  const failing = checks.checks.find((each) => !each.passes_at_start);
-  expect(failing, 'the catalog names a check that fails at the start').toBeTruthy();
-  return failing!.title;
-}
 
 test('4: senk_asav_inside_outside_nat Guided — paste into the ASAv screen, finish every step, Check my work', async ({
   page
